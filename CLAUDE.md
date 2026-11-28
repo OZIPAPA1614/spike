@@ -45,6 +45,11 @@ The owner writes in Turkish: reply to them in Turkish and write commit messages 
   through `kbIs` / `kbHeld` / `kbLabel`, never hard-coded codes), Brawl Stars-style touch layout editor (drag + resize
   buttons and joystick, saved as `spk_tlay` in screen fractions) and `tbModeHidden` (touch buttons shown only in modes
   where they work).
+- Game controller (`src/08f_pad.js`): Gamepad API (PlayStation / standard mapping) for play and menu navigation
+  (gold focus highlight), rumble, pad-only aim assist, settings in `spk_pad`; tests mock the pad via `window.__pad`.
+- Display/audio prefs (`src/08g_prefs.js`): crosshair styles + preview, FOV, HUD scale, colour-blind palettes
+  (team colours always come from its palette helpers and CSS vars `--ally` / `--enemy`), per-category volumes
+  (`spk_vol`, gain chain in `src/02_audio.js`).
 
 ## Daily health check (scheduled task, 12:00 Europe/Istanbul)
 1. Run `python3 tests/check.py`.
