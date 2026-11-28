@@ -208,7 +208,7 @@ function npcAudioTick() {
       const b = npcSndBuf(e.k); if (!b) continue;
       const s = AU.ctx.createBufferSource(); s.buffer = b; s.loop = true;
       const g = AU.ctx.createGain(); g.gain.value = 0;
-      let pn = null; if (AU.ctx.createStereoPanner) { pn = AU.ctx.createStereoPanner(); g.connect(pn); pn.connect(AU.master); } else g.connect(AU.master);
+      let pn = null; if (AU.ctx.createStereoPanner) { pn = AU.ctx.createStereoPanner(); g.connect(pn); pn.connect(AU.bus('f')); } else g.connect(AU.bus('f'));
       s.connect(g); s.start(0, Math.random() * b.duration);
       v = { s, g, pn, k: e.k }; live.set(e.key, v);
     }

@@ -93,7 +93,7 @@ function drawCine(dt, me) {
     // takımlar: solda kendi takımın, sağda rakip
     const mt = me ? me.team : 0;
     for (const side of [0, 1]) {
-      const team = side ? 1 - mt : mt, ps = S.players.filter(p => p.team === team), x = side ? W - 40 * sm : 40 * sm, al = side ? 'right' : 'left', col = side ? PAL.red : PAL.teal;
+      const team = side ? 1 - mt : mt, ps = S.players.filter(p => p.team === team), x = side ? W - 40 * sm : 40 * sm, al = side ? 'right' : 'left', col = side ? TC.e : TC.a;
       txt((side ? 'RAKİP' : 'TAKIMIN') + (arOn() ? '' : ' · ' + (sideOf(team) === 'atk' ? 'SALDIRAN' : 'SAVUNAN')), x, bh + 34 * sm, Math.round(15 * sm), col, al);
       ps.forEach((p, i) => txt(p.name + ' · ' + AGENTS[p.agent].name, x, bh + (62 + i * 24) * sm, Math.round(14 * sm), p.id === G.myId ? PAL.gold : PAL.white, al, 'normal'));
     }

@@ -115,7 +115,7 @@ const VC = {
     this.removeRemote(id);
     const r = { g: 0, next: 0, last: 0 }, c = AU.ctx;
     try {
-      if (!this.master) { this.master = c.createGain(); this.master.gain.value = this.vol; this.master.connect(c.destination); }
+      if (!this.master) { this.master = c.createGain(); this.master.gain.value = this.vol; this.master.connect(AU.root || c.destination); } // ANA SES sesli sohbeti de etkiler
       r.gain = c.createGain(); r.gain.gain.value = 0;
       r.pan = c.createStereoPanner ? c.createStereoPanner() : null;
       if (r.pan) { r.gain.connect(r.pan); r.pan.connect(this.master); } else r.gain.connect(this.master);

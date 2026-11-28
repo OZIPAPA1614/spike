@@ -75,7 +75,7 @@ function kfxBody(f, o) {
   const c = f.col, sq = o.sq === undefined ? 1 : o.sq, w = o.w === undefined ? 1 : o.w, al = o.a === undefined ? 1 : o.a;
   if (al <= 0.01 || sq <= 0.01 || w <= 0.01) return;
   const R = rotMat(f.ang + (o.rot || 0), o.tilt || 0, o.roll || 0, new Array(9)), h0 = o.h || 0, jx = o.jx || 0;
-  const tc = f.team === myTeam() ? COL.teal : COL.red;
+  const tc = f.team === myTeam() ? COL.ally : COL.enemy;
   const col = cc => o.tk ? [lerp(cc[0], o.tint[0], o.tk), lerp(cc[1], o.tint[1], o.tk), lerp(cc[2], o.tint[2], o.tk), al] : [cc[0], cc[1], cc[2], al];
   const P = (fx, hh, fz, sx, sy, sz, cc, em) => {
     const off = xf(R, fx * w, hh * sq, fz * w);
@@ -272,7 +272,7 @@ const KFX_DRAW = {
     if (e < 0.6) for (let i = 0; i < 12; i++) { const p = kfxPart(f, i + 600, e, 150 + _kh(i, 4) * 150, 150, 2, 300, 30); kfxGlow(p[0], p[1], p[2], 4, [1, 0.95, 0.5], 1 - e / 0.6); }
   },
   k10(f, e) { // PİKSEL DAĞILMA: gövde küplere ayrılıp dağılır
-    const D = f.d.dur, R = rotMat(f.ang, 0, 0, _KR), c = f.col, tc = f.team === myTeam() ? COL.teal : COL.red, CY = [0.2, 1, 0.9];
+    const D = f.d.dur, R = rotMat(f.ang, 0, 0, _KR), c = f.col, tc = f.team === myTeam() ? COL.ally : COL.enemy, CY = [0.2, 1, 0.9];
     let i = 0;
     const grid = (x0, z0, h0, nx, nz, nh, col) => {
       for (let a = 0; a < nx; a++) for (let b = 0; b < nz; b++) for (let hh = 0; hh < nh; hh++, i++) {

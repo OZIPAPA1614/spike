@@ -21,7 +21,9 @@ function initRender() {
   resize(); window.addEventListener('resize', resize);
   return ok;
 }
-let HUD_DPR = 1;
+let HUD_DPR = 1, HUD_K = 1; // HUD_K: çizim sırasında uygulanan HUD ölçeği
+/* dokunmatikte üstteki / alttaki düğmelere göre boşluk: düğmeler HUD ile ölçeklenmez, boşluk gerçek pikselde sabit kalır */
+function tT(v) { return v / HUD_K; }
 function resize() {
   W = window.innerWidth; H = window.innerHeight;
   // arayüz katmanı ekranın piksel yoğunluğunda (yazılar ve simgeler telefonda bulanık/pikselli olmasın)
@@ -140,8 +142,8 @@ function handleEvent(ev) {
     }
     case 'reboot': {
       const o = S.pmap[ev.id], b = S.pmap[ev.by];
-      if (o && me && o.team === me.team) showMsg(null, o.name + ' YENİDEN DOĞDU (REBOOT · ' + (b ? b.name : '') + ')', PAL.teal);
-      else if (o) showMsg(null, 'RAKİP ' + o.name + ' REBOOT İLE DÖNDÜ', PAL.red);
+      if (o && me && o.team === me.team) showMsg(null, o.name + ' YENİDEN DOĞDU (REBOOT · ' + (b ? b.name : '') + ')', TC.a);
+      else if (o) showMsg(null, 'RAKİP ' + o.name + ' REBOOT İLE DÖNDÜ', TC.e);
       if (ev.id === G.myId) { G.spec = null; UIS.deathBy = undefined; UIS.deathRep = null; showMsg('YENİDEN DOĞDUN', 'Takım arkadaşın seni reboot etti — sadece tabanca ve kılıcın var', PAL.teal, 2.5); }
       addFx({ type: 'ring', x: ev.x, y: ev.y, r0: 10, r1: 120, c: [0.3, 0.75, 1], t: 0.9, dur: 0.9 });
       addFx({ type: 'glow', x: ev.x, y: 50, z: ev.y, r: 160, c: [0.35, 0.8, 1], t: 0.9, dur: 0.9 });
@@ -165,7 +167,7 @@ function handleEvent(ev) {
       cmbOnKill(ev);
       kfxOnKill(ev); // öldürme efekti (07i)
       const v = S.pmap[ev.v];
-      if (v) addFx({ type: 'ring', x: v.x, y: v.y, r0: 10, r1: 50, c: v.team === myTeam() ? COL.teal : COL.red, t: 0.5, dur: 0.5 });
+      if (v) addFx({ type: 'ring', x: v.x, y: v.y, r0: 10, r1: 50, c: v.team === myTeam() ? COL.ally : COL.enemy, t: 0.5, dur: 0.5 });
       break;
     }
     case 'snd': AU.play(ev.s, ev.x, ev.y); break;
@@ -212,7 +214,7 @@ function handleEvent(ev) {
     case 'gg': {
       const p = S.pmap[ev.p];
       if (ev.p === G.myId) { showMsg(null, 'SİLAH ' + (ev.l + 1) + '/' + GG_ORDER.length + ' · ' + WEAPONS[GG_ORDER[ev.l]].name, PAL.gold); AU.play('buy'); }
-      else if (p && ev.l === GG_ORDER.length - 1) showMsg(null, p.name + ' SON SİLAHTA: KILIÇ!', p.team === myTeam() ? PAL.teal : PAL.red);
+      else if (p && ev.l === GG_ORDER.length - 1) showMsg(null, p.name + ' SON SİLAHTA: KILIÇ!', p.team === myTeam() ? TC.a : TC.e);
       break;
     }
     case 'rend': {
@@ -257,7 +259,12 @@ function render(dt) {
   finally { if (ex > 0) for (const pr of S.proj) { pr.x = pr._ox; pr.y = pr._oy; } }
   if (ctx.reset) ctx.reset(); // sızan save/clip durumları birikmesin (nişangâh kaybolma hatası)
   ctx.setTransform(HUD_DPR, 0, 0, HUD_DPR, 0, 0); ctx.clearRect(0, 0, W, H); ctx.globalAlpha = 1;
-  if (CINE.on) { drawCine(dt, me); drawChat(dt, me); } else drawHUD(dt, me, v);
+  if (CINE.on) { drawCine(dt, me); drawChat(dt, me); }
+  else { // HUD BOYUTU (08g): tuval ölçeklenir, yerleşim W/H ölçeğe bölünerek yapılır (oranlar ve ekran konumları aynı kalır)
+    const k = hudScale(), W0 = W, H0 = H;
+    if (k !== 1) { HUD_K = k; W = W0 / k; H = H0 / k; ctx.setTransform(HUD_DPR * k, 0, 0, HUD_DPR * k, 0, 0); }
+    try { drawHUD(dt, me, v); } finally { W = W0; H = H0; HUD_K = 1; }
+  }
   bombBeeps(dt); footstepSounds(dt, v);
 }
 function renderMenuBg(dt) {
@@ -302,7 +309,7 @@ function txt(s, x, y, size, col, align, weight) {
 }
 function drawTopBar(me) {
   if (arOn() && S.arena) { arTopBar(me); return; }
-  const mt = me ? me.team : 0, et = 1 - mt, cx = W / 2, y = IS_TOUCH ? 46 : 10; // dokunmatikte üstteki düğme sırasının altında
+  const mt = me ? me.team : 0, et = 1 - mt, cx = W / 2, y = IS_TOUCH ? tT(46) : 10; // dokunmatikte üstteki düğme sırasının altında
   const myScore = S.score[mt], enScore = S.score[et];
   panel(cx - 60, y, 120, 48, 0.9);
   let timeTxt = fmtTime(S.phaseT), timeCol = PAL.white;
@@ -316,41 +323,44 @@ function drawTopBar(me) {
   }
   const phaseName = S.phase === 'buy' ? 'SATIN ALMA' : S.phase === 'planted' ? 'BOMBA KURULU' : S.phase === 'end' ? 'RAUNT SONU' : S.phase === 'over' ? 'MAÇ BİTTİ' : 'RAUNT ' + S.round + '/' + MATCH_ROUNDS;
   txt(phaseName, cx, y + 40, 11, S.phase === 'buy' ? PAL.gold : PAL.dim, 'center');
-  ctx.fillStyle = 'rgba(30,227,207,0.92)'; ctx.fillRect(cx - 124, y, 60, 48);
-  txt(String(myScore), cx - 94, y + 25, 30, '#062a27', 'center');
-  ctx.fillStyle = 'rgba(255,70,85,0.92)'; ctx.fillRect(cx + 64, y, 60, 48);
-  txt(String(enScore), cx + 94, y + 25, 30, '#2a0509', 'center');
-  txt(sideOf(mt) === 'atk' ? 'SALDIRAN' : 'SAVUNAN', cx - 94, y + 58, 10, PAL.teal, 'center');
-  txt(sideOf(et) === 'atk' ? 'SALDIRAN' : 'SAVUNAN', cx + 94, y + 58, 10, PAL.red, 'center');
+  ctx.fillStyle = TC.aF; ctx.fillRect(cx - 124, y, 60, 48);
+  txt(String(myScore), cx - 94, y + 25, 30, TC.aD, 'center');
+  ctx.fillStyle = TC.eF; ctx.fillRect(cx + 64, y, 60, 48);
+  txt(String(enScore), cx + 94, y + 25, 30, TC.eD, 'center');
+  txt(sideOf(mt) === 'atk' ? 'SALDIRAN' : 'SAVUNAN', cx - 94, y + 58, 10, TC.a, 'center');
+  txt(sideOf(et) === 'atk' ? 'SALDIRAN' : 'SAVUNAN', cx + 94, y + 58, 10, TC.e, 'center');
   const drawIcons = (team, dir) => {
     const ps = S.players.filter(p => p.team === team);
     ps.forEach((p, i) => {
       const x = dir < 0 ? cx - 148 - i * 36 : cx + 148 + i * 36, yy = y + 24;
       const ag = AGENTS[p.agent];
       ctx.save(); ctx.globalAlpha = p.alive ? 1 : 0.35;
-      circle(x, yy, 15, p.alive ? ag.color : '#3a4450', team === mt ? PAL.teal : PAL.red, 2);
+      circle(x, yy, 15, p.alive ? ag.color : '#3a4450', team === mt ? TC.a : TC.e, 2);
       txt(ag.icon, x, yy + 1, 13, '#0b1016', 'center');
       ctx.restore();
       if (!p.alive) { ctx.strokeStyle = PAL.red; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x - 9, yy - 9); ctx.lineTo(x + 9, yy + 9); ctx.stroke(); }
-      if (team === mt && p.alive) { ctx.fillStyle = PAL.teal; ctx.fillRect(x - 13, yy + 19, 26 * Math.min(1, p.hp / 100), 3); }
+      if (team === mt && p.alive) { ctx.fillStyle = TC.a; ctx.fillRect(x - 13, yy + 19, 26 * Math.min(1, p.hp / 100), 3); }
       if (p.ult >= AGENTS[p.agent].x.pts && (team === mt)) circle(x + 11, yy - 11, 4, PAL.gold);
     });
   };
-  if (!(IS_TOUCH && W < 1150)) { drawIcons(mt, -1); drawIcons(et, 1); }
-  else { const al = (tm) => S.players.filter(p => p.team === tm && p.alive).length; txt(al(mt) + ' CANLI', cx - 150, y + 24, 12, PAL.teal, 'center'); txt(al(et) + ' CANLI', cx + 150, y + 24, 12, PAL.red, 'center'); }
+  const cmp = IS_TOUCH && W < 1150;
+  let ne = 0; for (const p of S.players) if (p.team === et) ne++;
+  UIS.topR = cx + (cmp ? 185 : 165 + Math.max(0, ne - 1) * 36); UIS.topB = y + 66; // öldürme akışı bunun altına iner
+  if (!cmp) { drawIcons(mt, -1); drawIcons(et, 1); }
+  else { const al = (tm) => S.players.filter(p => p.team === tm && p.alive).length; txt(al(mt) + ' CANLI', cx - 150, y + 24, 12, TC.a, 'center'); txt(al(et) + ' CANLI', cx + 150, y + 24, 12, TC.e, 'center'); }
   // ulti duyuruları
   let uy = y + 78;
   for (let i = UIS.ultFeed.length - 1; i >= 0; i--) {
     const u = UIS.ultFeed[i]; u.t -= 1 / 60;
     if (u.t <= 0) { UIS.ultFeed.splice(i, 1); continue; }
     ctx.save(); ctx.globalAlpha = Math.min(1, u.t);
-    txt('⚡ ' + u.text, cx, uy, 13, u.ally ? PAL.teal : PAL.red, 'center'); ctx.restore(); uy += 18;
+    txt('⚡ ' + u.text, cx, uy, 13, u.ally ? TC.a : TC.e, 'center'); ctx.restore(); uy += 18;
   }
 }
 /* Büyük haritalarda mini harita oyuncuyu merkeze alan yakın bir görünüm gösterir (TAB: tüm harita) */
 function miniDims() { const mw = IS_TOUCH ? Math.min(170, W * 0.2) : Math.min(250, W * 0.2); return { mw, mh: Math.round(mw * 0.78) }; }
 function drawMinimap(me, v) {
-  const { mw, mh } = miniDims(), x0 = 14, y0 = IS_TOUCH ? 48 : 14;
+  const { mw, mh } = miniDims(), x0 = 14, y0 = IS_TOUCH ? tT(48) : 14;
   const full = !!UI.board; // TAB basılıyken tüm harita
   const vw = full ? WW : Math.min(WW, 10000), vh = full ? WH : vw * mh / mw;
   const s = full ? Math.min(mw / WW, mh / WH) : mw / vw;
@@ -382,7 +392,7 @@ function drawMinimap(me, v) {
   for (let i = UIS.pings.length - 1; i >= 0; i--) {
     const pg = UIS.pings[i]; pg.t -= 1 / 60;
     if (pg.t <= 0) { UIS.pings.splice(i, 1); continue; }
-    const [px, py] = P(pg.x, pg.y); circle(px, py, 3 + (1.3 - pg.t) * 6, null, 'rgba(255,70,85,' + pg.t / 1.3 + ')', 1.5);
+    const [px, py] = P(pg.x, pg.y); circle(px, py, 3 + (1.3 - pg.t) * 6, null, 'rgba(' + TC.eC + ',' + pg.t / 1.3 + ')', 1.5);
   }
   if (arOn()) arDrawMinimap(P, s, me);
   if (frOn()) frDrawMinimap(P);
@@ -391,9 +401,9 @@ function drawMinimap(me, v) {
     if (!p.alive) continue;
     const [px, py] = P(p.x, p.y);
     if (p.team === mt) {
-      circle(px, py, p.id === G.myId ? 4.5 : 3.5, p.id === G.myId ? '#fff' : PAL.teal);
-      ctx.strokeStyle = p.id === G.myId ? '#fff' : PAL.teal; ctx.lineWidth = 1.5; ctx.beginPath(); const pa = p.id === G.myId && p.alive ? LOOK.yaw : p.ang; ctx.moveTo(px, py); ctx.lineTo(px + Math.cos(pa) * 8, py + Math.sin(pa) * 8); ctx.stroke();
-    } else if (UIS.teamSeen.has(p.id)) circle(px, py, 3.5, PAL.red);
+      circle(px, py, p.id === G.myId ? 4.5 : 3.5, p.id === G.myId ? '#fff' : TC.a);
+      ctx.strokeStyle = p.id === G.myId ? '#fff' : TC.a; ctx.lineWidth = 1.5; ctx.beginPath(); const pa = p.id === G.myId && p.alive ? LOOK.yaw : p.ang; ctx.moveTo(px, py); ctx.lineTo(px + Math.cos(pa) * 8, py + Math.sin(pa) * 8); ctx.stroke();
+    } else if (UIS.teamSeen.has(p.id)) circle(px, py, 3.5, TC.e);
   }
   const sp = S.bomb;
   if (sp.state === 'planted' || (sp.state === 'dropped' && me && sideOf(me.team) === 'atk')) { const [px, py] = P(sp.x, sp.y); drawBombIcon(px, py, 5, S.time * 3 % 1 < 0.5); }
@@ -403,7 +413,7 @@ function drawMinimap(me, v) {
     ctx.fillStyle = cd ? 'rgba(255,70,85,0.9)' : 'rgba(80,190,255,0.95)'; ctx.fillRect(px - 4, py - 4, 8, 8);
     ctx.fillStyle = '#0b121a'; ctx.fillRect(px - 2, py - 2, 4, 4);
   });
-  for (const c of S.cards || []) if (c.team === mt && !c.carrier) { const [px, py] = P(c.x, c.y); ctx.fillStyle = PAL.teal; ctx.fillRect(px - 2.5, py - 3.5, 5, 7); }
+  for (const c of S.cards || []) if (c.team === mt && !c.carrier) { const [px, py] = P(c.x, c.y); ctx.fillStyle = TC.a; ctx.fillRect(px - 2.5, py - 3.5, 5, 7); }
   for (const h of S.heal || []) { const [px, py] = P(h.x, h.y), on = !(h.cd > 0); ctx.fillStyle = on ? PAL.green : 'rgba(60,240,122,0.3)'; ctx.fillRect(px - 4, py - 1.5, 8, 3); ctx.fillRect(px - 1.5, py - 4, 3, 8); }
   // bölge yönleri (görünüm dışındaysa kenarda ok)
   if (!full) for (const sn of ['A', 'B']) {
@@ -416,9 +426,10 @@ function drawMinimap(me, v) {
   ctx.restore();
 }
 function drawFeed(dt) {
-  let y = IS_TOUCH ? 50 : 16;
+  let y = IS_TOUCH ? tT(50) : 16;
   for (let i = UIS.feed.length - 1; i >= 0; i--) { UIS.feed[i].t -= dt; if (UIS.feed[i].t <= 0) UIS.feed.splice(i, 1); }
   const mt = myTeam();
+  UIS.feedB = y;
   for (const f of UIS.feed) {
     const a = S.pmap[f.a], v = S.pmap[f.v];
     const an = a ? a.name : '', vn = v ? v.name : '?';
@@ -427,15 +438,16 @@ function drawFeed(dt) {
     const mid = '  [' + wn + (f.hs ? ' ✦' : '') + ']  ';
     const w1 = ctx.measureText(an).width, w2 = ctx.measureText(tl(mid)).width, w3 = ctx.measureText(vn).width, tw = w1 + w2 + w3 + 20;
     const x = W - 14 - tw;
+    if (x < UIS.topR + 8 && y < UIS.topB) y = UIS.topB + 4; // üst çubuğun üstüne binmesin
     ctx.save(); ctx.globalAlpha = Math.min(1, f.t);
     const mine = f.a === G.myId || f.v === G.myId;
     panel(x, y, tw, 24, mine ? 0.95 : 0.75);
     if (mine) { ctx.strokeStyle = PAL.gold; ctx.lineWidth = 1.5; ctx.strokeRect(x + 0.5, y + 0.5, tw - 1, 23); }
-    txt(an, x + 10, y + 12, 13, a && a.team === mt ? PAL.teal : PAL.red);
+    txt(an, x + 10, y + 12, 13, a && a.team === mt ? TC.a : TC.e);
     txt(mid, x + 10 + w1, y + 12, 13, f.hs ? PAL.gold : PAL.white);
-    txt(vn, x + 10 + w1 + w2, y + 12, 13, v && v.team === mt ? PAL.teal : PAL.red);
+    txt(vn, x + 10 + w1 + w2, y + 12, 13, v && v.team === mt ? TC.a : TC.e);
     ctx.restore();
-    y += 28;
+    y += 28; UIS.feedB = y;
   }
 }
 function abilityBox(x, y, w, h, key, name, charges, max, ready, ult, pts, col) {
@@ -555,12 +567,12 @@ function drawKillRep(dt, me) {
   k.t -= dt; if (k.t <= 0) { UIS.killRep = null; return; }
   if (me && !me.alive && UIS.deathRep) return; // ölünce ölüm raporu öncelikli
   const v = S.pmap[k.v], r = k.rec, oth = r && r.zd[3] > 0;
-  const w = 268, h = 128 + (oth ? 20 : 0), x = W - 14 - w, y = (IS_TOUCH ? 50 : 16) + UIS.feed.length * 28 + 6;
+  const w = 268, h = 128 + (oth ? 20 : 0), x = W - 14 - w, y = (UIS.feedB || (IS_TOUCH ? tT(50) : 16)) + 6;
   ctx.save(); ctx.globalAlpha = Math.min(1, k.t / 0.6, (k.dur - k.t) / 0.15);
   panel(x, y, w, h, 0.9); ctx.fillStyle = PAL.gold; ctx.fillRect(x, y, 3, h);
   ctx.font = 'bold 11px ' + FONT; const lw = ctx.measureText(tl('ÖLDÜRDÜN')).width;
   txt('ÖLDÜRDÜN', x + 13, y + 15, 11, PAL.gold);
-  txt(v ? v.name : '?', x + 21 + lw, y + 15, 15, PAL.red);
+  txt(v ? v.name : '?', x + 21 + lw, y + 15, 15, TC.e);
   txt((r ? r.d : 0) + ' HASAR', x + w - 12, y + 15, 13, PAL.gold, 'right');
   txt(srcName(k.w) + (r && r.m !== null ? ' · ' + r.m + ' m' : ''), x + 13, y + 33, 11, PAL.dim, 'left', 'normal');
   cmbFigure(x + 34, y + 44, r, PAL.gold);
@@ -574,10 +586,10 @@ function drawDeathRep(me) {
   const k = S.pmap[d.a], r = d.rec, oth = r && r.zd[3] > 0, mi = d.mine, os = d.others.slice(0, 3);
   const w = Math.min(360, W - 20), h = 168 + (oth ? 18 : 0) + (os.length ? 18 : 0), x = -w / 2, y = -h;
   // ölüm panelinin üstüne oturur; küçük ekranda üst çubuğa taşmasın diye küçülür
-  const sc = Math.min(1, (H - 132 - (IS_TOUCH ? 60 : 74)) / h);
+  const sc = Math.min(1, (H - 132 - (IS_TOUCH ? tT(46) + 14 : 74)) / h);
   ctx.save(); ctx.translate(W / 2, H - 132); ctx.scale(sc, sc);
   panel(x, y, w, h, 0.9); ctx.fillStyle = PAL.red; ctx.fillRect(x, y, w, 3);
-  txt(k ? k.name + ' SENİ ÖLDÜRDÜ' : 'ÖLDÜN', x + 14, y + 18, 15, PAL.red);
+  txt(k ? k.name + ' SENİ ÖLDÜRDÜ' : 'ÖLDÜN', x + 14, y + 18, 15, k && k.team !== me.team ? TC.e : PAL.red);
   txt((r ? r.d : 0) + ' HASAR ALDIN', x + w - 14, y + 18, 13, PAL.red, 'right');
   txt(srcName(d.w) + (r && r.m !== null ? ' · ' + r.m + ' m' : ''), x + 14, y + 37, 11, PAL.dim, 'left', 'normal');
   cmbFigure(x + 38, y + 50, r, PAL.red);
@@ -598,7 +610,7 @@ function drawDeathPanel(me, v) {
   txt('ÖLDÜN' + (killer ? ' — ' + killer.name + ' (' + AGENTS[killer.agent].name + ')' : ''), W / 2, H - 76, 16, PAL.red, 'center');
   const rsp = me.respawnAt || me.rsp;
   if (arOn() && rsp && S.phase === 'live') txt('YENİDEN DOĞUŞ: ' + Math.max(0, Math.ceil(rsp - S.time)) + ' sn', W / 2, H - 50, 14, PAL.gold, 'center');
-  else if (v && v !== me) txt((v.team !== me.team ? 'İZLENİYOR (RAKİP): ' : 'İZLENİYOR: ') + v.name + '   [BOŞLUK] değiştir', W / 2, H - 50, 12, v.team !== me.team ? PAL.red : PAL.white, 'center');
+  else if (v && v !== me) txt((v.team !== me.team ? 'İZLENİYOR (RAKİP): ' : 'İZLENİYOR: ') + v.name + '   [BOŞLUK] değiştir', W / 2, H - 50, 12, v.team !== me.team ? TC.e : PAL.white, 'center');
   else txt('Takımında hayatta kimse kalmadı', W / 2, H - 50, 12, PAL.dim, 'center');
   const myCard = (S.cards || []).find(c => c.owner === me.id);
   if (myCard && (S.phase === 'live' || S.phase === 'planted')) {
@@ -649,7 +661,7 @@ function drawCenterMsgs(dt) {
       ctx.restore();
     }
   }
-  let y = IS_TOUCH ? 128 : 96; // dokunmatikte üst panel aşağıda olduğundan mesajlar da aşağıda
+  let y = IS_TOUCH ? tT(46) + 82 : 96; // dokunmatikte üst panel aşağıda olduğundan mesajlar da aşağıda
   for (let i = UIS.msgs.length - 1; i >= 0; i--) { UIS.msgs[i].t -= dt; if (UIS.msgs[i].t <= 0) UIS.msgs.splice(i, 1); }
   for (const m of UIS.msgs) {
     ctx.save(); ctx.globalAlpha = Math.min(1, m.t);
@@ -661,6 +673,7 @@ function drawCenterMsgs(dt) {
 
 function drawHUD(dt, me, v) {
   if (PKMAP && pkOn()) { drawPkHUD(dt, me, v); return; }
+  UIS.topR = 0; UIS.topB = 0;
   drawScreenFX(dt, me, v);
   drawWorldMarkers(dt, me, v);
   drawTopBar(me);
@@ -699,7 +712,7 @@ function drawEmotes(dt, me, v) {
     const d = dist(v.x, v.y, p.x, p.y), k = clamp(1.25 - d / 1800, 0.55, 1.15) * (0.5 + 0.5 * pop), r = 22 * k;
     ctx.save(); ctx.globalAlpha = fade;
     ctx.fillStyle = 'rgba(15,25,35,0.85)'; ctx.beginPath(); ctx.arc(sc[0], sc[1], r, 0, Math.PI * 2); ctx.fill();
-    ctx.strokeStyle = ally ? PAL.teal : PAL.red; ctx.lineWidth = 2; ctx.stroke();
+    ctx.strokeStyle = ally ? TC.a : TC.e; ctx.lineWidth = 2; ctx.stroke();
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = Math.round(24 * k) + 'px sans-serif'; ctx.fillText(sym, sc[0], sc[1] + 1);
     ctx.restore();
   }
@@ -717,9 +730,9 @@ function drawMic(x, y, col, talking) {
 function drawVoiceList(me) {
   if (typeof VC === 'undefined') return;
   const sp = VC.speakers(); if (!sp.length) return;
-  const { mh } = miniDims(); let y = IS_TOUCH ? 48 + mh + 96 : 14 + mh + 14; const x = 14;
+  const { mh } = miniDims(); let y = IS_TOUCH ? tT(48) + mh + 96 : 14 + mh + 14; const x = 14;
   for (const p of sp.slice(0, 8)) {
-    const self = p.id === G.myId, ally = me && p.team === me.team, col = self ? PAL.white : ally ? PAL.teal : PAL.red;
+    const self = p.id === G.myId, ally = me && p.team === me.team, col = self ? PAL.white : ally ? TC.a : TC.e;
     const name = self ? 'SEN' + (VC.open ? ' · MİKROFON AÇIK' : '') : p.name.replace(' (BOT)', '');
     ctx.font = 'bold 13px ' + FONT; const w = ctx.measureText(tl(name)).width + 46;
     panel(x, y, w, 26, 0.8); ctx.fillStyle = col; ctx.fillRect(x, y, 3, 26);
@@ -737,11 +750,11 @@ function drawChat(dt, me) {
   const all = UIS.chat; if (!CHAT.open) for (const c of all) c.t -= dt;
   const shown = CHAT.open ? all.slice(-10) : all.filter(c => c.t > 0).slice(-6);
   if (!shown.length) return;
-  const x = 18, maxW = Math.min(520, W * 0.42); let y = H - (IS_TOUCH ? 214 : 124);
+  const x = 18, maxW = Math.min(520, W * 0.42); let y = H - (IS_TOUCH ? tT(214) : 124);
   ctx.save();
   for (let i = shown.length - 1; i >= 0 && y > 240; i--) {
     const c = shown[i], a = CHAT.open ? 1 : Math.min(1, c.t / 1.5);
-    const self = c.id === G.myId, ally = me && c.tm === me.team, col = self ? PAL.gold : ally ? PAL.teal : PAL.red;
+    const self = c.id === G.myId, ally = me && c.tm === me.team, col = self ? PAL.gold : ally ? TC.a : TC.e;
     const name = c.n + ': ';
     ctx.font = 'bold 14px ' + FONT; const nw = ctx.measureText(name).width;
     ctx.font = 'normal 14px ' + FONT; const lines = wrapText(c.m, maxW - nw);
@@ -760,14 +773,14 @@ function drawFFMsg(dt) {
   const f = UIS.ff; if (!f) return;
   f.t -= dt; if (f.t <= 0) { UIS.ff = null; return; }
   ctx.save(); ctx.globalAlpha = Math.min(1, f.t * 2);
-  ctx.font = 'bold 17px ' + FONT; const tw = ctx.measureText(tl('⚠ ' + f.text)).width + 30, y = H - (IS_TOUCH ? 150 : 176);
+  ctx.font = 'bold 17px ' + FONT; const tw = ctx.measureText(tl('⚠ ' + f.text)).width + 30, y = H - (IS_TOUCH ? tT(150) : 176);
   ctx.fillStyle = 'rgba(40,6,12,0.88)'; ctx.fillRect(W / 2 - tw / 2, y, tw, 34);
   ctx.fillStyle = f.col; ctx.fillRect(W / 2 - tw / 2, y, 4, 34); ctx.fillRect(W / 2 + tw / 2 - 4, y, 4, 34);
   txt('⚠ ' + f.text, W / 2, y + 17, 17, f.col, 'center');
   ctx.restore();
 }
 function drawMobileStats(me) {
-  const { mw, mh } = miniDims(), y = 48 + mh + 10, x = 10, w = mw + 8;
+  const { mw, mh } = miniDims(), y = tT(48) + mh + 10, x = 10, w = mw + 8;
   const wid = curW(me), wpn = WEAPONS[wid], am = me.ammo[wid] || { mag: 0, res: 0 };
   panel(x, y, w, 64, 0.82);
   txt(String(Math.ceil(me.hp)), x + 8, y + 18, 24, me.hp < 35 ? PAL.red : PAL.white);
@@ -795,15 +808,15 @@ function drawWorldMarkers(dt, me, v) {
     const d = dist(v.x, v.y, p.x, p.y), sc = clamp(1.3 - d / 1600, 0.65, 1.1);
     ctx.font = 'bold ' + Math.round(12 * sc) + 'px ' + FONT;
     ctx.fillStyle = 'rgba(0,0,0,0.6)'; ctx.fillText(p.name, s[0] + 1, s[1] + 1);
-    ctx.fillStyle = PAL.teal; ctx.fillText(p.name, s[0], s[1]);
+    ctx.fillStyle = TC.a; ctx.fillText(p.name, s[0], s[1]);
     ctx.fillStyle = 'rgba(0,0,0,0.5)'; ctx.fillRect(s[0] - 16 * sc, s[1] + 4, 32 * sc, 4);
-    ctx.fillStyle = PAL.teal; ctx.fillRect(s[0] - 16 * sc, s[1] + 4, 32 * sc * Math.min(1, p.hp / 100), 4);
+    ctx.fillStyle = TC.a; ctx.fillRect(s[0] - 16 * sc, s[1] + 4, 32 * sc * Math.min(1, p.hp / 100), 4);
     if (p.hasBomb) drawBombIcon(s[0] + 26 * sc, s[1] - 4, 6, true);
   }
   for (const p of S.players) {
     if (!p.alive || p.team === mt || !(p.st.reveal > 0) || (v.alive && visibleFPS(v, p))) continue;
     const s = worldToScreen(p.x, P_TOP + 12, p.y); if (!s) continue;
-    ctx.fillStyle = 'rgba(255,70,85,' + (0.6 + 0.3 * Math.sin(S.time * 10)) + ')';
+    ctx.fillStyle = 'rgba(' + TC.eC + ',' + (0.6 + 0.3 * Math.sin(S.time * 10)) + ')';
     ctx.beginPath(); ctx.moveTo(s[0], s[1] + 8); ctx.lineTo(s[0] - 7, s[1] - 4); ctx.lineTo(s[0] + 7, s[1] - 4); ctx.closePath(); ctx.fill();
   }
   const sp = S.bomb;
@@ -820,7 +833,7 @@ function drawWorldMarkers(dt, me, v) {
     if (c.carrier || c.team !== mt) continue;
     const s = worldToScreen(c.x, 52, c.y); if (!s) continue;
     const o = S.pmap[c.owner];
-    txt('🂠 ' + (o ? o.name : 'KART'), s[0], s[1], 12, PAL.teal, 'center');
+    txt('🂠 ' + (o ? o.name : 'KART'), s[0], s[1], 12, TC.a, 'center');
     txt(Math.round(dist(v.x, v.y, c.x, c.y) / 40) + 'm', s[0], s[1] + 14, 10, PAL.dim, 'center');
   }
   if ((S.cards || []).some(c => c.carrier === (me && me.id))) {
@@ -878,23 +891,22 @@ function drawCrosshair(me, v) {
   if (UIS.hitKill > 0) UIS.hitKill -= 1 / 60;
   if (!me || !me.alive || UI.overlay) return;
   if (CAM.on && CAM.mode === 2) return; // önden kamera: nişangâh yok
-  const x = W / 2, y = H / 2, w = WEAPONS[curW(me)];
-  ctx.save();
+  // HUD BOYUTU'ndan bağımsız: gerçek ekran pikselinde çizilir (kendi boyut ayarı var)
+  const k = HUD_K, SW = W * k, SH = H * k, x = SW / 2, y = SH / 2, w = WEAPONS[curW(me)];
+  ctx.save(); if (k !== 1) ctx.setTransform(HUD_DPR, 0, 0, HUD_DPR, 0, 0);
   if (me.scoped) {
-    const R = Math.min(W, H) * 0.46;
+    const R = Math.min(SW, SH) * 0.46;
     ctx.fillStyle = '#000';
-    ctx.beginPath(); ctx.rect(0, 0, W, H); ctx.arc(x, y, R, 0, TAU, true); ctx.fill();
+    ctx.beginPath(); ctx.rect(0, 0, SW, SH); ctx.arc(x, y, R, 0, TAU, true); ctx.fill();
     ctx.strokeStyle = 'rgba(0,0,0,0.9)'; ctx.lineWidth = 2;
     ctx.beginPath(); ctx.moveTo(x - R, y); ctx.lineTo(x + R, y); ctx.moveTo(x, y - R); ctx.lineTo(x, y + R); ctx.stroke();
     circle(x, y, 2, PAL.red);
   } else if (me.st.ovl > 0) {
     circle(x, y, 10 + Math.sin(S.time * 20) * 2, null, '#f7f35a', 2);
   } else {
-    const spread = calcSpread(me, w), gap = clamp(Math.tan(spread) / Math.tan(GLX.fovY / 2) * (H / 2), 3, 110), L = 7;
-    const lines = () => { ctx.beginPath(); ctx.moveTo(x - gap - L, y); ctx.lineTo(x - gap, y); ctx.moveTo(x + gap, y); ctx.lineTo(x + gap + L, y); ctx.moveTo(x, y - gap - L); ctx.lineTo(x, y - gap); ctx.moveTo(x, y + gap); ctx.lineTo(x, y + gap + L); ctx.stroke(); };
-    ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(0,0,0,0.6)'; lines();
-    ctx.lineWidth = 2; ctx.strokeStyle = PAL.teal; lines();
-    circle(x, y, 1.6, PAL.teal);
+    // NİŞANGAH ayarları (08g): hareketle açılırsa aralık = isabet dağılımının ekrandaki yarıçapı (en az ayarlanan aralık)
+    const X = PREF.xh, spr = Math.tan(calcSpread(me, w)) / Math.tan(GLX.fovY / 2) * (SH / 2);
+    xhDraw(ctx, x, y, X, X.dy ? clamp(spr, X.gp, 110) : X.gp, HUD_DPR);
   }
   if (UIS.hit > 0) {
     ctx.strokeStyle = UIS.hitKill > 0 ? PAL.red : UIS.hitHs ? PAL.gold : '#fff'; ctx.lineWidth = 2.5;
@@ -914,13 +926,13 @@ function drawScoreboard(me) {
   for (const c of cols) txt(c[0], x + c[1], y + 50, 11, PAL.dim);
   rows.forEach((p, i) => {
     const ry = y + 66 + i * 30, ally = p.team === mt, ag = AGENTS[p.agent];
-    ctx.fillStyle = ally ? 'rgba(30,227,207,0.08)' : 'rgba(255,70,85,0.08)'; ctx.fillRect(x + 10, ry, w - 20, 26);
+    ctx.fillStyle = ally ? TC.aT : TC.eT; ctx.fillRect(x + 10, ry, w - 20, 26);
     ctx.save(); ctx.globalAlpha = p.alive ? 1 : 0.45;
     circle(x + 34, ry + 13, 11, ag.color); txt(ag.icon, x + 34, ry + 14, 11, '#0b1016', 'center');
     const nm = p.name + (p.isBot ? ' [BOT]' : '') + (p.id === G.myId ? '  (SEN)' : '');
-    txt(nm, x + 80, ry + 13, 13, ally ? PAL.teal : PAL.red);
+    txt(nm, x + 80, ry + 13, 13, ally ? TC.a : TC.e);
     { const self = p.id === G.myId, vm = self ? !!VC.stream : !!p.vm, vt = self ? VC.talking : !!p.vt && (ally || (VC.in[p.id] && VC.in[p.id].g > 0.03));
-      if (vm || vt) { ctx.font = 'bold 13px ' + FONT; const nx = x + 80 + ctx.measureText(tl(nm)).width + 14; drawMic(nx, ry + 13, vt ? (ally ? PAL.teal : PAL.red) : 'rgba(236,232,225,0.35)', vt); } }
+      if (vm || vt) { ctx.font = 'bold 13px ' + FONT; const nx = x + 80 + ctx.measureText(tl(nm)).width + 14; drawMic(nx, ry + 13, vt ? (ally ? TC.a : TC.e) : 'rgba(236,232,225,0.35)', vt); } }
     txt(String(p.kills), x + w - 330, ry + 13, 13, PAL.white);
     txt(String(p.deaths), x + w - 280, ry + 13, 13, PAL.white);
     txt(String(Math.round(p.dmg || 0)), x + w - 220, ry + 13, 13, PAL.white);

@@ -9,6 +9,7 @@ Kullanım (depo kökünden):  python3 tests/check.py [--quick]
   3c) SİLAH YARIŞI ve SÜPERNOVA: botlarla maç (--quick: 4 dk)
   4) Tek oyunculu arayüz akışı (ajan seçimi → sinematik giriş → oyun → çizim) + PARKUR arayüz akışı
   4c) Kontrol ayarları (tuş atama, dokunmatik düzen) · 4d) Oyun kolu (sahte standart kol: menü gezinme, oyunda tuşlar, telefonda dokunmatik gizleme)
+  4e) Görüntü ve ses ayarları (nişangah, görüş açısı, HUD boyutu, renk körlüğü, ses kategorileri)
   5) Çok oyunculu: yerel eşleştirme sunucusuyla host + istemci (oda, katılma, maç, hareket, sohbet, ses) + PARKUR eşitlemesi
   6) Herkese açık sunucu eşleşmesi (yerel Firebase taklidiyle)
 Çıkış kodu 0 = sorun yok. Her bulgu "FAIL:" ile başlar.
@@ -442,6 +443,94 @@ try:
         else: ok('oyun kolu telefonda: kolla oynarken dokunmatik butonlar gizlendi (basılı kalan joystick bırakıldı), ekrana dokununca geri geldi')
     except Exception as e: fail('oyun kolu telefonda: ' + str(e)[:300])
     report_errs(errs, 'oyun kolu')
+    ctx.close()
+
+    # ---------- 4e) görüntü ve ses ayarları: nişangah, görüş açısı, HUD boyutu, renk körlüğü, ses kategorileri ----------
+    errs = []
+    ctx = b.new_context(viewport={'width': 1100, 'height': 700}, device_scale_factor=1)
+    D1 = page(ctx, 'GÖRÜNTÜ', errs, 'Gorucu')
+    RNG = "([id, v]) => { const e = $(id); e.value = v; e.dispatchEvent(new Event('input', { bubbles: true })); e.dispatchEvent(new Event('change', { bubbles: true })); }"
+    SP_GO = """() => { const A=['vex','ignis','mist','aegis','pulse'], B=['chrono','terra','vital','volt','phantom'], roster=[];
+        A.forEach((a,j)=>roster.push({id:j?'x'+j:'h',name:a,team:0,agent:a,bot:j>0})); B.forEach((a,j)=>roster.push({id:'y'+j,name:a,team:1,agent:a,bot:true}));
+        NET.mode='off'; G.myId='h'; launchGame(roster, {teamSize:5, fill:true, diff:'normal', map:0}); cineStop(false); S.phase='live'; S.phaseT=200; G.paused=true;
+        if (UI.setOpen) closeSettings(); if (UI.pauseOpen) togglePause(false); const me=S.pmap.h; me.scoped=false; UIS.hit=0; UIS.banner=null; UIS.msgs.length=0; }"""
+    # HUD tuvalinin ekran merkezindeki piksel (render çizdikten hemen sonra)
+    PIX = "([x, y]) => { render(1/60); const c = document.getElementById('hud'), d = c.getContext('2d').getImageData(Math.round(x * HUD_DPR), Math.round(y * HUD_DPR), 1, 1).data; return [d[0], d[1], d[2]]; }"
+    near = lambda a, b, t=30: all(abs(x - y) <= t for x, y in zip(a, b))
+    try:
+        D1.click('#btnSettings'); D1.wait_for_timeout(200)
+        bad = []
+        # kol menüde yeni denetimlere ulaşır, kaydırıcıyı → ile değiştirir (08f padList / padRange)
+        reach = D1.evaluate("""() => { const L = padList($('settings')), ids = ['xhSz', 'xhTh', 'xhGp', 'xhOl', 'xhDy', 'xhReset', 'fovR', 'hudR', 'volM', 'volW', 'volS', 'volF', 'volU'];
+            const miss = ids.filter(i => !L.includes($(i))); for (const q of ['#xhSt [data-v=dt]', '#xhCol [data-v=re]', '#stCb [data-v=d]']) if (!L.includes(document.querySelector(q))) miss.push(q);
+            const f0 = PREF.fov || fovDef(); padRange($('fovR'), 1); const f1 = PREF.fov; padRange($('fovR'), -1); return [miss, f1 - f0, PREF.fov]; }""")
+        if reach[0] or reach[1] <= 0: bad.append(f'oyun kolu yeni ayarlara ulaşamıyor / kaydırıcı değişmiyor {reach}')
+        # nişangah: arayüzden stil / renk / boyut / hareketle açılma
+        D1.click('#xhSt button[data-v=dt]'); D1.click('#xhCol button[data-v=re]'); D1.evaluate(RNG, ['xhSz', 20]); D1.click('#xhDy')
+        xs = D1.evaluate("() => [JSON.parse(localStorage.getItem('spk_xh') || '{}'), PREF.xh, $('xhColV').textContent, $('xhSzV').textContent]")
+        if [xs[0].get(k) for k in ('st', 'c', 'sz', 'dy', 'ol')] != ['dt', 're', 20, False, True] or xs[1] != xs[0] or xs[2] != 'KIRMIZI' or xs[3] != '20': bad.append(f'nişangah ayarı kaydedilmedi {xs}')
+        pv = D1.evaluate("() => { const c = $('xhPrev'); xhPrevDraw(0); const d = c.getContext('2d').getImageData(Math.round(c.width / 4), Math.round(c.height / 2), 1, 1).data; return [d[0], d[1], d[2]]; }")
+        if not near(pv, [255, 70, 85]): bad.append(f'nişangah önizlemesi seçilen rengi göstermiyor {pv}')
+        # görüş açısı, HUD boyutu, renk körlüğü
+        D1.evaluate(RNG, ['fovR', 80]); D1.evaluate(RNG, ['hudR', 1.2]); D1.click('#stCb button[data-v=d]')
+        dv = D1.evaluate("() => [PREF.fov, PREF.hud, PREF.cb, localStorage.getItem('spk_fov'), localStorage.getItem('spk_hud'), localStorage.getItem('spk_cb'), teamCol(false), teamCol(true), COL.enemy.slice(0, 3).map(v => Math.round(v * 255)), getComputedStyle(document.documentElement).getPropertyValue('--enemy').trim(), $('fovV').textContent]")
+        if dv[:6] != [80, 1.2, 'd', '80', '1.2', 'd'] or dv[6] == '#ff4655' or dv[6] == dv[7] or dv[8] != [255, 106, 0] or dv[9] != dv[6] or dv[10] != '80°': bad.append(f'görüş açısı / HUD / renk körlüğü ayarı hatalı {dv}')
+        cbs = D1.evaluate("() => { const out = {}; for (const m of ['', 'd', 'p', 't']) { PREF.cb = m; cbApply(); out[m || 'off'] = [teamCol(true), teamCol(false)]; } PREF.cb = 'd'; cbApply(); return out; }")
+        if len({v[1] for v in cbs.values()}) != 4 or cbs['off'] != ['#1ee3cf', '#ff4655'] or any(v[0] == v[1] for v in cbs.values()): bad.append(f'renk körlüğü paletleri {cbs}')
+        # ses: kategori düzeyleri ilgili kazanç düğümüne gider ve kaydedilir; eski OYUN SESİ düğmesi çalışır
+        D1.evaluate("() => { AU.init(); }")
+        for i, (sid, v) in enumerate((('volM', 0.9), ('volW', 0.2), ('volS', 0.35), ('volF', 0.5), ('volU', 0))): D1.evaluate(RNG, [sid, v])
+        au = D1.evaluate("""() => { const r = x => Math.round(x * 100) / 100, g = AU.cg; let n = 0; const o = AU.out; AU.out = function () { n++; return o.apply(this, arguments); };
+            AU.play('click'); const nu = n; AU.play('vandal', undefined, undefined, 1); AU.play('step'); AU.out = o;
+            return { gain: [r(AU.root.gain.value), r(g.w.gain.value), r(g.s.gain.value), r(g.f.gain.value), r(g.u.gain.value)], saved: JSON.parse(localStorage.getItem('spk_vol') || '{}'),
+              cat: ['vandal', 'reload', 'step', 'land', 'click', 'win', 'heal', 'kpop'].map(k => AU.catOf(k)), mutedPlayed: nu, played: n, lbl: $('volUV').textContent }; }""")
+        if au['gain'] != [0.9, 0.2, 0.35, 0.5, 0] or au['saved'] != {'m': 0.9, 'w': 0.2, 's': 0.35, 'f': 0.5, 'u': 0} or au['cat'] != ['w', 'w', 's', 's', 'u', 'u', 'f', 'f'] or au['mutedPlayed'] != 0 or au['played'] != 2 or au['lbl'] != 'KAPALI':
+            bad.append(f'ses kategorileri hatalı {au}')
+        D1.click('#stSound'); m0 = D1.evaluate("() => [AU.enabled, AU.master.gain.value, localStorage.getItem('spk_snd')]"); D1.click('#stSound')
+        m1 = D1.evaluate("() => [AU.enabled, Math.round(AU.master.gain.value * 100) / 100, localStorage.getItem('spk_snd')]")
+        if m0 != [False, 0, '0'] or m1 != [True, 0.55, '1']: bad.append(f'OYUN SESİ aç/kapa bozuldu {m0} {m1}')
+        en = D1.evaluate("() => { setLang('en'); const t = [$('xhSec').querySelector('h4').textContent, $('volW').closest('.setrow').querySelector('span').textContent, $('xhColV').textContent, $('stCb').querySelector('[data-v=t]').textContent]; setLang('tr'); return t; }")
+        if en != ['CROSSHAIR', 'WEAPON SOUNDS', 'RED', 'BLUE-YELLOWTRITANOPIA']: bad.append(f'İngilizce çeviri {en}')
+        # yeniden yükle: hepsi kalır
+        D1.reload(); D1.wait_for_timeout(800)
+        if D1.is_visible('#accOv'): D1.click('#accGuest'); D1.wait_for_timeout(200)
+        D1.click('#btnSettings'); D1.wait_for_timeout(200)
+        rl = D1.evaluate("() => [PREF.xh.st, PREF.xh.c, PREF.xh.sz, PREF.xh.dy, PREF.fov, PREF.hud, PREF.cb, teamCol(false), AU.cv.w, AU.cv.u, AU.mv, $('fovR').value, $('volW').value, $('hudV').textContent, $('xhSt').querySelector('.sel').dataset.v]")
+        if rl != ['dt', 're', 20, False, 80, 1.2, 'd', '#ff6a00', 0.2, 0, 0.9, '80', '0.2', '120%', 'dt']: bad.append(f'yeniden yüklenince ayarlar kayboldu {rl}')
+        # maçta: nişangah ekran merkezinde seçilen renkte, HUD ölçeği dönüşümde, görüş açısı izdüşümde, takım renkleri üst çubukta
+        D1.evaluate(SP_GO); W2 = D1.evaluate("() => [W / 2, H / 2]")
+        g = {'xh': D1.evaluate(PIX, W2)}
+        g['hudT'] = D1.evaluate("() => { let a = 0; const o = drawTopBar; window.drawTopBar = m => { a = ctx.getTransform().a / HUD_DPR; o(m); }; render(1/60); const a1 = a; PREF.hud = 1; render(1/60); const b = a; PREF.hud = 1.2; window.drawTopBar = o; return [Math.round(a1 * 100) / 100, b]; }")
+        g['xh12'] = D1.evaluate(PIX, W2)  # HUD 1.2'de de nişangah tam merkezde
+        g['enBox'] = D1.evaluate(PIX, [W2[0] + 70 * 1.2, 14 * 1.2])
+        D1.evaluate("() => { PREF.cb = ''; cbApply(); }"); g['enBox0'] = D1.evaluate(PIX, [W2[0] + 70 * 1.2, 14 * 1.2]); D1.evaluate("() => { PREF.cb = 'd'; cbApply(); }")
+        g['fov'] = D1.evaluate("""() => { const me = S.pmap.h, asp = W / H, f = {}, r = x => Math.round(x * 1000) / 1000;
+            for (const v of [0, 80, 105]) { PREF.fov = v; me.scoped = false; render(1/60); const a = GLX.fovY; me.scoped = true; render(1/60); f[v] = [a, GLX.fovY]; }
+            me.scoped = false; PREF.fov = 80; const old = Math.min(1.45, 2 * Math.atan(Math.tan(50 * Math.PI / 180) / asp));
+            const zoom = v => r(Math.tan(f[v][1] / 2) / Math.tan(f[v][0] / 2));
+            return { def: r(f[0][0]) === r(old), wider: f[105][0] > f[0][0] && f[0][0] > f[80][0], zoom: [zoom(0), zoom(80), zoom(105)], want: r(Math.tan(16 * Math.PI / 180) / Math.tan(50 * Math.PI / 180)), vm: GLX.projVM[5] > 0 }; }""")
+        if not near(g['xh'], [255, 70, 85]) or not near(g['xh12'], [255, 70, 85]): bad.append(f"maçta nişangah merkezde seçilen renkte değil {g['xh']} / HUD 1.2: {g['xh12']}")
+        if g['hudT'] != [1.2, 1]: bad.append(f"HUD boyutu çizim dönüşümüne uygulanmadı {g['hudT']}")
+        if not (g['enBox'][0] > 200 and 60 < g['enBox'][1] < 150 and g['enBox'][2] < 60) or not g['enBox0'][2] > 60: bad.append(f"renk körlüğü modu üst çubuktaki rakip rengini değiştirmedi {g['enBox']} / kapalı {g['enBox0']}")
+        fz = g['fov']
+        if not fz['def'] or not fz['wider'] or any(abs(z - fz['want']) > 0.002 for z in fz['zoom']): bad.append(f'görüş açısı izdüşüme doğru uygulanmadı / dürbün büyütmesi değişti {fz}')
+        if bad: fail('görüntü / ses ayarları: ' + ' · '.join(bad))
+        else: ok(f"görüntü ve ses ayarları: nişangah (stil, renk, boyut, önizleme, maçta merkezde), görüş açısı + sabit dürbün büyütmesi, HUD boyutu, renk körlüğü paletleri, 5 ses kategorisi, kol erişimi, İngilizce, yeniden yükleyince kalıyor")
+    except Exception as e: fail('görüntü / ses ayarları: ' + str(e)[:300])
+    ctx.close()
+    # telefonda büyük HUD: üst çubuk dokunmatik düğmelerin altında, öldürme akışı üst çubuğun üstüne binmiyor, her şey ekranda
+    ctx = b.new_context(viewport={'width': 844, 'height': 390}, has_touch=True, is_mobile=True, device_scale_factor=1)
+    D2 = page(ctx, 'GÖRÜNTÜ-TEL', errs, 'GoruTel', init="try{localStorage.setItem('spk_hud','1.3');localStorage.setItem('spk_cb','p');}catch(e){}"); D2.goto(URL + '?touch=1'); D2.wait_for_timeout(700)
+    try:
+        if D2.is_visible('#accOv'): D2.click('#accGuest'); D2.wait_for_timeout(200)
+        D2.evaluate(SP_GO)
+        r = D2.evaluate("""() => { UIS.feed.push({ a: 'h', v: 'y1', w: 'vandal', hs: true, t: 9 }, { a: 'y2', v: 'x2', w: 'operator', t: 9 }); let top = null; const o = drawTopBar;
+            window.drawTopBar = m => { top = [Math.round(ctx.getTransform().d / HUD_DPR * 100) / 100, Math.round(tT(46) * HUD_K)]; o(m); }; render(1/60); window.drawTopBar = o; const k = 1.3, bt = $('tbPause').getBoundingClientRect().bottom;
+            return { k: top[0], fov: PREF.fov || fovDef(), topY: top[1], topBpx: Math.round(UIS.topB * k), feedBpx: Math.round(UIS.feedB * k), feedOk: UIS.feedB > UIS.topB, btn: Math.round(bt), h: innerHeight, cb: teamCol(false) }; }""")
+        if r['k'] != 1.3 or r['fov'] != 96 or r['topY'] < r['btn'] or not r['feedOk'] or r['feedBpx'] > r['h'] or r['cb'] != '#ffe14a': fail(f'telefonda HUD %130 / görüş açısı / renk körlüğü {r}')
+        else: ok(f"telefonda HUD %130: üst çubuk düğmelerin altında, öldürme akışı üst çubuğun altına iniyor ({r['feedBpx']} px < {r['h']}), varsayılan görüş açısı 96°")
+    except Exception as e: fail('telefonda HUD boyutu: ' + str(e)[:300])
+    report_errs(errs, 'görüntü ve ses ayarları')
     ctx.close()
 
     # ---------- 5) çok oyunculu ----------

@@ -8,6 +8,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%230a0c10'/%3E%3Cpath d='M32 8 L37 27 L56 32 L37 37 L32 56 L27 37 L8 32 L27 27Z' fill='%23ff4655'/%3E%3C/svg%3E">
 <style>
 :root{--navy:#0f1923;--navy2:#16232f;--navy3:#1f2e3c;--red:#ff4655;--teal:#1ee3cf;--white:#ece8e1;--gold:#f5c451;--dim:#8b978f;
+--ally:#1ee3cf;--enemy:#ff4655;--enemy2:#ff6b78;
 --font:"Bahnschrift","DIN Alternate","Arial Narrow","Roboto Condensed","Segoe UI",Arial,sans-serif}
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{width:100%;height:100%;overflow:hidden;background:#04070b;color:var(--white);font-family:var(--font);user-select:none}
@@ -246,7 +247,7 @@ button.store:hover:not(:disabled){background:rgba(94,242,255,.12);border-color:#
 .slot .mic{color:var(--teal);font-size:13px} .slot .mic.idle{opacity:.35}
 #lbChat{margin:8px 0;background:rgba(0,0,0,.18);border:1px solid rgba(236,232,225,.1);padding:8px}
 #lbChatLog{height:110px;overflow-y:auto;font-size:13px;line-height:1.45;margin-bottom:6px}
-#lbChatLog .ln b{margin-right:4px} #lbChatLog .t0{color:var(--teal)} #lbChatLog .t1{color:#ff6b78}
+#lbChatLog .ln b{margin-right:4px} #lbChatLog .t0{color:var(--ally)} #lbChatLog .t1{color:var(--enemy2)}
 .lbcrow{display:flex;gap:6px} .lbcrow input{flex:1;margin:0;padding:8px 10px;font-size:14px}
 .lbcrow button{margin:0;width:auto;padding:8px 10px;font-size:11px}
 #lbMic.on{background:rgba(30,227,207,.25);border-color:var(--teal);color:var(--teal)}
@@ -262,6 +263,24 @@ button.store:hover:not(:disabled){background:rgba(94,242,255,.12);border-color:#
 .seg button{flex:1;margin:0;padding:9px 0;font-size:12px}
 .seg button.sel{border-color:var(--gold);color:var(--gold);background:rgba(245,196,81,.08)}
 .setpanel .note{font-size:12px;line-height:1.5;color:var(--dim);margin:4px 0}
+/* görüntü / nişangah / ses ayarları (08g) */
+.seg.cbseg button{padding:6px 2px;font-size:11px;letter-spacing:.04em;line-height:1.2}
+.seg.cbseg button small{display:block;font-size:9px;letter-spacing:.06em;color:var(--dim);font-weight:700}
+.seg.cbseg button.sel small{color:var(--gold)}
+.setpanel .note.cbnote{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.cbnote i{display:inline-block;width:12px;height:12px;border-radius:50%;vertical-align:-2px;margin-left:5px}
+.cbnote .cbA{background:var(--ally)} .cbnote .cbE{background:var(--enemy)} .cbnote b{color:var(--white);font-size:11px;letter-spacing:.1em}
+.seg.xhst button{font-size:11px;letter-spacing:.05em}
+.setrow.na{opacity:.45}
+.setrow .xhcn{margin-left:8px;font-size:11px;color:var(--gold);letter-spacing:.08em}
+body.touch .setpanel .setrow input[type=range]{height:26px}
+.seg.xhcol{gap:5px} .seg.xhcol button{padding:7px 0}
+.seg.xhcol button i{display:block;width:18px;height:18px;margin:0 auto;border-radius:50%;background:var(--c);box-shadow:0 0 0 2px rgba(0,0,0,.55)}
+.seg.xhcol button.sel i{box-shadow:0 0 0 2px #0b121a,0 0 0 4px var(--gold)}
+.xhprev{position:sticky;top:-1px;z-index:3;margin:0 0 6px;padding:4px 0;background:rgba(15,25,35,.97)}
+.xhprev canvas{display:block;width:100%;height:72px;border:1px solid rgba(236,232,225,.15)}
+#xhSec .setrow,#xhSec>button{scroll-margin-top:90px}
+@media (max-height:440px){.xhprev canvas{height:58px} #xhSec .setrow,#xhSec>button{scroll-margin-top:72px}}
 button.fftog{width:100%;border-color:rgba(255,70,85,.55);color:#ff6b78}
 button.fftog.off{border-color:rgba(30,227,207,.55);color:var(--teal)}
 button.fftog:disabled{opacity:.75;cursor:default}
@@ -298,7 +317,7 @@ body.pk #tbQ,body.pk #tbE,body.pk #tbX,body.pk #tbBuy,body.pk #tbScope,body.pk #
 #lbCode{font-size:44px;font-weight:900;letter-spacing:.25em;color:var(--teal)}
 .teams{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:10px 0}
 .teams h3{font-size:13px;letter-spacing:.2em;margin-bottom:8px}
-.teams .t0 h3{color:var(--red)} .teams .t1 h3{color:var(--teal)}
+.teams .t0 h3{color:var(--enemy)} .teams .t1 h3{color:var(--ally)}
 .slot{display:flex;justify-content:space-between;align-items:center;gap:8px;background:rgba(255,255,255,.04);padding:9px 12px;margin-bottom:6px;font-size:15px;border-left:3px solid rgba(255,255,255,.2)}
 .slot.me{border-left-color:var(--gold)}
 .slot.bot{color:var(--dim);font-size:12px;letter-spacing:.2em;border-left-color:transparent}
@@ -405,7 +424,7 @@ button.adm{border-color:var(--gold)!important;color:var(--gold)!important}
 #endTable{width:100%;border-collapse:collapse;margin:10px 0 6px;font-size:14px}
 #endTable th{font-size:11px;letter-spacing:.2em;color:var(--dim);padding:6px;text-align:left}
 #endTable td{padding:7px 6px;text-align:left;border-top:1px solid rgba(255,255,255,.06)}
-#endTable tr.al td:first-child{color:var(--teal)} #endTable tr.en td:first-child{color:var(--red)}
+#endTable tr.al td:first-child{color:var(--ally)} #endTable tr.en td:first-child{color:var(--enemy)}
 .mvp{color:var(--gold);font-size:11px;letter-spacing:.15em}
 #toasts{position:fixed;left:50%;bottom:120px;transform:translateX(-50%);z-index:50;display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none}
 .toast{background:rgba(15,25,35,.95);border-left:4px solid var(--teal);padding:10px 18px;font-size:14px;letter-spacing:.04em;transition:opacity .4s;max-width:80vw}
@@ -821,13 +840,37 @@ button.adm{border-color:var(--gold)!important;color:var(--gold)!important}
     </div>
     <h4>SES</h4>
     <div class="setrow"><span>OYUN SESİ</span><button id="stSound" class="tog">AÇIK</button></div>
+    <div class="setrow"><span>ANA SES</span><input type="range" id="volM" min="0" max="1" step="0.05" value="1"><b id="volMV">100%</b></div>
+    <div class="setrow"><span>SİLAH SESLERİ</span><input type="range" id="volW" min="0" max="1" step="0.05" value="1"><b id="volWV">100%</b></div>
+    <div class="setrow"><span>AYAK SESLERİ</span><input type="range" id="volS" min="0" max="1" step="0.05" value="1"><b id="volSV">100%</b></div>
+    <div class="setrow"><span>YETENEK VE EFEKTLER</span><input type="range" id="volF" min="0" max="1" step="0.05" value="1"><b id="volFV">100%</b></div>
+    <div class="setrow"><span>ARAYÜZ SESLERİ</span><input type="range" id="volU" min="0" max="1" step="0.05" value="1"><b id="volUV">100%</b></div>
     <div class="setrow"><span>MAĞAZA MÜZİĞİ</span><button id="stMus" class="tog">AÇIK</button><input type="range" id="musR" min="0" max="1" step="0.05" value="0.75"><b id="musRV">75%</b></div>
+    <div class="note">Ana ses her şeyi ayarlar (müzik ve sesli sohbet dahil). Oyun sesi kapalıyken efektler ve müzik susar.</div>
     <h4>SESLİ SOHBET</h4>
     <div class="setrow"><span>DİĞER OYUNCULARI DUY</span><button id="stVc" class="tog">AÇIK</button><input type="range" id="vcR" min="0" max="1" step="0.05" value="1"><b id="vcRV">100%</b></div>
     <div class="note">Konuşmak için 0'a basılı tut; kısa dokunursan mikrofon açık kalır, tekrar dokununca kapanır. Uzaklaştıkça sesin azalır ve belli bir mesafeden sonra duyulmaz. Doğuş alanındayken seni yalnızca takımın duyar. Sohbet için nokta (.) tuşu.</div>
-    <h4>GRAFİK</h4>
+    <h4>GÖRÜNTÜ</h4>
     <div class="setrow"><span>KALİTE</span><div class="seg" id="stGfx"><button data-v="low">DÜŞÜK</button><button data-v="mid">ORTA</button><button data-v="high">YÜKSEK</button></div></div>
     <div class="note">Düşük: daha akıcı (düşük çözünürlük, dekor yok) · Yüksek: en net görüntü</div>
+    <div class="setrow"><span>GÖRÜŞ AÇISI</span><input type="range" id="fovR" min="75" max="115" step="1" value="100"><b id="fovV">100°</b></div>
+    <div class="setrow"><span>HUD BOYUTU</span><input type="range" id="hudR" min="0.75" max="1.3" step="0.05" value="1"><b id="hudV">100%</b></div>
+    <div class="setrow"><span>RENK KÖRLÜĞÜ MODU</span><div class="seg cbseg" id="stCb"><button data-v="">KAPALI</button><button data-v="d">KIRMIZI-YEŞİL<small>DÖTERANOPİ</small></button><button data-v="p">KIRMIZI-YEŞİL<small>PROTANOPİ</small></button><button data-v="t">MAVİ-SARI<small>TRİTANOPİ</small></button></div></div>
+    <div class="note cbnote"><span><b>TAKIMIN</b><i class="cbA"></i></span><span><b>RAKİP</b><i class="cbE"></i></span><span>Rakip ve takım renkleri: karakter şeridi, isimler, mini harita, öldürme akışı, skor.</span></div>
+    <div id="xhSec">
+      <h4>NİŞANGAH</h4>
+      <div class="xhprev"><canvas id="xhPrev"></canvas></div>
+      <div class="setrow"><span>STİL</span><div class="seg xhst" id="xhSt"><button data-v="cr">ARTI</button><button data-v="dt">NOKTA</button><button data-v="ci">DAİRE</button><button data-v="cd">ARTI + NOKTA</button></div></div>
+      <div class="setrow"><span>RENK <small id="xhColV" class="xhcn">CAMGÖBEĞİ</small></span><div class="seg xhcol" id="xhCol"></div></div>
+      <div class="setrow"><span>BOYUT</span><input type="range" id="xhSz" min="2" max="20" step="1" value="7"><b id="xhSzV">7</b></div>
+      <div class="setrow"><span>KALINLIK</span><input type="range" id="xhTh" min="1" max="6" step="0.5" value="2"><b id="xhThV">2</b></div>
+      <div class="setrow"><span>ARALIK</span><input type="range" id="xhGp" min="0" max="20" step="1" value="3"><b id="xhGpV">3</b></div>
+      <div class="setrow"><span>DIŞ ÇİZGİ</span><button id="xhOl" class="tog">AÇIK</button></div>
+      <div class="setrow"><span>ORTA NOKTA</span><button id="xhDt" class="tog">AÇIK</button></div>
+      <div class="setrow"><span>HAREKETLE AÇILSIN</span><button id="xhDy" class="tog">AÇIK</button></div>
+      <div class="note">Hareketle açılsın: koşarken, zıplarken ve seri atışta çizgiler açılır; merminin dağılacağı alanı gösterir. Kapalıyken nişangah hep aynı kalır.</div>
+      <button id="xhReset" class="ghost wide">NİŞANGAHI VARSAYILANA DÖNDÜR</button>
+    </div>
     <h4>DİL / LANGUAGE</h4>
     <div class="setrow"><span>DİL / LANGUAGE</span><div class="seg" id="stLang" data-noi18n><button data-v="tr">TÜRKÇE</button><button data-v="en">ENGLISH</button></div></div>
     <h4>KONTROLLER</h4>

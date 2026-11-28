@@ -210,7 +210,7 @@ function uiInit() {
     mb.addEventListener('pointerup', up); mb.addEventListener('pointerleave', up); mb.addEventListener('pointercancel', up); }
   setInterval(() => { if (UI.screen === 'scr-friends') uiRenderFriends(); }, 15000);
   uiFriendsChanged();
-  // ---- AYARLAR (ses, sesli sohbet, grafik, dil, hassasiyet) — tarayıcıda saklanır ----
+  // ---- AYARLAR (ses, sesli sohbet, grafik, dil, hassasiyet) — tarayıcıda saklanır; görüntü / nişangah / ses düzeyleri 08g ----
   const LS = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { } return null; };
   { const v = parseFloat(LS('spk_mus')); if (v >= 0 && v <= 1) MUS.setVol(v); }
   { const v = parseFloat(LS('spk_vcv')); if (v >= 0 && v <= 1) VC.setVol(v); }
@@ -228,6 +228,7 @@ function uiInit() {
     $('sensR2').value = SETTINGS.sens; $('sensV2').textContent = SETTINGS.sens.toFixed(2);
     $('btnMute').textContent = AU.enabled ? 'SESİ KAPAT' : 'SESİ AÇ';
     padUiRefresh(); // oyun kolu (08f)
+    prefUiRefresh(); // nişangah, görüş açısı, HUD, renk körlüğü, ses düzeyleri (08g)
   };
   $('stSound').onclick = () => { AU.setEnabled(!AU.enabled); LS('spk_snd', AU.enabled ? '1' : '0'); uiSettingsRefresh(); };
   $('stMus').onclick = () => { if (MUS.vol > 0.001) { MUS._last = MUS.vol; MUS.setVol(0); } else MUS.setVol(MUS._last || 0.75); LS('spk_mus', MUS.vol); uiSettingsRefresh(); };
@@ -249,6 +250,7 @@ function uiInit() {
   frMenuInit(); // serbest mod spawn menüsü (08c)
   ctlInit(); // tuş atama + dokunmatik düzen (08e)
   padInit(); // oyun kolu: PlayStation / standart kol (08f)
+  prefInit(); // görüntü ve ses ayarları (08g)
   if (!glok) setTimeout(() => uiToast('WebGL başlatılamadı — tarayıcın 3D grafiği desteklemiyor olabilir.', true), 300);
   try { const n = localStorage.getItem('spk_name'); if (n) $('inName').value = n; } catch (e) { }
   $('btnSP').onclick = () => { AU.init(); AU.resume(); uiShow('scr-sp'); };

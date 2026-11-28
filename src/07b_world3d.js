@@ -528,7 +528,7 @@ function drawC4(x, h, z, ang, pitch, s, mode, t, alpha) {
 function drawCharacter(p, rel, alpha, xray, t) {
   if (p.pill && npcKind(p.pill) && !xray) { // pill: oyuncu NPC resmi olarak görünür (07h)
     drawNpcSprite(p.pill, p.x, p.y, p.jz || 0, alpha);
-    Q('ring', p.x, 2, p.y, 0, 0, 44, 1, 44, rel === 'ally' ? [0.12, 0.89, 0.81, 0.8] : [1, 0.27, 0.33, 0.8], { add: true, lit: 0 });
+    { const c = rel === 'ally' ? COL.ally : COL.enemy; Q('ring', p.x, 2, p.y, 0, 0, 44, 1, 44, [c[0], c[1], c[2], 0.8], { add: true, lit: 0 }); }
     return;
   }
   const em = p._emo && p._emo.t > 0 ? p._emo : null, ek = em ? EMOTES[em.e].k : null, et = em ? EMOTE_TIME - em.t : 0;
@@ -537,9 +537,9 @@ function drawCharacter(p, rel, alpha, xray, t) {
   const moving = clamp((p.spd || 0) / RUN, 0, 1);
   p._walk = (p._walk || 0) + moving * 0.16;
   const sw = Math.sin(p._walk) * 6 * moving;
-  const rc = rel === 'ally' ? COL.teal : COL.red;
-  const o = xray ? { xray: true, lit: 0, em: [0.6, 0.05, 0.1] } : null;
-  const C = (c, k) => xray ? [1, 0.25, 0.3, 0.45] : [c[0] * (k || 1), c[1] * (k || 1), c[2] * (k || 1), alpha];
+  const rc = rel === 'ally' ? COL.ally : COL.enemy; // takım renkleri renk körlüğü moduna göre (08g)
+  const o = xray ? { xray: true, lit: 0, em: COL.xrayEm } : null;
+  const C = (c, k) => xray ? COL.xray : [c[0] * (k || 1), c[1] * (k || 1), c[2] * (k || 1), alpha];
   const part = (fx, h, sz, sx, sy, szz, col, extra) => {
     const off = xf(R, fx, h + lift, sz);
     QR('box', p.x + off[0], off[1], p.y + off[2], R, sx, sy, szz, col, extra || o);
@@ -644,7 +644,7 @@ function drawCharacter(p, rel, alpha, xray, t) {
     if (p.st.clone > 0) Q('cyl', p.x, 40 + lift, p.y, 0, 0, 44, 84, 44, [1, 0.55, 0.2, 0.18], { add: true, lit: 0 });
     if (p.st.lock > 0) Q('ring', p.x, 2, p.y, t * 2, 0, 46, 1, 46, [1, 0.82, 0.4, 0.85], { add: true, lit: 0 });
     if (p.zoneSlow < 1 || p.st.slow > 0) Q('ring', p.x, 1.5, p.y, 0, 0, 38, 1, 38, [0.6, 0.85, 1, 0.8], { add: true, lit: 0 });
-    if (p.st.reveal > 0 && rel === 'enemy') Q('ring', p.x, 2, p.y, 0, 0, 50 + Math.sin(t * 10) * 6, 1, 50, [1, 0.3, 0.35, 0.9], { add: true, lit: 0 });
+    if (p.st.reveal > 0 && rel === 'enemy') Q('ring', p.x, 2, p.y, 0, 0, 50 + Math.sin(t * 10) * 6, 1, 50, COL.reveal, { add: true, lit: 0 });
     if (p.st.concuss > 0) for (let i = 0; i < 3; i++) { const aa = t * 5 + i * 2.1; Q('sphere', p.x + Math.cos(aa) * 12, 82 + lift, p.y + Math.sin(aa) * 12, 0, 0, 4, 4, 4, [0.85, 0.65, 0.35, 1], { lit: 0, em: [0.4, 0.3, 0.1] }); }
     if (p.st.boost > 0 && p.spd > 50) Q('cone', p.x - Math.cos(A) * 16, 30, p.y - Math.sin(A) * 16, A + Math.PI, -Math.PI / 2, 20, 30, 20, [1, 0.95, 0.3, 0.25], { add: true, lit: 0, roll: 0 });
     const prog = p.plantT > 0 ? p.plantT / PLANT_TIME : p.defT > 0 ? p.defT / DEFUSE_TIME : 0;
@@ -655,7 +655,7 @@ function drawCharacter(p, rel, alpha, xray, t) {
 }
 function drawCorpse(c, ally) {
   const a = ((c.id.charCodeAt(c.id.length - 1) * 37) % 360) * Math.PI / 180, R = rotMat(a, 0, 0, new Array(9));
-  const col = ally ? [0.25, 0.5, 0.5, 1] : [0.5, 0.22, 0.25, 1];
+  const col = ally ? COL.corA : COL.corE;
   const P = (fx, h, sz, sx, sy, szz, cc) => { const o = xf(R, fx, h, sz); QR('box', c.x + o[0], o[1], c.y + o[2], R, sx, sy, szz, cc); };
   P(0, 5, 0, 30, 10, 20, col); P(21, 6, 0, 12, 11, 12, [0.55, 0.45, 0.38, 1]); P(-24, 4, -5, 22, 7, 8, [0.15, 0.17, 0.2, 1]); P(-24, 4, 5, 22, 7, 8, [0.15, 0.17, 0.2, 1]);
 }
@@ -882,7 +882,7 @@ function drawWorldDynamic(v, me, t) {
   // reboot kartları (yerde dönen kart) ve istasyon ışıkları
   for (const c of S.cards || []) {
     if (c.carrier) continue;
-    const o = S.pmap[c.owner], ac = o ? (AGCOL[o.agent] || COL.white) : COL.white, tc2 = me && c.team === mt ? COL.teal : COL.red;
+    const o = S.pmap[c.owner], ac = o ? (AGCOL[o.agent] || COL.white) : COL.white, tc2 = me && c.team === mt ? COL.ally : COL.enemy;
     const bob = Math.sin(t * 3 + c.id) * 4;
     Q('box', c.x, 26 + bob, c.y, t * 2 + c.id, 0, 2, 26, 18, [0.95, 0.97, 1, 1], { em: [tc2[0] * 0.35, tc2[1] * 0.35, tc2[2] * 0.35] });
     Q('box', c.x, 29 + bob, c.y, t * 2 + c.id, 0, 2.4, 10, 10, [ac[0], ac[1], ac[2], 1], { em: [ac[0] * 0.5, ac[1] * 0.5, ac[2] * 0.5] });
@@ -910,7 +910,7 @@ function drawWorldDynamic(v, me, t) {
       Q('cyl', d.x, 9, d.y, 0, 0, 20, 18, 20, hexRGB('#3b3420'));
       Q('box', d.x, 24, d.y, d.aim, 0, 16, 12, 14, hexRGB('#d9b75c'), { em: [0.15, 0.1, 0] });
       Q('box', d.x + Math.cos(d.aim) * 12, 25, d.y + Math.sin(d.aim) * 12, d.aim, 0, 14, 3.5, 3.5, hexRGB('#222'));
-      Q('sphere', d.x + Math.cos(d.aim) * 6, 28, d.y + Math.sin(d.aim) * 6, 0, 0, 4, 4, 4, ally ? COL.teal : COL.red, { em: ally ? [0, 0.6, 0.5] : [0.8, 0.1, 0.1] });
+      Q('sphere', d.x + Math.cos(d.aim) * 6, 28, d.y + Math.sin(d.aim) * 6, 0, 0, 4, 4, 4, ally ? COL.ally : COL.enemy, { em: ally ? COL.emA : COL.emE });
     } else if (d.type === 'lockdev') {
       const pr = 1 - clamp(d.wind / 4, 0, 1);
       Q('cyl', d.x, 13, d.y, t, 0, 22, 26, 22, hexRGB('#3b3420'));
@@ -1173,8 +1173,8 @@ function render3D(dt, me, v) {
   } else {
     const k = t * 0.06; ex = WW / 2 + Math.cos(k) * WW * 0.28; ez = WH / 2 + Math.sin(k * 1.3) * WH * 0.22; ey = WALL_H + 330; yaw = k * 1.6 + 2; pitch = -0.45;
   }
-  const hfov = (scoped ? 32 : (IS_TOUCH ? 96 : 100)) * Math.PI / 180;
-  const fovY = clamp(2 * Math.atan(Math.tan(hfov / 2) / asp), 0.35, 1.45);
+  // GÖRÜŞ AÇISI (08g); sinematik ve menü varsayılan açıda
+  const fovY = cc || !S ? clamp(2 * Math.atan(Math.tan((scoped ? 32 : fovDef()) * Math.PI / 360) / asp), 0.35, 1.45) : camFovY(asp, scoped);
   // sis: yakın görüş / karanlık örtü
   const fogK = 1 + 0.8 * (MS - 1);
   let fogFar = THEME.fog[1] * fogK * (cc ? 1.7 : 1), fogNear = THEME.fog[0] * fogK * (cc ? 1.7 : 1), fc = hexRGB(THEME.fogCol);

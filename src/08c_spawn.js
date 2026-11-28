@@ -137,7 +137,7 @@ function frSndStop() { if (FRM.prev) { try { FRM.prev.stop(); } catch (e) { } FR
 function frSndPlay() {
   frSndStop(); if (!FRM.audio || !AU.ctx) return;
   AU.resume();
-  const s = AU.ctx.createBufferSource(); s.buffer = FRM.audio; s.connect(AU.master);
+  const s = AU.ctx.createBufferSource(); s.buffer = FRM.audio; s.connect(AU.bus('f'));
   s.start(0, FRM.sndStart, Math.min(15, FRM.audio.duration - FRM.sndStart));
   s.onended = () => { if (FRM.prev === s) { FRM.prev = null; frSndBox(); } };
   FRM.prev = s;

@@ -1,18 +1,27 @@
 /* =====================================================================
    02 · SES: Web Audio API ile tamamen sentezlenmiş efektler
    ===================================================================== */
+/* ses kategorileri (08g ayarları): w silah · s ayak · f yetenek ve efektler (varsayılan) · u arayüz
+   zincir: ses → kategori → master (OYUN SESİ aç/kapa) → kompresör → root (ANA SES; müzik ve sesli sohbet de buradan geçer) */
+const SND_CAT = {};
+for (const n of ['classic', 'sheriff', 'spectre', 'vandal', 'phantom', 'railgun', 'operator', 'reload', 'empty', 'hit', 'hs', 'kill', 'sword', 'swordhit']) SND_CAT[n] = 'w';
+for (const n of ['step', 'jump', 'land']) SND_CAT[n] = 's';
+for (const n of ['click', 'buy', 'win', 'lose', 'round', 'tick', 'request', 'lockbeep', 'emote', 'ctick', 'copen', 'creveal', 'crare', 'cgold']) SND_CAT[n] = 'u';
 const AU = {
-  ctx: null, master: null, comp: null, noiseBuf: null, enabled: true, vol: 0.55, lastPlay: {},
+  ctx: null, master: null, comp: null, root: null, noiseBuf: null, enabled: true, vol: 0.55, lastPlay: {},
+  cg: {}, cv: { w: 1, s: 1, f: 1, u: 1 }, mv: 1,
   init() {
     if (this.ctx) return;
     try {
       const AC = window.AudioContext || window.webkitAudioContext;
       if (!AC) return;
       this.ctx = new AC();
-      this.master = this.ctx.createGain(); this.master.gain.value = this.vol;
+      this.master = this.ctx.createGain(); this.master.gain.value = this.enabled ? this.vol : 0;
       this.comp = this.ctx.createDynamicsCompressor();
       this.comp.threshold.value = -14; this.comp.ratio.value = 6;
-      this.master.connect(this.comp); this.comp.connect(this.ctx.destination);
+      this.root = this.ctx.createGain(); this.root.gain.value = this.mv;
+      this.master.connect(this.comp); this.comp.connect(this.root); this.root.connect(this.ctx.destination);
+      for (const k in this.cv) { const g = this.ctx.createGain(); g.gain.value = this.cv[k]; g.connect(this.master); this.cg[k] = g; }
       const len = this.ctx.sampleRate * 2;
       this.noiseBuf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
       const d = this.noiseBuf.getChannelData(0);
@@ -21,10 +30,18 @@ const AU = {
   },
   resume() { if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume(); },
   setEnabled(v) { this.enabled = v; if (this.master) this.master.gain.value = v ? this.vol : 0; },
-  out(gain, pan) {
-    const g = this.ctx.createGain(); g.gain.value = gain;
-    if (this.ctx.createStereoPanner) { const p = this.ctx.createStereoPanner(); p.pan.value = pan; g.connect(p); p.connect(this.master); }
-    else g.connect(this.master);
+  /* ses düzeyi: 'm' ana ses, diğerleri kategori (0..1) */
+  setVol(k, v) {
+    v = clamp(+v || 0, 0, 1);
+    if (k === 'm') { this.mv = v; if (this.root) this.root.gain.value = v; }
+    else if (k in this.cv) { this.cv[k] = v; if (this.cg[k]) this.cg[k].gain.value = v; }
+  },
+  catOf(name) { return SND_CAT[name] || 'f'; },
+  bus(k) { return this.cg[k] || this.master; },
+  out(gain, pan, k) {
+    const g = this.ctx.createGain(), dst = this.bus(k || 'f'); g.gain.value = gain;
+    if (this.ctx.createStereoPanner) { const p = this.ctx.createStereoPanner(); p.pan.value = pan; g.connect(p); p.connect(dst); }
+    else g.connect(dst);
     return g;
   },
   noise(out, t0, dur, ftype, f0, f1, g0, q) {
@@ -49,6 +66,7 @@ const AU = {
   play(name, x, y, vol, own) {
     if (!this.ctx || !this.enabled) return;
     const fn = SFX[name]; if (!fn) return;
+    const cat = SND_CAT[name] || 'f'; if (this.cv[cat] <= 0.001) return; // kategori kısılmış: hiç üretme
     let g = vol === undefined ? 1 : vol, pan = 0;
     if (x !== undefined && x !== null) {
       const L = audioListener();
@@ -63,7 +81,7 @@ const AU = {
     const now = this.ctx.currentTime;
     if (this.lastPlay[key] && now - this.lastPlay[key] < 0.012) return;
     this.lastPlay[key] = now;
-    try { fn(this.out(g, pan), now + 0.004); } catch (e) { /* ses hatası oyunu durdurmasın */ }
+    try { fn(this.out(g, pan, cat), now + 0.004); } catch (e) { /* ses hatası oyunu durdurmasın */ }
   }
 };
 const SFX = {

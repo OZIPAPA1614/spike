@@ -181,7 +181,7 @@ function arGoal(p, ai) {
 const ggLv = p => ((p.ggL !== undefined ? p.ggL : p.gl) | 0);
 function snZoneCol(me) {
   const A = S.arena, mt = me ? me.team : 0;
-  return !A || A.own === -1 ? [0.92, 0.9, 0.85] : A.own === 2 ? [0.96, 0.77, 0.32] : A.own === mt ? [0.12, 0.89, 0.81] : [1, 0.27, 0.33];
+  return !A || A.own === -1 ? [0.92, 0.9, 0.85] : A.own === 2 ? [0.96, 0.77, 0.32] : A.own === mt ? COL.ally3 : COL.enemy3; // renk körlüğü modu (08g)
 }
 function arDrawWorld(me, t) {
   const A = S.arena; if (!A || A.m !== 'sn' || !A.z) return;
@@ -199,13 +199,14 @@ function arDrawMinimap(P, s, me) {
 }
 /* üst çubuk yerine arena paneli */
 function arTopBar(me) {
-  const A = S.arena, mt = me ? me.team : 0, et = 1 - mt, cx = W / 2, y = IS_TOUCH ? 46 : 10;
+  const A = S.arena, mt = me ? me.team : 0, et = 1 - mt, cx = W / 2, y = IS_TOUCH ? tT(46) : 10;
   if (A.m === 'fr') { // serbest: süre/skor yok, yalnızca mod adı ve kısa yardım
     panel(cx - 90, y, 180, 44, 0.9);
     txt('SERBEST', cx, y + 17, 20, PAL.gold, 'center');
     txt(S.phase === 'buy' ? 'HAZIRLAN' : (S.npcs ? S.npcs.length : 0) + ' NPC · ' + S.players.filter(p => !p.isBot).length + ' OYUNCU', cx, y + 34, 11, PAL.dim, 'center');
     const info = (IS_TOUCH && !padOn() ? '[SPAWN] düğmesi' : '[Q] SPAWN MENÜSÜ') + ' · silah · NPC · pill' + (me && me.pill && npcKind(me.pill) ? '  ·  ŞU AN: ' + npcKind(me.pill).n.toLocaleUpperCase('tr-TR') : '');
     ctx.font = 'bold 12px ' + FONT; const tw = ctx.measureText(tl(info)).width + 24; panel(cx - tw / 2, y + 50, tw, 20, 0.8); txt(info, cx, y + 60, 12, PAL.gold, 'center');
+    UIS.topR = cx + Math.max(90, tw / 2); UIS.topB = y + 72; // öldürme akışı bunun altına iner (07c)
     return;
   }
   const sc = A.m === 'sn' ? [Math.floor(A.sc[0]), Math.floor(A.sc[1])] : arScores();
@@ -213,7 +214,7 @@ function arTopBar(me) {
   txt(S.phase === 'end' || S.phase === 'over' ? '—' : fmtTime(S.phaseT), cx, y + 21, 26, PAL.white, 'center');
   txt(S.phase === 'buy' ? 'HAZIRLAN' : AR_NAMES[A.m], cx, y + 40, 11, S.phase === 'buy' ? PAL.gold : PAL.dim, 'center');
   const bw = 150;
-  for (const [team, dir, col] of [[mt, -1, PAL.teal], [et, 1, PAL.red]]) {
+  for (const [team, dir, col] of [[mt, -1, TC.a], [et, 1, TC.e]]) {
     const x0 = dir < 0 ? cx - 76 - bw : cx + 76;
     ctx.fillStyle = 'rgba(10,14,20,0.8)'; ctx.fillRect(x0, y, bw, 48);
     if (A.m === 'sn') {
@@ -232,6 +233,7 @@ function arTopBar(me) {
   let info = '';
   if (A.m === 'sn' && A.z) info = (A.own === -1 ? 'BÖLGE BOŞ' : A.own === 2 ? 'BÖLGE ÇEKİŞMELİ' : A.own === mt ? 'BÖLGE SİZDE' : 'BÖLGE RAKİPTE') + ' · yer değişimine ' + Math.max(0, Math.ceil(A.zt)) + ' sn';
   else if (A.m === 'gg' && me) { const l = ggLv(me), w = GG_ORDER[l], nx = GG_ORDER[l + 1]; info = 'SİLAH ' + (l + 1) + '/' + GG_ORDER.length + ': ' + WEAPONS[w].name + (nx ? '  →  ' + WEAPONS[nx].name : '  ·  KILIÇLA ÖLDÜR VE KAZAN'); }
+  UIS.topR = cx + 76 + bw; UIS.topB = info ? y + 76 : y + 50; // öldürme akışı bunun altına iner (07c)
   if (info) { ctx.font = 'bold 12px ' + FONT; const tw = ctx.measureText(tl(info)).width + 24; panel(cx - tw / 2, y + 54, tw, 20, 0.8); txt(info, cx, y + 64, 12, A.m === 'sn' ? snColCss(me) : PAL.gold, 'center'); }
 }
 function snColCss(me) { const c = snZoneCol(me); return 'rgb(' + c.map(v => Math.round(v * 255)).join(',') + ')'; }

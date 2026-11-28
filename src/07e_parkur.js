@@ -180,14 +180,14 @@ function drawPkHUD(dt, me, v) {
   drawPkTags(me, v);
   const m = PKMAP, st = pkStandings(), cx = W / 2, sm = IS_TOUCH ? 0.85 : 1;
   // üst orta: raunt, harita, süre
-  const ty0 = IS_TOUCH ? 46 : 10; // dokunmatikte üstteki düğme sırasının altında
+  const ty0 = IS_TOUCH ? tT(46) : 10; // dokunmatikte üstteki düğme sırasının altında
   panel(cx - 120, ty0, 240, 52, 0.9);
   let tt = S.phase === 'buy' ? '—' : S.phase === 'live' ? fmtTime2(S.time - (S.pk ? S.pk.t0 : 0)) : '—';
   txt(tt, cx, ty0 + 20, 24, PAL.white, 'center');
   txt('PARKUR ' + S.round + '/' + PK_ROUNDS + ' · ' + m.name, cx, ty0 + 42, 11, PAL.gold, 'center');
   if (S.phase === 'live' && S.phaseT < 30) txt('KALAN ' + Math.ceil(S.phaseT) + ' sn', cx, ty0 + 64, 12, PAL.red, 'center');
   // sol üst: sıralama (bu raunt) + raunt galibiyetleri
-  const x0 = 12, y0 = IS_TOUCH ? 48 : 12, rows = Math.min(st.length, IS_TOUCH ? 6 : 10), rw = 220 * sm;
+  const x0 = 12, y0 = IS_TOUCH ? tT(48) : 12, rows = Math.min(st.length, IS_TOUCH ? 6 : 10), rw = 220 * sm;
   panel(x0, y0, rw, 26 + rows * 21 * sm, 0.82);
   txt('SIRALAMA', x0 + 10, y0 + 13, 11, PAL.dim); txt('🏆', x0 + rw - 12, y0 + 13, 11, PAL.dim, 'right');
   st.slice(0, rows).forEach((p, i) => {
