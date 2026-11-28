@@ -457,6 +457,45 @@ button.adm{border-color:var(--gold)!important;color:var(--gold)!important}
  .cat{margin-bottom:8px}.cat h4{margin-bottom:4px}.cat .row{grid-template-columns:repeat(4,1fr);gap:6px}
  .item .is{min-height:0;font-size:10px;margin:2px 0 4px}.item .ip{font-size:13px}
 }
+/* maç kuralları (08h): oylama kutusu, ESC menüsü bölümü, maç sonu notu, harita oylaması, ajan yasaklama */
+#voteBox{position:fixed;left:14px;top:50%;transform:translateY(-50%);z-index:21;width:min(310px,44vw);background:rgba(15,25,35,.93);border:1px solid rgba(245,196,81,.5);border-left:4px solid var(--gold);padding:9px 12px;pointer-events:none}
+#voteBox .vt{font-weight:800;letter-spacing:.14em;font-size:14px;color:var(--gold)}
+#voteBox .vs{font-size:12px;letter-spacing:.05em;color:var(--white);margin-top:4px;line-height:1.4}
+#voteBox .vb{display:none;gap:8px;margin-top:8px}
+#voteBox .vb button{flex:1;margin:0;padding:10px 0;font-size:13px;pointer-events:auto}
+body.touch #voteBox{left:50%;transform:translateX(-50%);top:118px;width:min(340px,62vw)}
+.pmrules{margin-top:12px;padding-top:4px;border-top:1px solid rgba(236,232,225,.12)}
+#pause .pmrow{display:flex;gap:8px}
+#pause .pmrow button{flex:1;width:auto;margin-top:8px;padding:11px 6px;font-size:13px;letter-spacing:.06em}
+#pause .pmrow .kh{margin-left:6px}
+.pmvote{border:1px solid rgba(245,196,81,.55);background:rgba(245,196,81,.07);padding:8px 10px;margin-top:8px}
+.pmvote>div:first-child{font-size:12px;letter-spacing:.08em;color:var(--gold);line-height:1.4}
+.pmlbl{font-size:11px;letter-spacing:.2em;color:var(--dim);margin:6px 0 0}
+.pmkick{display:flex;flex-wrap:wrap;gap:6px}
+#pause .pmkick button{flex:1 1 40%;width:auto;margin-top:6px;padding:8px 10px;font-size:12px;border-color:rgba(255,70,85,.45);color:#ff8a94}
+#pause .panel{max-height:calc(100vh - 16px);overflow-y:auto}
+#endNote{font-size:14px;letter-spacing:.16em;color:var(--gold);margin:-8px 0 12px}
+#endNote:empty{display:none}
+.mvh{font-size:11px;letter-spacing:.12em;color:var(--gold);margin:4px 0 6px;line-height:1.4}
+.mvg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+button.mvc{margin:0;padding:0;text-align:left;text-transform:none;letter-spacing:.04em;clip-path:none;display:flex;flex-direction:column;overflow:hidden;min-height:74px;border-color:rgba(236,232,225,.18)}
+.mvc .mvp{height:18px;width:100%;flex:none}
+.mvc .mvn{font-size:12px;font-weight:800;letter-spacing:.1em;padding:4px 7px 0}
+.mvc .mvd{font-size:10px;color:var(--dim);font-weight:400;margin:2px 7px 5px;line-height:1.25;max-height:2.5em;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.mvc .mvk{position:absolute;right:4px;top:2px;font-size:11px;font-weight:800;background:rgba(15,25,35,.88);padding:0 6px;color:var(--gold)}
+.mvc .mvk:empty{display:none}
+button.mvc.mine{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold) inset}
+button.mvc.top .mvn{color:var(--teal)}
+@media (max-width:700px){.mvg{grid-template-columns:repeat(3,1fr)}}
+@media (max-height:440px){button.mvc{min-height:50px}.mvc .mvd{-webkit-line-clamp:1;max-height:1.25em}.mvc .mvp{height:10px}}
+.agent{position:relative}
+.agent .bc{position:absolute;top:4px;right:5px;font-size:11px;color:#fff;background:var(--red);padding:0 5px}
+.agent .bc:empty,.agent .bx{display:none}
+.agent.banned{pointer-events:none;border-color:rgba(255,70,85,.5);background:rgba(40,10,16,.9)}
+.agent.banned .ic,.agent.banned .nm,.agent.banned .rl{opacity:.3;filter:grayscale(.9)}
+.agent.banned .bx{display:block;position:absolute;left:4%;right:4%;top:40%;font-style:normal;font-weight:900;font-size:11px;letter-spacing:.2em;color:#fff;background:rgba(255,70,85,.9);transform:rotate(-12deg);padding:2px 0}
+#scr-select.ban .agent.sel{border-color:var(--red);box-shadow:0 0 0 2px var(--red) inset}
+#scr-select.ban #selTimer,#scr-select.ban #selH{color:var(--red)}
 </style>
 </head>
 <body>
@@ -531,6 +570,7 @@ button.adm{border-color:var(--gold)!important;color:var(--gold)!important}
       <div><label>BOT ZORLUĞU</label><select id="spDiff"><option value="kolay">Kolay</option><option value="normal" selected>Normal</option><option value="zor">Zor</option></select></div>
       <div id="spSideRow"><label>İLK YARI TARAFI</label><select id="spSide"><option value="atk">Saldıran (Bomba sende)</option><option value="def">Savunan</option></select></div>
       <div id="spMapRow"><label>HARİTA</label><select id="spMap"></select></div>
+      <div id="spBanRow" style="grid-column:1/3"><label>AJAN YASAKLAMA</label><select id="spBan"><option value="0">KAPALI</option><option value="1">AÇIK · ajan seçiminden önce her takım 1 ajan yasaklar</option></select></div>
       <div style="grid-column:1/3" class="note" id="spMapNote"></div>
     </div>
     <div class="row-btn"><button data-back="scr-play" class="ghost">GERİ</button><button id="btnSpGo" class="primary">AJAN SEÇİMİ</button></div>
@@ -563,8 +603,10 @@ button.adm{border-color:var(--gold)!important;color:var(--gold)!important}
       <div><label>BOT ZORLUĞU</label><select id="lbDiff"><option value="kolay">Kolay</option><option value="normal" selected>Normal</option><option value="zor">Zor</option></select></div>
       <div style="grid-column:1/3"><label>OYUN MODU</label><select id="lbMode"><option value="bomb">KLASİK · 5v5 taktik bomba maçı</option><option value="gg">SİLAH YARIŞI · her öldürmede yeni silah</option><option value="sn">SÜPERNOVA · bölgeyi tut, puan topla</option><option value="fr">SERBEST · görev yok: dolaş, NPC çıkar, pill kullan</option><option value="pk">PARKUR · kılıçla engel yarışı (5 parkur)</option></select></div>
       <div style="grid-column:1/3" id="lbMapRow"><label>HARİTA</label><select id="lbMap"></select></div>
+      <div style="grid-column:1/3" id="lbVote" class="hidden"><div class="mvh">HARİTA OYLAMASI · bir karta dokunarak oy ver — en çok oy alan harita oynanır</div><div id="lbVoteG" class="mvg"></div></div>
       <div style="grid-column:1/3"><button id="lbFF" type="button" class="fftog">TAKIM ATEŞİ: AÇIK</button></div>
       <div style="grid-column:1/3"><label><input type="checkbox" id="lbFill" checked style="width:auto;margin-right:8px;vertical-align:middle">BOŞ SLOTLARI BOTLARLA DOLDUR</label></div>
+      <div style="grid-column:1/3" id="lbBanRow"><label><input type="checkbox" id="lbBan" style="width:auto;margin-right:8px;vertical-align:middle">AJAN YASAKLAMA (ajan seçiminden önce her takım 1 ajan yasaklar)</label></div>
       <div style="grid-column:1/3"><label><input type="checkbox" id="lbPubChk" style="width:auto;margin-right:8px;vertical-align:middle">🌐 HERKESE AÇIK SUNUCU (rastgele oyuncular katılabilir)</label></div>
     </div>
     <div id="lbChat"><div id="lbChatLog"></div><div class="lbcrow"><input id="lbChatIn" maxlength="120" autocomplete="off" enterkeyhint="send" placeholder="Lobiye mesaj yaz, Enter ile gönder"><button id="lbChatSend">GÖNDER</button><button id="lbMic" class="ghost">🎤 BAS-KONUŞ (0)</button></div></div>
@@ -595,7 +637,7 @@ button.adm{border-color:var(--gold)!important;color:var(--gold)!important}
 </div>
 
 <div id="scr-select" class="screen hidden">
-  <div class="selhead"><div><h2>AJANINI SEÇ</h2><small id="selSide"></small></div><div id="selTimer">30</div></div>
+  <div class="selhead"><div><h2 id="selH">AJANINI SEÇ</h2><small id="selSide"></small></div><div id="selTimer">30</div></div>
   <div class="selbody">
     <div><label>TAKIMIN</label><div id="selTeam"></div></div>
     <div id="selGrid"></div>
@@ -627,7 +669,9 @@ button.adm{border-color:var(--gold)!important;color:var(--gold)!important}
       <tr><td>OYUN KOLU</td><td>PlayStation kolu (DualShock 4 / DualSense) ya da başka bir kol: telefona veya bilgisayara Bluetooth ile bağla, bir tuşa bas. Sol çubuk hareket · sağ çubuk bakış · R2 ateş · L2 nişan · ✕ zıpla · ○ eğil · □ şarjör · △ silah değiştir · L1 / R1 / ↑ yetenekler ve ulti · ↓ kullan · ← mağaza · → bomba · OPTIONS menü. Menülerde yön tuşları + ✕ seç, ○ geri. Hassasiyet, titreşim ve nişan yardımı: AYARLAR → OYUN KOLU</td></tr>
     </table>
     <h3>MAÇ</h3>
-    <p>İki takım: Saldıranlar ve Savunanlar. Maç <b>20 raunt</b> sürer; <b>10. rauntten sonra</b> taraflar değişir ve ekonomi sıfırlanır. 20 raunt sonunda daha çok raunt kazanan takım maçı alır (10–10 berabere). Saldıranlar bombayı A veya B bölgesine kurar; kurulan bomba (C4) haritaya göre 45–50 saniyede patlar; raunt 100 saniyedir. Savunanlar 7 saniyede imha eder (yarıda bırakılırsa 3.5 sn'den devam eder).</p>
+    <p>İki takım: Saldıranlar ve Savunanlar. Maç <b>20 raunt</b> sürer; <b>10. rauntten sonra</b> taraflar değişir ve ekonomi sıfırlanır. 20 raunt sonunda daha çok raunt kazanan takım maçı alır; 10–10 olursa <b>UZATMA</b> başlar. Saldıranlar bombayı A veya B bölgesine kurar; kurulan bomba (C4) haritaya göre 45–50 saniyede patlar; raunt 100 saniyedir. Savunanlar 7 saniyede imha eder (yarıda bırakılırsa 3.5 sn'den devam eder).</p>
+    <h3>UZATMA, TAKTİK MOLA VE OYLAMALAR</h3>
+    <p><b>UZATMA:</b> 10–10'da her uzatma rauntunda herkesin ekonomisi sıfırlanır ve ¤5000 alır, taraflar her raunt değişir; <b>iki farkla</b> öne geçen takım kazanır. 6 uzatma rauntunda kazanan çıkmazsa sonraki raunt <b>ALTIN RAUNT</b>tur: kazanan maçı alır. <b>TAKTİK MOLA (Y):</b> her takımın maç başına 2 hakkı var; sonraki satın alma evresi 30 sn uzar. <b>TESLİM OL (U'ya iki kez bas ya da ESC menüsü):</b> 4. rauntten itibaren, takım başına 3 rauntta bir; takımdaki bütün oyuncular EVET derse maç kaybedilir. <b>OYUNCU ATMA (ESC menüsü):</b> çok oyunculu odada host dışındaki bir oyuncu için; diğer oyuncuların çoğunluğu EVET derse atılır, yerine bot geçer. Oy vermek için <b>K</b> (EVET) / <b>L</b> (HAYIR), telefonda kutudaki düğmeler, kolda OPTIONS menüsü. Lobide harita <b>OYLAMA</b> seçilirse herkes harita kartlarına oy verir; <b>AJAN YASAKLAMA</b> açıksa ajan seçiminden önce her takım bir ajanı yasaklar.</p>
     <h3>TAKIM ATEŞİ</h3>
     <p>Mermiler ve kılıç takım arkadaşlarına da işler. Takım arkadaşını vurursan ekranın altında uyarı çıkar; takım arkadaşını öldürmek ödül vermez. Online odada <b>TAKIM ATEŞİ</b> düğmesine tek tıklayarak kapatabilirsin (lobide ya da maç sırasında ESC menüsünde; yalnızca odayı kuran değiştirir).</p>
     <h3>İMHA KİTİ</h3>
@@ -677,7 +721,9 @@ button.adm{border-color:var(--gold)!important;color:var(--gold)!important}
       <tr><td>CONTROLLER</td><td>PlayStation controller (DualShock 4 / DualSense) or any other gamepad: pair it with your phone or computer via Bluetooth and press a button. Left stick move · right stick look · R2 fire · L2 aim · ✕ jump · ○ crouch · □ reload · △ switch weapon · L1 / R1 / ↑ abilities and ultimate · ↓ use · ← shop · → bomb · OPTIONS menu. In menus: D-pad + ✕ select, ○ back. Sensitivity, vibration and aim assist: SETTINGS → CONTROLLER</td></tr>
     </table>
     <h3>MATCH</h3>
-    <p>Two teams: Attackers and Defenders. A match lasts <b>20 rounds</b>; sides swap <b>after round 10</b> and the economy resets. After 20 rounds the team with more round wins takes the match (10–10 is a draw). Attackers plant the bomb at site A or B; it detonates after 45–50 s depending on the map; a round lasts about 100 s. Defenders defuse in 7 s (resumes from 3.5 s if interrupted halfway).</p>
+    <p>Two teams: Attackers and Defenders. A match lasts <b>20 rounds</b>; sides swap <b>after round 10</b> and the economy resets. After 20 rounds the team with more round wins takes the match; at 10–10 <b>OVERTIME</b> starts. Attackers plant the bomb at site A or B; it detonates after 45–50 s depending on the map; a round lasts about 100 s. Defenders defuse in 7 s (resumes from 3.5 s if interrupted halfway).</p>
+    <h3>OVERTIME, TACTICAL TIMEOUT AND VOTES</h3>
+    <p><b>OVERTIME:</b> at 10–10 every overtime round resets everyone's economy to ¤5000 and the sides swap every round; the first team to lead by <b>two</b> wins. If 6 overtime rounds produce no winner, the next round is the <b>GOLDEN ROUND</b>: whoever wins it wins the match. <b>TACTICAL TIMEOUT (Y):</b> each team has 2 per match; the next buy phase lasts 30 s longer. <b>SURRENDER (press U twice or use the ESC menu):</b> from round 4, once every 3 rounds per team; if every player on the team votes YES the match is lost. <b>KICK (ESC menu):</b> in an online room, for any player except the host; if a majority of the other players vote YES the player is removed and a bot takes over. Vote with <b>K</b> (YES) / <b>L</b> (NO), the buttons in the box on phones, or the OPTIONS menu on a controller. If the lobby map is set to <b>VOTE</b>, everyone votes on map cards; with <b>AGENT BAN</b> on, each team bans one agent before agent select.</p>
     <h3>FRIENDLY FIRE</h3>
     <p>Bullets and the sword also hurt teammates; a warning appears at the bottom of the screen. In an online room the host can turn it off with one click on the <b>FRIENDLY FIRE</b> button (in the lobby, or in the ESC menu during the match).</p>
     <h3>DEFUSE KIT</h3>
@@ -712,6 +758,7 @@ button.adm{border-color:var(--gold)!important;color:var(--gold)!important}
 </div>
 
 <div id="emoteBox" class="hidden"></div>
+<div id="voteBox" class="hidden" data-noi18n><div class="vt" id="voteT"></div><div class="vs" id="voteS"></div><div class="vb" id="voteB"><button id="voteY" class="primary">EVET</button><button id="voteN">HAYIR</button></div></div>
 <div id="chatBox" class="hidden"><b>SOHBET</b><input id="chatIn" maxlength="120" autocomplete="off" enterkeyhint="send" placeholder="Mesajını yaz, Enter ile gönder · Esc kapat"></div>
 
 <div id="pause" class="overlay hidden">
@@ -720,6 +767,12 @@ button.adm{border-color:var(--gold)!important;color:var(--gold)!important}
     <button id="btnQuit" class="primary">OYUNDAN ÇIK <span class="kh">ENTER</span></button>
     <div class="quitsub">Maçı bırakıp ana menüye dönersin</div>
     <button id="btnResume" class="ghost">MAÇA DÖN <span class="kh">ESC</span></button>
+    <div id="pmRules" class="pmrules hidden" data-noi18n>
+      <div id="pmVote" class="pmvote hidden"><div id="pmVoteT"></div><div class="pmrow"><button id="pmYes" class="primary">EVET</button><button id="pmNo">HAYIR</button></div></div>
+      <div class="pmrow" id="pmRow"><button id="pmTmo">TAKTİK MOLA</button><button id="pmSur" class="exit">TESLİM OL</button></div>
+      <div id="pmNote" class="quitsub"></div>
+      <div id="pmKick" class="hidden"><div class="pmlbl">OYUNCU ATMA OYLAMASI</div><div id="pmKickL" class="pmkick"></div></div>
+    </div>
     <div class="sens">HASSASİYET <input type="range" id="sensR" min="0.2" max="3" step="0.05" value="1"><span id="sensV">1.00</span></div>
     <button id="btnPauseSet">AYARLAR</button>
     <button id="btnPauseAdm" class="adm hidden">🛡 ADMİN PANELİ</button>
@@ -909,6 +962,7 @@ button.adm{border-color:var(--gold)!important;color:var(--gold)!important}
   <div class="panel" style="width:min(720px,94vw)">
     <div id="endTitle">ZAFER</div>
     <div id="endScore">5 — 3</div>
+    <div id="endNote"></div>
     <div id="endGems"></div>
     <table id="endTable"></table>
     <button id="btnEndMenu" class="primary">ANA MENÜ</button>
@@ -4262,7 +4316,7 @@ const PUB = {
       ui.status('Uygun açık oda yok — yeni bir açık sunucu kuruluyor…');
       await new Promise(res => hostCreate(name, () => {
         if (this.cancelled) { netShutdown(); res(); return; }
-        NET.lobby.cfg.map = -1; // açık odalarda harita her maç rastgele
+        NET.lobby.cfg.map = MAP_VOTE; // açık odalarda harita oylamayla seçilir (oy yoksa rastgele) — 06c
         this.start(); ui.hosted(); res();
       }, err => { ui.fail(err); netShutdown(); res(); }));
     } finally { this.searching = false; }
@@ -4771,7 +4825,9 @@ function newState(cfg) {
     players: [], pmap: {}, proj: [], areas: [], deps: [], beams: [], twalls: [], orbs: [], heal: [], corpses: [],
     bomb: { state: 'none', carrier: null, x: 0, y: 0, t: 0, site: null, defuser: null, prog: 0, half: false },
     cards: [], rb: [],
-    evq: [], nid: 1, matchWinner: null, lastResult: null, known: [{}, {}], plan: null, planted: false, stepT: 0
+    evq: [], nid: 1, matchWinner: null, lastResult: null, known: [{}, {}], plan: null, planted: false, stepT: 0,
+    // maç kuralları (03e): uzatma, taktik mola, oylamalar
+    ot: 0, gold: false, tmo: [TMO_MAX, TMO_MAX], tmoQ: [0, 0], tmoOn: null, vote: null, surLast: [-99, -99], surr: -1
   };
 }
 const getP = id => (S && id !== null && id !== undefined) ? S.pmap[id] : null;
@@ -4823,7 +4879,10 @@ function startRound() {
     S.lossStreak = [0, 0];
     emit({ k: 'msg', big: 'TARAF DEĞİŞİMİ', small: 'Ekonomi sıfırlandı · ulti puanları korunur' });
   }
+  const bm = bombOn();
+  if (bm) otRoundStart(); // uzatma: her raunt taraf değişir, herkese sabit kredi (03e)
   S.phase = 'buy'; S.phaseT = BUY_TIME + (S.round === 1 ? INTRO_TIME : 0); S.planted = false; S.lastResult = null; // 1. raunt: sinematik giriş süresi eklenir
+  if (bm) tmoRoundStart(); else S.tmoOn = null; // bekleyen taktik mola: satın alma +30 sn (03e)
   S.proj.length = 0; S.areas.length = 0; S.deps.length = 0; S.beams.length = 0; S.corpses.length = 0;
   S.cards = []; S.rb = (MAPDATA.reboot || []).map(() => ({ cd: 0 }));
   clearTempWalls();
@@ -4856,7 +4915,7 @@ function startRound() {
   }
   if (arOn()) arSetup(); // SİLAH YARIŞI / SÜPERNOVA (03c): bombasız, yeniden doğmalı tek raunt
   S.plan = makeRoundPlan();
-  emit({ k: 'round', n: S.round });
+  emit({ k: 'round', n: S.round, ot: S.ot | 0, gd: S.gold ? 1 : 0 });
 }
 function endRound(win, reason) {
   if (S.phase === 'end' || S.phase === 'over') return;
@@ -4872,12 +4931,13 @@ function endRound(win, reason) {
     p.plantT = 0; p.defT = 0;
   }
   S.lastResult = { win, reason };
-  if (S.round >= MATCH_ROUNDS) S.matchWinner = S.score[0] > S.score[1] ? 0 : S.score[1] > S.score[0] ? 1 : -1; // -1 = berabere
+  { const mw = otMatchEnd(win); if (mw !== null) S.matchWinner = mw; } // 10–10: uzatma · uzatmada 2 fark / altın raunt (03e)
   emit({ k: 'rend', w: win, r: reason });
 }
 
 /* ---------- ANA SİMÜLASYON ADIMI (host) ---------- */
 function hostTick(dt) {
+  if (S.vote) voteTick(); // oylama süresi (03e) — her modda
   if (PKMAP && pkOn()) { pkHostTick(dt); return; }
   if (arOn()) { arHostTick(dt); return; } // arena modları (03c)
   S.time += dt;
@@ -6376,6 +6436,160 @@ function frClientNpcs(arr) {
 }
 
 /* =====================================================================
+   03e · MAÇ KURALLARI (host / tek oyunculu otoriter; istemci anlık görüntüden 'mr' alır)
+   · UZATMA (yalnızca klasik bomba modu): 10–10'da maç bitmez. Her uzatma rauntunda herkesin
+     ekonomisi sıfırlanır ve ¤5000 alır, taraflar her raunt değişir; iki farkla öne geçen kazanır.
+     6 uzatma rauntunda kazanan çıkmazsa sonraki raunt ALTIN RAUNT: kazanan maçı alır.
+   · TAKTİK MOLA: her takımın maç başına 2 hakkı. İstek sonraki satın alma evresinin başında
+     geçerli olur: satın alma +30 sn, herkese "TAKTİK MOLA — <TAKIM>" bandı. Botlar istemez.
+   · TESLİM OYLAMASI: 4. rauntten itibaren, takım başına 3 rauntta bir. Takımdaki bütün insan
+     oyuncular EVET derse geçer (tek insan tek başına teslim olabilir); 20 sn, HAYIR / süre = red.
+   · OYUNCU ATMA OYLAMASI (çok oyunculu, her modda): host dışındaki bir insan oyuncu için;
+     hedef dışındaki insanların salt çoğunluğu EVET derse oyuncu atılır, yerine bot geçer.
+   İstemciler {t:'act', a:'tmo' | 'vsur' | 'vkick' | 'vote'} gönderir, host doğrular.
+   ===================================================================== */
+const OT_CREDITS = 5000, OT_GOLD = 6, TMO_MAX = 2, TMO_TIME = 30, VOTE_TIME = 20, SUR_FROM = 4, SUR_EVERY = 3, KICK_CD = 45;
+function bombOn() { return !!(S && S.cfg) && modeOf(S.cfg.mode) === 'bomb'; }
+function isHuman(p) { return !!p && !p.isBot && p.ctrl !== 'bot'; }
+function voteHumans(team) { return S ? S.players.filter(p => isHuman(p) && (team === undefined || p.team === team)) : []; }
+function msgTo(p, small) { if (p) emit({ k: 'msg', to: p.id, small }); }
+
+/* ---------- UZATMA ---------- */
+/* startRound içinde (taraf değişimi ve doğuşlardan önce) */
+function otRoundStart() {
+  if (S.round <= MATCH_ROUNDS) { S.ot = 0; S.gold = false; return; }
+  S.ot = S.round - MATCH_ROUNDS; S.gold = S.ot > OT_GOLD;
+  S.swapped = !S.swapped; // her uzatma rauntunda taraf değişir
+  S.lossStreak = [0, 0];
+  for (const p of S.players) { resetEconomy(p); p.credits = OT_CREDITS; } // iki takım da eşit: sabit kredi, ulti puanı korunur
+}
+/* endRound içinde: maçın kazananı (null = devam) */
+function otMatchEnd(win) {
+  if (S.round < MATCH_ROUNDS) return null;
+  const d = S.score[0] - S.score[1];
+  if (!S.ot) {
+    if (d) return d > 0 ? 0 : 1;
+    if (!bombOn()) return -1;
+    emit({ k: 'msg', small: S.score[0] + '–' + S.score[1] + ' · UZATMAYA GİDİLİYOR!' });
+    return null;
+  }
+  if (S.gold) return win; // altın raunt: kazanan maçı alır
+  return Math.abs(d) >= 2 ? (d > 0 ? 0 : 1) : null;
+}
+
+/* ---------- TAKTİK MOLA ---------- */
+function hostTimeout(p) {
+  if (!bombOn() || !isHuman(p) || S.phase === 'over' || S.matchWinner !== null) return;
+  const t = p.team;
+  if (S.tmo[t] <= 0) { msgTo(p, 'TAKIMININ TAKTİK MOLA HAKKI KALMADI'); return; }
+  if (S.tmoQ[t]) { msgTo(p, 'TAKTİK MOLA ZATEN İSTENDİ — SONRAKİ SATIN ALMA EVRESİNDE'); return; }
+  S.tmoQ[t] = 1;
+  emit({ k: 'msg', team: t, small: p.name + ' TAKTİK MOLA İSTEDİ — SONRAKİ SATIN ALMA EVRESİ +' + TMO_TIME + ' SN' });
+  emit({ k: 'msg', team: 1 - t, small: 'RAKİP TAKIM TAKTİK MOLA İSTEDİ' });
+}
+/* startRound içinde (satın alma süresi ayarlandıktan sonra): bekleyen molalar başlar */
+function tmoRoundStart() {
+  const on = [];
+  for (const t of [0, 1]) if (S.tmoQ[t]) { S.tmoQ[t] = 0; if (S.tmo[t] > 0) { S.tmo[t]--; on.push(t); } }
+  S.tmoOn = on.length ? on : null;
+  if (on.length) { S.phaseT += TMO_TIME * on.length; emit({ k: 'tmo', t: on }); }
+}
+
+/* ---------- OYLAMALAR (teslim / oyuncu atma) ---------- */
+function voteOk(p) { return !!S && isHuman(p) && S.phase !== 'over' && S.matchWinner === null; }
+function hostSurrender(p) {
+  if (!bombOn() || !voteOk(p)) return;
+  if (S.vote) { msgTo(p, 'BAŞKA BİR OYLAMA SÜRÜYOR'); return; }
+  if (S.round < SUR_FROM) { msgTo(p, 'TESLİM OYLAMASI ' + SUR_FROM + '. RAUNTTEN İTİBAREN AÇILABİLİR'); return; }
+  const left = S.surLast[p.team] + SUR_EVERY - S.round;
+  if (left > 0) { msgTo(p, 'TAKIMIN 3 RAUNTTA BİR TESLİM OYLAMASI AÇABİLİR · ' + left + ' RAUNT SONRA'); return; }
+  S.surLast[p.team] = S.round;
+  voteStart({ k: 'sur', team: p.team, el: voteHumans(p.team).map(q => q.id) }, p);
+}
+function hostKickVote(p, tid) {
+  if (NET.mode !== 'host' || !voteOk(p)) return; // yalnızca çok oyunculu odada
+  const t = S.pmap[tid];
+  if (!t || t.id === 'h' || t.id === p.id || !isHuman(t)) { msgTo(p, 'BU OYUNCU İÇİN ATMA OYLAMASI AÇILAMAZ'); return; }
+  if (S.vote) { msgTo(p, 'BAŞKA BİR OYLAMA SÜRÜYOR'); return; }
+  if (S.time < (p._kickT || 0)) { msgTo(p, 'YENİ ATMA OYLAMASI İÇİN ' + Math.ceil(p._kickT - S.time) + ' SN BEKLE'); return; }
+  p._kickT = S.time + KICK_CD;
+  voteStart({ k: 'kick', tgt: t.id, team: -1, el: voteHumans().filter(q => q.id !== t.id).map(q => q.id) }, p);
+}
+function voteStart(v, p) {
+  v.by = p.id; v.y = [p.id]; v.n = []; v.end = S.time + VOTE_TIME; // başlatan EVET sayılır
+  S.vote = v;
+  const t = v.tgt ? S.pmap[v.tgt] : null;
+  emit({ k: 'vote', s: 'start', v: v.k, tm: v.team, by: p.name, tg: t ? t.name : '' });
+  voteCheck();
+}
+function hostVote(p, yes) {
+  const v = S && S.vote;
+  if (!v || !p || !v.el.includes(p.id) || v.y.includes(p.id) || v.n.includes(p.id)) return;
+  (yes ? v.y : v.n).push(p.id);
+  voteCheck();
+}
+function voteCheck() {
+  const v = S.vote; if (!v) return;
+  // maçtan ayrılan (bota dönen) oyuncu oy veremez: seçmenlerden düşer
+  v.el = v.el.filter(id => isHuman(S.pmap[id]));
+  v.y = v.y.filter(id => v.el.includes(id)); v.n = v.n.filter(id => v.el.includes(id));
+  if (v.k === 'kick' && !isHuman(S.pmap[v.tgt])) { voteEnd(false, 'x'); return; } // hedef zaten ayrıldı
+  const n = v.el.length;
+  if (!n) { voteEnd(false, 'x'); return; }
+  if (v.k === 'sur') { // oybirliği
+    if (v.n.length) voteEnd(false);
+    else if (v.y.length >= n) voteEnd(true);
+  } else { // salt çoğunluk
+    if (v.y.length * 2 > n) voteEnd(true);
+    else if ((n - v.n.length) * 2 <= n) voteEnd(false);
+  }
+}
+/* hostTick başında (her modda) */
+function voteTick() {
+  const v = S.vote; if (!v) return;
+  if (S.phase === 'over') { voteEnd(false, 'x'); return; }
+  if (S.time >= v.end) { voteEnd(false, 't'); return; }
+  if (((S._vtk = (S._vtk | 0) + 1) % 20) === 0) voteCheck();
+}
+function voteEnd(pass, why) {
+  const v = S.vote; if (!v) return;
+  S.vote = null;
+  const t = v.tgt ? S.pmap[v.tgt] : null;
+  if (why !== 'x') emit({ k: 'vote', s: pass ? 'pass' : why === 't' ? 'time' : 'fail', v: v.k, tm: v.team, tg: t ? t.name : '', y: v.y.length, n: v.el.length });
+  if (!pass) return;
+  if (v.k === 'sur') surrenderMatch(v.team);
+  else kickByVote(v.tgt);
+}
+function surrenderMatch(team) {
+  if (!S || S.phase === 'over' || S.matchWinner !== null) return;
+  S.surr = team; S.matchWinner = 1 - team;
+  S.phase = 'over'; S.phaseT = 0;
+  for (const p of S.players) { p.plantT = 0; p.defT = 0; p.rbT = 0; }
+  emit({ k: 'over', w: S.matchWinner, sur: team });
+}
+function kickByVote(id) {
+  const p = S.pmap[id]; if (!p) return;
+  emit({ k: 'msg', small: p.name + ' OYLAMAYLA MAÇTAN ATILDI' });
+  if (NET.mode !== 'host') return;
+  hostKick(id, 'Oyuncu oylamasıyla maçtan atıldın.'); // istemciye bildirilir, bağlantı kapanır → hostDrop: yerine bot geçer
+  setTimeout(() => { const c = NET.conns[id]; if (c) hostDrop(c); }, 400);
+}
+
+/* ---------- anlık görüntü (istemciye) ---------- */
+function rulesSnap() {
+  const v = S.vote;
+  return { ot: S.ot | 0, gd: S.gold ? 1 : 0, tm: S.tmo, tq: S.tmoQ, to: S.tmoOn || 0, sl: S.surLast, su: S.surr,
+    vo: v ? { k: v.k, tm: v.team, tg: v.tgt || '', by: v.by, el: v.el, y: v.y, n: v.n, e: r2(v.end) } : 0 };
+}
+function rulesApply(m) {
+  if (!m || !S) return;
+  S.ot = m.ot | 0; S.gold = !!m.gd; S.tmo = m.tm || [0, 0]; S.tmoQ = m.tq || [0, 0]; S.tmoOn = m.to || null;
+  S.surLast = m.sl || [-99, -99]; S.surr = m.su === undefined || m.su === null ? -1 : m.su;
+  const v = m.vo;
+  S.vote = v ? { k: v.k, team: v.tm, tgt: v.tg, by: v.by, el: v.el || [], y: v.y || [], n: v.n || [], end: +v.e || 0 } : null;
+}
+
+/* =====================================================================
    04 · AJAN YETENEKLERİ (10 ajan × Q / E / X)
         mermiler (projectile), alanlar (area), cihazlar (deployable),
         huzmeler (beam) ve bunların güncelleme mantığı
@@ -7586,7 +7800,7 @@ function hostCreate(name, onReady, onErr) {
   if (NET.sigTimer) clearInterval(NET.sigTimer);
   NET.sigTimer = setInterval(hostReconnect, 3000);
 }
-function lobbyView() { const L = NET.lobby; return { players: L.players, cfg: L.cfg, code: NET.code, vs: NET.vs || {}, pub: !!L.pub, autoIn: L.autoAt ? Math.max(0, (L.autoAt - Date.now()) / 1000) : 0 }; }
+function lobbyView() { const L = NET.lobby; return { players: L.players, cfg: L.cfg, code: NET.code, vs: NET.vs || {}, pub: !!L.pub, autoIn: L.autoAt ? Math.max(0, (L.autoAt - Date.now()) / 1000) : 0, mv: L.mv || {} }; }
 function broadcastLobby() { broadcast({ t: 'lobby', lobby: lobbyView() }); if (typeof uiRenderLobby === 'function') uiRenderLobby(); }
 function hostRecv(conn, d) {
   if (!d || typeof d !== 'object') return;
@@ -7614,6 +7828,9 @@ function hostRecv(conn, d) {
     case 'lchat': if (conn._pid) lobbyChatHost(conn._pid, d.m); break;
     case 'pick': if (NET.sel) { selApplyPick(conn._pid, d.agent); } break;
     case 'lock': if (NET.sel) { selApplyLock(conn._pid); } break;
+    case 'ban': if (NET.sel) banApplyVote(conn._pid, d.agent); break; // ajan yasaklama oyu (06c)
+    case 'banlock': if (NET.sel) banApplyLock(conn._pid); break;
+    case 'mvote': if (conn._pid) mvHost(conn._pid, d.m); break; // harita oylaması (06c)
     case 'in': {
       if (!G.running || !S) return;
       const p = S.pmap[conn._pid]; if (!p || p.ctrl !== 'remote') return;
@@ -7642,6 +7859,10 @@ function hostRecv(conn, d) {
       else if (d.a === 'drop') dropBomb(p);
       else if (d.a === 'req') requestBomb(p);
       else if (d.a === 'emote') hostEmote(p, d.e);
+      else if (d.a === 'tmo') hostTimeout(p); // maç kuralları (03e): taktik mola, teslim / atma oylaması, oy
+      else if (d.a === 'vsur') hostSurrender(p);
+      else if (d.a === 'vkick') hostKickVote(p, String(d.id || ''));
+      else if (d.a === 'vote') hostVote(p, !!d.y);
       else if (frOn()) frAct(p, d); // serbest mod: silah / NPC / pill istekleri (03d)
       break;
     }
@@ -7665,19 +7886,22 @@ function hostDrop(conn) {
     if (lp) uiToast(lp.name + ' ayrıldı');
   }
 }
-function hostKick(id) { const c = NET.conns[id]; if (c) { netSend(c, { t: 'deny', why: 'Host tarafından çıkarıldın.' }); setTimeout(() => { try { c.close(); } catch (e) { } }, 200); } }
+function hostKick(id, why) { const c = NET.conns[id]; if (c) { netSend(c, { t: 'deny', why: why || 'Host tarafından çıkarıldın.' }); setTimeout(() => { try { c.close(); } catch (e) { } }, 200); } }
 
 /* ---------------- AJAN SEÇİMİ (host/tek oyunculu ortak) ---------------- */
 function selStart(players, cfg) {
-  cfg = Object.assign({}, cfg);
+  cfg = Object.assign({}, cfg); delete cfg.bans;
+  if (cfg.map === MAP_VOTE && cfg.mode !== 'pk') { const L = NET.lobby, m = mapVotePick(L); cfg.mapVote = mvCounts(L)[m]; cfg.map = m; } // harita oylaması (06c)
   if (cfg.map === undefined || cfg.map === null || cfg.map < 0) cfg.map = randi(0, MAPS.length - 1);
   if (cfg.mode === 'pk') cfg.pkSeed = randi(1, 2000000000); // PARKUR: 5 parkur bu tohumdan üretilir
   NET.sel = { players: players.map(p => ({ id: p.id, name: p.name, team: p.team, cos: p.cos })), picks: {}, locks: {}, remain: 35, cfg };
+  banInit(NET.sel); // ajan yasaklama evresi (06c)
   try { PUB.beat(); } catch (e) { } // açık sunucu listesinde "maç başladı" olarak işaretle
   if (NET.selTimer) clearInterval(NET.selTimer);
   let last = Date.now();
   NET.selTimer = setInterval(() => {
     const now = Date.now(); NET.sel.remain -= (now - last) / 1000; last = now;
+    if (NET.sel.ph === 'ban') { if (NET.sel.remain <= 0 || banAllLocked(NET.sel)) banFinish(); else selBroadcast(); return; }
     const allLocked = NET.sel.players.every(p => NET.sel.locks[p.id]);
     if (NET.sel.remain <= 0 || allLocked) { clearInterval(NET.selTimer); NET.selTimer = null; selFinish(); }
     else selBroadcast();
@@ -7686,16 +7910,17 @@ function selStart(players, cfg) {
   if (cfg.mode === 'pk') { clearInterval(NET.selTimer); NET.selTimer = null; selFinish(); } // parkurda ajan seçimi yok (karakter görünüşü rastgele)
 }
 function selTaken(team, agent, exceptId) {
+  if (banBanned(agent)) return true; // yasaklı ajanı kimse alamaz (06c)
   return NET.sel.players.some(p => p.team === team && p.id !== exceptId && NET.sel.picks[p.id] === agent);
 }
 function selApplyPick(id, agent) {
-  const s = NET.sel; if (!s || !AGENTS[agent] || s.locks[id]) return;
+  const s = NET.sel; if (!s || s.ph === 'ban' || !AGENTS[agent] || s.locks[id]) return;
   const pl = s.players.find(p => p.id === id); if (!pl) return;
   if (selTaken(pl.team, agent, id)) return;
   s.picks[id] = agent; selBroadcast();
 }
 function selApplyLock(id) {
-  const s = NET.sel; if (!s || !s.picks[id]) return;
+  const s = NET.sel; if (!s || s.ph === 'ban' || !s.picks[id]) return;
   s.locks[id] = true; selBroadcast();
 }
 function selBroadcast() {
@@ -7726,7 +7951,7 @@ function buildRoster(humans, cfg) {
     let n = roster.filter(r => r.team === team).length;
     const target = cfg.fill ? cfg.teamSize : cfg.mode === 'fr' ? n : Math.max(1, n); // serbest: boş takıma bot eklenmez
     while (n < target) {
-      const used = new Set(roster.filter(r => r.team === team).map(r => r.agent));
+      const used = new Set(roster.filter(r => r.team === team).map(r => r.agent).concat(cfg.bans || [])); // yasaklı ajanlar botlara da verilmez (06c)
       const ag = pick(AGENT_IDS.filter(a => !used.has(a)));
       roster.push({ id: 'b' + (++bn), name: names[(bn - 1) % names.length], team, agent: ag, bot: true, cos: cosRandomBot() });
       n++;
@@ -7769,7 +7994,8 @@ function makeSnapshot() {
     ob: S.orbs, cp: S.corpses, cd: S.cards || [], rb: (S.rb || []).map(r => r2(r.cd)), hl: (S.heal || []).map(h => h.cd > 0 ? 1 : 0), ev: S.evq.slice(),
     pk: S.pk ? { bk: S.pk.bk, fin: S.pk.fin, w: S.pk.winner, c: S.pk.champ, t0: r2(S.pk.t0) } : 0,
     np: S.npcs ? S.npcs.map(n => [n.id, n.k, r1(n.x), r1(n.y), Math.ceil(n.hp || 0)]) : 0, nk: pakMeta(S.npcK),
-    am: S.arena ? { m: S.arena.m, sc: S.arena.sc.map(r1), z: S.arena.z, zi: S.arena.zi, zt: r1(S.arena.zt), own: S.arena.own, win: S.arena.win } : 0
+    am: S.arena ? { m: S.arena.m, sc: S.arena.sc.map(r1), z: S.arena.z, zi: S.arena.zi, zt: r1(S.arena.zt), own: S.arena.own, win: S.arena.win } : 0,
+    mr: rulesSnap() // maç kuralları: uzatma, taktik mola, oylama (03e)
   };
 }
 function netHostUpdate(dt) {
@@ -7822,7 +8048,7 @@ function clientJoin(code, name, onOk, onErr, onStatus) {
   code = String(code || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
   if (code.length < 4) { onErr('Geçerli bir oda kodu gir.'); return; }
   if (!rtcAvailable()) { onErr(netBlockedMsg('Bu tarayıcı WebRTC desteklemiyor.')); return; }
-  NET.mode = 'client'; NET.connecting = true;
+  NET.mode = 'client'; NET.connecting = true; NET.denyWhy = null;
   const st = m => { if (onStatus) onStatus(m); };
   let stage = 'server', tries = 0, done = false;
   const fail = msg => {
@@ -7864,7 +8090,7 @@ function clientJoin(code, name, onOk, onErr, onStatus) {
     c.on('data', d => {
       if (NET.conn !== c) return;
       if (d && d.t === 'welcome') { if (done) return; done = true; NET.connecting = false; clearTimeout(to); NET.pendingFail = null; G.myId = d.id; pakReset(); onOk(); setTimeout(pakUploadSaved, 300); }
-      else if (d && d.t === 'deny') { fail(d.why); return; }
+      else if (d && d.t === 'deny') { NET.denyWhy = String(d.why || '').slice(0, 140); fail(d.why); return; } // maçtayken: bağlantı kapanınca bu sebep gösterilir
       clientRecv(d);
     });
     const onClose = () => {
@@ -7932,8 +8158,10 @@ function netDiag(done) {
 }
 function clientLost() {
   if (NET.mode !== 'client') return;
+  const why = NET.denyWhy; NET.denyWhy = null; // host çıkardıysa (ör. atma oylaması) sebebi
+  NET.mode = 'off'; // kapanırken gelen 'close' olayı clientLost'u ikinci kez çalıştırmasın (çift bildirim)
   netShutdown();
-  uiBackToMenu('Host ile bağlantı koptu.');
+  uiBackToMenu(why || 'Host ile bağlantı koptu.');
 }
 function clientRecv(d) {
   if (!d || typeof d !== 'object') return;
@@ -7978,6 +8206,7 @@ function clientApplySnap(d) {
   }
   if (S.cfg && s.ff !== undefined) S.cfg.ff = !!s.ff;
   S.time = s.tm; S.phase = s.ph; S.phaseT = s.pt; S.round = s.rd; S.score = s.sc; S.swapped = !!s.sw; S.matchWinner = s.mw; S.lastResult = s.res;
+  if (s.mr) rulesApply(s.mr); // olaylardan önce (03e)
   // konumu değişmeyen uzak oyuncular için de interpolasyon geçmişine nokta ekle
   for (const id in PL) if (!d.pl || !d.pl.some(x => x.id === id)) { const p = S.pmap[id], sp = PL[id]; if (p && id !== G.myId && p.hist) { p.hist.push({ t: s.tm, x: sp.x, y: sp.y, a: sp.ang, pt: sp.pitch || 0, z: sp.jz || 0 }); if (p.hist.length > 24) p.hist.shift(); } }
   for (const sp of s.pl) {
@@ -8221,6 +8450,87 @@ function pakUi() {
   el.style.color = s.dl ? 'var(--gold)' : 'var(--teal)';
 }
 function pakReset() { PAK.k = {}; PAK.inb = {}; PAK.up = {}; }
+
+/* =====================================================================
+   06c · LOBİ KURALLARI: HARİTA OYLAMASI + AJAN YASAKLAMA (host otoriter)
+   · HARİTA OYLAMASI: lobide harita "OYLAMA" seçiliyse (cfg.map = -2) herkes bir harita kartına
+     oy verir (istemci {t:'mvote', m}); sayılar lobi yayınıyla canlı güncellenir. Maç başlarken
+     (host düğmesi ya da açık sunucunun otomatik başlatması — ikisi de selStart) en çok oy alan
+     harita seçilir: eşitlikte en çok oy alanlardan rastgele, hiç oy yoksa rastgele.
+   · AJAN YASAKLAMA (cfg.ban): ajan seçimi ~12 sn'lik yasaklama evresiyle başlar. Her takımın
+     insanları yasaklanacak ajana oy verir ({t:'ban'} / {t:'banlock'}); en çok oy alan yasaklanır,
+     eşitlikte rastgele, insanı olmayan / oy vermeyen takım rastgele yasaklar. Yasaklı ajanları kimse
+     (insan, bot, süre dolunca otomatik seçim, buildRoster bot doldurma) alamaz. PARKUR'da ajan yok.
+   ===================================================================== */
+const MAP_VOTE = -2, BAN_TIME = 12;
+/* ---------- HARİTA OYLAMASI ---------- */
+function mvCounts(L) {
+  const c = new Array(MAPS.length).fill(0);
+  if (L && L.mv) for (const id in L.mv) {
+    const m = L.mv[id];
+    if (m >= 0 && m < MAPS.length && L.players.some(p => p.id === id)) c[m]++; // lobiden çıkanın oyu sayılmaz
+  }
+  return c;
+}
+function mapVotePick(L) {
+  const c = mvCounts(L), mx = Math.max(0, ...c), top = [];
+  c.forEach((n, i) => { if (n === mx) top.push(i); });
+  return pick(top);
+}
+function mvHost(id, m) {
+  const L = NET.lobby;
+  if (!L || L.inGame || NET.sel || L.cfg.map !== MAP_VOTE || L.cfg.mode === 'pk') return;
+  m = m | 0; if (m < 0 || m >= MAPS.length || !L.players.some(p => p.id === id)) return;
+  (L.mv || (L.mv = {}))[id] = m;
+  broadcastLobby();
+}
+/* lobide oy ver: host doğrudan, istemci mesajla */
+function mvVote(m) {
+  if (NET.mode === 'host') mvHost(G.myId, m);
+  else if (NET.mode === 'client') netSend(NET.conn, { t: 'mvote', m });
+}
+
+/* ---------- AJAN YASAKLAMA ---------- */
+function banOn(cfg) { return !!(cfg && cfg.ban) && cfg.mode !== 'pk'; }
+function banBanned(agent) { const s = NET.sel; return !!(s && s.bans && s.bans.includes(agent)); }
+/* selStart içinde: yasaklama evresiyle başla */
+function banInit(s) {
+  if (!banOn(s.cfg)) { s.ph = 'pick'; return; }
+  s.ph = 'ban'; s.remain = BAN_TIME; s.bv = {}; s.bl = {}; s.bans = null;
+}
+function banApplyVote(id, agent) {
+  const s = NET.sel; if (!s || s.ph !== 'ban' || !AGENTS[agent] || s.bl[id]) return;
+  if (!s.players.some(p => p.id === id)) return;
+  s.bv[id] = agent; selBroadcast();
+}
+function banApplyLock(id) {
+  const s = NET.sel; if (!s || s.ph !== 'ban' || !s.bv[id]) return;
+  s.bl[id] = true; selBroadcast();
+}
+function banAllLocked(s) { return s.players.length > 0 && s.players.every(p => s.bl[p.id]); }
+/* oylar sayılır, her takım bir ajan yasaklar → seçim evresi */
+function banFinish() {
+  const s = NET.sel; if (!s || s.ph !== 'ban') return;
+  const bans = [];
+  for (const team of [0, 1]) {
+    const c = {};
+    for (const p of s.players) if (p.team === team && AGENTS[s.bv[p.id]]) c[s.bv[p.id]] = (c[s.bv[p.id]] || 0) + 1;
+    const mx = Math.max(0, ...Object.values(c));
+    let ag = mx ? pick(Object.keys(c).filter(a => c[a] === mx)) : null;
+    if (!ag) ag = pick(AGENT_IDS.filter(a => !bans.includes(a))); // oy yok / insan yok: rastgele (diğer takımın yasağı dışında)
+    bans.push(ag);
+  }
+  s.bans = bans; s.cfg.bans = bans.slice();
+  s.ph = 'pick'; s.remain = 35;
+  selBroadcast();
+}
+/* ekrandan: yasak oyu / kilit */
+function banVote(agent) {
+  if (NET.mode === 'client') netSend(NET.conn, { t: 'ban', agent }); else banApplyVote(G.myId, agent);
+}
+function banLock() {
+  if (NET.mode === 'client') netSend(NET.conn, { t: 'banlock' }); else banApplyLock(G.myId);
+}
 
 /* =====================================================================
    07a · WEBGL MOTORU (harici kütüphane yok)
@@ -10247,8 +10557,10 @@ function handleEvent(ev) {
         if (ev.n === 1 && G.running) cineStart('match');
         break;
       }
-      if (ev.n === MATCH_ROUNDS) setTimeout(() => showMsg(null, 'SON RAUNT!', PAL.gold), 900);
-      showMsg('RAUNT ' + ev.n + ' / ' + MATCH_ROUNDS, side === 'atk' ? 'SALDIRI — Bombayı A veya B bölgesine kur' : 'SAVUNMA — Bölgeleri koru, bombayı imha et', side === 'atk' ? PAL.red : PAL.teal, 3);
+      if (ev.n === MATCH_ROUNDS) setTimeout(() => showMsg(null, S && Math.abs(S.score[0] - S.score[1]) === 1 ? 'SON RAUNT! · 10–10 OLURSA UZATMA' : 'SON RAUNT!', PAL.gold), 900);
+      const sideTxt = side === 'atk' ? 'SALDIRI — Bombayı A veya B bölgesine kur' : 'SAVUNMA — Bölgeleri koru, bombayı imha et';
+      if (ev.ot) showMsg(ev.gd ? 'ALTIN RAUNT' : 'UZATMA ' + ev.ot + ' / ' + OT_GOLD, (ev.gd ? 'BU RAUNDU KAZANAN MAÇI ALIR' : 'TARAFLAR DEĞİŞTİ · HERKESE ¤' + OT_CREDITS + ' · İKİ FARK ATAN KAZANIR') + ' · ' + (side === 'atk' ? 'SALDIRI' : 'SAVUNMA'), PAL.gold, 3.5); // uzatma (03e)
+      else showMsg('RAUNT ' + ev.n + ' / ' + MATCH_ROUNDS, sideTxt, side === 'atk' ? PAL.red : PAL.teal, 3);
       AU.play('round'); G.spec = null; UIS.deathBy = undefined; UIS.pings.length = 0; cmbReset();
       LOOK.yaw = side === 'atk' ? -Math.PI / 2 : Math.PI / 2; LOOK.pitch = 0;
       if (ev.n === 1 && G.running) cineStart('match'); // maç başı sinematik giriş
@@ -10278,6 +10590,7 @@ function handleEvent(ev) {
       break;
     }
     case 'buy': if (ev.id === G.myId) { AU.play('buy'); if (UI.buyOpen) uiRenderBuy(); } break;
+    case 'vote': case 'tmo': rulesEvent(ev, me); break; // oylama / taktik mola (08h)
   }
 }
 function computeTeamSeen(me) {
@@ -10365,8 +10678,13 @@ function drawTopBar(me) {
     drawBombIcon(cx, y + 20, 13, blink);
     txt(Math.ceil(sp.t) + 's', cx + 34, y + 21, 14, PAL.red, 'center');
   }
-  const phaseName = S.phase === 'buy' ? 'SATIN ALMA' : S.phase === 'planted' ? 'BOMBA KURULU' : S.phase === 'end' ? 'RAUNT SONU' : S.phase === 'over' ? 'MAÇ BİTTİ' : 'RAUNT ' + S.round + '/' + MATCH_ROUNDS;
+  const phaseName = S.phase === 'buy' ? (S.tmoOn ? 'TAKTİK MOLA' : 'SATIN ALMA') : S.phase === 'planted' ? 'BOMBA KURULU' : S.phase === 'end' ? 'RAUNT SONU' : S.phase === 'over' ? 'MAÇ BİTTİ' : 'RAUNT ' + S.round + (S.ot ? '' : '/' + MATCH_ROUNDS);
   txt(phaseName, cx, y + 40, 11, S.phase === 'buy' ? PAL.gold : PAL.dim, 'center');
+  if (S.ot) { // UZATMA: orta panelin altında (03e)
+    const ot = S.gold ? '★ ALTIN RAUNT' : 'UZATMA ' + S.ot + '/' + OT_GOLD;
+    panel(cx - 52, y + 50, 104, 17, 0.9); ctx.fillStyle = PAL.gold; ctx.fillRect(cx - 52, y + 66, 104, 1);
+    txt(ot, cx, y + 59, 10, PAL.gold, 'center');
+  }
   ctx.fillStyle = TC.aF; ctx.fillRect(cx - 124, y, 60, 48);
   txt(String(myScore), cx - 94, y + 25, 30, TC.aD, 'center');
   ctx.fillStyle = TC.eF; ctx.fillRect(cx + 64, y, 60, 48);
@@ -10692,10 +11010,11 @@ function drawHints(me) {
   }
 }
 function drawCenterMsgs(dt) {
+  const tmo = tmoBanner(); // TAKTİK MOLA bandı (08h) raunt bandının yerine geçer
   if (UIS.banner) {
     const b = UIS.banner; b.t -= dt;
     if (b.t <= 0) UIS.banner = null;
-    else {
+    else if (!tmo) {
       const a = Math.min(1, b.t / 0.4, (b.dur - b.t) / 0.2 + 0.2);
       ctx.save(); ctx.globalAlpha = a;
       ctx.fillStyle = 'rgba(15,25,35,0.78)'; ctx.fillRect(0, H * 0.24, W, 92);
@@ -10705,7 +11024,7 @@ function drawCenterMsgs(dt) {
       ctx.restore();
     }
   }
-  let y = IS_TOUCH ? tT(46) + 82 : 96; // dokunmatikte üst panel aşağıda olduğundan mesajlar da aşağıda
+  let y = (IS_TOUCH ? tT(46) + 82 : 96) + (UIS.voteOff || 0); // dokunmatikte üst panel aşağıda olduğundan mesajlar da aşağıda · oylama kutusu açıksa onun altında
   for (let i = UIS.msgs.length - 1; i >= 0; i--) { UIS.msgs[i].t -= dt; if (UIS.msgs[i].t <= 0) UIS.msgs.splice(i, 1); }
   for (const m of UIS.msgs) {
     ctx.save(); ctx.globalAlpha = Math.min(1, m.t);
@@ -10962,10 +11281,12 @@ function drawCrosshair(me, v) {
 function drawScoreboard(me) {
   const mt = me ? me.team : 0, w = Math.min(820, W - 40), x = W / 2 - w / 2;
   const rows = S.players.slice().sort((a, b) => (a.team === mt ? 0 : 1) - (b.team === mt ? 0 : 1) || b.kills - a.kills);
-  const h = 70 + rows.length * 30 + 20, y = H / 2 - h / 2;
+  const foot = sbFooter(), h = 70 + rows.length * 30 + 20 + (foot ? 22 : 0), y = H / 2 - h / 2;
   panel(x, y, w, h, 0.94);
   txt('SKOR TABLOSU', x + 20, y + 22, 18, PAL.white);
   txt(S.score[mt] + ' — ' + S.score[1 - mt], x + w - 20, y + 22, 18, PAL.gold, 'right');
+  const hd = sbHeader(mt); if (hd) txt(hd, x + w / 2 + 20, y + 22, 12, PAL.gold, 'center'); // kalan taktik mola + uzatma (08h)
+  if (foot) txt(foot, x + w / 2, y + h - 16, 11, PAL.dim, 'center', 'normal'); // oyuncu atma oylaması nereden açılır
   const cols = [['AJAN', 20], ['OYUNCU', 80], ['K', w - 330], ['Ö', w - 280], ['HASAR', w - 220], ['KREDİ', w - 140], ['ULTİ', w - 60]];
   for (const c of cols) txt(c[0], x + c[1], y + 50, 11, PAL.dim);
   rows.forEach((p, i) => {
@@ -12432,11 +12753,11 @@ function saveNetCfg() {
   if (!turnUrls({ urls }).length) { $('netCfgNote').textContent = 'Adres "turn:" veya "turns:" ile başlamalı (ör. turn:relay1.expressturn.com:3478).'; return false; }
   turnSave({ urls, user, pass }); return true;
 }
-function mapOptions(sel, withRandom, val) {
-  sel.innerHTML = (withRandom ? '<option value="-1">RASTGELE</option>' : '') + MAPS.map((m, i) => '<option value="' + i + '">' + m.name + ' · ' + m.w + '×' + m.h + '</option>').join('');
+function mapOptions(sel, withRandom, val, withVote) {
+  sel.innerHTML = (withVote ? '<option value="' + MAP_VOTE + '">OYLAMA · oyuncular haritayı seçer</option>' : '') + (withRandom ? '<option value="-1">RASTGELE</option>' : '') + MAPS.map((m, i) => '<option value="' + i + '">' + m.name + ' · ' + m.w + '×' + m.h + '</option>').join('');
   sel.value = String(val);
 }
-function mapLabel(i) { return i >= 0 && MAPS[i] ? MAPS[i].name : 'Rastgele'; }
+function mapLabel(i) { return i >= 0 && MAPS[i] ? MAPS[i].name : i === MAP_VOTE ? 'Oylama' : 'Rastgele'; }
 /* ESC: maçtan çıkıp ana menüye dön */
 function quitToMenu() {
   if (!G.running) return;
@@ -12578,6 +12899,7 @@ function uiInit() {
   ctlInit(); // tuş atama + dokunmatik düzen (08e)
   padInit(); // oyun kolu: PlayStation / standart kol (08f)
   prefInit(); // görüntü ve ses ayarları (08g)
+  rulesInit(); // maç kuralları: oylama kutusu, menü düğmeleri (08h)
   if (!glok) setTimeout(() => uiToast('WebGL başlatılamadı — tarayıcın 3D grafiği desteklemiyor olabilir.', true), 300);
   try { const n = localStorage.getItem('spk_name'); if (n) $('inName').value = n; } catch (e) { }
   $('btnSP').onclick = () => { AU.init(); AU.resume(); uiShow('scr-sp'); };
@@ -12633,10 +12955,12 @@ function uiInit() {
   $('btnBye').onclick = () => { G.bye = false; $('bye').classList.add('hidden'); try { if (AU.ctx && AU.ctx.resume) AU.ctx.resume(); } catch (e) { } uiShow('scr-menu'); };
   // harita seçimi
   let spMapV = -1; try { const v = parseInt(localStorage.getItem('spk_map'), 10); if (v >= -1 && v < MAPS.length) spMapV = v; } catch (e) { }
-  mapOptions($('spMap'), true, spMapV); mapOptions($('lbMap'), true, 0);
+  mapOptions($('spMap'), true, spMapV); mapOptions($('lbMap'), true, 0, true);
+  try { if (localStorage.getItem('spk_ban') === '1') $('spBan').value = '1'; } catch (e) { }
+  $('spBan').onchange = () => { try { localStorage.setItem('spk_ban', $('spBan').value); } catch (e) { } };
   const spNote = () => {
     const pk = $('spMode').value === 'pk';
-    $('spSideRow').style.display = $('spMapRow').style.display = pk ? 'none' : '';
+    $('spSideRow').style.display = $('spMapRow').style.display = $('spBanRow').style.display = pk ? 'none' : '';
     $('spSizeL').textContent = pk ? 'YARIŞÇI SAYISI' : 'TAKIM BOYUTU';
     for (const o of $('spSize').options) o.textContent = pk ? (o.value * 2) + ' yarışçı' : o.value + 'v' + o.value;
     const am = $('spMode').value;
@@ -12656,7 +12980,7 @@ function uiInit() {
   for (const b of document.querySelectorAll('[data-back]')) b.onclick = () => { if (NET.mode !== 'off') netShutdown(); uiShow(b.dataset.back || 'scr-menu'); };
   $('btnSpGo').onclick = () => {
     NET.mode = 'off'; G.myId = 'h';
-    const cfg = { teamSize: +$('spSize').value, fill: true, diff: $('spDiff').value, map: +$('spMap').value, mode: modeOf($('spMode').value) };
+    const cfg = { teamSize: +$('spSize').value, fill: true, diff: $('spDiff').value, map: +$('spMap').value, mode: modeOf($('spMode').value), ban: $('spBan').value === '1' };
     if (cfg.mode === 'fr') cfg.fill = false; // serbest: tek başına dolaş (NPC'leri spawn menüsünden çıkar)
     const team = $('spSide').value === 'atk' ? 0 : 1;
     selStart([{ id: 'h', name: playerName(), team, cos: SHOP.cos() }], cfg);
@@ -12678,15 +13002,16 @@ function uiInit() {
     selStart(L.players.filter(p => !p.bot), L.cfg);
   };
   $('btnLobbyLeave').onclick = () => { netShutdown(); uiShow('scr-play'); };
-  for (const id of ['lbSize', 'lbFill', 'lbDiff', 'lbMap', 'lbMode']) $(id).onchange = () => {
+  for (const id of ['lbSize', 'lbFill', 'lbDiff', 'lbMap', 'lbMode', 'lbBan']) $(id).onchange = () => {
     if (NET.mode !== 'host') return;
-    NET.lobby.cfg = { teamSize: +$('lbSize').value, fill: $('lbFill').checked, diff: $('lbDiff').value, map: +$('lbMap').value, ff: NET.lobby.cfg.ff !== false, mode: modeOf($('lbMode').value) };
+    NET.lobby.cfg = { teamSize: +$('lbSize').value, fill: $('lbFill').checked, diff: $('lbDiff').value, map: +$('lbMap').value, ff: NET.lobby.cfg.ff !== false, mode: modeOf($('lbMode').value), ban: $('lbBan').checked };
     broadcastLobby();
   };
   // TAKIM ATEŞİ: tek tıkla aç/kapa (lobide host, maçta host veya tek oyunculu)
   $('lbFF').onclick = () => { if (NET.mode !== 'host' || !NET.lobby) return; NET.lobby.cfg.ff = NET.lobby.cfg.ff === false; broadcastLobby(); uiRenderLobby(); };
   $('btnFF').onclick = () => { if (!S || G.mode === 'client') return; setFF(!ffOn()); uiFFBtn(); };
   $('btnLock').onclick = () => {
+    if (NET.sel && NET.sel.ph === 'ban') { banLock(); return; } // yasaklama evresi: YASAKLA (06c)
     if (NET.mode === 'client') netSend(NET.conn, { t: 'lock' }); else selApplyLock(G.myId);
     if (NET.mode === 'off' && !IS_TOUCH) lockPointer(true);
   };
@@ -12764,11 +13089,12 @@ function uiRenderLobby() {
   const mv = L.cfg.map === undefined ? 0 : L.cfg.map;
   const pkm = L.cfg.mode === 'pk';
   $('lbSize').value = L.cfg.teamSize; $('lbFill').checked = L.cfg.fill; $('lbDiff').value = L.cfg.diff; $('lbMap').value = String(mv); $('lbMode').value = modeOf(L.cfg.mode);
-  $('lbSize').disabled = $('lbFill').disabled = $('lbDiff').disabled = $('lbMap').disabled = $('lbFF').disabled = $('lbMode').disabled = !host;
-  $('lbMapRow').style.display = $('lbFF').parentNode.style.display = pkm ? 'none' : '';
+  $('lbBan').checked = !!L.cfg.ban;
+  $('lbSize').disabled = $('lbFill').disabled = $('lbDiff').disabled = $('lbMap').disabled = $('lbFF').disabled = $('lbMode').disabled = $('lbBan').disabled = !host;
+  $('lbMapRow').style.display = $('lbFF').parentNode.style.display = $('lbBanRow').style.display = pkm ? 'none' : '';
   const ffv = L.cfg.ff !== false; $('lbFF').textContent = 'TAKIM ATEŞİ: ' + (ffv ? 'AÇIK' : 'KAPALI') + (host ? '  ·  tıkla' : ''); $('lbFF').classList.toggle('off', !ffv);
   if (pkm) $('lbCfgText').textContent = 'Mod: PARKUR · 5 parkur · takım yok, herkes kendi için yarışır · Yarışçı: ' + L.cfg.teamSize * 2 + (L.cfg.fill ? ' (botlarla)' : '') + ' · Zorluk: ' + L.cfg.diff;
-  else $('lbCfgText').textContent = (L.cfg.mode === 'gg' ? 'Mod: SİLAH YARIŞI · ' : L.cfg.mode === 'sn' ? 'Mod: SÜPERNOVA · ' : L.cfg.mode === 'fr' ? 'Mod: SERBEST · ' : '') + 'Harita: ' + mapLabel(mv) + ' · Takım boyutu: ' + L.cfg.teamSize + 'v' + L.cfg.teamSize + ' · Bot doldurma: ' + (L.cfg.fill ? 'Açık' : 'Kapalı') + ' · Zorluk: ' + L.cfg.diff + ' · Takım ateşi: ' + (L.cfg.ff !== false ? 'Açık' : 'Kapalı');
+  else $('lbCfgText').textContent = (L.cfg.mode === 'gg' ? 'Mod: SİLAH YARIŞI · ' : L.cfg.mode === 'sn' ? 'Mod: SÜPERNOVA · ' : L.cfg.mode === 'fr' ? 'Mod: SERBEST · ' : '') + 'Harita: ' + mapLabel(mv) + ' · Takım boyutu: ' + L.cfg.teamSize + 'v' + L.cfg.teamSize + ' · Bot doldurma: ' + (L.cfg.fill ? 'Açık' : 'Kapalı') + ' · Zorluk: ' + L.cfg.diff + ' · Takım ateşi: ' + (L.cfg.ff !== false ? 'Açık' : 'Kapalı') + (L.cfg.ban ? ' · Ajan yasaklama: Açık' : '');
   for (const team of [0, 1]) {
     const box = $('lbTeam' + team); box.innerHTML = '';
     const ps = L.players.filter(p => p.team === team);
@@ -12794,6 +13120,7 @@ function uiRenderLobby() {
   uiRenderLobbyChat();
   uiLobbyPub();
   pakUi(); // içerik indirme durumu (06b)
+  mvRender(); // harita oylaması kartları (08h)
 }
 /* açık sunucu durumu: oyuncu sayısı + otomatik başlama geri sayımı */
 function uiLobbyPub() {
@@ -12888,18 +13215,23 @@ function uiRenderSelect(sel) {
   if (UI.screen !== 'scr-select') { uiShow('scr-select'); selDetail = null; }
   const me = sel.players.find(p => p.id === G.myId);
   if (!me) return;
-  const myPick = sel.picks[G.myId], locked = !!sel.locks[G.myId];
+  const ban = sel.ph === 'ban', bans = sel.bans || []; // AJAN YASAKLAMA evresi (06c)
+  const myPick = ban ? (sel.bv || {})[G.myId] : sel.picks[G.myId], locked = ban ? !!(sel.bl || {})[G.myId] : !!sel.locks[G.myId];
+  $('scr-select').classList.toggle('ban', ban);
+  $('selH').textContent = ban ? 'AJAN YASAKLA' : 'AJANINI SEÇ';
   $('selTimer').textContent = Math.max(0, Math.ceil(sel.remain));
-  $('selSide').textContent = 'HARİTA: ' + mapLabel(sel.cfg.map) + ' · ' + (me.team === 0 ? 'İLK YARI: SALDIRAN' : 'İLK YARI: SAVUNAN') + ' · ' + sel.cfg.teamSize + 'v' + sel.cfg.teamSize + ' · ' + String(sel.cfg.diff).toUpperCase();
+  $('selSide').textContent = 'HARİTA: ' + mapLabel(sel.cfg.map) + (sel.cfg.mapVote ? ' (OYLAMA: ' + sel.cfg.mapVote + ' OY)' : '') + ' · ' + (me.team === 0 ? 'İLK YARI: SALDIRAN' : 'İLK YARI: SAVUNAN') + ' · ' + sel.cfg.teamSize + 'v' + sel.cfg.teamSize + ' · ' + String(sel.cfg.diff).toUpperCase() +
+    (ban ? ' · TAKIMINLA YASAKLANACAK AJANI SEÇ' : bans.length ? ' · YASAKLI: ' + bans.map(b => AGENTS[b].name).filter((n, i, a) => a.indexOf(n) === i).join(', ') : '');
   const grid = $('selGrid');
   if (!grid.children.length) {
     for (const id of AGENT_IDS) {
       const a = AGENTS[id], c = document.createElement('div');
       c.className = 'agent'; c.dataset.id = id;
-      c.innerHTML = '<div class="ic" style="background:' + a.color + '">' + a.icon + '</div><div class="nm">' + a.name + '</div><div class="rl">' + a.role + '</div>';
+      c.innerHTML = '<div class="ic" style="background:' + a.color + '">' + a.icon + '</div><div class="nm">' + a.name + '</div><div class="rl">' + a.role + '</div><b class="bc"></b><i class="bx">YASAKLI</i>';
       c.onclick = () => {
         selDetail = id;
         const s = NET.sel; if (!s) return;
+        if (s.ph === 'ban') { if (!(s.bl || {})[G.myId]) banVote(id); uiRenderSelect(s); return; } // yasak oyu
         if (s.locks[G.myId]) { uiRenderSelect(s); return; }
         if (NET.mode === 'client') netSend(NET.conn, { t: 'pick', agent: id }); else selApplyPick(G.myId, id);
         uiRenderSelect(s);
@@ -12908,12 +13240,15 @@ function uiRenderSelect(sel) {
     }
   }
   for (const c of grid.children) {
-    const id = c.dataset.id, taken = sel.players.some(p => p.team === me.team && p.id !== G.myId && sel.picks[p.id] === id);
+    const id = c.dataset.id, banned = bans.includes(id), taken = !ban && !banned && sel.players.some(p => p.team === me.team && p.id !== G.myId && sel.picks[p.id] === id);
     c.classList.toggle('sel', myPick === id);
     c.classList.toggle('taken', taken);
+    c.classList.toggle('banned', banned);
     c.classList.toggle('locked', locked);
+    const nv = ban ? sel.players.filter(p => p.team === me.team && (sel.bv || {})[p.id] === id).length : 0; // takımın yasak oyları
+    c.querySelector('.bc').textContent = nv ? '✕' + nv : '';
   }
-  const did = myPick || selDetail || AGENT_IDS[0], a = AGENTS[did];
+  const did = myPick || (selDetail && !bans.includes(selDetail) ? selDetail : null) || AGENT_IDS.find(x => !bans.includes(x)) || AGENT_IDS[0], a = AGENTS[did];
   $('selDetail').innerHTML = '<div class="dh"><div class="ic big" style="background:' + a.color + '">' + a.icon + '</div><div><div class="dn">' + a.name + '</div><div class="dr">' + a.role + '</div></div></div>' +
     ['q', 'e', 'x'].map(k => {
       const ab = a[k];
@@ -12921,12 +13256,13 @@ function uiRenderSelect(sel) {
       return '<div class="ab"><span class="k">' + esc(ctlKey(k)) + '</span><div><b>' + ab.name + '</b> <i>' + meta + '</i><p>' + ab.desc + '</p></div></div>';
     }).join('');
   $('btnLock').disabled = !myPick || locked;
-  $('btnLock').textContent = locked ? 'KİLİTLENDİ' : 'KİLİTLE';
+  $('btnLock').textContent = ban ? (locked ? 'YASAKLANDI ✓' : 'YASAKLA') : locked ? 'KİLİTLENDİ' : 'KİLİTLE';
   const team = $('selTeam'); team.innerHTML = '';
   for (const p of sel.players.filter(p => p.team === me.team)) {
-    const ag = sel.picks[p.id] ? AGENTS[sel.picks[p.id]] : null;
-    const d = document.createElement('div'); d.className = 'tm' + (sel.locks[p.id] ? ' lk' : '');
-    d.innerHTML = '<div class="ic sm" style="background:' + (ag ? ag.color : '#333') + '">' + (ag ? ag.icon : '?') + '</div><div><div>' + esc(p.name) + (p.id === G.myId ? ' (sen)' : '') + '</div><small>' + (ag ? ag.name + (sel.locks[p.id] ? ' ✓' : ' …') : 'seçiyor…') + '</small></div>';
+    const pk = ban ? (sel.bv || {})[p.id] : sel.picks[p.id], lk = ban ? (sel.bl || {})[p.id] : sel.locks[p.id];
+    const ag = pk ? AGENTS[pk] : null;
+    const d = document.createElement('div'); d.className = 'tm' + (lk ? ' lk' : '');
+    d.innerHTML = '<div class="ic sm" style="background:' + (ag ? ag.color : '#333') + '">' + (ag ? ag.icon : '?') + '</div><div><div>' + esc(p.name) + (p.id === G.myId ? ' (sen)' : '') + '</div><small>' + (ag ? (ban ? 'YASAK: ' : '') + ag.name + (lk ? ' ✓' : ' …') : ban ? 'yasak seçiyor…' : 'seçiyor…') + '</small></div>';
     team.appendChild(d);
   }
 }
@@ -12956,7 +13292,7 @@ function uiStartGame() {
 }
 function uiBackToMenu(msg) {
   const wasOver = S && S.phase === 'over';
-  G.running = false; G.paused = false; S = null; toggleEmote(false); cineStop(false); modStopAll(); npcAudioStop(); if (FRM.open) frMenuToggle(false);
+  G.running = false; G.paused = false; S = null; toggleEmote(false); cineStop(false); modStopAll(); npcAudioStop(); if (FRM.open) frMenuToggle(false); rulesUiTick();
   document.body.classList.remove('pk'); if (PKMAP) loadMap(0); // parkurdan çıkınca menü arka planı normal haritaya döner
   if (CHAT.open) chatClose(false); UIS.chat.length = 0;
   document.body.classList.remove('ingame', 'ovl'); $('touch').classList.add('hidden');
@@ -12991,7 +13327,7 @@ function togglePause(force, noRelock) {
   if (open) unlockPointer(); else if (was && !noRelock && G.running) lockPointer();
   MOUSE.down = false;
   if (G.mode === 'sp') G.paused = open;
-  if (open) uiFFBtn();
+  if (open) { uiFFBtn(); pmRefresh(true); } // maç kuralları bölümü (08h)
   $('pauseNote').textContent = G.mode === 'sp' ? 'Oyun duraklatıldı.' : 'Çok oyunculu modda maç arkada devam ediyor!';
   UI.overlay = UI.pauseOpen || UI.buyOpen || !!UI.setOpen;
   syncCursor();
@@ -13126,6 +13462,7 @@ function onKeyDown(e) {
     case 'req': if (!UI.overlay) doRequest(); break;
     case 'drop': if (!UI.overlay && me && me.hasBomb) { if (G.mode === 'client') netSend(NET.conn, { t: 'act', a: 'drop' }); else dropBomb(me); } break;
     case 'mute': AU.setEnabled(!AU.enabled); showMsg(null, AU.enabled ? 'SES AÇIK' : 'SES KAPALI'); break;
+    case 'tmo': case 'vsur': case 'vyes': case 'vno': rulesKey(act); break; // taktik mola / teslim / oy (08h)
   }
 }
 function buildLocalInput(me) {
@@ -13249,7 +13586,7 @@ function updateTouchButtons() {
 }
 function uiGameTick(dt) {
   G._tbT = (G._tbT || 0) - dt;
-  if (G._tbT <= 0) { G._tbT = 0.2; updateTouchButtons(); }
+  if (G._tbT <= 0) { G._tbT = 0.2; updateTouchButtons(); rulesUiTick(); } // oylama kutusu + menüdeki kurallar (08h)
   if (UI.buyOpen) {
     G._buyT = (G._buyT || 0) - dt;
     if (G._buyT <= 0) { G._buyT = 0.25; if (S.phase !== 'buy') closeBuy(); else uiRenderBuy(); }
@@ -13262,7 +13599,7 @@ function uiGameTick(dt) {
 function modeOf(v) { return v === 'pk' || v === 'gg' || v === 'sn' || v === 'fr' ? v : 'bomb'; }
 function uiShowEnd() {
   const me = S.pmap[G.myId], mt = me ? me.team : 0, win = S.matchWinner === mt;
-  closeBuy();
+  closeBuy(); $('endNote').textContent = ''; if (UI.pauseOpen) togglePause(false, true); // teslim menüden onaylanmış olabilir
   if (pkOn()) { // PARKUR: genel sıralama
     const r = pkShowEnd(me), g = SHOP.award(r.win ? 'win' : 'lose', 0);
     $('endGems').innerHTML = '+' + g + ' 💎 <span>GEMS KAZANDIN</span> · <span>Toplam</span> ' + SHOP.prof.gems;
@@ -13274,6 +13611,7 @@ function uiShowEnd() {
   $('endTitle').textContent = draw ? 'BERABERE' : win ? 'ZAFER' : 'BOZGUN';
   $('endTitle').className = draw ? '' : win ? 'win' : 'lose';
   $('endScore').textContent = S.score[mt] + ' — ' + S.score[1 - mt];
+  $('endNote').textContent = endNoteText(mt); // teslim / uzatma (08h)
   const rows = S.players.slice().sort((a, b) => b.kills - a.kills || (b.dmg || 0) - (a.dmg || 0));
   const mvp = rows[0];
   $('endTable').innerHTML = '<tr><th>OYUNCU</th><th>AJAN</th><th>K</th><th>Ö</th><th>HASAR</th></tr>' + rows.map(p =>
@@ -13839,7 +14177,9 @@ const KB_ACTS = [
   ['q', '1. YETENEK', 'KeyQ'], ['e', '2. YETENEK', 'KeyE'], ['x', 'ULTİ', 'KeyX'], ['spawn', 'SPAWN MENÜSÜ (SERBEST)', 'KeyQ'],
   ['buy', 'MAĞAZA', 'KeyB'], ['drop', 'BOMBAYI BIRAK', 'KeyG'], ['req', 'BOMBA İSTE', 'KeyT'],
   ['emote', 'EMOTE MENÜSÜ', 'KeyZ'], ['chat', 'YAZILI SOHBET', 'key:.'], ['voice', 'BAS-KONUŞ', 'Digit0'],
-  ['board', 'SKOR TABLOSU', 'Tab'], ['cam', 'KAMERA', 'F3'], ['pause', 'DURAKLAT', 'KeyP'], ['mute', 'SESİ AÇ / KAPAT', 'KeyM']
+  ['board', 'SKOR TABLOSU', 'Tab'], ['cam', 'KAMERA', 'F3'], ['pause', 'DURAKLAT', 'KeyP'], ['mute', 'SESİ AÇ / KAPAT', 'KeyM'],
+  // maç kuralları (08h): taktik mola, teslim oylaması (iki kez bas), oy ver
+  ['tmo', 'TAKTİK MOLA İSTE', 'KeyY'], ['vsur', 'TESLİM OYLAMASI (2 KEZ BAS)', 'KeyU'], ['vyes', 'OY: EVET', 'KeyK'], ['vno', 'OY: HAYIR', 'KeyL']
 ];
 /* basılınca imleci oyuna kilitleyen (oynanış) eylemleri */
 const KB_LOCK = { fwd: 1, back: 1, left: 1, right: 1, jump: 1, crouch: 1, walk: 1, reload: 1, use: 1, slot1: 1, slot2: 1, slot3: 1, q: 1, e: 1, x: 1, drop: 1, req: 1 };
@@ -14107,7 +14447,7 @@ const PAD_HINT = { B: 'buy', F: 'use', G: 'drop', T: 'req', Q: 'spawn', 'BOŞLUK
 /* menüde odaklanabilenler · ilk odak (ekran / pencere başına) */
 const PAD_SEL = 'button, a[href], input:not([type=hidden]):not([type=file]), select, textarea, .agent, .frrow, .item, .sc, .slot .sw, .slot .kick, .slot .fadd, label.filebtn';
 const PAD_FIRST = { pause: ['#btnResume'], 'scr-menu': ['#btnPlay'], 'scr-play': ['#btnSP'], 'scr-sp': ['#btnSpGo'], 'scr-store': ['#stTabs button.on'], end: ['#btnEndMenu'],
-  'scr-select': ['#selGrid .agent.sel', '#selGrid .agent:not(.taken)'], 'scr-lobby': ['#btnLobbyStart'], frPop: ['#frPopYes'], frOv: ['#frTabs button.on'],
+  'scr-select': ['#selGrid .agent.sel', '#selGrid .agent:not(.taken):not(.banned)'], 'scr-lobby': ['#btnLobbyStart'], frPop: ['#frPopYes'], frOv: ['#frTabs button.on'],
   buy: ['#buyBody .item:not(.no):not(.owned)', '#buyBody .item'], 'scr-help': ['[data-back]'], bye: ['#btnBye'], caseOv: ['#caseSkip', '#caseClose'] };
 const PAD_NEW = { pause: 1, caseOv: 1, end: 1, frPop: 1, bye: 1 }; // her açılışta ilk odaktan başlar (son odak hatırlanmaz)
 /* üstten alta: açık pencereler (ilk görünen menüyü kol yönetir) */
@@ -14802,6 +15142,282 @@ Object.assign(EN_EXACT, {
   'Ana ses her şeyi ayarlar (müzik ve sesli sohbet dahil). Oyun sesi kapalıyken efektler ve müzik susar.':
     'Master volume controls everything (music and voice chat included). With game sound off, effects and music are muted.'
 });
+
+/* =====================================================================
+   08h · MAÇ KURALLARI ARAYÜZÜ
+   · OYLAMA KUTUSU (HUD): "TESLİM OYLAMASI · EVET [K] / HAYIR [L] · 1/2 · 15 sn" — telefonda dokunulan
+     EVET / HAYIR düğmeleri; oyun kolunda OPTIONS menüsündeki düğmeler.
+   · ESC MENÜSÜ: oy ver, TAKTİK MOLA, TESLİM OL (iki kez bas), OYUNCU ATMA listesi (çok oyunculu).
+   · TAKTİK MOLA bandı (geri sayımlı), skor tablosunda kalan molalar, maç sonu notu (teslim / uzatma).
+   · LOBİ: harita oylaması kartları. Tuşlar KB_ACTS'tadır (tmo / vsur / vyes / vno).
+   ===================================================================== */
+const RUL = { surK: 0, surB: 0, vsig: '', psig: '', ksig: '' };
+/* ---------- durumlar (istemci de anlık görüntüden hesaplar) ---------- */
+function tmoState(me) {
+  if (!bombOn() || !isHuman(me)) return null;
+  const t = me.team, n = S.tmo[t] | 0;
+  if (S.phase === 'over' || S.matchWinner !== null) return { ok: false, n, why: 'MAÇ BİTTİ' };
+  if (S.tmoQ[t]) return { ok: false, n, why: 'MOLA İSTENDİ — SONRAKİ SATIN ALMA EVRESİNDE BAŞLAR' };
+  if (n <= 0) return { ok: false, n, why: 'TAKTİK MOLA HAKKI KALMADI' };
+  return { ok: true, n, why: '' };
+}
+function surState(me) {
+  if (!bombOn() || !isHuman(me)) return null;
+  if (S.phase === 'over' || S.matchWinner !== null) return { ok: false, why: 'MAÇ BİTTİ' };
+  if (S.vote) return { ok: false, why: 'BAŞKA BİR OYLAMA SÜRÜYOR' };
+  if (S.round < SUR_FROM) return { ok: false, why: 'TESLİM: ' + SUR_FROM + '. RAUNTTEN İTİBAREN' };
+  const left = S.surLast[me.team] + SUR_EVERY - S.round;
+  if (left > 0) return { ok: false, why: 'TESLİM: ' + left + ' RAUNT SONRA' };
+  return { ok: true, why: '' };
+}
+function kickTargets(me) {
+  if (G.mode === 'sp' || !S || !isHuman(me) || S.phase === 'over') return [];
+  return S.players.filter(p => p.id !== 'h' && p.id !== me.id && isHuman(p)); // host maçı yürütür: atılamaz
+}
+function myVote() {
+  const v = S && S.vote; if (!v) return null;
+  const el = v.el.includes(G.myId), done = v.y.includes(G.myId) ? 'y' : v.n.includes(G.myId) ? 'n' : '';
+  return { v, el, done, can: el && !done, need: v.k === 'sur' ? v.el.length : Math.floor(v.el.length / 2) + 1, left: Math.max(0, Math.ceil(v.end - S.time)) };
+}
+function voteTitle(v) {
+  if (v.k === 'sur') return tl('TESLİM OYLAMASI');
+  if (v.tgt === G.myId) return tl('SENİ ATMA OYLAMASI');
+  const t = S.pmap[v.tgt]; return tl('OYUNCU ATMA') + ': ' + (t ? t.name : '?');
+}
+
+/* ---------- istekler: tek oyunculu / host doğrudan, istemci 'act' ---------- */
+function rulesAct(a, extra) {
+  const me = S && S.pmap[G.myId]; if (!me) return;
+  if (G.mode === 'client') { netSend(NET.conn, Object.assign({ t: 'act', a }, extra || {})); return; }
+  if (a === 'tmo') hostTimeout(me);
+  else if (a === 'vsur') hostSurrender(me);
+  else if (a === 'vkick') hostKickVote(me, String((extra && extra.id) || ''));
+  else if (a === 'vote') hostVote(me, !!(extra && extra.y));
+}
+function reqVote(y) { const mv = myVote(); if (mv && mv.can) { rulesAct('vote', { y: y ? 1 : 0 }); AU.play('click'); } }
+function reqTimeout() {
+  const me = S && S.pmap[G.myId], st = tmoState(me);
+  if (!st) { if (me) showMsg(null, 'TAKTİK MOLA YALNIZCA KLASİK MODDA', PAL.dim); return false; }
+  if (!st.ok) { showMsg(null, st.why, PAL.dim); return false; }
+  rulesAct('tmo'); return true;
+}
+/* teslim: yanlışlıkla basılmasın diye iki aşamalı (tuşa / düğmeye 3–4 sn içinde tekrar bas) */
+function reqSurrender(armKey) {
+  const me = S && S.pmap[G.myId], st = surState(me);
+  if (!st) { if (me) showMsg(null, 'TESLİM OYLAMASI YALNIZCA KLASİK MODDA', PAL.dim); return; }
+  if (!st.ok) { showMsg(null, st.why, PAL.dim); return; }
+  const now = performance.now();
+  if (now - RUL[armKey] < (armKey === 'surK' ? 3000 : 4000)) { RUL[armKey] = 0; rulesAct('vsur'); return; }
+  RUL[armKey] = now;
+  if (armKey === 'surK') showMsg(null, 'TESLİM OYLAMASI: ONAYLAMAK İÇİN ' + kbLabel('vsur') + ' TUŞUNA TEKRAR BAS', PAL.gold);
+}
+function rulesKey(act) {
+  if (!S) return;
+  if (act === 'vyes' || act === 'vno') reqVote(act === 'vyes');
+  else if (act === 'tmo') reqTimeout();
+  else if (act === 'vsur') reqSurrender('surK');
+}
+
+/* ---------- olaylar (host anında, istemci anlık görüntüyle) ---------- */
+function rulesEvent(ev, me) {
+  if (ev.k === 'tmo') { AU.play('lockbeep'); return; }
+  const mine = !!me && (ev.v === 'kick' || me.team === ev.tm);
+  if (ev.s === 'start') {
+    if (!mine) return;
+    AU.play('request');
+    showMsg(null, ev.v === 'sur' ? ev.by + ' TESLİM OYLAMASI BAŞLATTI' : ev.by + ' OYUNCU ATMA OYLAMASI BAŞLATTI: ' + ev.tg, PAL.gold);
+    return;
+  }
+  if (ev.v === 'sur') {
+    if (ev.s === 'pass') { const my = !!me && me.team === ev.tm; showMsg(my ? 'TESLİM OLDUNUZ' : 'RAKİP TESLİM OLDU', my ? 'Takımın oybirliğiyle teslim oldu' : 'Rakip takım oybirliğiyle teslim oldu', my ? PAL.red : PAL.teal, 4); }
+    else if (mine) showMsg(null, ev.s === 'time' ? 'TESLİM OYLAMASI SÜRESİ DOLDU — REDDEDİLDİ' : 'TESLİM OYLAMASI REDDEDİLDİ', PAL.dim);
+  } else if (ev.s !== 'pass') showMsg(null, 'ATMA OYLAMASI REDDEDİLDİ: ' + ev.tg, PAL.dim);
+}
+
+/* ---------- HUD: taktik mola bandı, skor tablosu, maç sonu ---------- */
+function tmoBanner() {
+  if (!S || S.phase !== 'buy' || !S.tmoOn || !S.tmoOn.length || !bombOn()) return false;
+  const me = S.pmap[G.myId], mt = me ? me.team : 0, on = S.tmoOn, both = on.length > 1, t = on[0];
+  const name = both ? 'İKİ TAKIM' : sideOf(t) === 'atk' ? 'SALDIRANLAR' : 'SAVUNANLAR';
+  const col = both ? PAL.gold : t === mt ? TC.a : TC.e, sm = IS_TOUCH ? 0.72 : 1, y = IS_TOUCH ? Math.max(H * 0.24, (UIS.topB || 0) + 6) : H * 0.24; // telefonda üst çubuğun altında
+  ctx.save();
+  ctx.fillStyle = 'rgba(15,25,35,0.86)'; ctx.fillRect(0, y, W, 104 * sm);
+  ctx.fillStyle = col; ctx.fillRect(0, y, W, 3); ctx.fillRect(0, y + 104 * sm - 3, W, 3);
+  txt('⏸ TAKTİK MOLA — ' + name, W / 2, y + 30 * sm, Math.round(34 * sm), col, 'center');
+  txt(fmtTime(S.phaseT), W / 2, y + 64 * sm, Math.round(28 * sm), PAL.white, 'center');
+  txt((both ? 'İki takım da mola aldı' : t === mt ? 'Takımın mola aldı — planınızı konuşun' : 'Rakip takım mola aldı') + ' · RAUNT ' + S.round, W / 2, y + 90 * sm, 13, PAL.dim, 'center', 'normal');
+  ctx.restore();
+  UIS.tmoDrawn = (UIS.tmoDrawn | 0) + 1;
+  return true;
+}
+function sbHeader(mt) {
+  if (!S || !bombOn()) return '';
+  let s = 'TAKTİK MOLA · SİZ ' + (S.tmo[mt] | 0) + ' · RAKİP ' + (S.tmo[1 - mt] | 0);
+  if (S.ot) s += ' · ' + (S.gold ? 'ALTIN RAUNT' : 'UZATMA ' + S.ot + '/' + OT_GOLD);
+  return s;
+}
+function sbFooter() {
+  if (!S || G.mode === 'sp' || !kickTargets(S.pmap[G.myId]).length) return '';
+  return 'OYUNCU ATMA OYLAMASI: ' + (padOn() ? padGlyph('pause') : IS_TOUCH ? '❚❚' : 'ESC') + ' MENÜSÜ → OYUNCU AT';
+}
+function endNoteText(mt) {
+  if (!S || pkOn() || !bombOn()) return '';
+  if (S.surr === 0 || S.surr === 1) return S.surr === mt ? 'TAKIMIN TESLİM OLDU' : 'RAKİP TAKIM TESLİM OLDU';
+  if (S.ot) return S.gold ? 'ALTIN RAUNTTA BİTTİ' : 'UZATMADA BİTTİ · ' + S.ot + '. UZATMA RAUNDU';
+  return '';
+}
+
+/* ---------- oylama kutusu + ESC menüsü (5 Hz) ---------- */
+function rulesUiTick() {
+  vbUpdate();
+  if (UI.pauseOpen) pmRefresh(false);
+}
+function vbUpdate() {
+  const box = $('voteBox'); if (!box) return;
+  const me = S && G.running ? S.pmap[G.myId] : null, mv = me ? myVote() : null;
+  let show = false;
+  if (mv && !CINE.on && !UI.pauseOpen && !UI.setOpen && !UI.tedit && S.phase !== 'over') show = mv.el || (mv.v.k === 'kick' ? isHuman(me) : me.team === mv.v.team);
+  box.classList.toggle('hidden', !show);
+  if (!show) { UIS.voteOff = 0; RUL.vsig = ''; return; }
+  const v = mv.v, btns = mv.can && IS_TOUCH && !padOn();
+  let keys;
+  if (!mv.el) keys = tl('OY VEREMEZSİN');
+  else if (mv.done) keys = tl(mv.done === 'y' ? 'OY VERDİN: EVET' : 'OY VERDİN: HAYIR');
+  else if (padOn()) keys = tl('EVET / HAYIR') + ': ' + padGlyph('pause') + ' ' + tl('MENÜSÜ');
+  else if (IS_TOUCH) keys = tl('EVET / HAYIR');
+  else keys = tl('EVET') + ' [' + kbLabel('vyes') + '] / ' + tl('HAYIR') + ' [' + kbLabel('vno') + ']';
+  const title = voteTitle(v), s = keys + ' · ' + v.y.length + '/' + mv.need + ' · ' + tl(mv.left + ' sn'), sig = title + '|' + s + '|' + btns;
+  if (sig !== RUL.vsig) {
+    RUL.vsig = sig; $('voteT').textContent = title; $('voteS').textContent = s;
+    $('voteB').style.display = btns ? 'flex' : 'none'; $('voteY').textContent = tl('EVET'); $('voteN').textContent = tl('HAYIR');
+  }
+  // telefonda kutu üst çubuğun altında; ortadaki mesajlar kutunun altına iner
+  if (IS_TOUCH) { const k = hudScale(); box.style.top = Math.round(46 + 70 * k) + 'px'; UIS.voteOff = Math.max(0, (box.offsetHeight + 6) / k - 12); }
+  else { box.style.top = ''; UIS.voteOff = 0; }
+}
+function pmRefresh(force) {
+  const box = $('pmRules'); if (!box) return;
+  const me = S && G.running ? S.pmap[G.myId] : null;
+  const ts = me ? tmoState(me) : null, ss = me ? surState(me) : null, kt = me ? kickTargets(me) : [], mv = me ? myVote() : null;
+  const vote = !!(mv && mv.el), armed = performance.now() - RUL.surB < 4000, show = !!(ts || ss || kt.length || vote);
+  const sig = JSON.stringify([show, ts, ss, kt.map(p => p.id + ':' + p.name), mv && [voteTitle(mv.v), mv.v.y.length, mv.need, mv.done, mv.left], armed, !!S && !!S.vote, LANG, padOn()]);
+  if (!force && sig === RUL.psig) return;
+  RUL.psig = sig;
+  box.classList.toggle('hidden', !show);
+  if (!show) return;
+  // oylama
+  $('pmVote').classList.toggle('hidden', !vote);
+  if (vote) {
+    $('pmVoteT').textContent = voteTitle(mv.v) + ' · ' + mv.v.y.length + '/' + mv.need + ' · ' + tl(mv.left + ' sn') + (mv.done ? ' · ' + tl(mv.done === 'y' ? 'OY VERDİN: EVET' : 'OY VERDİN: HAYIR') : '');
+    $('pmYes').textContent = tl('EVET'); $('pmNo').textContent = tl('HAYIR');
+    $('pmYes').disabled = $('pmNo').disabled = !mv.can;
+  }
+  // taktik mola + teslim
+  $('pmRow').classList.toggle('hidden', !ts && !ss);
+  const kh = a => IS_TOUCH || padOn() ? '' : ' <span class="kh">' + esc(kbLabel(a)) + '</span>';
+  $('pmTmo').classList.toggle('hidden', !ts);
+  if (ts) { $('pmTmo').innerHTML = esc(tl('TAKTİK MOLA') + ' (' + ts.n + ')') + kh('tmo'); $('pmTmo').disabled = !ts.ok; }
+  $('pmSur').classList.toggle('hidden', !ss);
+  if (ss) { $('pmSur').innerHTML = esc(tl(armed && ss.ok ? 'EMİN MİSİN? TEKRAR BAS' : 'TESLİM OL')) + (armed ? '' : kh('vsur')); $('pmSur').disabled = !ss.ok; }
+  const why = [ts && !ts.ok ? ts.why : '', ss && !ss.ok ? ss.why : ''].filter(Boolean).map(tl).join(' · ');
+  $('pmNote').textContent = why || (ts || ss ? tl('Taktik mola: sonraki satın alma +30 sn · Teslim: takımdaki herkes EVET derse') : '');
+  // oyuncu atma (çok oyunculu)
+  $('pmKick').classList.toggle('hidden', !kt.length);
+  if (kt.length) {
+    const ks = kt.map(p => p.id + ':' + p.name).join(',') + '|' + (!!S.vote) + LANG;
+    if (ks !== RUL.ksig) {
+      RUL.ksig = ks;
+      $('pmKick').querySelector('.pmlbl').textContent = tl('OYUNCU ATMA OYLAMASI');
+      $('pmKickL').innerHTML = kt.map(p => '<button type="button" data-id="' + esc(p.id) + '"' + (S.vote ? ' disabled' : '') + '>✕ ' + esc(tl('AT')) + ': ' + esc(p.name) + '</button>').join('');
+    }
+  } else RUL.ksig = '';
+}
+
+/* ---------- LOBİ: harita oylaması kartları ---------- */
+function mvRender() {
+  const L = NET.lobby, box = $('lbVote'); if (!box) return;
+  const on = !!(L && L.cfg && L.cfg.map === MAP_VOTE && L.cfg.mode !== 'pk');
+  box.classList.toggle('hidden', !on);
+  if (!on) return;
+  const g = $('lbVoteG');
+  if (g.children.length !== MAPS.length) {
+    g.innerHTML = MAPS.map((m, i) => {
+      const t = m.theme, f = t.floor || {}, sky = t.sky || ['#223', '#334'];
+      // küçük önizleme: gökyüzü → zemin → bölge → su renkleri (haritanın teması)
+      const bg = 'linear-gradient(90deg,' + sky[0] + ',' + sky[1] + ' 38%,' + (f.floor ? f.floor[0] : '#556') + ' 38%,' + (f.floor ? f.floor[1] : '#556') + ' 64%,' + (f.site ? f.site[0] : '#776') + ' 64%,' + (f.site ? f.site[1] : '#776') + ' 82%,' + (f.water || f.bg || '#246') + ' 82%)';
+      return '<button type="button" class="mvc" data-m="' + i + '"><span class="mvp" style="background:' + bg + '"></span><span class="mvn">' + esc(m.name) + '</span><span class="mvd">' + esc(m.desc) + '</span><b class="mvk"></b></button>';
+    }).join('');
+    for (const b of g.querySelectorAll('.mvc')) b.onclick = () => mvVote(+b.dataset.m);
+  }
+  const c = mvCounts(L), mine = (L.mv || {})[G.myId], mx = Math.max(0, ...c);
+  for (const b of g.children) {
+    const i = +b.dataset.m;
+    b.classList.toggle('mine', mine === i); b.classList.toggle('top', mx > 0 && c[i] === mx);
+    b.querySelector('.mvk').textContent = c[i] ? c[i] + ' OY' : '';
+  }
+}
+
+/* ---------- kurulum ---------- */
+function rulesInit() {
+  $('voteY').addEventListener('click', e => { e.preventDefault(); reqVote(true); });
+  $('voteN').addEventListener('click', e => { e.preventDefault(); reqVote(false); });
+  $('pmYes').onclick = () => { reqVote(true); setTimeout(() => pmRefresh(true), 80); };
+  $('pmNo').onclick = () => { reqVote(false); setTimeout(() => pmRefresh(true), 80); };
+  $('pmTmo').onclick = () => { reqTimeout(); setTimeout(() => pmRefresh(true), 80); };
+  $('pmSur').onclick = () => { reqSurrender('surB'); pmRefresh(true); setTimeout(() => pmRefresh(true), 80); };
+  $('pmKickL').addEventListener('click', e => {
+    const b = e.target.closest && e.target.closest('button[data-id]'); if (!b || b.disabled) return;
+    rulesAct('vkick', { id: b.dataset.id }); setTimeout(() => pmRefresh(true), 120);
+  });
+}
+
+Object.assign(EN_EXACT, {
+  'TAKTİK MOLA İSTE': 'CALL TACTICAL TIMEOUT', 'TESLİM OYLAMASI (2 KEZ BAS)': 'SURRENDER VOTE (PRESS TWICE)', 'OY: EVET': 'VOTE: YES', 'OY: HAYIR': 'VOTE: NO',
+  'TESLİM OYLAMASI': 'SURRENDER VOTE', 'SENİ ATMA OYLAMASI': 'VOTE TO KICK YOU', 'OYUNCU ATMA': 'KICK PLAYER', 'OY VEREMEZSİN': 'YOU CANNOT VOTE',
+  'OY VERDİN: EVET': 'YOU VOTED: YES', 'OY VERDİN: HAYIR': 'YOU VOTED: NO', 'EVET / HAYIR': 'YES / NO', 'MENÜSÜ': 'MENU', 'EVET': 'YES', 'HAYIR': 'NO',
+  'TAKTİK MOLA': 'TACTICAL TIMEOUT', 'TESLİM OL': 'SURRENDER', 'EMİN MİSİN? TEKRAR BAS': 'SURE? PRESS AGAIN', 'AT': 'KICK',
+  'OYUNCU ATMA OYLAMASI': 'KICK VOTE', 'MAÇ BİTTİ': 'MATCH OVER', 'BAŞKA BİR OYLAMA SÜRÜYOR': 'ANOTHER VOTE IS RUNNING',
+  'MOLA İSTENDİ — SONRAKİ SATIN ALMA EVRESİNDE BAŞLAR': 'TIMEOUT CALLED — STARTS AT THE NEXT BUY PHASE', 'TAKTİK MOLA HAKKI KALMADI': 'NO TACTICAL TIMEOUTS LEFT',
+  'TAKIMININ TAKTİK MOLA HAKKI KALMADI': 'YOUR TEAM HAS NO TACTICAL TIMEOUTS LEFT', 'TAKTİK MOLA ZATEN İSTENDİ — SONRAKİ SATIN ALMA EVRESİNDE': 'TIMEOUT ALREADY CALLED — AT THE NEXT BUY PHASE',
+  'RAKİP TAKIM TAKTİK MOLA İSTEDİ': 'THE ENEMY TEAM CALLED A TACTICAL TIMEOUT', 'TAKTİK MOLA YALNIZCA KLASİK MODDA': 'TACTICAL TIMEOUTS ONLY IN CLASSIC MODE',
+  'TESLİM OYLAMASI YALNIZCA KLASİK MODDA': 'SURRENDER VOTES ONLY IN CLASSIC MODE', 'BU OYUNCU İÇİN ATMA OYLAMASI AÇILAMAZ': 'YOU CANNOT START A KICK VOTE FOR THIS PLAYER',
+  'TESLİM OLDUNUZ': 'YOU SURRENDERED', 'RAKİP TESLİM OLDU': 'THE ENEMY SURRENDERED', 'Takımın oybirliğiyle teslim oldu': 'Your team surrendered unanimously', 'Rakip takım oybirliğiyle teslim oldu': 'The enemy team surrendered unanimously',
+  'TESLİM OYLAMASI SÜRESİ DOLDU — REDDEDİLDİ': 'SURRENDER VOTE TIMED OUT — REJECTED', 'TESLİM OYLAMASI REDDEDİLDİ': 'SURRENDER VOTE REJECTED',
+  'TAKIMIN TESLİM OLDU': 'YOUR TEAM SURRENDERED', 'RAKİP TAKIM TESLİM OLDU': 'THE ENEMY TEAM SURRENDERED', 'ALTIN RAUNTTA BİTTİ': 'DECIDED IN THE GOLDEN ROUND',
+  'ALTIN RAUNT': 'GOLDEN ROUND', '★ ALTIN RAUNT': '★ GOLDEN ROUND',
+  'Taktik mola: sonraki satın alma +30 sn · Teslim: takımdaki herkes EVET derse': 'Timeout: next buy phase +30 s · Surrender: if everyone on the team votes YES',
+  'Oyuncu oylamasıyla maçtan atıldın.': 'You were kicked from the match by a player vote.', 'AJAN YASAKLA': 'BAN AN AGENT', 'YASAKLA': 'BAN', 'YASAKLANDI ✓': 'BANNED ✓', 'YASAKLI': 'BANNED',
+  'yasak seçiyor…': 'choosing a ban…', 'AJAN YASAKLAMA': 'AGENT BAN', 'AÇIK · ajan seçiminden önce her takım 1 ajan yasaklar': 'ON · each team bans 1 agent before agent select',
+  'AJAN YASAKLAMA (ajan seçiminden önce her takım 1 ajan yasaklar)': 'AGENT BAN (each team bans 1 agent before agent select)',
+  'HARİTA OYLAMASI · bir karta dokunarak oy ver — en çok oy alan harita oynanır': 'MAP VOTE · tap a card to vote — the map with the most votes is played',
+  'OYLAMA · oyuncular haritayı seçer': 'VOTE · players pick the map', 'Oylama': 'Vote',
+  ['TESLİM OYLAMASI ' + SUR_FROM + '. RAUNTTEN İTİBAREN AÇILABİLİR']: 'SURRENDER VOTES OPEN FROM ROUND ' + SUR_FROM, ['TESLİM: ' + SUR_FROM + '. RAUNTTEN İTİBAREN']: 'SURRENDER: FROM ROUND ' + SUR_FROM,
+  'SON RAUNT! · 10–10 OLURSA UZATMA': 'FINAL ROUND! · OVERTIME AT 10–10',
+  // harita açıklamaları (tek oyunculu notu ve oylama kartları)
+  'Kapalı tesis · derli toplu, dar dönüşler': 'Indoor facility · compact, tight corners', 'Konteyner limanı · geniş ve açık · gündüz': 'Container port · wide and open · daytime',
+  'Antik kalıntılar · geniş orta avlu': 'Ancient ruins · wide central courtyard', 'Kutup üssü · uzun hatlar, donmuş havuzlar': 'Polar base · long lanes, frozen pools',
+  'Tapınak şehri · dolambaçlı yollar, gölet': 'Temple city · winding paths, pond', 'Gece şehri · sıkışık sokaklar, pasajlar': 'Night city · cramped streets, arcades',
+  'Lav gölleri ve bazalt kayalar · kızıl gökyüzü, uzakta tüten yanardağ': 'Lava lakes and basalt rocks · red sky, a smoking volcano in the distance',
+  'Palmiyeli kumsal ve lagün · geniş ve güneşli, her yerde su': 'Palm beach and lagoon · wide and sunny, water everywhere',
+  'Yörüngedeki istasyon · panelli koridorlar, gökte dev gezegen': 'Orbital station · paneled corridors, a giant planet in the sky',
+  'Kiraz ağaçları ve pagodalar · dolambaçlı sokaklar, koi gölleri': 'Cherry trees and pagodas · winding streets, koi ponds',
+  'Paslı fabrika ve hurda yığınları · bacalar, zehirli atık havuzları': 'Rusty factory and scrap heaps · chimneys, toxic waste pools'
+});
+Object.assign(EN_FRAG, {
+  'İki takım da mola aldı': 'Both teams took a timeout', 'Takımın mola aldı — planınızı konuşun': 'Your team took a timeout — talk through your plan', 'Rakip takım mola aldı': 'The enemy team took a timeout',
+  'BU RAUNDU KAZANAN MAÇI ALIR': 'WHOEVER WINS THIS ROUND WINS THE MATCH', 'ALTIN RAUNT': 'GOLDEN ROUND', ' · SALDIRI': ' · ATTACK', ' · SAVUNMA': ' · DEFENSE', 'Harita: Oylama': 'Map: Vote',
+  ' · UZATMAYA GİDİLİYOR!': ' · GOING TO OVERTIME!', 'UZATMA ': 'OVERTIME ', 'TARAFLAR DEĞİŞTİ · HERKESE ¤': 'SIDES SWAPPED · EVERYONE GETS ¤', ' · İKİ FARK ATAN KAZANIR': ' · FIRST TO LEAD BY TWO WINS',
+  [' TAKTİK MOLA İSTEDİ — SONRAKİ SATIN ALMA EVRESİ +' + TMO_TIME + ' SN']: ' CALLED A TACTICAL TIMEOUT — NEXT BUY PHASE +' + TMO_TIME + ' S', '⏸ TAKTİK MOLA — ': '⏸ TACTICAL TIMEOUT — ',
+  'SALDIRANLAR': 'ATTACKERS', 'SAVUNANLAR': 'DEFENDERS', 'İKİ TAKIM': 'BOTH TEAMS', 'TAKTİK MOLA · SİZ ': 'TIMEOUTS · YOU ', ' · RAKİP ': ' · ENEMY ',
+  'TAKIMIN 3 RAUNTTA BİR TESLİM OYLAMASI AÇABİLİR · ': 'YOUR TEAM CAN START A SURRENDER VOTE ONCE EVERY 3 ROUNDS · ',
+  ' RAUNT SONRA': ' ROUND(S) LATER', 'TESLİM: ': 'SURRENDER: ', 'YENİ ATMA OYLAMASI İÇİN ': 'WAIT ', ' SN BEKLE': ' S FOR A NEW KICK VOTE',
+  ' OYLAMAYLA MAÇTAN ATILDI': ' WAS KICKED BY VOTE', ' TESLİM OYLAMASI BAŞLATTI': ' STARTED A SURRENDER VOTE', ' OYUNCU ATMA OYLAMASI BAŞLATTI: ': ' STARTED A KICK VOTE: ',
+  'ATMA OYLAMASI REDDEDİLDİ: ': 'KICK VOTE REJECTED: ', 'TESLİM OYLAMASI: ONAYLAMAK İÇİN ': 'SURRENDER VOTE: PRESS ', ' TUŞUNA TEKRAR BAS': ' AGAIN TO CONFIRM',
+  'OYUNCU ATMA OYLAMASI: ': 'KICK VOTE: ', ' MENÜSÜ → OYUNCU AT': ' MENU → KICK PLAYER', 'UZATMADA BİTTİ · ': 'DECIDED IN OVERTIME · ', '. UZATMA RAUNDU': ' OVERTIME ROUND(S)',
+  ' · Ajan yasaklama: Açık': ' · Agent ban: On', ' (OYLAMA: ': ' (VOTE: ', ' OY)': ' VOTES)', ' · TAKIMINLA YASAKLANACAK AJANI SEÇ': ' · PICK AN AGENT TO BAN WITH YOUR TEAM', ' · YASAKLI: ': ' · BANNED: ',
+  'YASAK: ': 'BAN: '
+});
+EN_RULES.push([/^(\d+) OY$/, '$1 VOTES']); // harita kartındaki oy sayısı
 
 </script>
 </body>

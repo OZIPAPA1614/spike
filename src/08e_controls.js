@@ -18,7 +18,9 @@ const KB_ACTS = [
   ['q', '1. YETENEK', 'KeyQ'], ['e', '2. YETENEK', 'KeyE'], ['x', 'ULTİ', 'KeyX'], ['spawn', 'SPAWN MENÜSÜ (SERBEST)', 'KeyQ'],
   ['buy', 'MAĞAZA', 'KeyB'], ['drop', 'BOMBAYI BIRAK', 'KeyG'], ['req', 'BOMBA İSTE', 'KeyT'],
   ['emote', 'EMOTE MENÜSÜ', 'KeyZ'], ['chat', 'YAZILI SOHBET', 'key:.'], ['voice', 'BAS-KONUŞ', 'Digit0'],
-  ['board', 'SKOR TABLOSU', 'Tab'], ['cam', 'KAMERA', 'F3'], ['pause', 'DURAKLAT', 'KeyP'], ['mute', 'SESİ AÇ / KAPAT', 'KeyM']
+  ['board', 'SKOR TABLOSU', 'Tab'], ['cam', 'KAMERA', 'F3'], ['pause', 'DURAKLAT', 'KeyP'], ['mute', 'SESİ AÇ / KAPAT', 'KeyM'],
+  // maç kuralları (08h): taktik mola, teslim oylaması (iki kez bas), oy ver
+  ['tmo', 'TAKTİK MOLA İSTE', 'KeyY'], ['vsur', 'TESLİM OYLAMASI (2 KEZ BAS)', 'KeyU'], ['vyes', 'OY: EVET', 'KeyK'], ['vno', 'OY: HAYIR', 'KeyL']
 ];
 /* basılınca imleci oyuna kilitleyen (oynanış) eylemleri */
 const KB_LOCK = { fwd: 1, back: 1, left: 1, right: 1, jump: 1, crouch: 1, walk: 1, reload: 1, use: 1, slot1: 1, slot2: 1, slot3: 1, q: 1, e: 1, x: 1, drop: 1, req: 1 };

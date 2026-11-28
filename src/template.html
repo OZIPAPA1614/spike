@@ -457,6 +457,45 @@ button.adm{border-color:var(--gold)!important;color:var(--gold)!important}
  .cat{margin-bottom:8px}.cat h4{margin-bottom:4px}.cat .row{grid-template-columns:repeat(4,1fr);gap:6px}
  .item .is{min-height:0;font-size:10px;margin:2px 0 4px}.item .ip{font-size:13px}
 }
+/* maç kuralları (08h): oylama kutusu, ESC menüsü bölümü, maç sonu notu, harita oylaması, ajan yasaklama */
+#voteBox{position:fixed;left:14px;top:50%;transform:translateY(-50%);z-index:21;width:min(310px,44vw);background:rgba(15,25,35,.93);border:1px solid rgba(245,196,81,.5);border-left:4px solid var(--gold);padding:9px 12px;pointer-events:none}
+#voteBox .vt{font-weight:800;letter-spacing:.14em;font-size:14px;color:var(--gold)}
+#voteBox .vs{font-size:12px;letter-spacing:.05em;color:var(--white);margin-top:4px;line-height:1.4}
+#voteBox .vb{display:none;gap:8px;margin-top:8px}
+#voteBox .vb button{flex:1;margin:0;padding:10px 0;font-size:13px;pointer-events:auto}
+body.touch #voteBox{left:50%;transform:translateX(-50%);top:118px;width:min(340px,62vw)}
+.pmrules{margin-top:12px;padding-top:4px;border-top:1px solid rgba(236,232,225,.12)}
+#pause .pmrow{display:flex;gap:8px}
+#pause .pmrow button{flex:1;width:auto;margin-top:8px;padding:11px 6px;font-size:13px;letter-spacing:.06em}
+#pause .pmrow .kh{margin-left:6px}
+.pmvote{border:1px solid rgba(245,196,81,.55);background:rgba(245,196,81,.07);padding:8px 10px;margin-top:8px}
+.pmvote>div:first-child{font-size:12px;letter-spacing:.08em;color:var(--gold);line-height:1.4}
+.pmlbl{font-size:11px;letter-spacing:.2em;color:var(--dim);margin:6px 0 0}
+.pmkick{display:flex;flex-wrap:wrap;gap:6px}
+#pause .pmkick button{flex:1 1 40%;width:auto;margin-top:6px;padding:8px 10px;font-size:12px;border-color:rgba(255,70,85,.45);color:#ff8a94}
+#pause .panel{max-height:calc(100vh - 16px);overflow-y:auto}
+#endNote{font-size:14px;letter-spacing:.16em;color:var(--gold);margin:-8px 0 12px}
+#endNote:empty{display:none}
+.mvh{font-size:11px;letter-spacing:.12em;color:var(--gold);margin:4px 0 6px;line-height:1.4}
+.mvg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+button.mvc{margin:0;padding:0;text-align:left;text-transform:none;letter-spacing:.04em;clip-path:none;display:flex;flex-direction:column;overflow:hidden;min-height:74px;border-color:rgba(236,232,225,.18)}
+.mvc .mvp{height:18px;width:100%;flex:none}
+.mvc .mvn{font-size:12px;font-weight:800;letter-spacing:.1em;padding:4px 7px 0}
+.mvc .mvd{font-size:10px;color:var(--dim);font-weight:400;margin:2px 7px 5px;line-height:1.25;max-height:2.5em;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.mvc .mvk{position:absolute;right:4px;top:2px;font-size:11px;font-weight:800;background:rgba(15,25,35,.88);padding:0 6px;color:var(--gold)}
+.mvc .mvk:empty{display:none}
+button.mvc.mine{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold) inset}
+button.mvc.top .mvn{color:var(--teal)}
+@media (max-width:700px){.mvg{grid-template-columns:repeat(3,1fr)}}
+@media (max-height:440px){button.mvc{min-height:50px}.mvc .mvd{-webkit-line-clamp:1;max-height:1.25em}.mvc .mvp{height:10px}}
+.agent{position:relative}
+.agent .bc{position:absolute;top:4px;right:5px;font-size:11px;color:#fff;background:var(--red);padding:0 5px}
+.agent .bc:empty,.agent .bx{display:none}
+.agent.banned{pointer-events:none;border-color:rgba(255,70,85,.5);background:rgba(40,10,16,.9)}
+.agent.banned .ic,.agent.banned .nm,.agent.banned .rl{opacity:.3;filter:grayscale(.9)}
+.agent.banned .bx{display:block;position:absolute;left:4%;right:4%;top:40%;font-style:normal;font-weight:900;font-size:11px;letter-spacing:.2em;color:#fff;background:rgba(255,70,85,.9);transform:rotate(-12deg);padding:2px 0}
+#scr-select.ban .agent.sel{border-color:var(--red);box-shadow:0 0 0 2px var(--red) inset}
+#scr-select.ban #selTimer,#scr-select.ban #selH{color:var(--red)}
 </style>
 </head>
 <body>
@@ -531,6 +570,7 @@ button.adm{border-color:var(--gold)!important;color:var(--gold)!important}
       <div><label>BOT ZORLUĞU</label><select id="spDiff"><option value="kolay">Kolay</option><option value="normal" selected>Normal</option><option value="zor">Zor</option></select></div>
       <div id="spSideRow"><label>İLK YARI TARAFI</label><select id="spSide"><option value="atk">Saldıran (Bomba sende)</option><option value="def">Savunan</option></select></div>
       <div id="spMapRow"><label>HARİTA</label><select id="spMap"></select></div>
+      <div id="spBanRow" style="grid-column:1/3"><label>AJAN YASAKLAMA</label><select id="spBan"><option value="0">KAPALI</option><option value="1">AÇIK · ajan seçiminden önce her takım 1 ajan yasaklar</option></select></div>
       <div style="grid-column:1/3" class="note" id="spMapNote"></div>
     </div>
     <div class="row-btn"><button data-back="scr-play" class="ghost">GERİ</button><button id="btnSpGo" class="primary">AJAN SEÇİMİ</button></div>
@@ -563,8 +603,10 @@ button.adm{border-color:var(--gold)!important;color:var(--gold)!important}
       <div><label>BOT ZORLUĞU</label><select id="lbDiff"><option value="kolay">Kolay</option><option value="normal" selected>Normal</option><option value="zor">Zor</option></select></div>
       <div style="grid-column:1/3"><label>OYUN MODU</label><select id="lbMode"><option value="bomb">KLASİK · 5v5 taktik bomba maçı</option><option value="gg">SİLAH YARIŞI · her öldürmede yeni silah</option><option value="sn">SÜPERNOVA · bölgeyi tut, puan topla</option><option value="fr">SERBEST · görev yok: dolaş, NPC çıkar, pill kullan</option><option value="pk">PARKUR · kılıçla engel yarışı (5 parkur)</option></select></div>
       <div style="grid-column:1/3" id="lbMapRow"><label>HARİTA</label><select id="lbMap"></select></div>
+      <div style="grid-column:1/3" id="lbVote" class="hidden"><div class="mvh">HARİTA OYLAMASI · bir karta dokunarak oy ver — en çok oy alan harita oynanır</div><div id="lbVoteG" class="mvg"></div></div>
       <div style="grid-column:1/3"><button id="lbFF" type="button" class="fftog">TAKIM ATEŞİ: AÇIK</button></div>
       <div style="grid-column:1/3"><label><input type="checkbox" id="lbFill" checked style="width:auto;margin-right:8px;vertical-align:middle">BOŞ SLOTLARI BOTLARLA DOLDUR</label></div>
+      <div style="grid-column:1/3" id="lbBanRow"><label><input type="checkbox" id="lbBan" style="width:auto;margin-right:8px;vertical-align:middle">AJAN YASAKLAMA (ajan seçiminden önce her takım 1 ajan yasaklar)</label></div>
       <div style="grid-column:1/3"><label><input type="checkbox" id="lbPubChk" style="width:auto;margin-right:8px;vertical-align:middle">🌐 HERKESE AÇIK SUNUCU (rastgele oyuncular katılabilir)</label></div>
     </div>
     <div id="lbChat"><div id="lbChatLog"></div><div class="lbcrow"><input id="lbChatIn" maxlength="120" autocomplete="off" enterkeyhint="send" placeholder="Lobiye mesaj yaz, Enter ile gönder"><button id="lbChatSend">GÖNDER</button><button id="lbMic" class="ghost">🎤 BAS-KONUŞ (0)</button></div></div>
@@ -595,7 +637,7 @@ button.adm{border-color:var(--gold)!important;color:var(--gold)!important}
 </div>
 
 <div id="scr-select" class="screen hidden">
-  <div class="selhead"><div><h2>AJANINI SEÇ</h2><small id="selSide"></small></div><div id="selTimer">30</div></div>
+  <div class="selhead"><div><h2 id="selH">AJANINI SEÇ</h2><small id="selSide"></small></div><div id="selTimer">30</div></div>
   <div class="selbody">
     <div><label>TAKIMIN</label><div id="selTeam"></div></div>
     <div id="selGrid"></div>
@@ -627,7 +669,9 @@ button.adm{border-color:var(--gold)!important;color:var(--gold)!important}
       <tr><td>OYUN KOLU</td><td>PlayStation kolu (DualShock 4 / DualSense) ya da başka bir kol: telefona veya bilgisayara Bluetooth ile bağla, bir tuşa bas. Sol çubuk hareket · sağ çubuk bakış · R2 ateş · L2 nişan · ✕ zıpla · ○ eğil · □ şarjör · △ silah değiştir · L1 / R1 / ↑ yetenekler ve ulti · ↓ kullan · ← mağaza · → bomba · OPTIONS menü. Menülerde yön tuşları + ✕ seç, ○ geri. Hassasiyet, titreşim ve nişan yardımı: AYARLAR → OYUN KOLU</td></tr>
     </table>
     <h3>MAÇ</h3>
-    <p>İki takım: Saldıranlar ve Savunanlar. Maç <b>20 raunt</b> sürer; <b>10. rauntten sonra</b> taraflar değişir ve ekonomi sıfırlanır. 20 raunt sonunda daha çok raunt kazanan takım maçı alır (10–10 berabere). Saldıranlar bombayı A veya B bölgesine kurar; kurulan bomba (C4) haritaya göre 45–50 saniyede patlar; raunt 100 saniyedir. Savunanlar 7 saniyede imha eder (yarıda bırakılırsa 3.5 sn'den devam eder).</p>
+    <p>İki takım: Saldıranlar ve Savunanlar. Maç <b>20 raunt</b> sürer; <b>10. rauntten sonra</b> taraflar değişir ve ekonomi sıfırlanır. 20 raunt sonunda daha çok raunt kazanan takım maçı alır; 10–10 olursa <b>UZATMA</b> başlar. Saldıranlar bombayı A veya B bölgesine kurar; kurulan bomba (C4) haritaya göre 45–50 saniyede patlar; raunt 100 saniyedir. Savunanlar 7 saniyede imha eder (yarıda bırakılırsa 3.5 sn'den devam eder).</p>
+    <h3>UZATMA, TAKTİK MOLA VE OYLAMALAR</h3>
+    <p><b>UZATMA:</b> 10–10'da her uzatma rauntunda herkesin ekonomisi sıfırlanır ve ¤5000 alır, taraflar her raunt değişir; <b>iki farkla</b> öne geçen takım kazanır. 6 uzatma rauntunda kazanan çıkmazsa sonraki raunt <b>ALTIN RAUNT</b>tur: kazanan maçı alır. <b>TAKTİK MOLA (Y):</b> her takımın maç başına 2 hakkı var; sonraki satın alma evresi 30 sn uzar. <b>TESLİM OL (U'ya iki kez bas ya da ESC menüsü):</b> 4. rauntten itibaren, takım başına 3 rauntta bir; takımdaki bütün oyuncular EVET derse maç kaybedilir. <b>OYUNCU ATMA (ESC menüsü):</b> çok oyunculu odada host dışındaki bir oyuncu için; diğer oyuncuların çoğunluğu EVET derse atılır, yerine bot geçer. Oy vermek için <b>K</b> (EVET) / <b>L</b> (HAYIR), telefonda kutudaki düğmeler, kolda OPTIONS menüsü. Lobide harita <b>OYLAMA</b> seçilirse herkes harita kartlarına oy verir; <b>AJAN YASAKLAMA</b> açıksa ajan seçiminden önce her takım bir ajanı yasaklar.</p>
     <h3>TAKIM ATEŞİ</h3>
     <p>Mermiler ve kılıç takım arkadaşlarına da işler. Takım arkadaşını vurursan ekranın altında uyarı çıkar; takım arkadaşını öldürmek ödül vermez. Online odada <b>TAKIM ATEŞİ</b> düğmesine tek tıklayarak kapatabilirsin (lobide ya da maç sırasında ESC menüsünde; yalnızca odayı kuran değiştirir).</p>
     <h3>İMHA KİTİ</h3>
@@ -677,7 +721,9 @@ button.adm{border-color:var(--gold)!important;color:var(--gold)!important}
       <tr><td>CONTROLLER</td><td>PlayStation controller (DualShock 4 / DualSense) or any other gamepad: pair it with your phone or computer via Bluetooth and press a button. Left stick move · right stick look · R2 fire · L2 aim · ✕ jump · ○ crouch · □ reload · △ switch weapon · L1 / R1 / ↑ abilities and ultimate · ↓ use · ← shop · → bomb · OPTIONS menu. In menus: D-pad + ✕ select, ○ back. Sensitivity, vibration and aim assist: SETTINGS → CONTROLLER</td></tr>
     </table>
     <h3>MATCH</h3>
-    <p>Two teams: Attackers and Defenders. A match lasts <b>20 rounds</b>; sides swap <b>after round 10</b> and the economy resets. After 20 rounds the team with more round wins takes the match (10–10 is a draw). Attackers plant the bomb at site A or B; it detonates after 45–50 s depending on the map; a round lasts about 100 s. Defenders defuse in 7 s (resumes from 3.5 s if interrupted halfway).</p>
+    <p>Two teams: Attackers and Defenders. A match lasts <b>20 rounds</b>; sides swap <b>after round 10</b> and the economy resets. After 20 rounds the team with more round wins takes the match; at 10–10 <b>OVERTIME</b> starts. Attackers plant the bomb at site A or B; it detonates after 45–50 s depending on the map; a round lasts about 100 s. Defenders defuse in 7 s (resumes from 3.5 s if interrupted halfway).</p>
+    <h3>OVERTIME, TACTICAL TIMEOUT AND VOTES</h3>
+    <p><b>OVERTIME:</b> at 10–10 every overtime round resets everyone's economy to ¤5000 and the sides swap every round; the first team to lead by <b>two</b> wins. If 6 overtime rounds produce no winner, the next round is the <b>GOLDEN ROUND</b>: whoever wins it wins the match. <b>TACTICAL TIMEOUT (Y):</b> each team has 2 per match; the next buy phase lasts 30 s longer. <b>SURRENDER (press U twice or use the ESC menu):</b> from round 4, once every 3 rounds per team; if every player on the team votes YES the match is lost. <b>KICK (ESC menu):</b> in an online room, for any player except the host; if a majority of the other players vote YES the player is removed and a bot takes over. Vote with <b>K</b> (YES) / <b>L</b> (NO), the buttons in the box on phones, or the OPTIONS menu on a controller. If the lobby map is set to <b>VOTE</b>, everyone votes on map cards; with <b>AGENT BAN</b> on, each team bans one agent before agent select.</p>
     <h3>FRIENDLY FIRE</h3>
     <p>Bullets and the sword also hurt teammates; a warning appears at the bottom of the screen. In an online room the host can turn it off with one click on the <b>FRIENDLY FIRE</b> button (in the lobby, or in the ESC menu during the match).</p>
     <h3>DEFUSE KIT</h3>
@@ -712,6 +758,7 @@ button.adm{border-color:var(--gold)!important;color:var(--gold)!important}
 </div>
 
 <div id="emoteBox" class="hidden"></div>
+<div id="voteBox" class="hidden" data-noi18n><div class="vt" id="voteT"></div><div class="vs" id="voteS"></div><div class="vb" id="voteB"><button id="voteY" class="primary">EVET</button><button id="voteN">HAYIR</button></div></div>
 <div id="chatBox" class="hidden"><b>SOHBET</b><input id="chatIn" maxlength="120" autocomplete="off" enterkeyhint="send" placeholder="Mesajını yaz, Enter ile gönder · Esc kapat"></div>
 
 <div id="pause" class="overlay hidden">
@@ -720,6 +767,12 @@ button.adm{border-color:var(--gold)!important;color:var(--gold)!important}
     <button id="btnQuit" class="primary">OYUNDAN ÇIK <span class="kh">ENTER</span></button>
     <div class="quitsub">Maçı bırakıp ana menüye dönersin</div>
     <button id="btnResume" class="ghost">MAÇA DÖN <span class="kh">ESC</span></button>
+    <div id="pmRules" class="pmrules hidden" data-noi18n>
+      <div id="pmVote" class="pmvote hidden"><div id="pmVoteT"></div><div class="pmrow"><button id="pmYes" class="primary">EVET</button><button id="pmNo">HAYIR</button></div></div>
+      <div class="pmrow" id="pmRow"><button id="pmTmo">TAKTİK MOLA</button><button id="pmSur" class="exit">TESLİM OL</button></div>
+      <div id="pmNote" class="quitsub"></div>
+      <div id="pmKick" class="hidden"><div class="pmlbl">OYUNCU ATMA OYLAMASI</div><div id="pmKickL" class="pmkick"></div></div>
+    </div>
     <div class="sens">HASSASİYET <input type="range" id="sensR" min="0.2" max="3" step="0.05" value="1"><span id="sensV">1.00</span></div>
     <button id="btnPauseSet">AYARLAR</button>
     <button id="btnPauseAdm" class="adm hidden">🛡 ADMİN PANELİ</button>
@@ -909,6 +962,7 @@ button.adm{border-color:var(--gold)!important;color:var(--gold)!important}
   <div class="panel" style="width:min(720px,94vw)">
     <div id="endTitle">ZAFER</div>
     <div id="endScore">5 — 3</div>
+    <div id="endNote"></div>
     <div id="endGems"></div>
     <table id="endTable"></table>
     <button id="btnEndMenu" class="primary">ANA MENÜ</button>

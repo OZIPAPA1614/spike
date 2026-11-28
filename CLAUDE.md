@@ -15,7 +15,8 @@ The owner writes in Turkish: reply to them in Turkish and write commit messages 
 ## Checking
 - `python3 tests/check.py` — build consistency, menus/store, bot matches on every map (2 full matches),
   PARKUR mode (5 bot rounds, UI flow, multiplayer map/round sync), cinematic intro, single-player flow,
-  local multiplayer (room, join, sync, chat, voice), public-server matchmaking, admin panel (gems, powers), SERBEST mode (NPCs, pills, mods, multiplayer sync, content download).
+  local multiplayer (room, join, sync, chat, voice), public-server matchmaking, admin panel (gems, powers), SERBEST mode (NPCs, pills, mods, multiplayer sync, content download),
+  match rules (overtime, tactical timeout, surrender / kick votes, lobby map vote, agent ban; single-player and multiplayer).
   `--quick` skips the full matches. Needs Playwright + `/usr/bin/google-chrome`; no internet needed
   (local signalling server `tests/sigserver.py` and Firebase mock `tests/fbmock.py`).
 - Exit code 0 and `SONUÇ: SORUN YOK` = healthy. Every problem line starts with `FAIL:`.
@@ -47,6 +48,13 @@ The owner writes in Turkish: reply to them in Turkish and write commit messages 
   where they work).
 - Game controller (`src/08f_pad.js`): Gamepad API (PlayStation / standard mapping) for play and menu navigation
   (gold focus highlight), rumble, pad-only aim assist, settings in `spk_pad`; tests mock the pad via `window.__pad`.
+- Match rules (classic bomb mode): `src/03e_rules.js` (host logic: OVERTIME at 10–10 — ¤5000 each round, sides swap every
+  round, first to lead by 2, ALTIN RAUNT after 6 OT rounds; TAKTİK MOLA 2 per team, next buy phase +30 s; TESLİM vote from
+  round 4, once per 3 rounds per team, all humans of the team must say yes; OYUNCU ATMA vote in multiplayer, majority of the
+  other humans, never the host → `hostKick`, a bot takes over; synced to clients in snapshot field `mr`), `src/06c_lobby.js`
+  (lobby map vote `cfg.map = -2` = OYLAMA, also the public-room default; agent ban phase `cfg.ban` before agent select),
+  `src/08h_rules.js` (vote box on the HUD, ESC-menu section, timeout banner, map vote cards). Keys `tmo` / `vsur` / `vyes` /
+  `vno` (Y / U twice / K / L).
 - Display/audio prefs (`src/08g_prefs.js`): crosshair styles + preview, FOV, HUD scale, colour-blind palettes
   (team colours always come from its palette helpers and CSS vars `--ally` / `--enemy`), per-category volumes
   (`spk_vol`, gain chain in `src/02_audio.js`).

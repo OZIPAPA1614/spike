@@ -105,11 +105,11 @@ function saveNetCfg() {
   if (!turnUrls({ urls }).length) { $('netCfgNote').textContent = 'Adres "turn:" veya "turns:" ile başlamalı (ör. turn:relay1.expressturn.com:3478).'; return false; }
   turnSave({ urls, user, pass }); return true;
 }
-function mapOptions(sel, withRandom, val) {
-  sel.innerHTML = (withRandom ? '<option value="-1">RASTGELE</option>' : '') + MAPS.map((m, i) => '<option value="' + i + '">' + m.name + ' · ' + m.w + '×' + m.h + '</option>').join('');
+function mapOptions(sel, withRandom, val, withVote) {
+  sel.innerHTML = (withVote ? '<option value="' + MAP_VOTE + '">OYLAMA · oyuncular haritayı seçer</option>' : '') + (withRandom ? '<option value="-1">RASTGELE</option>' : '') + MAPS.map((m, i) => '<option value="' + i + '">' + m.name + ' · ' + m.w + '×' + m.h + '</option>').join('');
   sel.value = String(val);
 }
-function mapLabel(i) { return i >= 0 && MAPS[i] ? MAPS[i].name : 'Rastgele'; }
+function mapLabel(i) { return i >= 0 && MAPS[i] ? MAPS[i].name : i === MAP_VOTE ? 'Oylama' : 'Rastgele'; }
 /* ESC: maçtan çıkıp ana menüye dön */
 function quitToMenu() {
   if (!G.running) return;
@@ -251,6 +251,7 @@ function uiInit() {
   ctlInit(); // tuş atama + dokunmatik düzen (08e)
   padInit(); // oyun kolu: PlayStation / standart kol (08f)
   prefInit(); // görüntü ve ses ayarları (08g)
+  rulesInit(); // maç kuralları: oylama kutusu, menü düğmeleri (08h)
   if (!glok) setTimeout(() => uiToast('WebGL başlatılamadı — tarayıcın 3D grafiği desteklemiyor olabilir.', true), 300);
   try { const n = localStorage.getItem('spk_name'); if (n) $('inName').value = n; } catch (e) { }
   $('btnSP').onclick = () => { AU.init(); AU.resume(); uiShow('scr-sp'); };
@@ -306,10 +307,12 @@ function uiInit() {
   $('btnBye').onclick = () => { G.bye = false; $('bye').classList.add('hidden'); try { if (AU.ctx && AU.ctx.resume) AU.ctx.resume(); } catch (e) { } uiShow('scr-menu'); };
   // harita seçimi
   let spMapV = -1; try { const v = parseInt(localStorage.getItem('spk_map'), 10); if (v >= -1 && v < MAPS.length) spMapV = v; } catch (e) { }
-  mapOptions($('spMap'), true, spMapV); mapOptions($('lbMap'), true, 0);
+  mapOptions($('spMap'), true, spMapV); mapOptions($('lbMap'), true, 0, true);
+  try { if (localStorage.getItem('spk_ban') === '1') $('spBan').value = '1'; } catch (e) { }
+  $('spBan').onchange = () => { try { localStorage.setItem('spk_ban', $('spBan').value); } catch (e) { } };
   const spNote = () => {
     const pk = $('spMode').value === 'pk';
-    $('spSideRow').style.display = $('spMapRow').style.display = pk ? 'none' : '';
+    $('spSideRow').style.display = $('spMapRow').style.display = $('spBanRow').style.display = pk ? 'none' : '';
     $('spSizeL').textContent = pk ? 'YARIŞÇI SAYISI' : 'TAKIM BOYUTU';
     for (const o of $('spSize').options) o.textContent = pk ? (o.value * 2) + ' yarışçı' : o.value + 'v' + o.value;
     const am = $('spMode').value;
@@ -329,7 +332,7 @@ function uiInit() {
   for (const b of document.querySelectorAll('[data-back]')) b.onclick = () => { if (NET.mode !== 'off') netShutdown(); uiShow(b.dataset.back || 'scr-menu'); };
   $('btnSpGo').onclick = () => {
     NET.mode = 'off'; G.myId = 'h';
-    const cfg = { teamSize: +$('spSize').value, fill: true, diff: $('spDiff').value, map: +$('spMap').value, mode: modeOf($('spMode').value) };
+    const cfg = { teamSize: +$('spSize').value, fill: true, diff: $('spDiff').value, map: +$('spMap').value, mode: modeOf($('spMode').value), ban: $('spBan').value === '1' };
     if (cfg.mode === 'fr') cfg.fill = false; // serbest: tek başına dolaş (NPC'leri spawn menüsünden çıkar)
     const team = $('spSide').value === 'atk' ? 0 : 1;
     selStart([{ id: 'h', name: playerName(), team, cos: SHOP.cos() }], cfg);
@@ -351,15 +354,16 @@ function uiInit() {
     selStart(L.players.filter(p => !p.bot), L.cfg);
   };
   $('btnLobbyLeave').onclick = () => { netShutdown(); uiShow('scr-play'); };
-  for (const id of ['lbSize', 'lbFill', 'lbDiff', 'lbMap', 'lbMode']) $(id).onchange = () => {
+  for (const id of ['lbSize', 'lbFill', 'lbDiff', 'lbMap', 'lbMode', 'lbBan']) $(id).onchange = () => {
     if (NET.mode !== 'host') return;
-    NET.lobby.cfg = { teamSize: +$('lbSize').value, fill: $('lbFill').checked, diff: $('lbDiff').value, map: +$('lbMap').value, ff: NET.lobby.cfg.ff !== false, mode: modeOf($('lbMode').value) };
+    NET.lobby.cfg = { teamSize: +$('lbSize').value, fill: $('lbFill').checked, diff: $('lbDiff').value, map: +$('lbMap').value, ff: NET.lobby.cfg.ff !== false, mode: modeOf($('lbMode').value), ban: $('lbBan').checked };
     broadcastLobby();
   };
   // TAKIM ATEŞİ: tek tıkla aç/kapa (lobide host, maçta host veya tek oyunculu)
   $('lbFF').onclick = () => { if (NET.mode !== 'host' || !NET.lobby) return; NET.lobby.cfg.ff = NET.lobby.cfg.ff === false; broadcastLobby(); uiRenderLobby(); };
   $('btnFF').onclick = () => { if (!S || G.mode === 'client') return; setFF(!ffOn()); uiFFBtn(); };
   $('btnLock').onclick = () => {
+    if (NET.sel && NET.sel.ph === 'ban') { banLock(); return; } // yasaklama evresi: YASAKLA (06c)
     if (NET.mode === 'client') netSend(NET.conn, { t: 'lock' }); else selApplyLock(G.myId);
     if (NET.mode === 'off' && !IS_TOUCH) lockPointer(true);
   };
@@ -437,11 +441,12 @@ function uiRenderLobby() {
   const mv = L.cfg.map === undefined ? 0 : L.cfg.map;
   const pkm = L.cfg.mode === 'pk';
   $('lbSize').value = L.cfg.teamSize; $('lbFill').checked = L.cfg.fill; $('lbDiff').value = L.cfg.diff; $('lbMap').value = String(mv); $('lbMode').value = modeOf(L.cfg.mode);
-  $('lbSize').disabled = $('lbFill').disabled = $('lbDiff').disabled = $('lbMap').disabled = $('lbFF').disabled = $('lbMode').disabled = !host;
-  $('lbMapRow').style.display = $('lbFF').parentNode.style.display = pkm ? 'none' : '';
+  $('lbBan').checked = !!L.cfg.ban;
+  $('lbSize').disabled = $('lbFill').disabled = $('lbDiff').disabled = $('lbMap').disabled = $('lbFF').disabled = $('lbMode').disabled = $('lbBan').disabled = !host;
+  $('lbMapRow').style.display = $('lbFF').parentNode.style.display = $('lbBanRow').style.display = pkm ? 'none' : '';
   const ffv = L.cfg.ff !== false; $('lbFF').textContent = 'TAKIM ATEŞİ: ' + (ffv ? 'AÇIK' : 'KAPALI') + (host ? '  ·  tıkla' : ''); $('lbFF').classList.toggle('off', !ffv);
   if (pkm) $('lbCfgText').textContent = 'Mod: PARKUR · 5 parkur · takım yok, herkes kendi için yarışır · Yarışçı: ' + L.cfg.teamSize * 2 + (L.cfg.fill ? ' (botlarla)' : '') + ' · Zorluk: ' + L.cfg.diff;
-  else $('lbCfgText').textContent = (L.cfg.mode === 'gg' ? 'Mod: SİLAH YARIŞI · ' : L.cfg.mode === 'sn' ? 'Mod: SÜPERNOVA · ' : L.cfg.mode === 'fr' ? 'Mod: SERBEST · ' : '') + 'Harita: ' + mapLabel(mv) + ' · Takım boyutu: ' + L.cfg.teamSize + 'v' + L.cfg.teamSize + ' · Bot doldurma: ' + (L.cfg.fill ? 'Açık' : 'Kapalı') + ' · Zorluk: ' + L.cfg.diff + ' · Takım ateşi: ' + (L.cfg.ff !== false ? 'Açık' : 'Kapalı');
+  else $('lbCfgText').textContent = (L.cfg.mode === 'gg' ? 'Mod: SİLAH YARIŞI · ' : L.cfg.mode === 'sn' ? 'Mod: SÜPERNOVA · ' : L.cfg.mode === 'fr' ? 'Mod: SERBEST · ' : '') + 'Harita: ' + mapLabel(mv) + ' · Takım boyutu: ' + L.cfg.teamSize + 'v' + L.cfg.teamSize + ' · Bot doldurma: ' + (L.cfg.fill ? 'Açık' : 'Kapalı') + ' · Zorluk: ' + L.cfg.diff + ' · Takım ateşi: ' + (L.cfg.ff !== false ? 'Açık' : 'Kapalı') + (L.cfg.ban ? ' · Ajan yasaklama: Açık' : '');
   for (const team of [0, 1]) {
     const box = $('lbTeam' + team); box.innerHTML = '';
     const ps = L.players.filter(p => p.team === team);
@@ -467,6 +472,7 @@ function uiRenderLobby() {
   uiRenderLobbyChat();
   uiLobbyPub();
   pakUi(); // içerik indirme durumu (06b)
+  mvRender(); // harita oylaması kartları (08h)
 }
 /* açık sunucu durumu: oyuncu sayısı + otomatik başlama geri sayımı */
 function uiLobbyPub() {
@@ -561,18 +567,23 @@ function uiRenderSelect(sel) {
   if (UI.screen !== 'scr-select') { uiShow('scr-select'); selDetail = null; }
   const me = sel.players.find(p => p.id === G.myId);
   if (!me) return;
-  const myPick = sel.picks[G.myId], locked = !!sel.locks[G.myId];
+  const ban = sel.ph === 'ban', bans = sel.bans || []; // AJAN YASAKLAMA evresi (06c)
+  const myPick = ban ? (sel.bv || {})[G.myId] : sel.picks[G.myId], locked = ban ? !!(sel.bl || {})[G.myId] : !!sel.locks[G.myId];
+  $('scr-select').classList.toggle('ban', ban);
+  $('selH').textContent = ban ? 'AJAN YASAKLA' : 'AJANINI SEÇ';
   $('selTimer').textContent = Math.max(0, Math.ceil(sel.remain));
-  $('selSide').textContent = 'HARİTA: ' + mapLabel(sel.cfg.map) + ' · ' + (me.team === 0 ? 'İLK YARI: SALDIRAN' : 'İLK YARI: SAVUNAN') + ' · ' + sel.cfg.teamSize + 'v' + sel.cfg.teamSize + ' · ' + String(sel.cfg.diff).toUpperCase();
+  $('selSide').textContent = 'HARİTA: ' + mapLabel(sel.cfg.map) + (sel.cfg.mapVote ? ' (OYLAMA: ' + sel.cfg.mapVote + ' OY)' : '') + ' · ' + (me.team === 0 ? 'İLK YARI: SALDIRAN' : 'İLK YARI: SAVUNAN') + ' · ' + sel.cfg.teamSize + 'v' + sel.cfg.teamSize + ' · ' + String(sel.cfg.diff).toUpperCase() +
+    (ban ? ' · TAKIMINLA YASAKLANACAK AJANI SEÇ' : bans.length ? ' · YASAKLI: ' + bans.map(b => AGENTS[b].name).filter((n, i, a) => a.indexOf(n) === i).join(', ') : '');
   const grid = $('selGrid');
   if (!grid.children.length) {
     for (const id of AGENT_IDS) {
       const a = AGENTS[id], c = document.createElement('div');
       c.className = 'agent'; c.dataset.id = id;
-      c.innerHTML = '<div class="ic" style="background:' + a.color + '">' + a.icon + '</div><div class="nm">' + a.name + '</div><div class="rl">' + a.role + '</div>';
+      c.innerHTML = '<div class="ic" style="background:' + a.color + '">' + a.icon + '</div><div class="nm">' + a.name + '</div><div class="rl">' + a.role + '</div><b class="bc"></b><i class="bx">YASAKLI</i>';
       c.onclick = () => {
         selDetail = id;
         const s = NET.sel; if (!s) return;
+        if (s.ph === 'ban') { if (!(s.bl || {})[G.myId]) banVote(id); uiRenderSelect(s); return; } // yasak oyu
         if (s.locks[G.myId]) { uiRenderSelect(s); return; }
         if (NET.mode === 'client') netSend(NET.conn, { t: 'pick', agent: id }); else selApplyPick(G.myId, id);
         uiRenderSelect(s);
@@ -581,12 +592,15 @@ function uiRenderSelect(sel) {
     }
   }
   for (const c of grid.children) {
-    const id = c.dataset.id, taken = sel.players.some(p => p.team === me.team && p.id !== G.myId && sel.picks[p.id] === id);
+    const id = c.dataset.id, banned = bans.includes(id), taken = !ban && !banned && sel.players.some(p => p.team === me.team && p.id !== G.myId && sel.picks[p.id] === id);
     c.classList.toggle('sel', myPick === id);
     c.classList.toggle('taken', taken);
+    c.classList.toggle('banned', banned);
     c.classList.toggle('locked', locked);
+    const nv = ban ? sel.players.filter(p => p.team === me.team && (sel.bv || {})[p.id] === id).length : 0; // takımın yasak oyları
+    c.querySelector('.bc').textContent = nv ? '✕' + nv : '';
   }
-  const did = myPick || selDetail || AGENT_IDS[0], a = AGENTS[did];
+  const did = myPick || (selDetail && !bans.includes(selDetail) ? selDetail : null) || AGENT_IDS.find(x => !bans.includes(x)) || AGENT_IDS[0], a = AGENTS[did];
   $('selDetail').innerHTML = '<div class="dh"><div class="ic big" style="background:' + a.color + '">' + a.icon + '</div><div><div class="dn">' + a.name + '</div><div class="dr">' + a.role + '</div></div></div>' +
     ['q', 'e', 'x'].map(k => {
       const ab = a[k];
@@ -594,12 +608,13 @@ function uiRenderSelect(sel) {
       return '<div class="ab"><span class="k">' + esc(ctlKey(k)) + '</span><div><b>' + ab.name + '</b> <i>' + meta + '</i><p>' + ab.desc + '</p></div></div>';
     }).join('');
   $('btnLock').disabled = !myPick || locked;
-  $('btnLock').textContent = locked ? 'KİLİTLENDİ' : 'KİLİTLE';
+  $('btnLock').textContent = ban ? (locked ? 'YASAKLANDI ✓' : 'YASAKLA') : locked ? 'KİLİTLENDİ' : 'KİLİTLE';
   const team = $('selTeam'); team.innerHTML = '';
   for (const p of sel.players.filter(p => p.team === me.team)) {
-    const ag = sel.picks[p.id] ? AGENTS[sel.picks[p.id]] : null;
-    const d = document.createElement('div'); d.className = 'tm' + (sel.locks[p.id] ? ' lk' : '');
-    d.innerHTML = '<div class="ic sm" style="background:' + (ag ? ag.color : '#333') + '">' + (ag ? ag.icon : '?') + '</div><div><div>' + esc(p.name) + (p.id === G.myId ? ' (sen)' : '') + '</div><small>' + (ag ? ag.name + (sel.locks[p.id] ? ' ✓' : ' …') : 'seçiyor…') + '</small></div>';
+    const pk = ban ? (sel.bv || {})[p.id] : sel.picks[p.id], lk = ban ? (sel.bl || {})[p.id] : sel.locks[p.id];
+    const ag = pk ? AGENTS[pk] : null;
+    const d = document.createElement('div'); d.className = 'tm' + (lk ? ' lk' : '');
+    d.innerHTML = '<div class="ic sm" style="background:' + (ag ? ag.color : '#333') + '">' + (ag ? ag.icon : '?') + '</div><div><div>' + esc(p.name) + (p.id === G.myId ? ' (sen)' : '') + '</div><small>' + (ag ? (ban ? 'YASAK: ' : '') + ag.name + (lk ? ' ✓' : ' …') : ban ? 'yasak seçiyor…' : 'seçiyor…') + '</small></div>';
     team.appendChild(d);
   }
 }
@@ -629,7 +644,7 @@ function uiStartGame() {
 }
 function uiBackToMenu(msg) {
   const wasOver = S && S.phase === 'over';
-  G.running = false; G.paused = false; S = null; toggleEmote(false); cineStop(false); modStopAll(); npcAudioStop(); if (FRM.open) frMenuToggle(false);
+  G.running = false; G.paused = false; S = null; toggleEmote(false); cineStop(false); modStopAll(); npcAudioStop(); if (FRM.open) frMenuToggle(false); rulesUiTick();
   document.body.classList.remove('pk'); if (PKMAP) loadMap(0); // parkurdan çıkınca menü arka planı normal haritaya döner
   if (CHAT.open) chatClose(false); UIS.chat.length = 0;
   document.body.classList.remove('ingame', 'ovl'); $('touch').classList.add('hidden');
@@ -664,7 +679,7 @@ function togglePause(force, noRelock) {
   if (open) unlockPointer(); else if (was && !noRelock && G.running) lockPointer();
   MOUSE.down = false;
   if (G.mode === 'sp') G.paused = open;
-  if (open) uiFFBtn();
+  if (open) { uiFFBtn(); pmRefresh(true); } // maç kuralları bölümü (08h)
   $('pauseNote').textContent = G.mode === 'sp' ? 'Oyun duraklatıldı.' : 'Çok oyunculu modda maç arkada devam ediyor!';
   UI.overlay = UI.pauseOpen || UI.buyOpen || !!UI.setOpen;
   syncCursor();
@@ -799,6 +814,7 @@ function onKeyDown(e) {
     case 'req': if (!UI.overlay) doRequest(); break;
     case 'drop': if (!UI.overlay && me && me.hasBomb) { if (G.mode === 'client') netSend(NET.conn, { t: 'act', a: 'drop' }); else dropBomb(me); } break;
     case 'mute': AU.setEnabled(!AU.enabled); showMsg(null, AU.enabled ? 'SES AÇIK' : 'SES KAPALI'); break;
+    case 'tmo': case 'vsur': case 'vyes': case 'vno': rulesKey(act); break; // taktik mola / teslim / oy (08h)
   }
 }
 function buildLocalInput(me) {
@@ -922,7 +938,7 @@ function updateTouchButtons() {
 }
 function uiGameTick(dt) {
   G._tbT = (G._tbT || 0) - dt;
-  if (G._tbT <= 0) { G._tbT = 0.2; updateTouchButtons(); }
+  if (G._tbT <= 0) { G._tbT = 0.2; updateTouchButtons(); rulesUiTick(); } // oylama kutusu + menüdeki kurallar (08h)
   if (UI.buyOpen) {
     G._buyT = (G._buyT || 0) - dt;
     if (G._buyT <= 0) { G._buyT = 0.25; if (S.phase !== 'buy') closeBuy(); else uiRenderBuy(); }
@@ -935,7 +951,7 @@ function uiGameTick(dt) {
 function modeOf(v) { return v === 'pk' || v === 'gg' || v === 'sn' || v === 'fr' ? v : 'bomb'; }
 function uiShowEnd() {
   const me = S.pmap[G.myId], mt = me ? me.team : 0, win = S.matchWinner === mt;
-  closeBuy();
+  closeBuy(); $('endNote').textContent = ''; if (UI.pauseOpen) togglePause(false, true); // teslim menüden onaylanmış olabilir
   if (pkOn()) { // PARKUR: genel sıralama
     const r = pkShowEnd(me), g = SHOP.award(r.win ? 'win' : 'lose', 0);
     $('endGems').innerHTML = '+' + g + ' 💎 <span>GEMS KAZANDIN</span> · <span>Toplam</span> ' + SHOP.prof.gems;
@@ -947,6 +963,7 @@ function uiShowEnd() {
   $('endTitle').textContent = draw ? 'BERABERE' : win ? 'ZAFER' : 'BOZGUN';
   $('endTitle').className = draw ? '' : win ? 'win' : 'lose';
   $('endScore').textContent = S.score[mt] + ' — ' + S.score[1 - mt];
+  $('endNote').textContent = endNoteText(mt); // teslim / uzatma (08h)
   const rows = S.players.slice().sort((a, b) => b.kills - a.kills || (b.dmg || 0) - (a.dmg || 0));
   const mvp = rows[0];
   $('endTable').innerHTML = '<tr><th>OYUNCU</th><th>AJAN</th><th>K</th><th>Ö</th><th>HASAR</th></tr>' + rows.map(p =>

@@ -96,7 +96,7 @@ const PUB = {
       ui.status('Uygun açık oda yok — yeni bir açık sunucu kuruluyor…');
       await new Promise(res => hostCreate(name, () => {
         if (this.cancelled) { netShutdown(); res(); return; }
-        NET.lobby.cfg.map = -1; // açık odalarda harita her maç rastgele
+        NET.lobby.cfg.map = MAP_VOTE; // açık odalarda harita oylamayla seçilir (oy yoksa rastgele) — 06c
         this.start(); ui.hosted(); res();
       }, err => { ui.fail(err); netShutdown(); res(); }));
     } finally { this.searching = false; }

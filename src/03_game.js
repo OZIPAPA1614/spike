@@ -20,7 +20,9 @@ function newState(cfg) {
     players: [], pmap: {}, proj: [], areas: [], deps: [], beams: [], twalls: [], orbs: [], heal: [], corpses: [],
     bomb: { state: 'none', carrier: null, x: 0, y: 0, t: 0, site: null, defuser: null, prog: 0, half: false },
     cards: [], rb: [],
-    evq: [], nid: 1, matchWinner: null, lastResult: null, known: [{}, {}], plan: null, planted: false, stepT: 0
+    evq: [], nid: 1, matchWinner: null, lastResult: null, known: [{}, {}], plan: null, planted: false, stepT: 0,
+    // maç kuralları (03e): uzatma, taktik mola, oylamalar
+    ot: 0, gold: false, tmo: [TMO_MAX, TMO_MAX], tmoQ: [0, 0], tmoOn: null, vote: null, surLast: [-99, -99], surr: -1
   };
 }
 const getP = id => (S && id !== null && id !== undefined) ? S.pmap[id] : null;
@@ -72,7 +74,10 @@ function startRound() {
     S.lossStreak = [0, 0];
     emit({ k: 'msg', big: 'TARAF DEĞİŞİMİ', small: 'Ekonomi sıfırlandı · ulti puanları korunur' });
   }
+  const bm = bombOn();
+  if (bm) otRoundStart(); // uzatma: her raunt taraf değişir, herkese sabit kredi (03e)
   S.phase = 'buy'; S.phaseT = BUY_TIME + (S.round === 1 ? INTRO_TIME : 0); S.planted = false; S.lastResult = null; // 1. raunt: sinematik giriş süresi eklenir
+  if (bm) tmoRoundStart(); else S.tmoOn = null; // bekleyen taktik mola: satın alma +30 sn (03e)
   S.proj.length = 0; S.areas.length = 0; S.deps.length = 0; S.beams.length = 0; S.corpses.length = 0;
   S.cards = []; S.rb = (MAPDATA.reboot || []).map(() => ({ cd: 0 }));
   clearTempWalls();
@@ -105,7 +110,7 @@ function startRound() {
   }
   if (arOn()) arSetup(); // SİLAH YARIŞI / SÜPERNOVA (03c): bombasız, yeniden doğmalı tek raunt
   S.plan = makeRoundPlan();
-  emit({ k: 'round', n: S.round });
+  emit({ k: 'round', n: S.round, ot: S.ot | 0, gd: S.gold ? 1 : 0 });
 }
 function endRound(win, reason) {
   if (S.phase === 'end' || S.phase === 'over') return;
@@ -121,12 +126,13 @@ function endRound(win, reason) {
     p.plantT = 0; p.defT = 0;
   }
   S.lastResult = { win, reason };
-  if (S.round >= MATCH_ROUNDS) S.matchWinner = S.score[0] > S.score[1] ? 0 : S.score[1] > S.score[0] ? 1 : -1; // -1 = berabere
+  { const mw = otMatchEnd(win); if (mw !== null) S.matchWinner = mw; } // 10–10: uzatma · uzatmada 2 fark / altın raunt (03e)
   emit({ k: 'rend', w: win, r: reason });
 }
 
 /* ---------- ANA SİMÜLASYON ADIMI (host) ---------- */
 function hostTick(dt) {
+  if (S.vote) voteTick(); // oylama süresi (03e) — her modda
   if (PKMAP && pkOn()) { pkHostTick(dt); return; }
   if (arOn()) { arHostTick(dt); return; } // arena modları (03c)
   S.time += dt;

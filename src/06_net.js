@@ -123,7 +123,7 @@ function hostCreate(name, onReady, onErr) {
   if (NET.sigTimer) clearInterval(NET.sigTimer);
   NET.sigTimer = setInterval(hostReconnect, 3000);
 }
-function lobbyView() { const L = NET.lobby; return { players: L.players, cfg: L.cfg, code: NET.code, vs: NET.vs || {}, pub: !!L.pub, autoIn: L.autoAt ? Math.max(0, (L.autoAt - Date.now()) / 1000) : 0 }; }
+function lobbyView() { const L = NET.lobby; return { players: L.players, cfg: L.cfg, code: NET.code, vs: NET.vs || {}, pub: !!L.pub, autoIn: L.autoAt ? Math.max(0, (L.autoAt - Date.now()) / 1000) : 0, mv: L.mv || {} }; }
 function broadcastLobby() { broadcast({ t: 'lobby', lobby: lobbyView() }); if (typeof uiRenderLobby === 'function') uiRenderLobby(); }
 function hostRecv(conn, d) {
   if (!d || typeof d !== 'object') return;
@@ -151,6 +151,9 @@ function hostRecv(conn, d) {
     case 'lchat': if (conn._pid) lobbyChatHost(conn._pid, d.m); break;
     case 'pick': if (NET.sel) { selApplyPick(conn._pid, d.agent); } break;
     case 'lock': if (NET.sel) { selApplyLock(conn._pid); } break;
+    case 'ban': if (NET.sel) banApplyVote(conn._pid, d.agent); break; // ajan yasaklama oyu (06c)
+    case 'banlock': if (NET.sel) banApplyLock(conn._pid); break;
+    case 'mvote': if (conn._pid) mvHost(conn._pid, d.m); break; // harita oylaması (06c)
     case 'in': {
       if (!G.running || !S) return;
       const p = S.pmap[conn._pid]; if (!p || p.ctrl !== 'remote') return;
@@ -179,6 +182,10 @@ function hostRecv(conn, d) {
       else if (d.a === 'drop') dropBomb(p);
       else if (d.a === 'req') requestBomb(p);
       else if (d.a === 'emote') hostEmote(p, d.e);
+      else if (d.a === 'tmo') hostTimeout(p); // maç kuralları (03e): taktik mola, teslim / atma oylaması, oy
+      else if (d.a === 'vsur') hostSurrender(p);
+      else if (d.a === 'vkick') hostKickVote(p, String(d.id || ''));
+      else if (d.a === 'vote') hostVote(p, !!d.y);
       else if (frOn()) frAct(p, d); // serbest mod: silah / NPC / pill istekleri (03d)
       break;
     }
@@ -202,19 +209,22 @@ function hostDrop(conn) {
     if (lp) uiToast(lp.name + ' ayrıldı');
   }
 }
-function hostKick(id) { const c = NET.conns[id]; if (c) { netSend(c, { t: 'deny', why: 'Host tarafından çıkarıldın.' }); setTimeout(() => { try { c.close(); } catch (e) { } }, 200); } }
+function hostKick(id, why) { const c = NET.conns[id]; if (c) { netSend(c, { t: 'deny', why: why || 'Host tarafından çıkarıldın.' }); setTimeout(() => { try { c.close(); } catch (e) { } }, 200); } }
 
 /* ---------------- AJAN SEÇİMİ (host/tek oyunculu ortak) ---------------- */
 function selStart(players, cfg) {
-  cfg = Object.assign({}, cfg);
+  cfg = Object.assign({}, cfg); delete cfg.bans;
+  if (cfg.map === MAP_VOTE && cfg.mode !== 'pk') { const L = NET.lobby, m = mapVotePick(L); cfg.mapVote = mvCounts(L)[m]; cfg.map = m; } // harita oylaması (06c)
   if (cfg.map === undefined || cfg.map === null || cfg.map < 0) cfg.map = randi(0, MAPS.length - 1);
   if (cfg.mode === 'pk') cfg.pkSeed = randi(1, 2000000000); // PARKUR: 5 parkur bu tohumdan üretilir
   NET.sel = { players: players.map(p => ({ id: p.id, name: p.name, team: p.team, cos: p.cos })), picks: {}, locks: {}, remain: 35, cfg };
+  banInit(NET.sel); // ajan yasaklama evresi (06c)
   try { PUB.beat(); } catch (e) { } // açık sunucu listesinde "maç başladı" olarak işaretle
   if (NET.selTimer) clearInterval(NET.selTimer);
   let last = Date.now();
   NET.selTimer = setInterval(() => {
     const now = Date.now(); NET.sel.remain -= (now - last) / 1000; last = now;
+    if (NET.sel.ph === 'ban') { if (NET.sel.remain <= 0 || banAllLocked(NET.sel)) banFinish(); else selBroadcast(); return; }
     const allLocked = NET.sel.players.every(p => NET.sel.locks[p.id]);
     if (NET.sel.remain <= 0 || allLocked) { clearInterval(NET.selTimer); NET.selTimer = null; selFinish(); }
     else selBroadcast();
@@ -223,16 +233,17 @@ function selStart(players, cfg) {
   if (cfg.mode === 'pk') { clearInterval(NET.selTimer); NET.selTimer = null; selFinish(); } // parkurda ajan seçimi yok (karakter görünüşü rastgele)
 }
 function selTaken(team, agent, exceptId) {
+  if (banBanned(agent)) return true; // yasaklı ajanı kimse alamaz (06c)
   return NET.sel.players.some(p => p.team === team && p.id !== exceptId && NET.sel.picks[p.id] === agent);
 }
 function selApplyPick(id, agent) {
-  const s = NET.sel; if (!s || !AGENTS[agent] || s.locks[id]) return;
+  const s = NET.sel; if (!s || s.ph === 'ban' || !AGENTS[agent] || s.locks[id]) return;
   const pl = s.players.find(p => p.id === id); if (!pl) return;
   if (selTaken(pl.team, agent, id)) return;
   s.picks[id] = agent; selBroadcast();
 }
 function selApplyLock(id) {
-  const s = NET.sel; if (!s || !s.picks[id]) return;
+  const s = NET.sel; if (!s || s.ph === 'ban' || !s.picks[id]) return;
   s.locks[id] = true; selBroadcast();
 }
 function selBroadcast() {
@@ -263,7 +274,7 @@ function buildRoster(humans, cfg) {
     let n = roster.filter(r => r.team === team).length;
     const target = cfg.fill ? cfg.teamSize : cfg.mode === 'fr' ? n : Math.max(1, n); // serbest: boş takıma bot eklenmez
     while (n < target) {
-      const used = new Set(roster.filter(r => r.team === team).map(r => r.agent));
+      const used = new Set(roster.filter(r => r.team === team).map(r => r.agent).concat(cfg.bans || [])); // yasaklı ajanlar botlara da verilmez (06c)
       const ag = pick(AGENT_IDS.filter(a => !used.has(a)));
       roster.push({ id: 'b' + (++bn), name: names[(bn - 1) % names.length], team, agent: ag, bot: true, cos: cosRandomBot() });
       n++;
@@ -306,7 +317,8 @@ function makeSnapshot() {
     ob: S.orbs, cp: S.corpses, cd: S.cards || [], rb: (S.rb || []).map(r => r2(r.cd)), hl: (S.heal || []).map(h => h.cd > 0 ? 1 : 0), ev: S.evq.slice(),
     pk: S.pk ? { bk: S.pk.bk, fin: S.pk.fin, w: S.pk.winner, c: S.pk.champ, t0: r2(S.pk.t0) } : 0,
     np: S.npcs ? S.npcs.map(n => [n.id, n.k, r1(n.x), r1(n.y), Math.ceil(n.hp || 0)]) : 0, nk: pakMeta(S.npcK),
-    am: S.arena ? { m: S.arena.m, sc: S.arena.sc.map(r1), z: S.arena.z, zi: S.arena.zi, zt: r1(S.arena.zt), own: S.arena.own, win: S.arena.win } : 0
+    am: S.arena ? { m: S.arena.m, sc: S.arena.sc.map(r1), z: S.arena.z, zi: S.arena.zi, zt: r1(S.arena.zt), own: S.arena.own, win: S.arena.win } : 0,
+    mr: rulesSnap() // maç kuralları: uzatma, taktik mola, oylama (03e)
   };
 }
 function netHostUpdate(dt) {
@@ -359,7 +371,7 @@ function clientJoin(code, name, onOk, onErr, onStatus) {
   code = String(code || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
   if (code.length < 4) { onErr('Geçerli bir oda kodu gir.'); return; }
   if (!rtcAvailable()) { onErr(netBlockedMsg('Bu tarayıcı WebRTC desteklemiyor.')); return; }
-  NET.mode = 'client'; NET.connecting = true;
+  NET.mode = 'client'; NET.connecting = true; NET.denyWhy = null;
   const st = m => { if (onStatus) onStatus(m); };
   let stage = 'server', tries = 0, done = false;
   const fail = msg => {
@@ -401,7 +413,7 @@ function clientJoin(code, name, onOk, onErr, onStatus) {
     c.on('data', d => {
       if (NET.conn !== c) return;
       if (d && d.t === 'welcome') { if (done) return; done = true; NET.connecting = false; clearTimeout(to); NET.pendingFail = null; G.myId = d.id; pakReset(); onOk(); setTimeout(pakUploadSaved, 300); }
-      else if (d && d.t === 'deny') { fail(d.why); return; }
+      else if (d && d.t === 'deny') { NET.denyWhy = String(d.why || '').slice(0, 140); fail(d.why); return; } // maçtayken: bağlantı kapanınca bu sebep gösterilir
       clientRecv(d);
     });
     const onClose = () => {
@@ -469,8 +481,10 @@ function netDiag(done) {
 }
 function clientLost() {
   if (NET.mode !== 'client') return;
+  const why = NET.denyWhy; NET.denyWhy = null; // host çıkardıysa (ör. atma oylaması) sebebi
+  NET.mode = 'off'; // kapanırken gelen 'close' olayı clientLost'u ikinci kez çalıştırmasın (çift bildirim)
   netShutdown();
-  uiBackToMenu('Host ile bağlantı koptu.');
+  uiBackToMenu(why || 'Host ile bağlantı koptu.');
 }
 function clientRecv(d) {
   if (!d || typeof d !== 'object') return;
@@ -515,6 +529,7 @@ function clientApplySnap(d) {
   }
   if (S.cfg && s.ff !== undefined) S.cfg.ff = !!s.ff;
   S.time = s.tm; S.phase = s.ph; S.phaseT = s.pt; S.round = s.rd; S.score = s.sc; S.swapped = !!s.sw; S.matchWinner = s.mw; S.lastResult = s.res;
+  if (s.mr) rulesApply(s.mr); // olaylardan önce (03e)
   // konumu değişmeyen uzak oyuncular için de interpolasyon geçmişine nokta ekle
   for (const id in PL) if (!d.pl || !d.pl.some(x => x.id === id)) { const p = S.pmap[id], sp = PL[id]; if (p && id !== G.myId && p.hist) { p.hist.push({ t: s.tm, x: sp.x, y: sp.y, a: sp.ang, pt: sp.pitch || 0, z: sp.jz || 0 }); if (p.hist.length > 24) p.hist.shift(); } }
   for (const sp of s.pl) {

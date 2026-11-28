@@ -203,8 +203,10 @@ function handleEvent(ev) {
         if (ev.n === 1 && G.running) cineStart('match');
         break;
       }
-      if (ev.n === MATCH_ROUNDS) setTimeout(() => showMsg(null, 'SON RAUNT!', PAL.gold), 900);
-      showMsg('RAUNT ' + ev.n + ' / ' + MATCH_ROUNDS, side === 'atk' ? 'SALDIRI — Bombayı A veya B bölgesine kur' : 'SAVUNMA — Bölgeleri koru, bombayı imha et', side === 'atk' ? PAL.red : PAL.teal, 3);
+      if (ev.n === MATCH_ROUNDS) setTimeout(() => showMsg(null, S && Math.abs(S.score[0] - S.score[1]) === 1 ? 'SON RAUNT! · 10–10 OLURSA UZATMA' : 'SON RAUNT!', PAL.gold), 900);
+      const sideTxt = side === 'atk' ? 'SALDIRI — Bombayı A veya B bölgesine kur' : 'SAVUNMA — Bölgeleri koru, bombayı imha et';
+      if (ev.ot) showMsg(ev.gd ? 'ALTIN RAUNT' : 'UZATMA ' + ev.ot + ' / ' + OT_GOLD, (ev.gd ? 'BU RAUNDU KAZANAN MAÇI ALIR' : 'TARAFLAR DEĞİŞTİ · HERKESE ¤' + OT_CREDITS + ' · İKİ FARK ATAN KAZANIR') + ' · ' + (side === 'atk' ? 'SALDIRI' : 'SAVUNMA'), PAL.gold, 3.5); // uzatma (03e)
+      else showMsg('RAUNT ' + ev.n + ' / ' + MATCH_ROUNDS, sideTxt, side === 'atk' ? PAL.red : PAL.teal, 3);
       AU.play('round'); G.spec = null; UIS.deathBy = undefined; UIS.pings.length = 0; cmbReset();
       LOOK.yaw = side === 'atk' ? -Math.PI / 2 : Math.PI / 2; LOOK.pitch = 0;
       if (ev.n === 1 && G.running) cineStart('match'); // maç başı sinematik giriş
@@ -234,6 +236,7 @@ function handleEvent(ev) {
       break;
     }
     case 'buy': if (ev.id === G.myId) { AU.play('buy'); if (UI.buyOpen) uiRenderBuy(); } break;
+    case 'vote': case 'tmo': rulesEvent(ev, me); break; // oylama / taktik mola (08h)
   }
 }
 function computeTeamSeen(me) {
@@ -321,8 +324,13 @@ function drawTopBar(me) {
     drawBombIcon(cx, y + 20, 13, blink);
     txt(Math.ceil(sp.t) + 's', cx + 34, y + 21, 14, PAL.red, 'center');
   }
-  const phaseName = S.phase === 'buy' ? 'SATIN ALMA' : S.phase === 'planted' ? 'BOMBA KURULU' : S.phase === 'end' ? 'RAUNT SONU' : S.phase === 'over' ? 'MAÇ BİTTİ' : 'RAUNT ' + S.round + '/' + MATCH_ROUNDS;
+  const phaseName = S.phase === 'buy' ? (S.tmoOn ? 'TAKTİK MOLA' : 'SATIN ALMA') : S.phase === 'planted' ? 'BOMBA KURULU' : S.phase === 'end' ? 'RAUNT SONU' : S.phase === 'over' ? 'MAÇ BİTTİ' : 'RAUNT ' + S.round + (S.ot ? '' : '/' + MATCH_ROUNDS);
   txt(phaseName, cx, y + 40, 11, S.phase === 'buy' ? PAL.gold : PAL.dim, 'center');
+  if (S.ot) { // UZATMA: orta panelin altında (03e)
+    const ot = S.gold ? '★ ALTIN RAUNT' : 'UZATMA ' + S.ot + '/' + OT_GOLD;
+    panel(cx - 52, y + 50, 104, 17, 0.9); ctx.fillStyle = PAL.gold; ctx.fillRect(cx - 52, y + 66, 104, 1);
+    txt(ot, cx, y + 59, 10, PAL.gold, 'center');
+  }
   ctx.fillStyle = TC.aF; ctx.fillRect(cx - 124, y, 60, 48);
   txt(String(myScore), cx - 94, y + 25, 30, TC.aD, 'center');
   ctx.fillStyle = TC.eF; ctx.fillRect(cx + 64, y, 60, 48);
@@ -648,10 +656,11 @@ function drawHints(me) {
   }
 }
 function drawCenterMsgs(dt) {
+  const tmo = tmoBanner(); // TAKTİK MOLA bandı (08h) raunt bandının yerine geçer
   if (UIS.banner) {
     const b = UIS.banner; b.t -= dt;
     if (b.t <= 0) UIS.banner = null;
-    else {
+    else if (!tmo) {
       const a = Math.min(1, b.t / 0.4, (b.dur - b.t) / 0.2 + 0.2);
       ctx.save(); ctx.globalAlpha = a;
       ctx.fillStyle = 'rgba(15,25,35,0.78)'; ctx.fillRect(0, H * 0.24, W, 92);
@@ -661,7 +670,7 @@ function drawCenterMsgs(dt) {
       ctx.restore();
     }
   }
-  let y = IS_TOUCH ? tT(46) + 82 : 96; // dokunmatikte üst panel aşağıda olduğundan mesajlar da aşağıda
+  let y = (IS_TOUCH ? tT(46) + 82 : 96) + (UIS.voteOff || 0); // dokunmatikte üst panel aşağıda olduğundan mesajlar da aşağıda · oylama kutusu açıksa onun altında
   for (let i = UIS.msgs.length - 1; i >= 0; i--) { UIS.msgs[i].t -= dt; if (UIS.msgs[i].t <= 0) UIS.msgs.splice(i, 1); }
   for (const m of UIS.msgs) {
     ctx.save(); ctx.globalAlpha = Math.min(1, m.t);
@@ -918,10 +927,12 @@ function drawCrosshair(me, v) {
 function drawScoreboard(me) {
   const mt = me ? me.team : 0, w = Math.min(820, W - 40), x = W / 2 - w / 2;
   const rows = S.players.slice().sort((a, b) => (a.team === mt ? 0 : 1) - (b.team === mt ? 0 : 1) || b.kills - a.kills);
-  const h = 70 + rows.length * 30 + 20, y = H / 2 - h / 2;
+  const foot = sbFooter(), h = 70 + rows.length * 30 + 20 + (foot ? 22 : 0), y = H / 2 - h / 2;
   panel(x, y, w, h, 0.94);
   txt('SKOR TABLOSU', x + 20, y + 22, 18, PAL.white);
   txt(S.score[mt] + ' — ' + S.score[1 - mt], x + w - 20, y + 22, 18, PAL.gold, 'right');
+  const hd = sbHeader(mt); if (hd) txt(hd, x + w / 2 + 20, y + 22, 12, PAL.gold, 'center'); // kalan taktik mola + uzatma (08h)
+  if (foot) txt(foot, x + w / 2, y + h - 16, 11, PAL.dim, 'center', 'normal'); // oyuncu atma oylaması nereden açılır
   const cols = [['AJAN', 20], ['OYUNCU', 80], ['K', w - 330], ['Ö', w - 280], ['HASAR', w - 220], ['KREDİ', w - 140], ['ULTİ', w - 60]];
   for (const c of cols) txt(c[0], x + c[1], y + 50, 11, PAL.dim);
   rows.forEach((p, i) => {
