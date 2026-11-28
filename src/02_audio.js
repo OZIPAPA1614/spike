@@ -7,9 +7,13 @@ const SND_CAT = {};
 for (const n of ['classic', 'sheriff', 'spectre', 'vandal', 'phantom', 'railgun', 'operator', 'reload', 'empty', 'hit', 'hs', 'kill', 'sword', 'swordhit']) SND_CAT[n] = 'w';
 for (const n of ['step', 'jump', 'land']) SND_CAT[n] = 's';
 for (const n of ['click', 'buy', 'win', 'lose', 'round', 'tick', 'request', 'lockbeep', 'emote', 'ctick', 'copen', 'creveal', 'crare', 'cgold']) SND_CAT[n] = 'u';
+/* KOL HOPARLÖRÜ (08f): oyuncunun kendi şarjör / kılıç sesleri ve kendi öldürme efektinin sesleri
+   PlayStation kolunun hoparlöründen çalar — tarayıcı kolu ses çıkışı olarak görebiliyorsa (USB kabloyla) */
+const SND_PAD = { reload: 1, sword: 1, swordhit: 1 };
 const AU = {
   ctx: null, master: null, comp: null, root: null, noiseBuf: null, enabled: true, vol: 0.55, lastPlay: {},
   cg: {}, cv: { w: 1, s: 1, f: 1, u: 1 }, mv: 1,
+  spk: { on: false, dev: '', ctx: null, noise: null },
   init() {
     if (this.ctx) return;
     try {
@@ -28,7 +32,29 @@ const AU = {
       for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
     } catch (e) { this.ctx = null; }
   },
-  resume() { if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume(); },
+  resume() { if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume(); const s = this.spk.ctx; if (s && s.state === 'suspended') s.resume().catch(() => { }); },
+  /* kol hoparlörü: ayrı bir ses bağlamı, çıkışı kolun ses aygıtı (setSinkId) */
+  spkCtx() {
+    const S0 = this.spk; if (!S0.on || !S0.dev) return null;
+    if (S0.ctx) return S0.ctx;
+    const AC = window.AudioContext || window.webkitAudioContext; if (!AC || !AC.prototype.setSinkId) return null;
+    let c;
+    try { c = new AC({ sinkId: S0.dev }); } catch (e) { try { c = new AC(); } catch (x) { return null; } }
+    if (c.sinkId !== S0.dev) c.setSinkId(S0.dev).catch(() => { this.spkOff(); }); // aygıt yoksa normal hoparlöre dön
+    const len = c.sampleRate; S0.noise = c.createBuffer(1, len, c.sampleRate);
+    const d = S0.noise.getChannelData(0); for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+    return (S0.ctx = c);
+  },
+  spkOff() { const S0 = this.spk; S0.on = false; if (S0.ctx) { try { S0.ctx.close(); } catch (e) { } } S0.ctx = null; },
+  spkReset() { const S0 = this.spk; if (S0.ctx) { try { S0.ctx.close(); } catch (e) { } } S0.ctx = null; },
+  spkPlay(fn, g, cat) {
+    const c = this.spkCtx(); if (!c) return false;
+    if (c.state === 'suspended') c.resume().catch(() => { });
+    const o = c.createGain(); o.gain.value = Math.min(1.5, g * (this.enabled ? this.vol : 0) * this.cv[cat] * this.mv * 2.2); // küçük hoparlör: biraz daha yüksek
+    o.connect(c.destination);
+    try { fn(o, c.currentTime + 0.004); } catch (e) { }
+    return true;
+  },
   setEnabled(v) { this.enabled = v; if (this.master) this.master.gain.value = v ? this.vol : 0; },
   /* ses düzeyi: 'm' ana ses, diğerleri kategori (0..1) */
   setVol(k, v) {
@@ -45,7 +71,7 @@ const AU = {
     return g;
   },
   noise(out, t0, dur, ftype, f0, f1, g0, q) {
-    const c = this.ctx, s = c.createBufferSource(); s.buffer = this.noiseBuf;
+    const c = out.context || this.ctx, s = c.createBufferSource(); s.buffer = c === this.ctx ? this.noiseBuf : this.spk.noise; // kol hoparlörü kendi bağlamında çalar
     const f = c.createBiquadFilter(); f.type = ftype; f.frequency.setValueAtTime(f0, t0);
     if (f1) f.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t0 + dur);
     f.Q.value = q || 1;
@@ -54,7 +80,7 @@ const AU = {
     s.start(t0, Math.random() * 1.5); s.stop(t0 + dur + 0.03);
   },
   tone(out, t0, dur, type, f0, f1, g0, attack) {
-    const c = this.ctx, o = c.createOscillator(); o.type = type;
+    const c = out.context || this.ctx, o = c.createOscillator(); o.type = type;
     o.frequency.setValueAtTime(f0, t0);
     if (f1 && f1 !== f0) o.frequency.exponentialRampToValueAtTime(Math.max(1, f1), t0 + dur);
     const g = c.createGain(), a = attack || 0.004;
@@ -63,10 +89,12 @@ const AU = {
     o.connect(g); g.connect(out); o.start(t0); o.stop(t0 + dur + 0.03);
   },
   /* x,y verilirse dinleyiciye göre konumsal (mesafe + stereo) çalar */
-  play(name, x, y, vol, own) {
+  play(name, x, y, vol, own, tag) {
     if (!this.ctx || !this.enabled) return;
     const fn = SFX[name]; if (!fn) return;
     const cat = SND_CAT[name] || 'f'; if (this.cv[cat] <= 0.001) return; // kategori kısılmış: hiç üretme
+    // kendi şarjör / kılıç sesin ve kendi öldürme efektinin sesi: kol hoparlörü açıksa koldan (mesafesiz)
+    if (own && this.spk.on && (tag === 'kfx' || SND_PAD[name]) && this.spkPlay(fn, vol === undefined ? 1 : vol, cat)) return;
     let g = vol === undefined ? 1 : vol, pan = 0;
     if (x !== undefined && x !== null) {
       const L = audioListener();

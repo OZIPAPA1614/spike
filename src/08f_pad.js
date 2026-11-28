@@ -20,7 +20,7 @@ const PAD = {
   mx: 0, my: 0, fire: false, alt: false, crouch: false, use: false, walk: false, edgeT: 0, boardOn: false,
   dir: '', repT: 0, root: null, foc: null, focR: null, hl: null, mem: new Map(),
   rb: { s: null, hp: 0, alive: false, wid: '', mag: 0, sw: 0, t: 0 },
-  cfg: { sens: 1, dz: 0.15, inv: false, vib: true, aim: true }
+  cfg: { sens: 1, dz: 0.15, inv: false, vib: true, aim: true, spk: false }
 };
 /* tuş yazıları: PlayStation ve diğer (Xbox düzeni) kollar */
 const PAD_PS = { fire: 'R2', alt: 'L2', jump: '✕', crouch: '○', reload: '□', swap: '△', q: 'L1', e: 'R1', x: '↑', use: '↓', buy: '←', spawn: '←', drop: '→', req: '→',
@@ -58,11 +58,11 @@ function padLoad() {
     if (o && typeof o === 'object') {
       if (+o.s > 0) c.sens = clamp(+o.s, 0.3, 3);
       if (+o.dz > 0) c.dz = clamp(+o.dz, 0.05, 0.35);
-      c.inv = !!o.inv; c.vib = o.vib !== false; c.aim = o.aim !== false;
+      c.inv = !!o.inv; c.vib = o.vib !== false; c.aim = o.aim !== false; c.spk = !!o.spk;
     }
   } catch (e) { }
 }
-function padSave() { const c = PAD.cfg; try { localStorage.setItem('spk_pad', JSON.stringify({ s: c.sens, dz: c.dz, inv: c.inv, vib: c.vib, aim: c.aim })); } catch (e) { } }
+function padSave() { const c = PAD.cfg; try { localStorage.setItem('spk_pad', JSON.stringify({ s: c.sens, dz: c.dz, inv: c.inv, vib: c.vib, aim: c.aim, spk: c.spk })); } catch (e) { } }
 padLoad();
 
 /* ---------------- KOL OKUMA ---------------- */
@@ -194,6 +194,7 @@ function padGame(dt) {
     LOOK.yaw += PAD.rx * k * c * 3.4 * sp * dt;
     LOOK.pitch = clamp(LOOK.pitch + (PAD.cfg.inv ? 1 : -1) * PAD.ry * k * c * 2.3 * sp * dt, -1.4, 1.4);
   } else PAD.edgeT = 0;
+  padAimHelp(me, dt); // Fortnite gibi: L2 kilitlenme + takip
   if (padDn(7)) { MOUSE.fp = (MOUSE.fp + 1) | 0; if (me && !alive) cycleSpec(); } // her basış bir atış (tek atarlar)
   if (padDn(0)) { if (alive) doJump(); else cycleSpec(); }
   if (padDn(2)) doReload();
@@ -209,7 +210,37 @@ function padGame(dt) {
   if (padDn(17)) toggleEmote();
   if (padDn(9)) togglePause(true);
 }
-/* NİŞAN YARDIMI (yalnızca kol): nişangâh görünen bir rakibin üstündeyken bakış biraz yavaşlar */
+/* NİŞAN YARDIMI (Fortnite gibi, yalnızca kol): en yakın görünen rakip (nişan yönüne açıca) */
+function padAimTarget(me, cone) {
+  let best = null, bestE = cone;
+  for (const p of S.players) {
+    if (!p.alive || p.team === me.team || (p.st && p.st.invis > 0)) continue;
+    const dx = p.x - me.x, dy = p.y - me.y, d = Math.hypot(dx, dy);
+    if (d < 30 || d > 2600) continue;
+    const e = Math.abs(angDiff(LOOK.yaw, Math.atan2(dy, dx)));
+    if (e < bestE && losClear(me.x, me.y, p.x, p.y)) { bestE = e; best = p; }
+  }
+  return best;
+}
+/* hedefin göğsüne bakan açılar */
+function padAimAngles(me, p) {
+  const dx = p.x - me.x, dy = p.y - me.y, d = Math.max(1, Math.hypot(dx, dy));
+  const chest = (p.crouch ? 30 : 46) + liftOf(p);
+  return { yaw: Math.atan2(dy, dx), pitch: clamp(Math.atan2(chest - eyeOf(me), d), -1.4, 1.4) };
+}
+/* L2'ye basınca yakındaki rakibe kilitlenme (kısa, yumuşak çekiş) + L2 / R2 basılıyken hareketli rakibi takip */
+function padAimHelp(me, dt) {
+  if (!PAD.cfg.aim || !me || !me.alive || pkOn() || UI.overlay) { PAD.snapT = 0; return; }
+  if (padDn(6)) { const t = padAimTarget(me, 0.19); PAD.snapId = t ? t.id : null; PAD.snapT = t ? 0.14 : 0; } // ~11°
+  let t = null, kY = 0, kP = 0;
+  if (PAD.snapT > 0) { PAD.snapT -= dt; t = S.pmap[PAD.snapId]; if (!t || !t.alive) PAD.snapT = 0; kY = 1 - Math.exp(-dt * 14); kP = 1 - Math.exp(-dt * 10); }
+  else if (PAD.cur[6] || PAD.cur[7]) { t = padAimTarget(me, 0.1); kY = (1 - Math.exp(-dt * 6)) * 0.45; kP = (1 - Math.exp(-dt * 6)) * 0.3; } // ~6°: hafif takip
+  if (!t) return;
+  const a = padAimAngles(me, t);
+  LOOK.yaw += angDiff(LOOK.yaw, a.yaw) * kY;
+  LOOK.pitch = clamp(LOOK.pitch + (a.pitch - LOOK.pitch) * kP, -1.4, 1.4);
+}
+/* nişangâh görünen bir rakibin üstündeyken bakış biraz yavaşlar */
 function padAssist(me) {
   if (!PAD.cfg.aim || !me || !me.alive || pkOn()) return 1;
   const ux = Math.cos(LOOK.yaw), uy = Math.sin(LOOK.yaw);
@@ -430,7 +461,33 @@ function padUiRefresh() {
   else { st.textContent = 'Kol bağlı değil — kolu Bluetooth ile bağla ve bir tuşa bas'; st.classList.remove('ok'); }
   $('padSens').value = c.sens; $('padSensV').textContent = c.sens.toFixed(2);
   $('padDz').value = c.dz; $('padDzV').textContent = Math.round(c.dz * 100) + '%';
-  padTog('padInv', c.inv); padTog('padVib', c.vib); padTog('padAim', c.aim);
+  padTog('padInv', c.inv); padTog('padVib', c.vib); padTog('padAim', c.aim); padTog('padSpk', c.spk);
+  const ss = $('padSpkSt'); if (ss) ss.textContent = !c.spk ? '' : AU.spk.on ? '✓ Kolun hoparlörü bulundu' : 'Kolun hoparlörü şu an bulunamadı — sesler normal hoparlörden çalıyor';
+}
+/* KOL HOPARLÖRÜ: kolun ses çıkışını bul (adı ancak mikrofon izniyle görünür) ve şarjör / kılıç / öldürme efekti seslerini oraya yönlendir */
+const PAD_SPK_RE = /wireless controller|dualsense|dualshock|054c|ps[45] controller|playstation/i;
+async function padSpkFind(ask) {
+  const md = navigator.mediaDevices; if (!md || !md.enumerateDevices) return null;
+  const outs = async () => { try { return (await md.enumerateDevices()).filter(d => d.kind === 'audiooutput'); } catch (e) { return []; } };
+  let L = await outs();
+  if (ask && !L.some(d => d.label) && md.getUserMedia) { try { const st = await md.getUserMedia({ audio: true }); st.getTracks().forEach(t => t.stop()); L = await outs(); } catch (e) { } }
+  return L.find(d => PAD_SPK_RE.test(d.label || '')) || null;
+}
+async function padSpkSet(on, ask) {
+  if (!on) { PAD.cfg.spk = false; AU.spkOff(); padSave(); padUiRefresh(); return; }
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if (!AC || !AC.prototype.setSinkId) {
+    if (ask) uiToast('Bu tarayıcı sesi kola gönderemiyor — bilgisayarda Chrome ya da Edge kullan.', true);
+    PAD.cfg.spk = false; AU.spkOff(); padSave(); padUiRefresh(); return;
+  }
+  const d = await padSpkFind(ask);
+  if (!d) {
+    if (ask) { uiToast('Kolun hoparlörü bulunamadı. Kolu bilgisayara USB kabloyla tak — telefonda ve Bluetooth\'ta tarayıcılar kol hoparlörüne erişemez.', true); PAD.cfg.spk = false; padSave(); }
+    AU.spkOff(); padUiRefresh(); return; // (kayıtlı açıksa kol takılınca kendiliğinden açılır)
+  }
+  if (AU.spk.dev !== d.deviceId) AU.spkReset();
+  AU.spk.dev = d.deviceId; AU.spk.on = true; PAD.cfg.spk = true; padSave(); padUiRefresh();
+  if (ask) { uiToast('Kol hoparlörü açık: şarjör, kılıç ve öldürme efekti sesleri koldan gelecek'); AU.init(); AU.resume(); AU.play('reload', null, null, 1, true); }
 }
 function padMapRender() {
   const box = $('padMap'); if (!box) return;
@@ -443,6 +500,9 @@ function padInit() {
   $('padInv').onclick = () => { PAD.cfg.inv = !PAD.cfg.inv; padSave(); padUiRefresh(); };
   $('padVib').onclick = () => { PAD.cfg.vib = !PAD.cfg.vib; padSave(); padUiRefresh(); if (PAD.cfg.vib) padRumble(0.6, 0.6, 220); };
   $('padAim').onclick = () => { PAD.cfg.aim = !PAD.cfg.aim; padSave(); padUiRefresh(); };
+  $('padSpk').onclick = () => padSpkSet(!PAD.cfg.spk, true);
+  if (PAD.cfg.spk) padSpkSet(true, false); // kayıtlı: kol takılıysa sessizce aç
+  try { navigator.mediaDevices && navigator.mediaDevices.addEventListener && navigator.mediaDevices.addEventListener('devicechange', () => { if (PAD.cfg.spk) padSpkSet(true, false); }); } catch (e) { }
   // fare / dokunma / klavye kullanılınca kol yazıları ve odak çerçevesi kalkar, dokunmatik butonlar geri gelir
   // (kol o an kullanılıyorsa gelen tuş / fare olayı koldan taklit olabilir: Steam, bazı Android kolları — yok sayılır)
   const off = () => { if (PAD.on) padSetOn(false); };
@@ -454,7 +514,15 @@ function padInit() {
   window.addEventListener('gamepaddisconnected', () => { PAD.scanT = 0; });
 }
 Object.assign(EN_EXACT, {
-  'OYUN KOLU': 'CONTROLLER', 'KOL HASSASİYETİ': 'STICK SENSITIVITY', 'Y EKSENİNİ TERS ÇEVİR': 'INVERT Y AXIS', 'ÖLÜ BÖLGE': 'DEADZONE', 'TİTREŞİM': 'VIBRATION', 'NİŞAN YARDIMI': 'AIM ASSIST',
+  "Nişan yardımı (Fortnite gibi, yalnızca kolda): L2'ye basınca yakındaki rakibe kilitlenir, L2 ya da R2 basılıyken hareket eden rakibi takip eder, nişangâh rakibin üstündeyken bakış yavaşlar.":
+    'Aim assist (like Fortnite, controller only): pressing L2 snaps to a nearby enemy, holding L2 or R2 tracks a moving enemy, and looking slows down while the crosshair is on an enemy.',
+  "Şarjör, kılıç savurma ve öldürme efekti sesleri kolun hoparlöründen gelir. Yalnızca bilgisayarda, kol USB kabloyla takılıyken çalışır (Chrome / Edge; açarken mikrofon izni istenir, yalnızca kolun ses aygıtını bulmak için). Telefonda ve Bluetooth'ta tarayıcılar kol hoparlörüne erişemez; sesler normal hoparlörden çalar.":
+    'Reload, sword swing and kill effect sounds play from the controller speaker. Only works on a computer with the controller plugged in by USB (Chrome / Edge; turning it on asks for microphone permission, only to find the controller\'s audio device). On phones and over Bluetooth browsers cannot reach the controller speaker; sounds play from the normal speakers.',
+  '✓ Kolun hoparlörü bulundu': '✓ Controller speaker found', 'Kolun hoparlörü şu an bulunamadı — sesler normal hoparlörden çalıyor': 'Controller speaker not found right now — sounds play from the normal speakers',
+  'Bu tarayıcı sesi kola gönderemiyor — bilgisayarda Chrome ya da Edge kullan.': 'This browser cannot send sound to the controller — use Chrome or Edge on a computer.',
+  "Kolun hoparlörü bulunamadı. Kolu bilgisayara USB kabloyla tak — telefonda ve Bluetooth'ta tarayıcılar kol hoparlörüne erişemez.": 'Controller speaker not found. Plug the controller into the computer with a USB cable — on phones and over Bluetooth browsers cannot reach the controller speaker.',
+  'Kol hoparlörü açık: şarjör, kılıç ve öldürme efekti sesleri koldan gelecek': 'Controller speaker on: reload, sword and kill effect sounds will come from the controller',
+  'OYUN KOLU': 'CONTROLLER', 'KOL HASSASİYETİ': 'STICK SENSITIVITY', 'Y EKSENİNİ TERS ÇEVİR': 'INVERT Y AXIS', 'ÖLÜ BÖLGE': 'DEADZONE', 'TİTREŞİM': 'VIBRATION', 'KOL HOPARLÖRÜ': 'CONTROLLER SPEAKER', 'NİŞAN YARDIMI': 'AIM ASSIST',
   'Kol bağlı değil — kolu Bluetooth ile bağla ve bir tuşa bas': 'No controller — connect it via Bluetooth and press a button',
   'PlayStation kolu bağlandı': 'PlayStation controller connected', 'Oyun kolu bağlandı': 'Controller connected',
   'PlayStation kolu bağlantısı kesildi': 'PlayStation controller disconnected', 'Oyun kolu bağlantısı kesildi': 'Controller disconnected',

@@ -170,7 +170,7 @@ function handleEvent(ev) {
       if (v) addFx({ type: 'ring', x: v.x, y: v.y, r0: 10, r1: 50, c: v.team === myTeam() ? COL.ally : COL.enemy, t: 0.5, dur: 0.5 });
       break;
     }
-    case 'snd': AU.play(ev.s, ev.x, ev.y); break;
+    case 'snd': AU.play(ev.s, ev.x, ev.y, undefined, ev.id === G.myId); break; // kendi sesin (şarjör) kol hoparlörüne gidebilir
     case 'fx': fxFromEvent(ev, me); break;
     case 'imp': if (G.mode === 'client' && ev.id === G.myId && me) me.imp = { vx: ev.vx, vy: ev.vy, t: ev.d }; break;
     case 'emo': {

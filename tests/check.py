@@ -416,11 +416,28 @@ try:
         r['assist'] = G1.evaluate("""() => { const me = S.pmap.h, e = S.players.find(p => p.team !== me.team); e.alive = true; e.st = {}; let ok = false;
             for (let k = 0; k < 16 && !ok; k++) { const a = k * Math.PI / 8, x = me.x + Math.cos(a) * 160, y = me.y + Math.sin(a) * 160; if (!rayBlockAt(x, y) && losClear(me.x, me.y, x, y)) { setPos(e, x, y); LOOK.yaw = a; ok = true; } }
             const a1 = padAssist(me); PAD.cfg.aim = false; const a2 = padAssist(me); PAD.cfg.aim = true; return [ok, a1, a2]; }""")
+        # Fortnite gibi: L2'ye basınca yakındaki rakibe kilitlenir (yardım kapalıyken kilitlenmez) · R2 basılıyken takip
+        r['snap'] = G1.evaluate("""async () => { const me = S.pmap.h, e = S.players.find(p => p.team !== me.team); G.paused = true;
+            const ta = () => Math.atan2(e.y - me.y, e.x - me.x), hold = async (i, n) => { const b = __pad.buttons[i]; b.pressed = true; b.value = 1; await __frames(n); b.pressed = false; b.value = 0; await __frames(3); };
+            LOOK.yaw = ta() + 0.12; LOOK.pitch = 0.25; await hold(6, 20); const e1 = Math.abs(angDiff(LOOK.yaw, ta())), p1 = Math.abs(LOOK.pitch);
+            PAD.cfg.aim = false; LOOK.yaw = ta() + 0.12; await hold(6, 20); const e2 = Math.abs(angDiff(LOOK.yaw, ta())); PAD.cfg.aim = true;
+            LOOK.yaw = ta() + 0.07; await hold(7, 30); const e3 = Math.abs(angDiff(LOOK.yaw, ta()));
+            G.paused = false; return [e1 < 0.03, p1 < 0.2, e2 > 0.1, e3 < 0.05]; }""")
+        # kol hoparlörü: kolun ses aygıtı bulunur; kendi şarjör sesin ve kendi öldürme efektin koldan, diğer sesler hoparlörden
+        r['spk'] = G1.evaluate("""async () => { const md = navigator.mediaDevices, old = md.enumerateDevices.bind(md);
+            md.enumerateDevices = async () => [{ kind: 'audiooutput', label: 'Hoparlör', deviceId: 'default' }, { kind: 'audiooutput', label: 'Wireless Controller', deviceId: 'padspk' }];
+            const d = await padSpkFind(false); md.enumerateDevices = old;
+            AU.init(); let sp = 0, mo = 0; const oSp = AU.spkPlay, oOut = AU.out;
+            AU.spkPlay = () => { sp++; return true; }; AU.out = function (g, p, k) { mo++; return oOut.call(AU, g, p, k); };
+            AU.spk.on = true; AU.spk.dev = 'x';
+            AU.play('reload', null, null, 1, true); AU.play('reload', S.pmap.h.x + 3, S.pmap.h.y, 1, false); AU.play('kconf', null, null, 1, true, 'kfx'); AU.play('vandal', null, null, 1, true);
+            const r1 = [sp, mo]; AU.spk.on = false; AU.play('reload', null, null, 1, true); const r2 = [sp, mo];
+            AU.spkPlay = oSp; AU.out = oOut; AU.spk.dev = ''; return [d && d.deviceId, r1, r2]; }""")
         ptap(G1, 9); r['pause'] = G1.evaluate("() => [UI.pauseOpen, PAD.foc && PAD.foc.id]"); ptap(G1, 1); r['resume'] = not G1.evaluate("() => UI.pauseOpen")
         G1.evaluate("() => { __pad.connected = false; }")
         r['lost'] = until(G1, "() => PAD.idx === -1 && !PAD.on && UI.pauseOpen && [...document.querySelectorAll('#toasts .toast')].some(t => t.textContent.includes('bağlantısı kesildi'))", 20)
         exp = {'cine': False, 'fire': True, 'rumble': True, 'jump': True, 'reload': True, 'swap': True, 'hold': [True, True, True, False, False, False],
-               'labels': ['L1', '↑', '[↓] BASILI TUT: BOMBA KUR', True], 'assist': [True, 0.7, 1], 'pause': [True, 'btnResume'], 'resume': True, 'lost': True}
+               'labels': ['L1', '↑', '[↓] BASILI TUT: BOMBA KUR', True], 'assist': [True, 0.7, 1], 'snap': [True, True, True, True], 'spk': ['padspk', [2, 2], [2, 3]], 'pause': [True, 'btnResume'], 'resume': True, 'lost': True}
         if r['move'] < 40 or r['look'] < 0.2 or any(r[k] != v for k, v in exp.items()): fail(f'oyun kolu oyunda beklenen gibi değil: {r}')
         else: ok(f"oyun kolu oyunda: maça kolla girildi, ✕ sinematiği atladı, sol çubuk hareket ({r['move']}), sağ çubuk bakış, R2 ateş + titreşim, ✕ zıpla, □ şarjör, △ silah, ○ / L2 / ↓ basılı, OPTIONS menü, kol tuşu yazıları, nişan yardımı, kol kopunca menü")
     except Exception as e: fail('oyun kolu: ' + str(e)[:300])

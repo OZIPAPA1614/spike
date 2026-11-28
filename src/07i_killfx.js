@@ -49,7 +49,7 @@ function kfxVisible(f, me, v) {
 }
 function kfxSound(f, e, me) {
   const L = KFX_SND[f.k] || [];
-  while (f.st < L.length && e >= L[f.st][0]) { AU.play(L[f.st][1], f.x, f.y, 1, f.att === G.myId); f.st++; }
+  while (f.st < L.length && e >= L[f.st][0]) { AU.play(L[f.st][1], f.x, f.y, 1, f.att === G.myId, 'kfx'); f.st++; }
   const sh = KFX_SHAKE[f.k];
   if (sh && !f.sh && e >= sh[0]) { f.sh = 1; if (me && dist(me.x, me.y, f.x, f.y) < 480) UIS.shake = Math.max(UIS.shake, sh[1]); }
 }
