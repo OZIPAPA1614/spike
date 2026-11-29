@@ -16,7 +16,8 @@ The owner writes in Turkish: reply to them in Turkish and write commit messages 
 - `python3 tests/check.py` — build consistency, menus/store, bot matches on every map (2 full matches),
   PARKUR mode (5 bot rounds, UI flow, multiplayer map/round sync), cinematic intro, single-player flow,
   local multiplayer (room, join, sync, chat, voice), public-server matchmaking, admin panel (gems, powers), SERBEST mode (NPCs, pills, mods, multiplayer sync, content download),
-  match rules (overtime, tactical timeout, surrender / kick votes, lobby map vote, agent ban; single-player and multiplayer).
+  match rules (overtime, tactical timeout, surrender / kick votes, lobby map vote, agent ban; single-player and multiplayer),
+  communication (profile card/title/spray, ping, radio, wallbang, inspect, sprays; single-player, phone and multiplayer).
   `--quick` skips the full matches. Needs Playwright + `/usr/bin/google-chrome`; no internet needed
   (local signalling server `tests/sigserver.py` and Firebase mock `tests/fbmock.py`).
 - Exit code 0 and `SONUÇ: SORUN YOK` = healthy. Every problem line starts with `FAIL:`.
@@ -55,6 +56,16 @@ The owner writes in Turkish: reply to them in Turkish and write commit messages 
   (lobby map vote `cfg.map = -2` = OYLAMA, also the public-room default; agent ban phase `cfg.ban` before agent select),
   `src/08h_rules.js` (vote box on the HUD, ESC-menu section, timeout banner, map vote cards). Keys `tmo` / `vsur` / `vyes` /
   `vno` (Y / U twice / K / L).
+- Communication & gameplay details (phase 3a): `src/03f_comm.js` (host: PİNG — ray like bullets, ENEMY ping on a visible enemy,
+  double press = TEHLİKE, one per player, 3 per 4 s; HIZLI TELSİZ — 10 messages into team chat, A/B also pings the site;
+  SPREY — on the wall in front ≤ 260, once per round / 20 s in arena modes, synced list `S.sprays` = snapshot field `sy`).
+  Team-only events carry `tmo` and are filtered per connection in `netHostUpdate`. `src/07j_comm.js` (drawing: ping diamonds
+  through walls + labels + minimap, spray decals, wallbang holes, weapon INSPECT pose `INSP`, killer card band).
+  `src/08i_comm.js` (TELSİZ / EMOTE box = `#emoteBox` with two tabs + SPREY entry, PROFİL screen, lobby mini cards, end MVP card,
+  pause-menu KAMERA button since controller R3 = ping). Wallbang: `pen`/`penD` per weapon (`src/01_core.js`), `wallPen` /
+  `bulletHits` in `traceBullet` (`src/03_game.js`); never through map border, TERRA stone walls or walls thicker than `penD`.
+  Player cards (11), titles (14), sprays (12, drawn on canvas) in `src/02l_profile.js`; owned/selected in `SHOP.prof.pr`
+  (`{c, t, s, u:{c,t,s}}`, cloud-synced), `profUnlock(kind, id)` for later progression, sent as cosmetics `cd` / `tl` / `sp`.
 - Display/audio prefs (`src/08g_prefs.js`): crosshair styles + preview, FOV, HUD scale, colour-blind palettes
   (team colours always come from its palette helpers and CSS vars `--ally` / `--enemy`), per-category volumes
   (`spk_vol`, gain chain in `src/02_audio.js`).

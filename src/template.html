@@ -147,6 +147,7 @@ body.touch #emoteBox{bottom:auto;top:56px}
 #emoteBox .cbspr img{width:28px;height:28px;display:block}
 #emoteBox button:disabled{opacity:.35}
 /* PROFİL ekranı (08i) */
+.menu-col .mrow{display:flex;gap:12px} .menu-col .mrow button{flex:1.2;min-width:0;padding-left:8px;padding-right:8px} .menu-col .mrow button.prof{flex:1}
 button.prof{border-color:rgba(245,196,81,.55);color:var(--gold)}
 button.prof:hover:not(:disabled){background:rgba(245,196,81,.1);border-color:var(--gold)}
 .prpanel{width:min(900px,96vw)}
@@ -163,7 +164,8 @@ button.prof:hover:not(:disabled){background:rgba(245,196,81,.1);border-color:var
 .pri.lk{opacity:.55}
 .pri .pcv{display:block;width:100%;aspect-ratio:240/72;background:center/cover no-repeat;border:1px solid rgba(0,0,0,.4)}
 .pri .psv{width:64px;height:64px;background:#2a333c}
-@media (max-height:440px){.prtop canvas{width:min(300px,46vw)}.prspr img{width:52px;height:52px}.prgrid{max-height:40vh}.pri{padding:5px 4px}}
+@media (max-height:440px){.prpanel .sub{display:none}.panel.prpanel h2{font-size:18px;margin-bottom:4px}.prtop{margin-bottom:4px}.prtop canvas{width:min(220px,40vw)}.prspr img{width:44px;height:44px}
+ .prgrid{max-height:46vh}.pri{padding:4px}.pri .psv{width:44px;height:44px}.prpanel .st-tabs{margin:2px 0 6px}.prpanel .st-tabs button{padding:6px}.prpanel .row-btn{margin-top:8px}.prpanel .row-btn button{padding:8px}}
 /* lobi: mini oyuncu kartı + unvan · maç sonu MVP kartı */
 .slot.pslot{background:linear-gradient(90deg,rgba(15,25,35,.25),rgba(15,25,35,.9) 72%),var(--pc) left center/auto 100% no-repeat,rgba(255,255,255,.04)}
 .slot .ptl{display:block;font-size:10px;color:var(--gold);letter-spacing:.12em;margin-top:2px;text-shadow:0 1px 2px #000}
@@ -576,8 +578,7 @@ button.mvc.top .mvn{color:var(--teal)}
   <div class="menu-col">
     <div class="tagline">TAKTİKSEL 5v5 · BOMBA · AJANLAR</div>
     <button id="btnPlay" class="primary big">OYNA</button>
-    <button id="btnStore" class="store big">💎 MAĞAZA</button>
-    <button id="btnProf" class="big prof">👤 PROFİL</button>
+    <div class="mrow"><button id="btnStore" class="store big">💎 MAĞAZA</button><button id="btnProf" class="big prof">👤 PROFİL</button></div>
     <button id="btnSettings" class="big">AYARLAR</button>
     <button id="btnAdmin" class="big adm hidden">🛡 ADMİN</button>
   </div>

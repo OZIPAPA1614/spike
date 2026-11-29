@@ -91,7 +91,7 @@ function doSpray() {
   commSend({ a: 'spray', ang: r3(LOOK.yaw), pt: r3(LOOK.pitch) });
 }
 /* duraklatma menüsündeki KAMERA düğmesi (F3 tuşu da çalışır) */
-function camBtnLabel() { const b = $('btnPauseCam'); if (b) b.textContent = tl('KAMERA: ') + tl(['BİRİNCİ ŞAHIS', 'ARKADAN', 'ÖNDEN'][CAM.mode] || ''); }
+function camBtnLabel() { const b = $('btnPauseCam'); if (b) b.textContent = 'KAMERA: ' + (['BİRİNCİ ŞAHIS', 'ARKADAN', 'ÖNDEN'][CAM.mode] || ''); } // (DOM çevirmeni İngilizceye çevirir)
 
 /* ---------------- PROFİL EKRANI ---------------- */
 function profCardDraw(g, w, h, cd, name, title) {
@@ -160,6 +160,6 @@ Object.assign(EN_EXACT, {
   'Kartın lobide, maç sonunda (MVP olursan) ve öldürdüğün rakibin ekranında görünür.': 'Your card shows in the lobby, at match end (if you are MVP) and on the screen of the enemy you kill.',
   'Unvanın lobide ve skor tablosunda isminin altında görünür.': 'Your title shows under your name in the lobby and on the scoreboard.',
   'Sprey: maçta J tuşu (telefonda / kolda TELSİZ / EMOTE menüsü) — önündeki duvara, klasikte raunt başına 1.': 'Spray: J in a match (RADIO / EMOTE menu on phones / controllers) — on the wall in front of you, once per round in classic mode.',
-  'Ping · iki kez: tehlike': 'Ping · twice: danger', 'Hızlı telsiz': 'Quick radio', 'kapat: ': 'close: ', 'KAMERA: ': 'CAMERA: '
+  'Ping · iki kez: tehlike': 'Ping · twice: danger', 'Hızlı telsiz': 'Quick radio', 'kapat: ': 'close: '
 });
 try { _EN_RE = null; _EN_CACHE.clear(); } catch (e) { } // yeni çeviriler sözlüğe girsin

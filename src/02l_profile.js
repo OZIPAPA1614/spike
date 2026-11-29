@@ -292,7 +292,7 @@ Object.assign(EN_EXACT, {
   'Kızıl Şerit': 'Crimson Stripe', 'Altın Petek': 'Golden Honeycomb', 'Neon Izgara': 'Neon Grid', 'Karbon Örgü': 'Carbon Weave', 'Fırtına': 'Storm',
   'Nova Patlaması': 'Nova Burst', 'Kasa Avcısı': 'Case Hunter', 'Efsane': 'Legend',
   'Yeni Ajan': 'New Agent', 'Takım Oyuncusu': 'Team Player', 'Gece Kuşu': 'Night Owl', 'Sessiz Gölge': 'Silent Shadow', 'Telsizci': 'Radio Operator', 'Kaptan': 'Captain',
-  'Keskin Nişancı': 'Sharpshooter', 'Kılıç Ustası': 'Sword Master', 'Bomba Uzmanı': 'Bomb Expert', 'Duvar Delen': 'Wallbanger', 'Parkur Kralı': 'Parkour King',
+  'Kılıç Ustası': 'Sword Master', 'Bomba Uzmanı': 'Bomb Expert', 'Duvar Delen': 'Wallbanger', 'Parkur Kralı': 'Parkour King',
   'Kuru Kafa': 'Skull', 'Alev': 'Flame', 'Kalp': 'Heart', 'Taç': 'Crown', 'Kahkaha': 'Laughing Face', 'Süper': 'Thumbs Up', 'Parlak Yıldız': 'Shining Star', 'Yıldırım': 'Thunderbolt',
   '10 maç kazan': 'Win 10 matches', '20 kasa aç': 'Open 20 cases', '100 maç kazan': 'Win 100 matches', 'Atmaca ile 50 öldürme': '50 kills with the Atmaca',
   'Kılıçla 25 öldürme': '25 sword kills', '15 bomba kur ya da imha et': 'Plant or defuse 15 bombs', 'Duvardan 10 öldürme': '10 wallbang kills',

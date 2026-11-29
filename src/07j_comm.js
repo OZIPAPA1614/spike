@@ -25,7 +25,7 @@ function commEvent(ev, me) {
     AU.play('spray', ev.x, ev.y, 1, ev.id === G.myId);
   }
 }
-function commRound() { COMM.pings.clear(); COMM.holes.length = 0; if (G.mode === 'client' && S && !arOn()) S.sprays = []; }
+function commRound() { COMM.pings.clear(); COMM.holes.length = 0; inspStop(); if (G.mode === 'client' && S && !arOn()) S.sprays = []; }
 
 /* duvardan vuruş: giriş ve çıkış yüzlerinde kıvılcım, toz ve birkaç saniye kalan delik */
 function commPenFx(pn, col) {
@@ -91,7 +91,7 @@ function commDrawHud(dt, me, v) {
       txt(lbl, x, y - 21, 12, col, 'center'); txt(m, x, y - 9, 10, PAL.white, 'center', 'normal');
     } else { // ekran dışı: nişangâhın çevresinde yön oku
       const ref = v === me && me && me.alive ? LOOK.yaw : v.ang, rel = angDiff(ref, Math.atan2(pg.y - v.y, pg.x - v.x));
-      const x = W / 2 + Math.sin(rel) * Math.min(W * 0.4, H * 0.62), y = H / 2 - Math.cos(rel) * H * 0.24;
+      const x = W / 2 + Math.sin(rel) * Math.min(W * (IS_TOUCH ? 0.28 : 0.4), H * 0.62), y = H / 2 - Math.cos(rel) * H * 0.24; // telefonda kenardaki düğmelerden uzak
       pingDiamond(x, y, 7, col, pg.ty === 2);
       txt(m, x, y + 17, 10, col, 'center');
     }
@@ -158,8 +158,8 @@ function inspTick(dt) {
   INSP.t += dt; if (INSP.t >= INSP.dur) INSP.on = false;
 }
 /* tüfek / tabanca: [zaman, x, y, z, sapma, eğim, yuvarlanma] — kaldır, yana çevir, ters çevir, geri koy */
-const INSP_K = [[0, 0, 0, 0, 0, 0, 0], [0.4, -3.4, 2.4, 2.6, 0.95, 0.22, 0.35], [1.15, -3.9, 2.8, 2.3, 1.25, 0.12, 0.5],
-  [1.6, -3.1, 2.0, 2.7, -0.2, 0.08, 3.0], [2.1, -2.2, 1.3, 1.9, -0.75, 0.04, 3.15], [2.5, 0, 0, 0, 0, 0, TAU]];
+const INSP_K = [[0, 0, 0, 0, 0, 0, 0], [0.4, -5.5, 2.0, 2.4, 0.95, 0.22, 0.35], [1.15, -6.0, 2.4, 2.1, 1.25, 0.12, 0.5],
+  [1.6, -5.0, 1.8, 2.5, -0.2, 0.08, 3.0], [2.1, -3.5, 1.2, 1.8, -0.75, 0.04, 3.15], [2.5, 0, 0, 0, 0, 0, TAU]];
 /* kılıç: [zaman, el konumu, kılıç yönü, keskin kenar] — yatay tut, yüzlerini göster, ucu yukarı */
 const INSP_SW = [[0, [7.2, -7.6, -16], [-0.42, 1, -0.5], [-1, 0, 0]], [0.45, [3.6, -5.0, -16.5], [-1, 0.3, -0.25], [0, 0, 1]],
   [1.05, [3.3, -4.7, -16.5], [-1, 0.24, -0.3], [0, 1, 0]], [1.65, [3.6, -5.0, -16.5], [-1, 0.3, -0.25], [0, 0, -1]],

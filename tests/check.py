@@ -10,7 +10,9 @@ Kullanım (depo kökünden):  python3 tests/check.py [--quick]
   4) Tek oyunculu arayüz akışı (ajan seçimi → sinematik giriş → oyun → çizim) + PARKUR arayüz akışı
   4c) Kontrol ayarları (tuş atama, dokunmatik düzen) · 4d) Oyun kolu (sahte standart kol: menü gezinme, oyunda tuşlar, telefonda dokunmatik gizleme)
   4e) Görüntü ve ses ayarları (nişangah, görüş açısı, HUD boyutu, renk körlüğü, ses kategorileri)
+  4f) Maç kuralları · 4g) İletişim: PROFİL (kart / unvan / sprey), ping, telsiz, duvardan vuruş, silah inceleme, sprey, "seni öldüren" kartı
   5) Çok oyunculu: yerel eşleştirme sunucusuyla host + istemci (oda, katılma, maç, hareket, sohbet, ses) + PARKUR eşitlemesi
+     + maç kuralları + iletişim (kart / unvan eşitlemesi, takıma özel ping / telsiz, sprey)
   6) Herkese açık sunucu eşleşmesi (yerel Firebase taklidiyle)
 Çıkış kodu 0 = sorun yok. Her bulgu "FAIL:" ile başlar.
 """
@@ -662,6 +664,132 @@ try:
     report_errs(errs, 'maç kuralları')
     ctx.close()
 
+    # ---------- 4g) iletişim (tek oyunculu): profil kartı / unvan / sprey, ping, telsiz, duvardan vuruş, silah inceleme, sprey, "seni öldüren" kartı ----------
+    errs = []
+    ctx = b.new_context(viewport={'width': 1100, 'height': 700})
+    I1 = page(ctx, 'İLETİŞİM', errs, 'Iletisimci', init=PADMOCK)
+    CM_GO = """(mi) => { const A=['vex','ignis','mist','aegis','pulse'], B=['chrono','terra','vital','volt','phantom'], roster=[];
+        A.forEach((a,j)=>roster.push({id:j?'x'+j:'h',name:j?a:'Mert',team:0,agent:a,bot:j>0,cos:j?{cd:'c2',tl:'kaptan'}:SHOP.cos()})); B.forEach((a,j)=>roster.push({id:'y'+j,name:a,team:1,agent:a,bot:true,cos:{cd:'c6',tl:'telsiz',sp:'skull'}}));
+        NET.mode='off'; G.myId='h'; launchGame(roster, {teamSize:5, fill:true, diff:'normal', map:mi}); cineStop(false); S.phase='live'; S.phaseT=200; G.paused=true;
+        if (UI.setOpen) closeSettings(); if (UI.pauseOpen) togglePause(false); for (const p of S.players) if (p.id !== 'h') p.alive = false;
+        const me = S.pmap.h; me.switchT = 0; me.reloadT = 0; UIS.msgs.length = 0; UIS.feed.length = 0; UIS.chat.length = 0; COMM.pings.clear(); }"""
+    try:
+        bad = []
+        # PROFİL ekranı: kart / unvan / sprey seçimi, kilitli kart seçilemez, kol erişimi, yeniden yükleyince kalır, profUnlock
+        I1.click('#btnProf'); I1.wait_for_timeout(250)
+        I1.click('#prTabs button[data-tab=t]'); I1.click('#prGrid button[data-id=gece]')
+        I1.click('#prTabs button[data-tab=s]'); I1.click('#prGrid button[data-id=fire]')
+        I1.click('#prTabs button[data-tab=c]'); I1.click('#prGrid button[data-id=c3]'); I1.click('#prGrid button[data-id=c10]')
+        pr = I1.evaluate("() => [SHOP.prof.pr.c, SHOP.prof.pr.t, SHOP.prof.pr.s, SHOP.cos().tl, SHOP.cos().cd, padList($('scr-prof')).filter(e => e.classList.contains('pri')).length, !!padList($('scr-prof')).find(e => e.dataset.tab === 's')]")
+        pu = I1.evaluate("() => [profUnlock('card', 'c10', true), profUnlock('card', 'c10', true), profSel('c', 'c10'), profUnlock('title', 'yok', true)]")
+        I1.reload(); I1.wait_for_timeout(800)
+        if I1.is_visible('#accOv'): I1.click('#accGuest'); I1.wait_for_timeout(200)
+        pr2 = I1.evaluate("() => [SHOP.prof.pr.c, SHOP.prof.pr.t, SHOP.prof.pr.s, SHOP.prof.pr.u.c]")
+        if pr != ['c3', 'gece', 'fire', 'gece', 'c3', 11, True] or pu != ['ok', 'owned', 'ok', 'bad'] or pr2 != ['c10', 'gece', 'fire', ['c10']]: bad.append(f'profil seçimi / kilit / kalıcılık {pr} {pu} {pr2}')
+        # PİNG: klavye (V) → takım işareti + akış satırı · kol (R3) · görünen rakip → DÜŞMAN · iki kez → TEHLİKE · 4 sn'de en fazla 3
+        I1.evaluate(CM_GO, 0)
+        I1.keyboard.press('KeyV'); I1.wait_for_timeout(80)
+        p1 = I1.evaluate("() => { const g = COMM.pings.get('h'); return g ? [g.ty, UIS.feed.length ? UIS.feed[0].tx : ''] : null; }")
+        I1.evaluate(PCON); until(I1, "() => PAD.idx === 0", 20)
+        I1.evaluate("() => { COMM.pings.clear(); S.pmap.h._pq = []; CUI.pingT = 0; }")
+        ptap(I1, 11); I1.wait_for_timeout(80)
+        p2 = I1.evaluate("() => { const g = COMM.pings.get('h'); return g ? g.ty : null; }")
+        ok_e = I1.evaluate("""() => { const me = S.pmap.h, e = S.pmap.y0; e.alive = true; e.st = {}; e.hp = 100; let ok = false;
+            for (let k = 0; k < 16 && !ok; k++) { const a = k * Math.PI / 8, x = me.x + Math.cos(a) * 320, y = me.y + Math.sin(a) * 320; if (!rayBlockAt(x, y) && losClear(me.x, me.y, x, y)) { setPos(e, x, y); LOOK.yaw = a; LOOK.pitch = 0; ok = true; } }
+            COMM.pings.clear(); me._pq = []; me._ping = null; CUI.pingT = 0; return ok; }""")
+        I1.keyboard.press('KeyV'); I1.wait_for_timeout(60)
+        en = I1.evaluate("() => { const g = COMM.pings.get('h'); return g ? [g.ty, g.e] : null; }")
+        I1.keyboard.press('KeyV'); I1.wait_for_timeout(60)
+        dg = I1.evaluate("() => { const g = COMM.pings.get('h'); return g ? g.ty : null; }")
+        rl = I1.evaluate("""() => { const me = S.pmap.h; me._pq = []; me._ping = null; delete me._cmp; UIS.msgs.length = 0; let n = 0; const oh = handleEvent;
+            window.handleEvent = ev => { if (ev.k === 'ping') n++; return oh(ev); };
+            try { for (let i = 0; i < 6; i++) { CUI.pingT = 0; doPing(); } } finally { window.handleEvent = oh; }
+            render(1/60); S.time += PING_WIN + 0.1; CUI.pingT = 0; doPing(); return [n, UIS.msgs.filter(m => m.text.includes('ÇOK HIZLI')).length, me._pq.length]; }""")
+        if p1 != [0, 'burayı işaretledi'] or p2 != 0 or not ok_e or en != [1, 'y0'] or dg != 2 or rl != [3, 1, 1]: bad.append(f'ping: klavye {p1}, kol {p2}, düşman {ok_e} {en}, tehlike {dg}, sınır {rl}')
+        # TELSİZ: H → TELSİZ sekmesi, 1 → takım sohbetine "Saldıralım!" · Z → EMOTE sekmesi · kolda touchpad + → + ✕ → "A'ya gidiyorum" + A'ya işaret
+        I1.evaluate("() => { S.pmap.h._rq = []; UIS.chat.length = 0; }")
+        I1.keyboard.press('KeyH'); I1.wait_for_timeout(100)
+        rb = I1.evaluate("() => [UI.emoteOpen, CUI.tab, !$('cbR').classList.contains('hidden'), $('cbR').children.length, $('cbR').querySelector('[data-r=\"8\"]').disabled === !S.pmap.h.hasBomb]")
+        I1.keyboard.press('Digit1'); I1.wait_for_timeout(100)
+        rc = I1.evaluate("() => [UI.emoteOpen, UIS.chat.map(c => [c.m, c.r])]")
+        I1.keyboard.press('KeyH'); I1.wait_for_timeout(60); I1.keyboard.press('KeyZ'); I1.wait_for_timeout(60)
+        rt = I1.evaluate("() => { const r = [UI.emoteOpen, CUI.tab, $('cbE').children.length]; toggleEmote(false); S.time += 3; COMM.pings.clear(); return r; }")
+        # kol: touchpad son sekmeyle (EMOTE) açar · L1 → TELSİZ sekmesi · → ikinci mesaj · ✕ gönderir
+        ptap(I1, 17); I1.wait_for_timeout(100); ptap(I1, 4); I1.wait_for_timeout(60); ptap(I1, 15); ptap(I1, 0); I1.wait_for_timeout(100)
+        rp = I1.evaluate("() => { const g = COMM.pings.get('h'); return [UI.emoteOpen, UIS.chat.length ? UIS.chat[UIS.chat.length - 1].m : '', g ? g.s : '']; }")
+        if rb != [True, 'r', True, 10, True] or rc != [False, [['Saldıralım!', 1]]] or rt != [True, 'e', 7] or rp != [False, "A'ya gidiyorum", 'A']: bad.append(f'telsiz: kutu {rb}, mesaj {rc}, sekme {rt}, kol {rp}')
+        # DUVARDAN VURUŞ (ince duvarlı harita): ince duvarın arkasındakine daha az hasar + "duvardan", kalın duvar ve harita sınırı geçirmez
+        I1.evaluate(CM_GO, 2)
+        wb = I1.evaluate("""() => { const me = S.pmap.h, e = S.pmap.y0; let thin = null, thick = null;
+            for (let y = 2; y < MH - 2 && (!thin || !thick); y++) for (let x = 3; x < MW - 4; x++) { const i = y * MW + x;
+              if (!thin && grid[i] === T_WALL && !solidT(x - 1, y) && !solidT(x + 1, y) && !solidT(x - 2, y) && !solidT(x + 2, y)) thin = [x, y];
+              if (!thick && grid[i] === T_WALL && grid[i + 1] === T_WALL && !solidT(x - 1, y) && !solidT(x + 2, y) && !solidT(x + 3, y)) thick = [x, y]; }
+            const shoot = (sx, sy, tx, ty, hp) => { setPos(me, sx, sy); setPos(e, tx, ty); e.alive = true; e.hp = hp || 100; e.armor = 0; me.alive = true;
+              let d = 0, w = 0; const oh = handleEvent; window.handleEvent = ev => { if (ev.k === 'hit' && ev.t === e.id) { d = ev.d; w = ev.wb || 0; } return oh(ev); };
+              const a = Math.atan2(ty - sy, tx - sx), pt = Math.atan2(46 - EYE, Math.hypot(tx - sx, ty - sy));
+              let res; try { res = traceBullet(sx, sy, a, WEAPONS.vandal.range, me.team, me, 'vandal', WEAPONS.vandal, null, pt, EYE, false); } finally { window.handleEvent = oh; }
+              return [d, w, !!res.pen]; };
+            const out = { thin: !!thin, thick: !!thick };
+            if (thin) { const [x, y] = thin; out.open = shoot((x - 1.5) * TILE, (y + 0.5) * TILE, (x - 0.5) * TILE, (y + 0.5) * TILE); out.wall = shoot((x - 1.5) * TILE, (y + 0.5) * TILE, (x + 1.5) * TILE, (y + 0.5) * TILE);
+              UIS.feed.length = 0; out.kill = shoot((x - 1.5) * TILE, (y + 0.5) * TILE, (x + 1.5) * TILE, (y + 0.5) * TILE, 10).concat([UIS.feed.length ? UIS.feed[0].wb : -1, e.alive]); }
+            if (thick) { const [x, y] = thick; out.thick = shoot((x - 0.5) * TILE, (y + 0.5) * TILE, (x + 2.5) * TILE, (y + 0.5) * TILE); }
+            out.border = [penSolid(0, 5), penSolid(MW - 1, 5), penSolid(5, 0), penSolid(5, MH - 1), wallPen(0.5 * TILE + 40, 5.5 * TILE, -1, 0, 40, 0, 5, 200, 9000)];
+            out.stone = (() => { if (!thin) return null; const [x, y] = thin, i = y * MW + x; tgrid[i] = 999; const r = shoot((x - 1.5) * TILE, (y + 0.5) * TILE, (x + 1.5) * TILE, (y + 0.5) * TILE); tgrid[i] = 0; return r; })();
+            return out; }""")
+        if not wb['thin'] or wb['open'] != [40, 0, False] or wb['wall'] != [22, 1, True] or wb['kill'][1:] != [1, True, 1, False] or (wb['thick'] and wb['thick'] != [0, 0, False]) or wb['border'] != [False, False, False, False, None] or wb['stone'] != [0, 0, False]:
+            bad.append(f'duvardan vuruş {wb}')
+        # SİLAH İNCELEME: I başlatır, ateş (R2) iptal eder · △ basılı (0,5 sn) inceler, silah değişmez · △ dokunuş silah değiştirir
+        I1.evaluate(CM_GO, 0)
+        I1.keyboard.press('KeyI'); I1.wait_for_timeout(200)
+        i1 = I1.evaluate("() => [INSP.on, INSP.t > 0.05]")
+        ptap(I1, 7); I1.wait_for_timeout(60)
+        i2 = I1.evaluate("() => INSP.on")
+        i3 = I1.evaluate("""async () => { const me = S.pmap.h, s0 = me.slot, b = __pad.buttons[3]; me.switchT = 0; b.pressed = true; b.value = 1; await __frames(36); const on = INSP.on; b.pressed = false; b.value = 0; await __frames(4);
+            const s1 = me.slot; me.switchT = 0; await __tap(3); return [on, s1 === s0, me.slot !== s1]; }""")
+        if i1 != [True, True] or i2 or i3 != [True, True, True]: bad.append(f'silah inceleme: başla {i1}, ateşle iptal {not i2}, kol △ {i3}')
+        # SPREY: J ile duvara (profilde seçilen sprey), raunt başına 1, sonraki rauntta silinir
+        sp0 = I1.evaluate("""() => { const me = S.pmap.h; let ok = false;
+            for (let i = 0; i < 500 && !ok; i++) { if (i) { const x = me.x + rand(-900, 900), y = me.y + rand(-900, 900); if (circleHits(x, y, PR)) continue; setPos(me, x, y); }
+              for (let k = 0; k < 16 && !ok; k++) { const a = k * Math.PI / 8; if (sprayAim(me, a, 0)) { LOOK.yaw = a; LOOK.pitch = 0; ok = true; } } }
+            UIS.msgs.length = 0; return ok; }""")
+        I1.keyboard.press('KeyJ'); I1.wait_for_timeout(60); I1.keyboard.press('KeyJ'); I1.wait_for_timeout(60)
+        sp1 = I1.evaluate("() => [S.sprays.length, S.sprays[0] && S.sprays[0].s, UIS.msgs.some(m => m.text.includes('BU RAUNT')), (render(1/60), GLX.gl.isContextLost())]")
+        sp2 = I1.evaluate("() => { endRound(0, 'elim'); S.phaseT = 0; hostTick(SIM_DT); S.phase = 'live'; return [S.round, S.sprays.length, S.pmap.h._sprR !== S.round]; }")
+        if not sp0 or sp1 != [1, 'fire', True, False] or sp2 != [2, 0, True]: bad.append(f'sprey: duvar {sp0}, yerleşti / tek {sp1}, yeni raunt {sp2}')
+        # "SENİ ÖLDÜREN" kartı (klasik): öldürenin adı, unvanı, kalan canı · skor tablosunda unvanlar
+        kc = I1.evaluate("""() => { const me = S.pmap.h, e = S.pmap.y0; e.alive = true; e.hp = 73; me.alive = true; S.phase = 'live'; damage(me, 999, e, 'vandal'); UIS.banner = null;
+            const seen = []; const o = txt; window.txt = function (s) { seen.push(String(s)); return o.apply(this, arguments); };
+            try { render(1/60); UI.board = true; render(1/60); } finally { window.txt = o; UI.board = false; }
+            return [UIS.deathRep && UIS.deathRep.hp, seen.includes('SENİ ÖLDÜREN'), seen.includes('Telsizci'), seen.includes('KALAN CAN: 73'), seen.includes('Kaptan'), seen.includes('Gece Kuşu')]; }""")
+        if kc != [73, True, True, True, True, True]: bad.append(f'seni öldüren kartı / skor tablosu unvanları {kc}')
+        en = I1.evaluate("() => { setLang('en'); const r = [tl('burayı işaretledi'), tl(\"A'ya gidiyorum\"), tl('SPREY: 12 SN SONRA'), tl('Gece Kuşu'), tl('SENİ ÖLDÜREN'), tl('KALAN CAN: 73'), tl('  [x · DUVARDAN]  ')]; setLang('tr'); return r; }")
+        if en != ['pinged this spot', 'Going to A', 'SPRAY: IN 12 S', 'Night Owl', 'KILLED BY', 'HP LEFT: 73', '  [x · WALLBANG]  ']: bad.append(f'İngilizce çeviri {en}')
+        # telefonda: PİNG ve TELSİZ düğmeleri (parkurda gizli), dokunulan telsiz mesajı, ⇄ basılı tut → inceleme, dokun → silah değiştir
+        ctx2 = b.new_context(viewport={'width': 844, 'height': 390}, has_touch=True, is_mobile=True)
+        T4 = page(ctx2, 'İLETİŞİM-TEL', errs, 'IletTel'); T4.goto(URL + '?touch=1'); T4.wait_for_timeout(700)
+        if T4.is_visible('#accOv'): T4.click('#accGuest'); T4.wait_for_timeout(200)
+        T4.evaluate(CM_GO, 0); T4.evaluate("() => { S.pmap.h.primary = 'vandal'; S.pmap.h.ammo.vandal = { mag: 25, res: 50 }; updateTouchButtons(); }"); T4.wait_for_timeout(150)
+        tv = T4.evaluate("() => ['tbPing', 'tbRadio'].map(id => getComputedStyle($(id)).display !== 'none')")
+        T4.tap('#tbPing'); T4.wait_for_timeout(100)
+        tp = T4.evaluate("() => COMM.pings.has('h')")
+        T4.tap('#tbRadio'); T4.wait_for_timeout(150)
+        tr0 = T4.evaluate("() => [UI.emoteOpen, CUI.tab]")
+        T4.tap('#cbR [data-r=\"6\"]'); T4.wait_for_timeout(150)
+        tr = T4.evaluate("() => [UI.emoteOpen, UIS.chat.length ? UIS.chat[UIS.chat.length - 1].m : '']")
+        r0 = T4.evaluate("() => { const r = $('tbSwap').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2, S.pmap.h.slot]; }")
+        T4.mouse.move(r0[0], r0[1]); T4.mouse.down(); T4.wait_for_timeout(700); ins = T4.evaluate("() => [INSP.on, S.pmap.h.slot]"); T4.mouse.up(); T4.wait_for_timeout(100)
+        T4.evaluate("() => { S.pmap.h.switchT = 0; }"); T4.tap('#tbSwap'); T4.wait_for_timeout(150)
+        sw = T4.evaluate("() => S.pmap.h.slot")
+        pkh = T4.evaluate("() => { const m = S.cfg.mode; S.cfg.mode = 'pk'; const h = tbModeHidden(); S.cfg.mode = m; return [!!h.tbPing, !!h.tbRadio]; }")
+        ctx2.close()
+        if tv != [True, True] or not tp or tr0 != [True, 'r'] or tr != [False, 'Anlaşıldı'] or ins != [True, r0[2]] or sw == r0[2] or pkh != [True, True]:
+            bad.append(f'telefonda: düğmeler {tv}, ping {tp}, telsiz {tr0} {tr}, ⇄ basılı {ins} (önce {r0[2]}), dokun {sw}, parkurda gizli {pkh}')
+        if bad: fail('iletişim: ' + ' · '.join(bad))
+        else: ok('iletişim: PROFİL (kart / unvan / sprey, kilit, profUnlock, kalıcı, kol erişimi) · ping (V, R3, düşman, iki kez tehlike, 4 sn\'de 3) · telsiz (H + 1, Z sekme, kol touchpad) · duvardan vuruş (ince duvar ×0,55 + DUVARDAN, kalın / sınır / taş siper geçirmez) · silah inceleme (I, △ basılı, ateşle iptal) · sprey (J, raunt başına 1, yeni rauntta silinir) · seni öldüren kartı · skor tablosunda unvan · telefonda PİNG / TELSİZ / ⇄ basılı · İngilizce')
+    except Exception as e: fail('iletişim: ' + str(e)[:300])
+    report_errs(errs, 'iletişim')
+    ctx.close()
+
     # ---------- 5) çok oyunculu ----------
     errs = []
     ctx = b.new_context(viewport={'width': 560, 'height': 340}, permissions=['microphone'])
@@ -853,6 +981,69 @@ try:
     except Exception as e: fail('çok oyunculu uzatma: ' + str(e)[:300])
     report_errs(errs, 'çok oyunculu uzatma')
     ctx.close()
+
+    # ---------- 5d) çok oyunculu iletişim: kart / unvan eşitlemesi, takıma özel ping ve telsiz, sprey (herkes görür, raunt başında silinir) ----------
+    errs = []
+    ch = b.new_context(viewport={'width': 760, 'height': 460}); cc = b.new_context(viewport={'width': 760, 'height': 460})
+    try:
+        bad = []
+        H = page(ch, 'İLT-HOST', errs, 'IltHost'); C = page(cc, 'İLT-İSTEMCİ', errs, 'IltMisafir')
+        C.evaluate("() => { profSel('c', 'c4'); profSel('t', 'kaptan'); profSel('s', 'heart'); }")
+        H.click('#btnPlay'); H.click('#btnHost')
+        if not until(H, "() => UI.screen==='scr-lobby' && (document.getElementById('lbCode').textContent||'').replace(/-/g,'').length>=5", 60): raise Exception('oda açılamadı')
+        code = H.inner_text('#lbCode')
+        C.click('#btnPlay'); C.click('#btnJoin'); C.fill('#inCode', code); C.click('#btnConnect')
+        if not until(C, "() => UI.screen==='scr-lobby'", 80): raise Exception('istemci katılamadı')
+        lb = until(H, "() => [...document.querySelectorAll('#scr-lobby .slot.pslot')].some(d => d.dataset.tl === 'kaptan' && d.textContent.includes('Kaptan') && d.style.getPropertyValue('--pc').includes('data:image'))", 40)
+        lbc = until(C, "() => [...document.querySelectorAll('#scr-lobby .slot.pslot')].filter(d => d.querySelector('.ptl')).length === 2", 40)
+        H.evaluate("() => { NET.lobby.players.find(p => p.id === 'p1').team = 0; broadcastLobby(); }")
+        H.select_option('#lbSize', '1'); H.wait_for_timeout(500); H.click('#btnLobbyStart')
+        until(C, "() => UI.screen==='scr-select'", 60)
+        C.click('.agent[data-id="vex"]'); C.wait_for_timeout(200); C.click('#btnLock')
+        H.click('.agent[data-id="mist"]'); H.wait_for_timeout(200); H.click('#btnLock')
+        if not until(C, "() => !!(G.running && S && S.pmap.h)", 80): raise Exception('maç istemcide başlamadı')
+        H.evaluate("() => { cineStop(false); S.phase = 'live'; S.phaseT = 200; for (const p of S.players) if (p.isBot) { p.ctrl = 'remote'; p.ai = null; } }") # botlar durur (ateş etmez)
+        C.evaluate("() => { cineStop(false); if (UI.pauseOpen) togglePause(false); }")
+        H.wait_for_timeout(500)
+        cz = [H.evaluate("() => { const q = S.pmap.p1; return [q.pcd, q.ptl, q.psp]; }"), C.evaluate("() => { const q = S.pmap[G.myId], h = S.pmap.h; return [q.ptl, h.ptl]; }")]
+        sb = H.evaluate("() => { UI.board = true; const seen = []; const o = txt; window.txt = function (s) { seen.push(String(s)); return o.apply(this, arguments); }; try { render(1/60); } finally { window.txt = o; UI.board = false; } return seen.includes('Kaptan'); }")
+        if not lb or not lbc or cz != [['c4', 'kaptan', 'heart'], ['kaptan', 'yeni']] or not sb: bad.append(f'kart / unvan eşitlemesi: lobi {lb} {lbc}, maçta {cz}, skor tablosu {sb}')
+        # aynı takım: istemcinin pingini host görür, host'unkini istemci görür; istemcinin telsizi host'un takım sohbetinde
+        C.evaluate("() => { COMM.pings.clear(); LOOK.pitch = -0.25; }"); H.evaluate("() => { COMM.pings.clear(); LOOK.pitch = -0.25; }")
+        C.keyboard.press('KeyV')
+        pa = until(H, "() => COMM.pings.has('p1')", 20) and until(C, "() => COMM.pings.has('p1')", 20)
+        H.keyboard.press('KeyV')
+        pb = until(C, "() => COMM.pings.has('h') && COMM.pings.get('h').n === 'IltHost'", 20)
+        C.evaluate("() => doRadio(4)")
+        ra = until(H, "() => UIS.chat.some(c => c.id === 'p1' && c.r === 5 && c.m === 'Düşman görüldü!')", 20)
+        # rakip takım: host'un pingi ve telsizi istemciye gitmez (host kendisi görür)
+        H.evaluate("() => { S.pmap.p1.team = 1; }")
+        until(C, "() => S.pmap[G.myId].team === 1", 20)
+        C.evaluate("() => { COMM.pings.clear(); UIS.chat.length = 0; }")
+        H.evaluate("() => { const me = S.pmap.h; me._pq = []; me._rq = []; COMM.pings.clear(); CUI.pingT = 0; doPing(); doRadio(6); }")
+        H.wait_for_timeout(900)
+        hid = [C.evaluate("() => [COMM.pings.has('h'), UIS.chat.some(c => c.id === 'h')]"), H.evaluate("() => [COMM.pings.has('h'), UIS.chat.some(c => c.id === 'h' && c.r === 7)]")]
+        H.evaluate("() => { S.pmap.p1.team = 0; }")
+        if not pa or not pb or not ra or hid != [[False, False], [True, True]]: bad.append(f'takıma özel ping / telsiz: istemci→host {pa}, host→istemci {pb}, telsiz {ra}, rakip takım (istemci, host) {hid}')
+        # SPREY: host'unki istemcide (olay + anlık görüntü), istemcinin isteği host'ta; raunt başına 1; yeni rauntta silinir
+        FIND = """() => { const me = S.pmap[G.myId]; let ok = false;
+            for (let i = 0; i < 500 && !ok; i++) { if (i) { const x = me.x + rand(-700, 700), y = me.y + rand(-700, 700); if (circleHits(x, y, PR + 2)) continue; me.x = x; me.y = y; me.vx = me.vy = 0; }
+              for (let k = 0; k < 16 && !ok; k++) { const a = k * Math.PI / 8; if (sprayAim(me, a, 0)) { LOOK.yaw = a; LOOK.pitch = 0; ok = true; } } }
+            return ok; }"""
+        f1 = H.evaluate(FIND); H.keyboard.press('KeyJ')
+        s1 = until(C, "() => (S.sprays || []).some(s => s.id === 'h' && s.s === 'gg')", 20)
+        f2 = C.evaluate(FIND); C.wait_for_timeout(500); C.keyboard.press('KeyJ')
+        s2 = until(H, "() => (S.sprays || []).some(s => s.id === 'p1' && s.s === 'heart')", 20) and until(C, "() => (S.sprays || []).length === 2", 20)
+        H.keyboard.press('KeyJ'); H.wait_for_timeout(300)
+        s3 = H.evaluate("() => S.sprays.filter(s => s.id === 'h').length")
+        H.evaluate("() => { endRound(0, 'elim'); S.phaseT = 0.05; }")
+        s4 = until(C, "() => S.round >= 2 && !(S.sprays || []).length", 40)
+        if not f1 or not f2 or not s1 or not s2 or s3 != 1 or not s4: bad.append(f'sprey: duvar {f1} {f2}, host→istemci {s1}, istemci→host {s2}, raunt başına 1 ({s3}), yeni rauntta silindi {s4}')
+        if bad: fail('çok oyunculu iletişim: ' + ' · '.join(bad))
+        else: ok('çok oyunculu iletişim: kart / unvan / sprey lobide, maçta ve skor tablosunda eşit · ping ve telsiz yalnızca takıma (rakip takım görmez) · sprey herkese, raunt başına 1, yeni rauntta silinir')
+    except Exception as e: fail('çok oyunculu iletişim: ' + str(e)[:300])
+    report_errs(errs, 'çok oyunculu iletişim')
+    ch.close(); cc.close()
 
     # ---------- 6) herkese açık sunucu ----------
     errs = []

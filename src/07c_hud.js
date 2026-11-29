@@ -600,7 +600,7 @@ function drawDeathRep(me) {
   const band = bombOn() && !!k && k.team !== me.team, o = band ? 18 : 0; // klasik: "SENİ ÖLDÜREN" kartı başlık olur (07j)
   const w = Math.min(360, W - 20), h = 168 + o + (oth ? 18 : 0) + (os.length ? 18 : 0), x = -w / 2, y = -h;
   // ölüm panelinin üstüne oturur; küçük ekranda üst çubuğa taşmasın diye küçülür
-  const sc = Math.min(1, (H - 132 - (IS_TOUCH ? tT(46) + 14 : 74)) / h);
+  const sc = Math.min(1, (H - 132 - Math.max(IS_TOUCH ? tT(46) + 14 : 74, (UIS.topB || 0) + 6)) / h);
   ctx.save(); ctx.translate(W / 2, H - 132); ctx.scale(sc, sc);
   panel(x, y, w, h, 0.9); ctx.fillStyle = PAL.red; ctx.fillRect(x, y, w, 3);
   if (band) drawKillerBand(x, y, w, 62, k, d);
