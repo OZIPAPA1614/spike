@@ -210,13 +210,13 @@ function swordStats(p) {
 /* ağa gelen kozmetik bilgisini doğrula (host) */
 function cosClean(c) {
   c = c && typeof c === 'object' ? c : {};
-  return { sw: clamp(parseInt(c.sw, 10) || 0, 0, SWORD_MAX), ws: WSK[c.ws] ? c.ws : '', cs: CSK[c.cs] ? c.cs : '', kf: KFX[c.kf] ? c.kf : '' };
+  return Object.assign({ sw: clamp(parseInt(c.sw, 10) || 0, 0, SWORD_MAX), ws: WSK[c.ws] ? c.ws : '', cs: CSK[c.cs] ? c.cs : '', kf: KFX[c.kf] ? c.kf : '' }, profCosClean(c)); // + kart / unvan / sprey (02l)
 }
 /* botlar: biraz çeşitlilik (kasaya özel eşyalar botlarda yok) */
 function cosRandomBot() {
   const buyable = l => l.filter(s => !s.ex);
   return { sw: Math.random() < 0.5 ? 0 : randi(1, 3), ws: Math.random() < 0.45 ? pick(buyable(WSKINS)).id : '', cs: Math.random() < 0.55 ? pick(buyable(CSKINS)).id : '',
-    kf: Math.random() < 0.3 ? pick(buyable(KFXS)).id : '' };
+    kf: Math.random() < 0.3 ? pick(buyable(KFXS)).id : '', ...profBotCos() };
 }
 /* gökkuşağı rengi (zamanla döner) */
 function rbCol(t, off) {
@@ -237,7 +237,7 @@ const SHOP = {
       p[k] = Array.isArray(p[k]) ? p[k].filter((id, i, a) => K.map[id] && a.indexOf(id) === i) : [];
       if (p[K.eq] && !p[k].includes(p[K.eq])) p[K.eq] = '';
     }
-    return p;
+    return profFix(p); // kart / unvan / sprey (02l)
   },
   owns(kind, id) { const p = this.prof || this.load(); return !!(p[kind] && p[kind].includes(id)); },
   /* hesap değişince (giriş/misafir) ilgili profili yükle */
@@ -293,7 +293,7 @@ const SHOP = {
       if (typeof uiToast === 'function') uiToast('ADMİN: ' + (got >= 0 ? '+' : '−') + Math.abs(got) + ' GEMS', got < 0);
     } catch (e) { } finally { this._gBusy = false; }
   },
-  cos() { const p = this.prof || this.load(); return { sw: p.sw, ws: p.wsk || '', cs: p.csk || '', kf: p.kfx || '' }; },
+  cos() { const p = this.prof || this.load(); return Object.assign({ sw: p.sw, ws: p.wsk || '', cs: p.csk || '', kf: p.kfx || '' }, profCos()); },
   /* maç sonu ödülü: bir maç için bir kez */
   award(res, kills) {
     if (!this.prof) this.load();

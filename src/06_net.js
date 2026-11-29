@@ -186,6 +186,9 @@ function hostRecv(conn, d) {
       else if (d.a === 'vsur') hostSurrender(p);
       else if (d.a === 'vkick') hostKickVote(p, String(d.id || ''));
       else if (d.a === 'vote') hostVote(p, !!d.y);
+      else if (d.a === 'ping') hostPing(p, d); // iletişim (03f): ping, telsiz, sprey — host doğrular, sınırlar
+      else if (d.a === 'radio') hostRadio(p, d.i);
+      else if (d.a === 'spray') hostSpray(p, d);
       else if (frOn()) frAct(p, d); // serbest mod: silah / NPC / pill istekleri (03d)
       break;
     }
@@ -318,7 +321,8 @@ function makeSnapshot() {
     pk: S.pk ? { bk: S.pk.bk, fin: S.pk.fin, w: S.pk.winner, c: S.pk.champ, t0: r2(S.pk.t0) } : 0,
     np: S.npcs ? S.npcs.map(n => [n.id, n.k, r1(n.x), r1(n.y), Math.ceil(n.hp || 0)]) : 0, nk: pakMeta(S.npcK),
     am: S.arena ? { m: S.arena.m, sc: S.arena.sc.map(r1), z: S.arena.z, zi: S.arena.zi, zt: r1(S.arena.zt), own: S.arena.own, win: S.arena.win } : 0,
-    mr: rulesSnap() // maç kuralları: uzatma, taktik mola, oylama (03e)
+    mr: rulesSnap(), // maç kuralları: uzatma, taktik mola, oylama (03e)
+    sy: spraySnap() // duvardaki spreyler (03f): geç gelen anlık görüntüde de görünür
   };
 }
 function netHostUpdate(dt) {
@@ -343,7 +347,8 @@ function netHostUpdate(dt) {
   for (const id in NET.conns) {
     const c = NET.conns[id]; if (!c || !c.open) continue;
     const q = c._evq || (c._evq = []);
-    for (const e of snap.ev) q.push(e);
+    const cp = S.pmap[id];
+    for (const e of snap.ev) if (e.tmo === undefined || (cp && cp.team === e.tmo)) q.push(e); // takıma özel olaylar (ping, telsiz) yalnızca o takıma
     if (q.length > 400) q.splice(0, q.length - 400);
     const dc = c.dataChannel;
     if (dc && dc.bufferedAmount > 96 * 1024) { c._skip = (c._skip || 0) + 1; continue; }
@@ -574,6 +579,7 @@ function clientApplySnap(d) {
   if ('rb' in d) S.rb = (s.rb || []).map(cd => ({ cd }));
   if ('hl' in d || !S.heal) S.heal = (MAPDATA.heal || []).map((h, i) => ({ id: h.id, x: h.x, y: h.y, cd: s.hl && s.hl[i] ? 1 : 0 }));
   if (hasTw) { S.twalls = s.tw; tgrid.fill(0); for (const w of S.twalls) for (const i of w.tiles) tgrid[i] = w.id; }
+  if ('sy' in d) sprayApply(s.sy); // spreyler (03f)
   for (const ev of s.ev) handleEvent(ev);
   if (prevPhase !== S.phase && S.phase === 'buy') LOCALFIRE.mag = null;
 }

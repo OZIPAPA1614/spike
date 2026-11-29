@@ -4,9 +4,10 @@
      iPhone Safari) ya da bilgisayara Bluetooth ile bağlanır; tarayıcı kolu ancak bir
      tuşa basılınca gösterir. Bağlanınca / kopunca bildirim çıkar.
    · OYUNDA: sol çubuk hareket (az it: yürü) · sağ çubuk bakış · R2 ateş · L2 nişan ·
-     ✕ zıpla (ölüyken izlenen oyuncu) · ○ eğil · □ şarjör · △ silah · L1 / R1 yetenek ·
+     ✕ zıpla (ölüyken izlenen oyuncu) · ○ eğil · □ şarjör · △ silah (basılı: silahı incele) · L1 / R1 yetenek ·
      ↑ ulti · ↓ kullan (basılı) · ← mağaza / spawn · → bomba bırak / iste · L3 sessiz yürü ·
-     R3 kamera · OPTIONS menü · SHARE skor (basılı) · touchpad emote. Sinematikte yüz tuşu atlar.
+     R3 ping (iki kez: tehlike) · OPTIONS menü (KAMERA düğmesi orada) · SHARE skor (basılı) ·
+     touchpad TELSİZ / EMOTE / SPREY menüsü (yön tuşları + ✕, L1 / R1 sekme). Sinematikte yüz tuşu atlar.
    · MENÜLERDE: yön tuşları / sol çubuk en yakın düğmeye gider (altın çerçeve), basılı
      tutunca tekrarlar · ✕ seç · ○ geri · L1 / R1 sekme · sağ çubuk kaydırır.
    · Kol kullanılırken telefondaki dokunmatik butonlar gizlenir (ekrana dokununca geri
@@ -17,26 +18,27 @@ const PAD = {
   on: false, idx: -1, id: '', ps: true, std: true, n: 0, scanT: 0,
   cur: new Array(18).fill(false), prev: new Array(18).fill(false),
   lx: 0, ly: 0, rx: 0, ry: 0,
-  mx: 0, my: 0, fire: false, alt: false, crouch: false, use: false, walk: false, edgeT: 0, boardOn: false,
+  mx: 0, my: 0, fire: false, alt: false, crouch: false, use: false, walk: false, edgeT: 0, boardOn: false, triT: -1,
   dir: '', repT: 0, root: null, foc: null, focR: null, hl: null, mem: new Map(),
   rb: { s: null, hp: 0, alive: false, wid: '', mag: 0, sw: 0, t: 0 },
   cfg: { sens: 1, dz: 0.15, inv: false, vib: true, aim: true, spk: false }
 };
 /* tuş yazıları: PlayStation ve diğer (Xbox düzeni) kollar */
-const PAD_PS = { fire: 'R2', alt: 'L2', jump: '✕', crouch: '○', reload: '□', swap: '△', q: 'L1', e: 'R1', x: '↑', use: '↓', buy: '←', spawn: '←', drop: '→', req: '→',
-  walk: 'L3', cam: 'R3', pause: 'OPTIONS', board: 'SHARE', emote: 'TOUCHPAD', move: 'SOL ÇUBUK', look: 'SAĞ ÇUBUK' };
-const PAD_XB = Object.assign({}, PAD_PS, { fire: 'RT', alt: 'LT', jump: 'A', crouch: 'B', reload: 'X', swap: 'Y', q: 'LB', e: 'RB', walk: 'LS', cam: 'RS', pause: 'MENU', board: 'VIEW', emote: '—' });
+const PAD_PS = { fire: 'R2', alt: 'L2', jump: '✕', crouch: '○', reload: '□', swap: '△', inspect: '△ BASILI', q: 'L1', e: 'R1', x: '↑', use: '↓', buy: '←', spawn: '←', drop: '→', req: '→',
+  walk: 'L3', ping: 'R3', cam: 'OPTIONS', pause: 'OPTIONS', board: 'SHARE', emote: 'TOUCHPAD', radio: 'TOUCHPAD', spray: 'TOUCHPAD', move: 'SOL ÇUBUK', look: 'SAĞ ÇUBUK' };
+const PAD_XB = Object.assign({}, PAD_PS, { fire: 'RT', alt: 'LT', jump: 'A', crouch: 'B', reload: 'X', swap: 'Y', inspect: 'Y BASILI', q: 'LB', e: 'RB', walk: 'LS', ping: 'RS', cam: 'MENU', pause: 'MENU', board: 'VIEW', emote: '—', radio: '—', spray: '—' });
 const PAD_MAP = [['move', 'Hareket (az it: yürü)'], ['look', 'Bakış'], ['fire', 'Ateş'], ['alt', 'Nişan / dürbün'], ['jump', 'Zıpla · ölüyken: izlenen oyuncu'], ['crouch', 'Eğil (basılı tut)'],
-  ['reload', 'Şarjör değiştir'], ['swap', 'Silah değiştir'], ['q', '1. yetenek'], ['e', '2. yetenek'], ['x', 'Ulti'], ['use', 'Kullan (basılı: bomba kur / imha et)'],
-  ['buy', 'Mağaza / spawn menüsü'], ['drop', 'Bombayı bırak / bomba iste'], ['walk', 'Sessiz yürü (aç / kapa)'], ['cam', 'Kamera'], ['pause', 'Menü'],
-  ['board', 'Skor tablosu (basılı tut)'], ['emote', 'Emote menüsü']];
+  ['reload', 'Şarjör değiştir'], ['swap', 'Silah değiştir'], ['inspect', 'Silahı incele'], ['q', '1. yetenek'], ['e', '2. yetenek'], ['x', 'Ulti'], ['use', 'Kullan (basılı: bomba kur / imha et)'],
+  ['buy', 'Mağaza / spawn menüsü'], ['drop', 'Bombayı bırak / bomba iste'], ['walk', 'Sessiz yürü (aç / kapa)'], ['ping', 'Ping / işaret (iki kez: tehlike)'], ['pause', 'Menü (kamera da burada)'],
+  ['board', 'Skor tablosu (basılı tut)'], ['emote', 'Telsiz / emote / sprey menüsü']];
 const PAD_HINT = { B: 'buy', F: 'use', G: 'drop', T: 'req', Q: 'spawn', 'BOŞLUK': 'jump', SPACE: 'jump' };
 /* menüde odaklanabilenler · ilk odak (ekran / pencere başına) */
 const PAD_SEL = 'button, a[href], input:not([type=hidden]):not([type=file]), select, textarea, .agent, .frrow, .item, .sc, .slot .sw, .slot .kick, .slot .fadd, label.filebtn';
 const PAD_FIRST = { pause: ['#btnResume'], 'scr-menu': ['#btnPlay'], 'scr-play': ['#btnSP'], 'scr-sp': ['#btnSpGo'], 'scr-store': ['#stTabs button.on'], end: ['#btnEndMenu'],
   'scr-select': ['#selGrid .agent.sel', '#selGrid .agent:not(.taken):not(.banned)'], 'scr-lobby': ['#btnLobbyStart'], frPop: ['#frPopYes'], frOv: ['#frTabs button.on'],
-  buy: ['#buyBody .item:not(.no):not(.owned)', '#buyBody .item'], 'scr-help': ['[data-back]'], bye: ['#btnBye'], caseOv: ['#caseSkip', '#caseClose'] };
-const PAD_NEW = { pause: 1, caseOv: 1, end: 1, frPop: 1, bye: 1 }; // her açılışta ilk odaktan başlar (son odak hatırlanmaz)
+  buy: ['#buyBody .item:not(.no):not(.owned)', '#buyBody .item'], 'scr-help': ['[data-back]'], bye: ['#btnBye'], caseOv: ['#caseSkip', '#caseClose'],
+  emoteBox: ['.eg:not(.hidden) button:not(:disabled)'], 'scr-prof': ['#prTabs button.on'] };
+const PAD_NEW = { pause: 1, caseOv: 1, end: 1, frPop: 1, bye: 1, emoteBox: 1 }; // her açılışta ilk odaktan başlar (son odak hatırlanmaz)
 /* üstten alta: açık pencereler (ilk görünen menüyü kol yönetir) */
 const PAD_OV = ['bye', 'frPop', 'accOv', 'tedBar', 'settings', 'caseOv', 'admOv', 'frOv', 'end', 'pause', 'buy', 'emoteBox'];
 const PAD_CHAT = { id: 'chat' };
@@ -140,7 +142,7 @@ function padSetOn(v) {
    (yoksa joystick / ATEŞ basılı kalır, oyuncu kendi kendine yürür) */
 function padTouchReset() {
   for (const k in TOUCH.ptr) { const P = TOUCH.ptr[k]; if (P.el) P.el.classList.remove('on'); if (P.act === 'mic') VC.keyUp(); if (P.act === 'board') UI.board = false; delete TOUCH.ptr[k]; }
-  TOUCH.jx = TOUCH.jy = 0; TOUCH.fire = TOUCH.use = false;
+  TOUCH.jx = TOUCH.jy = 0; TOUCH.fire = TOUCH.use = false; if (TOUCH.swapTm) { clearTimeout(TOUCH.swapTm); TOUCH.swapTm = 0; }
   const j = $('tjoy'); if (j && j.classList.contains('act')) { j.classList.remove('act'); tlJoyIdle(); const kn = $('tknob'); if (kn) kn.style.transform = 'translate(0px,0px)'; }
 }
 
@@ -198,16 +200,19 @@ function padGame(dt) {
   if (padDn(7)) { MOUSE.fp = (MOUSE.fp + 1) | 0; if (me && !alive) cycleSpec(); } // her basış bir atış (tek atarlar)
   if (padDn(0)) { if (alive) doJump(); else cycleSpec(); }
   if (padDn(2)) doReload();
-  if (padDn(3) && me) doSlot(nextSlot(me, 1));
+  // △: dokun = silah değiştir (bırakınca) · 0,5 sn basılı = silahı incele (07j)
+  if (padDn(3)) PAD.triT = 0;
+  if (PAD.cur[3] && PAD.triT >= 0) { PAD.triT += dt; if (PAD.triT >= 0.5) { PAD.triT = -1; inspStart(); } }
+  if (padUp(3)) { if (PAD.triT >= 0 && me) doSlot(nextSlot(me, 1)); PAD.triT = -1; }
   if (padDn(4)) castAbility('q');
   if (padDn(5)) castAbility('e');
   if (padDn(12)) castAbility('x');
   if (padDn(14)) toggleBuy();
   if (padDn(15) && me) { if (me.hasBomb) { if (G.mode === 'client') netSend(NET.conn, { t: 'act', a: 'drop' }); else dropBomb(me); } else doRequest(); }
   if (padDn(10)) { PAD.walk = !PAD.walk; showMsg(null, PAD.walk ? 'SESSİZ YÜRÜME: AÇIK' : 'SESSİZ YÜRÜME: KAPALI', PAL.teal); }
-  if (padDn(11)) camCycle();
+  if (padDn(11)) doPing(); // R3: ping (kamera OPTIONS menüsünde)
   if (padDn(8)) { UI.board = true; PAD.boardOn = true; }
-  if (padDn(17)) toggleEmote();
+  if (padDn(17)) commToggle(); // touchpad: TELSİZ / EMOTE / SPREY menüsü (08i)
   if (padDn(9)) togglePause(true);
 }
 /* NİŞAN YARDIMI (Fortnite gibi, yalnızca kol): en yakın görünen rakip (nişan yönüne açıca) */
@@ -412,7 +417,7 @@ function padActivate(el) {
   }
   if (tg === 'INPUT' && ty === 'range') return; // ← → ile değişir
   if (tg === 'TEXTAREA' || (tg === 'INPUT' && ty !== 'checkbox' && ty !== 'radio' && ty !== 'button' && ty !== 'submit')) { try { el.focus(); } catch (e) { } return; }
-  if (el.dataset && el.dataset.e !== undefined && el.closest('#emoteBox')) { doEmote(+el.dataset.e); return; } // emote düğmeleri pointerdown dinler
+  if (el.dataset && (el.dataset.e !== undefined || el.dataset.r !== undefined || el.dataset.c) && el.closest('#emoteBox')) { commPick(el); return; } // telsiz / emote / sprey düğmeleri pointerdown dinler (08i)
   if (el.classList.contains('sc')) { // mağaza kartı: kartın düğmesi · kasa: ilk ✕ seçer (içindekiler görünür), seçiliyken ✕ açar
     const b = el.querySelector('button');
     if (el.classList.contains('case') && !el.classList.contains('eq')) el.click();
@@ -530,7 +535,8 @@ Object.assign(EN_EXACT, {
   'Zıpla · ölüyken: izlenen oyuncu': 'Jump · while dead: switch player', 'Eğil (basılı tut)': 'Crouch (hold)', 'Şarjör değiştir': 'Reload', 'Silah değiştir': 'Switch weapon',
   '1. yetenek': 'Ability 1', '2. yetenek': 'Ability 2', 'Ulti': 'Ultimate', 'Kullan (basılı: bomba kur / imha et)': 'Use (hold: plant / defuse)', 'Mağaza / spawn menüsü': 'Shop / spawn menu',
   'Bombayı bırak / bomba iste': 'Drop / request the bomb', 'Sessiz yürü (aç / kapa)': 'Silent walk (toggle)', 'Kamera': 'Camera', 'Menü': 'Menu', 'Skor tablosu (basılı tut)': 'Scoreboard (hold)',
-  'Emote menüsü': 'Emote menu', 'SESSİZ YÜRÜME: AÇIK': 'SILENT WALK: ON', 'SESSİZ YÜRÜME: KAPALI': 'SILENT WALK: OFF',
+  'Emote menüsü': 'Emote menu', 'Silahı incele': 'Inspect weapon', 'Ping / işaret (iki kez: tehlike)': 'Ping / mark (twice: danger)', 'Menü (kamera da burada)': 'Menu (camera is here too)',
+  'Telsiz / emote / sprey menüsü': 'Radio / emote / spray menu', '△ BASILI': 'HOLD △', 'Y BASILI': 'HOLD Y', 'SESSİZ YÜRÜME: AÇIK': 'SILENT WALK: ON', 'SESSİZ YÜRÜME: KAPALI': 'SILENT WALK: OFF',
   'Menülerde: yön tuşları ya da sol çubuk ile gez · ✕ seç · ○ geri · L1 / R1 sekme değiştir · sağ çubuk kaydırır':
     'In menus: move with the D-pad or left stick · ✕ select · ○ back · L1 / R1 switch tabs · right stick scrolls',
   'Telefonda da çalışır (Android Chrome, iPhone Safari). Kolu kullanınca ekrandaki dokunmatik butonlar gizlenir, ekrana dokununca geri gelir.':

@@ -677,8 +677,9 @@ function drawViewmodel(p, dt, t) {
   const bx = Math.sin(VM.bob) * 0.9 * mv, by = Math.abs(Math.cos(VM.bob)) * 0.9 * mv;
   const rl = p.reloadT > 0 ? Math.min(1, p.reloadT * 2, (WEAPONS[wid].reload - p.reloadT) * 3) : 0;
   const ag = AGCOL[p.agent] || COL.white;
-  // kamera uzayı: +x sağ, +y yukarı, -z ileri
-  const gx = 6.6 * clamp(W / H / 1.78, 1, 1.45) + bx, gy = -6.4 - by - rl * 5 - VM.swap * 12, gz = -17 + VM.kick * 2.6;
+  // kamera uzayı: +x sağ, +y yukarı, -z ileri · SİLAH İNCELEME (07j): silah kaldırılıp çevrilir
+  const ins = wid !== 'sword' ? inspPose() : null;
+  const gx = 6.6 * clamp(W / H / 1.78, 1, 1.45) + bx + (ins ? ins.x : 0), gy = -6.4 - by - rl * 5 - VM.swap * 12 + (ins ? ins.y : 0), gz = -17 + VM.kick * 2.6 + (ins ? ins.z : 0);
   const vm = { vm: true };
   if (p.st.ovl > 0) {
     for (const s of [-1, 1]) {
@@ -689,8 +690,8 @@ function drawViewmodel(p, dt, t) {
     return;
   }
   if (wid === 'sword') { drawSwordVM(p, dt, t, gx, gy, gz, ag, vm); return; }
-  const a = -Math.PI / 2 - 0.09, pitch = 0.03 + VM.kick * 0.2 - rl * 0.5;
-  const R = rotMat(a, pitch, rl * 0.6, new Array(9));
+  const a = -Math.PI / 2 - 0.09 + (ins ? ins.ya : 0), pitch = 0.03 + VM.kick * 0.2 - rl * 0.5 + (ins ? ins.pa : 0);
+  const R = rotMat(a, pitch, rl * 0.6 + (ins ? ins.ra : 0), new Array(9));
   if (MDL.ready || mdlInit()) { drawViewmodelModel(p, t, wid, R, gx, gy, gz, ag); return; }
   const sc = wid === 'operator' || wid === 'railgun' || wid === 'admin' ? 0.42 : 0.48;
   for (const [s, o, c, gl] of gunPartsFor(wid, p, t)) {
@@ -771,7 +772,7 @@ function drawSwordVM(p, dt, t, gx, gy, gz, ag, vm) {
   const dur = VM.swingHeavy ? 0.42 : 0.3;
   VM.swing = Math.max(0, (VM.swing || 0) - dt / dur);
   const sw = VM.swing, ph = sw > 0 ? 1 - sw : 0;
-  const P = swordPose(ph, VM.swingHeavy);
+  const P = (sw <= 0 && inspSwordPose()) || swordPose(ph, VM.swingHeavy); // inceleme: kılıç çevrilir (07j)
   // boşta: yürürken hafif sallanma (gx/gy yürüme salınımını taşır)
   const bob = sw > 0 ? 0 : 1, H = [P.h[0] + (gx - 6.6) * 0.6 * bob, P.h[1] + (gy + 6.4) * 0.6 * bob, P.h[2]];
   const R = basisR(P.d, P.e), sc = 0.42, grip = -1.5, useM = MDL.ready || mdlInit();
@@ -1217,6 +1218,7 @@ function render3D(dt, me, v) {
       else if (p.st.reveal > 0) drawCharacter(p, 'enemy', 1, true, t);
     }
     drawFX(dt);
+    commDraw3D(me, v, t, dt); // pingler, spreyler, duvardan vuruş delikleri (07j)
     drawKillFx(me, v);
     if (v.alive && !CAM.on) drawViewmodel(v, dt, t);
   }

@@ -19,7 +19,7 @@ function newState(cfg) {
     cfg, time: 0, phase: 'buy', phaseT: BUY_TIME, round: 0, score: [0, 0], swapped: false, lossStreak: [0, 0],
     players: [], pmap: {}, proj: [], areas: [], deps: [], beams: [], twalls: [], orbs: [], heal: [], corpses: [],
     bomb: { state: 'none', carrier: null, x: 0, y: 0, t: 0, site: null, defuser: null, prog: 0, half: false },
-    cards: [], rb: [],
+    cards: [], rb: [], sprays: [],
     evq: [], nid: 1, matchWinner: null, lastResult: null, known: [{}, {}], plan: null, planted: false, stepT: 0,
     // maç kuralları (03e): uzatma, taktik mola, oylamalar
     ot: 0, gold: false, tmo: [TMO_MAX, TMO_MAX], tmoQ: [0, 0], tmoOn: null, vote: null, surLast: [-99, -99], surr: -1
@@ -42,7 +42,7 @@ function makePlayer(o) {
     plantT: 0, defT: 0, hasBomb: false, kit: false, crouch: false, kills: 0, deaths: 0, dmg: 0, jz: 0, jvz: 0, lastJc: 0, rbT: 0, cards: [], tk: 0, reqT: 0,
     input: blankInput(), rt: 0, netMv: 0, rebirth: null, ai: null, dotAcc: {}, roundBuys: {}, beamT: 0, hist: []
   };
-  { const c = cosClean(o.cos); p.swt = c.sw; p.wsk = c.ws; p.csk = c.cs; p.kfx = c.kf; } // kozmetik: kılıç seviyesi + skinler + öldürme efekti
+  { const c = cosClean(o.cos); p.swt = c.sw; p.wsk = c.ws; p.csk = c.cs; p.kfx = c.kf; p.pcd = c.cd; p.ptl = c.tl; p.psp = c.sp; } // kozmetik: kılıç seviyesi + skinler + öldürme efekti + kart / unvan / sprey (02l)
   if (p.ctrl === 'bot') p.ai = newAI(p);
   return p;
 }
@@ -79,7 +79,7 @@ function startRound() {
   S.phase = 'buy'; S.phaseT = BUY_TIME + (S.round === 1 ? INTRO_TIME : 0); S.planted = false; S.lastResult = null; // 1. raunt: sinematik giriş süresi eklenir
   if (bm) tmoRoundStart(); else S.tmoOn = null; // bekleyen taktik mola: satın alma +30 sn (03e)
   S.proj.length = 0; S.areas.length = 0; S.deps.length = 0; S.beams.length = 0; S.corpses.length = 0;
-  S.cards = []; S.rb = (MAPDATA.reboot || []).map(() => ({ cd: 0 }));
+  S.cards = []; S.rb = (MAPDATA.reboot || []).map(() => ({ cd: 0 })); S.sprays = []; // spreyler her rauntta silinir (03f)
   clearTempWalls();
   S.orbs = MAPDATA.orbs.map(o => ({ id: nid(), x: tc(o[0], o[1]).x, y: tc(o[0], o[1]).y }));
   S.heal = (MAPDATA.heal || []).map(h => ({ id: h.id, x: h.x, y: h.y, cd: 0 }));
@@ -354,7 +354,9 @@ function fireWeapon(p, wid, w) {
   if (p.st.invis) delete p.st.invis;
   const eye = eyeOf(p);
   const res = traceBullet(p.x, p.y, a, w.range, p.team, p, wid, w, p.ctrl === 'remote' ? rewindMap(p.rt) : null, pt, eye, ffOn());
-  emit({ k: 'sh', id: p.id, x: r1(p.x + Math.cos(a) * 18), y: r1(p.y + Math.sin(a) * 18), z: r1(eye - 8), x2: r1(res.x), y2: r1(res.y), z2: r1(res.z), w: wid });
+  const sev = { k: 'sh', id: p.id, x: r1(p.x + Math.cos(a) * 18), y: r1(p.y + Math.sin(a) * 18), z: r1(eye - 8), x2: r1(res.x), y2: r1(res.y), z2: r1(res.z), w: wid };
+  if (res.pen) sev.pn = res.pen; // duvardan geçti: giriş / çıkış delikleri
+  emit(sev);
   botsHear(p.x, p.y, p.team, w.silenced ? 320 : 1350);
   if (am.mag <= 0 && am.res > 0) startReload(p);
 }
@@ -382,73 +384,129 @@ function swingSword(p, heavy) {
 }
 function falloff(w, d) { let dmg = w.dmg; for (const f of w.fall) if (d > f[0]) dmg = f[1]; return dmg; }
 /* Anlık isabet (hitscan): yatayda 2D ışın, dikeyde bakış açısına (pitch) göre kafa/gövde/bacak.
-   pitch verilmezse (taret) her isabet gövdedir. */
+   pitch verilmezse (taret) her isabet gövdedir. DUVARDAN VURUŞ: silahın pen değeri varsa ince tek duvarı
+   (≤ penD birim) deler ve arkasında hasar × pen ile devam eder (harita sınırı, taş siper, kalın duvar delinmez). */
+let WB_DMG = false; // şu anki hasar duvardan mı (isabet / öldürme olayında "duvardan")
 function traceBullet(ox, oy, a, range, team, att, wid, w, rw, pitch, eyeH, ff) {
   const ux = Math.cos(a), uy = Math.sin(a);
   const tp = (pitch === undefined || pitch === null) ? null : Math.tan(pitch);
   const eh = eyeH === undefined ? EYE : eyeH;
   const rc = tp === null ? raycast(ox, oy, ux, uy, range) : raycast(ox, oy, ux, uy, range, eh, tp);
-  let end = rc.d; const wallHit = rc.hit && !rc.low, wtx = rc.tx, wty = rc.ty;
+  let end = rc.d; const solid = rc.hit, wallHit = rc.hit && !rc.low, wtx = rc.tx, wty = rc.ty;
   let blockedBySphere = false, floorHit = false;
-  if (tp !== null && tp < -1e-4) { const fd = eh / -tp; if (fd < end) { end = fd; floorHit = true; } }
+  const fd = tp !== null && tp < -1e-4 ? eh / -tp : Infinity; // zemine çarpma mesafesi
+  if (fd < end) { end = fd; floorHit = true; }
   for (const ar of S.areas) if (ar.type === 'tsphere' && ar.team !== team) {
     const t = rayCircle(ox, oy, ux, uy, ar.x, ar.y, ar.r);
     if (t !== null && t > 0 && t < end) { end = t; blockedBySphere = true; floorHit = false; }
   }
+  const h1 = bulletHits(ox, oy, ux, uy, 0, end, team, att, wid, w, rw, tp, eh, ff, 1);
+  if (h1 && h1.hit) return h1;
+  let pierced = h1 ? h1.n : 0;
+  if (wallHit && !blockedBySphere && !floorHit && wtx >= 0 && wty >= 0 && wtx < MW && wty < MH) {
+    const id = tgrid[wty * MW + wtx]; if (id > 0) damageTWall(id, w ? falloff(w, end) : 8);
+  }
+  if (blockedBySphere) emitFx({ t: 'stop', x: r1(ox + ux * end), y: r1(oy + uy * end) });
+  const zAt = d => tp === null ? 40 : clamp(eh + tp * d, 0, WALL_H);
+  // DUVARDAN VURUŞ: duvarın öbür yüzünden (P.d1) azaltılmış hasarla devam
+  const P = w && w.pen && solid && !blockedBySphere && !floorHit && end > 1 ? wallPen(ox, oy, ux, uy, end, wtx, wty, w.penD, range) : null;
+  if (P && fd > P.d1 + 2) {
+    const s0 = P.d1 + 0.5, bx = ox + ux * s0, by = oy + uy * s0;
+    const rc2 = tp === null ? raycast(bx, by, ux, uy, range - s0) : raycast(bx, by, ux, uy, range - s0, eh + tp * s0, tp);
+    let end2 = Math.min(s0 + rc2.d, fd);
+    for (const ar of S.areas) if (ar.type === 'tsphere' && ar.team !== team) {
+      const t = rayCircle(ox, oy, ux, uy, ar.x, ar.y, ar.r);
+      if (t !== null && t > P.d1 && t < end2) end2 = t;
+    }
+    const pen = [r1(ox + ux * end), r1(oy + uy * end), r1(zAt(end)), r2(P.na), r1(ox + ux * P.d1), r1(oy + uy * P.d1), r1(zAt(P.d1)), r2(P.nb)];
+    const h2 = bulletHits(ox, oy, ux, uy, P.d1 - 1, end2, team, att, wid, w, rw, tp, eh, ff, w.pen);
+    if (h2 && h2.hit) { h2.pen = pen; return h2; }
+    if (h2) pierced += h2.n;
+    return { x: ox + ux * end2, y: oy + uy * end2, z: zAt(end2), hit: pierced > 0, pen };
+  }
+  return { x: ox + ux * end, y: oy + uy * end, z: zAt(end), hit: pierced > 0 };
+}
+/* ışının [d0, d1) aralığındaki ilk isabet (pierce: içinden geçer). k: hasar çarpanı (duvardan < 1).
+   İsabet → { x, y, z, hit: true } · yalnızca içinden geçilenler → { n } · hiçbiri → null */
+function bulletHits(ox, oy, ux, uy, d0, d1, team, att, wid, w, rw, tp, eh, ff, k) {
   const cands = [];
   for (const t of S.players) {
     if (!t.alive || t === att || (t.team === team && !ff)) continue; // ff: silah ateşi takım arkadaşlarını da vurur
     let tx = t.x, ty = t.y;
     if (rw && rw[t.id]) { tx = rw[t.id][0]; ty = rw[t.id][1]; }
     const d = rayCircle(ox, oy, ux, uy, tx, ty, PR + 1);
-    if (d !== null && d < end) cands.push({ d, p: t, x: tx, y: ty });
+    if (d !== null && d >= d0 && d < d1) cands.push({ d, p: t, x: tx, y: ty });
   }
   for (const dp of S.deps) {
     if (dp.team === team || !(dp.hp > 0)) continue;
     const d = rayCircle(ox, oy, ux, uy, dp.x, dp.y, dp.hr || 12);
-    if (d !== null && d < end) cands.push({ d, dep: dp });
+    if (d !== null && d >= d0 && d < d1) cands.push({ d, dep: dp });
   }
   if (S.npcs) for (const n of S.npcs) { // serbest mod NPC'leri (03d)
     const d = rayCircle(ox, oy, ux, uy, n.x, n.y, PR + 6);
-    if (d !== null && d < end) cands.push({ d, npc: n });
+    if (d !== null && d >= d0 && d < d1) cands.push({ d, npc: n });
   }
+  if (!cands.length) return null;
   cands.sort((A, B) => A.d - B.d);
   let pierced = 0;
-  for (const c of cands) {
-    const hz = tp === null ? 40 : eh + tp * c.d;
-    if (c.npc) {
-      const K = npcKind(c.npc.k), top = 100 * ((K && K.sz) || 1);
-      if (tp !== null && (hz > top || hz < 0)) continue;
-      npcHit(c.npc, w ? falloff(w, c.d) : 8, att);
-      if (w && w.pierce) { pierced++; continue; }
+  WB_DMG = k < 1;
+  try {
+    for (const c of cands) {
+      const hz = tp === null ? 40 : eh + tp * c.d;
+      if (c.npc) {
+        const K = npcKind(c.npc.k), top = 100 * ((K && K.sz) || 1);
+        if (tp !== null && (hz > top || hz < 0)) continue;
+        npcHit(c.npc, (w ? falloff(w, c.d) : 8) * k, att);
+        if (w && w.pierce) { pierced++; continue; }
+        return { x: ox + ux * c.d, y: oy + uy * c.d, z: hz, hit: true };
+      }
+      if (c.dep) {
+        if (tp !== null && (hz > 40 || hz < 0)) continue;
+        damageDep(c.dep, (w ? falloff(w, c.d) : 8) * k);
+        if (w && w.pierce) { pierced++; continue; }
+        return { x: ox + ux * c.d, y: oy + uy * c.d, z: hz, hit: true };
+      }
+      const along = (c.x - ox) * ux + (c.y - oy) * uy, perp = Math.abs((c.x - ox) * uy - (c.y - oy) * ux);
+      let dmg = (w ? falloff(w, along) : 8) * k, hs = false, bp; // bp: isabet bölgesi 0 kafa / 1 gövde / 2 bacak (savaş raporu için)
+      if (tp !== null && w) {
+        const h = eh + tp * along - liftOf(c.p), cr = c.p.crouch;
+        if (h > (cr ? P_TOP_C : P_TOP) || h < 0) continue;
+        if (h >= (cr ? HEAD_LO_C : HEAD_LO)) { if (perp > 9.5) continue; dmg *= w.hs; hs = true; bp = 0; }
+        else if (h < (cr ? LEG_TOP_C : LEG_TOP)) { dmg *= 0.85; bp = 2; }
+        else bp = 1;
+      }
+      if (w && w.oneshot) dmg = Math.max(1, Math.ceil(c.p.hp)); // RAILGUN (damage() 'railgun' kaynağında zırhı yok sayıp öldürür): nereye isabet ederse etsin tek atar
+      damage(c.p, dmg, att, wid, hs, false, bp);
+      if (w && w.pierce) { pierced++; continue; } // RAILGUN: ışın oyuncuların içinden geçer
       return { x: ox + ux * c.d, y: oy + uy * c.d, z: hz, hit: true };
     }
-    if (c.dep) {
-      if (tp !== null && (hz > 40 || hz < 0)) continue;
-      damageDep(c.dep, w ? falloff(w, c.d) : 8);
-      if (w && w.pierce) { pierced++; continue; }
-      return { x: ox + ux * c.d, y: oy + uy * c.d, z: hz, hit: true };
-    }
-    const along = (c.x - ox) * ux + (c.y - oy) * uy, perp = Math.abs((c.x - ox) * uy - (c.y - oy) * ux);
-    let dmg = w ? falloff(w, along) : 8, hs = false, bp; // bp: isabet bölgesi 0 kafa / 1 gövde / 2 bacak (savaş raporu için)
-    if (tp !== null && w) {
-      const h = eh + tp * along - liftOf(c.p), cr = c.p.crouch;
-      if (h > (cr ? P_TOP_C : P_TOP) || h < 0) continue;
-      if (h >= (cr ? HEAD_LO_C : HEAD_LO)) { if (perp > 9.5) continue; dmg *= w.hs; hs = true; bp = 0; }
-      else if (h < (cr ? LEG_TOP_C : LEG_TOP)) { dmg *= 0.85; bp = 2; }
-      else bp = 1;
-    }
-    if (w && w.oneshot) dmg = Math.max(1, Math.ceil(c.p.hp)); // RAILGUN (damage() 'railgun' kaynağında zırhı yok sayıp öldürür): nereye isabet ederse etsin tek atar
-    damage(c.p, dmg, att, wid, hs, false, bp);
-    if (w && w.pierce) { pierced++; continue; } // RAILGUN: ışın oyuncuların içinden geçer
-    return { x: ox + ux * c.d, y: oy + uy * c.d, z: hz, hit: true };
+  } finally { WB_DMG = false; }
+  return pierced ? { n: pierced } : null;
+}
+/* delinebilir karo: haritanın içinde (sınır değil), taş siper (TOPRAK) değil, duvar / kasa / alçak siper */
+function penSolid(tx, ty) {
+  if (tx < 1 || ty < 1 || tx > MW - 2 || ty > MH - 2) return false;
+  const i = ty * MW + tx; if (tgrid[i] > 0) return false;
+  const t = grid[i]; return t === T_WALL || t === T_BOX || t === T_LOW;
+}
+/* ışın d0'da (tx, ty) karosuna girdi: duvarın içinde ≤ maxT yol alıp boş karoya çıkıyorsa
+   { d1: çıkış mesafesi, na: giriş yüzü normali (atıcıya doğru), nb: çıkış yüzü normali } · değilse null */
+function wallPen(ox, oy, ux, uy, d0, tx, ty, maxT, range) {
+  if (!penSolid(tx, ty) || d0 >= range - 2) return null;
+  const x = ox + ux * d0, y = oy + uy * d0, sx = ux > 0 ? 1 : -1, sy = uy > 0 ? 1 : -1;
+  const ex = Math.abs(x - (ux > 0 ? tx * TILE : (tx + 1) * TILE)), ey = Math.abs(y - (uy > 0 ? ty * TILE : (ty + 1) * TILE));
+  const na = ex <= ey ? (sx > 0 ? Math.PI : 0) : (sy > 0 ? -Math.PI / 2 : Math.PI / 2);
+  const dX = ux !== 0 ? Math.abs(TILE / ux) : Infinity, dY = uy !== 0 ? Math.abs(TILE / uy) : Infinity;
+  let mX = ux > 0 ? ((tx + 1) * TILE - x) / ux : ux < 0 ? (tx * TILE - x) / ux : Infinity;
+  let mY = uy > 0 ? ((ty + 1) * TILE - y) / uy : uy < 0 ? (ty * TILE - y) / uy : Infinity;
+  for (let n = 0; n < 6; n++) {
+    let t, nb;
+    if (mX < mY) { t = mX; mX += dX; tx += sx; nb = sx > 0 ? 0 : Math.PI; } else { t = mY; mY += dY; ty += sy; nb = sy > 0 ? Math.PI / 2 : -Math.PI / 2; }
+    if (t > maxT || d0 + t >= range - 2) return null; // kalın duvar / menzil sonu
+    if (rayKind(tx, ty) === 0) return { d1: d0 + t, na, nb };
+    if (!penSolid(tx, ty)) return null; // sınır ya da taş siper
   }
-  if (wallHit && !blockedBySphere && !floorHit && wtx >= 0 && wty >= 0 && wtx < MW && wty < MH) {
-    const id = tgrid[wty * MW + wtx]; if (id > 0) damageTWall(id, w ? falloff(w, end) : 8);
-  }
-  if (blockedBySphere) emitFx({ t: 'stop', x: r1(ox + ux * end), y: r1(oy + uy * end) });
-  const zEnd = tp === null ? 40 : clamp(eh + tp * end, 0, WALL_H);
-  return { x: ox + ux * end, y: oy + uy * end, z: zEnd, hit: pierced > 0 };
+  return null;
 }
 function startReload(p) {
   const wid = curW(p), w = WEAPONS[wid], am = p.ammo[wid];
@@ -486,6 +544,7 @@ function damage(t, amt, att, src, hs, quiet, bp) {
   const ev = { k: 'hit', a: att ? att.id : null, t: t.id, d: amt, hs: hs ? 1 : 0, x: r1(t.x), y: r1(t.y), ax: att ? r1(att.x) : null, ay: att ? r1(att.y) : null, q: quiet ? 1 : 0 };
   if (bp === 0 || bp === 1 || bp === 2) ev.bp = bp; else ev.w = src; // savaş raporu: silah isabetinde bölge, diğerlerinde kaynak
   if (real !== amt) ev.r = real;
+  if (WB_DMG) ev.wb = 1; // duvardan
   emit(ev);
   if (t.ai && att) botOnDamaged(t, att);
   if (t.hp <= 0) {
@@ -518,7 +577,10 @@ function killPlayer(t, att, src, hs) {
     emit({ k: 'msg', side: 'atk', small: 'BOMBA DÜŞTÜ' });
   }
   if (S.bomb.defuser === t.id) { S.bomb.defuser = null; S.bomb.prog = S.bomb.half ? DEFUSE_TIME / 2 : 0; }
-  emit({ k: 'kill', a: att ? att.id : null, v: t.id, w: src, hs: hs ? 1 : 0, tk: att && att !== t && att.team === t.team ? 1 : 0 });
+  const kev = { k: 'kill', a: att ? att.id : null, v: t.id, w: src, hs: hs ? 1 : 0, tk: att && att !== t && att.team === t.team ? 1 : 0 };
+  if (WB_DMG) kev.wb = 1; // duvardan öldürme (öldürme akışında "duvardan")
+  if (att && att !== t && att.alive) kev.ah = Math.max(1, Math.ceil(att.hp)); // öldürenin kalan canı ("seni öldüren" kartı)
+  emit(kev);
   if (arOn()) arOnKill(t, att, src);
 }
 function doRebirth(t) {

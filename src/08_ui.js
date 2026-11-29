@@ -241,8 +241,7 @@ function uiInit() {
   $('btnSettings').onclick = () => openSettings();
   $('btnPauseSet').onclick = () => openSettings();
   $('btnSetBack').onclick = () => closeSettings();
-  $('emoteBox').innerHTML = '<div class="eh">EMOTE · 1–6 seç · Z kapat</div><div class="eg">' + EMOTES.map((m, i) => '<button data-e="' + i + '"><i>' + m.e + '</i><b>' + (i + 1) + '</b><span>' + m.n + '</span></button>').join('') + '</div>';
-  for (const bt of $('emoteBox').querySelectorAll('button')) bt.addEventListener('pointerdown', ev => { ev.preventDefault(); ev.stopPropagation(); doEmote(+bt.dataset.e); });
+  commInit(); // TELSİZ / EMOTE / SPREY kutusu, PROFİL ekranı, menüdeki KAMERA düğmesi (08i)
   uiSettingsRefresh();
   applyLang(); i18nObserve();
   $('sensR').oninput = () => { SETTINGS.sens = +$('sensR').value; $('sensV').textContent = SETTINGS.sens.toFixed(2); try { localStorage.setItem('spk_sens', SETTINGS.sens); } catch (e) { } };
@@ -375,7 +374,7 @@ function uiInit() {
   $('buyClose').onclick = () => closeBuy();
   // girdi
   window.addEventListener('keydown', onKeyDown);
-  window.addEventListener('keyup', e => { KEYS[e.code] = false; if (kbIs(e, 'board')) UI.board = false; if (kbIs(e, 'voice')) VC.keyUp(); });
+  window.addEventListener('keyup', e => { KEYS[e.code] = false; if (kbIs(e, 'board')) UI.board = false; if (kbIs(e, 'voice') && !commEatUp(e)) VC.keyUp(); }); // telsiz kutusunda 0 bas-konuş değildir
   $('chatIn').addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') { e.preventDefault(); chatClose(true); } else if (e.key === 'Escape') { e.preventDefault(); chatClose(false); } });
   window.addEventListener('blur', () => { if (!VC.open) VC.setTalk(false); for (const k in KEYS) KEYS[k] = false; MOUSE.down = false; MOUSE.right = false; UI.board = false; });
   document.addEventListener('mousemove', e => {
@@ -402,6 +401,7 @@ function uiInit() {
       const me = S.pmap[G.myId]; if (me && !me.alive) cycleSpec();
     }
     if (e.button === 2) MOUSE.right = true;
+    if (e.button === 1) { e.preventDefault(); doPing(); } // orta tık: ping
   });
   window.addEventListener('mouseup', e => { if (e.button === 0) MOUSE.down = false; if (e.button === 2) MOUSE.right = false; });
   glcv.addEventListener('contextmenu', e => e.preventDefault());
@@ -464,6 +464,7 @@ function uiRenderLobby() {
       }
       if (host) d.querySelector('.sw').onclick = () => { p.team = 1 - p.team; broadcastLobby(); };
       if (host && p.id !== 'h') { const k = document.createElement('span'); k.className = 'kick'; k.textContent = '✕'; k.title = 'Çıkar'; k.onclick = () => hostKick(p.id); d.appendChild(k); }
+      profSlot(d, p); // mini oyuncu kartı + unvan (08i)
       box.appendChild(d);
     }
     const fillN = L.cfg.fill ? Math.max(0, L.cfg.teamSize - ps.length) : 0;
@@ -660,11 +661,8 @@ function uiFFBtn() {
   b.textContent = 'TAKIM ATEŞİ: ' + (on ? 'AÇIK' : 'KAPALI') + (can ? '' : ' (oda sahibi değiştirir)');
   b.disabled = !can; b.classList.toggle('off', !on);
 }
-function toggleEmote(force) {
-  const open = force === undefined ? !UI.emoteOpen : !!force;
-  UI.emoteOpen = open && !!(G.running && S); $('emoteBox').classList.toggle('hidden', !UI.emoteOpen);
-  const eh = $('emoteBox').querySelector('.eh'); if (eh && UI.emoteOpen) eh.textContent = padOn() ? 'EMOTE · ' + padGlyph('jump') + ' ile seç · kapat: ' + padGlyph('crouch') : IS_TOUCH ? 'EMOTE · dokunarak seç' : 'EMOTE · 1–6 seç · kapat: ' + kbLabel('emote'); // atanan tuşla
-}
+/* EMOTE kutusu artık TELSİZ / EMOTE sekmeli (08i): Z / EMOTE düğmesi emote sekmesini açar */
+function toggleEmote(force) { commToggle(force, force === undefined ? 'e' : null); }
 function doEmote(i) {
   toggleEmote(false);
   const me = S && S.pmap[G.myId]; if (!me || !me.alive) return;
@@ -679,7 +677,7 @@ function togglePause(force, noRelock) {
   if (open) unlockPointer(); else if (was && !noRelock && G.running) lockPointer();
   MOUSE.down = false;
   if (G.mode === 'sp') G.paused = open;
-  if (open) { uiFFBtn(); pmRefresh(true); } // maç kuralları bölümü (08h)
+  if (open) { uiFFBtn(); pmRefresh(true); camBtnLabel(); } // maç kuralları bölümü (08h) · KAMERA düğmesi (08i)
   $('pauseNote').textContent = G.mode === 'sp' ? 'Oyun duraklatıldı.' : 'Çok oyunculu modda maç arkada devam ediyor!';
   UI.overlay = UI.pauseOpen || UI.buyOpen || !!UI.setOpen;
   syncCursor();
@@ -752,12 +750,12 @@ function castAbility(k) {
   if (G.mode === 'client') netSend(NET.conn, { t: 'act', a: 'abil', k, tx: r1(wm.x), ty: r1(wm.y), ang: r2(ang) });
   else { me.input = buildLocalInput(me); if (!useAbility(me, k, { x: wm.x, y: wm.y, ang })) AU.play('empty'); }
 }
-function doReload() { const me = S && S.pmap[G.myId]; if (!me) return; if (G.mode === 'client') netSend(NET.conn, { t: 'act', a: 'reload' }); else startReload(me); }
+function doReload() { const me = S && S.pmap[G.myId]; if (!me) return; inspStop(); if (G.mode === 'client') netSend(NET.conn, { t: 'act', a: 'reload' }); else startReload(me); }
 /* 1 → 2 → 3 (kılıç) döngüsü */
 function nextSlot(me, dir) { const order = me.primary ? [1, 2, 3] : [2, 3]; const i = order.indexOf(me.slot); return order[(i + (dir || 1) + order.length) % order.length]; }
 function doJump() { const me = S && S.pmap[G.myId]; if (!me || !me.alive) return; G.jc = ((G.jc || 0) + 1) | 0; }
 function doRequest() { const me = S && S.pmap[G.myId]; if (!me || !me.alive) return; if (G.mode === 'client') netSend(NET.conn, { t: 'act', a: 'req' }); else requestBomb(me); }
-function doSlot(s) { const me = S && S.pmap[G.myId]; if (!me) return; if (G.mode === 'client') netSend(NET.conn, { t: 'act', a: 'slot', s }); else switchSlot(me, s); }
+function doSlot(s) { const me = S && S.pmap[G.myId]; if (!me) return; inspStop(); if (G.mode === 'client') netSend(NET.conn, { t: 'act', a: 'slot', s }); else switchSlot(me, s); }
 function cycleSpec() {
   const me = S && S.pmap[G.myId]; if (!me || me.alive) return;
   const mates = specPool(me);
@@ -773,6 +771,7 @@ function onKeyDown(e) {
   if (e.code === 'Escape' && UI.frOpen) { frMenuToggle(false); return; }
   if (e.code === 'Escape' && UI.setOpen) { closeSettings(); return; }
   KEYS[e.code] = true;
+  if (G.running && S && commKey(e)) return; // telsiz / emote kutusu açıkken 1–0 seçer (08i)
   // tuşlar AYARLAR → TUŞ ATAMALARI'ndan değiştirilebilir (08e); ESC (menü) ve fare sabittir
   const K = a => kbIs(e, a);
   if (K('board')) { e.preventDefault(); UI.board = true; }
@@ -783,7 +782,7 @@ function onKeyDown(e) {
   if (K('cam')) { e.preventDefault(); if (!e.repeat) camCycle(); return; }
   // emote menüsü · menü açıkken 1–6 emote seçer
   if (K('emote') && !UI.overlay && !e.repeat) { e.preventDefault(); toggleEmote(); return; }
-  if (UI.emoteOpen && /^(Digit|Numpad)[1-6]$/.test(e.code)) { e.preventDefault(); doEmote(+e.code.slice(-1) - 1); return; }
+  if (K('radio') && !UI.overlay && !e.repeat) { e.preventDefault(); commToggle(undefined, 'r'); return; } // hızlı telsiz (08i)
   if (UI.emoteOpen && e.code === 'Escape') { toggleEmote(false); return; }
   // yazılı sohbet (varsayılan: nokta — Türkçe klavyede '.' tuşu)
   if (K('chat') && !UI.overlay) { e.preventDefault(); KEYS[e.code] = false; chatOpen(); return; }
@@ -815,6 +814,9 @@ function onKeyDown(e) {
     case 'drop': if (!UI.overlay && me && me.hasBomb) { if (G.mode === 'client') netSend(NET.conn, { t: 'act', a: 'drop' }); else dropBomb(me); } break;
     case 'mute': AU.setEnabled(!AU.enabled); showMsg(null, AU.enabled ? 'SES AÇIK' : 'SES KAPALI'); break;
     case 'tmo': case 'vsur': case 'vyes': case 'vno': rulesKey(act); break; // taktik mola / teslim / oy (08h)
+    case 'ping': if (!UI.overlay) doPing(); break; // iletişim (08i)
+    case 'spray': if (!UI.overlay) doSpray(); break;
+    case 'inspect': if (!UI.overlay) inspStart(); break;
   }
 }
 function buildLocalInput(me) {
@@ -846,7 +848,10 @@ function setupTouch() {
       case 'fire': TOUCH.fire = true; MOUSE.fp = (MOUSE.fp + 1) | 0; if (me && !me.alive) cycleSpec(); break;
       case 'q': case 'e': case 'x': if (!UI.overlay) castAbility(act); break;
       case 'reload': doReload(); break;
-      case 'swap': if (me) doSlot(nextSlot(me, 1)); break;
+      case 'swap': // dokun: silah değiştir (bırakınca) · 0,5 sn basılı tut: silahı incele (07j)
+        clearTimeout(TOUCH.swapTm); TOUCH.swapTm = setTimeout(() => { TOUCH.swapTm = 0; inspStart(); }, 500); break;
+      case 'ping': doPing(); break; // iletişim (08i)
+      case 'radio': commToggle(undefined, 'r'); break;
       case 'jump': doJump(); break;
       case 'req': doRequest(); break;
       case 'mic': VC.keyDown(); break;
@@ -869,6 +874,7 @@ function setupTouch() {
     else if (act === 'mic') VC.keyUp();
     else if (act === 'use') TOUCH.use = false;
     else if (act === 'board') UI.board = false;
+    else if (act === 'swap' && TOUCH.swapTm) { clearTimeout(TOUCH.swapTm); TOUCH.swapTm = 0; const me = S && S.pmap[G.myId]; if (me) doSlot(nextSlot(me, 1)); }
   };
   layer.addEventListener('pointerdown', e => {
     e.preventDefault(); AU.resume();
@@ -938,7 +944,8 @@ function updateTouchButtons() {
 }
 function uiGameTick(dt) {
   G._tbT = (G._tbT || 0) - dt;
-  if (G._tbT <= 0) { G._tbT = 0.2; updateTouchButtons(); rulesUiTick(); } // oylama kutusu + menüdeki kurallar (08h)
+  if (G._tbT <= 0) { G._tbT = 0.2; updateTouchButtons(); rulesUiTick(); if (UI.emoteOpen) commRefresh(); } // oylama kutusu + menüdeki kurallar (08h) · telsiz kutusu (08i)
+  inspTick(dt); // silah inceleme: ateş / şarjör / silah değiştirme / nişan iptal eder (07j)
   if (UI.buyOpen) {
     G._buyT = (G._buyT || 0) - dt;
     if (G._buyT <= 0) { G._buyT = 0.25; if (S.phase !== 'buy') closeBuy(); else uiRenderBuy(); }
@@ -953,6 +960,7 @@ function uiShowEnd() {
   const me = S.pmap[G.myId], mt = me ? me.team : 0, win = S.matchWinner === mt;
   closeBuy(); $('endNote').textContent = ''; if (UI.pauseOpen) togglePause(false, true); // teslim menüden onaylanmış olabilir
   if (pkOn()) { // PARKUR: genel sıralama
+    profMvp(null);
     const r = pkShowEnd(me), g = SHOP.award(r.win ? 'win' : 'lose', 0);
     $('endGems').innerHTML = '+' + g + ' 💎 <span>GEMS KAZANDIN</span> · <span>Toplam</span> ' + SHOP.prof.gems;
     $('end').classList.remove('hidden'); unlockPointer(); syncCursor(); AU.play(r.win ? 'win' : 'lose');
@@ -966,6 +974,7 @@ function uiShowEnd() {
   $('endNote').textContent = endNoteText(mt); // teslim / uzatma (08h)
   const rows = S.players.slice().sort((a, b) => b.kills - a.kills || (b.dmg || 0) - (a.dmg || 0));
   const mvp = rows[0];
+  profMvp(mvp); // MVP'nin oyuncu kartı (08i)
   $('endTable').innerHTML = '<tr><th>OYUNCU</th><th>AJAN</th><th>K</th><th>Ö</th><th>HASAR</th></tr>' + rows.map(p =>
     '<tr class="' + (p.team === mt ? 'al' : 'en') + '"><td>' + esc(p.name) + (p === mvp ? ' <b class="mvp">MVP</b>' : '') + (p.id === G.myId ? ' (sen)' : '') + '</td><td>' + AGENTS[p.agent].name + '</td><td>' + p.kills + '</td><td>' + p.deaths + '</td><td>' + Math.round(p.dmg || 0) + '</td></tr>').join('');
   // GEMS ödülü (maç başına bir kez)

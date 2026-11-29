@@ -380,6 +380,10 @@ WEAPONS.sword = { vk: 0, name: 'Kılıç', type: 'Yakın Dövüş', slot: 3, pri
    her isabet öldürür (zırhı yok sayar), oyuncuların içinden geçer, çok hızlı ve bol mermili */
 WEAPONS.admin = { vk: 0, name: 'ADMİN', type: 'Admin Silahı', slot: 1, price: 0, hidden: true, mdl: 'railgun', dmg: 999, hs: 1, rate: 12, auto: true, mag: 250, res: 9999,
   reload: 0.6, base: 0, move: 0, bloom: 0, bmax: 0, range: Math.round(3400 * MS * 1.25), fall: [], snd: 'vandal', sway: 0, pierce: true, oneshot: true, trace: '#ffd166' };
+/* DUVARDAN VURUŞ (wallbang): pen = duvarın arkasındaki hasar çarpanı, penD = delinebilen en kalın duvar (ışının duvarın
+   içinde aldığı yol, birim; 1 karo = 80). Dik açıyla her silah tek karoluk duvarı deler, eğik açıda yalnızca tüfekler ve
+   keskin nişancı. Kılıç ve railgun delmez. Harita sınırı, TOPRAK'ın taş siperi ve 2 karoluk duvarlar hiç delinmez (03 wallPen). */
+for (const [k, pen, penD] of [['classic', 0.35, 90], ['sheriff', 0.45, 96], ['spectre', 0.35, 90], ['vandal', 0.55, 106], ['phantom', 0.5, 106], ['operator', 0.6, 114], ['admin', 0.6, 114]]) { WEAPONS[k].pen = pen; WEAPONS[k].penD = penD; }
 const ARMOR = { light: { name: 'Hafif Zırh', price: 400, val: 25 }, heavy: { name: 'Ağır Zırh', price: 1000, val: 50 } };
 
 /* ---------- AJANLAR ---------- */
