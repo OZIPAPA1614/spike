@@ -203,9 +203,9 @@ function handleEvent(ev) {
       const side = me ? sideOf(me.team) : 'atk';
       if (arOn()) { // arena modları: tek uzun raunt
         const m = arMode();
-        showMsg(AR_NAMES[m], m === 'gg' ? 'Her öldürmede sıradaki silah · kılıçla öldüren kazanır' : m === 'fr' ? 'Görev yok · dolaş · ' + (IS_TOUCH && !padOn() ? '[SPAWN]' : '[Q]') + ' spawn menüsü: silah, NPC, pill' : 'Parlayan bölgeyi tut · 100 puana ilk ulaşan kazanır', PAL.gold, 3.5);
+        showMsg(AR_NAMES[m], m === 'dm' ? 'Herkes herkese karşı · ilk ' + ((S.arena && S.arena.kl) || DM_KILLS) + ' öldürme kazanır' : m === 'gg' ? 'Her öldürmede sıradaki silah · kılıçla öldüren kazanır' : m === 'fr' ? 'Görev yok · dolaş · ' + (IS_TOUCH && !padOn() ? '[SPAWN]' : '[Q]') + ' spawn menüsü: silah, NPC, pill' : 'Parlayan bölgeyi tut · 100 puana ilk ulaşan kazanır', PAL.gold, 3.5);
         AU.play('round'); G.spec = null; UIS.deathBy = undefined; UIS.pings.length = 0; cmbReset();
-        LOOK.yaw = side === 'atk' ? -Math.PI / 2 : Math.PI / 2; LOOK.pitch = 0;
+        LOOK.yaw = m === 'dm' && me ? Math.atan2(WH / 2 - me.y, WW / 2 - me.x) : side === 'atk' ? -Math.PI / 2 : Math.PI / 2; LOOK.pitch = 0; // deathmatch: harita ortasına bak (03h)
         if (ev.n === 1 && G.running) cineStart('match');
         break;
       }
@@ -219,7 +219,7 @@ function handleEvent(ev) {
       if (ev.n === 1 && G.running) cineStart('match'); // maç başı sinematik giriş
       break;
     }
-    case 'go': showMsg(null, arOn() ? 'BAŞLADI — BARİYERLER KALKTI' : 'RAUNT BAŞLADI — BARİYERLER KALKTI', PAL.gold); AU.play('lockbeep'); break;
+    case 'go': showMsg(null, dmOn() ? 'BAŞLADI — HERKES RAKİP' : arOn() ? 'BAŞLADI — BARİYERLER KALKTI' : 'RAUNT BAŞLADI — BARİYERLER KALKTI', PAL.gold); AU.play('lockbeep'); break;
     case 'gg': {
       const p = S.pmap[ev.p];
       if (ev.p === G.myId) { showMsg(null, 'SİLAH ' + (ev.l + 1) + '/' + GG_ORDER.length + ' · ' + WEAPONS[GG_ORDER[ev.l]].name, PAL.gold); AU.play('buy'); }
@@ -229,6 +229,7 @@ function handleEvent(ev) {
     case 'rend': {
       if (!me && specOn()) { specRoundEnd(ev); break; } // izleyici: hangi takım kazandı (08j)
       const win = ev.w === myTeam();
+      if (ev.r === 'arena' && dmOn()) { dmRendMsg(ev, me); break; } // deathmatch: kazananın adı (08l)
       if (ev.r === 'arena') { const dr = ev.w === -1; showMsg(dr ? 'BERABERE' : win ? 'MAÇI KAZANDINIZ' : 'MAÇI KAYBETTİNİZ', ev.why || '', dr ? PAL.gold : win ? PAL.teal : PAL.red, 4); AU.play(win || dr ? 'win' : 'lose'); break; }
       showMsg(win ? 'RAUNDU KAZANDINIZ' : 'RAUNDU KAYBETTİNİZ', REASONS[ev.r] || '', win ? PAL.teal : PAL.red, 4);
       AU.play(win ? 'win' : 'lose');
@@ -323,6 +324,7 @@ function txt(s, x, y, size, col, align, weight) {
 }
 function drawTopBar(me) {
   if (arOn() && S.arena) { arTopBar(me); return; }
+  if (S.tr) { trTopBar(me); return; } // atış poligonu: antrenman, süre, isabet istatistikleri (08k)
   const mt = me ? me.team : 0, et = 1 - mt, cx = W / 2, y = IS_TOUCH ? tT(46) : 10; // dokunmatikte üstteki düğme sırasının altında
   const myScore = S.score[mt], enScore = S.score[et];
   panel(cx - 60, y, 120, 48, 0.9);
@@ -947,6 +949,8 @@ function drawCrosshair(me, v) {
   ctx.restore();
 }
 function drawScoreboard(me) {
+  if (dmOn() && S.arena) { dmBoard(me); return; } // deathmatch: tek sıralama (08l)
+  if (S.tr) { trBoard(); return; } // poligon: istatistikler ve en iyi sonuçlar (08k)
   const mt = me ? me.team : 0, w = Math.min(820, W - 40), x = W / 2 - w / 2;
   const rows = S.players.slice().sort((a, b) => (a.team === mt ? 0 : 1) - (b.team === mt ? 0 : 1) || b.kills - a.kills);
   const foot = sbFooter(), h = 70 + rows.length * 30 + 20 + (foot ? 22 : 0), y = H / 2 - h / 2;

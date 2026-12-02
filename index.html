@@ -437,7 +437,22 @@ body.pk #tbQ,body.pk #tbE,body.pk #tbX,body.pk #tbBuy,body.pk #tbScope,body.pk #
 #frOv{z-index:22}
 #frOv .panel{width:min(860px,96vw);max-height:92vh;overflow:auto}
 #frOv .panel:before{background:var(--gold)}
-#frX,#admX{position:absolute;top:10px;right:10px;margin:0;width:38px;height:38px;padding:0;font-size:18px;line-height:1}
+#trOv{z-index:22}
+#trOv .panel{width:min(820px,96vw);max-height:92vh;overflow:auto}
+#trOv .panel:before{background:var(--gold)}
+.trgrid{grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}
+#trOv .frc.on{border-color:var(--gold);background:rgba(245,196,81,.12)}
+#trOv .frc i{font-style:normal;font-size:11px;color:var(--gold);letter-spacing:.06em}
+#trRes .trres{margin:6px 0 4px;padding:12px 14px;border:1px solid rgba(245,196,81,.45);background:rgba(245,196,81,.07);text-align:center}
+#trRes .trres h3{margin:0;font-size:13px;letter-spacing:.22em;color:var(--gold)}
+#trRes .trres .big{font-size:40px;font-weight:700;letter-spacing:.04em;line-height:1.15;color:var(--white)}
+#trRes .trres .rec{display:inline-block;margin:2px 0 4px;padding:2px 10px;background:var(--gold);color:#10161d;font-size:12px;letter-spacing:.16em;font-weight:700}
+#trRes .trst{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 18px;margin:6px 0 2px;font-size:13px;color:var(--dim);letter-spacing:.06em}
+#trRes .trst b{color:var(--white)}
+#trRes .row-btn{margin-top:8px}
+@media (max-height:500px){#trOv .panel{padding:12px 16px} #trOv h2{font-size:18px;margin-bottom:0} #trOv .frh{margin-top:8px} .trgrid{grid-template-columns:repeat(4,1fr)} #trRes .trres{padding:6px 10px} #trRes .trres .big{font-size:28px} #trRes .row-btn{margin-top:4px} #trRes .row-btn button{padding:8px}}
+.lbdm .teams{grid-template-columns:1fr} .lbdm .teams .t1{display:none} .lbdm .teams .t0 h3{color:var(--gold)}
+#frX,#trX,#admX{position:absolute;top:10px;right:10px;margin:0;width:38px;height:38px;padding:0;font-size:18px;line-height:1}
 .frgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:8px;margin-top:12px}
 .frc{margin:0;padding:8px 6px;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;letter-spacing:.06em;text-align:center;background:rgba(255,255,255,.04);border:1px solid rgba(236,232,225,.18)}
 .frc img{width:74px;height:74px;object-fit:cover;background:#0b121a}
@@ -629,7 +644,7 @@ button.mvc.top .mvn{color:var(--teal)}
     <h2>TEK OYUNCULU</h2>
     <div class="sub" id="spSub">Botlara karşı tam maç · 20 raunt · 10. rauntten sonra taraf değişir</div>
     <div class="grid2">
-      <div style="grid-column:1/3"><label>OYUN MODU</label><select id="spMode"><option value="bomb">KLASİK · 5v5 taktik bomba maçı</option><option value="gg">SİLAH YARIŞI · her öldürmede yeni silah</option><option value="sn">SÜPERNOVA · bölgeyi tut, puan topla</option><option value="fr">SERBEST · görev yok: dolaş, NPC çıkar, pill kullan</option><option value="pk">PARKUR · kılıçla engel yarışı (5 parkur)</option></select></div>
+      <div style="grid-column:1/3"><label>OYUN MODU</label><select id="spMode"><option value="bomb">KLASİK · 5v5 taktik bomba maçı</option><option value="gg">SİLAH YARIŞI · her öldürmede yeni silah</option><option value="sn">SÜPERNOVA · bölgeyi tut, puan topla</option><option value="dm">DEATHMATCH · herkes herkese karşı, 30 öldürme</option><option value="fr">SERBEST · görev yok: dolaş, NPC çıkar, pill kullan</option><option value="pk">PARKUR · kılıçla engel yarışı (5 parkur)</option><option value="tr">ATIŞ POLİGONU · hedeflere ateş et, antrenman</option></select></div>
       <div><label id="spSizeL">TAKIM BOYUTU</label><select id="spSize"><option value="1">1v1</option><option value="2">2v2</option><option value="3">3v3</option><option value="4">4v4</option><option value="5" selected>5v5</option></select></div>
       <div><label>BOT ZORLUĞU</label><select id="spDiff"><option value="kolay">Kolay</option><option value="normal" selected>Normal</option><option value="zor">Zor</option></select></div>
       <div id="spSideRow"><label>İLK YARI TARAFI</label><select id="spSide"><option value="atk">Saldıran (Bomba sende)</option><option value="def">Savunan</option></select></div>
@@ -669,7 +684,7 @@ button.mvc.top .mvn{color:var(--teal)}
     <div class="grid2">
       <div><label>TAKIM BOYUTU</label><select id="lbSize"><option value="1">1v1</option><option value="2">2v2</option><option value="3">3v3</option><option value="4">4v4</option><option value="5" selected>5v5</option></select></div>
       <div><label>BOT ZORLUĞU</label><select id="lbDiff"><option value="kolay">Kolay</option><option value="normal" selected>Normal</option><option value="zor">Zor</option></select></div>
-      <div style="grid-column:1/3"><label>OYUN MODU</label><select id="lbMode"><option value="bomb">KLASİK · 5v5 taktik bomba maçı</option><option value="gg">SİLAH YARIŞI · her öldürmede yeni silah</option><option value="sn">SÜPERNOVA · bölgeyi tut, puan topla</option><option value="fr">SERBEST · görev yok: dolaş, NPC çıkar, pill kullan</option><option value="pk">PARKUR · kılıçla engel yarışı (5 parkur)</option></select></div>
+      <div style="grid-column:1/3"><label>OYUN MODU</label><select id="lbMode"><option value="bomb">KLASİK · 5v5 taktik bomba maçı</option><option value="gg">SİLAH YARIŞI · her öldürmede yeni silah</option><option value="sn">SÜPERNOVA · bölgeyi tut, puan topla</option><option value="dm">DEATHMATCH · herkes herkese karşı, 30 öldürme</option><option value="fr">SERBEST · görev yok: dolaş, NPC çıkar, pill kullan</option><option value="pk">PARKUR · kılıçla engel yarışı (5 parkur)</option></select></div>
       <div style="grid-column:1/3" id="lbMapRow"><label>HARİTA</label><select id="lbMap"></select></div>
       <div style="grid-column:1/3" id="lbRoundsRow"><label>RAUNT SAYISI</label><select id="lbRounds"><option value="6">6 raunt (3 + 3)</option><option value="10">10 raunt (5 + 5)</option><option value="12">12 raunt (6 + 6)</option><option value="16">16 raunt (8 + 8)</option><option value="20" selected>20 raunt (10 + 10)</option><option value="24">24 raunt (12 + 12)</option><option value="30">30 raunt (15 + 15)</option></select></div>
       <div style="grid-column:1/3" id="lbVote" class="hidden"><div class="mvh">HARİTA OYLAMASI · bir karta dokunarak oy ver — en çok oy alan harita oynanır</div><div id="lbVoteG" class="mvg"></div></div>
@@ -933,6 +948,19 @@ button.mvc.top .mvn{color:var(--teal)}
     <div class="sub">[Q] / ESC kapat</div>
     <div id="frTabs" class="st-tabs"><button data-tab="w" class="on">SİLAHLAR</button><button data-tab="n">NPC'LER</button><button data-tab="p">PİLLER</button><button data-tab="c">KENDİ NPC'N</button><button data-tab="m">MODLAR</button></div>
     <div id="frBody"></div>
+  </div>
+</div>
+
+<div id="trOv" class="overlay hidden">
+  <div class="panel">
+    <button id="trX" class="ghost" title="Kapat">✕</button>
+    <h2>ATIŞ POLİGONU</h2>
+    <div class="sub" id="trSub"></div>
+    <div id="trRes"></div>
+    <h4 class="frh">ANTRENMAN</h4>
+    <div id="trDrills" class="frgrid trgrid"></div>
+    <h4 class="frh">SİLAHLAR · bedava, yedek mermi sınırsız</h4>
+    <div id="trW" class="frgrid"></div>
   </div>
 </div>
 
@@ -3008,7 +3036,7 @@ const VC = {
     const p = S.pmap[id], me = S.pmap[G.myId]; if (!p || !me) return [0, 0];
     const ally = p.team === me.team;
     if (!p.alive || !me.alive) return ally ? [0.8, 0] : [0, 0];             // ölüler yalnızca takımıyla konuşur
-    if (!ally && vcInSpawn(p)) return [0, 0];                                // doğuş alanındaki konuşma dışarı sızmaz
+    if (!ally && vcInSpawn(p) && !dmOn()) return [0, 0];                     // doğuş alanındaki konuşma dışarı sızmaz (deathmatch'te doğuş alanı yok)
     const L = audioListener(), d = dist(L.x, L.y, p.x, p.y);
     if (d >= this.FAR) return [0, 0];                                        // belli mesafeden sonra kesilir
     let g = d <= this.NEAR ? 1 : Math.pow((this.FAR - d) / (this.FAR - this.NEAR), 1.6);
@@ -3064,7 +3092,7 @@ function vcAudible(from, to) {
   const a = S.pmap[from], b = S.pmap[to]; if (!a || !b) return false;
   const ally = a.team === b.team;
   if (!a.alive || !b.alive) return ally;
-  if (!ally && vcInSpawn(a)) return false;
+  if (!ally && vcInSpawn(a) && !dmOn()) return false;
   return dist(a.x, a.y, b.x, b.y) < VC.FAR + 250 || !b.alive;
 }
 /* host: istemciden gelen ses paketi → kendin dinle + duyabilecek diğer oyunculara ilet */
@@ -5275,6 +5303,7 @@ function emitFx(o) { o.k = 'fx'; emit(o); }
 
 function createGame(roster, cfg) {
   if (cfg.mode === 'pk') { pkCreate(roster, cfg); return; } // PARKUR modu (03b)
+  if (cfg.mode === 'tr') { trCreate(roster, cfg); return; } // ATIŞ POLİGONU (03g)
   loadMap(cfg.map || 0);
   S = newState(cfg);
   for (const r of roster) { const p = makePlayer(r); S.players.push(p); S.pmap[p.id] = p; }
@@ -5356,6 +5385,7 @@ function endRound(win, reason) {
 function hostTick(dt) {
   if (S.vote) voteTick(); // oylama süresi (03e) — her modda
   if (PKMAP && pkOn()) { pkHostTick(dt); return; }
+  if (S.tr) { trHostTick(dt); return; } // atış poligonu (03g)
   if (arOn()) { arHostTick(dt); return; } // arena modları (03c)
   S.time += dt;
   for (const p of S.players) if (p.ctrl === 'bot') botUpdate(p, dt);
@@ -5445,12 +5475,14 @@ function playerSpeed(p, inp) {
   if (p.modSpd) s *= p.modSpd; // JavaScript modu: hız (08d)
   return s;
 }
-function barrierFor(p) { const t = PKMAP ? T_ATK : sideOf(p.team) === 'atk' ? T_ATK : T_DEF; return (tx, ty) => tileAt(tx, ty) !== t; }
+function barrierFor(p) {
+  if (dmOn()) return null; // deathmatch: herkes haritanın her yerinde doğar (geri sayımda zaten yürünmez)
+  const t = PKMAP ? T_ATK : sideOf(p.team) === 'atk' ? T_ATK : T_DEF; return (tx, ty) => tileAt(tx, ty) !== t; }
 function movePlayer(p, dt, inp) {
   if (!p.alive) { p.spd = 0; return; }
   let mx = inp.mvx || 0, my = inp.mvy || 0;
   const l = Math.hypot(mx, my); if (l > 1) { mx /= l; my /= l; }
-  if (p.st.knock > 0 || inp.use || S.phase === 'over' || p.plantT > 0 || p.defT > 0) { mx = 0; my = 0; }
+  if (p.st.knock > 0 || inp.use || S.phase === 'over' || p.plantT > 0 || p.defT > 0 || (S.phase === 'buy' && dmOn())) { mx = 0; my = 0; } // deathmatch geri sayımı: yerinde bekle
   // zıplama: giriş sayacı değişince ve yerdeyken (parkurda zemin, altındaki bloğun üstü olabilir)
   const pk = !!PKMAP, g0 = pk ? pkGround(p.x, p.y) : 0;
   if ((inp.jc | 0) !== (p.lastJc | 0)) {
@@ -5569,6 +5601,7 @@ function calcSpread(p, w) {
 function fireWeapon(p, wid, w) {
   const am = p.ammo[wid]; am.mag--;
   p.fireCD = 1 / w.rate; p.lastShot = S.time; p.shotN++;
+  if (S.tr) trShot(p); // poligon: atış sayısı (03g)
   const spr = calcSpread(p, w);
   let a = p.ang + gauss() * spr;
   let pt = (p.pitch || 0) + gauss() * spr * 0.85 + (w.vk || 0) * Math.min(p.shotN - 1, 10);
@@ -5588,6 +5621,7 @@ function swingSword(p, heavy) {
   if (PKMAP) { pkSwing(p, heavy); return; } // parkur: iter / barikat kırar, hasar vermez
   const w = swordStats(p); // kılıç seviyesine göre hasar/hız/menzil
   p.fireCD = 1 / (heavy ? w.heavyRate : w.rate); p.lastShot = S.time;
+  if (S.tr) trShot(p);
   if (p.st.invis) delete p.st.invis;
   let best = null, bd = 1e9;
   for (const t of S.players) {
@@ -5753,10 +5787,11 @@ function switchSlot(p, s) {
 
 /* ---------- HASAR / ÖLÜM ---------- */
 function damage(t, amt, att, src, hs, quiet, bp) {
-  if (!t || !t.alive || S.phase === 'buy' || S.phase === 'over' || PKMAP) return;
+  if (!t || !t.alive || S.phase === 'buy' || S.phase === 'over' || PKMAP || (S.phase === 'end' && dmOn())) return; // deathmatch bitince sıralama donar
   if (t.prot && S.time < t.prot) return; // arena: yeniden doğuş koruması
   if (att && att.admDmg > 1 && att !== t) amt *= att.admDmg; // admin: atak gücü çarpanı
   amt = Math.round(amt); if (amt <= 0) return;
+  if (S.tr) trOnDamage(t, att, hs, src); // poligon: isabet / kafa / tepki (03g)
   let rem = amt;
   const pierce = src === 'blade' || src === 'bomb' || src === 'railgun' || src === 'admin', real = Math.min(amt, Math.max(0, Math.ceil(t.hp) + (pierce ? 0 : Math.max(0, t.armor)))); // gerçekten giden hasar (can + zırh kadar)
   if (pierce) rem = 9999;
@@ -6529,15 +6564,16 @@ function pkBotUpdate(p, dt) {
           yer değiştirir; bölgede tek başına bulunan takım puan toplar,
           100 puana ilk ulaşan kazanır. Bölge çekişmeliyse kimse puan almaz.
         SERBEST ('fr', 03d): görev ve süre yok; spawn menüsü, NPC'ler, pill.
+        DEATHMATCH ('dm', 03h): herkes herkese karşı, 30 öldürmeye ilk ulaşan kazanır.
         Ortak: bomba / mağaza / yetenek yok, ölünce birkaç saniyede yeniden
         doğulur (kısa doğuş koruması), süre dolarsa önde olan kazanır.
    ===================================================================== */
 const GG_ORDER = ['spectre', 'vandal', 'phantom', 'operator', 'railgun', 'sheriff', 'classic', 'sword'];
 const AR_TIME = 480, AR_COUNT = 5, SN_WIN = 100, SN_RATE = 0.65, SN_MOVE = 40, SN_R = 3.4 * TILE, AR_PROT = 1.8;
-const AR_RESPAWN = { gg: 2.5, sn: 4, fr: 3 };
-function arMode() { return S && S.cfg && (S.cfg.mode === 'gg' || S.cfg.mode === 'sn' || S.cfg.mode === 'fr') ? S.cfg.mode : null; }
+const AR_RESPAWN = { gg: 2.5, sn: 4, fr: 3, dm: 2.2 };
+function arMode() { return S && S.cfg && (S.cfg.mode === 'gg' || S.cfg.mode === 'sn' || S.cfg.mode === 'fr' || S.cfg.mode === 'dm') ? S.cfg.mode : null; }
 function arOn() { return !!arMode(); }
-const AR_NAMES = { gg: 'SİLAH YARIŞI', sn: 'SÜPERNOVA', fr: 'SERBEST' };
+const AR_NAMES = { gg: 'SİLAH YARIŞI', sn: 'SÜPERNOVA', fr: 'SERBEST', dm: 'DEATHMATCH' };
 /* SÜPERNOVA bölge adayları: iki bölge merkezi, harita ortası ve aralarındaki noktalar */
 function snSpots() {
   if (MAPDATA._snSpots) return MAPDATA._snSpots;
@@ -6577,6 +6613,7 @@ function arSetup() {
   }
   if (m === 'sn') snMoveZone(true);
   if (m === 'fr') frSetup();
+  if (m === 'dm') dmSetup(); // herkes kendi takımı, dağınık başlangıç (03h)
 }
 function snMoveZone(first) {
   const A = S.arena, sp = snSpots();
@@ -6587,9 +6624,10 @@ function snMoveZone(first) {
 }
 /* doğuş: takımın doğuş noktalarından, düşmanlardan en uzak olanı */
 function arRespawn(p) {
-  const side = sideOf(p.team), list = MAPDATA.spawns[side];
+  const dm = arMode() === 'dm';
   let best = null, bd = -1;
-  for (const s of shuffle(list.slice()).slice(0, 6)) {
+  if (dm) best = dmSpawnSpot(p); // deathmatch: haritanın herhangi bir yerinde, rakiplerden uzak ve görülmeyen nokta (03h)
+  else for (const s of shuffle(MAPDATA.spawns[sideOf(p.team)].slice()).slice(0, 6)) {
     const c = tc(s[0], s[1]); let nd = 1e9;
     for (const o of S.players) if (o.alive && o.team !== p.team) nd = Math.min(nd, dist(o.x, o.y, c.x, c.y));
     if (nd > bd) { bd = nd; best = c; }
@@ -6598,7 +6636,7 @@ function arRespawn(p) {
   p.alive = true; p.hp = 100; p.armor = 0; p.st = {}; p.imp = null; p.vx = 0; p.vy = 0; p.jz = 0; p.jvz = 0; p.crouch = false; p.dotAcc = {};
   p.fireCD = 0; p.bloom = 0; p.zoneSlow = 1; p.zoneFire = 1; p.rebirth = null; p.respawnAt = 0; p.prot = S.time + AR_PROT;
   setPos(p, f.x, f.y);
-  p.ang = Math.atan2(MAPDATA.sites.A.center[1] * TILE - f.y, MAPDATA.sites.A.center[0] * TILE - f.x); p.input = blankInput(); p.input.ang = p.ang; p.input.fp = p.lastFp; p.input.jc = p.lastJc;
+  p.ang = dm ? Math.atan2(WH / 2 - f.y, WW / 2 - f.x) : Math.atan2(MAPDATA.sites.A.center[1] * TILE - f.y, MAPDATA.sites.A.center[0] * TILE - f.x); p.input = blankInput(); p.input.ang = p.ang; p.input.fp = p.lastFp; p.input.jc = p.lastJc;
   arLoadout(p);
   if (arMode() === 'fr') modEvent({ e: 'spawn', id: p.id });
   S.corpses = S.corpses.filter(c => c.id !== p.id);
@@ -6610,6 +6648,7 @@ function arOnKill(t, att, src) {
   const m = arMode();
   t.respawnAt = S.time + AR_RESPAWN[m];
   if (m === 'fr') { t.pill = ''; modEvent({ e: 'kill', a: att ? att.id : null, v: t.id }); }
+  if (m === 'dm') { dmOnKill(t, att); return; } // öldürme sınırı (03h)
   if (m !== 'gg' || S.phase !== 'live') return;
   if (src === 'sword' && t.ggL > 0 && att && att.team !== t.team) { t.ggL--; emit({ k: 'msg', small: t.name + ' kılıçla bir seviye geri düştü' }); }
   if (!att || att === t || att.team === t.team) return;
@@ -6624,6 +6663,7 @@ function arFinish(team, why) {
   const A = S.arena;
   A.win = team;
   S.phase = 'end'; S.phaseT = END_TIME;
+  if (A.m === 'dm') A.rk = dmRank(true).map(p => p.id); // son sıralama: istemciler ve izleyiciler aynısını gösterir (03h)
   S.score = arScores();
   S.matchWinner = team;
   S.lastResult = { win: team, reason: 'arena' };
@@ -6633,6 +6673,7 @@ function arFinish(team, why) {
 function arScores() {
   const A = S.arena;
   if (A.m === 'sn') return [Math.floor(A.sc[0]), Math.floor(A.sc[1])];
+  if (A.m === 'dm') { const r = dmRank(); return [r[0] ? r[0].kills : 0, r[1] ? r[1].kills : 0]; } // lider ve ikinci
   if (A.m === 'fr') return [0, 1].map(t => S.players.filter(p => p.team === t).reduce((a, p) => a + p.kills, 0));
   const best = t => Math.max(0, ...S.players.filter(p => p.team === t).map(p => ggLv(p) + 1));
   return [best(0), best(1)];
@@ -6673,7 +6714,8 @@ function arHostTick(dt) {
       if (A.zt <= 0 && S.phase === 'live') snMoveZone(false);
     }
     S.score = arScores();
-    if (S.phase === 'live' && S.phaseT <= 0) {
+    if (S.phase === 'live' && S.phaseT <= 0 && m === 'dm') dmTimeUp(); // en çok öldüren (03h)
+    else if (S.phase === 'live' && S.phaseT <= 0) {
       const sc = arScores();
       arFinish(sc[0] > sc[1] ? 0 : sc[1] > sc[0] ? 1 : -1, 'Süre doldu');
     }
@@ -6722,6 +6764,7 @@ function arDrawMinimap(P, s, me) {
 /* üst çubuk yerine arena paneli */
 function arTopBar(me) {
   const A = S.arena, mt = me ? me.team : 0, et = 1 - mt, cx = W / 2, y = IS_TOUCH ? tT(46) : 10;
+  if (A.m === 'dm') { dmTopBar(me); return; } // sıran / öldürmen / liderin öldürmesi / süre (08l)
   if (A.m === 'fr') { // serbest: süre/skor yok, yalnızca mod adı ve kısa yardım
     panel(cx - 90, y, 180, 44, 0.9);
     txt('SERBEST', cx, y + 17, 20, PAL.gold, 'center');
@@ -7139,6 +7182,7 @@ function hostPing(p, d) {
 function hostRadio(p, i) {
   i = i | 0; const R0 = RADIO[i];
   if (!commOk(p) || !R0) return;
+  if (dmOn() || trOn()) { commDeny(p, 'r', 'TELSİZ YOK — TAKIM YOK'); return; } // deathmatch / poligon: herkes tek
   const t = S.time, q = p._rq || (p._rq = []);
   while (q.length && t - q[0] > RADIO_WIN) q.shift();
   if (q.length >= RADIO_MAX || (q.length && t - q[q.length - 1] < RADIO_GAP)) { commDeny(p, 'r', 'TELSİZ: BİRAZ BEKLE'); return; }
@@ -7180,7 +7224,7 @@ function sprayAim(p, ang, pt) {
 }
 function hostSpray(p, d) {
   if (!commOk(p) || !p.alive || !d) return;
-  const arena = arOn();
+  const arena = arOn() || trOn();
   if (!arena && p._sprR === S.round) { commDeny(p, 's', 'SPREY: BU RAUNT KULLANDIN'); return; }
   if (arena && S.time - (p._sprT === undefined ? -99 : p._sprT) < SPRAY_CD) { commDeny(p, 's', 'SPREY: ' + Math.ceil(SPRAY_CD - (S.time - p._sprT)) + ' SN SONRA'); return; }
   const A = commAng(d, p), r = sprayAim(p, A.ang, A.pt);
@@ -7201,6 +7245,345 @@ Object.assign(EN_EXACT, {
   'Bekleyin': 'Hold on', 'Anlaşıldı': 'Roger that', 'Teşekkürler': 'Thanks', 'Bomba bende': 'I have the bomb', 'Geri çekilin': 'Fall back'
 });
 EN_RULES.push([/^SPREY: (\d+) SN SONRA$/, 'SPRAY: IN $1 S']);
+
+/* =====================================================================
+   03g · ATIŞ POLİGONU ('tr', yalnızca tek oyunculu)
+        Seçilen normal haritada oyuncunun önünde (görüş hattında) farklı
+        uzaklıklarda hedefler belirir: oyuncu modeliyle çizilen, ateş etmeyen
+        mankenler (duran / sağa-sola kayan / zıplayan). Kafa isabeti kafa sayılır.
+        Bütün silahlar bedava (poligon menüsü: mağaza tuşu / POLİGON düğmesi /
+        kolda ←), yedek mermi bitmez, yetenekler kısa sürede yeniden dolar.
+        Antrenmanlar: SERBEST ATIŞ (sonsuz) · 30 HEDEF (30 öldürme süresi) ·
+        REFLEKS (rastgele yerde, rastgele anda beliren hedef: tepki süresi) ·
+        TAKİP (45 sn hızlı hareket eden hedefler). Bitince sonuç paneli; en iyi
+        sonuçlar bu cihazda (localStorage 'spk_range'). Gems yok.
+        Arayüz (menü, HUD, sonuç): 08k.
+   ===================================================================== */
+const TR_N = 6, TR_ABIL = 4, TR_ULT = 12, TR_CD = 3, TR_RES = 999;
+const TR_RX_N = 15, TR_RX_MIN = 10, TR_RX_LIFE = 2.5, TR_TK_TIME = 45, TR_K30 = 30;
+/* act: aynı anda hedef sayısı · mv: hareketli hedef oranı · best: rekor yönü */
+const TR_DRILLS = {
+  free: { n: 'SERBEST ATIŞ', d: 'Sonsuz hedef · duran ve hareketli · istediğin silahla ısın', act: 5, mv: 0.35 },
+  k30: { n: '30 HEDEF', d: '30 hedefi en kısa sürede vur', act: 4, mv: 0.3, best: 'min' },
+  rx: { n: 'REFLEKS', d: '15 hedef rastgele yerde, rastgele anda belirir · tek isabet yeter', act: 1, mv: 0, best: 'min' },
+  tk: { n: 'TAKİP', d: '45 sn · hızlı hareket eden hedefler · en çok öldürme', act: 3, mv: 1, best: 'max' }
+};
+const TR_ORDER = ['free', 'k30', 'rx', 'tk'];
+function trOn() { return !!(S && S.cfg && S.cfg.mode === 'tr'); }
+function trMe() { return S ? S.pmap[G.myId] : null; }
+
+/* haritanın yürünebilir, etrafı açık karo merkezleri (saldıran doğuşundan ulaşılabilen) — poligon hedefleri ve
+   deathmatch doğuşları (03h) için; harita başına bir kez */
+function mapSpots() {
+  if (MAPDATA._spots) return MAPDATA._spots;
+  const s0 = MAPDATA.spawns.atk[0], seen = new Uint8Array(MW * MH), q = [], out = [], all = [];
+  const st = s0 ? s0[1] * MW + s0[0] : -1;
+  if (st >= 0 && !solidT(s0[0], s0[1])) { seen[st] = 1; q.push(st); }
+  for (let h = 0; h < q.length; h++) {
+    const i = q[h], x = i % MW, y = (i / MW) | 0, c = tc(x, y);
+    all.push({ x: c.x, y: c.y });
+    if (!circleHits(c.x, c.y, PR + 30)) out.push({ x: c.x, y: c.y }); // 4 komşusu da boş: duvara yapışık değil
+    for (const [dx, dy] of DIRS8) {
+      if (dx && dy) continue;
+      const nx = x + dx, ny = y + dy; if (nx < 0 || ny < 0 || nx >= MW || ny >= MH) continue;
+      const j = ny * MW + nx; if (seen[j] || solidT(nx, ny)) continue;
+      seen[j] = 1; q.push(j);
+    }
+  }
+  if (out.length < 12) for (let y = 1; y < MH - 1 && out.length < 12; y++) for (let x = 1; x < MW - 1; x++) if (!solidT(x, y)) { const c = tc(x, y); out.push({ x: c.x, y: c.y }); } // yedek
+  return (MAPDATA._spots = out.length >= 12 ? out : all.length ? all : out);
+}
+
+/* ---------- KURULUM ---------- */
+function trCreate(roster, cfg) {
+  loadMap(cfg.map || 0);
+  S = newState(cfg);
+  for (const r of roster) { const p = makePlayer(r); S.players.push(p); S.pmap[p.id] = p; }
+  const ags = shuffle(AGENT_IDS.slice());
+  for (let i = 0; i < TR_N; i++) { // hedef havuzu: ateş etmeyen mankenler (2. takım)
+    const p = makePlayer({ id: 'tg' + i, name: 'HEDEF ' + (i + 1), team: 1, agent: ags[i % ags.length], bot: true });
+    p.ai = null; p.alive = false; p.hp = 0; p.tg = { live: false, at: 1e9, dieT: 0 };
+    S.players.push(p); S.pmap[p.id] = p;
+  }
+  HIST.length = 0;
+  S.round = 1; S.phase = 'live'; S.phaseT = 1e9; S.cfg.ff = false;
+  S.cards = null; S.rb = []; S.orbs = []; S.heal = []; S.plan = null;
+  S.trAb = { q: 0, e: 0, x: 0 };
+  for (const p of S.players) if (!p.tg) { trPlace(p); p.slot = 1; }
+  const me = trMe(); if (me && typeof LOOK !== 'undefined') { LOOK.yaw = me.ang; LOOK.pitch = 0; }
+  trStart('free', true);
+}
+/* oyuncu: saldıran doğuşunda, harita ortasına bakarak; tam can, tüfek + tabanca, yetenekler dolu */
+function trPlace(p) {
+  const sp = MAPDATA.spawns.atk[0], c = tc(sp[0], sp[1]), f = findFree(c.x, c.y, PR);
+  p.alive = true; p.hp = 100; p.armor = 0; p.st = {}; p.imp = null; p.jz = 0; p.jvz = 0; p.crouch = false; p.dotAcc = {}; p.rebirth = null;
+  p.fireCD = 0; p.bloom = 0; p.zoneSlow = 1; p.zoneFire = 1; p.reloadT = 0; p.switchT = 0; p.scoped = false; p.hasBomb = false; p.kit = false;
+  setPos(p, f.x, f.y);
+  p.ang = Math.atan2(WH / 2 - f.y, WW / 2 - f.x); p.pitch = 0;
+  p.input = blankInput(); p.input.ang = p.ang; p.input.fp = p.lastFp; p.input.jc = p.lastJc;
+  if (!p.primary) p.primary = 'vandal';
+  if (!p.secondary) p.secondary = 'classic';
+  for (const id of [p.primary, p.secondary]) if (!p.ammo[id]) p.ammo[id] = { mag: WEAPONS[id].mag, res: TR_RES };
+  const ag = AGENTS[p.agent]; p.ch = { q: ag.q.max, e: ag.e.max }; p.ult = ag.x.pts;
+}
+/* poligon menüsünden silah: elde olur, şarjör dolu (kılıç dahil) */
+function trEquip(wid) {
+  const me = trMe(), w = WEAPONS[wid]; if (!trOn() || !me || !w || w.hidden) return false;
+  if (wid === 'sword') me.slot = 3;
+  else if (w.slot === 1) { me.primary = wid; me.slot = 1; }
+  else { me.secondary = wid; me.slot = 2; }
+  if (!w.melee) me.ammo[wid] = { mag: w.mag, res: TR_RES };
+  me.reloadT = 0; me.switchT = 0.3; me.scoped = false; me.pend = false;
+  emit({ k: 'buy', id: me.id });
+  return true;
+}
+
+/* ---------- ANTRENMAN ---------- */
+function trNew(d) {
+  return { d, st: 'cd', cd: TR_CD, t: 0, shots: 0, hitShots: 0, hitShot: -1, hits: 0, hs: 0, kills: 0, rxSum: 0, rxCnt: 0, rxN: 0, rxMiss: 0, res: null, dead: 0 };
+}
+/* antrenmanı (yeniden) başlat: hedefler temizlenir, istatistikler sıfırlanır, 3 sn geri sayım (now: hemen) */
+function trStart(d, now) {
+  if (!S) return;
+  const R = S.tr = trNew(TR_DRILLS[d] ? d : 'free');
+  if (now) { R.st = 'run'; R.cd = 0; }
+  for (const p of S.players) if (p.tg) trHide(p, true);
+  return R;
+}
+function trHide(p, corpse) {
+  p.alive = false; p.hp = 0; p.st = {}; p.input = blankInput();
+  const T = p.tg; T.live = false; T.at = 1e9;
+  if (corpse) { T.dieT = 0; S.corpses = S.corpses.filter(c => c.id !== p.id); }
+}
+/* oyuncunun önünde, [d0, d1] uzaklıkta, bakış yönüne ±cone, görüş hattında boş nokta: bulamazsa uzaklık ve açı
+   gevşer; loose ise (oyuncu uzun süre duvara bakıyor) açı koşulu da kalkar */
+function trSpot(me, d0, d1, cone, loose) {
+  const L = mapSpots(), yaw = me.ang, eh = eyeOf(me), n = loose ? 220 : 160;
+  for (let k = 0; k < n; k++) {
+    const rl = k < 80 ? 0 : k < 160 ? 1 : 2;
+    const c = L[(Math.random() * L.length) | 0], dx = c.x - me.x, dy = c.y - me.y, d = Math.hypot(dx, dy);
+    if (d < d0 * (rl ? 0.6 : 1) || d > d1 * (1 + rl * 0.6)) continue;
+    if (rl < 2 && Math.abs(angDiff(yaw, Math.atan2(dy, dx))) > cone * (1 + rl * 0.6)) continue;
+    let near = false; for (const o of S.players) if (o !== me && o.alive && dist2(o.x, o.y, c.x, c.y) < 110 * 110) { near = true; break; }
+    if (near) continue;
+    if (!losClear(me.x, me.y, c.x, c.y, true, eh, 46)) continue;
+    const f = findFree(c.x + rand(-16, 16), c.y + rand(-16, 16), PR);
+    return f;
+  }
+  return null;
+}
+function trSpawn(p, R) {
+  const me = trMe(); if (!me || !me.alive) return false;
+  const rx = R.d === 'rx', tk = R.d === 'tk', D = TR_DRILLS[R.d];
+  const f = trSpot(me, rx ? 320 : 300, rx ? 1300 : tk ? 1150 : 1900, rx ? 0.5 : tk ? 0.85 : 1.0, (p.tg.fails | 0) > (rx ? 8 : 3));
+  if (!f) { p.tg.fails = (p.tg.fails | 0) + 1; return false; }
+  p.alive = true; p.hp = rx ? 1 : 100; p.armor = 0; p.st = {}; p.dotAcc = {}; p.imp = null; p.jz = 0; p.jvz = 0; p.crouch = false;
+  p.prot = 0; p.respawnAt = 0; p.rebirth = null; p.slot = 2; p.scoped = false;
+  setPos(p, f.x, f.y);
+  const a = Math.atan2(me.y - f.y, me.x - f.x);
+  p.ang = a; p.pitch = 0; p.input = blankInput(); p.input.ang = a; p.input.jc = p.lastJc;
+  const mv = !rx && (tk || Math.random() < D.mv);
+  p.tg = { live: true, at: 1e9, dieT: 0, t0: S.time, hitT: undefined, mv, ux: -Math.sin(a), uy: Math.cos(a), dir: Math.random() < 0.5 ? -1 : 1,
+    ax: f.x, ay: f.y, amp: tk ? rand(120, 260) : rand(80, 200), sw: S.time + rand(0.5, 1.4), rev: S.time, sp: tk ? 1 : rand(0.5, 0.85), jT: S.time + rand(1.2, 3) };
+  S.corpses = S.corpses.filter(c => c.id !== p.id);
+  if (!rx) emitFx({ t: 'rebirth', x: r1(f.x), y: r1(f.y), x2: r1(f.x), y2: r1(f.y) });
+  return true;
+}
+/* hedef hareketi: hep oyuncuya bakar; hareketliler eksen üzerinde sağa-sola kayar (TAKİP'te zıplar da) */
+function trMove(p, R) {
+  const T = p.tg, inp = p.input, me = trMe();
+  inp.mvx = 0; inp.mvy = 0; inp.fire = false; inp.walk = false;
+  if (me) { const a = Math.atan2(me.y - p.y, me.x - p.x); p.ang = a; inp.ang = a; }
+  if (!T.mv) return;
+  const off = (p.x - T.ax) * T.ux + (p.y - T.ay) * T.uy, now = S.time;
+  let flip = (off > T.amp && T.dir > 0) || (off < -T.amp && T.dir < 0) || now > T.sw;
+  if (!flip && now - T.rev > 0.3 && p.spd < 20) flip = true; // duvara / başka hedefe takıldı
+  if (flip) { T.dir = off > T.amp ? -1 : off < -T.amp ? 1 : -T.dir; T.sw = now + rand(0.35, R.d === 'tk' ? 1.1 : 1.7); T.rev = now; }
+  inp.mvx = T.ux * T.dir * T.sp; inp.mvy = T.uy * T.dir * T.sp;
+  if (R.d === 'tk' && now > T.jT) { inp.jc = (p.lastJc + 1) | 0; T.jT = now + rand(1.4, 3.4); }
+}
+
+/* ---------- ANA ADIM (tek oyunculu) ---------- */
+function trHostTick(dt) {
+  const R = S.tr, me = trMe();
+  S.time += dt;
+  if (R.st === 'cd') { R.cd -= dt; if (R.cd <= 0) { R.st = 'run'; R.cd = 0; AU.play('lockbeep'); } }
+  else if (R.st === 'run') R.t += dt;
+  for (const p of S.players) if (p.tg && p.tg.live && p.alive) trMove(p, R);
+  updateZones(dt);
+  for (const p of S.players) updateStatus(p, dt);
+  for (const p of S.players) if (p.alive) movePlayer(p, dt, p.input);
+  separatePlayers();
+  for (const p of S.players) updateCombat(p, dt);
+  updateProjectiles(dt); updateDeps(dt); updateBeams(dt); updateTWalls(dt);
+  updateOrbs(); updateHeal(dt);
+  if (me) trSelf(me, dt);
+  trTargets(R);
+  recordHistory();
+}
+/* oyuncu: yedek mermi bitmez, yetenekler kısa sürede dolar; bir şey öldürürse hemen geri gelir */
+function trSelf(me, dt) {
+  const R = S.tr, A = S.trAb;
+  if (!me.alive) { if (!R.dead) R.dead = S.time + 1.5; else if (S.time >= R.dead) { R.dead = 0; trPlace(me); } return; }
+  for (const k in me.ammo) me.ammo[k].res = TR_RES;
+  const ag = AGENTS[me.agent];
+  for (const k of ['q', 'e']) {
+    if (me.ch[k] >= ag[k].max) { A[k] = 0; continue; }
+    A[k] += dt; if (A[k] >= TR_ABIL) { A[k] = 0; me.ch[k] = ag[k].max; }
+  }
+  if (me.ult >= ag.x.pts) A.x = 0;
+  else { A.x += dt; if (A.x >= TR_ULT) { A.x = 0; me.ult = ag.x.pts; } }
+}
+function trTargets(R) {
+  let n = 0;
+  for (const p of S.players) {
+    const T = p.tg; if (!T) continue;
+    if (T.live && !p.alive) { // vuruldu (killPlayer: ceset + öldürme akışı + öldürme efekti)
+      T.live = false; T.at = 1e9; T.dieT = S.time;
+      if (R.st === 'run') R.kills++;
+    }
+    if (T.dieT && S.time - T.dieT > 1.1) { T.dieT = 0; S.corpses = S.corpses.filter(c => c.id !== p.id); }
+    if (T.live && R.d === 'rx' && S.time - T.t0 > TR_RX_LIFE) { trHide(p, true); R.rxMiss++; showMsg(null, 'KAÇIRDIN', PAL.red); }
+    if (T.live || T.at < 1e9) n++;
+  }
+  if (R.st !== 'run') return;
+  if ((R.d === 'k30' && R.kills >= TR_K30) || (R.d === 'tk' && R.t >= TR_TK_TIME) || (R.d === 'rx' && R.rxN >= TR_RX_N && !n)) { trFinish(R); return; }
+  const want = R.d === 'rx' ? (R.rxN < TR_RX_N ? 1 : 0) : TR_DRILLS[R.d].act;
+  for (const p of S.players) {
+    if (n >= want) break;
+    const T = p.tg; if (!T || T.live || T.at < 1e9) continue;
+    T.at = S.time + (R.d === 'rx' ? rand(0.7, 2.1) : R.t < 0.2 ? n * 0.15 : rand(0.3, 0.8)); n++;
+    if (R.d === 'rx') R.rxN++;
+  }
+  for (const p of S.players) { const T = p.tg; if (T && !T.live && T.at <= S.time && !trSpawn(p, R)) T.at = S.time + 0.25; }
+}
+/* ateş / kılıç savuruşu (03 fireWeapon / swingSword) */
+function trShot(p) { const R = S.tr; if (R && R.st === 'run' && p.id === G.myId) R.shots++; }
+/* hasar (03 damage): yalnızca oyuncunun silah / kılıç isabetleri sayılır; ilk isabet = tepki süresi */
+function trOnDamage(t, att, hs, src) {
+  const R = S.tr, T = t.tg; if (!R || !T || !T.live || R.st !== 'run' || !att || att.id !== G.myId || !WEAPONS[src]) return;
+  R.hits++; if (hs && src !== 'sword') R.hs++;
+  if (R.hitShot !== R.shots) { R.hitShot = R.shots; R.hitShots++; }
+  if (T.hitT === undefined) { T.hitT = S.time; R.rxSum += (S.time - T.t0) * 1000; R.rxCnt++; }
+}
+function trStats(R) {
+  return { acc: R.shots ? Math.min(1, R.hitShots / R.shots) : 0, hsP: R.hits ? R.hs / R.hits : 0, rx: R.rxCnt ? Math.round(R.rxSum / R.rxCnt) : 0 };
+}
+/* en iyi sonuçlar (bu cihaz): k30 sn (az), rx ms (az), tk öldürme (çok) */
+function trBest() { try { const o = JSON.parse(localStorage.getItem('spk_range') || '{}'); return o && typeof o === 'object' ? o : {}; } catch (e) { return {}; } }
+function trBestSave(o) { try { localStorage.setItem('spk_range', JSON.stringify(o)); } catch (e) { } }
+function trFinish(R) {
+  R.st = 'done';
+  for (const p of S.players) if (p.tg) trHide(p, true);
+  const st = trStats(R), D = TR_DRILLS[R.d];
+  const val = R.d === 'k30' ? Math.round(R.t * 10) / 10 : R.d === 'rx' ? st.rx : R.kills;
+  const ok = R.d !== 'rx' || R.rxCnt >= TR_RX_MIN;
+  const B = trBest(), old = typeof B[R.d] === 'number' ? B[R.d] : null;
+  const rec = !!D.best && ok && (old === null || (D.best === 'min' ? val < old : val > old));
+  if (rec) { B[R.d] = val; trBestSave(B); }
+  R.res = { d: R.d, val, old, best: rec ? val : old, rec, ok, acc: st.acc, hsP: st.hsP, rx: st.rx, kills: R.kills, hits: R.hits, shots: R.shots, t: R.t, miss: R.rxMiss, n: R.rxCnt };
+  AU.play(rec ? 'win' : 'round');
+  if (typeof trShowResult === 'function') trShowResult(R.res); // sonuç paneli (08k)
+}
+
+/* =====================================================================
+   03h · DEATHMATCH ('dm'): HERKES HERKESE KARŞI (tek oyunculu botlarla + çok oyunculu)
+        Motor iki takım üzerine kurulu; deathmatch'te takım kimlikleri korunur ama
+        her oyuncu KENDİ takımıdır (team = kadrodaki sırası). Böylece "takım
+        arkadaşı mı?" diye bakan her yer (hasar, bot hedefi, mini harita, isim /
+        ana hat renkleri, öldürme akışı, ses, ping, sohbet) kendiliğinden "diğer
+        herkes rakip" olarak çalışır. Takımı 0/1 dizisi gibi kullanan yerler
+        (S.known, skor, spawn bariyeri, izleyici, lobi) burada / ilgili dosyada ele alınır.
+        Arena modu (03c): ölünce ~2 sn sonra rakiplerden uzak ve görülmeyen bir noktada
+        doğulur (kısa koruma), herkese tüfek + tabanca; mağaza, yetenek, bomba yok.
+        30 öldürmeye ilk ulaşan ya da 8 dakika sonunda en çok öldüren kazanır.
+        Gems: 1. = galibiyet, 2. ve 3. azaltılmış galibiyet, diğerleri yenilgi (+ öldürme).
+        Arayüz (üst çubuk, skor tablosu, maç sonu sıralaması, lobi): 08l.
+   ===================================================================== */
+const DM_KILLS = 30, DM_MAX = 10;
+Object.assign(GEM_REWARD, { dm2: 100, dm3: 70 }); // 2. ve 3. sıra (02h award)
+function dmOn() { return !!(S && S.cfg && S.cfg.mode === 'dm'); }
+/* takımsız modlar (parkur, deathmatch, poligon): telsiz yok */
+function soloOn() { return pkOn() || dmOn() || trOn(); }
+/* her oyuncu kendi takımı: takım kimliği = kadrodaki sıra (host ve istemcide aynı sıra) */
+function dmTeams(list) { list.forEach((p, i) => { p.team = i; }); }
+/* kadro: insanlar + bot doldurma (takım boyutu × 2, en fazla 10; doldurma kapalıysa en az 2 oyuncu) */
+function dmRoster(humans, cfg) {
+  const roster = humans.map(h => Object.assign({}, h)), names = shuffle(BOT_NAMES.slice());
+  const n = Math.max(2, roster.length, cfg.fill ? Math.min(DM_MAX, (cfg.teamSize | 0) * 2) : 0);
+  let bn = 0;
+  while (roster.length < n) {
+    const used = new Set(roster.map(r => r.agent).concat(cfg.bans || [])), free = AGENT_IDS.filter(a => !used.has(a));
+    roster.push({ id: 'b' + (++bn), name: names[(bn - 1) % names.length], team: 0, agent: pick(free.length ? free : AGENT_IDS), bot: true, cos: cosRandomBot() });
+  }
+  dmTeams(roster);
+  return roster;
+}
+/* arSetup sonunda (host): takımlar, bot bilgisi (takım başına), dağınık başlangıç noktaları */
+function dmSetup() {
+  const A = S.arena;
+  dmTeams(S.players);
+  S.known = S.players.map(() => ({}));
+  A.kl = A.kl || DM_KILLS; A.rk = null;
+  const placed = [];
+  for (const p of S.players) {
+    const c = dmFarSpot(placed), f = findFree(c.x, c.y, PR);
+    p.x = f.x; p.y = f.y; p.posVer++; p.vx = 0; p.vy = 0;
+    p.ang = Math.atan2(WH / 2 - f.y, WW / 2 - f.x); p.input.ang = p.ang;
+    placed.push(f);
+  }
+}
+/* başlangıç: yerleşmiş oyunculardan en uzak nokta */
+function dmFarSpot(pts) {
+  const L = mapSpots(); let best = L[0], bd = -1;
+  for (let k = 0; k < 28; k++) {
+    const c = L[(Math.random() * L.length) | 0]; let nd = 1e12;
+    for (const q of pts) nd = Math.min(nd, dist2(q.x, q.y, c.x, c.y));
+    if (nd > bd) { bd = nd; best = c; }
+  }
+  return best;
+}
+/* yeniden doğuş: canlı rakiplerden uzak, mümkünse hiçbirinin görmediği nokta */
+function dmSpawnSpot(p) {
+  const L = mapSpots(); let best = null, bs = -1e18;
+  for (let k = 0; k < 18; k++) {
+    const c = L[(Math.random() * L.length) | 0]; let nd = 1e9, seen = 0;
+    for (const o of S.players) {
+      if (o === p || !o.alive) continue;
+      const d = dist(o.x, o.y, c.x, c.y); if (d < nd) nd = d;
+      if (!seen && d < 2400 && losClear(o.x, o.y, c.x, c.y, true)) seen = 1;
+    }
+    const sc = Math.min(nd, 2600) - seen * 2000;
+    if (sc > bs) { bs = sc; best = c; }
+  }
+  return best || L[0];
+}
+/* sıralama: öldürme ↓, ölüm ↑, hasar ↓, kimlik — maç bitince host'un sırası (S.arena.rk) herkeste aynı */
+const DMR = { s: null, t: -9, L: [], rk: null, R: [] };
+function dmCmp(a, b) { return b.kills - a.kills || a.deaths - b.deaths || (b.dmg || 0) - (a.dmg || 0) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0); }
+function dmRank(fresh) {
+  const A = S.arena;
+  if (A && A.rk && A.rk.length) {
+    if (DMR.rk !== A.rk || DMR.s !== S) { DMR.rk = A.rk; DMR.s = S; DMR.R = A.rk.map(id => S.pmap[id]).filter(Boolean); for (const p of S.players) if (!DMR.R.includes(p)) DMR.R.push(p); DMR.t = -9; }
+    return DMR.R;
+  }
+  if (!fresh && DMR.s === S && Math.abs(S.time - DMR.t) < 0.2 && DMR.L.length === S.players.length) return DMR.L;
+  DMR.s = S; DMR.t = S.time; DMR.rk = null;
+  DMR.L = S.players.slice().sort(dmCmp);
+  return DMR.L;
+}
+/* süre doldu: en çok öldüren (eşitlikte az ölen) kazanır; tam eşitlik berabere */
+function dmTimeUp() {
+  const r = dmRank(true), a = r[0], b = r[1];
+  const w = a && (!b || a.kills > b.kills || (a.kills === b.kills && a.deaths < b.deaths)) ? a.team : -1;
+  arFinish(w, 'Süre doldu');
+}
+/* öldürme (arOnKill): sınıra ulaşan kazanır */
+function dmOnKill(t, att) {
+  if (S.phase !== 'live' || !att || att === t) return;
+  const kl = S.arena.kl || DM_KILLS;
+  if (att.kills >= kl) arFinish(att.team, kl + ' ÖLDÜRMEYE ULAŞTI');
+}
 
 /* =====================================================================
    04 · AJAN YETENEKLERİ (10 ajan × Q / E / X)
@@ -8528,7 +8911,7 @@ function selStart(players, cfg) {
     else selBroadcast();
   }, 250);
   selBroadcast();
-  if (cfg.mode === 'pk') { clearInterval(NET.selTimer); NET.selTimer = null; selFinish(); } // parkurda ajan seçimi yok (karakter görünüşü rastgele)
+  if (cfg.mode === 'pk' || cfg.mode === 'dm') { clearInterval(NET.selTimer); NET.selTimer = null; selFinish(); } // parkurda ve deathmatch'te ajan seçimi yok (yetenek yok: karakter görünüşü rastgele)
 }
 function selTaken(team, agent, exceptId) {
   if (banBanned(agent)) return true; // yasaklı ajanı kimse alamaz (06c)
@@ -8565,6 +8948,8 @@ function selFinish() {
 }
 const BOT_NAMES = ['Kuzgun', 'Atlas', 'Ege', 'Poyraz', 'Kor', 'Demir', 'Yıldız', 'Tufan', 'Alaz', 'Bora', 'Kaya', 'Sarp'];
 function buildRoster(humans, cfg) {
+  if (cfg.mode === 'dm') return dmRoster(humans, cfg); // herkes kendi takımı (03h)
+  if (cfg.mode === 'tr') return humans.map(h => Object.assign({}, h, { team: 0 })); // poligon: hedefler oyunun içinde (03g)
   const roster = humans.map(h => Object.assign({}, h));
   const names = shuffle(BOT_NAMES.slice());
   let bn = 0;
@@ -8615,7 +9000,7 @@ function makeSnapshot() {
     ob: S.orbs, cp: S.corpses, cd: S.cards || [], rb: (S.rb || []).map(r => r2(r.cd)), hl: (S.heal || []).map(h => h.cd > 0 ? 1 : 0), ev: S.evq.slice(),
     pk: S.pk ? { bk: S.pk.bk, fin: S.pk.fin, w: S.pk.winner, c: S.pk.champ, t0: r2(S.pk.t0) } : 0,
     np: S.npcs ? S.npcs.map(n => [n.id, n.k, r1(n.x), r1(n.y), Math.ceil(n.hp || 0)]) : 0, nk: pakMeta(S.npcK),
-    am: S.arena ? { m: S.arena.m, sc: S.arena.sc.map(r1), z: S.arena.z, zi: S.arena.zi, zt: r1(S.arena.zt), own: S.arena.own, win: S.arena.win } : 0,
+    am: S.arena ? { m: S.arena.m, sc: S.arena.sc.map(r1), z: S.arena.z, zi: S.arena.zi, zt: r1(S.arena.zt), own: S.arena.own, win: S.arena.win, kl: S.arena.kl || 0, rk: S.arena.rk || 0 } : 0, // + deathmatch: öldürme sınırı, son sıralama (03h)
     mr: rulesSnap(), // maç kuralları: uzatma, taktik mola, oylama (03e)
     sy: spraySnap(), // duvardaki spreyler (03f): geç gelen anlık görüntüde de görünür
     sv: specCount() // izleyici sayısı (skor tablosu, 06d)
@@ -9121,7 +9506,7 @@ function mvVote(m) {
 }
 
 /* ---------- AJAN YASAKLAMA ---------- */
-function banOn(cfg) { return !!(cfg && cfg.ban) && cfg.mode !== 'pk'; }
+function banOn(cfg) { return !!(cfg && cfg.ban) && cfg.mode !== 'pk' && cfg.mode !== 'dm' && cfg.mode !== 'tr'; } // parkur / deathmatch / poligon: yasaklama yok
 function banBanned(agent) { const s = NET.sel; return !!(s && s.bans && s.bans.includes(agent)); }
 /* selStart içinde: yasaklama evresiyle başla */
 function banInit(s) {
@@ -11294,9 +11679,9 @@ function handleEvent(ev) {
       const side = me ? sideOf(me.team) : 'atk';
       if (arOn()) { // arena modları: tek uzun raunt
         const m = arMode();
-        showMsg(AR_NAMES[m], m === 'gg' ? 'Her öldürmede sıradaki silah · kılıçla öldüren kazanır' : m === 'fr' ? 'Görev yok · dolaş · ' + (IS_TOUCH && !padOn() ? '[SPAWN]' : '[Q]') + ' spawn menüsü: silah, NPC, pill' : 'Parlayan bölgeyi tut · 100 puana ilk ulaşan kazanır', PAL.gold, 3.5);
+        showMsg(AR_NAMES[m], m === 'dm' ? 'Herkes herkese karşı · ilk ' + ((S.arena && S.arena.kl) || DM_KILLS) + ' öldürme kazanır' : m === 'gg' ? 'Her öldürmede sıradaki silah · kılıçla öldüren kazanır' : m === 'fr' ? 'Görev yok · dolaş · ' + (IS_TOUCH && !padOn() ? '[SPAWN]' : '[Q]') + ' spawn menüsü: silah, NPC, pill' : 'Parlayan bölgeyi tut · 100 puana ilk ulaşan kazanır', PAL.gold, 3.5);
         AU.play('round'); G.spec = null; UIS.deathBy = undefined; UIS.pings.length = 0; cmbReset();
-        LOOK.yaw = side === 'atk' ? -Math.PI / 2 : Math.PI / 2; LOOK.pitch = 0;
+        LOOK.yaw = m === 'dm' && me ? Math.atan2(WH / 2 - me.y, WW / 2 - me.x) : side === 'atk' ? -Math.PI / 2 : Math.PI / 2; LOOK.pitch = 0; // deathmatch: harita ortasına bak (03h)
         if (ev.n === 1 && G.running) cineStart('match');
         break;
       }
@@ -11310,7 +11695,7 @@ function handleEvent(ev) {
       if (ev.n === 1 && G.running) cineStart('match'); // maç başı sinematik giriş
       break;
     }
-    case 'go': showMsg(null, arOn() ? 'BAŞLADI — BARİYERLER KALKTI' : 'RAUNT BAŞLADI — BARİYERLER KALKTI', PAL.gold); AU.play('lockbeep'); break;
+    case 'go': showMsg(null, dmOn() ? 'BAŞLADI — HERKES RAKİP' : arOn() ? 'BAŞLADI — BARİYERLER KALKTI' : 'RAUNT BAŞLADI — BARİYERLER KALKTI', PAL.gold); AU.play('lockbeep'); break;
     case 'gg': {
       const p = S.pmap[ev.p];
       if (ev.p === G.myId) { showMsg(null, 'SİLAH ' + (ev.l + 1) + '/' + GG_ORDER.length + ' · ' + WEAPONS[GG_ORDER[ev.l]].name, PAL.gold); AU.play('buy'); }
@@ -11320,6 +11705,7 @@ function handleEvent(ev) {
     case 'rend': {
       if (!me && specOn()) { specRoundEnd(ev); break; } // izleyici: hangi takım kazandı (08j)
       const win = ev.w === myTeam();
+      if (ev.r === 'arena' && dmOn()) { dmRendMsg(ev, me); break; } // deathmatch: kazananın adı (08l)
       if (ev.r === 'arena') { const dr = ev.w === -1; showMsg(dr ? 'BERABERE' : win ? 'MAÇI KAZANDINIZ' : 'MAÇI KAYBETTİNİZ', ev.why || '', dr ? PAL.gold : win ? PAL.teal : PAL.red, 4); AU.play(win || dr ? 'win' : 'lose'); break; }
       showMsg(win ? 'RAUNDU KAZANDINIZ' : 'RAUNDU KAYBETTİNİZ', REASONS[ev.r] || '', win ? PAL.teal : PAL.red, 4);
       AU.play(win ? 'win' : 'lose');
@@ -11414,6 +11800,7 @@ function txt(s, x, y, size, col, align, weight) {
 }
 function drawTopBar(me) {
   if (arOn() && S.arena) { arTopBar(me); return; }
+  if (S.tr) { trTopBar(me); return; } // atış poligonu: antrenman, süre, isabet istatistikleri (08k)
   const mt = me ? me.team : 0, et = 1 - mt, cx = W / 2, y = IS_TOUCH ? tT(46) : 10; // dokunmatikte üstteki düğme sırasının altında
   const myScore = S.score[mt], enScore = S.score[et];
   panel(cx - 60, y, 120, 48, 0.9);
@@ -12038,6 +12425,8 @@ function drawCrosshair(me, v) {
   ctx.restore();
 }
 function drawScoreboard(me) {
+  if (dmOn() && S.arena) { dmBoard(me); return; } // deathmatch: tek sıralama (08l)
+  if (S.tr) { trBoard(); return; } // poligon: istatistikler ve en iyi sonuçlar (08k)
   const mt = me ? me.team : 0, w = Math.min(820, W - 40), x = W / 2 - w / 2;
   const rows = S.players.slice().sort((a, b) => (a.team === mt ? 0 : 1) - (b.team === mt ? 0 : 1) || b.kills - a.kills);
   const foot = sbFooter(), h = 70 + rows.length * 30 + 20 + (foot ? 22 : 0), y = H / 2 - h / 2;
@@ -12107,11 +12496,11 @@ function cineMatchShots() {
   const A = tc(...MAPDATA.sites.A.center), B = tc(...MAPDATA.sites.B.center), m = MAPS[CUR_MAP];
   const hi = clamp(big * 0.3, 1400, 2600);
   if (typeof arOn === 'function' && arOn()) {
-    const sn = arMode() === 'sn', Z = sn && S.arena && S.arena.z ? { x: S.arena.z.x, y: S.arena.z.y } : { x: cx, y: cz };
+    const sn = arMode() === 'sn', dm = arMode() === 'dm', Z = sn && S.arena && S.arena.z ? { x: S.arena.z.x, y: S.arena.z.y } : { x: cx, y: cz };
     return [
       { d: 2.6, p0: [cx - big * 0.42, hi * 1.05, cz + WH * 0.62], p1: [cx + big * 0.12, hi * 0.85, cz + WH * 0.58], l0: [cx, 0, cz - WH * 0.05], l1: [cx, 0, cz - WH * 0.1], title: m.name, sub: AR_NAMES[arMode()], col: PAL.white },
-      { d: 2.4, p0: [Z.x - 1100, 820, Z.y + 900], p1: [Z.x - 320, 480, Z.y + 640], l0: [Z.x, 40, Z.y], l1: [Z.x + 60, 40, Z.y], title: sn ? 'SÜPERNOVA BÖLGESİ' : 'SİLAH YARIŞI', sub: sn ? 'Bölgede kalan takım puan toplar · bölge yer değiştirir' : 'Her öldürmede sıradaki silah · son silah kılıç', col: PAL.gold },
-      { d: INTRO_TIME - 5, me: true, title: 'TAKIMLAR', col: PAL.teal }
+      { d: 2.4, p0: [Z.x - 1100, 820, Z.y + 900], p1: [Z.x - 320, 480, Z.y + 640], l0: [Z.x, 40, Z.y], l1: [Z.x + 60, 40, Z.y], title: sn ? 'SÜPERNOVA BÖLGESİ' : dm ? 'DEATHMATCH' : 'SİLAH YARIŞI', sub: sn ? 'Bölgede kalan takım puan toplar · bölge yer değiştirir' : dm ? 'Takım yok · herkes rakip · ölünce hemen yeniden doğarsın' : 'Her öldürmede sıradaki silah · son silah kılıç', col: PAL.gold },
+      { d: INTRO_TIME - 5, me: true, title: dm ? 'OYUNCULAR' : 'TAKIMLAR', col: PAL.teal }
     ];
   }
   return [
@@ -12182,16 +12571,17 @@ function drawCine(dt, me) {
     txt('Bitişe ilk varan raundu alır · düşersen kontrol noktasından devam', W / 2, H - bh - 18 * sm, Math.round(14 * sm), PAL.white, 'center', 'normal');
   } else if (s.me && CINE.kind === 'match') {
     // takımlar: solda kendi takımın, sağda rakip
-    const mt = me ? me.team : 0;
+    const mt = me ? me.team : 0, dm = dmOn(), half = Math.ceil(S.players.length / 2);
     for (const side of [0, 1]) {
-      const team = side ? 1 - mt : mt, ps = S.players.filter(p => p.team === team), x = side ? W - 40 * sm : 40 * sm, al = side ? 'right' : 'left', col = side ? TC.e : TC.a;
-      txt((side ? 'RAKİP' : 'TAKIMIN') + (arOn() ? '' : ' · ' + (sideOf(team) === 'atk' ? 'SALDIRAN' : 'SAVUNAN')), x, bh + 34 * sm, Math.round(15 * sm), col, al);
+      const team = side ? 1 - mt : mt, x = side ? W - 40 * sm : 40 * sm, al = side ? 'right' : 'left', col = side ? TC.e : TC.a;
+      const ps = dm ? S.players.slice(side ? half : 0, side ? S.players.length : half) : S.players.filter(p => p.team === team); // deathmatch: herkes iki sütunda
+      txt(dm ? (side ? '' : 'HERKES HERKESE KARŞI') : (side ? 'RAKİP' : 'TAKIMIN') + (arOn() ? '' : ' · ' + (sideOf(team) === 'atk' ? 'SALDIRAN' : 'SAVUNAN')), x, bh + 34 * sm, Math.round(15 * sm), col, al);
       ps.forEach((p, i) => txt(p.name + ' · ' + AGENTS[p.agent].name, x, bh + (62 + i * 24) * sm, Math.round(14 * sm), p.id === G.myId ? PAL.gold : PAL.white, al, 'normal'));
     }
     { const g = ctx.createLinearGradient(0, H - bh - 90 * sm, 0, H - bh); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,0.7)'); ctx.fillStyle = g; ctx.fillRect(0, H - bh - 90 * sm, W, 90 * sm); }
     if (arOn()) {
       txt(AR_NAMES[arMode()], W / 2, H - bh - 46 * sm, Math.round(30 * sm), PAL.gold, 'center');
-      txt(arMode() === 'gg' ? 'Her öldürmede yeni silah · kılıçla öldüren takım kazanır' : arMode() === 'fr' ? 'Görev yok · dolaş, NPC çıkar, pill kullan · ' + (IS_TOUCH && !padOn() ? '[SPAWN]' : '[Q]') + ' spawn menüsü' : 'Parlayan bölgeyi tut · 100 puana ilk ulaşan takım kazanır', W / 2, H - bh - 18 * sm, Math.round(14 * sm), PAL.white, 'center', 'normal');
+      txt(arMode() === 'dm' ? 'Herkes herkese karşı · ilk ' + ((S.arena && S.arena.kl) || DM_KILLS) + ' öldürme kazanır' : arMode() === 'gg' ? 'Her öldürmede yeni silah · kılıçla öldüren takım kazanır' : arMode() === 'fr' ? 'Görev yok · dolaş, NPC çıkar, pill kullan · ' + (IS_TOUCH && !padOn() ? '[SPAWN]' : '[Q]') + ' spawn menüsü' : 'Parlayan bölgeyi tut · 100 puana ilk ulaşan takım kazanır', W / 2, H - bh - 18 * sm, Math.round(14 * sm), PAL.white, 'center', 'normal');
     } else {
       txt('RAUNT 1 / ' + MATCH_ROUNDS, W / 2, H - bh - 46 * sm, Math.round(30 * sm), PAL.white, 'center');
       txt(me && sideOf(me.team) === 'atk' ? 'SALDIRI — Bombayı A veya B bölgesine kur' : 'SAVUNMA — Bölgeleri koru, bombayı imha et', W / 2, H - bh - 18 * sm, Math.round(14 * sm), me && sideOf(me.team) === 'atk' ? PAL.red : PAL.teal, 'center', 'normal');
@@ -13920,7 +14310,7 @@ function aimPoint(me) {
 /* Oyun içi fare imleci: oyun sırasında gizli, menü/mağaza/maç sonu açıkken görünür */
 function syncCursor() {
   const endOpen = !$('end').classList.contains('hidden');
-  document.body.classList.toggle('ovl', !!(UI.pauseOpen || UI.buyOpen || UI.frOpen || UI.admOpen || UI.setOpen || endOpen)); // spawn menüsü / admin paneli açıkken de imleç görünür
+  document.body.classList.toggle('ovl', !!(UI.pauseOpen || UI.buyOpen || UI.frOpen || UI.trOpen || UI.admOpen || UI.setOpen || endOpen)); // spawn menüsü / admin paneli açıkken de imleç görünür
 }
 /* Bağlantı durumu (lobi) */
 function uiNetStatus() {
@@ -14098,6 +14488,7 @@ function uiInit() {
   rulesInit(); // maç kuralları: oylama kutusu, menü düğmeleri (08h)
   kcInit(); // KILLCAM ayarı (07k)
   specInit(); // izleyici: katılma düğmesi, lobi, maç sonu LOBİYE DÖN (08j)
+  trInit(); // atış poligonu menüsü (08k)
   if (!glok) setTimeout(() => uiToast('WebGL başlatılamadı — tarayıcın 3D grafiği desteklemiyor olabilir.', true), 300);
   try { const n = localStorage.getItem('spk_name'); if (n) $('inName').value = n; } catch (e) { }
   $('btnSP').onclick = () => { AU.init(); AU.resume(); uiShow('scr-sp'); };
@@ -14158,19 +14549,20 @@ function uiInit() {
   $('spBan').onchange = () => { try { localStorage.setItem('spk_ban', $('spBan').value); } catch (e) { } };
   try { const rv = +localStorage.getItem('spk_rounds'); if (ROUND_OPTS.includes(rv)) $('spRounds').value = String(rv); } catch (e) { }
   const spNote = () => {
-    const pk = $('spMode').value === 'pk';
+    const am = $('spMode').value, pk = am === 'pk', dm = am === 'dm', tr = am === 'tr';
     $('spSideRow').style.display = $('spMapRow').style.display = $('spBanRow').style.display = pk ? 'none' : '';
-    $('spRoundsRow').style.display = $('spMode').value === 'bomb' ? '' : 'none'; // raunt sayısı yalnızca klasik modda
+    if (dm || tr) $('spSideRow').style.display = $('spBanRow').style.display = 'none'; // deathmatch / poligon: taraf ve yasaklama yok
+    $('spSize').parentNode.style.display = $('spDiff').parentNode.style.display = tr ? 'none' : ''; // poligonda bot yok
+    $('spRoundsRow').style.display = am === 'bomb' ? '' : 'none'; // raunt sayısı yalnızca klasik modda
     const rn = +$('spRounds').value || 20;
-    $('spSizeL').textContent = pk ? 'YARIŞÇI SAYISI' : 'TAKIM BOYUTU';
-    for (const o of $('spSize').options) o.textContent = pk ? (o.value * 2) + ' yarışçı' : o.value + 'v' + o.value;
-    const am = $('spMode').value;
-    $('spSub').textContent = pk ? 'Kılıçla engel yarışı · 5 raunt, her raunt farklı uzun parkur · bitişe ilk varan raundu alır' : am === 'gg' ? 'SİLAH YARIŞI · her öldürmede sıradaki silah · son silah kılıç: kılıçla ilk öldüren takım kazanır' : am === 'sn' ? 'SÜPERNOVA · parlayan bölge yer değiştirir · bölgeyi tutan takım puan toplar · 100 puan kazanır' : am === 'fr' ? 'SERBEST · görev ve süre yok · [Q] spawn menüsü: bedava silah, NPC, pill · arkadaşlarınla oynamak için ODA KUR' : 'Botlara karşı tam maç · ' + rn + ' raunt · ' + rn / 2 + '. rauntten sonra taraf değişir';
-    $('btnSpGo').textContent = pk ? 'PARKURA BAŞLA' : 'AJAN SEÇİMİ';
+    $('spSizeL').textContent = pk ? 'YARIŞÇI SAYISI' : dm ? 'OYUNCU SAYISI' : 'TAKIM BOYUTU';
+    for (const o of $('spSize').options) o.textContent = pk ? (o.value * 2) + ' yarışçı' : dm ? (o.value * 2) + ' oyuncu' : o.value + 'v' + o.value;
+    $('spSub').textContent = pk ? 'Kılıçla engel yarışı · 5 raunt, her raunt farklı uzun parkur · bitişe ilk varan raundu alır' : dm ? 'DEATHMATCH · herkes herkese karşı · ölünce 2 sn sonra yeniden doğarsın · ilk ' + DM_KILLS + ' öldürme ya da 8 dakika sonunda en çok öldüren kazanır' : tr ? 'ATIŞ POLİGONU · bedava silahlar, sınırsız mermi, hedefler · SERBEST ATIŞ, 30 HEDEF, REFLEKS, TAKİP · en iyi sonuçların kaydedilir · gems yok' : am === 'gg' ? 'SİLAH YARIŞI · her öldürmede sıradaki silah · son silah kılıç: kılıçla ilk öldüren takım kazanır' : am === 'sn' ? 'SÜPERNOVA · parlayan bölge yer değiştirir · bölgeyi tutan takım puan toplar · 100 puan kazanır' : am === 'fr' ? 'SERBEST · görev ve süre yok · [Q] spawn menüsü: bedava silah, NPC, pill · arkadaşlarınla oynamak için ODA KUR' : 'Botlara karşı tam maç · ' + rn + ' raunt · ' + rn / 2 + '. rauntten sonra taraf değişir';
+    $('btnSpGo').textContent = pk ? 'PARKURA BAŞLA' : dm ? 'MAÇA BAŞLA' : 'AJAN SEÇİMİ';
     const i = +$('spMap').value;
     $('spMapNote').textContent = pk ? 'Elinde yalnızca kılıç var: rakipleri it, barikatları kır, boşluklardan atla. Düşersen son kontrol noktasından devam edersin.' : i >= 0 ? MAPS[i].desc : 'Her maçta ' + MAPS.length + ' haritadan biri rastgele seçilir.';
   };
-  try { const md = localStorage.getItem('spk_mode'); if (md === 'pk' || md === 'bomb' || md === 'gg' || md === 'sn' || md === 'fr') $('spMode').value = md; } catch (e) { }
+  try { const md = localStorage.getItem('spk_mode'); if (md === 'pk' || md === 'bomb' || md === 'gg' || md === 'sn' || md === 'fr' || md === 'dm' || md === 'tr') $('spMode').value = md; } catch (e) { }
   $('spMode').onchange = () => { try { localStorage.setItem('spk_mode', $('spMode').value); } catch (e) { } spNote(); };
   $('spRounds').onchange = () => { try { localStorage.setItem('spk_rounds', $('spRounds').value); } catch (e) { } spNote(); };
   spNote();
@@ -14200,7 +14592,7 @@ function uiInit() {
   $('btnLobbyStart').onclick = () => {
     if (NET.mode !== 'host') return;
     const L = NET.lobby;
-    if (!L.cfg.fill && L.cfg.mode !== 'fr' && (!L.players.some(p => p.team === 0) || !L.players.some(p => p.team === 1))) uiToast('Bir takım boş — o takıma bot eklenecek.');
+    if (!L.cfg.fill && L.cfg.mode !== 'fr' && L.cfg.mode !== 'dm' && (!L.players.some(p => p.team === 0) || !L.players.some(p => p.team === 1))) uiToast('Bir takım boş — o takıma bot eklenecek.');
     selStart(L.players.filter(p => !p.bot), L.cfg);
   };
   $('btnLobbyLeave').onclick = () => { netShutdown(); uiShow('scr-play'); };
@@ -14298,16 +14690,18 @@ function uiRenderLobby() {
   $('lbRoundsRow').style.display = modeOf(L.cfg.mode) === 'bomb' ? '' : 'none'; // raunt sayısı yalnızca klasik modda
   $('lbSize').disabled = $('lbFill').disabled = $('lbDiff').disabled = $('lbMap').disabled = $('lbFF').disabled = $('lbMode').disabled = $('lbBan').disabled = !host;
   $('lbMapRow').style.display = $('lbFF').parentNode.style.display = $('lbBanRow').style.display = pkm ? 'none' : '';
+  const dmm = L.cfg.mode === 'dm'; dmLobbyUi(L, dmm); // deathmatch: tek oyuncu listesi, oyuncu sayısı (08l)
   const ffv = L.cfg.ff !== false; $('lbFF').textContent = 'TAKIM ATEŞİ: ' + (ffv ? 'AÇIK' : 'KAPALI') + (host ? '  ·  tıkla' : ''); $('lbFF').classList.toggle('off', !ffv);
-  if (pkm) $('lbCfgText').textContent = 'Mod: PARKUR · 5 parkur · takım yok, herkes kendi için yarışır · Yarışçı: ' + L.cfg.teamSize * 2 + (L.cfg.fill ? ' (botlarla)' : '') + ' · Zorluk: ' + L.cfg.diff;
+  if (dmm) $('lbCfgText').textContent = 'Mod: DEATHMATCH · herkes herkese karşı · Harita: ' + mapLabel(mv) + ' · Oyuncu: ' + (L.cfg.fill ? Math.min(DM_MAX, L.cfg.teamSize * 2) + ' (botlarla)' : L.players.length) + ' · Zorluk: ' + L.cfg.diff;
+  else if (pkm) $('lbCfgText').textContent = 'Mod: PARKUR · 5 parkur · takım yok, herkes kendi için yarışır · Yarışçı: ' + L.cfg.teamSize * 2 + (L.cfg.fill ? ' (botlarla)' : '') + ' · Zorluk: ' + L.cfg.diff;
   else $('lbCfgText').textContent = (L.cfg.mode === 'gg' ? 'Mod: SİLAH YARIŞI · ' : L.cfg.mode === 'sn' ? 'Mod: SÜPERNOVA · ' : L.cfg.mode === 'fr' ? 'Mod: SERBEST · ' : '') + 'Harita: ' + mapLabel(mv) + ' · Takım boyutu: ' + L.cfg.teamSize + 'v' + L.cfg.teamSize + ' · Bot doldurma: ' + (L.cfg.fill ? 'Açık' : 'Kapalı') + ' · Zorluk: ' + L.cfg.diff + ' · Takım ateşi: ' + (L.cfg.ff !== false ? 'Açık' : 'Kapalı') + (L.cfg.ban ? ' · Ajan yasaklama: Açık' : '') + (modeOf(L.cfg.mode) === 'bomb' ? ' · Raunt: ' + (ROUND_OPTS.includes(+L.cfg.rounds) ? +L.cfg.rounds : 20) : '');
   for (const team of [0, 1]) {
     const box = $('lbTeam' + team); box.innerHTML = '';
-    const ps = L.players.filter(p => p.team === team);
+    const ps = dmm ? (team ? [] : L.players) : L.players.filter(p => p.team === team); // deathmatch: herkes tek listede
     for (const p of ps) {
       const d = document.createElement('div'); d.className = 'slot' + (p.id === G.myId ? ' me' : '');
       const me = p.id === G.myId, vs = ((host ? NET.vs : L.vs) || {})[p.id] || {}, talk = me ? VC.talking : !!vs.vt, hasMic = me ? !!VC.stream : !!vs.vm;
-      d.innerHTML = '<span>' + esc(p.name) + (p.id === 'h' ? ' <b class="tag">HOST</b>' : '') + (talk ? ' <span class="mic">🎤</span>' : hasMic ? ' <span class="mic idle">🎤</span>' : '') + '</span>' + (host ? '<span class="sw" title="Takım değiştir">⇄</span>' : '');
+      d.innerHTML = '<span>' + esc(p.name) + (p.id === 'h' ? ' <b class="tag">HOST</b>' : '') + (talk ? ' <span class="mic">🎤</span>' : hasMic ? ' <span class="mic idle">🎤</span>' : '') + '</span>' + (host && !dmm ? '<span class="sw" title="Takım değiştir">⇄</span>' : '');
       if (!me && p.uid && p.uid !== FR.uid && FR.acc && FR.nick) {
         const fb = document.createElement('span'); fb.className = 'fadd';
         if (FR.isFriend(p.uid)) { fb.textContent = '✓ ARKADAŞ'; fb.classList.add('done'); }
@@ -14316,12 +14710,12 @@ function uiRenderLobby() {
         else { fb.textContent = '+ ARKADAŞ EKLE'; fb.onclick = () => { FR.request(p.uid, p.name); uiRenderLobby(); }; }
         d.insertBefore(fb, d.children[1] || null);
       }
-      if (host) d.querySelector('.sw').onclick = () => { p.team = 1 - p.team; broadcastLobby(); };
+      if (host && !dmm) d.querySelector('.sw').onclick = () => { p.team = 1 - p.team; broadcastLobby(); };
       if (host && p.id !== 'h') { const k = document.createElement('span'); k.className = 'kick'; k.textContent = '✕'; k.title = 'Çıkar'; k.onclick = () => hostKick(p.id); d.appendChild(k); }
       profSlot(d, p); // mini oyuncu kartı + unvan (08i)
       box.appendChild(d);
     }
-    const fillN = L.cfg.fill ? Math.max(0, L.cfg.teamSize - ps.length) : 0;
+    const fillN = L.cfg.fill ? Math.max(0, (dmm ? (team ? 0 : Math.min(DM_MAX, L.cfg.teamSize * 2)) : L.cfg.teamSize) - ps.length) : 0;
     for (let i = 0; i < fillN; i++) { const d = document.createElement('div'); d.className = 'slot bot'; d.textContent = 'BOT'; box.appendChild(d); }
   }
   uiRenderLobbyChat();
@@ -14428,7 +14822,7 @@ function uiRenderSelect(sel) {
   $('scr-select').classList.toggle('ban', ban);
   $('selH').textContent = ban ? 'AJAN YASAKLA' : 'AJANINI SEÇ';
   $('selTimer').textContent = Math.max(0, Math.ceil(sel.remain));
-  $('selSide').textContent = 'HARİTA: ' + mapLabel(sel.cfg.map) + (sel.cfg.mapVote ? ' (OYLAMA: ' + sel.cfg.mapVote + ' OY)' : '') + ' · ' + (me.team === 0 ? 'İLK YARI: SALDIRAN' : 'İLK YARI: SAVUNAN') + ' · ' + sel.cfg.teamSize + 'v' + sel.cfg.teamSize + ' · ' + String(sel.cfg.diff).toUpperCase() +
+  $('selSide').textContent = 'HARİTA: ' + mapLabel(sel.cfg.map) + (sel.cfg.mapVote ? ' (OYLAMA: ' + sel.cfg.mapVote + ' OY)' : '') + ' · ' + (sel.cfg.mode === 'tr' ? 'ATIŞ POLİGONU · yeteneklerini denemek için ajanını seç' : (me.team === 0 ? 'İLK YARI: SALDIRAN' : 'İLK YARI: SAVUNAN') + ' · ' + sel.cfg.teamSize + 'v' + sel.cfg.teamSize + ' · ' + String(sel.cfg.diff).toUpperCase()) +
     (ban ? ' · TAKIMINLA YASAKLANACAK AJANI SEÇ' : bans.length ? ' · YASAKLI: ' + bans.map(b => AGENTS[b].name).filter((n, i, a) => a.indexOf(n) === i).join(', ') : '');
   const grid = $('selGrid');
   if (!grid.children.length) {
@@ -14501,7 +14895,7 @@ function uiStartGame() {
 }
 /* maçı yerelde kapat (ağ bağlantısı kalır): ana menüye dönüş ve maç sonu LOBİYE DÖN (06d) ortak */
 function uiEndGame() {
-  G.running = false; G.paused = false; S = null; toggleEmote(false); cineStop(false); modStopAll(); npcAudioStop(); if (FRM.open) frMenuToggle(false); rulesUiTick();
+  G.running = false; G.paused = false; S = null; toggleEmote(false); cineStop(false); modStopAll(); npcAudioStop(); if (FRM.open) frMenuToggle(false); if (UI.trOpen) trMenu(false); rulesUiTick();
   document.body.classList.remove('pk', 'spec'); if (PKMAP) loadMap(0); // parkurdan çıkınca menü arka planı normal haritaya döner
   if (CHAT.open) chatClose(false); UIS.chat.length = 0;
   document.body.classList.remove('ingame', 'ovl'); $('touch').classList.add('hidden');
@@ -14521,6 +14915,7 @@ function uiFFBtn() {
   const on = ffOn(), can = G.mode !== 'client';
   b.textContent = 'TAKIM ATEŞİ: ' + (on ? 'AÇIK' : 'KAPALI') + (can ? '' : ' (oda sahibi değiştirir)');
   b.disabled = !can; b.classList.toggle('off', !on);
+  b.classList.toggle('hidden', dmOn() || trOn()); // deathmatch / poligon: takım arkadaşı yok
 }
 /* EMOTE kutusu artık TELSİZ / EMOTE sekmeli (08i): Z / EMOTE düğmesi emote sekmesini açar */
 function toggleEmote(force) { commToggle(force, force === undefined ? 'e' : null); }
@@ -14545,6 +14940,7 @@ function togglePause(force, noRelock) {
 }
 function toggleBuy() {
   if (frOn()) { frMenuToggle(); return; } // serbest mod: mağaza yerine spawn menüsü (08c)
+  if (trOn()) { trMenu(); return; } // atış poligonu: silahlar + antrenmanlar (08k)
   if (UI.buyOpen) { closeBuy(); return; }
   const me = S && S.pmap[G.myId];
   if (!me || !me.alive) return;
@@ -14630,6 +15026,7 @@ function onKeyDown(e) {
   if (e.code === 'Escape' && UI.caseOpen) { caseClose(); return; }
   if (e.code === 'Escape' && UI.admOpen) { admClose(); return; }
   if (e.code === 'Escape' && UI.frOpen) { frMenuToggle(false); return; }
+  if (e.code === 'Escape' && UI.trOpen) { trMenu(false); return; } // poligon menüsü (08k)
   if (e.code === 'Escape' && UI.setOpen) { closeSettings(); return; }
   KEYS[e.code] = true;
   if (G.running && S && commKey(e)) return; // telsiz / emote kutusu açıkken 1–0 seçer (08i)
@@ -14805,8 +15202,8 @@ function updateTouchButtons() {
   $('tbDrop').classList.toggle('hidden', !me.hasBomb);
   const car = S.bomb && S.bomb.state === 'carried' ? S.pmap[S.bomb.carrier] : null;
   $('tbReq').classList.toggle('hidden', !(me.alive && !me.hasBomb && car && car.team === me.team && (S.phase === 'live' || S.phase === 'buy')));
-  $('tbBuy').classList.toggle('hidden', S.phase !== 'buy' && !frOn()); // serbest modda SPAWN menüsü her zaman
-  $('tbBuy').textContent = frOn() ? 'SPAWN' : 'MAĞAZA';
+  $('tbBuy').classList.toggle('hidden', S.phase !== 'buy' && !frOn() && !trOn()); // serbest modda SPAWN, poligonda POLİGON menüsü her zaman
+  $('tbBuy').textContent = frOn() ? 'SPAWN' : trOn() ? 'POLİGON' : 'MAĞAZA';
   $('tbScope').classList.toggle('hidden', !WEAPONS[curW(me)].scope);
   const use = $('tbUse');
   const nearRb = (MAPDATA.reboot || []).some((r, i) => (S.cards || []).some(c => c.carrier === me.id) && dist(me.x, me.y, r.x, r.y) < REBOOT_R && !(S.rb[i] && S.rb[i].cd > 0));
@@ -14826,12 +15223,18 @@ function uiGameTick(dt) {
     if (G._overT > 2) { G._overT = 0; G.overShown = true; uiShowEnd(); }
   }
 }
-function modeOf(v) { return v === 'pk' || v === 'gg' || v === 'sn' || v === 'fr' ? v : 'bomb'; }
+function modeOf(v) { return v === 'pk' || v === 'gg' || v === 'sn' || v === 'fr' || v === 'dm' || v === 'tr' ? v : 'bomb'; }
 function uiShowEnd() {
   const me = S.pmap[G.myId], mt = me ? me.team : 0, win = S.matchWinner === mt;
   if (!me && specOn()) { specShowEnd(); return; } // izleyici: tarafsız sonuç, gems yok (08j)
   endLobbyUi(); // çok oyunculu: host LOBİYE DÖN / istemci bekleme notu (08j)
   closeBuy(); $('endNote').textContent = ''; if (UI.pauseOpen) togglePause(false, true); // teslim menüden onaylanmış olabilir
+  if (dmOn()) { // DEATHMATCH: sıralama, gems sıraya göre (08l)
+    const r = dmShowEnd(me), g = SHOP.award(r.res, me ? me.kills : 0);
+    $('endGems').innerHTML = '+' + g + ' 💎 <span>GEMS KAZANDIN</span> · <span>Toplam</span> ' + SHOP.prof.gems;
+    $('end').classList.remove('hidden'); unlockPointer(); syncCursor(); AU.play(r.place && r.place <= 3 ? 'win' : 'lose');
+    return;
+  }
   if (pkOn()) { // PARKUR: genel sıralama
     profMvp(null);
     const r = pkShowEnd(me), g = SHOP.award(r.win ? 'win' : 'lose', 0);
@@ -15592,6 +15995,7 @@ function tlUp(e) { if (TL.drag && TL.drag.pid === e.pointerId) { TL.drag = null;
 /* yalnızca o modda işe yarayan butonlar görünür:
    KLASİK: hepsi · SİLAH YARIŞI / SÜPERNOVA: yetenek, mağaza, bomba, F yok · SERBEST: yetenek, bomba, F yok (MAĞAZA → SPAWN)
    PARKUR: yalnızca kılıç — yetenek, mağaza, bomba, F, şarjör, silah değiştir, nişan, sessiz yürüme, ping, telsiz yok
+   DEATHMATCH: yetenek, mağaza, bomba, F, telsiz yok · ATIŞ POLİGONU: yetenek var, MAĞAZA → POLİGON menüsü, bomba / F / telsiz yok
    Tek oyunculu: mikrofon yok, sohbet yok (SERBEST'te mod komutları için sohbet kalır) */
 function tbModeHidden() {
   const h = {}; if (!S) return h;
@@ -15602,8 +16006,9 @@ function tbModeHidden() {
   }
   for (const id of TB_SPEC) h[id] = 1;
   const m = modeOf(S.cfg && S.cfg.mode), sp = G.mode === 'sp';
-  if (m !== 'bomb') for (const id of ['tbQ', 'tbE', 'tbX', 'tbUse', 'tbDrop', 'tbReq']) h[id] = 1;
-  if (m === 'gg' || m === 'sn' || m === 'pk') h.tbBuy = 1;
+  if (m !== 'bomb') for (const id of m === 'tr' ? ['tbUse', 'tbDrop', 'tbReq'] : ['tbQ', 'tbE', 'tbX', 'tbUse', 'tbDrop', 'tbReq']) h[id] = 1;
+  if (m === 'gg' || m === 'sn' || m === 'pk' || m === 'dm') h.tbBuy = 1;
+  if (m === 'dm' || m === 'tr') h.tbRadio = 1; // takım yok: telsiz yok (ping kişisel)
   if (m === 'pk') for (const id of ['tbReload', 'tbSwap', 'tbScope', 'tbWalk', 'tbPing', 'tbRadio']) h[id] = 1; // parkurda ping / telsiz yok (takım yok)
   if (sp) { h.tbMic = 1; if (m !== 'fr') h.tbChat = 1; }
   return h;
@@ -15691,19 +16096,19 @@ const PAD_XB = Object.assign({}, PAD_PS, { fire: 'RT', alt: 'LT', jump: 'A', cro
   kcSkip: 'A / B', spNext: 'RB', spPrev: 'LB', spFree: 'Y', spUd: 'A / B' });
 const PAD_MAP = [['move', 'Hareket (az it: yürü)'], ['look', 'Bakış'], ['fire', 'Ateş'], ['alt', 'Nişan / dürbün'], ['jump', 'Zıpla · ölüyken: izlenen oyuncu'], ['crouch', 'Eğil (basılı tut)'],
   ['reload', 'Şarjör değiştir'], ['swap', 'Silah değiştir'], ['inspect', 'Silahı incele'], ['q', '1. yetenek'], ['e', '2. yetenek'], ['x', 'Ulti'], ['use', 'Kullan (basılı: bomba kur / imha et)'],
-  ['buy', 'Mağaza / spawn menüsü'], ['drop', 'Bombayı bırak / bomba iste'], ['walk', 'Sessiz yürü (aç / kapa)'], ['ping', 'Ping / işaret (iki kez: tehlike)'], ['pause', 'Menü (kamera da burada)'],
+  ['buy', 'Mağaza / spawn / poligon menüsü'], ['drop', 'Bombayı bırak / bomba iste'], ['walk', 'Sessiz yürü (aç / kapa)'], ['ping', 'Ping / işaret (iki kez: tehlike)'], ['pause', 'Menü (kamera da burada)'],
   ['board', 'Skor tablosu (basılı tut)'], ['emote', 'Telsiz / emote / sprey menüsü'], ['kcSkip', 'Killcam: atla'],
   ['spNext', 'İzleyici: sonraki oyuncu'], ['spPrev', 'İzleyici: önceki oyuncu'], ['spFree', 'İzleyici: serbest kamera (aç / kapa)'], ['spUd', 'İzleyici: serbest kamerada yukarı / aşağı (basılı)']];
 const PAD_HINT = { B: 'buy', F: 'use', G: 'drop', T: 'req', Q: 'spawn', 'BOŞLUK': 'jump', SPACE: 'jump' };
 /* menüde odaklanabilenler · ilk odak (ekran / pencere başına) */
 const PAD_SEL = 'button, a[href], input:not([type=hidden]):not([type=file]), select, textarea, .agent, .frrow, .item, .sc, .slot .sw, .slot .kick, .slot .fadd, label.filebtn';
 const PAD_FIRST = { pause: ['#btnResume'], 'scr-menu': ['#btnPlay'], 'scr-play': ['#btnSP'], 'scr-sp': ['#btnSpGo'], 'scr-store': ['#stTabs button.on'], end: ['#btnEndLobby:not(.hidden)', '#btnEndMenu'],
-  'scr-select': ['#selGrid .agent.sel', '#selGrid .agent:not(.taken):not(.banned)'], 'scr-lobby': ['#btnLobbyStart'], frPop: ['#frPopYes'], frOv: ['#frTabs button.on'],
+  'scr-select': ['#selGrid .agent.sel', '#selGrid .agent:not(.taken):not(.banned)'], 'scr-lobby': ['#btnLobbyStart'], frPop: ['#frPopYes'], frOv: ['#frTabs button.on'], trOv: ['#trRes button', '#trDrills button.on', '#trDrills button'],
   buy: ['#buyBody .item:not(.no):not(.owned)', '#buyBody .item'], 'scr-help': ['[data-back]'], bye: ['#btnBye'], caseOv: ['#caseSkip', '#caseClose'],
   emoteBox: ['.eg:not(.hidden) button:not(:disabled)'], 'scr-prof': ['#prTabs button.on'] };
-const PAD_NEW = { pause: 1, caseOv: 1, end: 1, frPop: 1, bye: 1, emoteBox: 1 }; // her açılışta ilk odaktan başlar (son odak hatırlanmaz)
+const PAD_NEW = { pause: 1, caseOv: 1, end: 1, frPop: 1, bye: 1, emoteBox: 1, trOv: 1 }; // her açılışta ilk odaktan başlar (son odak hatırlanmaz)
 /* üstten alta: açık pencereler (ilk görünen menüyü kol yönetir) */
-const PAD_OV = ['bye', 'frPop', 'accOv', 'tedBar', 'settings', 'caseOv', 'admOv', 'frOv', 'end', 'pause', 'buy', 'emoteBox'];
+const PAD_OV = ['bye', 'frPop', 'accOv', 'tedBar', 'settings', 'caseOv', 'admOv', 'frOv', 'trOv', 'end', 'pause', 'buy', 'emoteBox'];
 const PAD_CHAT = { id: 'chat' };
 
 function padOn() { return PAD.on; }
@@ -16102,6 +16507,7 @@ function padBack(root) {
     case 'caseOv': caseClose(); return;
     case 'admOv': admClose(); return;
     case 'frOv': frMenuToggle(false); return;
+    case 'trOv': trMenu(false); return; // poligon menüsü (08k)
     case 'pause': togglePause(false); return;
     case 'buy': closeBuy(); return;
     case 'emoteBox': toggleEmote(false); return;
@@ -16198,7 +16604,7 @@ Object.assign(EN_EXACT, {
   'PlayStation kolu bağlantısı kesildi': 'PlayStation controller disconnected', 'Oyun kolu bağlantısı kesildi': 'Controller disconnected',
   'SOL ÇUBUK': 'LEFT STICK', 'SAĞ ÇUBUK': 'RIGHT STICK', 'Hareket (az it: yürü)': 'Move (push lightly: walk)', 'Bakış': 'Look', 'Ateş': 'Fire', 'Nişan / dürbün': 'Aim / scope',
   'Zıpla · ölüyken: izlenen oyuncu': 'Jump · while dead: switch player', 'Eğil (basılı tut)': 'Crouch (hold)', 'Şarjör değiştir': 'Reload', 'Silah değiştir': 'Switch weapon',
-  '1. yetenek': 'Ability 1', '2. yetenek': 'Ability 2', 'Ulti': 'Ultimate', 'Kullan (basılı: bomba kur / imha et)': 'Use (hold: plant / defuse)', 'Mağaza / spawn menüsü': 'Shop / spawn menu',
+  '1. yetenek': 'Ability 1', '2. yetenek': 'Ability 2', 'Ulti': 'Ultimate', 'Kullan (basılı: bomba kur / imha et)': 'Use (hold: plant / defuse)', 'Mağaza / spawn / poligon menüsü': 'Shop / spawn / range menu',
   'Bombayı bırak / bomba iste': 'Drop / request the bomb', 'Sessiz yürü (aç / kapa)': 'Silent walk (toggle)', 'Kamera': 'Camera', 'Menü': 'Menu', 'Skor tablosu (basılı tut)': 'Scoreboard (hold)',
   'Emote menüsü': 'Emote menu', 'Silahı incele': 'Inspect weapon', 'Ping / işaret (iki kez: tehlike)': 'Ping / mark (twice: danger)', 'Menü (kamera da burada)': 'Menu (camera is here too)',
   'Telsiz / emote / sprey menüsü': 'Radio / emote / spray menu', 'Killcam: atla': 'Killcam: skip', 'İzleyici: sonraki oyuncu': 'Spectator: next player', 'İzleyici: önceki oyuncu': 'Spectator: previous player',
@@ -16711,9 +17117,9 @@ function commBuild() {
   for (const bt of box.querySelectorAll('[data-r],[data-e],[data-c]')) bt.addEventListener('pointerdown', ev => { ev.preventDefault(); ev.stopPropagation(); commPick(bt); });
 }
 function commTab(t) {
-  CUI.tab = t === 'e' || pkOn() ? 'e' : 'r';
+  CUI.tab = t === 'e' || soloOn() ? 'e' : 'r'; // takımsız modlarda telsiz yok (03h)
   const box = $('emoteBox');
-  for (const b of box.querySelectorAll('[data-ct]')) { b.classList.toggle('on', b.dataset.ct === CUI.tab); b.classList.toggle('hidden', b.dataset.ct === 'r' && pkOn()); }
+  for (const b of box.querySelectorAll('[data-ct]')) { b.classList.toggle('on', b.dataset.ct === CUI.tab); b.classList.toggle('hidden', b.dataset.ct === 'r' && soloOn()); }
   $('cbR').classList.toggle('hidden', CUI.tab !== 'r'); $('cbE').classList.toggle('hidden', CUI.tab !== 'e');
   CUI.sig = ''; commRefresh();
 }
@@ -16734,7 +17140,7 @@ function commToggle(force, tab) {
   let open;
   if (force === false) open = false;
   else if (force === true) open = true;
-  else if (tab && UI.emoteOpen && CUI.tab !== tab && !(tab === 'r' && pkOn())) open = true;
+  else if (tab && UI.emoteOpen && CUI.tab !== tab && !(tab === 'r' && soloOn())) open = true;
   else open = !UI.emoteOpen;
   UI.emoteOpen = open && !!(G.running && S);
   $('emoteBox').classList.toggle('hidden', !UI.emoteOpen);
@@ -16771,7 +17177,7 @@ function doPing() {
   commSend({ a: 'ping', ang: r3(LOOK.yaw), pt: r3(LOOK.pitch), dg });
 }
 function doRadio(i) {
-  const me = S && S.pmap[G.myId], R0 = RADIO[i | 0]; if (!me || !R0 || pkOn()) return;
+  const me = S && S.pmap[G.myId], R0 = RADIO[i | 0]; if (!me || !R0 || soloOn()) return;
   if (R0.bomb && !me.hasBomb) { showMsg(null, 'BOMBA SENDE DEĞİL', PAL.dim); return; }
   commSend({ a: 'radio', i: i | 0 });
 }
@@ -16871,7 +17277,7 @@ const SPEC = { free: false, h: 160, deadT: 0, cam: { id: '__fc', fc: true, name:
 function specOn() { return NET.mode === 'client' && !!NET.spec; }
 function specInGame() { return specOn() && G.running && !!S && !S.pmap[G.myId]; }
 /* çizim / HUD için "bakış takımı": oyuncunun kendi takımı · izleyicide takip edilenin takımı · serbest kamerada 1. takım */
-function perspTeam(me, v) { return me ? me.team : v && !v.fc && (v.team === 0 || v.team === 1) ? v.team : 0; }
+function perspTeam(me, v) { if (me) return me.team; if (dmOn()) return v && !v.fc ? v.team : -1; return v && !v.fc && (v.team === 0 || v.team === 1) ? v.team : 0; } // deathmatch: takip edilen dışında herkes rakip
 function specFirst() {
   let best = null;
   for (const p of S.players) if (p.alive && (!best || p.team < best.team)) best = p;
@@ -16886,7 +17292,8 @@ function specViewer() {
 }
 /* sıradaki / önceki oyuncu (iki takım: önce 1. takım, sonra 2. takım) */
 function specList2() {
-  const L = []; for (const t of [0, 1]) for (const p of S.players) if (p.team === t && p.alive) L.push(p);
+  const L = []; if (dmOn()) { for (const p of dmRank()) if (p.alive) L.push(p); return L; } // deathmatch: sıralamaya göre
+  for (const t of [0, 1]) for (const p of S.players) if (p.team === t && p.alive) L.push(p);
   return L;
 }
 function specCycle(dir) {
@@ -16980,7 +17387,7 @@ function specUiTick() {
 }
 
 /* ---------- HUD ---------- */
-function specTeamName(t) { return t === 0 ? 'TAKIM 1' : 'TAKIM 2'; }
+function specTeamName(t) { if (dmOn()) { const p = S.players.find(q => q.team === t); return p ? p.name : '—'; } return t === 0 ? 'TAKIM 1' : 'TAKIM 2'; } // deathmatch: oyuncunun adı
 function specRoundEnd(ev) {
   if (ev.r === 'arena') { const dr = ev.w === -1; showMsg(dr ? 'BERABERE' : specTeamName(ev.w) + ' KAZANDI', ev.why || '', PAL.gold, 4); return; }
   showMsg(specTeamName(ev.w) + ' RAUNDU KAZANDI', REASONS[ev.r] || '', PAL.gold, 4);
@@ -17023,7 +17430,7 @@ function specPanel(v, lift) {
   else {
     const ag = AGENTS[v.agent] || { name: '', color: PAL.white }, col = TC.a, wid = curW(v), wn = WEAPONS[wid] ? WEAPONS[wid].name : '';
     txt(v.name, W / 2, y + 16, 16, col, 'center');
-    const sub = pkOn() ? tl('İLERLEME') + ' ' + Math.round((v.pkP || 0) * 100) + '% · 🏆 ' + (v.pkW | 0) : ag.name + ' · ' + tl(specTeamName(v.team)) + ' · ' + v.kills + ' / ' + v.deaths; // parkurda takım / ajan yok
+    const sub = pkOn() ? tl('İLERLEME') + ' ' + Math.round((v.pkP || 0) * 100) + '% · 🏆 ' + (v.pkW | 0) : ag.name + ' · ' + (dmOn() ? tl('SIRA') + ' ' + (dmRank().indexOf(v) + 1) : tl(specTeamName(v.team))) + ' · ' + v.kills + ' / ' + v.deaths; // parkurda takım / ajan yok · deathmatch: sırası
     txt(sub, W / 2, y + 33, 11, PAL.dim, 'center', 'normal');
     const bx = x + 14, bw = Math.min(150, w * 0.32);
     ctx.fillStyle = 'rgba(255,255,255,0.15)'; ctx.fillRect(bx, y + 40, bw, 5);
@@ -17057,6 +17464,7 @@ function specShowEnd() {
   closeBuy(); if (UI.pauseOpen) togglePause(false, true);
   $('endGems').innerHTML = '<span>İzleyiciler gems kazanmaz</span>';
   if (pkOn()) { pkShowEnd(null); profMvp(null); $('endTitle').textContent = 'PARKUR BİTTİ'; $('endTitle').className = ''; $('endNote').textContent = ''; }
+  else if (dmOn()) dmShowEnd(null); // deathmatch: sıralama (08l)
   else {
     const mw = S.matchWinner, draw = mw === -1 || mw === null;
     $('endTitle').textContent = draw ? 'BERABERE' : 'MAÇ BİTTİ'; $('endTitle').className = '';
@@ -17130,6 +17538,248 @@ Object.assign(EN_EXACT, {
 Object.assign(EN_FRAG, { ' CAN · ⛨ ': ' HP · ⛨ ', ' · 👁 izleyicisin': ' · 👁 you are spectating', ' İzleyici: ': ' Spectators: ' });
 EN_RULES.push([/^(👁 )?(\d+) İZLEYİCİ$/, (m, a, n) => (a || '') + n + (n === '1' ? ' SPECTATOR' : ' SPECTATORS')]); // skor tablosu / izleyici paneli
 try { _EN_RE = null; _EN_CACHE.clear(); } catch (e) { } // yeni çeviriler sözlüğe girsin
+
+/* =====================================================================
+   08k · ATIŞ POLİGONU ARAYÜZÜ (mantık 03g)
+        POLİGON MENÜSÜ: mağaza tuşu ([B], AYARLAR'dan değiştirilebilir) ·
+        dokunmatikte POLİGON düğmesi · kolda ←. Antrenman seçimi (en iyi
+        sonuçlarla), bütün silahlar (kılıç dahil), antrenman bitince sonuç paneli
+        (TEKRAR / SERBEST ATIŞ). Menü açıkken oyun ve antrenman süresi durur.
+        HUD: üstte antrenman + süre + ilerleme, altında İSABET · DOĞRULUK ·
+        KAFA · TEPKİ şeridi; hedeflerin üstünde can çubuğu; 3-2-1 geri sayım.
+        Skor tablosu tuşu (TAB): istatistikler ve en iyi sonuçlar.
+   ===================================================================== */
+const TRM = { open: false };
+function trMenu(open) {
+  if (open === undefined) open = !TRM.open;
+  if (open && !(trOn() && G.running && S && S.tr)) return;
+  TRM.open = open; UI.trOpen = open;
+  $('trOv').classList.toggle('hidden', !open);
+  UI.overlay = open || UI.pauseOpen || UI.buyOpen || !!UI.setOpen || !!UI.admOpen || !!UI.frOpen;
+  MOUSE.down = false;
+  if (G.mode === 'sp') G.paused = open || UI.pauseOpen; // menü açıkken oyun durur
+  if (open) { try { unlockPointer(); } catch (e) { } trMenuRender(); }
+  else {
+    if (S && S.tr && S.tr.st === 'done') trStart('free', true); // sonuçtan çıkınca serbest atışa dön
+    if (G.running && !UI.pauseOpen && !UI.admOpen) { try { lockPointer(); } catch (e) { } }
+  }
+  try { syncCursor(); } catch (e) { }
+}
+/* antrenman bitti (03g trFinish): menü sonuçla açılır */
+function trShowResult() { if (UI.pauseOpen) togglePause(false, true); trMenu(true); }
+const trPct = v => Math.round(v * 100) + '%';
+function trValTxt(d, v) { return d === 'k30' ? v.toFixed(1) + ' sn' : d === 'rx' ? v + ' ms' : v + ' ÖLDÜRME'; }
+function trBestTxt(d, B) { return d === 'free' ? 'Rekor yok · sonsuz' : 'EN İYİ: ' + (typeof B[d] === 'number' ? trValTxt(d, B[d]) : '—'); }
+function trResHtml(r) {
+  const D = TR_DRILLS[r.d], s = (k, v) => '<span>' + esc(k) + ' <b>' + esc(v) + '</b></span>';
+  let h = '<div class="trres"><h3><span>' + esc(D.n) + '</span> · <span>SONUÇ</span></h3><div class="big">' + esc(trValTxt(r.d, r.val)) + '</div>';
+  if (r.rec) h += '<span class="rec">YENİ REKOR!</span>';
+  else if (r.old !== null) h += '<div class="trst"><span>EN İYİ: <b>' + esc(trValTxt(r.d, r.old)) + '</b></span></div>';
+  if (!r.ok) h += '<div class="trst"><span>Rekor için en az ' + TR_RX_MIN + ' hedef vurmalısın</span></div>';
+  h += '<div class="trst">' + (r.d === 'rx' ? s('VURULAN', r.n + ' / ' + TR_RX_N) : s('ÖLDÜRME', String(r.kills))) + s('İSABET', String(r.hits)) + s('DOĞRULUK', trPct(r.acc)) + s('KAFA', trPct(r.hsP)) +
+    s('ORT. TEPKİ', r.rx ? r.rx + ' ms' : '—') + s('SÜRE', fmtTime2(r.t)) + '</div>';
+  h += '<div class="row-btn"><button type="button" id="trFree" class="ghost">SERBEST ATIŞ</button><button type="button" id="trAgain" class="primary">TEKRAR</button></div></div>';
+  return h;
+}
+function trMenuRender() {
+  const R = S && S.tr, me = trMe(), B = trBest(), res = R && R.st === 'done' ? R.res : null, cw = me ? curW(me) : '';
+  $('trSub').textContent = (padOn() ? padGlyph('buy') + ' / ' + padGlyph('crouch') : IS_TOUCH ? 'POLİGON / ✕' : kbLabel('buy') + ' / ESC') + ' · kapat · menü açıkken oyun durur';
+  $('trRes').innerHTML = res ? trResHtml(res) : '';
+  $('trDrills').innerHTML = TR_ORDER.map(d => { const D = TR_DRILLS[d]; return '<button type="button" class="frc' + (R && R.d === d && R.st !== 'done' ? ' on' : '') + '" data-d="' + d + '"><b>' + esc(D.n) + '</b><small>' + esc(D.d) + '</small><i>' + esc(trBestTxt(d, B)) + '</i></button>'; }).join('');
+  $('trW').innerHTML = WEAPON_ORDER.concat(['sword']).map(id => { const w = WEAPONS[id]; return '<button type="button" class="frc' + (id === cw ? ' on' : '') + '" data-w="' + id + '"><b>' + esc(w.name) + '</b><small>' + esc(w.type) + '</small></button>'; }).join('');
+  for (const b of $('trDrills').querySelectorAll('[data-d]')) b.onclick = () => { trStart(b.dataset.d); trMenu(false); };
+  for (const b of $('trW').querySelectorAll('[data-w]')) b.onclick = () => { trEquip(b.dataset.w); trMenu(false); };
+  if (res) { $('trAgain').onclick = () => { trStart(res.d); trMenu(false); }; $('trFree').onclick = () => { trStart('free', true); trMenu(false); }; }
+}
+
+/* ---------------- HUD ---------------- */
+function trTopBar(me) {
+  const R = S.tr; if (!R) return;
+  trTargetBars(me);
+  const D = TR_DRILLS[R.d], st = trStats(R), w = 300, x = W / 2 - w / 2, y = IS_TOUCH ? tT(46) : 10;
+  panel(x, y, w, 50, 0.9); ctx.fillStyle = PAL.gold; ctx.fillRect(x, y, w, 2);
+  txt(D.n, x + 12, y + 15, 12, PAL.gold);
+  const tm = R.d === 'tk' ? Math.max(0, TR_TK_TIME - R.t) : R.t;
+  txt(fmtTime2(tm), x + 12, y + 35, 22, R.d === 'tk' && R.st === 'run' && tm < 10 ? PAL.red : PAL.white);
+  txt(R.d === 'rx' ? 'HEDEF' : 'ÖLDÜRME', x + w - 12, y + 14, 10, PAL.dim, 'right');
+  txt(R.d === 'k30' ? R.kills + ' / ' + TR_K30 : R.d === 'rx' ? Math.min(R.rxN, TR_RX_N) + ' / ' + TR_RX_N : String(R.kills), x + w - 12, y + 34, 20, PAL.white, 'right');
+  const f = R.d === 'k30' ? R.kills / TR_K30 : R.d === 'rx' ? (R.rxCnt + R.rxMiss) / TR_RX_N : R.d === 'tk' ? R.t / TR_TK_TIME : 0;
+  if (f > 0) { ctx.fillStyle = PAL.gold; ctx.fillRect(x, y + 48, w * clamp(f, 0, 1), 2); }
+  // istatistik şeridi
+  const y2 = y + 54, cw = w / 4;
+  panel(x, y2, w, 34, 0.8);
+  const cells = [['İSABET', String(R.hits)], ['DOĞRULUK', trPct(st.acc)], ['KAFA', trPct(st.hsP)], ['TEPKİ', st.rx ? st.rx + ' ms' : '—']];
+  for (let i = 0; i < 4; i++) { const c = cells[i], mx = x + cw * i + cw / 2; txt(c[1], mx, y2 + 13, 15, PAL.white, 'center'); txt(c[0], mx, y2 + 27, 9, PAL.dim, 'center'); }
+  // menü ipucu
+  const info = IS_TOUCH && !padOn() ? '[POLİGON] silah · antrenman' : '[B] POLİGON MENÜSÜ · silah · antrenman'; // [B]: atanan tuş / kolda ← (kbHintFix)
+  ctx.font = 'bold 11px ' + FONT; const tw = ctx.measureText(tl(info)).width + 20;
+  panel(W / 2 - tw / 2, y2 + 38, tw, 18, 0.75); txt(info, W / 2, y2 + 47, 11, PAL.gold, 'center');
+  UIS.topR = Math.max(x + w, W / 2 + tw / 2); UIS.topB = y2 + 60; // öldürme akışı bunun altına iner
+  // geri sayım / başla
+  if (R.st === 'cd') {
+    txt(String(Math.max(1, Math.ceil(R.cd))), W / 2, H * 0.36, 72, PAL.gold, 'center');
+    txt('HAZIRLAN', W / 2, H * 0.36 + 50, 16, PAL.white, 'center'); txt(D.n, W / 2, H * 0.36 + 72, 13, PAL.gold, 'center');
+  } else if (R.st === 'run' && R.t < 0.7) txt('BAŞLA!', W / 2, H * 0.36, 52, PAL.gold, 'center');
+}
+/* görünen hedeflerin üstünde can çubuğu (REFLEKS'te tek isabet: çubuk yok) */
+function trTargetBars(me) {
+  const v = me && me.alive ? me : null; if (!v || !GLX.ok || S.tr.d === 'rx') return;
+  for (const p of S.players) {
+    if (!p.tg || !p.alive || !losClear(v.x, v.y, p.x, p.y, false, eyeOf(v), topOf(p))) continue;
+    const s = worldToScreen(p.x, topOf(p) + 12, p.y); if (!s) continue;
+    const k = clamp(1.3 - dist(v.x, v.y, p.x, p.y) / 1600, 0.55, 1.1);
+    hpBar(s[0], s[1], 36 * k, p.hp / 100, p.hp < 35 ? PAL.red : TC.e);
+  }
+}
+/* TAB: istatistik tablosu + en iyi sonuçlar */
+function trBoard() {
+  const R = S.tr; if (!R) return;
+  const D = TR_DRILLS[R.d], st = trStats(R), B = trBest(), w = Math.min(460, W - 40), h = 300, x = W / 2 - w / 2, y = H / 2 - h / 2;
+  panel(x, y, w, h, 0.94); ctx.fillStyle = PAL.gold; ctx.fillRect(x, y, w, 2);
+  txt('ATIŞ POLİGONU', x + 20, y + 24, 18, PAL.white);
+  txt(D.n, x + w - 20, y + 24, 13, PAL.gold, 'right');
+  const rows = [['SÜRE', fmtTime2(R.t)], ['ÖLDÜRME', String(R.kills)], ['ATIŞ', String(R.shots)], ['İSABET', String(R.hits)], ['DOĞRULUK', trPct(st.acc)], ['KAFA', trPct(st.hsP)], ['ORT. TEPKİ', st.rx ? st.rx + ' ms' : '—']];
+  rows.forEach((r, i) => { const ry = y + 56 + i * 22; txt(r[0], x + 24, ry, 12, PAL.dim); txt(r[1], x + w / 2 - 10, ry, 13, PAL.white, 'right'); });
+  txt('EN İYİ', x + w / 2 + 20, y + 56, 12, PAL.gold);
+  ['k30', 'rx', 'tk'].forEach((d, i) => { const ry = y + 80 + i * 22; txt(TR_DRILLS[d].n, x + w / 2 + 20, ry, 12, PAL.dim); txt(typeof B[d] === 'number' ? trValTxt(d, B[d]) : '—', x + w - 24, ry, 13, PAL.white, 'right'); });
+  txt('Gems yok · sonuçlar bu cihazda saklanır', W / 2, y + h - 18, 11, PAL.dim, 'center', 'normal');
+}
+
+/* ---------------- KURULUM ---------------- */
+function trInit() {
+  $('trX').onclick = () => trMenu(false);
+}
+
+Object.assign(EN_EXACT, {
+  'ATIŞ POLİGONU': 'SHOOTING RANGE', 'SERBEST ATIŞ': 'FREE FIRE', '30 HEDEF': '30 TARGETS', 'REFLEKS': 'REFLEX', 'TAKİP': 'TRACKING', 'ANTRENMAN': 'DRILLS',
+  'Sonsuz hedef · duran ve hareketli · istediğin silahla ısın': 'Endless targets · static and moving · warm up with any weapon',
+  '30 hedefi en kısa sürede vur': 'Hit 30 targets as fast as you can',
+  '15 hedef rastgele yerde, rastgele anda belirir · tek isabet yeter': '15 targets pop up at random spots and times · one hit is enough',
+  '45 sn · hızlı hareket eden hedefler · en çok öldürme': '45 s · fast-moving targets · most kills',
+  'SİLAHLAR · bedava, yedek mermi sınırsız': 'WEAPONS · free, unlimited reserve ammo', 'SONUÇ': 'RESULT', 'YENİ REKOR!': 'NEW RECORD!', 'Rekor yok · sonsuz': 'No record · endless',
+  'VURULAN': 'HIT', 'İSABET': 'HITS', 'DOĞRULUK': 'ACCURACY', 'TEPKİ': 'REACTION', 'ORT. TEPKİ': 'AVG REACTION', 'ATIŞ': 'SHOTS', 'HEDEF': 'TARGETS', 'ÖLDÜRME': 'KILLS',
+  'EN İYİ': 'BEST', 'BAŞLA!': 'GO!', 'KAÇIRDIN': 'MISSED', 'POLİGON': 'RANGE', 'Gems yok · sonuçlar bu cihazda saklanır': 'No gems · results are saved on this device',
+  'ATIŞ POLİGONU · hedeflere ateş et, antrenman': 'SHOOTING RANGE · shoot targets, practice drills',
+  'ATIŞ POLİGONU · bedava silahlar, sınırsız mermi, hedefler · SERBEST ATIŞ, 30 HEDEF, REFLEKS, TAKİP · en iyi sonuçların kaydedilir · gems yok': 'SHOOTING RANGE · free weapons, unlimited ammo, targets · FREE FIRE, 30 TARGETS, REFLEX, TRACKING · your best results are saved · no gems',
+  'TELSİZ YOK — TAKIM YOK': 'NO RADIO — NO TEAMS', '[POLİGON] silah · antrenman': '[RANGE] weapons · drills'
+});
+Object.assign(EN_FRAG, {
+  'EN İYİ: ': 'BEST: ', ' · kapat · menü açıkken oyun durur': ' · close · the game pauses while the menu is open', '] POLİGON MENÜSÜ · silah · antrenman': '] RANGE MENU · weapons · drills',
+  'Rekor için en az ': 'For a record hit at least ', ' hedef vurmalısın': ' targets', ' · ATIŞ POLİGONU · yeteneklerini denemek için ajanını seç': ' · SHOOTING RANGE · pick an agent to practice its abilities',
+  'POLİGON / ✕': 'RANGE / ✕'
+});
+EN_RULES.push([/^HEDEF (\d+)$/, 'TARGET $1']); // ' ÖLDÜRME' parçası 08l'de
+
+/* =====================================================================
+   08l · DEATHMATCH ARAYÜZÜ (mantık 03h)
+        Üst çubuk: SIRAN (#2 / 10) + öldürmen · süre · LİDERİN öldürmesi + adı.
+        Skor tablosu (TAB): tek sıralama (öldürme ↓, ölüm ↑), kendi satırın vurgulu.
+        Maç sonu: 🥇🥈🥉 sıralama + MVP kartı; gems sıraya göre (1. galibiyet,
+        2. / 3. azaltılmış galibiyet, diğerleri yenilgi; + öldürme başına).
+        Lobi: iki takım yerine tek oyuncu listesi, takım boyutu yerine oyuncu sayısı,
+        takım ateşi / ajan yasaklama gizli.
+   ===================================================================== */
+const DM_MEDAL = ['🥇', '🥈', '🥉'];
+function dmTopBar(me) {
+  const r = dmRank(), A = S.arena, kl = (A && A.kl) || DM_KILLS, cx = W / 2, y = IS_TOUCH ? tT(46) : 10, bw = 150;
+  const lead = r[0], place = me ? r.indexOf(me) + 1 : 0, left = me || r[1] || null;
+  panel(cx - 70, y, 140, 48, 0.9);
+  txt(S.phase === 'end' || S.phase === 'over' ? '—' : fmtTime(S.phaseT), cx, y + 21, 26, PAL.white, 'center');
+  txt(S.phase === 'buy' ? 'HAZIRLAN' : 'DEATHMATCH', cx, y + 40, 11, S.phase === 'buy' ? PAL.gold : PAL.dim, 'center');
+  // sol: sıran ve öldürmen · sağ: lider
+  for (const [p, dir] of [[left, -1], [lead, 1]]) {
+    const x0 = dir < 0 ? cx - 76 - bw : cx + 76, mine = !!(p && me && p === me), col = mine ? TC.a : TC.e;
+    ctx.fillStyle = 'rgba(10,14,20,0.8)'; ctx.fillRect(x0, y, bw, 48);
+    if (!p) continue;
+    const f = clamp(p.kills / kl, 0, 1); ctx.fillStyle = col; ctx.globalAlpha = 0.85;
+    if (dir < 0) ctx.fillRect(x0 + bw * (1 - f), y + 44, bw * f, 4); else ctx.fillRect(x0, y + 44, bw * f, 4);
+    ctx.globalAlpha = 1;
+    txt(String(p.kills), dir < 0 ? x0 + bw - 12 : x0 + 12, y + 20, 26, col, dir < 0 ? 'right' : 'left');
+    if (dir < 0) { txt(me ? (specInGame() ? 'SIRASI' : 'SIRAN') : '2.', x0 + 10, y + 14, 10, PAL.dim); txt('#' + (me ? place : 2) + ' / ' + r.length, x0 + 10, y + 31, 15, PAL.white); }
+    else { txt('LİDER', x0 + bw - 10, y + 14, 10, PAL.dim, 'right'); txt(p.name, x0 + bw - 10, y + 31, 11, mine ? PAL.gold : PAL.white, 'right'); }
+  }
+  const info = 'HERKES HERKESE KARŞI · İLK ' + kl + ' ÖLDÜRME KAZANIR';
+  ctx.font = 'bold 12px ' + FONT; const tw = ctx.measureText(tl(info)).width + 24;
+  panel(cx - tw / 2, y + 54, tw, 20, 0.8); txt(info, cx, y + 64, 12, PAL.gold, 'center');
+  UIS.topR = cx + 76 + bw; UIS.topB = y + 76; // öldürme akışı bunun altına iner (07c)
+}
+/* skor tablosu: tek sıralama */
+function dmBoard(me) {
+  const r = dmRank(), kl = (S.arena && S.arena.kl) || DM_KILLS, w = Math.min(720, W - 40), x = W / 2 - w / 2;
+  const sm = H < 520, rh = sm ? 26 : 30, top = sm ? 58 : 70; // telefonda 10 oyuncu sığsın
+  const foot = sbFooter(), h = top + r.length * rh + (sm ? 10 : 20) + (foot ? 22 : 0), y = Math.max(4, H / 2 - h / 2);
+  panel(x, y, w, h, 0.94);
+  txt('DEATHMATCH · SIRALAMA', x + 20, y + 22, 18, PAL.white);
+  { const n = specCount(); if (n) txt('👁 ' + n + ' İZLEYİCİ', x + w / 2 + 40, y + 23, 12, '#b9c3cf'); }
+  txt('İLK ' + kl + ' ÖLDÜRME', x + w - 20, y + 22, 14, PAL.gold, 'right');
+  if (foot) txt(foot, x + w / 2, y + h - 16, 11, PAL.dim, 'center', 'normal'); // oyuncu atma oylaması nereden açılır (08h)
+  const cols = [['#', 16], ['AJAN', 52], ['OYUNCU', 100], ['K', w - 250], ['Ö', w - 190], ['HASAR', w - 120]];
+  for (const c of cols) txt(c[0], x + c[1], y + top - 20, 11, PAL.dim);
+  r.forEach((p, i) => {
+    const ry = y + top - 4 + i * rh, self = !!(me && p === me), ag = AGENTS[p.agent], cy = ry + (rh - 4) / 2;
+    ctx.fillStyle = self ? TC.aT : TC.eT; ctx.fillRect(x + 10, ry, w - 20, rh - 4);
+    if (self) { ctx.strokeStyle = PAL.gold; ctx.lineWidth = 1; ctx.strokeRect(x + 10.5, ry + 0.5, w - 21, rh - 5); }
+    ctx.save(); ctx.globalAlpha = p.alive ? 1 : 0.5;
+    txt(String(i + 1), x + 18, cy, 13, i < 3 ? PAL.gold : PAL.white);
+    circle(x + 64, cy, sm ? 9 : 11, ag.color); txt(ag.icon, x + 64, cy + 1, sm ? 10 : 11, '#0b1016', 'center');
+    const nm = p.name + (p.isBot ? ' [BOT]' : '') + (self && !specInGame() ? '  (SEN)' : ''), ttl = !sm && titleName(p.ptl), ny = ttl ? ry + 9 : cy;
+    txt(nm, x + 100, ny, 13, self ? TC.a : TC.e);
+    if (ttl) txt(ttl, x + 100, ry + 21, 9, 'rgba(245,196,81,0.85)', 'left', 'normal');
+    txt(String(p.kills), x + w - 250, cy, 13, PAL.white);
+    txt(String(p.deaths), x + w - 190, cy, 13, PAL.white);
+    txt(String(Math.round(p.dmg || 0)), x + w - 120, cy, 13, PAL.white);
+    ctx.restore();
+  });
+}
+/* maç sonu: sıralama + MVP · dönüş: { place, res (gems türü), draw } */
+function dmShowEnd(me) {
+  const r = dmRank(), top = r[0], place = me ? r.indexOf(me) + 1 : 0, mw = S.matchWinner, draw = mw === -1 || mw === null;
+  const tie = p => !!(draw && top && p && p.kills === top.kills && p.deaths === top.deaths); // süre bitince birinciliğe eşit
+  $('endTitle').textContent = !me ? 'DEATHMATCH BİTTİ' : tie(me) ? 'BERABERE' : place === 1 ? 'ŞAMPİYON' : place + '. OLDUN';
+  $('endTitle').className = !me ? '' : place && place <= 3 ? 'win' : 'lose';
+  $('endScore').style.fontSize = '26px';
+  $('endScore').innerHTML = draw || !top ? '<span>BERABERE</span>' : '🏆 ' + esc(top.name) + ' · ' + top.kills + ' <span>ÖLDÜRME</span>';
+  $('endNote').textContent = 'DEATHMATCH · herkes herkese karşı';
+  $('endTable').innerHTML = '<tr><th>#</th><th>OYUNCU</th><th>AJAN</th><th>K</th><th>Ö</th><th>HASAR</th></tr>' + r.map((p, i) =>
+    '<tr class="' + (me && p === me ? 'al' : 'en') + '"><td>' + (DM_MEDAL[i] || (i + 1)) + '</td><td>' + esc(p.name) + (i === 0 && !draw ? ' <b class="mvp">MVP</b>' : '') + (me && p === me ? ' (sen)' : '') + '</td><td>' +
+    AGENTS[p.agent].name + '</td><td>' + p.kills + '</td><td>' + p.deaths + '</td><td>' + Math.round(p.dmg || 0) + '</td></tr>').join('');
+  profMvp(top || null);
+  const res = !me ? null : tie(me) ? 'dm2' : place === 1 ? 'win' : place === 2 ? 'dm2' : place === 3 ? 'dm3' : 'lose';
+  return { place, res, draw };
+}
+/* maç sonu bandı: kazananın adı */
+function dmRendMsg(ev, me) {
+  const w = ev.w === -1 ? null : S.players.find(p => p.team === ev.w), mine = !!(me && w === me), dr = !w;
+  showMsg(dr ? 'BERABERE' : mine ? 'KAZANDIN!' : w.name + ' KAZANDI', ev.why || '', dr ? PAL.gold : mine ? PAL.teal : PAL.red, 4);
+  AU.play(mine || dr ? 'win' : 'lose');
+}
+/* lobi: deathmatch'te tek liste, oyuncu sayısı; diğer modlarda eski hâli */
+function dmLobbyUi(L, on) {
+  const scr = $('scr-lobby'); scr.classList.toggle('lbdm', on);
+  const h = scr.querySelector('.teams .t0 h3'), sz = $('lbSize');
+  if (h && h._dm !== on) { h._dm = on; h.textContent = on ? 'OYUNCULAR · HERKES HERKESE KARŞI' : 'TAKIM 1 · İLK YARI SALDIRAN'; }
+  if (sz._dm !== on) {
+    sz._dm = on; for (const o of sz.options) o.textContent = on ? (o.value * 2) + ' oyuncu' : o.value + 'v' + o.value;
+    const lb = sz.previousElementSibling; if (lb) lb.textContent = on ? 'OYUNCU SAYISI' : 'TAKIM BOYUTU';
+  }
+  if (on) $('lbFF').parentNode.style.display = $('lbBanRow').style.display = 'none'; // takım ateşi / ajan yasaklama yok
+}
+
+Object.assign(EN_EXACT, {
+  'DEATHMATCH · herkes herkese karşı, 30 öldürme': 'DEATHMATCH · free for all, 30 kills', 'DEATHMATCH · herkes herkese karşı': 'DEATHMATCH · free for all',
+  'DEATHMATCH · SIRALAMA': 'DEATHMATCH · STANDINGS', 'DEATHMATCH BİTTİ': 'DEATHMATCH OVER', 'SIRAN': 'YOUR RANK', 'LİDER': 'LEADER', 'KAZANDIN!': 'YOU WON!',
+  'OYUNCULAR · HERKES HERKESE KARŞI': 'PLAYERS · FREE FOR ALL', 'OYUNCU SAYISI': 'PLAYERS', 'MAÇA BAŞLA': 'START MATCH', 'OYUNCULAR': 'PLAYERS',
+  'HERKES HERKESE KARŞI': 'FREE FOR ALL', 'Takım yok · herkes rakip · ölünce hemen yeniden doğarsın': 'No teams · everyone is an enemy · you respawn right after dying',
+  'SIRA': 'RANK', 'SIRASI': 'RANK', 'BAŞLADI — HERKES RAKİP': 'GO — EVERYONE IS AN ENEMY'
+});
+Object.assign(EN_FRAG, {
+  'DEATHMATCH · herkes herkese karşı · ölünce 2 sn sonra yeniden doğarsın · ilk ': 'DEATHMATCH · free for all · respawn 2 s after dying · first to ',
+  ' öldürme ya da 8 dakika sonunda en çok öldüren kazanır': ' kills, or the most kills after 8 minutes, wins',
+  'Herkes herkese karşı · ilk ': 'Free for all · first to ', ' öldürme kazanır': ' kills wins', 'HERKES HERKESE KARŞI · İLK ': 'FREE FOR ALL · FIRST TO ', ' ÖLDÜRME KAZANIR': ' KILLS WINS',
+  'Mod: DEATHMATCH · herkes herkese karşı · ': 'Mode: DEATHMATCH · free for all · ', ' ÖLDÜRMEYE ULAŞTI': ' KILLS REACHED',
+  ' ÖLDÜRME': ' KILLS' // ' ÖLDÜ' (öldü → died) parçasından uzun olduğu için önce eşleşir
+});
+EN_RULES.push([/^(.+) KAZANDI$/, '$1 WINS'], [/^(\d+) oyuncu$/, '$1 players'], [/^İLK (\d+) KILLS$/, 'FIRST TO $1 KILLS'], [/^(\d+) KILLS REACHED$/, 'REACHED $1 KILLS']);
 
 </script>
 </body>

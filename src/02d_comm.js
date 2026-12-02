@@ -143,7 +143,7 @@ const VC = {
     const p = S.pmap[id], me = S.pmap[G.myId]; if (!p || !me) return [0, 0];
     const ally = p.team === me.team;
     if (!p.alive || !me.alive) return ally ? [0.8, 0] : [0, 0];             // ölüler yalnızca takımıyla konuşur
-    if (!ally && vcInSpawn(p)) return [0, 0];                                // doğuş alanındaki konuşma dışarı sızmaz
+    if (!ally && vcInSpawn(p) && !dmOn()) return [0, 0];                     // doğuş alanındaki konuşma dışarı sızmaz (deathmatch'te doğuş alanı yok)
     const L = audioListener(), d = dist(L.x, L.y, p.x, p.y);
     if (d >= this.FAR) return [0, 0];                                        // belli mesafeden sonra kesilir
     let g = d <= this.NEAR ? 1 : Math.pow((this.FAR - d) / (this.FAR - this.NEAR), 1.6);
@@ -199,7 +199,7 @@ function vcAudible(from, to) {
   const a = S.pmap[from], b = S.pmap[to]; if (!a || !b) return false;
   const ally = a.team === b.team;
   if (!a.alive || !b.alive) return ally;
-  if (!ally && vcInSpawn(a)) return false;
+  if (!ally && vcInSpawn(a) && !dmOn()) return false;
   return dist(a.x, a.y, b.x, b.y) < VC.FAR + 250 || !b.alive;
 }
 /* host: istemciden gelen ses paketi → kendin dinle + duyabilecek diğer oyunculara ilet */

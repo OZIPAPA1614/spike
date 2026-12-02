@@ -6,13 +6,14 @@ Kullanım (depo kökünden):  python3 tests/check.py [--quick]
   2) index.html tarayıcıda açılır: menüler, mağaza (desenli skinler, öldürme efektleri, kasa açma), ayarlar, dil
   3) Her haritada botlarla maç oynatılır (--quick değilse 2 haritada TAM maç)
   3b) PARKUR modu: botlarla 5 raunt (--quick: 1 raunt)
-  3c) SİLAH YARIŞI ve SÜPERNOVA: botlarla maç (--quick: 4 dk)
+  3c) SİLAH YARIŞI ve SÜPERNOVA: botlarla maç (--quick: 4 dk) · 3c2) DEATHMATCH: botlarla tam maç (kısaltılmış öldürme sınırı)
   4) Tek oyunculu arayüz akışı (ajan seçimi → sinematik giriş → oyun → çizim) + PARKUR arayüz akışı
   4c) Kontrol ayarları (tuş atama, dokunmatik düzen) · 4d) Oyun kolu (sahte standart kol: menü gezinme, oyunda tuşlar, telefonda dokunmatik gizleme)
   4e) Görüntü ve ses ayarları (nişangah, görüş açısı, HUD boyutu, renk körlüğü, ses kategorileri)
   4f) Maç kuralları · 4g) İletişim: PROFİL (kart / unvan / sprey), ping, telsiz, duvardan vuruş, silah inceleme, sprey, "seni öldüren" kartı
+  4i) ATIŞ POLİGONU (isabet / kafa / doğruluk, REFLEKS, 30 HEDEF + rekor, sınırsız mermi, menüden silah, kol, telefon) ve DEATHMATCH (tek oyunculu)
   5) Çok oyunculu: yerel eşleştirme sunucusuyla host + istemci (oda, katılma, maç, hareket, sohbet, ses) + PARKUR eşitlemesi
-     + maç kuralları + iletişim (kart / unvan eşitlemesi, takıma özel ping / telsiz, sprey)
+     + maç kuralları + iletişim (kart / unvan eşitlemesi, takıma özel ping / telsiz, sprey) + DEATHMATCH (host ↔ istemci rakip, izleyici, aynı sıralama)
   6) Herkese açık sunucu eşleşmesi (yerel Firebase taklidiyle)
 Çıkış kodu 0 = sorun yok. Her bulgu "FAIL:" ile başlar.
 """
@@ -202,6 +203,28 @@ try:
             elif not QUICK and r['phase'] != 'over': fail(f"{name}: maç {sim} sn'de bitmedi ({r})")
             elif len(errs) == before: ok(f"{name}: botlarla {'TAM maç' if r['phase'] == 'over' else str(sim) + ' sn'} · {r['kills']} öldürme · " + (f"en yüksek seviye {r['lv'] + 1}/8" if mode == 'gg' else f"puan {r['sc']}"))
         except Exception as e: fail(f'{name} bot maçı: ' + str(e)[:300])
+    # ---------- 3c2) DEATHMATCH: botlarla hızlı tam maç (öldürme sınırı kısaltılmış) — herkes kendi takımı, botlar herkesle savaşır ----------
+    before = len(errs)
+    try:
+        M.evaluate("""() => { const roster = []; for (let j = 0; j < 8; j++) roster.push({ id: j ? 'x' + j : 'h', name: 'D' + j, team: j % 2, agent: AGENT_IDS[j], bot: j > 0 });
+            NET.mode = 'off'; G.myId = 'h'; launchGame(roster, { teamSize: 4, fill: true, diff: 'normal', map: 1, mode: 'dm' });
+            const me = S.pmap.h; me.ctrl = 'bot'; me.isBot = true; me.ai = newAI(me); G.paused = true; S.arena.kl = 6; window.__dmk = []; }""")
+        sim, r = 0, None
+        while sim < 900:
+            r = M.evaluate("""() => { for (let i = 0; i < 3600; i++) { hostTick(SIM_DT); for (const e of S.evq) if (e.k === 'kill' && e.a && e.a !== e.v) { const a = S.pmap[e.a], v = S.pmap[e.v]; if (a.team === v.team) window.__dmk.push(e.a + '>' + e.v); } S.evq.length = 0; if (S.phase === 'over') break; }
+                UI.board = true; render(1/60); UI.board = false; render(1/60);
+                const w = S.players.find(p => p.team === S.matchWinner);
+                return { phase: S.phase, kills: S.players.map(p => p.kills), teams: new Set(S.players.map(p => p.team)).size, known: S.known.length, bomb: S.players.some(p => p.hasBomb), same: window.__dmk.length,
+                  w: w ? w.kills : -1, rk: S.arena.rk ? S.arena.rk[0] === (w && w.id) : null, fight: S.players.filter(p => p.kills > 0).length }; }""")
+            sim += 60
+            if r['phase'] == 'over': break
+        if r['phase'] != 'over': fail(f'DEATHMATCH: botlarla maç {sim} sn\'de bitmedi (sınır 6) {r}')
+        elif r['teams'] != 8 or r['known'] != 8 or r['bomb'] or r['same']: fail(f'DEATHMATCH: herkes kendi takımı değil / bomba / aynı takımdan öldürme {r}')
+        elif r['w'] != 6 or not r['rk'] or r['fight'] < 3: fail(f'DEATHMATCH: kazanan / sıralama / botlar herkesle savaşmıyor {r}')
+        else:
+            M.evaluate("() => { G.overShown = true; uiShowEnd(); }")
+            if len(errs) == before: ok(f"DEATHMATCH: botlarla tam maç ({sim} sn) · 8 oyuncu 8 ayrı takım · {sum(r['kills'])} öldürme, {r['fight']} farklı oyuncu öldürdü · 6 öldürmeye ulaşan kazandı, sıralama ilk sırada · skor tablosu ve maç sonu çizildi")
+    except Exception as e: fail('DEATHMATCH bot maçı: ' + str(e)[:300])
     # ---------- 3d) ÖLDÜRME EFEKTLERİ: hepsini baştan sona çiz; 'kill' olayı öldürenin efektini başlatır ----------
     before = len(errs)
     try:
@@ -889,6 +912,178 @@ try:
     report_errs(errs, 'killcam')
     ctx.close()
 
+    # ---------- 4i) EĞİTİM MODLARI (tek oyunculu): ATIŞ POLİGONU ve DEATHMATCH ----------
+    # hedefi oyuncunun önüne (görüş hattında) koyar, kamerayı hz yüksekliğine çevirir; hedef doğurma durur (__tt ile geri gelir)
+    TR_PUT = """(hz) => { const me = S.pmap.h; for (const p of S.players) if (p.tg) { trHide(p, true); p.tg.at = 1e12; }
+      const L = mapSpots(); let c = null; for (const q of L) { const d = dist(me.x, me.y, q.x, q.y); if (d > 300 && d < 650 && losClear(me.x, me.y, q.x, q.y, true, eyeOf(me), 74)) { c = q; break; } }
+      const t = S.pmap.tg0; t.alive = true; t.hp = 100; t.armor = 0; t.st = {}; t.crouch = false; setPos(t, c.x, c.y);
+      t.tg = { live: true, at: 1e12, dieT: 0, t0: S.time - 0.4, mv: false, ux: 0, uy: 0, dir: 1, ax: c.x, ay: c.y, amp: 0, sw: 1e9, rev: 0, sp: 0, jT: 1e9 };
+      const dx = c.x - me.x, dy = c.y - me.y, d = Math.hypot(dx, dy); LOOK.yaw = Math.atan2(dy, dx); LOOK.pitch = Math.atan2(hz - eyeOf(me), d); me.bloom = 0;
+      if (!window.__tt) { window.__tt = trTargets; trTargets = () => {}; } return Math.round(d); }"""
+    TR_AIM = "(id) => { const me = S.pmap.h, t = S.pmap[id], dx = t.x - me.x, dy = t.y - me.y, d = Math.hypot(dx, dy); LOOK.yaw = Math.atan2(dy, dx); LOOK.pitch = Math.atan2(44 - eyeOf(me), d); me.bloom = 0; }"
+    errs = []
+    ctx = b.new_context(viewport={'width': 1100, 'height': 650})
+    TR = page(ctx, 'POLİGON', errs, 'Poligoncu', init=PADMOCK)
+    try:
+        bad = []
+        TR.evaluate("() => { localStorage.removeItem('spk_range'); SHOP.prof.gems = 500; SHOP.save(); }")
+        TR.click('#btnPlay'); TR.click('#btnSP'); TR.select_option('#spMode', 'tr'); TR.wait_for_timeout(100)
+        sub = TR.inner_text('#spSub'); TR.click('#btnSpGo'); TR.wait_for_timeout(300)
+        TR.click('#selGrid .agent[data-id="vex"]'); TR.click('#btnLock')
+        if not until(TR, "() => !!(G.running && S && S.tr)", 40): raise Exception('poligon başlamadı')
+        st = TR.evaluate("() => [S.phase, CINE.on, S.tr.d, S.tr.st, S.players.filter(p => p.tg).length, S.pmap.h.agent, localStorage.getItem('spk_mode'), curW(S.pmap.h)]")
+        tg = until(TR, "() => S.players.filter(p => p.tg && p.alive).length >= 3", 20)
+        if 'POLİGONU' not in sub or st != ['live', False, 'free', 'run', 6, 'vex', 'tr', 'vandal'] or not tg: bad.append(f'başlangıç {st} hedef {tg} {sub!r}')
+        # kafaya tek atış (fare tıkı): isabet + kafa + doğruluk + tepki · ıska: doğruluk düşer
+        TR.evaluate("() => trStart('free', true)"); TR.evaluate(TR_PUT, 67); TR.wait_for_timeout(150)
+        TR.evaluate("() => { MOUSE.fp = (MOUSE.fp + 1) | 0; }"); TR.wait_for_timeout(400)
+        h1 = TR.evaluate("() => [S.tr.shots, S.tr.hits, S.tr.hs, S.tr.hitShots, S.pmap.tg0.alive, S.tr.rxCnt]")
+        TR.evaluate("() => { LOOK.yaw += 0.4; MOUSE.fp = (MOUSE.fp + 1) | 0; }"); TR.wait_for_timeout(400)
+        TR.evaluate("() => { trTargets = window.__tt; window.__tt = null; }"); TR.wait_for_timeout(200)
+        h2 = TR.evaluate("() => { const s = trStats(S.tr); return [S.tr.shots, S.tr.hits, S.tr.kills, s.acc, s.hsP, s.rx > 300 && s.rx < 1500]; }")
+        if h1 != [1, 1, 1, 1, False, 1] or h2 != [2, 1, 1, 0.5, 1, True]: bad.append(f'isabet / kafa / doğruluk {h1} {h2}')
+        # sınırsız yedek mermi: şarjör biter → yeniden dolar, yedek hep dolu
+        TR.evaluate("() => { const a = S.pmap.h.ammo.vandal; a.mag = 1; a.res = 3; }"); TR.wait_for_timeout(100)
+        TR.evaluate("() => { LOOK.pitch = 0.6; MOUSE.fp = (MOUSE.fp + 1) | 0; }")
+        am = until(TR, "() => S.pmap.h.ammo.vandal.mag === WEAPONS.vandal.mag && S.pmap.h.reloadT <= 0", 24) and TR.evaluate("() => S.pmap.h.ammo.vandal.res")
+        if am != 999: bad.append(f'sınırsız yedek mermi {am}')
+        # REFLEKS: geri sayım → rastgele yerde tek hedef → vurunca tepki süresi
+        TR.evaluate("() => trStart('rx')")
+        rx = [until(TR, "() => S.tr.st === 'run'", 30), until(TR, "() => S.players.some(p => p.tg && p.tg.live)", 30)]
+        for _ in range(4):
+            if TR.evaluate("() => S.tr.rxCnt") > 0: break
+            TR.evaluate(TR_AIM, TR.evaluate("() => S.players.find(p => p.tg && p.tg.live).id")); TR.wait_for_timeout(80)
+            TR.evaluate("() => { MOUSE.fp = (MOUSE.fp + 1) | 0; }"); TR.wait_for_timeout(350)
+        TR.wait_for_timeout(150)
+        rx.append(TR.evaluate("() => [S.tr.rxCnt, S.tr.kills, Math.round(S.tr.rxSum), S.tr.hits]"))
+        if not rx[0] or not rx[1] or rx[2][0] != 1 or rx[2][1] != 1 or rx[2][3] != 1 or not (60 < rx[2][2] < 2500): bad.append(f'REFLEKS tepki süresi {rx}')
+        # 30 HEDEF: 30 öldürme → sonuç paneli, rekor kaydedilir; tekrar oynayınca eski rekor görünür
+        TR.evaluate("() => trStart('k30', true)")
+        K30 = "() => { const me = S.pmap.h; for (const t of S.players) if (t.tg && t.tg.live && t.alive) { trShot(me); damage(t, 200, me, 'vandal', false); } return S.tr.st; }"
+        for _ in range(60):
+            if TR.evaluate(K30) == 'done': break
+            TR.wait_for_timeout(200)
+        k1 = TR.evaluate("() => [S.tr.st, S.tr.res.d, S.tr.res.kills, S.tr.res.rec, S.tr.res.val, JSON.parse(localStorage.getItem('spk_range') || '{}').k30, UI.trOpen, G.paused, $('trRes').textContent.includes('YENİ REKOR'), $('trRes').textContent.includes('30 HEDEF')]")
+        if k1[:2] != ['done', 'k30'] or k1[2] < 30 or k1[3] is not True or not k1[4] or k1[5] != k1[4] or k1[6:] != [True, True, True, True]: bad.append(f'30 HEDEF sonuç / rekor {k1}')
+        TR.evaluate("() => localStorage.setItem('spk_range', JSON.stringify({ k30: 0.5 }))") # geçilemeyecek rekor: tekrar oynayınca eskisi görünür
+        TR.click('#trAgain'); TR.wait_for_timeout(200)
+        k2 = [TR.evaluate("() => [UI.trOpen, G.paused, S.tr.d, S.tr.st]")]
+        for _ in range(60):
+            if TR.evaluate("() => S.tr.st === 'run'"): break
+            TR.wait_for_timeout(200)
+        for _ in range(60):
+            if TR.evaluate(K30) == 'done': break
+            TR.wait_for_timeout(200)
+        k2.append(TR.evaluate("() => [S.tr.res.rec, S.tr.res.old !== null, $('trRes').textContent.includes('EN İYİ'), $('trDrills').textContent.includes('EN İYİ: ' + JSON.parse(localStorage.getItem('spk_range')).k30.toFixed(1))]"))
+        if k2 != [[False, False, 'k30', 'cd'], [False, True, True, True]]: bad.append(f'30 HEDEF tekrar / eski rekor {k2}')
+        TR.click('#trFree'); TR.wait_for_timeout(200)
+        # TAKİP: süre (45 sn) dolunca biter, öldürme sayısı rekor olur
+        tk = TR.evaluate("""() => { trStart('tk', true); const R = S.tr, me = S.pmap.h; for (let i = 0; i < 90; i++) hostTick(SIM_DT);
+            const mv = S.players.filter(p => p.tg && p.tg.live && p.tg.mv).length; for (const t of S.players) if (t.tg && t.tg.live) damage(t, 200, me, 'vandal');
+            for (let i = 0; i < 5; i++) hostTick(SIM_DT); R.t = TR_TK_TIME - 0.01; for (let i = 0; i < 3; i++) hostTick(SIM_DT);
+            return [mv, R.st, R.res && R.res.val, R.res && R.res.rec, JSON.parse(localStorage.getItem('spk_range')).tk, UI.trOpen]; }""")
+        if tk[0] < 1 or tk[1] != 'done' or not tk[2] or tk[3] is not True or tk[4] != tk[2] or tk[5] is not True: bad.append(f'TAKİP (hareketli hedefler, süre, rekor) {tk}')
+        TR.click('#trFree'); TR.wait_for_timeout(200)
+        # poligon menüsü (mağaza tuşu): silah seç → elinde, menü kapanır, yedek sınırsız · kılıç
+        TR.keyboard.press('KeyB'); TR.wait_for_timeout(200)
+        w1 = TR.evaluate("() => [UI.trOpen, G.paused, document.querySelectorAll('#trW [data-w]').length, S.tr.d, S.tr.st]")
+        TR.click('#trW [data-w=operator]'); TR.wait_for_timeout(200)
+        w1.append(TR.evaluate("() => [UI.trOpen, G.paused, curW(S.pmap.h), S.pmap.h.ammo.operator.res]"))
+        TR.keyboard.press('KeyB'); TR.wait_for_timeout(150); TR.click('#trW [data-w=sword]'); TR.wait_for_timeout(150)
+        w1.append(TR.evaluate("() => curW(S.pmap.h)"))
+        TR.keyboard.press('KeyB'); TR.wait_for_timeout(150); TR.keyboard.press('Escape'); TR.wait_for_timeout(150)
+        w1.append(TR.evaluate("() => [UI.trOpen, UI.pauseOpen]"))
+        if w1 != [True, True, 8, 'free', 'run', [False, False, 'operator', 999], 'sword', [False, False]]: bad.append(f'poligon menüsü / silah seçimi {w1}')
+        # yetenekler kısa sürede dolar
+        ab = TR.evaluate("() => { const me = S.pmap.h, A = AGENTS[me.agent]; me.ch.q = 0; me.ult = 0; for (let i = 0; i < 60 * (TR_ULT + 0.5); i++) hostTick(SIM_DT); return [me.ch.q === A.q.max, me.ult === A.x.pts]; }")
+        if ab != [True, True]: bad.append(f'yetenek dolumu {ab}')
+        # oyun kolu: ← menüyü açar, ✕ antrenman seçer, ○ kapatır
+        TR.evaluate(PCON); TR.wait_for_timeout(300)
+        ptap(TR, 14); p1 = TR.evaluate("() => [UI.trOpen, PAD.foc && PAD.foc.dataset.d]")
+        ptap(TR, 1); p2 = TR.evaluate("() => UI.trOpen")
+        ptap(TR, 14); ptap(TR, 15); ptap(TR, 0); p3 = TR.evaluate("() => [UI.trOpen, S.tr.d, S.tr.st]")
+        TR.evaluate("() => { __pad.connected = false; }"); TR.wait_for_timeout(700); TR.evaluate("() => { if (UI.pauseOpen) togglePause(false); }") # kol kopunca açılan menü kapanır
+        if p1 != [True, 'free'] or p2 is not False or p3 != [False, 'k30', 'cd']: bad.append(f'oyun kolu: ← menü {p1}, ○ kapat {p2}, → ✕ antrenman seç {p3}')
+        # skor tablosu (TAB) · gems yok · İngilizce
+        tb = TR.evaluate("() => { const seen = []; const o = txt; window.txt = function (s) { seen.push(String(s)); return o.apply(this, arguments); }; UI.board = true; try { render(1/60); } finally { window.txt = o; UI.board = false; } return [seen.includes('ATIŞ POLİGONU'), seen.includes('ORT. TEPKİ'), seen.includes('DOĞRULUK'), SHOP.prof.gems]; }")
+        en = TR.evaluate("async () => { setLang('en'); trMenu(true); await new Promise(r => setTimeout(r, 60)); const t = [$('trOv').textContent.includes('SHOOTING RANGE'), $('trOv').textContent.includes('REFLEX'), tl('[B] POLİGON MENÜSÜ · silah · antrenman'), tl('EN İYİ: 18 ÖLDÜRME')]; trMenu(false); setLang('tr'); return t; }")
+        if tb != [True, True, True, 500] or en != [True, True, '[B] RANGE MENU · weapons · drills', 'BEST: 18 KILLS']: bad.append(f'skor tablosu / gems / İngilizce {tb} {en}')
+        TR.keyboard.press('Escape'); TR.wait_for_timeout(250); pz = TR.evaluate("() => [UI.pauseOpen, G.paused]")
+        TR.evaluate("() => $('btnQuit').click()"); TR.wait_for_timeout(250); pz += TR.evaluate("() => [G.running, UI.screen, UI.trOpen]")
+        if pz != [True, True, False, 'scr-menu', False]: bad.append(f'ESC menüsü / ana menüye dönüş {pz}')
+        if bad: fail('ATIŞ POLİGONU: ' + ' · '.join(bad))
+        else: ok(f"ATIŞ POLİGONU: başladı (hedefler, tüfek), kafaya atış isabet + kafa sayıldı, ıska doğruluğu %50'ye düşürdü, tepki ölçüldü · sınırsız yedek mermi · REFLEKS {rx[2][2]} ms · 30 HEDEF {k1[4]} sn → rekor kaydedildi, tekrar oynayınca eski rekor · TAKİP {tk[2]} öldürme rekor · menüden silah (Atmaca, kılıç) · yetenekler doldu · kol ← / ✕ / ○ · gems yok · ESC menüsü, ana menüye dönüş")
+    except Exception as e: fail('ATIŞ POLİGONU: ' + str(e)[:300])
+    # ---- DEATHMATCH (tek oyunculu, botlarla) ----
+    try:
+        bad = []
+        TR.evaluate("() => { SHOP.prof.gems = 1000; SHOP.save(); }")
+        TR.click('#btnPlay'); TR.click('#btnSP'); TR.select_option('#spMode', 'dm'); TR.select_option('#spSize', '3'); TR.wait_for_timeout(100)
+        lb = TR.evaluate("() => [$('btnSpGo').textContent, $('spSizeL').textContent, $('spSize').selectedOptions[0].textContent, $('spSideRow').style.display, $('spRoundsRow').style.display]")
+        TR.click('#btnSpGo')
+        if not until(TR, "() => !!(G.running && S && S.arena && S.arena.m === 'dm')", 40): raise Exception('deathmatch başlamadı')
+        d0 = TR.evaluate("() => [S.players.length, new Set(S.players.map(p => p.team)).size, S.players.every(p => p.primary === 'vandal' && p.secondary === 'classic'), S.players.some(p => p.hasBomb), CINE.on, S.known.length, S.arena.kl]")
+        if lb != ['MAÇA BAŞLA', 'OYUNCU SAYISI', '6 oyuncu', 'none', 'none'] or d0 != [6, 6, True, False, True, 6, 30]: bad.append(f'başlangıç {lb} {d0}')
+        # geri sayımda yerinde: W ile yürünmez
+        TR.keyboard.press('Space'); TR.wait_for_timeout(200)
+        fz = TR.evaluate("() => { const me = S.pmap.h, x = me.x, y = me.y; me.input.mvx = 1; me.input.mvy = 0; movePlayer(me, 0.2, me.input); return [S.phase, Math.round(Math.hypot(me.x - x, me.y - y))]; }")
+        if fz != ['buy', 0]: bad.append(f'geri sayımda hareket {fz}')
+        # FFA: bot botu vurur, oyuncu herkesi vurur (mermi yolu), bot rakibi görür
+        ff = TR.evaluate("""() => { cineStop(false); S.phase = 'live'; S.phaseT = 300; const [h, a, c] = S.players; for (const p of S.players) p.prot = 0;
+            const L = mapSpots(); let s = null; for (const q of L) if (!circleHits(q.x + 400, q.y, PR) && losClear(q.x, q.y, q.x + 400, q.y, true, 64, 64) && !S.players.some(o => o !== a && o !== c && o !== h && Math.abs(o.y - q.y) < 40 && o.x > q.x - 20 && o.x < q.x + 420)) { s = q; break; }
+            setPos(a, s.x, s.y); setPos(c, s.x + 200, s.y); setPos(h, s.x + 400, s.y); a.ang = 0; c.ang = Math.PI; h.ang = Math.PI;
+            const v0 = c.hp + c.armor, pt = Math.atan2(40 - 64, 200);
+            const r1 = traceBullet(a.x, a.y, 0, 3000, a.team, a, 'vandal', WEAPONS.vandal, null, pt, eyeOf(a), ffOn()); const v1 = c.hp + c.armor;
+            const r2 = traceBullet(h.x, h.y, Math.PI, 3000, h.team, h, 'vandal', WEAPONS.vandal, null, pt, eyeOf(h), ffOn()); const v2 = c.hp + c.armor;
+            perceive(a, a.ai, DIFF.normal, SIM_DT); const seen = !!((a.ai.visNow && a.ai.visNow.id === c.id) || S.known[a.team][c.id]);
+            for (const p of S.players) if (p.isBot) { p.ctrl = 'remote'; p.ai = null; } // botlar durur (sıralama denetimi)
+            return [v0 - v1 > 0, v1 - v2 > 0, !!r1.hit, !!r2.hit, seen, a.team !== c.team && h.team !== c.team]; }""")
+        if ff != [True, True, True, True, True, True]: bad.append(f'herkes herkese karşı (bot→bot, oyuncu→bot, bot görüşü) {ff}')
+        # ölünce ~2 sn sonra rakiplerden uzakta doğar, kısa koruma (hasar almaz)
+        rs = TR.evaluate("""() => { const [h, a, c] = S.players; damage(c, 999, a, 'vandal'); const dead = !c.alive; for (let i = 0; i < 60 * 2.35; i++) hostTick(SIM_DT);
+            const hp = c.hp; damage(c, 60, h, 'vandal'); let nd = 1e9; for (const o of S.players) if (o !== c && o.alive) nd = Math.min(nd, dist(o.x, o.y, c.x, c.y));
+            return [dead, c.alive, c.prot - S.time > 0.5, c.hp === hp, nd > 250, c.primary === 'vandal' && c.ammo.vandal.mag === WEAPONS.vandal.mag]; }""")
+        if rs != [True, True, True, True, True, True]: bad.append(f'yeniden doğuş / koruma {rs}')
+        # sıralama: üst çubuk (sıran / lider) ve skor tablosu
+        sb = TR.evaluate("""() => { const [h, a, c, d] = S.players; S.players.forEach(p => { p.kills = 0; p.deaths = 0; }); d.kills = 5; h.kills = 3; a.kills = 1; dmRank(true);
+            const seen = []; const o = txt; window.txt = function (s) { seen.push(String(s)); return o.apply(this, arguments); }; UI.board = true; try { render(1/60); } finally { window.txt = o; UI.board = false; }
+            const r = dmRank(true); return [r[0] === d, r[1] === h, seen.includes('#2 / 6'), seen.includes('LİDER'), seen.includes(d.name), seen.includes('DEATHMATCH · SIRALAMA'), seen.includes('İLK 30 ÖLDÜRME')]; }""")
+        if sb != [True] * 7: bad.append(f'üst çubuk / skor tablosu sıralaması {sb}')
+        # öldürme sınırı: liderin 6. öldürmesi maçı bitirir, kazanan o; maç sonu sıralama + gems sıraya göre (2. = azaltılmış galibiyet)
+        g0 = TR.evaluate("() => SHOP.prof.gems")
+        en = TR.evaluate("""() => { const [h, a, c, d] = S.players; S.arena.kl = 6; c.prot = 0; c.alive = true; c.hp = 100; damage(c, 999, d, 'vandal');
+            const out = [S.phase, S.matchWinner === d.team, S.arena.rk && S.arena.rk[0] === d.id && S.arena.rk[1] === h.id]; S.phaseT = 0; hostTick(SIM_DT); out.push(S.phase); return out; }""")
+        ov = until(TR, "() => G.overShown && !$('end').classList.contains('hidden')", 30)
+        ed = TR.evaluate("() => [$('endTitle').textContent, $('endTable').rows[1].textContent.includes('🥇') && $('endTable').rows[1].textContent.includes(S.players[3].name), $('endTable').rows[2].textContent.includes('(sen)'), SHOP.prof.gems]")
+        want = 100 + 3 * 5
+        if en != ['end', True, True, 'over'] or not ov or ed[:3] != ['2. OLDUN', True, True] or ed[3] - g0 != want: bad.append(f'öldürme sınırı / kazanan / maç sonu / gems {en} {ov} {ed} (beklenen +{want})')
+        TR.evaluate("() => uiBackToMenu()")
+        if bad: fail('DEATHMATCH (tek oyunculu): ' + ' · '.join(bad))
+        else: ok('DEATHMATCH (tek oyunculu): 6 oyuncu 6 ayrı takım, tüfek + tabanca, bomba yok · geri sayımda yerinde · bot botu, oyuncu herkesi vurur, bot rakibi görür · ~2 sn sonra uzakta doğuş + koruma · üst çubuk ve skor tablosu sıralaması · 6. öldürmede lider kazandı · maç sonu 🥇 sıralama, 2. sıraya +' + str(want) + ' gems')
+    except Exception as e: fail('DEATHMATCH (tek oyunculu): ' + str(e)[:300])
+    report_errs(errs, 'poligon + deathmatch')
+    ctx.close()
+    # telefonda: poligonda yetenek + POLİGON düğmesi, deathmatch'te yetenek / mağaza / telsiz yok
+    errs = []
+    ctx = b.new_context(viewport={'width': 844, 'height': 390}, has_touch=True, is_mobile=True)
+    T6 = page(ctx, 'EĞİTİM-TEL', errs, 'EgitimTel'); T6.goto(URL + '?touch=1'); T6.wait_for_timeout(700)
+    try:
+        if T6.is_visible('#accOv'): T6.click('#accGuest'); T6.wait_for_timeout(200)
+        VIS = "() => [...document.querySelectorAll('#touch .tb')].filter(e => getComputedStyle(e).display !== 'none').map(e => e.id)"
+        T6.evaluate("() => { NET.mode = 'off'; G.myId = 'h'; launchGame([{ id: 'h', name: 'Tel', team: 0, agent: 'ignis', bot: false }], { teamSize: 1, fill: false, diff: 'normal', map: 0, mode: 'tr' }); updateTouchButtons(); }"); T6.wait_for_timeout(300)
+        vt = T6.evaluate(VIS); bt = T6.evaluate("() => $('tbBuy').textContent")
+        T6.tap('#tbBuy'); T6.wait_for_timeout(200); mo = T6.evaluate("() => UI.trOpen"); T6.tap('#trX'); T6.wait_for_timeout(200); mc = T6.evaluate("() => UI.trOpen")
+        T6.evaluate("() => { uiBackToMenu(); NET.mode = 'off'; G.myId = 'h'; launchGame(buildRoster([{ id: 'h', name: 'Tel', team: 0, agent: 'ignis', cos: SHOP.cos() }], { teamSize: 2, fill: true, mode: 'dm' }), { teamSize: 2, fill: true, diff: 'normal', map: 0, mode: 'dm' }); cineStop(false); S.phase = 'live'; updateTouchButtons(); }"); T6.wait_for_timeout(300)
+        vd = T6.evaluate(VIS)
+        bad = []
+        if not {'tbQ', 'tbE', 'tbX', 'tbBuy', 'tbSwap', 'tbFire'} <= set(vt) or set(vt) & {'tbUse', 'tbDrop', 'tbRadio', 'tbMic'} or bt != 'POLİGON' or mo is not True or mc is not False: bad.append(f'poligon {vt} {bt} {mo} {mc}')
+        if set(vd) & {'tbQ', 'tbE', 'tbX', 'tbBuy', 'tbUse', 'tbDrop', 'tbRadio'} or not {'tbSwap', 'tbFire', 'tbPing'} <= set(vd): bad.append(f'deathmatch {vd}')
+        if bad: fail('moda göre dokunmatik butonlar (poligon / deathmatch): ' + ' · '.join(bad))
+        else: ok('telefon: poligonda yetenek butonları + POLİGON menü düğmesi, deathmatch\'te yetenek / mağaza / bomba / telsiz yok')
+    except Exception as e: fail('eğitim modları telefonda: ' + str(e)[:300])
+    report_errs(errs, 'eğitim modları telefonda')
+    ctx.close()
+
     # ---------- 5) çok oyunculu ----------
     errs = []
     ctx = b.new_context(viewport={'width': 560, 'height': 340}, permissions=['microphone'])
@@ -1236,6 +1431,69 @@ try:
         else: ok('İZLEYİCİ: lobide oyuncu ↔ izleyici, maç sürerken izleyici katıldı (oyuncu katılamadı), kadroda / takımlarda yok, anlık görüntü alıyor, takip (E / Q, ▶, R1) ve serbest kamera (F, W ile uçuş, △, TAKİP ET), eylemleri host\'ta reddedildi, sohbet herkese, skor tablosunda izleyici sayısı, en fazla 6 · istemcide killcam (host\'un gözü) · maç sonu tarafsız sonuç, LOBİYE DÖN ile herkes lobide')
     except Exception as e: fail('İZLEYİCİ: ' + str(e)[:300])
     report_errs(errs, 'izleyici')
+    ch.close(); cc.close(); cv.close()
+
+    # ---------- 5f) çok oyunculu DEATHMATCH: lobide tek liste, host ve istemci rakip, öldürme eşitlenir, istemcide killcam + yeniden doğuş,
+    #      maç sürerken izleyici katılır, öldürme sınırında maç biter, sıralama host / istemci / izleyicide aynı ----------
+    errs = []
+    ch = b.new_context(viewport={'width': 760, 'height': 460}); cc = b.new_context(viewport={'width': 760, 'height': 460}); cv = b.new_context(viewport={'width': 760, 'height': 460})
+    try:
+        bad = []
+        H = page(ch, 'DM-HOST', errs, 'DmHost'); C = page(cc, 'DM-İSTEMCİ', errs, 'DmMisafir'); V = page(cv, 'DM-İZLEYİCİ', errs, 'DmIzleyen')
+        H.click('#btnPlay'); H.click('#btnHost')
+        if not until(H, "() => UI.screen==='scr-lobby' && (document.getElementById('lbCode').textContent||'').replace(/-/g,'').length>=5", 60): raise Exception('oda açılamadı')
+        code = H.inner_text('#lbCode')
+        C.click('#btnPlay'); C.click('#btnJoin'); C.fill('#inCode', code); C.click('#btnConnect')
+        if not until(C, "() => UI.screen==='scr-lobby'", 80): raise Exception('istemci katılamadı')
+        H.select_option('#lbMode', 'dm'); H.select_option('#lbSize', '2'); H.wait_for_timeout(700)
+        lb = C.evaluate("() => [$('lbMode').value, $('scr-lobby').classList.contains('lbdm'), $('lbCfgText').textContent.includes('DEATHMATCH'), document.querySelectorAll('#lbTeam0 .slot').length, document.querySelectorAll('#lbTeam1 .slot').length, $('lbSize').selectedOptions[0].textContent]")
+        lh = H.evaluate("() => [document.querySelectorAll('#lbTeam0 .sw').length, getComputedStyle($('lbBanRow')).display, getComputedStyle($('lbFF').parentNode).display]")
+        if lb != ['dm', True, True, 4, 0, '4 oyuncu'] or lh != [0, 'none', 'none']: bad.append(f'lobi (tek liste, oyuncu sayısı) {lb} {lh}')
+        H.click('#btnLobbyStart')
+        if not until(C, "() => !!(G.running && S && S.pmap.h && S.arena && S.arena.m === 'dm')", 80): raise Exception('deathmatch istemcide başlamadı')
+        cid = C.evaluate("() => G.myId")
+        tm = [H.evaluate("() => S.players.map(p => p.id + ':' + p.team).join(' ')"), C.evaluate("() => S.players.map(p => p.id + ':' + p.team).join(' ')")]
+        H.evaluate("() => { cineStop(false); S.phase = 'live'; S.phaseT = 300; for (const p of S.players) { p.prot = 0; if (p.isBot) { p.ctrl = 'remote'; p.ai = null; } } }") # botlar durur
+        C.evaluate("() => { cineStop(false); if (UI.pauseOpen) togglePause(false); }")
+        H.wait_for_timeout(500)
+        # host istemciyi (mermi yolu) vurur: rakip
+        en = H.evaluate("""(id) => { const h = S.pmap.h, c = S.pmap[id]; const L = mapSpots(); let s = null;
+            for (const q of L) if (!circleHits(q.x + 200, q.y, PR) && losClear(q.x, q.y, q.x + 200, q.y, true, 64, 64) && !S.players.some(o => o !== h && o !== c && Math.abs(o.y - q.y) < 40 && o.x > q.x - 20 && o.x < q.x + 220)) { s = q; break; }
+            setPos(h, s.x, s.y); setPos(c, s.x + 200, s.y); const v0 = c.hp + c.armor;
+            const r = traceBullet(h.x, h.y, 0, 3000, h.team, h, 'vandal', WEAPONS.vandal, null, Math.atan2(40 - 64, 200), eyeOf(h), ffOn()); return [!!r.hit, v0 - c.hp - c.armor > 0]; }""", cid)
+        ce = C.evaluate("() => [S.pmap[G.myId].team !== S.pmap.h.team, perspTeam(S.pmap[G.myId], null) === S.pmap[G.myId].team]")
+        if len(set(tm)) != 1 or len(set(x.split(':')[1] for x in tm[0].split())) != 4 or en != [True, True] or ce != [True, True]: bad.append(f'takımlar / host ↔ istemci rakip {tm} {en} {ce}')
+        # öldürme: host'ta sayılır, istemciye gider; istemcide killcam, sonra koruma ile yeniden doğuş
+        H.evaluate("(id) => damage(S.pmap[id], 999, S.pmap.h, 'vandal')", cid)
+        C.bring_to_front()
+        k1 = [until(C, "() => S.pmap.h.kills === 1 && !S.pmap[G.myId].alive", 20), until(C, "() => KC.on", 16, 200), until(C, "() => S.pmap[G.myId].alive", 24)]
+        k1.append(C.evaluate("() => [S.pmap[G.myId].deaths, S.pmap[G.myId].prot > S.time]"))
+        if k1 != [True, True, True, [1, True]]: bad.append(f'öldürme eşitleme / killcam / yeniden doğuş {k1}')
+        # maç sürerken izleyici katılır: kadroya girmez, sıralamayla gezinir, takip edilen dışında herkes rakip renginde
+        V.click('#btnPlay'); V.click('#btnJoin'); V.fill('#inCode', code); V.click('#btnConnectSpec')
+        V.bring_to_front()
+        vj = until(V, "() => G.running && S && NET.spec && !S.pmap[G.myId] && S.players.length === 4 && S.arena && S.arena.m === 'dm'", 80)
+        vs = V.evaluate("""() => { const L = specList2(), v = viewer(); const seen = []; const o = txt; window.txt = function (s) { seen.push(String(s)); return o.apply(this, arguments); };
+            UI.board = true; try { render(1/60); } finally { window.txt = o; UI.board = false; }
+            return [L.length === S.players.filter(p => p.alive).length, perspTeam(null, v) === v.team, perspTeam(null, SPEC.cam) === -1, seen.includes('DEATHMATCH · SIRALAMA'), seen.includes('LİDER')]; }""")
+        if not vj or vs != [True, True, True, True, True]: bad.append(f'izleyici {vj} {vs}')
+        # öldürme sınırı (2): host bir bot daha öldürür → maç biter; sıralama üç ekranda aynı
+        H.bring_to_front()
+        H.evaluate("() => { S.arena.kl = 2; const v = S.players.find(p => p.isBot && p.alive); v.prot = 0; damage(v, 999, S.pmap.h, 'vandal'); }")
+        ends = []
+        for pg in (H, C, V):
+            pg.bring_to_front()
+            ends.append(until(pg, "() => S.phase === 'over' && G.overShown && !$('end').classList.contains('hidden')", 60))
+        RK = "() => [...$('endTable').rows].slice(1).map(r => r.cells[1].textContent.replace(' (sen)', '').replace(' MVP', '')).join(',')"
+        rk = [pg.evaluate(RK) for pg in (H, C, V)]
+        tt = [pg.evaluate("() => $('endTitle').textContent") for pg in (H, C, V)]
+        gm = [H.evaluate("() => $('endGems').textContent"), C.evaluate("() => $('endGems').textContent"), V.evaluate("() => $('endGems').textContent.includes('gems kazanmaz')")]
+        if ends != [True, True, True] or len(set(rk)) != 1 or not rk[0].startswith('DmHost') or tt[0] != 'ŞAMPİYON' or not tt[1].endswith('OLDUN') or tt[2] != 'DEATHMATCH BİTTİ' or not gm[0].startswith('+160') or not gm[1].startswith('+30') or not gm[2]:
+            bad.append(f'maç sonu: {ends} sıralama {rk} başlık {tt} gems {gm}')
+        if bad: fail('çok oyunculu DEATHMATCH: ' + ' · '.join(bad))
+        else: ok('çok oyunculu DEATHMATCH: lobide tek liste (4 oyuncu), ajan seçimi yok, herkes ayrı takım (host ve istemcide aynı), host ↔ istemci rakip, öldürme eşitlendi, istemcide killcam + korumalı yeniden doğuş · izleyici katıldı (sıralamayla gezinme, takip edilen dışında herkes rakip) · 2 öldürmede maç bitti, sıralama üç ekranda aynı, gems sıraya göre (izleyiciye yok)')
+    except Exception as e: fail('çok oyunculu DEATHMATCH: ' + str(e)[:300])
+    report_errs(errs, 'çok oyunculu deathmatch')
     ch.close(); cc.close(); cv.close()
 
     # ---------- 6) herkese açık sunucu ----------

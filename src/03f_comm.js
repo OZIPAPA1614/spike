@@ -68,6 +68,7 @@ function hostPing(p, d) {
 function hostRadio(p, i) {
   i = i | 0; const R0 = RADIO[i];
   if (!commOk(p) || !R0) return;
+  if (dmOn() || trOn()) { commDeny(p, 'r', 'TELSİZ YOK — TAKIM YOK'); return; } // deathmatch / poligon: herkes tek
   const t = S.time, q = p._rq || (p._rq = []);
   while (q.length && t - q[0] > RADIO_WIN) q.shift();
   if (q.length >= RADIO_MAX || (q.length && t - q[q.length - 1] < RADIO_GAP)) { commDeny(p, 'r', 'TELSİZ: BİRAZ BEKLE'); return; }
@@ -109,7 +110,7 @@ function sprayAim(p, ang, pt) {
 }
 function hostSpray(p, d) {
   if (!commOk(p) || !p.alive || !d) return;
-  const arena = arOn();
+  const arena = arOn() || trOn();
   if (!arena && p._sprR === S.round) { commDeny(p, 's', 'SPREY: BU RAUNT KULLANDIN'); return; }
   if (arena && S.time - (p._sprT === undefined ? -99 : p._sprT) < SPRAY_CD) { commDeny(p, 's', 'SPREY: ' + Math.ceil(SPRAY_CD - (S.time - p._sprT)) + ' SN SONRA'); return; }
   const A = commAng(d, p), r = sprayAim(p, A.ang, A.pt);

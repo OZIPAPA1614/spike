@@ -38,7 +38,7 @@ function mvVote(m) {
 }
 
 /* ---------- AJAN YASAKLAMA ---------- */
-function banOn(cfg) { return !!(cfg && cfg.ban) && cfg.mode !== 'pk'; }
+function banOn(cfg) { return !!(cfg && cfg.ban) && cfg.mode !== 'pk' && cfg.mode !== 'dm' && cfg.mode !== 'tr'; } // parkur / deathmatch / poligon: yasaklama yok
 function banBanned(agent) { const s = NET.sel; return !!(s && s.bans && s.bans.includes(agent)); }
 /* selStart içinde: yasaklama evresiyle başla */
 function banInit(s) {

@@ -199,6 +199,7 @@ function tlUp(e) { if (TL.drag && TL.drag.pid === e.pointerId) { TL.drag = null;
 /* yalnızca o modda işe yarayan butonlar görünür:
    KLASİK: hepsi · SİLAH YARIŞI / SÜPERNOVA: yetenek, mağaza, bomba, F yok · SERBEST: yetenek, bomba, F yok (MAĞAZA → SPAWN)
    PARKUR: yalnızca kılıç — yetenek, mağaza, bomba, F, şarjör, silah değiştir, nişan, sessiz yürüme, ping, telsiz yok
+   DEATHMATCH: yetenek, mağaza, bomba, F, telsiz yok · ATIŞ POLİGONU: yetenek var, MAĞAZA → POLİGON menüsü, bomba / F / telsiz yok
    Tek oyunculu: mikrofon yok, sohbet yok (SERBEST'te mod komutları için sohbet kalır) */
 function tbModeHidden() {
   const h = {}; if (!S) return h;
@@ -209,8 +210,9 @@ function tbModeHidden() {
   }
   for (const id of TB_SPEC) h[id] = 1;
   const m = modeOf(S.cfg && S.cfg.mode), sp = G.mode === 'sp';
-  if (m !== 'bomb') for (const id of ['tbQ', 'tbE', 'tbX', 'tbUse', 'tbDrop', 'tbReq']) h[id] = 1;
-  if (m === 'gg' || m === 'sn' || m === 'pk') h.tbBuy = 1;
+  if (m !== 'bomb') for (const id of m === 'tr' ? ['tbUse', 'tbDrop', 'tbReq'] : ['tbQ', 'tbE', 'tbX', 'tbUse', 'tbDrop', 'tbReq']) h[id] = 1;
+  if (m === 'gg' || m === 'sn' || m === 'pk' || m === 'dm') h.tbBuy = 1;
+  if (m === 'dm' || m === 'tr') h.tbRadio = 1; // takım yok: telsiz yok (ping kişisel)
   if (m === 'pk') for (const id of ['tbReload', 'tbSwap', 'tbScope', 'tbWalk', 'tbPing', 'tbRadio']) h[id] = 1; // parkurda ping / telsiz yok (takım yok)
   if (sp) { h.tbMic = 1; if (m !== 'fr') h.tbChat = 1; }
   return h;

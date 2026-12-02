@@ -76,7 +76,7 @@ function aimPoint(me) {
 /* Oyun içi fare imleci: oyun sırasında gizli, menü/mağaza/maç sonu açıkken görünür */
 function syncCursor() {
   const endOpen = !$('end').classList.contains('hidden');
-  document.body.classList.toggle('ovl', !!(UI.pauseOpen || UI.buyOpen || UI.frOpen || UI.admOpen || UI.setOpen || endOpen)); // spawn menüsü / admin paneli açıkken de imleç görünür
+  document.body.classList.toggle('ovl', !!(UI.pauseOpen || UI.buyOpen || UI.frOpen || UI.trOpen || UI.admOpen || UI.setOpen || endOpen)); // spawn menüsü / admin paneli açıkken de imleç görünür
 }
 /* Bağlantı durumu (lobi) */
 function uiNetStatus() {
@@ -254,6 +254,7 @@ function uiInit() {
   rulesInit(); // maç kuralları: oylama kutusu, menü düğmeleri (08h)
   kcInit(); // KILLCAM ayarı (07k)
   specInit(); // izleyici: katılma düğmesi, lobi, maç sonu LOBİYE DÖN (08j)
+  trInit(); // atış poligonu menüsü (08k)
   if (!glok) setTimeout(() => uiToast('WebGL başlatılamadı — tarayıcın 3D grafiği desteklemiyor olabilir.', true), 300);
   try { const n = localStorage.getItem('spk_name'); if (n) $('inName').value = n; } catch (e) { }
   $('btnSP').onclick = () => { AU.init(); AU.resume(); uiShow('scr-sp'); };
@@ -314,19 +315,20 @@ function uiInit() {
   $('spBan').onchange = () => { try { localStorage.setItem('spk_ban', $('spBan').value); } catch (e) { } };
   try { const rv = +localStorage.getItem('spk_rounds'); if (ROUND_OPTS.includes(rv)) $('spRounds').value = String(rv); } catch (e) { }
   const spNote = () => {
-    const pk = $('spMode').value === 'pk';
+    const am = $('spMode').value, pk = am === 'pk', dm = am === 'dm', tr = am === 'tr';
     $('spSideRow').style.display = $('spMapRow').style.display = $('spBanRow').style.display = pk ? 'none' : '';
-    $('spRoundsRow').style.display = $('spMode').value === 'bomb' ? '' : 'none'; // raunt sayısı yalnızca klasik modda
+    if (dm || tr) $('spSideRow').style.display = $('spBanRow').style.display = 'none'; // deathmatch / poligon: taraf ve yasaklama yok
+    $('spSize').parentNode.style.display = $('spDiff').parentNode.style.display = tr ? 'none' : ''; // poligonda bot yok
+    $('spRoundsRow').style.display = am === 'bomb' ? '' : 'none'; // raunt sayısı yalnızca klasik modda
     const rn = +$('spRounds').value || 20;
-    $('spSizeL').textContent = pk ? 'YARIŞÇI SAYISI' : 'TAKIM BOYUTU';
-    for (const o of $('spSize').options) o.textContent = pk ? (o.value * 2) + ' yarışçı' : o.value + 'v' + o.value;
-    const am = $('spMode').value;
-    $('spSub').textContent = pk ? 'Kılıçla engel yarışı · 5 raunt, her raunt farklı uzun parkur · bitişe ilk varan raundu alır' : am === 'gg' ? 'SİLAH YARIŞI · her öldürmede sıradaki silah · son silah kılıç: kılıçla ilk öldüren takım kazanır' : am === 'sn' ? 'SÜPERNOVA · parlayan bölge yer değiştirir · bölgeyi tutan takım puan toplar · 100 puan kazanır' : am === 'fr' ? 'SERBEST · görev ve süre yok · [Q] spawn menüsü: bedava silah, NPC, pill · arkadaşlarınla oynamak için ODA KUR' : 'Botlara karşı tam maç · ' + rn + ' raunt · ' + rn / 2 + '. rauntten sonra taraf değişir';
-    $('btnSpGo').textContent = pk ? 'PARKURA BAŞLA' : 'AJAN SEÇİMİ';
+    $('spSizeL').textContent = pk ? 'YARIŞÇI SAYISI' : dm ? 'OYUNCU SAYISI' : 'TAKIM BOYUTU';
+    for (const o of $('spSize').options) o.textContent = pk ? (o.value * 2) + ' yarışçı' : dm ? (o.value * 2) + ' oyuncu' : o.value + 'v' + o.value;
+    $('spSub').textContent = pk ? 'Kılıçla engel yarışı · 5 raunt, her raunt farklı uzun parkur · bitişe ilk varan raundu alır' : dm ? 'DEATHMATCH · herkes herkese karşı · ölünce 2 sn sonra yeniden doğarsın · ilk ' + DM_KILLS + ' öldürme ya da 8 dakika sonunda en çok öldüren kazanır' : tr ? 'ATIŞ POLİGONU · bedava silahlar, sınırsız mermi, hedefler · SERBEST ATIŞ, 30 HEDEF, REFLEKS, TAKİP · en iyi sonuçların kaydedilir · gems yok' : am === 'gg' ? 'SİLAH YARIŞI · her öldürmede sıradaki silah · son silah kılıç: kılıçla ilk öldüren takım kazanır' : am === 'sn' ? 'SÜPERNOVA · parlayan bölge yer değiştirir · bölgeyi tutan takım puan toplar · 100 puan kazanır' : am === 'fr' ? 'SERBEST · görev ve süre yok · [Q] spawn menüsü: bedava silah, NPC, pill · arkadaşlarınla oynamak için ODA KUR' : 'Botlara karşı tam maç · ' + rn + ' raunt · ' + rn / 2 + '. rauntten sonra taraf değişir';
+    $('btnSpGo').textContent = pk ? 'PARKURA BAŞLA' : dm ? 'MAÇA BAŞLA' : 'AJAN SEÇİMİ';
     const i = +$('spMap').value;
     $('spMapNote').textContent = pk ? 'Elinde yalnızca kılıç var: rakipleri it, barikatları kır, boşluklardan atla. Düşersen son kontrol noktasından devam edersin.' : i >= 0 ? MAPS[i].desc : 'Her maçta ' + MAPS.length + ' haritadan biri rastgele seçilir.';
   };
-  try { const md = localStorage.getItem('spk_mode'); if (md === 'pk' || md === 'bomb' || md === 'gg' || md === 'sn' || md === 'fr') $('spMode').value = md; } catch (e) { }
+  try { const md = localStorage.getItem('spk_mode'); if (md === 'pk' || md === 'bomb' || md === 'gg' || md === 'sn' || md === 'fr' || md === 'dm' || md === 'tr') $('spMode').value = md; } catch (e) { }
   $('spMode').onchange = () => { try { localStorage.setItem('spk_mode', $('spMode').value); } catch (e) { } spNote(); };
   $('spRounds').onchange = () => { try { localStorage.setItem('spk_rounds', $('spRounds').value); } catch (e) { } spNote(); };
   spNote();
@@ -356,7 +358,7 @@ function uiInit() {
   $('btnLobbyStart').onclick = () => {
     if (NET.mode !== 'host') return;
     const L = NET.lobby;
-    if (!L.cfg.fill && L.cfg.mode !== 'fr' && (!L.players.some(p => p.team === 0) || !L.players.some(p => p.team === 1))) uiToast('Bir takım boş — o takıma bot eklenecek.');
+    if (!L.cfg.fill && L.cfg.mode !== 'fr' && L.cfg.mode !== 'dm' && (!L.players.some(p => p.team === 0) || !L.players.some(p => p.team === 1))) uiToast('Bir takım boş — o takıma bot eklenecek.');
     selStart(L.players.filter(p => !p.bot), L.cfg);
   };
   $('btnLobbyLeave').onclick = () => { netShutdown(); uiShow('scr-play'); };
@@ -454,16 +456,18 @@ function uiRenderLobby() {
   $('lbRoundsRow').style.display = modeOf(L.cfg.mode) === 'bomb' ? '' : 'none'; // raunt sayısı yalnızca klasik modda
   $('lbSize').disabled = $('lbFill').disabled = $('lbDiff').disabled = $('lbMap').disabled = $('lbFF').disabled = $('lbMode').disabled = $('lbBan').disabled = !host;
   $('lbMapRow').style.display = $('lbFF').parentNode.style.display = $('lbBanRow').style.display = pkm ? 'none' : '';
+  const dmm = L.cfg.mode === 'dm'; dmLobbyUi(L, dmm); // deathmatch: tek oyuncu listesi, oyuncu sayısı (08l)
   const ffv = L.cfg.ff !== false; $('lbFF').textContent = 'TAKIM ATEŞİ: ' + (ffv ? 'AÇIK' : 'KAPALI') + (host ? '  ·  tıkla' : ''); $('lbFF').classList.toggle('off', !ffv);
-  if (pkm) $('lbCfgText').textContent = 'Mod: PARKUR · 5 parkur · takım yok, herkes kendi için yarışır · Yarışçı: ' + L.cfg.teamSize * 2 + (L.cfg.fill ? ' (botlarla)' : '') + ' · Zorluk: ' + L.cfg.diff;
+  if (dmm) $('lbCfgText').textContent = 'Mod: DEATHMATCH · herkes herkese karşı · Harita: ' + mapLabel(mv) + ' · Oyuncu: ' + (L.cfg.fill ? Math.min(DM_MAX, L.cfg.teamSize * 2) + ' (botlarla)' : L.players.length) + ' · Zorluk: ' + L.cfg.diff;
+  else if (pkm) $('lbCfgText').textContent = 'Mod: PARKUR · 5 parkur · takım yok, herkes kendi için yarışır · Yarışçı: ' + L.cfg.teamSize * 2 + (L.cfg.fill ? ' (botlarla)' : '') + ' · Zorluk: ' + L.cfg.diff;
   else $('lbCfgText').textContent = (L.cfg.mode === 'gg' ? 'Mod: SİLAH YARIŞI · ' : L.cfg.mode === 'sn' ? 'Mod: SÜPERNOVA · ' : L.cfg.mode === 'fr' ? 'Mod: SERBEST · ' : '') + 'Harita: ' + mapLabel(mv) + ' · Takım boyutu: ' + L.cfg.teamSize + 'v' + L.cfg.teamSize + ' · Bot doldurma: ' + (L.cfg.fill ? 'Açık' : 'Kapalı') + ' · Zorluk: ' + L.cfg.diff + ' · Takım ateşi: ' + (L.cfg.ff !== false ? 'Açık' : 'Kapalı') + (L.cfg.ban ? ' · Ajan yasaklama: Açık' : '') + (modeOf(L.cfg.mode) === 'bomb' ? ' · Raunt: ' + (ROUND_OPTS.includes(+L.cfg.rounds) ? +L.cfg.rounds : 20) : '');
   for (const team of [0, 1]) {
     const box = $('lbTeam' + team); box.innerHTML = '';
-    const ps = L.players.filter(p => p.team === team);
+    const ps = dmm ? (team ? [] : L.players) : L.players.filter(p => p.team === team); // deathmatch: herkes tek listede
     for (const p of ps) {
       const d = document.createElement('div'); d.className = 'slot' + (p.id === G.myId ? ' me' : '');
       const me = p.id === G.myId, vs = ((host ? NET.vs : L.vs) || {})[p.id] || {}, talk = me ? VC.talking : !!vs.vt, hasMic = me ? !!VC.stream : !!vs.vm;
-      d.innerHTML = '<span>' + esc(p.name) + (p.id === 'h' ? ' <b class="tag">HOST</b>' : '') + (talk ? ' <span class="mic">🎤</span>' : hasMic ? ' <span class="mic idle">🎤</span>' : '') + '</span>' + (host ? '<span class="sw" title="Takım değiştir">⇄</span>' : '');
+      d.innerHTML = '<span>' + esc(p.name) + (p.id === 'h' ? ' <b class="tag">HOST</b>' : '') + (talk ? ' <span class="mic">🎤</span>' : hasMic ? ' <span class="mic idle">🎤</span>' : '') + '</span>' + (host && !dmm ? '<span class="sw" title="Takım değiştir">⇄</span>' : '');
       if (!me && p.uid && p.uid !== FR.uid && FR.acc && FR.nick) {
         const fb = document.createElement('span'); fb.className = 'fadd';
         if (FR.isFriend(p.uid)) { fb.textContent = '✓ ARKADAŞ'; fb.classList.add('done'); }
@@ -472,12 +476,12 @@ function uiRenderLobby() {
         else { fb.textContent = '+ ARKADAŞ EKLE'; fb.onclick = () => { FR.request(p.uid, p.name); uiRenderLobby(); }; }
         d.insertBefore(fb, d.children[1] || null);
       }
-      if (host) d.querySelector('.sw').onclick = () => { p.team = 1 - p.team; broadcastLobby(); };
+      if (host && !dmm) d.querySelector('.sw').onclick = () => { p.team = 1 - p.team; broadcastLobby(); };
       if (host && p.id !== 'h') { const k = document.createElement('span'); k.className = 'kick'; k.textContent = '✕'; k.title = 'Çıkar'; k.onclick = () => hostKick(p.id); d.appendChild(k); }
       profSlot(d, p); // mini oyuncu kartı + unvan (08i)
       box.appendChild(d);
     }
-    const fillN = L.cfg.fill ? Math.max(0, L.cfg.teamSize - ps.length) : 0;
+    const fillN = L.cfg.fill ? Math.max(0, (dmm ? (team ? 0 : Math.min(DM_MAX, L.cfg.teamSize * 2)) : L.cfg.teamSize) - ps.length) : 0;
     for (let i = 0; i < fillN; i++) { const d = document.createElement('div'); d.className = 'slot bot'; d.textContent = 'BOT'; box.appendChild(d); }
   }
   uiRenderLobbyChat();
@@ -584,7 +588,7 @@ function uiRenderSelect(sel) {
   $('scr-select').classList.toggle('ban', ban);
   $('selH').textContent = ban ? 'AJAN YASAKLA' : 'AJANINI SEÇ';
   $('selTimer').textContent = Math.max(0, Math.ceil(sel.remain));
-  $('selSide').textContent = 'HARİTA: ' + mapLabel(sel.cfg.map) + (sel.cfg.mapVote ? ' (OYLAMA: ' + sel.cfg.mapVote + ' OY)' : '') + ' · ' + (me.team === 0 ? 'İLK YARI: SALDIRAN' : 'İLK YARI: SAVUNAN') + ' · ' + sel.cfg.teamSize + 'v' + sel.cfg.teamSize + ' · ' + String(sel.cfg.diff).toUpperCase() +
+  $('selSide').textContent = 'HARİTA: ' + mapLabel(sel.cfg.map) + (sel.cfg.mapVote ? ' (OYLAMA: ' + sel.cfg.mapVote + ' OY)' : '') + ' · ' + (sel.cfg.mode === 'tr' ? 'ATIŞ POLİGONU · yeteneklerini denemek için ajanını seç' : (me.team === 0 ? 'İLK YARI: SALDIRAN' : 'İLK YARI: SAVUNAN') + ' · ' + sel.cfg.teamSize + 'v' + sel.cfg.teamSize + ' · ' + String(sel.cfg.diff).toUpperCase()) +
     (ban ? ' · TAKIMINLA YASAKLANACAK AJANI SEÇ' : bans.length ? ' · YASAKLI: ' + bans.map(b => AGENTS[b].name).filter((n, i, a) => a.indexOf(n) === i).join(', ') : '');
   const grid = $('selGrid');
   if (!grid.children.length) {
@@ -657,7 +661,7 @@ function uiStartGame() {
 }
 /* maçı yerelde kapat (ağ bağlantısı kalır): ana menüye dönüş ve maç sonu LOBİYE DÖN (06d) ortak */
 function uiEndGame() {
-  G.running = false; G.paused = false; S = null; toggleEmote(false); cineStop(false); modStopAll(); npcAudioStop(); if (FRM.open) frMenuToggle(false); rulesUiTick();
+  G.running = false; G.paused = false; S = null; toggleEmote(false); cineStop(false); modStopAll(); npcAudioStop(); if (FRM.open) frMenuToggle(false); if (UI.trOpen) trMenu(false); rulesUiTick();
   document.body.classList.remove('pk', 'spec'); if (PKMAP) loadMap(0); // parkurdan çıkınca menü arka planı normal haritaya döner
   if (CHAT.open) chatClose(false); UIS.chat.length = 0;
   document.body.classList.remove('ingame', 'ovl'); $('touch').classList.add('hidden');
@@ -677,6 +681,7 @@ function uiFFBtn() {
   const on = ffOn(), can = G.mode !== 'client';
   b.textContent = 'TAKIM ATEŞİ: ' + (on ? 'AÇIK' : 'KAPALI') + (can ? '' : ' (oda sahibi değiştirir)');
   b.disabled = !can; b.classList.toggle('off', !on);
+  b.classList.toggle('hidden', dmOn() || trOn()); // deathmatch / poligon: takım arkadaşı yok
 }
 /* EMOTE kutusu artık TELSİZ / EMOTE sekmeli (08i): Z / EMOTE düğmesi emote sekmesini açar */
 function toggleEmote(force) { commToggle(force, force === undefined ? 'e' : null); }
@@ -701,6 +706,7 @@ function togglePause(force, noRelock) {
 }
 function toggleBuy() {
   if (frOn()) { frMenuToggle(); return; } // serbest mod: mağaza yerine spawn menüsü (08c)
+  if (trOn()) { trMenu(); return; } // atış poligonu: silahlar + antrenmanlar (08k)
   if (UI.buyOpen) { closeBuy(); return; }
   const me = S && S.pmap[G.myId];
   if (!me || !me.alive) return;
@@ -786,6 +792,7 @@ function onKeyDown(e) {
   if (e.code === 'Escape' && UI.caseOpen) { caseClose(); return; }
   if (e.code === 'Escape' && UI.admOpen) { admClose(); return; }
   if (e.code === 'Escape' && UI.frOpen) { frMenuToggle(false); return; }
+  if (e.code === 'Escape' && UI.trOpen) { trMenu(false); return; } // poligon menüsü (08k)
   if (e.code === 'Escape' && UI.setOpen) { closeSettings(); return; }
   KEYS[e.code] = true;
   if (G.running && S && commKey(e)) return; // telsiz / emote kutusu açıkken 1–0 seçer (08i)
@@ -961,8 +968,8 @@ function updateTouchButtons() {
   $('tbDrop').classList.toggle('hidden', !me.hasBomb);
   const car = S.bomb && S.bomb.state === 'carried' ? S.pmap[S.bomb.carrier] : null;
   $('tbReq').classList.toggle('hidden', !(me.alive && !me.hasBomb && car && car.team === me.team && (S.phase === 'live' || S.phase === 'buy')));
-  $('tbBuy').classList.toggle('hidden', S.phase !== 'buy' && !frOn()); // serbest modda SPAWN menüsü her zaman
-  $('tbBuy').textContent = frOn() ? 'SPAWN' : 'MAĞAZA';
+  $('tbBuy').classList.toggle('hidden', S.phase !== 'buy' && !frOn() && !trOn()); // serbest modda SPAWN, poligonda POLİGON menüsü her zaman
+  $('tbBuy').textContent = frOn() ? 'SPAWN' : trOn() ? 'POLİGON' : 'MAĞAZA';
   $('tbScope').classList.toggle('hidden', !WEAPONS[curW(me)].scope);
   const use = $('tbUse');
   const nearRb = (MAPDATA.reboot || []).some((r, i) => (S.cards || []).some(c => c.carrier === me.id) && dist(me.x, me.y, r.x, r.y) < REBOOT_R && !(S.rb[i] && S.rb[i].cd > 0));
@@ -982,12 +989,18 @@ function uiGameTick(dt) {
     if (G._overT > 2) { G._overT = 0; G.overShown = true; uiShowEnd(); }
   }
 }
-function modeOf(v) { return v === 'pk' || v === 'gg' || v === 'sn' || v === 'fr' ? v : 'bomb'; }
+function modeOf(v) { return v === 'pk' || v === 'gg' || v === 'sn' || v === 'fr' || v === 'dm' || v === 'tr' ? v : 'bomb'; }
 function uiShowEnd() {
   const me = S.pmap[G.myId], mt = me ? me.team : 0, win = S.matchWinner === mt;
   if (!me && specOn()) { specShowEnd(); return; } // izleyici: tarafsız sonuç, gems yok (08j)
   endLobbyUi(); // çok oyunculu: host LOBİYE DÖN / istemci bekleme notu (08j)
   closeBuy(); $('endNote').textContent = ''; if (UI.pauseOpen) togglePause(false, true); // teslim menüden onaylanmış olabilir
+  if (dmOn()) { // DEATHMATCH: sıralama, gems sıraya göre (08l)
+    const r = dmShowEnd(me), g = SHOP.award(r.res, me ? me.kills : 0);
+    $('endGems').innerHTML = '+' + g + ' 💎 <span>GEMS KAZANDIN</span> · <span>Toplam</span> ' + SHOP.prof.gems;
+    $('end').classList.remove('hidden'); unlockPointer(); syncCursor(); AU.play(r.place && r.place <= 3 ? 'win' : 'lose');
+    return;
+  }
   if (pkOn()) { // PARKUR: genel sıralama
     profMvp(null);
     const r = pkShowEnd(me), g = SHOP.award(r.win ? 'win' : 'lose', 0);

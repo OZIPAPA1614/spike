@@ -54,6 +54,7 @@ function emitFx(o) { o.k = 'fx'; emit(o); }
 
 function createGame(roster, cfg) {
   if (cfg.mode === 'pk') { pkCreate(roster, cfg); return; } // PARKUR modu (03b)
+  if (cfg.mode === 'tr') { trCreate(roster, cfg); return; } // ATIŞ POLİGONU (03g)
   loadMap(cfg.map || 0);
   S = newState(cfg);
   for (const r of roster) { const p = makePlayer(r); S.players.push(p); S.pmap[p.id] = p; }
@@ -135,6 +136,7 @@ function endRound(win, reason) {
 function hostTick(dt) {
   if (S.vote) voteTick(); // oylama süresi (03e) — her modda
   if (PKMAP && pkOn()) { pkHostTick(dt); return; }
+  if (S.tr) { trHostTick(dt); return; } // atış poligonu (03g)
   if (arOn()) { arHostTick(dt); return; } // arena modları (03c)
   S.time += dt;
   for (const p of S.players) if (p.ctrl === 'bot') botUpdate(p, dt);
@@ -224,12 +226,14 @@ function playerSpeed(p, inp) {
   if (p.modSpd) s *= p.modSpd; // JavaScript modu: hız (08d)
   return s;
 }
-function barrierFor(p) { const t = PKMAP ? T_ATK : sideOf(p.team) === 'atk' ? T_ATK : T_DEF; return (tx, ty) => tileAt(tx, ty) !== t; }
+function barrierFor(p) {
+  if (dmOn()) return null; // deathmatch: herkes haritanın her yerinde doğar (geri sayımda zaten yürünmez)
+  const t = PKMAP ? T_ATK : sideOf(p.team) === 'atk' ? T_ATK : T_DEF; return (tx, ty) => tileAt(tx, ty) !== t; }
 function movePlayer(p, dt, inp) {
   if (!p.alive) { p.spd = 0; return; }
   let mx = inp.mvx || 0, my = inp.mvy || 0;
   const l = Math.hypot(mx, my); if (l > 1) { mx /= l; my /= l; }
-  if (p.st.knock > 0 || inp.use || S.phase === 'over' || p.plantT > 0 || p.defT > 0) { mx = 0; my = 0; }
+  if (p.st.knock > 0 || inp.use || S.phase === 'over' || p.plantT > 0 || p.defT > 0 || (S.phase === 'buy' && dmOn())) { mx = 0; my = 0; } // deathmatch geri sayımı: yerinde bekle
   // zıplama: giriş sayacı değişince ve yerdeyken (parkurda zemin, altındaki bloğun üstü olabilir)
   const pk = !!PKMAP, g0 = pk ? pkGround(p.x, p.y) : 0;
   if ((inp.jc | 0) !== (p.lastJc | 0)) {
@@ -348,6 +352,7 @@ function calcSpread(p, w) {
 function fireWeapon(p, wid, w) {
   const am = p.ammo[wid]; am.mag--;
   p.fireCD = 1 / w.rate; p.lastShot = S.time; p.shotN++;
+  if (S.tr) trShot(p); // poligon: atış sayısı (03g)
   const spr = calcSpread(p, w);
   let a = p.ang + gauss() * spr;
   let pt = (p.pitch || 0) + gauss() * spr * 0.85 + (w.vk || 0) * Math.min(p.shotN - 1, 10);
@@ -367,6 +372,7 @@ function swingSword(p, heavy) {
   if (PKMAP) { pkSwing(p, heavy); return; } // parkur: iter / barikat kırar, hasar vermez
   const w = swordStats(p); // kılıç seviyesine göre hasar/hız/menzil
   p.fireCD = 1 / (heavy ? w.heavyRate : w.rate); p.lastShot = S.time;
+  if (S.tr) trShot(p);
   if (p.st.invis) delete p.st.invis;
   let best = null, bd = 1e9;
   for (const t of S.players) {
@@ -532,10 +538,11 @@ function switchSlot(p, s) {
 
 /* ---------- HASAR / ÖLÜM ---------- */
 function damage(t, amt, att, src, hs, quiet, bp) {
-  if (!t || !t.alive || S.phase === 'buy' || S.phase === 'over' || PKMAP) return;
+  if (!t || !t.alive || S.phase === 'buy' || S.phase === 'over' || PKMAP || (S.phase === 'end' && dmOn())) return; // deathmatch bitince sıralama donar
   if (t.prot && S.time < t.prot) return; // arena: yeniden doğuş koruması
   if (att && att.admDmg > 1 && att !== t) amt *= att.admDmg; // admin: atak gücü çarpanı
   amt = Math.round(amt); if (amt <= 0) return;
+  if (S.tr) trOnDamage(t, att, hs, src); // poligon: isabet / kafa / tepki (03g)
   let rem = amt;
   const pierce = src === 'blade' || src === 'bomb' || src === 'railgun' || src === 'admin', real = Math.min(amt, Math.max(0, Math.ceil(t.hp) + (pierce ? 0 : Math.max(0, t.armor)))); // gerçekten giden hasar (can + zırh kadar)
   if (pierce) rem = 9999;

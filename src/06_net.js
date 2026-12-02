@@ -238,7 +238,7 @@ function selStart(players, cfg) {
     else selBroadcast();
   }, 250);
   selBroadcast();
-  if (cfg.mode === 'pk') { clearInterval(NET.selTimer); NET.selTimer = null; selFinish(); } // parkurda ajan seçimi yok (karakter görünüşü rastgele)
+  if (cfg.mode === 'pk' || cfg.mode === 'dm') { clearInterval(NET.selTimer); NET.selTimer = null; selFinish(); } // parkurda ve deathmatch'te ajan seçimi yok (yetenek yok: karakter görünüşü rastgele)
 }
 function selTaken(team, agent, exceptId) {
   if (banBanned(agent)) return true; // yasaklı ajanı kimse alamaz (06c)
@@ -275,6 +275,8 @@ function selFinish() {
 }
 const BOT_NAMES = ['Kuzgun', 'Atlas', 'Ege', 'Poyraz', 'Kor', 'Demir', 'Yıldız', 'Tufan', 'Alaz', 'Bora', 'Kaya', 'Sarp'];
 function buildRoster(humans, cfg) {
+  if (cfg.mode === 'dm') return dmRoster(humans, cfg); // herkes kendi takımı (03h)
+  if (cfg.mode === 'tr') return humans.map(h => Object.assign({}, h, { team: 0 })); // poligon: hedefler oyunun içinde (03g)
   const roster = humans.map(h => Object.assign({}, h));
   const names = shuffle(BOT_NAMES.slice());
   let bn = 0;
@@ -325,7 +327,7 @@ function makeSnapshot() {
     ob: S.orbs, cp: S.corpses, cd: S.cards || [], rb: (S.rb || []).map(r => r2(r.cd)), hl: (S.heal || []).map(h => h.cd > 0 ? 1 : 0), ev: S.evq.slice(),
     pk: S.pk ? { bk: S.pk.bk, fin: S.pk.fin, w: S.pk.winner, c: S.pk.champ, t0: r2(S.pk.t0) } : 0,
     np: S.npcs ? S.npcs.map(n => [n.id, n.k, r1(n.x), r1(n.y), Math.ceil(n.hp || 0)]) : 0, nk: pakMeta(S.npcK),
-    am: S.arena ? { m: S.arena.m, sc: S.arena.sc.map(r1), z: S.arena.z, zi: S.arena.zi, zt: r1(S.arena.zt), own: S.arena.own, win: S.arena.win } : 0,
+    am: S.arena ? { m: S.arena.m, sc: S.arena.sc.map(r1), z: S.arena.z, zi: S.arena.zi, zt: r1(S.arena.zt), own: S.arena.own, win: S.arena.win, kl: S.arena.kl || 0, rk: S.arena.rk || 0 } : 0, // + deathmatch: öldürme sınırı, son sıralama (03h)
     mr: rulesSnap(), // maç kuralları: uzatma, taktik mola, oylama (03e)
     sy: spraySnap(), // duvardaki spreyler (03f): geç gelen anlık görüntüde de görünür
     sv: specCount() // izleyici sayısı (skor tablosu, 06d)

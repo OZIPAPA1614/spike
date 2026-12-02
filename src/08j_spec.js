@@ -16,7 +16,7 @@ const SPEC = { free: false, h: 160, deadT: 0, cam: { id: '__fc', fc: true, name:
 function specOn() { return NET.mode === 'client' && !!NET.spec; }
 function specInGame() { return specOn() && G.running && !!S && !S.pmap[G.myId]; }
 /* çizim / HUD için "bakış takımı": oyuncunun kendi takımı · izleyicide takip edilenin takımı · serbest kamerada 1. takım */
-function perspTeam(me, v) { return me ? me.team : v && !v.fc && (v.team === 0 || v.team === 1) ? v.team : 0; }
+function perspTeam(me, v) { if (me) return me.team; if (dmOn()) return v && !v.fc ? v.team : -1; return v && !v.fc && (v.team === 0 || v.team === 1) ? v.team : 0; } // deathmatch: takip edilen dışında herkes rakip
 function specFirst() {
   let best = null;
   for (const p of S.players) if (p.alive && (!best || p.team < best.team)) best = p;
@@ -31,7 +31,8 @@ function specViewer() {
 }
 /* sıradaki / önceki oyuncu (iki takım: önce 1. takım, sonra 2. takım) */
 function specList2() {
-  const L = []; for (const t of [0, 1]) for (const p of S.players) if (p.team === t && p.alive) L.push(p);
+  const L = []; if (dmOn()) { for (const p of dmRank()) if (p.alive) L.push(p); return L; } // deathmatch: sıralamaya göre
+  for (const t of [0, 1]) for (const p of S.players) if (p.team === t && p.alive) L.push(p);
   return L;
 }
 function specCycle(dir) {
@@ -125,7 +126,7 @@ function specUiTick() {
 }
 
 /* ---------- HUD ---------- */
-function specTeamName(t) { return t === 0 ? 'TAKIM 1' : 'TAKIM 2'; }
+function specTeamName(t) { if (dmOn()) { const p = S.players.find(q => q.team === t); return p ? p.name : '—'; } return t === 0 ? 'TAKIM 1' : 'TAKIM 2'; } // deathmatch: oyuncunun adı
 function specRoundEnd(ev) {
   if (ev.r === 'arena') { const dr = ev.w === -1; showMsg(dr ? 'BERABERE' : specTeamName(ev.w) + ' KAZANDI', ev.why || '', PAL.gold, 4); return; }
   showMsg(specTeamName(ev.w) + ' RAUNDU KAZANDI', REASONS[ev.r] || '', PAL.gold, 4);
@@ -168,7 +169,7 @@ function specPanel(v, lift) {
   else {
     const ag = AGENTS[v.agent] || { name: '', color: PAL.white }, col = TC.a, wid = curW(v), wn = WEAPONS[wid] ? WEAPONS[wid].name : '';
     txt(v.name, W / 2, y + 16, 16, col, 'center');
-    const sub = pkOn() ? tl('İLERLEME') + ' ' + Math.round((v.pkP || 0) * 100) + '% · 🏆 ' + (v.pkW | 0) : ag.name + ' · ' + tl(specTeamName(v.team)) + ' · ' + v.kills + ' / ' + v.deaths; // parkurda takım / ajan yok
+    const sub = pkOn() ? tl('İLERLEME') + ' ' + Math.round((v.pkP || 0) * 100) + '% · 🏆 ' + (v.pkW | 0) : ag.name + ' · ' + (dmOn() ? tl('SIRA') + ' ' + (dmRank().indexOf(v) + 1) : tl(specTeamName(v.team))) + ' · ' + v.kills + ' / ' + v.deaths; // parkurda takım / ajan yok · deathmatch: sırası
     txt(sub, W / 2, y + 33, 11, PAL.dim, 'center', 'normal');
     const bx = x + 14, bw = Math.min(150, w * 0.32);
     ctx.fillStyle = 'rgba(255,255,255,0.15)'; ctx.fillRect(bx, y + 40, bw, 5);
@@ -202,6 +203,7 @@ function specShowEnd() {
   closeBuy(); if (UI.pauseOpen) togglePause(false, true);
   $('endGems').innerHTML = '<span>İzleyiciler gems kazanmaz</span>';
   if (pkOn()) { pkShowEnd(null); profMvp(null); $('endTitle').textContent = 'PARKUR BİTTİ'; $('endTitle').className = ''; $('endNote').textContent = ''; }
+  else if (dmOn()) dmShowEnd(null); // deathmatch: sıralama (08l)
   else {
     const mw = S.matchWinner, draw = mw === -1 || mw === null;
     $('endTitle').textContent = draw ? 'BERABERE' : 'MAÇ BİTTİ'; $('endTitle').className = '';

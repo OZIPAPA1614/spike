@@ -18,7 +18,9 @@ The owner writes in Turkish: reply to them in Turkish and write commit messages 
   local multiplayer (room, join, sync, chat, voice), public-server matchmaking, admin panel (gems, powers), SERBEST mode (NPCs, pills, mods, multiplayer sync, content download),
   match rules (overtime, tactical timeout, surrender / kick votes, lobby map vote, agent ban; single-player and multiplayer),
   communication (profile card/title/spray, ping, radio, wallbang, inspect, sprays; single-player, phone and multiplayer),
-  killcam (single-player + client) and spectators (3 browsers: join mid-match, follow / free cam, rejected actions, back to lobby).
+  killcam (single-player + client) and spectators (3 browsers: join mid-match, follow / free cam, rejected actions, back to lobby),
+  ATIŞ POLİGONU (hits / headshots / accuracy, REFLEKS, 30 HEDEF + record, TAKİP, menu weapons, controller, phone) and
+  DEATHMATCH (bot match, single-player FFA / respawn / ranking / gems, 3-browser multiplayer with spectator).
   `--quick` skips the full matches. Needs Playwright + `/usr/bin/google-chrome`; no internet needed
   (local signalling server `tests/sigserver.py` and Firebase mock `tests/fbmock.py`).
 - Exit code 0 and `SONUÇ: SORUN YOK` = healthy. Every problem line starts with `FAIL:`.
@@ -78,6 +80,17 @@ The owner writes in Turkish: reply to them in Turkish and write commit messages 
   → `{t:'relobby'}`, everyone back in the same room's lobby). `src/08j_spec.js` (follow cam on any player / free-fly cam `SPEC`,
   spectator HUD + minimap with both teams, keys `spNext` / `spPrev` / `spFree` in `KB_ACTS` (may share keys with game actions),
   touch `tbSp*`, controller R1 / L1 / △, lobby list + İZLEYİCİ OL / OYUNCU OL, neutral end screen without gems).
+- Training modes (phase 4): ATIŞ POLİGONU = mode `tr` (single-player only, `#spMode`): `src/03g_range.js` (`trCreate` instead of
+  `startRound`, own tick `trHostTick` when `S.tr` exists; targets = non-shooting bot players `tg0…tg5` on team 1 with `p.tg`, spawned
+  in the player's view via `mapSpots()` (reachable open tiles, also used by deathmatch); drills `S.tr.d` free / k30 / rx / tk, stats via
+  `trShot` (fireWeapon / swingSword) and `trOnDamage` (damage); unlimited reserve, abilities refill; bests in `spk_range`; no gems).
+  `src/08k_range.js` (range menu `#trOv` = buy key / touch POLİGON (`tbBuy`) / controller ←, pauses the game; HUD `trTopBar`, TAB `trBoard`).
+  DEATHMATCH = mode `dm` (arena mode in `arMode()`, single-player and `#lbMode`): `src/03h_dm.js` — free-for-all by giving every
+  player its own team id (`team` = roster index, `dmTeams` in `dmRoster` / `dmSetup`), so all ally checks treat everyone else as an
+  enemy; code that indexes by team 0/1 is handled there (`S.known` per player, `perspTeam`, `specList2`, lobby single list via
+  `dmLobbyUi`, no spawn barrier, frozen during countdown and after the finish). Kill limit `S.arena.kl` (30), 8 min, respawn 2.2 s far from
+  enemies (`dmSpawnSpot`), final order `S.arena.rk` (synced in snapshot `am`), `dmRank()`; gems by place (`GEM_REWARD.dm2/dm3`).
+  `src/08l_dm.js` (top bar, scoreboard, end ranking, lobby). `soloOn()` = parkour / deathmatch / range (no radio).
 - Display/audio prefs (`src/08g_prefs.js`): crosshair styles + preview, FOV, HUD scale, colour-blind palettes
   (team colours always come from its palette helpers and CSS vars `--ally` / `--enemy`), per-category volumes
   (`spk_vol`, gain chain in `src/02_audio.js`).

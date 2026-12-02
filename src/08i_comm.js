@@ -22,9 +22,9 @@ function commBuild() {
   for (const bt of box.querySelectorAll('[data-r],[data-e],[data-c]')) bt.addEventListener('pointerdown', ev => { ev.preventDefault(); ev.stopPropagation(); commPick(bt); });
 }
 function commTab(t) {
-  CUI.tab = t === 'e' || pkOn() ? 'e' : 'r';
+  CUI.tab = t === 'e' || soloOn() ? 'e' : 'r'; // takımsız modlarda telsiz yok (03h)
   const box = $('emoteBox');
-  for (const b of box.querySelectorAll('[data-ct]')) { b.classList.toggle('on', b.dataset.ct === CUI.tab); b.classList.toggle('hidden', b.dataset.ct === 'r' && pkOn()); }
+  for (const b of box.querySelectorAll('[data-ct]')) { b.classList.toggle('on', b.dataset.ct === CUI.tab); b.classList.toggle('hidden', b.dataset.ct === 'r' && soloOn()); }
   $('cbR').classList.toggle('hidden', CUI.tab !== 'r'); $('cbE').classList.toggle('hidden', CUI.tab !== 'e');
   CUI.sig = ''; commRefresh();
 }
@@ -45,7 +45,7 @@ function commToggle(force, tab) {
   let open;
   if (force === false) open = false;
   else if (force === true) open = true;
-  else if (tab && UI.emoteOpen && CUI.tab !== tab && !(tab === 'r' && pkOn())) open = true;
+  else if (tab && UI.emoteOpen && CUI.tab !== tab && !(tab === 'r' && soloOn())) open = true;
   else open = !UI.emoteOpen;
   UI.emoteOpen = open && !!(G.running && S);
   $('emoteBox').classList.toggle('hidden', !UI.emoteOpen);
@@ -82,7 +82,7 @@ function doPing() {
   commSend({ a: 'ping', ang: r3(LOOK.yaw), pt: r3(LOOK.pitch), dg });
 }
 function doRadio(i) {
-  const me = S && S.pmap[G.myId], R0 = RADIO[i | 0]; if (!me || !R0 || pkOn()) return;
+  const me = S && S.pmap[G.myId], R0 = RADIO[i | 0]; if (!me || !R0 || soloOn()) return;
   if (R0.bomb && !me.hasBomb) { showMsg(null, 'BOMBA SENDE DEĞİL', PAL.dim); return; }
   commSend({ a: 'radio', i: i | 0 });
 }

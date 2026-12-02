@@ -7,15 +7,16 @@
           yer değiştirir; bölgede tek başına bulunan takım puan toplar,
           100 puana ilk ulaşan kazanır. Bölge çekişmeliyse kimse puan almaz.
         SERBEST ('fr', 03d): görev ve süre yok; spawn menüsü, NPC'ler, pill.
+        DEATHMATCH ('dm', 03h): herkes herkese karşı, 30 öldürmeye ilk ulaşan kazanır.
         Ortak: bomba / mağaza / yetenek yok, ölünce birkaç saniyede yeniden
         doğulur (kısa doğuş koruması), süre dolarsa önde olan kazanır.
    ===================================================================== */
 const GG_ORDER = ['spectre', 'vandal', 'phantom', 'operator', 'railgun', 'sheriff', 'classic', 'sword'];
 const AR_TIME = 480, AR_COUNT = 5, SN_WIN = 100, SN_RATE = 0.65, SN_MOVE = 40, SN_R = 3.4 * TILE, AR_PROT = 1.8;
-const AR_RESPAWN = { gg: 2.5, sn: 4, fr: 3 };
-function arMode() { return S && S.cfg && (S.cfg.mode === 'gg' || S.cfg.mode === 'sn' || S.cfg.mode === 'fr') ? S.cfg.mode : null; }
+const AR_RESPAWN = { gg: 2.5, sn: 4, fr: 3, dm: 2.2 };
+function arMode() { return S && S.cfg && (S.cfg.mode === 'gg' || S.cfg.mode === 'sn' || S.cfg.mode === 'fr' || S.cfg.mode === 'dm') ? S.cfg.mode : null; }
 function arOn() { return !!arMode(); }
-const AR_NAMES = { gg: 'SİLAH YARIŞI', sn: 'SÜPERNOVA', fr: 'SERBEST' };
+const AR_NAMES = { gg: 'SİLAH YARIŞI', sn: 'SÜPERNOVA', fr: 'SERBEST', dm: 'DEATHMATCH' };
 /* SÜPERNOVA bölge adayları: iki bölge merkezi, harita ortası ve aralarındaki noktalar */
 function snSpots() {
   if (MAPDATA._snSpots) return MAPDATA._snSpots;
@@ -55,6 +56,7 @@ function arSetup() {
   }
   if (m === 'sn') snMoveZone(true);
   if (m === 'fr') frSetup();
+  if (m === 'dm') dmSetup(); // herkes kendi takımı, dağınık başlangıç (03h)
 }
 function snMoveZone(first) {
   const A = S.arena, sp = snSpots();
@@ -65,9 +67,10 @@ function snMoveZone(first) {
 }
 /* doğuş: takımın doğuş noktalarından, düşmanlardan en uzak olanı */
 function arRespawn(p) {
-  const side = sideOf(p.team), list = MAPDATA.spawns[side];
+  const dm = arMode() === 'dm';
   let best = null, bd = -1;
-  for (const s of shuffle(list.slice()).slice(0, 6)) {
+  if (dm) best = dmSpawnSpot(p); // deathmatch: haritanın herhangi bir yerinde, rakiplerden uzak ve görülmeyen nokta (03h)
+  else for (const s of shuffle(MAPDATA.spawns[sideOf(p.team)].slice()).slice(0, 6)) {
     const c = tc(s[0], s[1]); let nd = 1e9;
     for (const o of S.players) if (o.alive && o.team !== p.team) nd = Math.min(nd, dist(o.x, o.y, c.x, c.y));
     if (nd > bd) { bd = nd; best = c; }
@@ -76,7 +79,7 @@ function arRespawn(p) {
   p.alive = true; p.hp = 100; p.armor = 0; p.st = {}; p.imp = null; p.vx = 0; p.vy = 0; p.jz = 0; p.jvz = 0; p.crouch = false; p.dotAcc = {};
   p.fireCD = 0; p.bloom = 0; p.zoneSlow = 1; p.zoneFire = 1; p.rebirth = null; p.respawnAt = 0; p.prot = S.time + AR_PROT;
   setPos(p, f.x, f.y);
-  p.ang = Math.atan2(MAPDATA.sites.A.center[1] * TILE - f.y, MAPDATA.sites.A.center[0] * TILE - f.x); p.input = blankInput(); p.input.ang = p.ang; p.input.fp = p.lastFp; p.input.jc = p.lastJc;
+  p.ang = dm ? Math.atan2(WH / 2 - f.y, WW / 2 - f.x) : Math.atan2(MAPDATA.sites.A.center[1] * TILE - f.y, MAPDATA.sites.A.center[0] * TILE - f.x); p.input = blankInput(); p.input.ang = p.ang; p.input.fp = p.lastFp; p.input.jc = p.lastJc;
   arLoadout(p);
   if (arMode() === 'fr') modEvent({ e: 'spawn', id: p.id });
   S.corpses = S.corpses.filter(c => c.id !== p.id);
@@ -88,6 +91,7 @@ function arOnKill(t, att, src) {
   const m = arMode();
   t.respawnAt = S.time + AR_RESPAWN[m];
   if (m === 'fr') { t.pill = ''; modEvent({ e: 'kill', a: att ? att.id : null, v: t.id }); }
+  if (m === 'dm') { dmOnKill(t, att); return; } // öldürme sınırı (03h)
   if (m !== 'gg' || S.phase !== 'live') return;
   if (src === 'sword' && t.ggL > 0 && att && att.team !== t.team) { t.ggL--; emit({ k: 'msg', small: t.name + ' kılıçla bir seviye geri düştü' }); }
   if (!att || att === t || att.team === t.team) return;
@@ -102,6 +106,7 @@ function arFinish(team, why) {
   const A = S.arena;
   A.win = team;
   S.phase = 'end'; S.phaseT = END_TIME;
+  if (A.m === 'dm') A.rk = dmRank(true).map(p => p.id); // son sıralama: istemciler ve izleyiciler aynısını gösterir (03h)
   S.score = arScores();
   S.matchWinner = team;
   S.lastResult = { win: team, reason: 'arena' };
@@ -111,6 +116,7 @@ function arFinish(team, why) {
 function arScores() {
   const A = S.arena;
   if (A.m === 'sn') return [Math.floor(A.sc[0]), Math.floor(A.sc[1])];
+  if (A.m === 'dm') { const r = dmRank(); return [r[0] ? r[0].kills : 0, r[1] ? r[1].kills : 0]; } // lider ve ikinci
   if (A.m === 'fr') return [0, 1].map(t => S.players.filter(p => p.team === t).reduce((a, p) => a + p.kills, 0));
   const best = t => Math.max(0, ...S.players.filter(p => p.team === t).map(p => ggLv(p) + 1));
   return [best(0), best(1)];
@@ -151,7 +157,8 @@ function arHostTick(dt) {
       if (A.zt <= 0 && S.phase === 'live') snMoveZone(false);
     }
     S.score = arScores();
-    if (S.phase === 'live' && S.phaseT <= 0) {
+    if (S.phase === 'live' && S.phaseT <= 0 && m === 'dm') dmTimeUp(); // en çok öldüren (03h)
+    else if (S.phase === 'live' && S.phaseT <= 0) {
       const sc = arScores();
       arFinish(sc[0] > sc[1] ? 0 : sc[1] > sc[0] ? 1 : -1, 'Süre doldu');
     }
@@ -200,6 +207,7 @@ function arDrawMinimap(P, s, me) {
 /* üst çubuk yerine arena paneli */
 function arTopBar(me) {
   const A = S.arena, mt = me ? me.team : 0, et = 1 - mt, cx = W / 2, y = IS_TOUCH ? tT(46) : 10;
+  if (A.m === 'dm') { dmTopBar(me); return; } // sıran / öldürmen / liderin öldürmesi / süre (08l)
   if (A.m === 'fr') { // serbest: süre/skor yok, yalnızca mod adı ve kısa yardım
     panel(cx - 90, y, 180, 44, 0.9);
     txt('SERBEST', cx, y + 17, 20, PAL.gold, 'center');
