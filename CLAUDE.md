@@ -55,7 +55,8 @@ The owner writes in Turkish: reply to them in Turkish and write commit messages 
   round 4, once per 3 rounds per team, all humans of the team must say yes; OYUNCU ATMA vote in multiplayer, majority of the
   other humans, never the host → `hostKick`, a bot takes over; synced to clients in snapshot field `mr`), `src/06c_lobby.js`
   (lobby map vote `cfg.map = -2` = OYLAMA, also the public-room default; agent ban phase `cfg.ban` before agent select),
-  `src/08h_rules.js` (vote box on the HUD, ESC-menu section, timeout banner, map vote cards). Keys `tmo` / `vsur` / `vyes` /
+  `src/08h_rules.js` (vote box on the HUD, ESC-menu section, timeout banner, map vote cards). Number of rounds: `cfg.rounds` (6/10/12/16/20/24/30, lobby `#lbRounds`, single-player `#spRounds`),
+  applied by `setMatchRounds` in `newState` (`MATCH_ROUNDS` / `HALF_ROUNDS`, overtime at a tie). Keys `tmo` / `vsur` / `vyes` /
   `vno` (Y / U twice / K / L).
 - Communication & gameplay details (phase 3a): `src/03f_comm.js` (host: PİNG — ray like bullets, ENEMY ping on a visible enemy,
   double press = TEHLİKE, one per player, 3 per 4 s; HIZLI TELSİZ — 10 messages into team chat, A/B also pings the site;

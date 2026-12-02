@@ -261,6 +261,26 @@ try:
     report_errs(errs, 'tek oyunculu')
     ctx.close()
 
+    # ---------- 4a2) raunt sayısı (tek oyunculu): 6 raunt → 3. rauntten sonra taraf değişir, 3–3'te uzatma ----------
+    errs = []
+    ctx = b.new_context(viewport={'width': 960, 'height': 540})
+    R1 = page(ctx, 'RAUNT', errs, 'Rauntcu')
+    try:
+        R1.click('#btnPlay'); R1.click('#btnSP'); R1.select_option('#spMode', 'bomb'); R1.select_option('#spRounds', '6'); R1.wait_for_timeout(100)
+        sub = R1.inner_text('#spSub'); R1.click('#btnSpGo'); R1.wait_for_timeout(300)
+        R1.click('#selGrid .agent >> nth=0'); R1.click('#btnLock')
+        if not until(R1, "() => !!(G.running && S)", 40): raise Exception('maç başlamadı')
+        rr = R1.evaluate("""() => { cineStop(false); const out = [MATCH_ROUNDS, HALF_ROUNDS, S.cfg.rounds, localStorage.getItem('spk_rounds')];
+            S.round = 3; S.score = [2, 0]; S.phase = 'live'; endRound(0, 'elim'); S.phaseT = 0; for (let i = 0; i < 5 && S.round < 4; i++) hostTick(SIM_DT);
+            out.push(S.round, S.swapped); S.round = 6; S.score = [2, 3]; S.phase = 'live'; S.matchWinner = null; endRound(0, 'elim'); out.push(S.matchWinner); return out; }""")
+        if '6 raunt' not in sub or rr[:4] != [6, 3, 6, '6'] or rr[4] != 4 or rr[5] is not True or rr[6] not in (None, -2):
+            fail(f'raunt sayısı (tek oyunculu 6): {sub!r} {rr}')
+        else: ok('raunt sayısı: tek oyunculuda 6 raunt seçildi ve kaydedildi, 3. rauntten sonra taraf değişti, 3–3 uzatmaya gitti')
+        R1.evaluate("() => { uiBackToMenu(); localStorage.removeItem('spk_rounds'); }")
+    except Exception as e: fail('raunt sayısı: ' + str(e)[:300])
+    report_errs(errs, 'raunt sayısı')
+    ctx.close()
+
     # ---------- 4b) PARKUR arayüz akışı ----------
     errs = []
     ctx = b.new_context(viewport={'width': 960, 'height': 540})
@@ -881,11 +901,14 @@ try:
         code = H.inner_text('#lbCode')
         C.click('#btnPlay'); C.click('#btnJoin'); C.fill('#inCode', code); C.click('#btnConnect')
         if not until(C, "() => UI.screen==='scr-lobby'", 80): fail('istemci odaya katılamadı: ' + C.inner_text('#joinStatus')[:200])
-        H.select_option('#lbSize', '1'); H.wait_for_timeout(600); H.click('#btnLobbyStart')
+        H.select_option('#lbSize', '1'); H.select_option('#lbRounds', '10'); H.wait_for_timeout(600);
+        if not until(C, "() => $('lbRounds').value === '10' && $('lbRounds').disabled && $('lbCfgText').textContent.includes('Raunt: 10')", 20): fail('raunt sayısı lobide istemciye gitmedi')
+        H.click('#btnLobbyStart')
         until(C, "() => UI.screen==='scr-select'", 60)
         C.click('.agent[data-id="vex"]'); C.wait_for_timeout(200); C.click('#btnLock')
         H.click('.agent[data-id="mist"]'); H.wait_for_timeout(200); H.click('#btnLock')
         if not until(C, "() => !!(G.running && S && S.pmap.h)", 80): fail('çok oyunculu maç istemcide başlamadı')
+        elif C.evaluate("() => [MATCH_ROUNDS, HALF_ROUNDS]") != [10, 5] or H.evaluate("() => [MATCH_ROUNDS, HALF_ROUNDS]") != [10, 5]: fail('raunt sayısı (10) maçta host / istemcide uygulanmadı')
         H.evaluate("() => { S.phase='live'; S.phaseT=200; }"); C.evaluate("() => { if (UI.pauseOpen) togglePause(false); }")
         H.wait_for_timeout(800)
         x0 = H.evaluate("() => [S.pmap.p1.x, S.pmap.p1.y]")

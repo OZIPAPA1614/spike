@@ -634,6 +634,7 @@ button.mvc.top .mvn{color:var(--teal)}
       <div><label>BOT ZORLUĞU</label><select id="spDiff"><option value="kolay">Kolay</option><option value="normal" selected>Normal</option><option value="zor">Zor</option></select></div>
       <div id="spSideRow"><label>İLK YARI TARAFI</label><select id="spSide"><option value="atk">Saldıran (Bomba sende)</option><option value="def">Savunan</option></select></div>
       <div id="spMapRow"><label>HARİTA</label><select id="spMap"></select></div>
+      <div id="spRoundsRow" style="grid-column:1/3"><label>RAUNT SAYISI</label><select id="spRounds"><option value="6">6 raunt (3 + 3)</option><option value="10">10 raunt (5 + 5)</option><option value="12">12 raunt (6 + 6)</option><option value="16">16 raunt (8 + 8)</option><option value="20" selected>20 raunt (10 + 10)</option><option value="24">24 raunt (12 + 12)</option><option value="30">30 raunt (15 + 15)</option></select></div>
       <div id="spBanRow" style="grid-column:1/3"><label>AJAN YASAKLAMA</label><select id="spBan"><option value="0">KAPALI</option><option value="1">AÇIK · ajan seçiminden önce her takım 1 ajan yasaklar</option></select></div>
       <div style="grid-column:1/3" class="note" id="spMapNote"></div>
     </div>
@@ -670,6 +671,7 @@ button.mvc.top .mvn{color:var(--teal)}
       <div><label>BOT ZORLUĞU</label><select id="lbDiff"><option value="kolay">Kolay</option><option value="normal" selected>Normal</option><option value="zor">Zor</option></select></div>
       <div style="grid-column:1/3"><label>OYUN MODU</label><select id="lbMode"><option value="bomb">KLASİK · 5v5 taktik bomba maçı</option><option value="gg">SİLAH YARIŞI · her öldürmede yeni silah</option><option value="sn">SÜPERNOVA · bölgeyi tut, puan topla</option><option value="fr">SERBEST · görev yok: dolaş, NPC çıkar, pill kullan</option><option value="pk">PARKUR · kılıçla engel yarışı (5 parkur)</option></select></div>
       <div style="grid-column:1/3" id="lbMapRow"><label>HARİTA</label><select id="lbMap"></select></div>
+      <div style="grid-column:1/3" id="lbRoundsRow"><label>RAUNT SAYISI</label><select id="lbRounds"><option value="6">6 raunt (3 + 3)</option><option value="10">10 raunt (5 + 5)</option><option value="12">12 raunt (6 + 6)</option><option value="16">16 raunt (8 + 8)</option><option value="20" selected>20 raunt (10 + 10)</option><option value="24">24 raunt (12 + 12)</option><option value="30">30 raunt (15 + 15)</option></select></div>
       <div style="grid-column:1/3" id="lbVote" class="hidden"><div class="mvh">HARİTA OYLAMASI · bir karta dokunarak oy ver — en çok oy alan harita oynanır</div><div id="lbVoteG" class="mvg"></div></div>
       <div style="grid-column:1/3"><button id="lbFF" type="button" class="fftog">TAKIM ATEŞİ: AÇIK</button></div>
       <div style="grid-column:1/3"><label><input type="checkbox" id="lbFill" checked style="width:auto;margin-right:8px;vertical-align:middle">BOŞ SLOTLARI BOTLARLA DOLDUR</label></div>
@@ -739,7 +741,7 @@ button.mvc.top .mvn{color:var(--teal)}
       <tr><td>OYUN KOLU</td><td>PlayStation kolu (DualShock 4 / DualSense) ya da başka bir kol: telefona veya bilgisayara Bluetooth ile bağla, bir tuşa bas. Sol çubuk hareket · sağ çubuk bakış · R2 ateş · L2 nişan · ✕ zıpla · ○ eğil · □ şarjör · △ silah değiştir · L1 / R1 / ↑ yetenekler ve ulti · ↓ kullan · ← mağaza · → bomba · R3 ping · touchpad telsiz / emote / sprey · △ basılı: silahı incele · OPTIONS menü (kamera da burada). Menülerde yön tuşları + ✕ seç, ○ geri. Hassasiyet, titreşim ve nişan yardımı: AYARLAR → OYUN KOLU</td></tr>
     </table>
     <h3>MAÇ</h3>
-    <p>İki takım: Saldıranlar ve Savunanlar. Maç <b>20 raunt</b> sürer; <b>10. rauntten sonra</b> taraflar değişir ve ekonomi sıfırlanır. 20 raunt sonunda daha çok raunt kazanan takım maçı alır; 10–10 olursa <b>UZATMA</b> başlar. Saldıranlar bombayı A veya B bölgesine kurar; kurulan bomba (C4) haritaya göre 45–50 saniyede patlar; raunt 100 saniyedir. Savunanlar 7 saniyede imha eder (yarıda bırakılırsa 3.5 sn'den devam eder).</p>
+    <p>İki takım: Saldıranlar ve Savunanlar. Maç <b>20 raunt</b> sürer (lobide ya da tek oyunculu ayarlarda 6–30 arası seçilebilir); <b>10. rauntten sonra</b> taraflar değişir ve ekonomi sıfırlanır. 20 raunt sonunda daha çok raunt kazanan takım maçı alır; 10–10 olursa <b>UZATMA</b> başlar. Saldıranlar bombayı A veya B bölgesine kurar; kurulan bomba (C4) haritaya göre 45–50 saniyede patlar; raunt 100 saniyedir. Savunanlar 7 saniyede imha eder (yarıda bırakılırsa 3.5 sn'den devam eder).</p>
     <h3>UZATMA, TAKTİK MOLA VE OYLAMALAR</h3>
     <p><b>UZATMA:</b> 10–10'da her uzatma rauntunda herkesin ekonomisi sıfırlanır ve ¤5000 alır, taraflar her raunt değişir; <b>iki farkla</b> öne geçen takım kazanır. 6 uzatma rauntunda kazanan çıkmazsa sonraki raunt <b>ALTIN RAUNT</b>tur: kazanan maçı alır. <b>TAKTİK MOLA (Y):</b> her takımın maç başına 2 hakkı var; sonraki satın alma evresi 30 sn uzar. <b>TESLİM OL (U'ya iki kez bas ya da ESC menüsü):</b> 4. rauntten itibaren, takım başına 3 rauntta bir; takımdaki bütün oyuncular EVET derse maç kaybedilir. <b>OYUNCU ATMA (ESC menüsü):</b> çok oyunculu odada host dışındaki bir oyuncu için; diğer oyuncuların çoğunluğu EVET derse atılır, yerine bot geçer. Oy vermek için <b>K</b> (EVET) / <b>L</b> (HAYIR), telefonda kutudaki düğmeler, kolda OPTIONS menüsü. Lobide harita <b>OYLAMA</b> seçilirse herkes harita kartlarına oy verir; <b>AJAN YASAKLAMA</b> açıksa ajan seçiminden önce her takım bir ajanı yasaklar.</p>
     <h3>TAKIM ATEŞİ</h3>
@@ -798,7 +800,7 @@ button.mvc.top .mvn{color:var(--teal)}
       <tr><td>CONTROLLER</td><td>PlayStation controller (DualShock 4 / DualSense) or any other gamepad: pair it with your phone or computer via Bluetooth and press a button. Left stick move · right stick look · R2 fire · L2 aim · ✕ jump · ○ crouch · □ reload · △ switch weapon · L1 / R1 / ↑ abilities and ultimate · ↓ use · ← shop · → bomb · R3 ping · touchpad radio / emote / spray · hold △: inspect weapon · OPTIONS menu (camera is there too). In menus: D-pad + ✕ select, ○ back. Sensitivity, vibration and aim assist: SETTINGS → CONTROLLER</td></tr>
     </table>
     <h3>MATCH</h3>
-    <p>Two teams: Attackers and Defenders. A match lasts <b>20 rounds</b>; sides swap <b>after round 10</b> and the economy resets. After 20 rounds the team with more round wins takes the match; at 10–10 <b>OVERTIME</b> starts. Attackers plant the bomb at site A or B; it detonates after 45–50 s depending on the map; a round lasts about 100 s. Defenders defuse in 7 s (resumes from 3.5 s if interrupted halfway).</p>
+    <p>Two teams: Attackers and Defenders. A match lasts <b>20 rounds</b> (6–30 can be chosen in the lobby or single-player setup); sides swap <b>after round 10</b> and the economy resets. After 20 rounds the team with more round wins takes the match; at 10–10 <b>OVERTIME</b> starts. Attackers plant the bomb at site A or B; it detonates after 45–50 s depending on the map; a round lasts about 100 s. Defenders defuse in 7 s (resumes from 3.5 s if interrupted halfway).</p>
     <h3>OVERTIME, TACTICAL TIMEOUT AND VOTES</h3>
     <p><b>OVERTIME:</b> at 10–10 every overtime round resets everyone's economy to ¤5000 and the sides swap every round; the first team to lead by <b>two</b> wins. If 6 overtime rounds produce no winner, the next round is the <b>GOLDEN ROUND</b>: whoever wins it wins the match. <b>TACTICAL TIMEOUT (Y):</b> each team has 2 per match; the next buy phase lasts 30 s longer. <b>SURRENDER (press U twice or use the ESC menu):</b> from round 4, once every 3 rounds per team; if every player on the team votes YES the match is lost. <b>KICK (ESC menu):</b> in an online room, for any player except the host; if a majority of the other players vote YES the player is removed and a bot takes over. Vote with <b>K</b> (YES) / <b>L</b> (NO), the buttons in the box on phones, or the OPTIONS menu on a controller. If the lobby map is set to <b>VOTE</b>, everyone votes on map cards; with <b>AGENT BAN</b> on, each team bans one agent before agent select.</p>
     <h3>FRIENDLY FIRE</h3>
@@ -1339,6 +1341,9 @@ const BUY_TIME = 20, END_TIME = 5;
 let ROUND_TIME = 115, BOMB_TIME = 45; // haritaya göre loadMap'te ayarlanır
 const PLANT_TIME = 4, DEFUSE_TIME = 7, MAX_CREDITS = 9000;
 let MATCH_ROUNDS = 20, HALF_ROUNDS = 10; // maç 20 raunt sürer, 10. rauntten sonra taraflar değişir
+/* raunt sayısı lobiden / tek oyunculu ayardan seçilir (klasik mod): yarıda taraf değişir, beraberlikte uzatma */
+const ROUND_OPTS = [6, 10, 12, 16, 20, 24, 30];
+function setMatchRounds(cfg) { const r = +(cfg && cfg.rounds); MATCH_ROUNDS = ROUND_OPTS.includes(r) ? r : 20; HALF_ROUNDS = MATCH_ROUNDS / 2; }
 const KIT_PRICE = 600, KIT_TIME = 1;
 /* EMOTE'lar: Z menüsü, 1–6 */
 const EMOTES = [{ k: 'wave', e: '👋', n: 'EL SALLA' }, { k: 'dance', e: '💃', n: 'DANS' }, { k: 'cheer', e: '🙌', n: 'SEVİN' }, { k: 'thumb', e: '👍', n: 'TAMAM' }, { k: 'laugh', e: '😂', n: 'GÜL' }, { k: 'gg', e: '🏆', n: 'GG' }];
@@ -5231,6 +5236,7 @@ function setFF(v) {
   emit({ k: 'msg', small: v ? 'TAKIM ATEŞİ AÇILDI' : 'TAKIM ATEŞİ KAPATILDI' });
 }
 function newState(cfg) {
+  setMatchRounds(cfg); // host, tek oyunculu ve istemci aynı raunt sayısını kullanır (01_core)
   return {
     cfg, time: 0, phase: 'buy', phaseT: BUY_TIME, round: 0, score: [0, 0], swapped: false, lossStreak: [0, 0],
     players: [], pmap: {}, proj: [], areas: [], deps: [], beams: [], twalls: [], orbs: [], heal: [], corpses: [],
@@ -11294,7 +11300,7 @@ function handleEvent(ev) {
         if (ev.n === 1 && G.running) cineStart('match');
         break;
       }
-      if (ev.n === MATCH_ROUNDS) setTimeout(() => showMsg(null, S && Math.abs(S.score[0] - S.score[1]) === 1 ? 'SON RAUNT! · 10–10 OLURSA UZATMA' : 'SON RAUNT!', PAL.gold), 900);
+      if (ev.n === MATCH_ROUNDS) setTimeout(() => showMsg(null, S && Math.abs(S.score[0] - S.score[1]) === 1 ? 'SON RAUNT! · ' + HALF_ROUNDS + '–' + HALF_ROUNDS + ' OLURSA UZATMA' : 'SON RAUNT!', PAL.gold), 900);
       const sideTxt = side === 'atk' ? 'SALDIRI — Bombayı A veya B bölgesine kur' : 'SAVUNMA — Bölgeleri koru, bombayı imha et';
       if (ev.ot) showMsg(ev.gd ? 'ALTIN RAUNT' : 'UZATMA ' + ev.ot + ' / ' + OT_GOLD, (ev.gd ? 'BU RAUNDU KAZANAN MAÇI ALIR' : 'TARAFLAR DEĞİŞTİ · HERKESE ¤' + OT_CREDITS + ' · İKİ FARK ATAN KAZANIR') + ' · ' + (side === 'atk' ? 'SALDIRI' : 'SAVUNMA'), PAL.gold, 3.5); // uzatma (03e)
       else if (!me && specOn()) showMsg('RAUNT ' + ev.n + ' / ' + MATCH_ROUNDS, 'İZLEYİCİ MODU · iki takımı da izliyorsun', PAL.gold, 3); // izleyici (08j)
@@ -14150,19 +14156,23 @@ function uiInit() {
   mapOptions($('spMap'), true, spMapV); mapOptions($('lbMap'), true, 0, true);
   try { if (localStorage.getItem('spk_ban') === '1') $('spBan').value = '1'; } catch (e) { }
   $('spBan').onchange = () => { try { localStorage.setItem('spk_ban', $('spBan').value); } catch (e) { } };
+  try { const rv = +localStorage.getItem('spk_rounds'); if (ROUND_OPTS.includes(rv)) $('spRounds').value = String(rv); } catch (e) { }
   const spNote = () => {
     const pk = $('spMode').value === 'pk';
     $('spSideRow').style.display = $('spMapRow').style.display = $('spBanRow').style.display = pk ? 'none' : '';
+    $('spRoundsRow').style.display = $('spMode').value === 'bomb' ? '' : 'none'; // raunt sayısı yalnızca klasik modda
+    const rn = +$('spRounds').value || 20;
     $('spSizeL').textContent = pk ? 'YARIŞÇI SAYISI' : 'TAKIM BOYUTU';
     for (const o of $('spSize').options) o.textContent = pk ? (o.value * 2) + ' yarışçı' : o.value + 'v' + o.value;
     const am = $('spMode').value;
-    $('spSub').textContent = pk ? 'Kılıçla engel yarışı · 5 raunt, her raunt farklı uzun parkur · bitişe ilk varan raundu alır' : am === 'gg' ? 'SİLAH YARIŞI · her öldürmede sıradaki silah · son silah kılıç: kılıçla ilk öldüren takım kazanır' : am === 'sn' ? 'SÜPERNOVA · parlayan bölge yer değiştirir · bölgeyi tutan takım puan toplar · 100 puan kazanır' : am === 'fr' ? 'SERBEST · görev ve süre yok · [Q] spawn menüsü: bedava silah, NPC, pill · arkadaşlarınla oynamak için ODA KUR' : 'Botlara karşı tam maç · 20 raunt · 10. rauntten sonra taraf değişir';
+    $('spSub').textContent = pk ? 'Kılıçla engel yarışı · 5 raunt, her raunt farklı uzun parkur · bitişe ilk varan raundu alır' : am === 'gg' ? 'SİLAH YARIŞI · her öldürmede sıradaki silah · son silah kılıç: kılıçla ilk öldüren takım kazanır' : am === 'sn' ? 'SÜPERNOVA · parlayan bölge yer değiştirir · bölgeyi tutan takım puan toplar · 100 puan kazanır' : am === 'fr' ? 'SERBEST · görev ve süre yok · [Q] spawn menüsü: bedava silah, NPC, pill · arkadaşlarınla oynamak için ODA KUR' : 'Botlara karşı tam maç · ' + rn + ' raunt · ' + rn / 2 + '. rauntten sonra taraf değişir';
     $('btnSpGo').textContent = pk ? 'PARKURA BAŞLA' : 'AJAN SEÇİMİ';
     const i = +$('spMap').value;
     $('spMapNote').textContent = pk ? 'Elinde yalnızca kılıç var: rakipleri it, barikatları kır, boşluklardan atla. Düşersen son kontrol noktasından devam edersin.' : i >= 0 ? MAPS[i].desc : 'Her maçta ' + MAPS.length + ' haritadan biri rastgele seçilir.';
   };
   try { const md = localStorage.getItem('spk_mode'); if (md === 'pk' || md === 'bomb' || md === 'gg' || md === 'sn' || md === 'fr') $('spMode').value = md; } catch (e) { }
   $('spMode').onchange = () => { try { localStorage.setItem('spk_mode', $('spMode').value); } catch (e) { } spNote(); };
+  $('spRounds').onchange = () => { try { localStorage.setItem('spk_rounds', $('spRounds').value); } catch (e) { } spNote(); };
   spNote();
   $('spMap').onchange = () => {
     const i = +$('spMap').value; spNote();
@@ -14172,7 +14182,7 @@ function uiInit() {
   for (const b of document.querySelectorAll('[data-back]')) b.onclick = () => { if (NET.mode !== 'off') netShutdown(); uiShow(b.dataset.back || 'scr-menu'); };
   $('btnSpGo').onclick = () => {
     NET.mode = 'off'; G.myId = 'h';
-    const cfg = { teamSize: +$('spSize').value, fill: true, diff: $('spDiff').value, map: +$('spMap').value, mode: modeOf($('spMode').value), ban: $('spBan').value === '1' };
+    const cfg = { teamSize: +$('spSize').value, fill: true, diff: $('spDiff').value, map: +$('spMap').value, mode: modeOf($('spMode').value), ban: $('spBan').value === '1', rounds: +$('spRounds').value || 20 };
     if (cfg.mode === 'fr') cfg.fill = false; // serbest: tek başına dolaş (NPC'leri spawn menüsünden çıkar)
     const team = $('spSide').value === 'atk' ? 0 : 1;
     selStart([{ id: 'h', name: playerName(), team, cos: SHOP.cos() }], cfg);
@@ -14194,9 +14204,9 @@ function uiInit() {
     selStart(L.players.filter(p => !p.bot), L.cfg);
   };
   $('btnLobbyLeave').onclick = () => { netShutdown(); uiShow('scr-play'); };
-  for (const id of ['lbSize', 'lbFill', 'lbDiff', 'lbMap', 'lbMode', 'lbBan']) $(id).onchange = () => {
+  for (const id of ['lbSize', 'lbFill', 'lbDiff', 'lbMap', 'lbMode', 'lbBan', 'lbRounds']) $(id).onchange = () => {
     if (NET.mode !== 'host') return;
-    NET.lobby.cfg = { teamSize: +$('lbSize').value, fill: $('lbFill').checked, diff: $('lbDiff').value, map: +$('lbMap').value, ff: NET.lobby.cfg.ff !== false, mode: modeOf($('lbMode').value), ban: $('lbBan').checked };
+    NET.lobby.cfg = { teamSize: +$('lbSize').value, fill: $('lbFill').checked, diff: $('lbDiff').value, map: +$('lbMap').value, ff: NET.lobby.cfg.ff !== false, mode: modeOf($('lbMode').value), ban: $('lbBan').checked , rounds: +$('lbRounds').value || 20 };
     broadcastLobby();
   };
   // TAKIM ATEŞİ: tek tıkla aç/kapa (lobide host, maçta host veya tek oyunculu)
@@ -14284,11 +14294,13 @@ function uiRenderLobby() {
   const pkm = L.cfg.mode === 'pk';
   $('lbSize').value = L.cfg.teamSize; $('lbFill').checked = L.cfg.fill; $('lbDiff').value = L.cfg.diff; $('lbMap').value = String(mv); $('lbMode').value = modeOf(L.cfg.mode);
   $('lbBan').checked = !!L.cfg.ban;
+  $('lbRounds').value = String(ROUND_OPTS.includes(+L.cfg.rounds) ? +L.cfg.rounds : 20); $('lbRounds').disabled = !host;
+  $('lbRoundsRow').style.display = modeOf(L.cfg.mode) === 'bomb' ? '' : 'none'; // raunt sayısı yalnızca klasik modda
   $('lbSize').disabled = $('lbFill').disabled = $('lbDiff').disabled = $('lbMap').disabled = $('lbFF').disabled = $('lbMode').disabled = $('lbBan').disabled = !host;
   $('lbMapRow').style.display = $('lbFF').parentNode.style.display = $('lbBanRow').style.display = pkm ? 'none' : '';
   const ffv = L.cfg.ff !== false; $('lbFF').textContent = 'TAKIM ATEŞİ: ' + (ffv ? 'AÇIK' : 'KAPALI') + (host ? '  ·  tıkla' : ''); $('lbFF').classList.toggle('off', !ffv);
   if (pkm) $('lbCfgText').textContent = 'Mod: PARKUR · 5 parkur · takım yok, herkes kendi için yarışır · Yarışçı: ' + L.cfg.teamSize * 2 + (L.cfg.fill ? ' (botlarla)' : '') + ' · Zorluk: ' + L.cfg.diff;
-  else $('lbCfgText').textContent = (L.cfg.mode === 'gg' ? 'Mod: SİLAH YARIŞI · ' : L.cfg.mode === 'sn' ? 'Mod: SÜPERNOVA · ' : L.cfg.mode === 'fr' ? 'Mod: SERBEST · ' : '') + 'Harita: ' + mapLabel(mv) + ' · Takım boyutu: ' + L.cfg.teamSize + 'v' + L.cfg.teamSize + ' · Bot doldurma: ' + (L.cfg.fill ? 'Açık' : 'Kapalı') + ' · Zorluk: ' + L.cfg.diff + ' · Takım ateşi: ' + (L.cfg.ff !== false ? 'Açık' : 'Kapalı') + (L.cfg.ban ? ' · Ajan yasaklama: Açık' : '');
+  else $('lbCfgText').textContent = (L.cfg.mode === 'gg' ? 'Mod: SİLAH YARIŞI · ' : L.cfg.mode === 'sn' ? 'Mod: SÜPERNOVA · ' : L.cfg.mode === 'fr' ? 'Mod: SERBEST · ' : '') + 'Harita: ' + mapLabel(mv) + ' · Takım boyutu: ' + L.cfg.teamSize + 'v' + L.cfg.teamSize + ' · Bot doldurma: ' + (L.cfg.fill ? 'Açık' : 'Kapalı') + ' · Zorluk: ' + L.cfg.diff + ' · Takım ateşi: ' + (L.cfg.ff !== false ? 'Açık' : 'Kapalı') + (L.cfg.ban ? ' · Ajan yasaklama: Açık' : '') + (modeOf(L.cfg.mode) === 'bomb' ? ' · Raunt: ' + (ROUND_OPTS.includes(+L.cfg.rounds) ? +L.cfg.rounds : 20) : '');
   for (const team of [0, 1]) {
     const box = $('lbTeam' + team); box.innerHTML = '';
     const ps = L.players.filter(p => p.team === team);
@@ -16665,6 +16677,15 @@ Object.assign(EN_FRAG, {
   'YASAK: ': 'BAN: '
 });
 EN_RULES.push([/^(\d+) OY$/, '$1 VOTES']); // harita kartındaki oy sayısı
+/* RAUNT SAYISI (lobi / tek oyunculu): seçeneklere göre metinler */
+for (const r of ROUND_OPTS) {
+  const h = r / 2;
+  EN_EXACT['SON RAUNT! · ' + h + '–' + h + ' OLURSA UZATMA'] = 'FINAL ROUND! · OVERTIME AT ' + h + '–' + h;
+  EN_EXACT['Botlara karşı tam maç · ' + r + ' raunt · ' + h + '. rauntten sonra taraf değişir'] = 'Full match vs bots · ' + r + ' rounds · sides swap after round ' + h;
+  EN_EXACT[r + ' raunt (' + h + ' + ' + h + ')'] = r + ' rounds (' + h + ' + ' + h + ')';
+}
+Object.assign(EN_EXACT, { 'RAUNT SAYISI': 'NUMBER OF ROUNDS' });
+Object.assign(EN_FRAG, { ' · Raunt: ': ' · Rounds: ' });
 
 /* =====================================================================
    08i · İLETİŞİM ARAYÜZÜ + PROFİL EKRANI

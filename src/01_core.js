@@ -17,6 +17,9 @@ const BUY_TIME = 20, END_TIME = 5;
 let ROUND_TIME = 115, BOMB_TIME = 45; // haritaya göre loadMap'te ayarlanır
 const PLANT_TIME = 4, DEFUSE_TIME = 7, MAX_CREDITS = 9000;
 let MATCH_ROUNDS = 20, HALF_ROUNDS = 10; // maç 20 raunt sürer, 10. rauntten sonra taraflar değişir
+/* raunt sayısı lobiden / tek oyunculu ayardan seçilir (klasik mod): yarıda taraf değişir, beraberlikte uzatma */
+const ROUND_OPTS = [6, 10, 12, 16, 20, 24, 30];
+function setMatchRounds(cfg) { const r = +(cfg && cfg.rounds); MATCH_ROUNDS = ROUND_OPTS.includes(r) ? r : 20; HALF_ROUNDS = MATCH_ROUNDS / 2; }
 const KIT_PRICE = 600, KIT_TIME = 1;
 /* EMOTE'lar: Z menüsü, 1–6 */
 const EMOTES = [{ k: 'wave', e: '👋', n: 'EL SALLA' }, { k: 'dance', e: '💃', n: 'DANS' }, { k: 'cheer', e: '🙌', n: 'SEVİN' }, { k: 'thumb', e: '👍', n: 'TAMAM' }, { k: 'laugh', e: '😂', n: 'GÜL' }, { k: 'gg', e: '🏆', n: 'GG' }];

@@ -273,3 +273,12 @@ Object.assign(EN_FRAG, {
   'YASAK: ': 'BAN: '
 });
 EN_RULES.push([/^(\d+) OY$/, '$1 VOTES']); // harita kartındaki oy sayısı
+/* RAUNT SAYISI (lobi / tek oyunculu): seçeneklere göre metinler */
+for (const r of ROUND_OPTS) {
+  const h = r / 2;
+  EN_EXACT['SON RAUNT! · ' + h + '–' + h + ' OLURSA UZATMA'] = 'FINAL ROUND! · OVERTIME AT ' + h + '–' + h;
+  EN_EXACT['Botlara karşı tam maç · ' + r + ' raunt · ' + h + '. rauntten sonra taraf değişir'] = 'Full match vs bots · ' + r + ' rounds · sides swap after round ' + h;
+  EN_EXACT[r + ' raunt (' + h + ' + ' + h + ')'] = r + ' rounds (' + h + ' + ' + h + ')';
+}
+Object.assign(EN_EXACT, { 'RAUNT SAYISI': 'NUMBER OF ROUNDS' });
+Object.assign(EN_FRAG, { ' · Raunt: ': ' · Rounds: ' });

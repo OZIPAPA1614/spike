@@ -15,6 +15,7 @@ function setFF(v) {
   emit({ k: 'msg', small: v ? 'TAKIM ATEŞİ AÇILDI' : 'TAKIM ATEŞİ KAPATILDI' });
 }
 function newState(cfg) {
+  setMatchRounds(cfg); // host, tek oyunculu ve istemci aynı raunt sayısını kullanır (01_core)
   return {
     cfg, time: 0, phase: 'buy', phaseT: BUY_TIME, round: 0, score: [0, 0], swapped: false, lossStreak: [0, 0],
     players: [], pmap: {}, proj: [], areas: [], deps: [], beams: [], twalls: [], orbs: [], heal: [], corpses: [],
