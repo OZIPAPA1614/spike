@@ -964,7 +964,7 @@ try:
             if TR.evaluate(K30) == 'done': break
             TR.wait_for_timeout(200)
         k1 = TR.evaluate("() => [S.tr.st, S.tr.res.d, S.tr.res.kills, S.tr.res.rec, S.tr.res.val, JSON.parse(localStorage.getItem('spk_range') || '{}').k30, UI.trOpen, G.paused, $('trRes').textContent.includes('YENİ REKOR'), $('trRes').textContent.includes('30 HEDEF')]")
-        if k1[:2] != ['done', 'k30'] or k1[2] < 30 or k1[3] is not True or not k1[4] or k1[5] != k1[4] or k1[6:] != [True, True, True, True]: bad.append(f'30 HEDEF sonuç / rekor {k1}')
+        if k1[:2] != ['done', 'k30'] or k1[2] != 30 or k1[3] is not True or not k1[4] or k1[5] != k1[4] or k1[6:] != [True, True, True, True]: bad.append(f'30 HEDEF sonuç / rekor {k1}')
         TR.evaluate("() => localStorage.setItem('spk_range', JSON.stringify({ k30: 0.5 }))") # geçilemeyecek rekor: tekrar oynayınca eskisi görünür
         TR.click('#trAgain'); TR.wait_for_timeout(200)
         k2 = [TR.evaluate("() => [UI.trOpen, G.paused, S.tr.d, S.tr.st]")]
@@ -1045,10 +1045,14 @@ try:
             return [dead, c.alive, c.prot - S.time > 0.5, c.hp === hp, nd > 250, c.primary === 'vandal' && c.ammo.vandal.mag === WEAPONS.vandal.mag]; }""")
         if rs != [True, True, True, True, True, True]: bad.append(f'yeniden doğuş / koruma {rs}')
         # sıralama: üst çubuk (sıran / lider) ve skor tablosu
-        sb = TR.evaluate("""() => { const [h, a, c, d] = S.players; S.players.forEach(p => { p.kills = 0; p.deaths = 0; }); d.kills = 5; h.kills = 3; a.kills = 1; dmRank(true);
-            const seen = []; const o = txt; window.txt = function (s) { seen.push(String(s)); return o.apply(this, arguments); }; UI.board = true; try { render(1/60); } finally { window.txt = o; UI.board = false; }
-            const r = dmRank(true); return [r[0] === d, r[1] === h, seen.includes('#2 / 6'), seen.includes('LİDER'), seen.includes(d.name), seen.includes('DEATHMATCH · SIRALAMA'), seen.includes('İLK 30 ÖLDÜRME')]; }""")
-        if sb != [True] * 7: bad.append(f'üst çubuk / skor tablosu sıralaması {sb}')
+        #   (herkes 0 öldürmedeyken sıra paylaşılır: #1 · korumalıyken DOĞUŞ KORUMASI ipucu)
+        sb = TR.evaluate("""() => { const [h, a, c, d] = S.players; const seen = []; const o = txt; window.txt = function (s) { seen.push(String(s)); return o.apply(this, arguments); };
+            const draw = b => { seen.length = 0; UI.board = b; try { render(1/60); } finally { UI.board = false; } };
+            try { S.players.forEach(p => { p.kills = 0; p.deaths = 0; }); h.alive = true; h.prot = S.time + 1; dmRank(true); draw(false); const s0 = [seen.includes('#1 / 6'), seen.includes('DOĞUŞ KORUMASI')];
+              h.prot = 0; d.kills = 5; h.kills = 3; a.kills = 1; dmRank(true); draw(true);
+              const r = dmRank(true); return s0.concat([r[0] === d, r[1] === h, seen.includes('#2 / 6'), seen.includes('LİDER'), seen.includes(d.name), seen.includes('DEATHMATCH · SIRALAMA'), seen.includes('İLK 30 ÖLDÜRME'), !seen.includes('DOĞUŞ KORUMASI')]); }
+            finally { window.txt = o; } }""")
+        if sb != [True] * 10: bad.append(f'üst çubuk / skor tablosu sıralaması / doğuş koruması {sb}')
         # öldürme sınırı: liderin 6. öldürmesi maçı bitirir, kazanan o; maç sonu sıralama + gems sıraya göre (2. = azaltılmış galibiyet)
         g0 = TR.evaluate("() => SHOP.prof.gems")
         en = TR.evaluate("""() => { const [h, a, c, d] = S.players; S.arena.kl = 6; c.prot = 0; c.alive = true; c.hp = 100; damage(c, 999, d, 'vandal');
@@ -1059,7 +1063,7 @@ try:
         if en != ['end', True, True, 'over'] or not ov or ed[:3] != ['2. OLDUN', True, True] or ed[3] - g0 != want: bad.append(f'öldürme sınırı / kazanan / maç sonu / gems {en} {ov} {ed} (beklenen +{want})')
         TR.evaluate("() => uiBackToMenu()")
         if bad: fail('DEATHMATCH (tek oyunculu): ' + ' · '.join(bad))
-        else: ok('DEATHMATCH (tek oyunculu): 6 oyuncu 6 ayrı takım, tüfek + tabanca, bomba yok · geri sayımda yerinde · bot botu, oyuncu herkesi vurur, bot rakibi görür · ~2 sn sonra uzakta doğuş + koruma · üst çubuk ve skor tablosu sıralaması · 6. öldürmede lider kazandı · maç sonu 🥇 sıralama, 2. sıraya +' + str(want) + ' gems')
+        else: ok('DEATHMATCH (tek oyunculu): 6 oyuncu 6 ayrı takım, tüfek + tabanca, bomba yok · geri sayımda yerinde · bot botu, oyuncu herkesi vurur, bot rakibi görür · ~2 sn sonra uzakta doğuş + koruma (ipucu) · üst çubuk (eşitlikte ortak sıra) ve skor tablosu sıralaması · 6. öldürmede lider kazandı · maç sonu 🥇 sıralama, 2. sıraya +' + str(want) + ' gems')
     except Exception as e: fail('DEATHMATCH (tek oyunculu): ' + str(e)[:300])
     report_errs(errs, 'poligon + deathmatch')
     ctx.close()

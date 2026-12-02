@@ -84,6 +84,13 @@ function dmRank(fresh) {
   DMR.L = S.players.slice().sort(dmCmp);
   return DMR.L;
 }
+/* üst çubuk / izleyici için sıra: eşit öldürme + ölüm aynı sırayı paylaşır (maç başında herkes 1.); maç bitince son sıralama */
+function dmPlace(p) {
+  if (!p) return 0;
+  if (S.arena && S.arena.rk && S.arena.rk.length) return dmRank().indexOf(p) + 1;
+  let n = 1; for (const q of S.players) if (q.kills > p.kills || (q.kills === p.kills && q.deaths < p.deaths)) n++;
+  return n;
+}
 /* süre doldu: en çok öldüren (eşitlikte az ölen) kazanır; tam eşitlik berabere */
 function dmTimeUp() {
   const r = dmRank(true), a = r[0], b = r[1];

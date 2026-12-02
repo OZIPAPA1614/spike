@@ -89,8 +89,10 @@ The owner writes in Turkish: reply to them in Turkish and write commit messages 
   player its own team id (`team` = roster index, `dmTeams` in `dmRoster` / `dmSetup`), so all ally checks treat everyone else as an
   enemy; code that indexes by team 0/1 is handled there (`S.known` per player, `perspTeam`, `specList2`, lobby single list via
   `dmLobbyUi`, no spawn barrier, frozen during countdown and after the finish). Kill limit `S.arena.kl` (30), 8 min, respawn 2.2 s far from
-  enemies (`dmSpawnSpot`), final order `S.arena.rk` (synced in snapshot `am`), `dmRank()`; gems by place (`GEM_REWARD.dm2/dm3`).
-  `src/08l_dm.js` (top bar, scoreboard, end ranking, lobby). `soloOn()` = parkour / deathmatch / range (no radio).
+  enemies (`dmSpawnSpot`) with spawn protection (yellow shield in `drawCharacter`, hint DOĞUŞ KORUMASI), final order `S.arena.rk`
+  (synced in snapshot `am`), `dmRank()` (sorted list) / `dmPlace()` (shared place on ties); gems by place (`GEM_REWARD.dm2/dm3`).
+  `src/08l_dm.js` (top bar, scoreboard, end ranking, lobby). `soloOn()` = parkour / deathmatch / range (no radio). Any new code that
+  indexes arrays by team (0/1) must handle `dmOn()`. Help screen (template.html) has DEATHMATCH / ATIŞ POLİGONU sections (TR + EN).
 - Display/audio prefs (`src/08g_prefs.js`): crosshair styles + preview, FOV, HUD scale, colour-blind palettes
   (team colours always come from its palette helpers and CSS vars `--ally` / `--enemy`), per-category volumes
   (`spk_vol`, gain chain in `src/02_audio.js`).

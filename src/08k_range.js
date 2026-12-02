@@ -74,11 +74,12 @@ function trTopBar(me) {
   ctx.font = 'bold 11px ' + FONT; const tw = ctx.measureText(tl(info)).width + 20;
   panel(W / 2 - tw / 2, y2 + 38, tw, 18, 0.75); txt(info, W / 2, y2 + 47, 11, PAL.gold, 'center');
   UIS.topR = Math.max(x + w, W / 2 + tw / 2); UIS.topB = y2 + 60; // öldürme akışı bunun altına iner
-  // geri sayım / başla
+  // geri sayım / başla (telefonda üst panelin altına iner)
+  const cy = Math.max(H * 0.36, UIS.topB + 48);
   if (R.st === 'cd') {
-    txt(String(Math.max(1, Math.ceil(R.cd))), W / 2, H * 0.36, 72, PAL.gold, 'center');
-    txt('HAZIRLAN', W / 2, H * 0.36 + 50, 16, PAL.white, 'center'); txt(D.n, W / 2, H * 0.36 + 72, 13, PAL.gold, 'center');
-  } else if (R.st === 'run' && R.t < 0.7) txt('BAŞLA!', W / 2, H * 0.36, 52, PAL.gold, 'center');
+    txt(String(Math.max(1, Math.ceil(R.cd))), W / 2, cy, 72, PAL.gold, 'center');
+    txt('HAZIRLAN', W / 2, cy + 50, 16, PAL.white, 'center'); txt(D.n, W / 2, cy + 72, 13, PAL.gold, 'center');
+  } else if (R.st === 'run' && R.t < 0.7) txt('BAŞLA!', W / 2, cy, 52, PAL.gold, 'center');
 }
 /* görünen hedeflerin üstünde can çubuğu (REFLEKS'te tek isabet: çubuk yok) */
 function trTargetBars(me) {
@@ -120,7 +121,7 @@ Object.assign(EN_EXACT, {
   'EN İYİ': 'BEST', 'BAŞLA!': 'GO!', 'KAÇIRDIN': 'MISSED', 'POLİGON': 'RANGE', 'Gems yok · sonuçlar bu cihazda saklanır': 'No gems · results are saved on this device',
   'ATIŞ POLİGONU · hedeflere ateş et, antrenman': 'SHOOTING RANGE · shoot targets, practice drills',
   'ATIŞ POLİGONU · bedava silahlar, sınırsız mermi, hedefler · SERBEST ATIŞ, 30 HEDEF, REFLEKS, TAKİP · en iyi sonuçların kaydedilir · gems yok': 'SHOOTING RANGE · free weapons, unlimited ammo, targets · FREE FIRE, 30 TARGETS, REFLEX, TRACKING · your best results are saved · no gems',
-  'TELSİZ YOK — TAKIM YOK': 'NO RADIO — NO TEAMS', '[POLİGON] silah · antrenman': '[RANGE] weapons · drills'
+  'TELSİZ YOK — TAKIM YOK': 'NO RADIO — NO TEAMS', 'MAĞAZA / POLİGON MENÜSÜ': 'SHOP / RANGE MENU', '[POLİGON] silah · antrenman': '[RANGE] weapons · drills'
 });
 Object.assign(EN_FRAG, {
   'EN İYİ: ': 'BEST: ', ' · kapat · menü açıkken oyun durur': ' · close · the game pauses while the menu is open', '] POLİGON MENÜSÜ · silah · antrenman': '] RANGE MENU · weapons · drills',

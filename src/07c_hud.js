@@ -665,6 +665,7 @@ function drawHints(me) {
   if (!h && me.alive && sideOf(me.team) === 'atk' && !me.hasBomb && sp.state === 'carried' && (S.phase === 'live' || S.phase === 'buy')) {
     const c = S.pmap[sp.carrier]; if (c && c.team === me.team && (!IS_TOUCH || padOn()) && S.phase !== 'buy') h = 'BOMBA: ' + c.name + ' · [T] İSTE';
   }
+  if (!h && me.alive && me.prot > S.time && S.phase === 'live' && dmOn()) h = 'DOĞUŞ KORUMASI'; // deathmatch: yeniden doğunca kısa koruma (03h)
   if (h) { ctx.font = 'bold 14px ' + FONT; const tw = ctx.measureText(kbHintFix(tl(h))).width + 30; panel(W / 2 - tw / 2, H - 140, tw, 26, 0.8); txt(h, W / 2, H - 127, 14, PAL.gold, 'center'); }
   const prog = me.plantT > 0 ? [me.plantT / PLANT_TIME, 'BOMBA KURULUYOR'] : me.defT > 0 ? [me.defT / DEFUSE_TIME, 'BOMBA İMHA EDİLİYOR'] : me.rbT > 0 ? [me.rbT / REBOOT_TIME, 'REBOOT EDİLİYOR'] : null;
   if (prog) {
@@ -692,6 +693,7 @@ function drawCenterMsgs(dt) {
     }
   }
   let y = (IS_TOUCH ? tT(46) + 82 : 96) + (UIS.voteOff || 0); // dokunmatikte üst panel aşağıda olduğundan mesajlar da aşağıda · oylama kutusu açıksa onun altında
+  if (S && S.tr) y = Math.max(y, UIS.topB + 6); // atış poligonu: üst panel daha uzun (08k)
   for (let i = UIS.msgs.length - 1; i >= 0; i--) { UIS.msgs[i].t -= dt; if (UIS.msgs[i].t <= 0) UIS.msgs.splice(i, 1); }
   for (const m of UIS.msgs) {
     ctx.save(); ctx.globalAlpha = Math.min(1, m.t);

@@ -16,7 +16,7 @@ const KB_ACTS = [
   ['reload', 'ŞARJÖR DEĞİŞTİR', 'KeyR'], ['use', 'KULLAN (bomba kur / imha et)', 'KeyF'],
   ['slot1', 'ANA SİLAH', 'Digit1'], ['slot2', 'TABANCA', 'Digit2'], ['slot3', 'KILIÇ', 'Digit3'],
   ['q', '1. YETENEK', 'KeyQ'], ['e', '2. YETENEK', 'KeyE'], ['x', 'ULTİ', 'KeyX'], ['spawn', 'SPAWN MENÜSÜ (SERBEST)', 'KeyQ'],
-  ['buy', 'MAĞAZA', 'KeyB'], ['drop', 'BOMBAYI BIRAK', 'KeyG'], ['req', 'BOMBA İSTE', 'KeyT'],
+  ['buy', 'MAĞAZA / POLİGON MENÜSÜ', 'KeyB'], ['drop', 'BOMBAYI BIRAK', 'KeyG'], ['req', 'BOMBA İSTE', 'KeyT'],
   ['emote', 'EMOTE MENÜSÜ', 'KeyZ'], ['chat', 'YAZILI SOHBET', 'key:.'], ['voice', 'BAS-KONUŞ', 'Digit0'],
   // iletişim (03f / 08i): ping (orta tık da), hızlı telsiz menüsü, sprey, silah inceleme
   ['ping', 'PİNG / İŞARET (2 KEZ: TEHLİKE)', 'KeyV'], ['radio', 'HIZLI TELSİZ', 'KeyH'], ['spray', 'SPREY', 'KeyJ'], ['inspect', 'SİLAHI İNCELE', 'KeyI'],

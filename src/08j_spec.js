@@ -169,7 +169,7 @@ function specPanel(v, lift) {
   else {
     const ag = AGENTS[v.agent] || { name: '', color: PAL.white }, col = TC.a, wid = curW(v), wn = WEAPONS[wid] ? WEAPONS[wid].name : '';
     txt(v.name, W / 2, y + 16, 16, col, 'center');
-    const sub = pkOn() ? tl('İLERLEME') + ' ' + Math.round((v.pkP || 0) * 100) + '% · 🏆 ' + (v.pkW | 0) : ag.name + ' · ' + (dmOn() ? tl('SIRA') + ' ' + (dmRank().indexOf(v) + 1) : tl(specTeamName(v.team))) + ' · ' + v.kills + ' / ' + v.deaths; // parkurda takım / ajan yok · deathmatch: sırası
+    const sub = pkOn() ? tl('İLERLEME') + ' ' + Math.round((v.pkP || 0) * 100) + '% · 🏆 ' + (v.pkW | 0) : ag.name + ' · ' + (dmOn() ? tl('SIRA') + ' ' + dmPlace(v) : tl(specTeamName(v.team))) + ' · ' + v.kills + ' / ' + v.deaths; // parkurda takım / ajan yok · deathmatch: sırası
     txt(sub, W / 2, y + 33, 11, PAL.dim, 'center', 'normal');
     const bx = x + 14, bw = Math.min(150, w * 0.32);
     ctx.fillStyle = 'rgba(255,255,255,0.15)'; ctx.fillRect(bx, y + 40, bw, 5);

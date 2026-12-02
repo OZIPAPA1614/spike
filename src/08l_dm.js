@@ -10,7 +10,7 @@
 const DM_MEDAL = ['🥇', '🥈', '🥉'];
 function dmTopBar(me) {
   const r = dmRank(), A = S.arena, kl = (A && A.kl) || DM_KILLS, cx = W / 2, y = IS_TOUCH ? tT(46) : 10, bw = 150;
-  const lead = r[0], place = me ? r.indexOf(me) + 1 : 0, left = me || r[1] || null;
+  const lead = r[0], place = dmPlace(me), left = me || r[1] || null;
   panel(cx - 70, y, 140, 48, 0.9);
   txt(S.phase === 'end' || S.phase === 'over' ? '—' : fmtTime(S.phaseT), cx, y + 21, 26, PAL.white, 'center');
   txt(S.phase === 'buy' ? 'HAZIRLAN' : 'DEATHMATCH', cx, y + 40, 11, S.phase === 'buy' ? PAL.gold : PAL.dim, 'center');
@@ -24,7 +24,7 @@ function dmTopBar(me) {
     ctx.globalAlpha = 1;
     txt(String(p.kills), dir < 0 ? x0 + bw - 12 : x0 + 12, y + 20, 26, col, dir < 0 ? 'right' : 'left');
     if (dir < 0) { txt(me ? (specInGame() ? 'SIRASI' : 'SIRAN') : '2.', x0 + 10, y + 14, 10, PAL.dim); txt('#' + (me ? place : 2) + ' / ' + r.length, x0 + 10, y + 31, 15, PAL.white); }
-    else { txt('LİDER', x0 + bw - 10, y + 14, 10, PAL.dim, 'right'); txt(p.name, x0 + bw - 10, y + 31, 11, mine ? PAL.gold : PAL.white, 'right'); }
+    else { txt('LİDER', x0 + bw - 10, y + 14, 10, PAL.dim, 'right'); txt(p.kills ? p.name : '—', x0 + bw - 10, y + 31, 11, mine ? PAL.gold : PAL.white, 'right'); } // henüz öldüren yoksa lider yok
   }
   const info = 'HERKES HERKESE KARŞI · İLK ' + kl + ' ÖLDÜRME KAZANIR';
   ctx.font = 'bold 12px ' + FONT; const tw = ctx.measureText(tl(info)).width + 24;
@@ -98,13 +98,14 @@ Object.assign(EN_EXACT, {
   'DEATHMATCH · SIRALAMA': 'DEATHMATCH · STANDINGS', 'DEATHMATCH BİTTİ': 'DEATHMATCH OVER', 'SIRAN': 'YOUR RANK', 'LİDER': 'LEADER', 'KAZANDIN!': 'YOU WON!',
   'OYUNCULAR · HERKES HERKESE KARŞI': 'PLAYERS · FREE FOR ALL', 'OYUNCU SAYISI': 'PLAYERS', 'MAÇA BAŞLA': 'START MATCH', 'OYUNCULAR': 'PLAYERS',
   'HERKES HERKESE KARŞI': 'FREE FOR ALL', 'Takım yok · herkes rakip · ölünce hemen yeniden doğarsın': 'No teams · everyone is an enemy · you respawn right after dying',
-  'SIRA': 'RANK', 'SIRASI': 'RANK', 'BAŞLADI — HERKES RAKİP': 'GO — EVERYONE IS AN ENEMY'
+  'SIRA': 'RANK', 'SIRASI': 'RANK', 'BAŞLADI — HERKES RAKİP': 'GO — EVERYONE IS AN ENEMY', 'DOĞUŞ KORUMASI': 'SPAWN PROTECTION'
 });
 Object.assign(EN_FRAG, {
   'DEATHMATCH · herkes herkese karşı · ölünce 2 sn sonra yeniden doğarsın · ilk ': 'DEATHMATCH · free for all · respawn 2 s after dying · first to ',
   ' öldürme ya da 8 dakika sonunda en çok öldüren kazanır': ' kills, or the most kills after 8 minutes, wins',
   'Herkes herkese karşı · ilk ': 'Free for all · first to ', ' öldürme kazanır': ' kills wins', 'HERKES HERKESE KARŞI · İLK ': 'FREE FOR ALL · FIRST TO ', ' ÖLDÜRME KAZANIR': ' KILLS WINS',
   'Mod: DEATHMATCH · herkes herkese karşı · ': 'Mode: DEATHMATCH · free for all · ', ' ÖLDÜRMEYE ULAŞTI': ' KILLS REACHED',
+  'ÖLDÜN — ': 'YOU DIED — ', // ölüm paneli: öldürenin adı (07c)
   ' ÖLDÜRME': ' KILLS' // ' ÖLDÜ' (öldü → died) parçasından uzun olduğu için önce eşleşir
 });
 EN_RULES.push([/^(.+) KAZANDI$/, '$1 WINS'], [/^(\d+) oyuncu$/, '$1 players'], [/^İLK (\d+) KILLS$/, 'FIRST TO $1 KILLS'], [/^(\d+) KILLS REACHED$/, 'REACHED $1 KILLS']);

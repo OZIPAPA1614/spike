@@ -531,6 +531,7 @@ function drawCharacter(p, rel, alpha, xray, t) {
     { const c = rel === 'ally' ? COL.ally : COL.enemy; Q('ring', p.x, 2, p.y, 0, 0, 44, 1, 44, [c[0], c[1], c[2], 0.8], { add: true, lit: 0 }); }
     return;
   }
+  if (!xray && p.prot > S.time && dmOn()) { const k = 0.045 + 0.02 * Math.sin(t * 9); Q('sphere', p.x, 40 + (p.jz || 0), p.y, 0, 0, 58, 92, 58, [0.96, 0.82, 0.4, k], { add: true, lit: 0 }); Q('ring', p.x, 2, p.y, t * 2, 0, 52, 1, 52, [0.96, 0.82, 0.4, 0.7], { add: true, lit: 0 }); } // deathmatch: doğuş koruması kalkanı (03h)
   const em = p._emo && p._emo.t > 0 ? p._emo : null, ek = em ? EMOTES[em.e].k : null, et = em ? EMOTE_TIME - em.t : 0;
   const ag = AGCOL[p.agent] || COL.white, lift = (p.st.knock > 0 ? KNOCK_LIFT + Math.sin(t * 8) * 3 : 0) + (p.jz || 0) + (ek === 'dance' ? Math.abs(Math.sin(et * 9)) * 6 : ek === 'cheer' || ek === 'gg' ? Math.abs(Math.sin(et * 7)) * 9 : 0);
   const A = p.ang + (ek === 'dance' ? et * 6.5 : 0), R = rotMat(A, 0, p.st.knock > 0 ? Math.sin(t * 6) * 0.3 : ek === 'laugh' ? Math.sin(et * 28) * 0.07 : 0, new Array(9));

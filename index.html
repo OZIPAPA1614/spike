@@ -440,7 +440,7 @@ body.pk #tbQ,body.pk #tbE,body.pk #tbX,body.pk #tbBuy,body.pk #tbScope,body.pk #
 #trOv{z-index:22}
 #trOv .panel{width:min(820px,96vw);max-height:92vh;overflow:auto}
 #trOv .panel:before{background:var(--gold)}
-.trgrid{grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}
+#trOv .trgrid{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
 #trOv .frc.on{border-color:var(--gold);background:rgba(245,196,81,.12)}
 #trOv .frc i{font-style:normal;font-size:11px;color:var(--gold);letter-spacing:.06em}
 #trRes .trres{margin:6px 0 4px;padding:12px 14px;border:1px solid rgba(245,196,81,.45);background:rgba(245,196,81,.07);text-align:center}
@@ -450,7 +450,7 @@ body.pk #tbQ,body.pk #tbE,body.pk #tbX,body.pk #tbBuy,body.pk #tbScope,body.pk #
 #trRes .trst{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 18px;margin:6px 0 2px;font-size:13px;color:var(--dim);letter-spacing:.06em}
 #trRes .trst b{color:var(--white)}
 #trRes .row-btn{margin-top:8px}
-@media (max-height:500px){#trOv .panel{padding:12px 16px} #trOv h2{font-size:18px;margin-bottom:0} #trOv .frh{margin-top:8px} .trgrid{grid-template-columns:repeat(4,1fr)} #trRes .trres{padding:6px 10px} #trRes .trres .big{font-size:28px} #trRes .row-btn{margin-top:4px} #trRes .row-btn button{padding:8px}}
+@media (max-height:500px){#trOv .panel{padding:12px 16px} #trOv h2{font-size:18px;margin-bottom:0} #trOv .frh{margin-top:8px} #trOv .trgrid{grid-template-columns:repeat(4,1fr)} #trRes .trres{padding:6px 10px} #trRes .trres .big{font-size:28px} #trRes .row-btn{margin-top:4px} #trRes .row-btn button{padding:8px}}
 .lbdm .teams{grid-template-columns:1fr} .lbdm .teams .t1{display:none} .lbdm .teams .t0 h3{color:var(--gold)}
 #frX,#trX,#admX{position:absolute;top:10px;right:10px;margin:0;width:38px;height:38px;padding:0;font-size:18px;line-height:1}
 .frgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:8px;margin-top:12px}
@@ -786,6 +786,10 @@ button.mvc.top .mvn{color:var(--teal)}
     <p>OYNA → TEK OYUNCULU (ya da oda kurarken) <b>OYUN MODU: SİLAH YARIŞI</b>. Takımlar tek uzun rauntta savaşır, ölen birkaç saniyede yeniden doğar. Herkes hafif makineliyle başlar; her öldürmede sıradaki silaha geçersin: Arı → Kartal → Baykuş → Atmaca → Railgun → Akrep → Serçe → <b>Kılıç</b>. Kılıçla ilk öldüren oyuncunun takımı kazanır. Kılıçla öldürülen bir seviye geri düşer. Mağaza ve yetenek yoktur; süre dolarsa en yüksek seviyedeki takım kazanır.</p>
     <h3>SÜPERNOVA</h3>
     <p><b>OYUN MODU: SÜPERNOVA</b>. Haritada parlayan bir enerji bölgesi vardır ve belirli aralıklarla yer değiştirir (mini haritada ve gökyüzüne uzanan ışık sütununda görünür). Bölgede yalnızca senin takımın varsa saniye başına puan toplarsınız; iki takım da içerdeyse bölge çekişmelidir ve kimse puan almaz. <b>100 puana</b> ilk ulaşan takım kazanır. Herkes Kartal ve Serçe ile doğar, ölünce birkaç saniyede yeniden doğar; mağaza ve yetenek yoktur.</p>
+    <h3>DEATHMATCH</h3>
+    <p>OYNA → TEK OYUNCULU (ya da oda kurarken) <b>OYUN MODU: DEATHMATCH</b>. Takım yok: <b>herkes herkese karşı</b> (en fazla 10 oyuncu, boş yerler botlarla dolar). Herkes Kartal ve Serçe ile doğar; mağaza, yetenek ve bomba yoktur. Ölünce yaklaşık 2 saniye sonra rakiplerden uzak bir noktada yeniden doğarsın ve kısa bir süre <b>doğuş koruması</b> altındasın (sarı kalkan). <b>30 öldürmeye</b> ilk ulaşan ya da 8 dakika sonunda en çok öldüren kazanır. Üst çubukta sıran, öldürmen ve liderin öldürmesi görünür; TAB tek sıralamayı açar. Gems sıraya göre: 1. galibiyet, 2. ve 3. azaltılmış galibiyet, diğerleri katılım (+ öldürme başına).</p>
+    <h3>ATIŞ POLİGONU</h3>
+    <p>OYNA → TEK OYUNCULU → <b>OYUN MODU: ATIŞ POLİGONU</b> (yalnızca tek oyunculu). Seçtiğin haritada önünde ateş etmeyen <b>hedefler</b> belirir (duran ve sağa-sola kayan); kafa isabeti kafa sayılır. <b>POLİGON MENÜSÜ</b> (mağaza tuşu B, telefonda POLİGON, kolda ←): bütün silahlar bedava (kılıç dahil), yedek mermi bitmez, yetenekler kısa sürede yeniden dolar. Antrenmanlar: <b>SERBEST ATIŞ</b> (sonsuz hedef), <b>30 HEDEF</b> (30 hedefi en kısa sürede vur), <b>REFLEKS</b> (rastgele yerde rastgele anda beliren hedef: tepki süren ölçülür), <b>TAKİP</b> (45 sn hızlı hareket eden hedefler). Üstte isabet, doğruluk, kafa yüzdesi, ortalama tepki ve süre görünür; antrenman bitince sonuç ve bu cihazdaki <b>en iyi sonucun</b> çıkar. Gems kazandırmaz.</p>
     <h3>HARİTALAR</h3>
     <p><b>Merkez</b> (klasik kapalı tesis), <b>Liman</b> (konteyner limanı, vinçler, su kanalı ve köprüler), <b>Çöl Harabesi</b> (kumtaşı kalıntılar, palmiyeler, piramitler), <b>Buzul Üssü</b> (karlı araştırma istasyonu, donmuş göl, dağlar), <b>Orman Tapınağı</b> (yeşil avlular, nehir, basamaklı tapınak) ve <b>Neon Şehir</b> (gece, gökdelenler, neon tabelalar). Haritalar, doğuştan bölgeye ~20–25 sn ve A↔B dönüşü ~20 sn sürecek büyüklüktedir; geniş koridorlarla birbirine bağlı odalardan oluşur, A/B tarafları aynalıdır. Odalarda kuru kafalar, sandıklar, fıçılar, çuvallar, meşaleler gibi dekorlar vardır. Mini harita çevreni gösterir; TAB basılıyken tüm haritayı görürsün, bölge yönleri kenarda A/B okları olarak çıkar. Duvar ve zemin dokuları Poly Haven'ın ücretsiz (CC0) fotoğraf dokularıdır; bel hizasındaki alçak siperlerin arkasında eğilerek saklanabilirsin, ayakta durana ise üstünden ateş edilebilir.</p>
     <p>Görüş konisi ve duvarlar düşmanları gizler; dumanlar görüşü keser. Kafaya isabet kritik hasardır; bacaklara isabet hasarı azaltır. Seri atışta namlu yukarı kalkar, aşağı çekerek kontrol et. Koşarken isabet düşer; seri atışta geri tepme yayılımı artırır. Ulti puanı: öldürme, ölme, bomba kurma/imha ve haritadaki turkuaz küreler.</p>
@@ -840,6 +844,10 @@ button.mvc.top .mvn{color:var(--teal)}
     <p>PLAY → SINGLE PLAYER (or when hosting a room) <b>GAME MODE: GUN GAME</b>. Teams fight in one long round and players respawn after a few seconds. Everyone starts with the SMG and moves to the next weapon with every kill: Arı → Kartal → Baykuş → Atmaca → Railgun → Akrep → Serçe → <b>Sword</b>. The first player to get a sword kill wins for their team. Getting killed by a sword drops you a level. No store and no abilities; if time runs out, the team with the highest level wins.</p>
     <h3>SUPERNOVA</h3>
     <p><b>GAME MODE: SUPERNOVA</b>. A glowing energy zone sits somewhere on the map and moves every so often (shown on the minimap and by a beam of light into the sky). If only your team is inside, you score points every second; if both teams are inside, the zone is contested and nobody scores. The first team to <b>100 points</b> wins. Everyone spawns with Kartal and Serçe and respawns after a few seconds; no store and no abilities.</p>
+    <h3>DEATHMATCH</h3>
+    <p>PLAY → SINGLE PLAYER (or when hosting a room) <b>GAME MODE: DEATHMATCH</b>. No teams: <b>free for all</b> (up to 10 players, empty slots are filled with bots). Everyone spawns with Kartal and Serçe; no store, no abilities and no bomb. After dying you respawn in about 2 seconds somewhere away from enemies, with short <b>spawn protection</b> (yellow shield). The first to <b>30 kills</b>, or the player with the most kills after 8 minutes, wins. The top bar shows your rank, your kills and the leader's kills; TAB opens the standings. Gems by placing: 1st a win, 2nd and 3rd a reduced win, everyone else the participation reward (+ per kill).</p>
+    <h3>SHOOTING RANGE</h3>
+    <p>PLAY → SINGLE PLAYER → <b>GAME MODE: SHOOTING RANGE</b> (single player only). Non-shooting <b>targets</b> appear in front of you on the chosen map (standing and strafing); head hits count as headshots. <b>RANGE MENU</b> (shop key B, RANGE on phones, ← on a controller): every weapon is free (sword included), reserve ammo never runs out and abilities recharge quickly. Drills: <b>FREE FIRE</b> (endless targets), <b>30 TARGETS</b> (hit 30 targets as fast as you can), <b>REFLEX</b> (a target pops up at a random spot after a random delay: your reaction time is measured), <b>TRACKING</b> (45 s of fast-moving targets). The top shows hits, accuracy, headshot %, average reaction time and time; when a drill ends you get a result panel with your <b>personal best</b> on this device. No gems.</p>
     <h3>PLAYING ACROSS NETWORKS</h3>
     <p>The room code is found via the PeerJS matchmaking server, then game data flows directly between devices. If players on different networks can't connect, add a free TURN server in <b>CONNECTION SETTINGS</b> (e.g. ExpressTURN or Metered) and use <b>TEST CONNECTION</b>.</p>
     </div>
@@ -7440,7 +7448,7 @@ function trTargets(R) {
     const T = p.tg; if (!T) continue;
     if (T.live && !p.alive) { // vuruldu (killPlayer: ceset + öldürme akışı + öldürme efekti)
       T.live = false; T.at = 1e9; T.dieT = S.time;
-      if (R.st === 'run') R.kills++;
+      if (R.st === 'run' && !(R.d === 'k30' && R.kills >= TR_K30)) R.kills++; // aynı anda birkaç hedef düşse de 30 / 30
     }
     if (T.dieT && S.time - T.dieT > 1.1) { T.dieT = 0; S.corpses = S.corpses.filter(c => c.id !== p.id); }
     if (T.live && R.d === 'rx' && S.time - T.t0 > TR_RX_LIFE) { trHide(p, true); R.rxMiss++; showMsg(null, 'KAÇIRDIN', PAL.red); }
@@ -7571,6 +7579,13 @@ function dmRank(fresh) {
   DMR.s = S; DMR.t = S.time; DMR.rk = null;
   DMR.L = S.players.slice().sort(dmCmp);
   return DMR.L;
+}
+/* üst çubuk / izleyici için sıra: eşit öldürme + ölüm aynı sırayı paylaşır (maç başında herkes 1.); maç bitince son sıralama */
+function dmPlace(p) {
+  if (!p) return 0;
+  if (S.arena && S.arena.rk && S.arena.rk.length) return dmRank().indexOf(p) + 1;
+  let n = 1; for (const q of S.players) if (q.kills > p.kills || (q.kills === p.kills && q.deaths < p.deaths)) n++;
+  return n;
 }
 /* süre doldu: en çok öldüren (eşitlikte az ölen) kazanır; tam eşitlik berabere */
 function dmTimeUp() {
@@ -10777,6 +10792,7 @@ function drawCharacter(p, rel, alpha, xray, t) {
     { const c = rel === 'ally' ? COL.ally : COL.enemy; Q('ring', p.x, 2, p.y, 0, 0, 44, 1, 44, [c[0], c[1], c[2], 0.8], { add: true, lit: 0 }); }
     return;
   }
+  if (!xray && p.prot > S.time && dmOn()) { const k = 0.045 + 0.02 * Math.sin(t * 9); Q('sphere', p.x, 40 + (p.jz || 0), p.y, 0, 0, 58, 92, 58, [0.96, 0.82, 0.4, k], { add: true, lit: 0 }); Q('ring', p.x, 2, p.y, t * 2, 0, 52, 1, 52, [0.96, 0.82, 0.4, 0.7], { add: true, lit: 0 }); } // deathmatch: doğuş koruması kalkanı (03h)
   const em = p._emo && p._emo.t > 0 ? p._emo : null, ek = em ? EMOTES[em.e].k : null, et = em ? EMOTE_TIME - em.t : 0;
   const ag = AGCOL[p.agent] || COL.white, lift = (p.st.knock > 0 ? KNOCK_LIFT + Math.sin(t * 8) * 3 : 0) + (p.jz || 0) + (ek === 'dance' ? Math.abs(Math.sin(et * 9)) * 6 : ek === 'cheer' || ek === 'gg' ? Math.abs(Math.sin(et * 7)) * 9 : 0);
   const A = p.ang + (ek === 'dance' ? et * 6.5 : 0), R = rotMat(A, 0, p.st.knock > 0 ? Math.sin(t * 6) * 0.3 : ek === 'laugh' ? Math.sin(et * 28) * 0.07 : 0, new Array(9));
@@ -12141,6 +12157,7 @@ function drawHints(me) {
   if (!h && me.alive && sideOf(me.team) === 'atk' && !me.hasBomb && sp.state === 'carried' && (S.phase === 'live' || S.phase === 'buy')) {
     const c = S.pmap[sp.carrier]; if (c && c.team === me.team && (!IS_TOUCH || padOn()) && S.phase !== 'buy') h = 'BOMBA: ' + c.name + ' · [T] İSTE';
   }
+  if (!h && me.alive && me.prot > S.time && S.phase === 'live' && dmOn()) h = 'DOĞUŞ KORUMASI'; // deathmatch: yeniden doğunca kısa koruma (03h)
   if (h) { ctx.font = 'bold 14px ' + FONT; const tw = ctx.measureText(kbHintFix(tl(h))).width + 30; panel(W / 2 - tw / 2, H - 140, tw, 26, 0.8); txt(h, W / 2, H - 127, 14, PAL.gold, 'center'); }
   const prog = me.plantT > 0 ? [me.plantT / PLANT_TIME, 'BOMBA KURULUYOR'] : me.defT > 0 ? [me.defT / DEFUSE_TIME, 'BOMBA İMHA EDİLİYOR'] : me.rbT > 0 ? [me.rbT / REBOOT_TIME, 'REBOOT EDİLİYOR'] : null;
   if (prog) {
@@ -12168,6 +12185,7 @@ function drawCenterMsgs(dt) {
     }
   }
   let y = (IS_TOUCH ? tT(46) + 82 : 96) + (UIS.voteOff || 0); // dokunmatikte üst panel aşağıda olduğundan mesajlar da aşağıda · oylama kutusu açıksa onun altında
+  if (S && S.tr) y = Math.max(y, UIS.topB + 6); // atış poligonu: üst panel daha uzun (08k)
   for (let i = UIS.msgs.length - 1; i >= 0; i--) { UIS.msgs[i].t -= dt; if (UIS.msgs[i].t <= 0) UIS.msgs.splice(i, 1); }
   for (const m of UIS.msgs) {
     ctx.save(); ctx.globalAlpha = Math.min(1, m.t);
@@ -15812,7 +15830,7 @@ const KB_ACTS = [
   ['reload', 'ŞARJÖR DEĞİŞTİR', 'KeyR'], ['use', 'KULLAN (bomba kur / imha et)', 'KeyF'],
   ['slot1', 'ANA SİLAH', 'Digit1'], ['slot2', 'TABANCA', 'Digit2'], ['slot3', 'KILIÇ', 'Digit3'],
   ['q', '1. YETENEK', 'KeyQ'], ['e', '2. YETENEK', 'KeyE'], ['x', 'ULTİ', 'KeyX'], ['spawn', 'SPAWN MENÜSÜ (SERBEST)', 'KeyQ'],
-  ['buy', 'MAĞAZA', 'KeyB'], ['drop', 'BOMBAYI BIRAK', 'KeyG'], ['req', 'BOMBA İSTE', 'KeyT'],
+  ['buy', 'MAĞAZA / POLİGON MENÜSÜ', 'KeyB'], ['drop', 'BOMBAYI BIRAK', 'KeyG'], ['req', 'BOMBA İSTE', 'KeyT'],
   ['emote', 'EMOTE MENÜSÜ', 'KeyZ'], ['chat', 'YAZILI SOHBET', 'key:.'], ['voice', 'BAS-KONUŞ', 'Digit0'],
   // iletişim (03f / 08i): ping (orta tık da), hızlı telsiz menüsü, sprey, silah inceleme
   ['ping', 'PİNG / İŞARET (2 KEZ: TEHLİKE)', 'KeyV'], ['radio', 'HIZLI TELSİZ', 'KeyH'], ['spray', 'SPREY', 'KeyJ'], ['inspect', 'SİLAHI İNCELE', 'KeyI'],
@@ -16103,7 +16121,7 @@ const PAD_HINT = { B: 'buy', F: 'use', G: 'drop', T: 'req', Q: 'spawn', 'BOŞLUK
 /* menüde odaklanabilenler · ilk odak (ekran / pencere başına) */
 const PAD_SEL = 'button, a[href], input:not([type=hidden]):not([type=file]), select, textarea, .agent, .frrow, .item, .sc, .slot .sw, .slot .kick, .slot .fadd, label.filebtn';
 const PAD_FIRST = { pause: ['#btnResume'], 'scr-menu': ['#btnPlay'], 'scr-play': ['#btnSP'], 'scr-sp': ['#btnSpGo'], 'scr-store': ['#stTabs button.on'], end: ['#btnEndLobby:not(.hidden)', '#btnEndMenu'],
-  'scr-select': ['#selGrid .agent.sel', '#selGrid .agent:not(.taken):not(.banned)'], 'scr-lobby': ['#btnLobbyStart'], frPop: ['#frPopYes'], frOv: ['#frTabs button.on'], trOv: ['#trRes button', '#trDrills button.on', '#trDrills button'],
+  'scr-select': ['#selGrid .agent.sel', '#selGrid .agent:not(.taken):not(.banned)'], 'scr-lobby': ['#btnLobbyStart'], frPop: ['#frPopYes'], frOv: ['#frTabs button.on'], trOv: ['#trAgain', '#trDrills button.on', '#trDrills button'],
   buy: ['#buyBody .item:not(.no):not(.owned)', '#buyBody .item'], 'scr-help': ['[data-back]'], bye: ['#btnBye'], caseOv: ['#caseSkip', '#caseClose'],
   emoteBox: ['.eg:not(.hidden) button:not(:disabled)'], 'scr-prof': ['#prTabs button.on'] };
 const PAD_NEW = { pause: 1, caseOv: 1, end: 1, frPop: 1, bye: 1, emoteBox: 1, trOv: 1 }; // her açılışta ilk odaktan başlar (son odak hatırlanmaz)
@@ -17430,7 +17448,7 @@ function specPanel(v, lift) {
   else {
     const ag = AGENTS[v.agent] || { name: '', color: PAL.white }, col = TC.a, wid = curW(v), wn = WEAPONS[wid] ? WEAPONS[wid].name : '';
     txt(v.name, W / 2, y + 16, 16, col, 'center');
-    const sub = pkOn() ? tl('İLERLEME') + ' ' + Math.round((v.pkP || 0) * 100) + '% · 🏆 ' + (v.pkW | 0) : ag.name + ' · ' + (dmOn() ? tl('SIRA') + ' ' + (dmRank().indexOf(v) + 1) : tl(specTeamName(v.team))) + ' · ' + v.kills + ' / ' + v.deaths; // parkurda takım / ajan yok · deathmatch: sırası
+    const sub = pkOn() ? tl('İLERLEME') + ' ' + Math.round((v.pkP || 0) * 100) + '% · 🏆 ' + (v.pkW | 0) : ag.name + ' · ' + (dmOn() ? tl('SIRA') + ' ' + dmPlace(v) : tl(specTeamName(v.team))) + ' · ' + v.kills + ' / ' + v.deaths; // parkurda takım / ajan yok · deathmatch: sırası
     txt(sub, W / 2, y + 33, 11, PAL.dim, 'center', 'normal');
     const bx = x + 14, bw = Math.min(150, w * 0.32);
     ctx.fillStyle = 'rgba(255,255,255,0.15)'; ctx.fillRect(bx, y + 40, bw, 5);
@@ -17615,11 +17633,12 @@ function trTopBar(me) {
   ctx.font = 'bold 11px ' + FONT; const tw = ctx.measureText(tl(info)).width + 20;
   panel(W / 2 - tw / 2, y2 + 38, tw, 18, 0.75); txt(info, W / 2, y2 + 47, 11, PAL.gold, 'center');
   UIS.topR = Math.max(x + w, W / 2 + tw / 2); UIS.topB = y2 + 60; // öldürme akışı bunun altına iner
-  // geri sayım / başla
+  // geri sayım / başla (telefonda üst panelin altına iner)
+  const cy = Math.max(H * 0.36, UIS.topB + 48);
   if (R.st === 'cd') {
-    txt(String(Math.max(1, Math.ceil(R.cd))), W / 2, H * 0.36, 72, PAL.gold, 'center');
-    txt('HAZIRLAN', W / 2, H * 0.36 + 50, 16, PAL.white, 'center'); txt(D.n, W / 2, H * 0.36 + 72, 13, PAL.gold, 'center');
-  } else if (R.st === 'run' && R.t < 0.7) txt('BAŞLA!', W / 2, H * 0.36, 52, PAL.gold, 'center');
+    txt(String(Math.max(1, Math.ceil(R.cd))), W / 2, cy, 72, PAL.gold, 'center');
+    txt('HAZIRLAN', W / 2, cy + 50, 16, PAL.white, 'center'); txt(D.n, W / 2, cy + 72, 13, PAL.gold, 'center');
+  } else if (R.st === 'run' && R.t < 0.7) txt('BAŞLA!', W / 2, cy, 52, PAL.gold, 'center');
 }
 /* görünen hedeflerin üstünde can çubuğu (REFLEKS'te tek isabet: çubuk yok) */
 function trTargetBars(me) {
@@ -17661,7 +17680,7 @@ Object.assign(EN_EXACT, {
   'EN İYİ': 'BEST', 'BAŞLA!': 'GO!', 'KAÇIRDIN': 'MISSED', 'POLİGON': 'RANGE', 'Gems yok · sonuçlar bu cihazda saklanır': 'No gems · results are saved on this device',
   'ATIŞ POLİGONU · hedeflere ateş et, antrenman': 'SHOOTING RANGE · shoot targets, practice drills',
   'ATIŞ POLİGONU · bedava silahlar, sınırsız mermi, hedefler · SERBEST ATIŞ, 30 HEDEF, REFLEKS, TAKİP · en iyi sonuçların kaydedilir · gems yok': 'SHOOTING RANGE · free weapons, unlimited ammo, targets · FREE FIRE, 30 TARGETS, REFLEX, TRACKING · your best results are saved · no gems',
-  'TELSİZ YOK — TAKIM YOK': 'NO RADIO — NO TEAMS', '[POLİGON] silah · antrenman': '[RANGE] weapons · drills'
+  'TELSİZ YOK — TAKIM YOK': 'NO RADIO — NO TEAMS', 'MAĞAZA / POLİGON MENÜSÜ': 'SHOP / RANGE MENU', '[POLİGON] silah · antrenman': '[RANGE] weapons · drills'
 });
 Object.assign(EN_FRAG, {
   'EN İYİ: ': 'BEST: ', ' · kapat · menü açıkken oyun durur': ' · close · the game pauses while the menu is open', '] POLİGON MENÜSÜ · silah · antrenman': '] RANGE MENU · weapons · drills',
@@ -17682,7 +17701,7 @@ EN_RULES.push([/^HEDEF (\d+)$/, 'TARGET $1']); // ' ÖLDÜRME' parçası 08l'de
 const DM_MEDAL = ['🥇', '🥈', '🥉'];
 function dmTopBar(me) {
   const r = dmRank(), A = S.arena, kl = (A && A.kl) || DM_KILLS, cx = W / 2, y = IS_TOUCH ? tT(46) : 10, bw = 150;
-  const lead = r[0], place = me ? r.indexOf(me) + 1 : 0, left = me || r[1] || null;
+  const lead = r[0], place = dmPlace(me), left = me || r[1] || null;
   panel(cx - 70, y, 140, 48, 0.9);
   txt(S.phase === 'end' || S.phase === 'over' ? '—' : fmtTime(S.phaseT), cx, y + 21, 26, PAL.white, 'center');
   txt(S.phase === 'buy' ? 'HAZIRLAN' : 'DEATHMATCH', cx, y + 40, 11, S.phase === 'buy' ? PAL.gold : PAL.dim, 'center');
@@ -17696,7 +17715,7 @@ function dmTopBar(me) {
     ctx.globalAlpha = 1;
     txt(String(p.kills), dir < 0 ? x0 + bw - 12 : x0 + 12, y + 20, 26, col, dir < 0 ? 'right' : 'left');
     if (dir < 0) { txt(me ? (specInGame() ? 'SIRASI' : 'SIRAN') : '2.', x0 + 10, y + 14, 10, PAL.dim); txt('#' + (me ? place : 2) + ' / ' + r.length, x0 + 10, y + 31, 15, PAL.white); }
-    else { txt('LİDER', x0 + bw - 10, y + 14, 10, PAL.dim, 'right'); txt(p.name, x0 + bw - 10, y + 31, 11, mine ? PAL.gold : PAL.white, 'right'); }
+    else { txt('LİDER', x0 + bw - 10, y + 14, 10, PAL.dim, 'right'); txt(p.kills ? p.name : '—', x0 + bw - 10, y + 31, 11, mine ? PAL.gold : PAL.white, 'right'); } // henüz öldüren yoksa lider yok
   }
   const info = 'HERKES HERKESE KARŞI · İLK ' + kl + ' ÖLDÜRME KAZANIR';
   ctx.font = 'bold 12px ' + FONT; const tw = ctx.measureText(tl(info)).width + 24;
@@ -17770,13 +17789,14 @@ Object.assign(EN_EXACT, {
   'DEATHMATCH · SIRALAMA': 'DEATHMATCH · STANDINGS', 'DEATHMATCH BİTTİ': 'DEATHMATCH OVER', 'SIRAN': 'YOUR RANK', 'LİDER': 'LEADER', 'KAZANDIN!': 'YOU WON!',
   'OYUNCULAR · HERKES HERKESE KARŞI': 'PLAYERS · FREE FOR ALL', 'OYUNCU SAYISI': 'PLAYERS', 'MAÇA BAŞLA': 'START MATCH', 'OYUNCULAR': 'PLAYERS',
   'HERKES HERKESE KARŞI': 'FREE FOR ALL', 'Takım yok · herkes rakip · ölünce hemen yeniden doğarsın': 'No teams · everyone is an enemy · you respawn right after dying',
-  'SIRA': 'RANK', 'SIRASI': 'RANK', 'BAŞLADI — HERKES RAKİP': 'GO — EVERYONE IS AN ENEMY'
+  'SIRA': 'RANK', 'SIRASI': 'RANK', 'BAŞLADI — HERKES RAKİP': 'GO — EVERYONE IS AN ENEMY', 'DOĞUŞ KORUMASI': 'SPAWN PROTECTION'
 });
 Object.assign(EN_FRAG, {
   'DEATHMATCH · herkes herkese karşı · ölünce 2 sn sonra yeniden doğarsın · ilk ': 'DEATHMATCH · free for all · respawn 2 s after dying · first to ',
   ' öldürme ya da 8 dakika sonunda en çok öldüren kazanır': ' kills, or the most kills after 8 minutes, wins',
   'Herkes herkese karşı · ilk ': 'Free for all · first to ', ' öldürme kazanır': ' kills wins', 'HERKES HERKESE KARŞI · İLK ': 'FREE FOR ALL · FIRST TO ', ' ÖLDÜRME KAZANIR': ' KILLS WINS',
   'Mod: DEATHMATCH · herkes herkese karşı · ': 'Mode: DEATHMATCH · free for all · ', ' ÖLDÜRMEYE ULAŞTI': ' KILLS REACHED',
+  'ÖLDÜN — ': 'YOU DIED — ', // ölüm paneli: öldürenin adı (07c)
   ' ÖLDÜRME': ' KILLS' // ' ÖLDÜ' (öldü → died) parçasından uzun olduğu için önce eşleşir
 });
 EN_RULES.push([/^(.+) KAZANDI$/, '$1 WINS'], [/^(\d+) oyuncu$/, '$1 players'], [/^İLK (\d+) KILLS$/, 'FIRST TO $1 KILLS'], [/^(\d+) KILLS REACHED$/, 'REACHED $1 KILLS']);

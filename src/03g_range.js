@@ -192,7 +192,7 @@ function trTargets(R) {
     const T = p.tg; if (!T) continue;
     if (T.live && !p.alive) { // vuruldu (killPlayer: ceset + öldürme akışı + öldürme efekti)
       T.live = false; T.at = 1e9; T.dieT = S.time;
-      if (R.st === 'run') R.kills++;
+      if (R.st === 'run' && !(R.d === 'k30' && R.kills >= TR_K30)) R.kills++; // aynı anda birkaç hedef düşse de 30 / 30
     }
     if (T.dieT && S.time - T.dieT > 1.1) { T.dieT = 0; S.corpses = S.corpses.filter(c => c.id !== p.id); }
     if (T.live && R.d === 'rx' && S.time - T.t0 > TR_RX_LIFE) { trHide(p, true); R.rxMiss++; showMsg(null, 'KAÇIRDIN', PAL.red); }
