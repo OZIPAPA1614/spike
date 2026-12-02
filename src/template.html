@@ -140,12 +140,13 @@ body.touch #emoteBox{bottom:auto;top:56px}
 #tbPing{right:214px;bottom:136px;width:46px;height:46px;font-size:10px;border-color:var(--ally);color:var(--ally)}
 #tbRadio{left:max(232px,calc(env(safe-area-inset-left) + 232px))}
 /* izleyici (08j): ◀ ▶ oyuncu, SERBEST KAMERA, ▲ ▼ (yalnızca izlerken görünür) · killcam sırasında butonlar soluk */
-.tb.sp{width:62px;height:62px;font-size:22px;border-color:#b9c3cf;color:#e6ebf0}
-#tbSpNext{right:max(26px,env(safe-area-inset-right));bottom:30px;width:78px;height:78px;font-size:28px}
-#tbSpPrev{right:122px;bottom:38px}
-#tbSpFree{right:12px;top:auto;bottom:122px;height:38px;border-color:var(--gold);color:var(--gold)}
-#tbSpUp{right:206px;bottom:96px;width:52px;height:52px;font-size:18px} #tbSpDn{right:206px;bottom:30px;width:52px;height:52px;font-size:18px}
-body.kcam #touch .tb{opacity:.3}
+.tb.sp{width:52px;height:52px;font-size:20px;border-color:#b9c3cf;color:#e6ebf0}
+/* sağ üstte, oyuncu butonlarının boş bıraktığı yerde (düzenleyicide hiçbir butonun üstüne binmez) */
+#tbSpNext{right:max(24px,env(safe-area-inset-right));top:48px;width:60px;height:60px;font-size:24px}
+#tbSpPrev{right:92px;top:52px}
+#tbSpFree{right:max(24px,env(safe-area-inset-right));top:108px;height:30px;border-color:var(--gold);color:var(--gold)}
+#tbSpUp{right:160px;top:48px;width:48px;height:48px;font-size:17px} #tbSpDn{right:160px;top:100px;width:48px;height:48px;font-size:17px}
+body.kcam #touch .tb:not(#tbPause):not(#tbMic):not(#tbChat),body.kcam #tjoy{opacity:0} /* killcam: ekrana dokunmak atlar */
 body.spec #btnPauseCam{display:none}
 .lbspec{margin:2px 0 10px;padding:8px 10px;background:rgba(185,195,207,.06);border-left:3px solid #b9c3cf}
 .lbspec .lbsh{font-size:12px;letter-spacing:.2em;color:#b9c3cf;margin-bottom:6px}
@@ -751,6 +752,8 @@ button.mvc.top .mvn{color:var(--teal)}
     <p>Çok oyunculu odada <b>0</b>'a basılı tutunca mikrofonun açılır. Sesin mesafeyle azalır, yaklaşık 37 metreden sonra hiç duyulmaz; duvar arkasından boğuk gelir. <b>Doğuş alanındayken</b> seni yalnızca takımın duyar. Ölü oyuncular yalnızca kendi takımıyla konuşur. Konuşanların adı solda mikrofon simgesiyle görünür; TAB tablosunda da mikrofonu olanların yanında simge vardır. Diğer oyuncuları duymak istemezsen <b>AYARLAR → SESLİ SOHBET</b>'ten kapat. Yazılı sohbet için <b>nokta (.)</b> tuşuna bas.</p>
     <h3>DUVARDAN VURUŞ, PİNG, TELSİZ, SPREY</h3>
     <p>Mermiler <b>ince (tek karoluk) duvarları</b> delip arkadaki rakibi daha az hasarla vurabilir: tüfekler ve Atmaca daha iyi deler, tabanca ve hafif makineli az, kılıç ve Railgun hiç delmez. Kalın duvarlar, TOPRAK'ın taş siperi ve harita sınırı delinmez; öldürme akışında <b>DUVARDAN</b> yazar. <b>Ping</b> (V, orta tık, telefonda PİNG, kolda R3) yalnızca takımına görünür: dünyada duvarların arkasından da görünen elmas, mesafe ve mini haritada işaret. <b>Telsiz</b> (H, telefonda TELSİZ, kolda touchpad) mesajları yalnızca takım sohbetine gider. <b>Profil</b> ekranında oyuncu kartını, unvanını ve spreyini seçersin; kartın ve unvanın lobide, skor tablosunda, maç sonunda ve öldürdüğün rakibin ekranında görünür.</p>
+    <h3>KILLCAM VE İZLEYİCİ</h3>
+    <p><b>KILLCAM:</b> ölünce kısa bir süre sonra seni öldürenin <b>gözünden</b> son saniyelerin tekrarı oynar (öldüren atışta ağır çekim, öldürenin kartı ve kalan canı). Herhangi bir tuş, tık, dokunuş ya da kolda ✕ / ○ atlar; AYARLAR → KILLCAM ile kapatılabilir. Parkurda yoktur; yeniden doğmalı modlarda doğuş beklemesine sığacak kadar kısadır. <b>İZLEYİCİ:</b> ODAYA KATIL ekranında <b>İZLEYİCİ OLARAK KATIL</b> ile oyuncu yuvası almadan odaya girilir (en fazla 6, maç başladıktan sonra da). İzleyici oynamaz; iki takımı da izler: <b>E</b> / tık sonraki oyuncu, <b>Q</b> / sağ tık önceki, <b>F</b> serbest kamera (WASD + fare ile uç, BOŞLUK yukarı, SHIFT aşağı). Lobide <b>İZLEYİCİ OL / OYUNCU OL</b> ile geçilir. Maç bitince host <b>LOBİYE DÖN</b> derse herkes aynı odanın lobisine döner.</p>
     <h3>CAN KÜRESİ</h3>
     <p>Haritada yeşil artı şeklinde <b>can küreleri</b> var (mini haritada yeşil +). Üstünden geçince <b>+50 can</b> verir (en fazla 100). Alınan küre 25 saniye sonra yeniden çıkar. Canın doluyken almazsın.</p>
     <h3>REBOOT (YENİDEN DOĞMA)</h3>
@@ -806,6 +809,8 @@ button.mvc.top .mvn{color:var(--teal)}
     <p>Music plays from the loudspeakers in the spawns: it starts in the buy phase, keeps playing through the round and stops when the round ends. It fades as you move away and is silent far from the speaker. Press <b>F3</b> (<b>fn+F3</b> on Mac) to switch the camera: first person → behind → in front. Press <b>Z</b> to open the emote menu and <b>1–6</b> to pick (wave, dance, cheer, thumbs up, laugh, GG): your character performs it with an emoji above the head. In an online room, hold <b>0</b> to talk: your voice fades with distance and is cut off at about 37 m; while in a spawn area only your team hears you. Speakers appear on the left with a microphone icon (also on the TAB board). Turn other players' voices off in <b>SETTINGS → VOICE CHAT</b>. Press <b>period (.)</b> to text chat.</p>
     <h3>WALLBANG, PING, RADIO, SPRAY</h3>
     <p>Bullets can go through <b>thin (one-tile) walls</b> and hit whoever is behind with reduced damage: rifles and the Atmaca penetrate best, pistols and the SMG less, the sword and the Railgun not at all. Thick walls, TERRA's stone wall and the map border stop bullets; the kill feed says <b>WALLBANG</b>. A <b>ping</b> (V, middle click, PING on phones, R3 on a controller) is only shown to your team: a diamond visible through walls with its distance and a minimap marker. <b>Radio</b> messages (H, RADIO on phones, touchpad on a controller) go to team chat only. In the <b>Profile</b> screen you pick your player card, title and spray; your card and title show in the lobby, on the scoreboard, at match end and on the screen of the enemy you kill.</p>
+    <h3>KILLCAM AND SPECTATORS</h3>
+    <p><b>KILLCAM:</b> shortly after you die, a replay of the last seconds plays from your <b>killer's view</b> (slow motion on the killing shot, the killer's card and remaining HP). Any key, click, tap or ✕ / ○ on a controller skips it; turn it off in SETTINGS → KILLCAM. Not in parkour; in respawn modes it is short enough to fit the respawn wait. <b>SPECTATOR:</b> on the JOIN ROOM screen, <b>JOIN AS SPECTATOR</b> enters the room without taking a player slot (up to 6, even after the match has started). Spectators do not play; they watch both teams: <b>E</b> / click next player, <b>Q</b> / right click previous, <b>F</b> free camera (fly with WASD + mouse, SPACE up, SHIFT down). In the lobby switch with <b>BECOME A SPECTATOR / BECOME A PLAYER</b>. When the match ends and the host picks <b>BACK TO LOBBY</b>, everyone returns to the same room's lobby.</p>
     <h3>HEALTH ORBS</h3>
     <p>Green plus-shaped <b>health orbs</b> (green + on the minimap) give <b>+50 HP</b> (max 100) and respawn after 25 s.</p>
     <h3>REBOOT</h3>

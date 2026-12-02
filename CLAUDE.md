@@ -17,7 +17,8 @@ The owner writes in Turkish: reply to them in Turkish and write commit messages 
   PARKUR mode (5 bot rounds, UI flow, multiplayer map/round sync), cinematic intro, single-player flow,
   local multiplayer (room, join, sync, chat, voice), public-server matchmaking, admin panel (gems, powers), SERBEST mode (NPCs, pills, mods, multiplayer sync, content download),
   match rules (overtime, tactical timeout, surrender / kick votes, lobby map vote, agent ban; single-player and multiplayer),
-  communication (profile card/title/spray, ping, radio, wallbang, inspect, sprays; single-player, phone and multiplayer).
+  communication (profile card/title/spray, ping, radio, wallbang, inspect, sprays; single-player, phone and multiplayer),
+  killcam (single-player + client) and spectators (3 browsers: join mid-match, follow / free cam, rejected actions, back to lobby).
   `--quick` skips the full matches. Needs Playwright + `/usr/bin/google-chrome`; no internet needed
   (local signalling server `tests/sigserver.py` and Firebase mock `tests/fbmock.py`).
 - Exit code 0 and `SONUÇ: SORUN YOK` = healthy. Every problem line starts with `FAIL:`.
@@ -66,6 +67,16 @@ The owner writes in Turkish: reply to them in Turkish and write commit messages 
   `bulletHits` in `traceBullet` (`src/03_game.js`); never through map border, TERRA stone walls or walls thicker than `penD`.
   Player cards (11), titles (14), sprays (12, drawn on canvas) in `src/02l_profile.js`; owned/selected in `SHOP.prof.pr`
   (`{c, t, s, u:{c,t,s}}`, cloud-synced), `profUnlock(kind, id)` for later progression, sent as cosmetics `cd` / `tl` / `sp`.
+- Killcam & spectators (phase 3b): `src/07k_killcam.js` (every device keeps a 5 s / 20 Hz ring buffer `KC` of all players
+  — typed arrays, filled by `recordHistory` on host / single-player and by `clientApplySnap` on clients — plus shot / sword events;
+  on the local player's death a ~3.5 s replay from the KILLER's eye after 0.8 s, slow motion on the kill, killer card; the replay
+  only swaps player fields during `render3D` (`kcBegin` / `kcEnd`), never the simulation; skip: any key / click / tap / ✕ ○;
+  setting `spk_kc`; not in parkour, shortened to fit the respawn wait in arena modes). `src/06d_spec.js` (host: spectators in
+  `NET.lobby.specs`, max 6, join with `hello.spec` even mid-match, get a late `start` + full snapshots, not in `S.pmap` so their
+  'in' / 'act' are rejected, no team events / in-game voice; lobby switch `{t:'spec'}`; match end LOBİYE DÖN = `hostBackToLobby`
+  → `{t:'relobby'}`, everyone back in the same room's lobby). `src/08j_spec.js` (follow cam on any player / free-fly cam `SPEC`,
+  spectator HUD + minimap with both teams, keys `spNext` / `spPrev` / `spFree` in `KB_ACTS` (may share keys with game actions),
+  touch `tbSp*`, controller R1 / L1 / △, lobby list + İZLEYİCİ OL / OYUNCU OL, neutral end screen without gems).
 - Display/audio prefs (`src/08g_prefs.js`): crosshair styles + preview, FOV, HUD scale, colour-blind palettes
   (team colours always come from its palette helpers and CSS vars `--ally` / `--enemy`), per-category volumes
   (`spk_vol`, gain chain in `src/02_audio.js`).

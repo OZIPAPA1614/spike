@@ -39,7 +39,7 @@ function specCycle(dir) {
   const L = specList2(); if (!L.length) return;
   const was = SPEC.free; SPEC.free = false; SPEC.deadT = 0;
   let i = L.findIndex(p => p.id === G.spec);
-  if (was && i < 0) { // serbest kameradan: kameraya en yakın oyuncu
+  if (was) { // serbest kameradan: kameraya en yakın oyuncu
     let bd = 1e18; L.forEach((p, k) => { const d = dist2(p.x, p.y, SPEC.cam.x, SPEC.cam.y); if (d < bd) { bd = d; i = k; } });
     G.spec = L[i].id;
   } else G.spec = L[((i < 0 ? (dir > 0 ? -1 : 0) : i) + dir + L.length) % L.length].id;
@@ -159,8 +159,8 @@ function specHint(free) {
     : '[' + kbLabel('spNext') + '] / ' + tl('TIK') + ': ' + tl('SONRAKİ') + ' · [' + kbLabel('spPrev') + '] / ' + tl('SAĞ TIK') + ': ' + tl('ÖNCEKİ') + ' · [' + kbLabel('spFree') + '] ' + tl('SERBEST KAMERA');
 }
 /* altta: izlenen oyuncunun bilgisi + tuşlar */
-function specPanel(v) {
-  const free = !v || v.fc, w = Math.min(IS_TOUCH ? 380 : 470, W - 24), h = free ? 50 : 72, x = W / 2 - w / 2, y = H - h - (IS_TOUCH ? tT(14) : 18);
+function specPanel(v, lift) {
+  const free = !v || v.fc, w = Math.min(IS_TOUCH ? 380 : 470, W - 24), h = free ? 50 : 72, x = W / 2 - w / 2, y = H - h - (IS_TOUCH ? tT(14) : 18) - (lift || 0);
   panel(x, y, w, h, 0.88); ctx.fillStyle = '#b9c3cf'; ctx.fillRect(x, y, w, 2);
   txt('👁 İZLEYİCİ', x + 12, y + 14, 11, '#b9c3cf');
   const n = specCount(); if (n > 1) txt(n + ' İZLEYİCİ', x + w - 12, y + 14, 10, PAL.dim, 'right', 'normal');
@@ -168,7 +168,8 @@ function specPanel(v) {
   else {
     const ag = AGENTS[v.agent] || { name: '', color: PAL.white }, col = TC.a, wid = curW(v), wn = WEAPONS[wid] ? WEAPONS[wid].name : '';
     txt(v.name, W / 2, y + 16, 16, col, 'center');
-    txt(ag.name + ' · ' + specTeamName(v.team) + ' · ' + v.kills + ' / ' + v.deaths, W / 2, y + 33, 11, PAL.dim, 'center', 'normal');
+    const sub = pkOn() ? tl('İLERLEME') + ' ' + Math.round((v.pkP || 0) * 100) + '% · 🏆 ' + (v.pkW | 0) : ag.name + ' · ' + tl(specTeamName(v.team)) + ' · ' + v.kills + ' / ' + v.deaths; // parkurda takım / ajan yok
+    txt(sub, W / 2, y + 33, 11, PAL.dim, 'center', 'normal');
     const bx = x + 14, bw = Math.min(150, w * 0.32);
     ctx.fillStyle = 'rgba(255,255,255,0.15)'; ctx.fillRect(bx, y + 40, bw, 5);
     ctx.fillStyle = v.hp < 35 ? PAL.red : PAL.white; ctx.fillRect(bx, y + 40, bw * clamp(v.hp / 100, 0, 1), 5);
@@ -180,12 +181,13 @@ function specPanel(v) {
 }
 function drawSpecHUD(dt, v) {
   const pm = v && !v.fc ? v : null;
-  if (PKMAP && pkOn()) { drawPkHUD(dt, null, v); specPanel(v); return; }
+  if (PKMAP && pkOn()) { drawPkHUD(dt, null, v); specPanel(v, IS_TOUCH ? 0 : 44); return; } // parkur: alttaki pist çubuğunun üstünde
   UIS.topR = 0; UIS.topB = 0;
   drawScreenFX(dt, null, v);
   specMarkers(v);
   drawTopBar(pm);
   drawMinimap(null, v);
+  if (IS_TOUCH && !padOn()) { UIS.topR = W; UIS.topB = tT(146); } // telefonda öldürme akışı sağ üstteki izleyici düğmelerinin altından başlar
   drawFeed(dt);
   specPanel(v);
   drawCenterMsgs(dt);
@@ -198,7 +200,7 @@ function drawSpecHUD(dt, v) {
 /* ---------- maç sonu (izleyici): tarafsız sonuç, gems yok ---------- */
 function specShowEnd() {
   closeBuy(); if (UI.pauseOpen) togglePause(false, true);
-  $('endGems').innerHTML = '<span>' + esc(tl('İzleyiciler gems kazanmaz')) + '</span>';
+  $('endGems').innerHTML = '<span>İzleyiciler gems kazanmaz</span>';
   if (pkOn()) { pkShowEnd(null); profMvp(null); $('endTitle').textContent = 'PARKUR BİTTİ'; $('endTitle').className = ''; $('endNote').textContent = ''; }
   else {
     const mw = S.matchWinner, draw = mw === -1 || mw === null;
@@ -226,15 +228,15 @@ function endLobbyUi() {
 function specLobbyRender() {
   const box = $('lbSpec'), L = NET.lobby; if (!box || !L) return;
   const host = NET.mode === 'host', sl = L.specs || [], me = specIsId(G.myId);
-  let h = '<div class="lbsh">👁 ' + esc(tl('İZLEYİCİLER')) + ' · ' + sl.length + '/' + SPEC_MAX + '</div><div class="lbsl">';
-  h += sl.length ? sl.map(s => '<span class="spc' + (s.id === G.myId ? ' me' : '') + '">' + esc(s.name) + (host ? '<b class="kick" data-k="' + esc(s.id) + '" title="Çıkar">✕</b>' : '') + '</span>').join('') : '<span class="none">' + esc(tl('İzleyici yok')) + '</span>';
+  let h = '<div class="lbsh">👁 <span>İZLEYİCİLER</span> · ' + sl.length + '/' + SPEC_MAX + '</div><div class="lbsl">';
+  h += sl.length ? sl.map(s => '<span class="spc' + (s.id === G.myId ? ' me' : '') + '">' + esc(s.name) + (host ? '<b class="kick" data-k="' + esc(s.id) + '" title="Çıkar">✕</b>' : '') + '</span>').join('') : '<span class="none">İzleyici yok</span>';
   h += '</div>';
-  if (NET.mode === 'client') h += '<button type="button" id="lbSpecBtn" class="ghost">' + esc(tl(me ? '🎮 OYUNCU OL' : '👁 İZLEYİCİ OL')) + '</button>';
+  if (NET.mode === 'client') h += '<button type="button" id="lbSpecBtn" class="ghost">' + (me ? '🎮 OYUNCU OL' : '👁 İZLEYİCİ OL') + '</button>';
   box.innerHTML = h;
   for (const k of box.querySelectorAll('[data-k]')) k.onclick = () => hostKick(k.dataset.k);
   const bt = $('lbSpecBtn'); if (bt) { bt.disabled = !!(L.inGame || L.sel); bt.onclick = () => specRequest(!specIsId(G.myId)); }
   const wt = $('lbWaitT');
-  if (wt) wt.textContent = tl(me ? (NET.selOn || L.sel ? 'Ajan seçimi sürüyor — maç başlayınca izlemeye başlayacaksın' : 'İzleyicisin: maçta oynamazsın, iki takımı da izlersin') : "Host'un maçı başlatması bekleniyor...");
+  if (wt) { const t = me ? (NET.selOn || L.sel ? 'Ajan seçimi sürüyor — maç başlayınca izlemeye başlayacaksın' : 'İzleyicisin: maçta oynamazsın, iki takımı da izlersin') : "Host'un maçı başlatması bekleniyor..."; if (wt.dataset.t !== t) { wt.dataset.t = t; wt.textContent = t; } }
   for (const b of document.querySelectorAll('#lbVoteG .mvc')) b.disabled = me; // izleyici harita oyu veremez
 }
 
@@ -264,7 +266,6 @@ Object.assign(EN_EXACT, {
   'İZLEYİCİLER': 'SPECTATORS', 'İzleyici yok': 'No spectators', '🎮 OYUNCU OL': '🎮 BECOME A PLAYER', '👁 İZLEYİCİ OL': '👁 BECOME A SPECTATOR',
   'Ajan seçimi sürüyor — maç başlayınca izlemeye başlayacaksın': 'Agent select in progress — you will start watching when the match begins',
   'İzleyicisin: maçta oynamazsın, iki takımı da izlersin': 'You are a spectator: you do not play, you watch both teams',
-  "Host'un maçı başlatması bekleniyor...": 'Waiting for the host to start the match...',
   '👁 İZLEYİCİ OLARAK KATIL': '👁 JOIN AS SPECTATOR', 'Bağlanılıyor (izleyici)...': 'Connecting (spectator)...',
   'İzleyiciler maç başladıktan sonra da katılabilir (en fazla 6). Oynamazlar; iki takımı da izler, takip ya da serbest kamera kullanırlar.':
     'Spectators can join even after the match has started (up to 6). They do not play; they watch both teams with a follow or free camera.',

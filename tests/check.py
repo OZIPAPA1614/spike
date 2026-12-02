@@ -790,6 +790,85 @@ try:
     report_errs(errs, 'iletişim')
     ctx.close()
 
+    # ---------- 4h) KILLCAM (tek oyunculu): öldürenin gözünden tekrar, kendiliğinden biter, tuş / tık / dokunuş / kol atlar, ayarla kapanır, arena kısalır, parkurda yok ----------
+    errs = []
+    ctx = b.new_context(viewport={'width': 1100, 'height': 700})
+    K2 = page(ctx, 'KILLCAM', errs, 'Killcamci', init=PADMOCK)
+    # y0 rakip, 3 sn boyunca bana bakarak yana kayar (kayıt tamponu dolar) · x1, x2 canlı takım arkadaşları (izleme sırası) · simülasyon durmuş (G.paused)
+    KC_GO = """(mode) => { const A=['vex','ignis','mist','aegis','pulse'], B=['chrono','terra','vital','volt','phantom'], roster=[];
+        A.forEach((a,j)=>roster.push({id:j?'x'+j:'h',name:j?a:'Mert',team:0,agent:a,bot:j>0})); B.forEach((a,j)=>roster.push({id:'y'+j,name:a,team:1,agent:a,bot:true,cos:{cd:'c6',tl:'telsiz'}}));
+        NET.mode='off'; G.myId='h'; launchGame(roster, {teamSize:5, fill:true, diff:'normal', map:0, mode}); cineStop(false); S.phase='live'; S.phaseT=200; G.paused=true;
+        if (UI.setOpen) closeSettings(); if (UI.pauseOpen) togglePause(false);
+        for (const p of S.players) if (p.id !== 'h') { p.ctrl = 'remote'; p.ai = null; p.alive = ['y0', 'x1', 'x2'].includes(p.id); }
+        const me = S.pmap.h, e = S.pmap.y0; e.primary = 'vandal'; e.slot = 1; e.ammo.vandal = { mag: 25, res: 50 }; e.hp = 64; e.prot = 0; me.prot = 0;
+        let bx = 0, by = 0; for (let k = 0; k < 16; k++) { const a = k * Math.PI / 8; bx = me.x + Math.cos(a) * 420; by = me.y + Math.sin(a) * 420; if (!circleHits(bx, by, PR + 30) && losClear(me.x, me.y, bx, by)) break; }
+        window.__traj = t => [bx + Math.sin(t * 2) * 25, by + Math.cos(t * 1.3) * 20];
+        for (let i = 0; i < 180; i++) { const q = __traj(S.time); e.x = q[0]; e.y = q[1]; e.ang = Math.atan2(me.y - e.y, me.x - e.x); e.pitch = -0.04; e.input.ang = e.ang; e.input.pitch = e.pitch; hostTick(SIM_DT); }
+        return KC.n; }"""
+    KILL = "() => { const me = S.pmap.h; me.alive = true; me.hp = 100; me.armor = 0; S.phase = 'live'; damage(me, 999, S.pmap.y0, 'vandal'); return [me.alive, !!KC.pend, KC.on]; }"
+    try:
+        bad = []
+        n0 = K2.evaluate(KC_GO, 'bomb')
+        k0 = K2.evaluate(KILL)
+        live = K2.evaluate("() => { const e = S.pmap.y0; return [e.x, e.y]; }")
+        h0 = K2.evaluate("() => { UIS.banner = null; const seen = []; const o = txt; window.txt = function (s) { seen.push(String(s)); return o.apply(this, arguments); }; try { render(1/60); } finally { window.txt = o; } return [KC.on, seen.some(t => t.startsWith('ÖLDÜN')), seen.includes('KILLCAM')]; }")
+        K2.evaluate("() => { window.__kr = 1; window.__kon = 0; window.__koff = 0; window.__kv = setInterval(() => { if (KC.on) { window.__kr = Math.min(window.__kr, KC.rate); if (!__kon) __kon = performance.now(); } else if (__kon && !__koff) __koff = performance.now(); }, 16); }")
+        on = until(K2, "() => KC.on", 12, 200)
+        # kamera = öldürenin kayıttaki gözü (konum + bakış), canlı oyun değişmedi, KILLCAM katmanı + "seni öldüren" kartı
+        cam = K2.evaluate("""() => { const V = KC.view, q = __traj(KC.t), me = S.pmap.h, e = S.pmap.y0;
+            const seen = []; const o = txt; window.txt = function (s) { seen.push(String(s)); return o.apply(this, arguments); }; try { render(1/60); } finally { window.txt = o; }
+            const V2 = KC.view, q2 = __traj(KC.t);
+            return { killer: KC.killer, pos: Math.round(Math.hypot(V2.x - q2[0], V2.y - q2[1])), cam: Math.round(Math.hypot(GLX.cam[0] - V2.x, GLX.cam[2] - V2.y)), eye: Math.round(GLX.cam[1]),
+              ang: Math.abs(angDiff(V2.a, Math.atan2(me.y - q2[1], me.x - q2[0]))) < 0.1, live: [e.x, e.y], meDead: !me.alive, seen: ['KILLCAM', 'SENİ ÖLDÜREN', 'KALAN CAN: 64', 'chrono'].filter(t => seen.includes(t)).length }; }""")
+        end = until(K2, "() => !KC.on && __koff > 0", 40, 200)
+        en = K2.evaluate("() => { clearInterval(__kv); const r = [Math.round((__koff - __kon) / 100) / 10, __kr < 0.5, KC.t >= KC.t1 - 0.02, KC.slow]; UIS.banner = null; const seen = []; const o = txt; window.txt = function (s) { seen.push(String(s)); return o.apply(this, arguments); }; try { render(1/60); } finally { window.txt = o; } r.push(seen.some(t => t.startsWith('ÖLDÜN'))); return r; }")
+        K2.keyboard.press('Space'); K2.wait_for_timeout(100); s1 = K2.evaluate("() => G.spec"); K2.keyboard.press('Space'); K2.wait_for_timeout(100); s2 = K2.evaluate("() => G.spec")
+        if n0 < 55 or k0 != [False, True, False] or h0 != [False, True, False] or not on or cam['killer'] != 'y0' or cam['pos'] > 30 or cam['cam'] > 1 or not 50 < cam['eye'] < 80 or not cam['ang'] or cam['live'] != live or not cam['meDead'] or cam['seen'] != 4:
+            bad.append(f'tekrar başlamadı / öldürenin gözü değil: kayıt {n0}, ölüm {k0} {h0}, başladı {on}, {cam}')
+        if not end or not 2.8 <= en[0] <= 5.5 or en[1:] != [True, True, True, True]: bad.append(f'kendiliğinden bitmedi / ağır çekim / sonra ölüm ekranı: {end} {en}')
+        if not s1 or s1 == s2 or {s1, s2} != {'x1', 'x2'}: bad.append(f'killcam sonrası izleme (BOŞLUK) bozuk {s1} {s2}')
+        # atla: tuş · tık · kol ✕ · kol ○
+        K2.evaluate(PCON); until(K2, "() => PAD.idx === 0", 20)
+        sk = []
+        for how in ('key', 'click', 'pad0', 'pad1'):
+            K2.evaluate(KILL)
+            if not until(K2, "() => KC.on", 12, 200): sk.append(how + ': başlamadı'); continue
+            if how == 'key': K2.keyboard.press('KeyR')
+            elif how == 'click': K2.mouse.click(550, 350)
+            else: ptap(K2, int(how[-1]))
+            K2.wait_for_timeout(120)
+            if K2.evaluate("() => KC.on || !!KC.pend"): sk.append(how + ': atlamadı')
+        if sk: bad.append('atlama: ' + ', '.join(sk))
+        # ayar: KILLCAM kapalı → tekrar yok (kalıcı) · açınca geri gelir
+        K2.evaluate("() => { __pad.connected = false; openSettings(); }"); K2.wait_for_timeout(300); K2.click('#stKc')
+        so = K2.evaluate("() => [KC.cfg, localStorage.getItem('spk_kc'), $('stKc').textContent]")
+        K2.evaluate("() => closeSettings()"); K2.evaluate(KILL); K2.wait_for_timeout(1400)
+        so.append(K2.evaluate("() => KC.on || !!KC.pend"))
+        K2.evaluate("() => { openSettings(); $('stKc').click(); closeSettings(); }")
+        so.append(K2.evaluate("() => KC.cfg"))
+        if so != [False, '0', 'KAPALI', False, True]: bad.append(f'KILLCAM ayarı {so}')
+        # arena (silah yarışı): yeniden doğuşa sığacak kadar kısa, ağır çekimsiz
+        K2.evaluate(KC_GO, 'gg'); K2.evaluate(KILL)
+        ar = until(K2, "() => KC.on", 12, 200) and K2.evaluate("() => [KC.t1 - KC.t0 <= AR_RESPAWN.gg - 0.7, KC.slow, KC.killer]")
+        # parkurda yok: ölüm olayı tekrar başlatmaz, kayıt tutulmaz
+        K2.evaluate("() => uiBackToMenu()"); K2.wait_for_timeout(200); sp_go(K2, 'pk')
+        pk = K2.evaluate("() => { const o = S.players.find(p => p.id !== G.myId); for (let i = 0; i < 30; i++) hostTick(SIM_DT); kcOnKill({ k: 'kill', a: o.id, v: G.myId }); return [!!KC.pend, KC.n]; }")
+        if ar != [True, False, 'y0'] or pk != [False, 0]: bad.append(f'arena kısaltma {ar} / parkurda yok {pk}')
+        # telefonda: ekrana dokunmak atlar
+        ctx2 = b.new_context(viewport={'width': 844, 'height': 390}, has_touch=True, is_mobile=True)
+        T5 = page(ctx2, 'KILLCAM-TEL', errs, 'KcTel'); T5.goto(URL + '?touch=1'); T5.wait_for_timeout(700)
+        if T5.is_visible('#accOv'): T5.click('#accGuest'); T5.wait_for_timeout(200)
+        T5.evaluate(KC_GO, 'bomb'); T5.evaluate(KILL)
+        tt = [until(T5, "() => KC.on", 12, 200)]
+        T5.touchscreen.tap(420, 150); T5.wait_for_timeout(150); tt.append(T5.evaluate("() => KC.on"))
+        ctx2.close()
+        if tt != [True, False]: bad.append(f'telefonda dokunarak atlama {tt}')
+        if bad: fail('KILLCAM: ' + ' · '.join(bad))
+        else: ok(f"KILLCAM: ölünce ~0,8 sn sonra öldürenin kayıttaki gözünden tekrar (konum ±{cam['pos']}, bakış, kart, kalan can), ağır çekim, {en[0]} sn'de kendiliğinden bitti, sonra ölüm ekranı ve izleme · tuş / tık / kol ✕ ○ / dokunuş atlar · ayarla kapanır · silah yarışında kısa · parkurda yok · canlı oyun etkilenmedi")
+    except Exception as e: fail('KILLCAM: ' + str(e)[:300])
+    report_errs(errs, 'killcam')
+    ctx.close()
+
     # ---------- 5) çok oyunculu ----------
     errs = []
     ctx = b.new_context(viewport={'width': 560, 'height': 340}, permissions=['microphone'])
@@ -1044,6 +1123,97 @@ try:
     except Exception as e: fail('çok oyunculu iletişim: ' + str(e)[:300])
     report_errs(errs, 'çok oyunculu iletişim')
     ch.close(); cc.close()
+
+    # ---------- 5e) İZLEYİCİ + istemcide KILLCAM: lobide oyuncu ↔ izleyici, maç sürerken izleyici katılır (kadroya / takımlara girmez), anlık görüntü,
+    #      takip / serbest kamera (klavye, dokunmatik, kol), eylemleri host'ta reddedilir, sohbet herkese, skor tablosunda sayı, maç sonu LOBİYE DÖN, en fazla 6 ----------
+    errs = []
+    ch = b.new_context(viewport={'width': 760, 'height': 460}); cc = b.new_context(viewport={'width': 760, 'height': 460})
+    cv = b.new_context(viewport={'width': 844, 'height': 390}, has_touch=True, is_mobile=True)
+    SEEN = "() => { const seen = []; const o = txt; window.txt = function (s) { seen.push(String(s)); return o.apply(this, arguments); }; UI.board = true; try { render(1/60); } finally { window.txt = o; UI.board = false; } return seen.includes('👁 1 İZLEYİCİ'); }"
+    VIS = "() => [...document.querySelectorAll('#touch .tb')].filter(e => getComputedStyle(e).display !== 'none').map(e => e.id).sort().join(',')"
+    try:
+        bad = []
+        H = page(ch, 'İZL-HOST', errs, 'IzHost'); C = page(cc, 'İZL-İSTEMCİ', errs, 'IzMisafir')
+        V = page(cv, 'İZLEYİCİ', errs, 'Izleyen', init=PADMOCK); V.goto(URL + '?touch=1'); V.wait_for_timeout(700)
+        if V.is_visible('#accOv'): V.click('#accGuest'); V.wait_for_timeout(200)
+        H.click('#btnPlay'); H.click('#btnHost')
+        if not until(H, "() => UI.screen==='scr-lobby' && (document.getElementById('lbCode').textContent||'').replace(/-/g,'').length>=5", 60): raise Exception('oda açılamadı')
+        code = H.inner_text('#lbCode')
+        C.click('#btnPlay'); C.click('#btnJoin'); C.fill('#inCode', code); C.click('#btnConnect')
+        if not until(C, "() => UI.screen==='scr-lobby'", 80): raise Exception('istemci katılamadı')
+        # lobide: istemci İZLEYİCİ OL → oyuncu yuvası boşalır → OYUNCU OL → geri döner
+        C.click('#lbSpecBtn')
+        l1 = until(H, "() => NET.lobby.specs.length === 1 && NET.lobby.players.length === 1 && NET.conns.p1._spec && document.querySelectorAll('#lbSpec .spc').length === 1", 20) and until(C, "() => NET.spec && $('lbSpecBtn').textContent.includes('OYUNCU') && $('lbTeam0').textContent.indexOf('IzMisafir') < 0 && $('lbTeam1').textContent.indexOf('IzMisafir') < 0", 20)
+        C.click('#lbSpecBtn')
+        l2 = until(H, "() => NET.lobby.specs.length === 0 && NET.lobby.players.length === 2 && !NET.conns.p1._spec", 20) and until(C, "() => !NET.spec && $('lbSpecBtn').textContent.includes('İZLEYİCİ')", 20)
+        if not l1 or not l2: bad.append(f'lobide oyuncu ↔ izleyici geçişi {l1} {l2}')
+        H.evaluate("() => { NET.lobby.players.find(p => p.id === 'p1').team = 1; broadcastLobby(); }")
+        H.select_option('#lbSize', '2'); H.wait_for_timeout(500); H.click('#btnLobbyStart')
+        until(C, "() => UI.screen==='scr-select'", 60)
+        C.click('.agent[data-id="vex"]'); C.wait_for_timeout(200); C.click('#btnLock')
+        H.click('.agent[data-id="mist"]'); H.wait_for_timeout(200); H.click('#btnLock')
+        if not until(C, "() => !!(G.running && S && S.pmap.h)", 80): raise Exception('maç istemcide başlamadı')
+        H.evaluate("() => { cineStop(false); S.phase = 'live'; S.phaseT = 200; for (const p of S.players) if (p.isBot) { p.ctrl = 'remote'; p.ai = null; } }") # botlar durur
+        C.evaluate("() => { cineStop(false); if (UI.pauseOpen) togglePause(false); }")
+        # maç sürerken: oyuncu olarak katılınamaz, izleyici olarak katılınır
+        pj = H.evaluate("() => { let why = ''; const c = { open: true, send(m) { if (m && m.t === 'deny') why = m.why; }, close() { this.open = false; } }; hostRecv(c, { t: 'hello', name: 'Gec' }); return [why.includes('izleyici'), NET.lobby.players.length, !c._pid]; }")
+        V.click('#btnPlay'); V.click('#btnJoin'); V.fill('#inCode', code); V.click('#btnConnectSpec')
+        j = until(V, "() => G.running && S && NET.spec && !S.pmap[G.myId] && S.players.length === 4", 80)
+        hj = H.evaluate("() => [NET.lobby.specs.map(s => s.id), S.players.length, !!S.pmap.p2, NET.lobby.players.length, S.players.filter(p => p.team === 0).length, S.players.filter(p => p.team === 1).length]")
+        H.evaluate("() => { S.pmap.h.hp = 42; }")
+        V.bring_to_front()
+        sn = until(V, "() => S.pmap.h.hp === 42 && S.specN === 1", 30) and V.evaluate("() => [document.body.classList.contains('spec'), !!viewer() && viewer().id === G.spec]")
+        if pj != [True, 2, True] or not j or hj != [['p2'], 4, False, 2, 2, 2] or sn != [True, True]: bad.append(f'maç sürerken katılma: oyuncu reddi {pj}, izleyici {j} {hj}, anlık görüntü {sn}')
+        # takip: E / Q, dokunmatik ◀ ▶ · serbest kamera: F, W ile uçar, kamera serbest kamerada · dokunmatik düğmeler yalnızca izleyiciye göre
+        V.wait_for_timeout(400)
+        f0 = V.evaluate("() => G.spec"); vis0 = V.evaluate(VIS)
+        V.keyboard.press('KeyE'); V.wait_for_timeout(120); f1 = V.evaluate("() => G.spec")
+        V.keyboard.press('KeyQ'); V.wait_for_timeout(120); f2 = V.evaluate("() => G.spec")
+        V.tap('#tbSpNext'); V.wait_for_timeout(150); f3 = V.evaluate("() => [G.spec, viewer().id, viewer().team]")
+        V.keyboard.press('KeyF'); V.wait_for_timeout(200)
+        c0 = V.evaluate("() => [SPEC.free, SPEC.cam.x, SPEC.cam.y]"); vis1 = V.evaluate(VIS)
+        V.keyboard.down('KeyW'); V.wait_for_timeout(700); V.keyboard.up('KeyW'); V.wait_for_timeout(150)
+        c1 = V.evaluate("() => [SPEC.free, Math.round(Math.hypot(SPEC.cam.x - %f, SPEC.cam.y - %f)), Math.round(Math.hypot(GLX.cam[0] - SPEC.cam.x, GLX.cam[2] - SPEC.cam.y)), viewer().fc]" % (c0[1], c0[2]))
+        V.tap('#tbSpFree'); V.wait_for_timeout(150); c2 = V.evaluate("() => [SPEC.free, !!G.spec]")
+        V.evaluate(PCON); until(V, "() => PAD.idx === 0", 20)
+        g0 = V.evaluate("() => G.spec"); ptap(V, 5); g1 = V.evaluate("() => G.spec"); ptap(V, 3); g2 = V.evaluate("() => SPEC.free"); ptap(V, 3); g3 = V.evaluate("() => SPEC.free")
+        V.evaluate("() => { __pad.connected = false; }")
+        exp_vis0 = 'tbBoard,tbChat,tbFull,tbPause,tbSpFree,tbSpNext,tbSpPrev'
+        if not f0 or f1 == f0 or f2 != f0 or f3[0] == f2 or f3[0] != f3[1] or not c0[0] or not c1[0] or c1[1] < 150 or c1[2] > 1 or not c1[3] or c2 != [False, True] or vis0 != exp_vis0:
+            bad.append(f'takip / serbest kamera: E/Q {f0} {f1} {f2}, ▶ {f3}, F {c0} uçuş {c1}, takibe dön {c2}, butonlar {vis0} / {vis1}')
+        if ',tbSpDn,' not in ',' + vis1 + ',' or ',tbSpUp,' not in ',' + vis1 + ',' or 'tbFire' in vis1: bad.append(f'serbest kamerada ▲ ▼ yok / ateş var {vis1}')
+        if g1 == g0 or g2 is not True or g3 is not False: bad.append(f'kol: R1 sonraki {g0} {g1}, △ serbest kamera {g2} {g3}')
+        # izleyicinin eylemleri host'ta reddedilir (ping, mola, oy, satın alma, sprey, girdi ile ateş) · sohbet herkese gider
+        V.evaluate("""() => { for (const d of [{ t: 'act', a: 'ping', ang: 0, pt: -0.2 }, { t: 'act', a: 'tmo' }, { t: 'act', a: 'vsur' }, { t: 'act', a: 'vote', y: 1 }, { t: 'act', a: 'buy', it: 'vandal' }, { t: 'act', a: 'spray', ang: 0, pt: 0 },
+            { t: 'act', a: 'radio', i: 1 }, { t: 'in', x: 300, y: 300, ang: 0, fire: true, fp: 7, pv: 99 }, { t: 'mvote', m: 2 }]) netSend(NET.conn, d); chatSend('selam izleyiciden'); }""")
+        H.wait_for_timeout(900)
+        rj = H.evaluate("() => [S.players.length, !!S.pmap.p2, COMM.pings.size, S.tmoQ.join(','), !!S.vote, (S.sprays || []).length, UIS.chat.filter(c => !c.sp).length, UIS.chat.some(c => c.sp && c.id === 'p2' && c.m === 'selam izleyiciden')]")
+        cch = until(C, "() => UIS.chat.some(c => c.sp && c.m === 'selam izleyiciden')", 20)
+        H.bring_to_front(); sbh = H.evaluate(SEEN); C.bring_to_front(); sbc = C.evaluate(SEEN)
+        if rj != [4, False, 0, '0,0', False, 0, 0, True] or not cch or not sbh or not sbc: bad.append(f'izleyici eylemleri reddedilmedi / sohbet / skor tablosu sayısı: {rj} {cch} {sbh} {sbc}')
+        # KILLCAM istemcide: host istemciyi öldürür → istemci host'un (anlık görüntülerden kaydedilen) gözünden tekrar · izleyicide tekrar yok
+        C.wait_for_timeout(1500)
+        H.evaluate("() => damage(S.pmap.p1, 999, S.pmap.h, 'vandal')")
+        kc = until(C, "() => KC.on && KC.killer === 'h'", 30) and C.evaluate("() => { const h = S.pmap.h; return [Math.round(Math.hypot(KC.view.x - h.x, KC.view.y - h.y)), Math.round(Math.hypot(GLX.cam[0] - KC.view.x, GLX.cam[2] - KC.view.y))]; }")
+        kv = V.evaluate("() => KC.on || !!KC.pend")
+        if not kc or kc[0] > 40 or kc[1] > 1 or kv: bad.append(f'istemcide killcam {kc}, izleyicide olmamalı {kv}')
+        # maç sonu: izleyicide tarafsız sonuç (gems yok) → host LOBİYE DÖN → herkes aynı odanın lobisinde, izleyici hâlâ izleyici
+        H.evaluate("() => surrenderMatch(0)")
+        V.bring_to_front()
+        e1 = until(V, "() => !$('end').classList.contains('hidden')", 40) and V.evaluate("() => [$('endTitle').textContent, $('endNote').textContent, $('endGems').textContent.includes('gems kazanmaz'), !$('endWait').classList.contains('hidden'), $('btnEndLobby').classList.contains('hidden')]")
+        H.bring_to_front(); until(H, "() => !$('end').classList.contains('hidden')", 40); H.click('#btnEndLobby')
+        e2 = until(V, "() => UI.screen === 'scr-lobby' && !G.running && NET.spec && NET.mode === 'client' && $('lbWaitT').textContent.includes('İzleyicisin')", 30) and until(C, "() => UI.screen === 'scr-lobby' && !G.running && !NET.spec", 30)
+        e3 = H.evaluate("() => [UI.screen, NET.lobby.inGame, NET.lobby.players.map(p => p.id).join(','), NET.lobby.specs.map(s => s.id).join(','), $('lbNet').textContent.includes('İzleyici: 1/6')]")
+        if e1 != ['MAÇ BİTTİ', 'TAKIM 2 KAZANDI', True, True, True] or not e2 or e3 != ['scr-lobby', False, 'h,p1', 'p2', True]: bad.append(f'maç sonu / lobiye dönüş: izleyici {e1}, lobide {e2}, host {e3}')
+        # en fazla 6 izleyici (sahte bağlantılarla)
+        cap = H.evaluate("""() => { const fk = []; let deny = 0; for (let i = 0; i < 6; i++) { const c = { open: true, peer: 'x' + i, send(m) { if (m && m.t === 'deny') deny++; }, close() { this.open = false; } }; hostRecv(c, { t: 'hello', name: 'S' + i, spec: 1 }); fk.push(c); }
+            const n = NET.lobby.specs.length; for (const c of fk) if (c._pid) hostDrop(c); return [n, deny, NET.lobby.specs.length]; }""")
+        if cap != [6, 1, 1]: bad.append(f'izleyici sınırı (6) {cap}')
+        if bad: fail('İZLEYİCİ: ' + ' · '.join(bad))
+        else: ok('İZLEYİCİ: lobide oyuncu ↔ izleyici, maç sürerken izleyici katıldı (oyuncu katılamadı), kadroda / takımlarda yok, anlık görüntü alıyor, takip (E / Q, ▶, R1) ve serbest kamera (F, W ile uçuş, △, TAKİP ET), eylemleri host\'ta reddedildi, sohbet herkese, skor tablosunda izleyici sayısı, en fazla 6 · istemcide killcam (host\'un gözü) · maç sonu tarafsız sonuç, LOBİYE DÖN ile herkes lobide')
+    except Exception as e: fail('İZLEYİCİ: ' + str(e)[:300])
+    report_errs(errs, 'izleyici')
+    ch.close(); cc.close(); cv.close()
 
     # ---------- 6) herkese açık sunucu ----------
     errs = []

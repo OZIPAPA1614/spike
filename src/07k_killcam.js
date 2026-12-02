@@ -197,23 +197,25 @@ function drawKillcamHUD(dt, me) {
   const k = S.pmap[KC.killer], d = KC.d || {}, V = KC.view, sm = IS_TOUCH ? 0.85 : 1;
   if (V.sc) kcScope();
   else if (V.alive) { circle(W / 2, H / 2, 2.2, 'rgba(255,255,255,0.9)', 'rgba(0,0,0,0.6)', 1); }
-  const bh = Math.round(Math.min(H * 0.075, 46));
-  ctx.fillStyle = 'rgba(0,0,0,0.82)'; ctx.fillRect(0, 0, W, bh); ctx.fillRect(0, H - bh, W, bh);
+  const bb = Math.round(Math.min(H * 0.075, 46)), bh = IS_TOUCH ? Math.max(bb, Math.round(tT(44))) : bb; // telefonda üst şerit üstteki düğmeleri de kapsar
+  ctx.fillStyle = 'rgba(0,0,0,0.82)'; ctx.fillRect(0, 0, W, bh); ctx.fillRect(0, H - bb, W, bb);
   const pr = clamp((KC.t - KC.t0) / Math.max(0.01, KC.t1 - KC.t0), 0, 1);
-  ctx.fillStyle = 'rgba(255,255,255,0.12)'; ctx.fillRect(0, H - bh, W, 3); ctx.fillStyle = PAL.red; ctx.fillRect(0, H - bh, W * pr, 3);
-  // KILLCAM etiketi (kayıt ışığı) · ağır çekim · atla ipucu
-  const lx = IS_TOUCH ? tT(14) + 236 : 18, on = (performance.now() / 520) % 1 < 0.62;
+  ctx.fillStyle = 'rgba(255,255,255,0.12)'; ctx.fillRect(0, H - bb, W, 3); ctx.fillStyle = PAL.red; ctx.fillRect(0, H - bb, W * pr, 3);
+  // KILLCAM etiketi (kayıt ışığı) · ağır çekim · atla ipucu (telefonda alt şeritte)
+  const lx = IS_TOUCH ? tT(150) : 18, on = (performance.now() / 520) % 1 < 0.62;
   circle(lx + 6, bh / 2, 5.5, on ? PAL.red : 'rgba(255,70,85,0.35)');
   txt('KILLCAM', lx + 18, bh / 2, Math.round(19 * sm), PAL.white);
   ctx.font = 'bold ' + Math.round(19 * sm) + 'px ' + FONT; const kw = ctx.measureText('KILLCAM').width;
   txt('ÖLDÜRENİN GÖZÜNDEN', lx + 28 + kw, bh / 2 + 1, Math.round(11 * sm), PAL.dim, 'left', 'normal');
-  if (KC.rate > 0 && KC.rate < 1) txt('◷ YAVAŞ ÇEKİM', W / 2, H - bh / 2, Math.round(12 * sm), PAL.gold, 'center');
-  txt(kcSkipHint(), W - (IS_TOUCH ? tT(14) + 150 : 18), bh / 2, Math.round(12 * sm), PAL.dim, 'right');
+  if (KC.rate > 0 && KC.rate < 1) txt('◷ YAVAŞ ÇEKİM', W / 2, bh + 18, Math.round(13 * sm), PAL.gold, 'center');
+  if (IS_TOUCH && !padOn()) txt(kcSkipHint(), W / 2, H - bb / 2 + 1, Math.round(12 * sm), PAL.dim, 'center');
+  else txt(kcSkipHint(), W - 18, bh / 2, Math.round(12 * sm), PAL.dim, 'right');
   // "seni öldüren" kartı (3a): isim, unvan, silah, kalan can
   if (k) {
-    const w = Math.min(430, W - 24), h = 62, x = W / 2 - w / 2, y = H - bh - h - (IS_TOUCH ? tT(118) : 14);
+    const w = Math.min(430, W - 24), h = 62, x = W / 2 - w / 2, y = H - bb - h - (IS_TOUCH ? 8 : 14);
     panel(x, y, w, h, 0.9); drawKillerBand(x, y, w, h, k, d);
   }
+  UIS.topR = W; UIS.topB = bh + 2; // öldürme akışı şeridin altından başlar
   drawFeed(dt); drawCenterMsgs(dt); drawChat(dt, me);
 }
 

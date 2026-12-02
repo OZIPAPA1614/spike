@@ -61,7 +61,7 @@ function freeLookTick(dt) {
 }
 /* "Tıkla ve kilitle" ipucu + imleç durumu */
 function syncLockHint() {
-  const need = G.running && !!S && !IS_TOUCH && !isLocked() && !G.freeMouse && !UI.overlay && !(S.phase === 'over') && !padOn();
+  const need = G.running && !!S && !IS_TOUCH && !isLocked() && !G.freeMouse && !UI.overlay && !(S.phase === 'over') && !padOn() && !(specInGame() && !SPEC.free) && !KC.on; // izleyici takipte / killcam: fare gerekmez
   if (need !== G._needLock) { G._needLock = need; $('lockHint').classList.toggle('hidden', !need); document.body.classList.toggle('needlock', need); }
 }
 function unlockPointer() { G._noPauseOnUnlock = true; try { if (document.pointerLockElement) document.exitPointerLock(); } catch (e) { } setTimeout(() => { G._noPauseOnUnlock = false; }, 300); }
