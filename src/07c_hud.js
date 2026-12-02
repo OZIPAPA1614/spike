@@ -47,7 +47,7 @@ function buildMinimap() {
 }
 function viewer() {
   const me = S.pmap[G.myId];
-  if (!me) return S.players[0];
+  if (!me) return specOn() ? specViewer() : S.players[0]; // izleyici: takip edilen oyuncu ya da serbest kamera (08j)
   if (me.alive) return me;
   const pool = specPool(me);
   let sp = G.spec ? S.pmap[G.spec] : null;
@@ -69,7 +69,7 @@ function showMsg(big, small, col, dur) {
   if (big) UIS.banner = { big, small: small || '', col: col || PAL.white, t: dur || 2.6, dur: dur || 2.6 };
   else if (small) { UIS.msgs.push({ text: small, col: col || PAL.white, t: 2.6 }); if (UIS.msgs.length > 4) UIS.msgs.shift(); }
 }
-function myTeam() { const me = S && S.pmap[G.myId]; return me ? me.team : 0; }
+function myTeam() { const me = S && S.pmap[G.myId]; return me ? me.team : specOn() ? perspTeam(null, viewer()) : 0; } // izleyici: takip edilenin takımı
 function traceCol(w) { return w && w.trace && w.trace[0] === '#' ? hexRGB(w.trace) : [0.8, 0.9, 1, 1]; }
 
 /* ---------------- OLAYLAR (host anında, istemci snapshot ile) ---------------- */
@@ -85,6 +85,7 @@ function handleEvent(ev) {
       const shp = S.pmap[ev.id], sk = shp && shp.wsk && WSK[shp.wsk] && ev.w !== 'turret' ? WSK[shp.wsk] : null;
       const skc = sk ? (sk.rb ? rbCol(S.time * 3 + (ev.x + ev.y) * 0.001) : hexRGB(sk.c[2])) : null;
       const h1 = ev.z || 52, h2 = ev.z2 === undefined ? 40 : ev.z2, rail = ev.w === 'railgun';
+      kcShot(ev); // killcam tamponu (07k)
       addFx({ type: 'tracer', x: ev.x, y: ev.y, h: h1, x2: ev.x2, y2: ev.y2, h2, c: skc || traceCol(w), w: (rail ? 4.2 : ev.w === 'operator' ? 2.4 : 1.1) * (sk ? 1.35 : 1), t: rail ? 0.5 : sk ? 0.14 : 0.09, dur: rail ? 0.5 : sk ? 0.14 : 0.09 });
       if (sk) { // kendi atışında iz, kameranın dibinden değil biraz ileriden başlar (ekranı kaplamasın)
         const L = dist(ev.x, ev.y, ev.x2, ev.y2), off = fromViewer && !CAM.on ? Math.min(90, L * 0.4) : 0, f0 = L > 1 ? off / L : 0;
@@ -127,6 +128,7 @@ function handleEvent(ev) {
     case 'sw': {
       const sp = S.pmap[ev.id];
       if (sp) sp._sw = 0.32;
+      kcShot(ev, true);
       const vw = viewer();
       if (vw && vw.id === ev.id && !(ev.id === G.myId && G.mode === 'client')) { VM.swing = 1; VM.swingHeavy = !!ev.h; }
       if (!(ev.id === G.myId && G.mode === 'client')) AU.play('sword', ev.x, ev.y, 1, ev.id === G.myId);
@@ -166,6 +168,7 @@ function handleEvent(ev) {
       }
       if (ev.v === G.myId) { UIS.deathBy = ev.a; G.spec = null; }
       cmbOnKill(ev);
+      kcOnKill(ev); // KILLCAM: ölen bensem birazdan öldürenin gözünden tekrar (07k)
       kfxOnKill(ev); // öldürme efekti (07i)
       const v = S.pmap[ev.v];
       if (v) addFx({ type: 'ring', x: v.x, y: v.y, r0: 10, r1: 50, c: v.team === myTeam() ? COL.ally : COL.enemy, t: 0.5, dur: 0.5 });
@@ -182,7 +185,7 @@ function handleEvent(ev) {
     }
     case 'chat':
       if (ev.tmo !== undefined && me && me.team !== ev.tmo) break; // telsiz: yalnızca takım (03f)
-      UIS.chat.push({ id: ev.id, n: ev.n, tm: ev.tm, m: ev.m, r: ev.r | 0, t: 10 }); if (UIS.chat.length > 40) UIS.chat.shift();
+      UIS.chat.push({ id: ev.id, n: ev.n, tm: ev.tm, m: ev.m, r: ev.r | 0, sp: ev.sp ? 1 : 0, t: 10 }); if (UIS.chat.length > 40) UIS.chat.shift();
       AU.play(ev.r ? 'radio' : 'click');
       break;
     case 'ping': case 'spr': commEvent(ev, me); break; // ping / sprey (07j)
@@ -196,7 +199,7 @@ function handleEvent(ev) {
       showMsg(ev.big, ev.small, ev.big ? PAL.gold : PAL.white);
       break;
     case 'round': {
-      kfxClear(); commRound(); // pingler, delikler, (istemci) spreyler
+      kfxClear(); commRound(); kcRound(); // pingler, delikler, (istemci) spreyler, killcam
       const side = me ? sideOf(me.team) : 'atk';
       if (arOn()) { // arena modları: tek uzun raunt
         const m = arMode();
@@ -209,6 +212,7 @@ function handleEvent(ev) {
       if (ev.n === MATCH_ROUNDS) setTimeout(() => showMsg(null, S && Math.abs(S.score[0] - S.score[1]) === 1 ? 'SON RAUNT! · 10–10 OLURSA UZATMA' : 'SON RAUNT!', PAL.gold), 900);
       const sideTxt = side === 'atk' ? 'SALDIRI — Bombayı A veya B bölgesine kur' : 'SAVUNMA — Bölgeleri koru, bombayı imha et';
       if (ev.ot) showMsg(ev.gd ? 'ALTIN RAUNT' : 'UZATMA ' + ev.ot + ' / ' + OT_GOLD, (ev.gd ? 'BU RAUNDU KAZANAN MAÇI ALIR' : 'TARAFLAR DEĞİŞTİ · HERKESE ¤' + OT_CREDITS + ' · İKİ FARK ATAN KAZANIR') + ' · ' + (side === 'atk' ? 'SALDIRI' : 'SAVUNMA'), PAL.gold, 3.5); // uzatma (03e)
+      else if (!me && specOn()) showMsg('RAUNT ' + ev.n + ' / ' + MATCH_ROUNDS, 'İZLEYİCİ MODU · iki takımı da izliyorsun', PAL.gold, 3); // izleyici (08j)
       else showMsg('RAUNT ' + ev.n + ' / ' + MATCH_ROUNDS, sideTxt, side === 'atk' ? PAL.red : PAL.teal, 3);
       AU.play('round'); G.spec = null; UIS.deathBy = undefined; UIS.pings.length = 0; cmbReset();
       LOOK.yaw = side === 'atk' ? -Math.PI / 2 : Math.PI / 2; LOOK.pitch = 0;
@@ -223,6 +227,7 @@ function handleEvent(ev) {
       break;
     }
     case 'rend': {
+      if (!me && specOn()) { specRoundEnd(ev); break; } // izleyici: hangi takım kazandı (08j)
       const win = ev.w === myTeam();
       if (ev.r === 'arena') { const dr = ev.w === -1; showMsg(dr ? 'BERABERE' : win ? 'MAÇI KAZANDINIZ' : 'MAÇI KAYBETTİNİZ', ev.why || '', dr ? PAL.gold : win ? PAL.teal : PAL.red, 4); AU.play(win || dr ? 'win' : 'lose'); break; }
       showMsg(win ? 'RAUNDU KAZANDINIZ' : 'RAUNDU KAYBETTİNİZ', REASONS[ev.r] || '', win ? PAL.teal : PAL.red, 4);
@@ -255,13 +260,16 @@ function computeTeamSeen(me) {
 /* ---------------- ANA ÇİZİM ---------------- */
 function render(dt) {
   if (!S) return;
-  const me = S.pmap[G.myId], v = viewer();
+  const me = S.pmap[G.myId];
+  if (!me && specOn()) specTick(dt); // izleyici: serbest kamera hareketi (08j)
+  const v = viewer();
   UIS.shake = Math.max(0, UIS.shake - dt * 25);
+  kcTick(dt, me); // killcam: bekleme / ilerleme (07k)
   computeTeamSeen(me);
   // host: sabit 60 Hz simülasyon adımları arasında mermileri ileri taşıyarak çiz (yüksek Hz ekranlarda akıcı)
   const ex = G.mode !== 'client' && typeof simAcc === 'number' ? Math.min(simAcc, SIM_DT) : 0;
   if (ex > 0) for (const pr of S.proj) { pr._ox = pr.x; pr._oy = pr.y; pr.x += pr.vx * ex; pr.y += pr.vy * ex; }
-  try { if (GLX.ok) render3D(dt, me, v); }
+  try { if (GLX.ok && !(KC.on && kcRender3D(dt, me))) render3D(dt, me, v); } // killcam: öldürenin gözünden tekrar
   finally { if (ex > 0) for (const pr of S.proj) { pr.x = pr._ox; pr.y = pr._oy; } }
   if (ctx.reset) ctx.reset(); // sızan save/clip durumları birikmesin (nişangâh kaybolma hatası)
   ctx.setTransform(HUD_DPR, 0, 0, HUD_DPR, 0, 0); ctx.clearRect(0, 0, W, H); ctx.globalAlpha = 1;
@@ -269,7 +277,7 @@ function render(dt) {
   else { // HUD BOYUTU (08g): tuval ölçeklenir, yerleşim W/H ölçeğe bölünerek yapılır (oranlar ve ekran konumları aynı kalır)
     const k = hudScale(), W0 = W, H0 = H;
     if (k !== 1) { HUD_K = k; W = W0 / k; H = H0 / k; ctx.setTransform(HUD_DPR * k, 0, 0, HUD_DPR * k, 0, 0); }
-    try { drawHUD(dt, me, v); } finally { W = W0; H = H0; HUD_K = 1; }
+    try { if (KC.on) drawKillcamHUD(dt, me); else drawHUD(dt, me, v); } finally { W = W0; H = H0; HUD_K = 1; }
   }
   bombBeeps(dt); footstepSounds(dt, v);
 }
@@ -407,17 +415,19 @@ function drawMinimap(me, v) {
   }
   if (arOn()) arDrawMinimap(P, s, me);
   if (frOn()) frDrawMinimap(P);
-  const mt = me ? me.team : 0;
+  const spc = !me && specOn(), mt = spc ? perspTeam(null, v) : me ? me.team : 0; // izleyici: iki takım da, takip edilen beyaz
   for (const p of S.players) {
     if (!p.alive) continue;
-    const [px, py] = P(p.x, p.y);
-    if (p.team === mt) {
-      circle(px, py, p.id === G.myId ? 4.5 : 3.5, p.id === G.myId ? '#fff' : TC.a);
-      ctx.strokeStyle = p.id === G.myId ? '#fff' : TC.a; ctx.lineWidth = 1.5; ctx.beginPath(); const pa = p.id === G.myId && p.alive ? LOOK.yaw : p.ang; ctx.moveTo(px, py); ctx.lineTo(px + Math.cos(pa) * 8, py + Math.sin(pa) * 8); ctx.stroke();
+    const [px, py] = P(p.x, p.y), self = spc ? p === v : p.id === G.myId;
+    if (p.team === mt || spc) {
+      const col = self ? '#fff' : p.team === mt ? TC.a : TC.e;
+      circle(px, py, self ? 4.5 : 3.5, col);
+      ctx.strokeStyle = col; ctx.lineWidth = 1.5; ctx.beginPath(); const pa = p.id === G.myId && p.alive ? LOOK.yaw : p.ang; ctx.moveTo(px, py); ctx.lineTo(px + Math.cos(pa) * 8, py + Math.sin(pa) * 8); ctx.stroke();
     } else if (UIS.teamSeen.has(p.id)) circle(px, py, 3.5, TC.e);
   }
+  if (spc && v && v.fc) { const [px, py] = P(v.x, v.y); ctx.strokeStyle = PAL.gold; ctx.lineWidth = 1.5; ctx.strokeRect(px - 4, py - 4, 8, 8); } // serbest kamera
   const sp = S.bomb;
-  if (sp.state === 'planted' || (sp.state === 'dropped' && me && sideOf(me.team) === 'atk')) { const [px, py] = P(sp.x, sp.y); drawBombIcon(px, py, 5, S.time * 3 % 1 < 0.5); }
+  if (sp.state === 'planted' || (sp.state === 'dropped' && ((me && sideOf(me.team) === 'atk') || spc))) { const [px, py] = P(sp.x, sp.y); drawBombIcon(px, py, 5, S.time * 3 % 1 < 0.5); }
   // reboot istasyonları ve takım kartları
   (MAPDATA.reboot || []).forEach((r, i) => {
     const [px, py] = P(r.x, r.y), cd = S.rb[i] && S.rb[i].cd > 0;
@@ -690,6 +700,7 @@ function drawCenterMsgs(dt) {
 }
 
 function drawHUD(dt, me, v) {
+  if (!me && specOn()) { drawSpecHUD(dt, v); return; } // izleyici (08j)
   if (PKMAP && pkOn()) { drawPkHUD(dt, me, v); return; }
   UIS.topR = 0; UIS.topB = 0;
   drawScreenFX(dt, me, v);
@@ -772,8 +783,8 @@ function drawChat(dt, me) {
   ctx.save();
   for (let i = shown.length - 1; i >= 0 && y > 240; i--) {
     const c = shown[i], a = CHAT.open ? 1 : Math.min(1, c.t / 1.5);
-    const self = c.id === G.myId, ally = me && c.tm === me.team, col = self ? PAL.gold : ally ? TC.a : TC.e;
-    const name = c.n + ': ', ri = c.r ? 16 : 0, msg = c.r ? tl(c.m) : c.m; // telsiz mesajı: simge + çevrilmiş metin
+    const self = c.id === G.myId, ally = me && c.tm === me.team, col = self ? PAL.gold : c.sp ? '#b9c3cf' : ally ? TC.a : TC.e;
+    const name = (c.sp ? '👁 ' : '') + c.n + ': ', ri = c.r ? 16 : 0, msg = c.r ? tl(c.m) : c.m; // telsiz mesajı: simge + çevrilmiş metin · izleyici: göz simgesi
     ctx.font = 'bold 14px ' + FONT; const nw = ctx.measureText(name).width + ri;
     ctx.font = 'normal 14px ' + FONT; const lines = wrapText(msg, maxW - nw);
     const bh = lines.length * 19 + 6; y -= bh + 3;
@@ -941,6 +952,7 @@ function drawScoreboard(me) {
   const foot = sbFooter(), h = 70 + rows.length * 30 + 20 + (foot ? 22 : 0), y = H / 2 - h / 2;
   panel(x, y, w, h, 0.94);
   txt('SKOR TABLOSU', x + 20, y + 22, 18, PAL.white);
+  { const n = specCount(); if (n) { ctx.font = 'bold 18px ' + FONT; txt('👁 ' + n + ' İZLEYİCİ', x + 34 + ctx.measureText(tl('SKOR TABLOSU')).width, y + 23, 12, '#b9c3cf'); } } // izleyici sayısı (06d)
   txt(S.score[mt] + ' — ' + S.score[1 - mt], x + w - 20, y + 22, 18, PAL.gold, 'right');
   const hd = sbHeader(mt); if (hd) txt(hd, x + w / 2 + 20, y + 22, 12, PAL.gold, 'center'); // kalan taktik mola + uzatma (08h)
   if (foot) txt(foot, x + w / 2, y + h - 16, 11, PAL.dim, 'center', 'normal'); // oyuncu atma oylaması nereden açılır

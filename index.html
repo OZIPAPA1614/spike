@@ -139,6 +139,24 @@ body.touch #emoteBox{bottom:auto;top:56px}
 /* iletişim (08i): PİNG / TELSİZ düğmeleri, TELSİZ / EMOTE kutusu */
 #tbPing{right:214px;bottom:136px;width:46px;height:46px;font-size:10px;border-color:var(--ally);color:var(--ally)}
 #tbRadio{left:max(232px,calc(env(safe-area-inset-left) + 232px))}
+/* izleyici (08j): ◀ ▶ oyuncu, SERBEST KAMERA, ▲ ▼ (yalnızca izlerken görünür) · killcam sırasında butonlar soluk */
+.tb.sp{width:62px;height:62px;font-size:22px;border-color:#b9c3cf;color:#e6ebf0}
+#tbSpNext{right:max(26px,env(safe-area-inset-right));bottom:30px;width:78px;height:78px;font-size:28px}
+#tbSpPrev{right:122px;bottom:38px}
+#tbSpFree{right:12px;top:auto;bottom:122px;height:38px;border-color:var(--gold);color:var(--gold)}
+#tbSpUp{right:206px;bottom:96px;width:52px;height:52px;font-size:18px} #tbSpDn{right:206px;bottom:30px;width:52px;height:52px;font-size:18px}
+body.kcam #touch .tb{opacity:.3}
+body.spec #btnPauseCam{display:none}
+.lbspec{margin:2px 0 10px;padding:8px 10px;background:rgba(185,195,207,.06);border-left:3px solid #b9c3cf}
+.lbspec .lbsh{font-size:12px;letter-spacing:.2em;color:#b9c3cf;margin-bottom:6px}
+.lbspec .lbsl{display:flex;flex-wrap:wrap;gap:6px}
+.lbspec .spc{font-size:13px;padding:4px 9px;background:rgba(255,255,255,.06);display:inline-flex;gap:8px;align-items:center}
+.lbspec .spc.me{outline:1px solid var(--gold)} .lbspec .spc .kick{cursor:pointer;color:var(--dim)} .lbspec .spc .kick:hover{color:var(--red)}
+.lbspec .none{font-size:12px;color:var(--dim)}
+.lbspec button{width:auto;margin:8px 0 0;padding:7px 14px;font-size:12px;letter-spacing:.12em}
+#lbChatLog .tsp{color:#b9c3cf}
+.spjoin{width:100%;margin-top:10px} .spnote{margin-top:6px;font-size:11px;line-height:1.45}
+#endWait{margin-top:10px;font-size:12px;line-height:1.4}
 #emoteBox .cbtabs{margin:0 0 6px;flex-wrap:nowrap}
 #emoteBox .cbtabs button{width:auto;min-width:0;flex:1;flex-direction:row;padding:6px 10px;font-size:11px;letter-spacing:.14em}
 #emoteBox .cbr{display:grid;grid-template-columns:repeat(5,112px);gap:6px}
@@ -565,6 +583,11 @@ button.mvc.top .mvn{color:var(--teal)}
   <div class="tb xs ic" id="tbFull" data-act="full" title="Tam ekran">⛶</div>
   <div class="tb" id="tbPing" data-act="ping" title="Ping · iki kez: tehlike">PİNG</div>
   <div class="tb xs" id="tbRadio" data-act="radio" title="Hızlı telsiz">TELSİZ</div>
+  <div class="tb sp" id="tbSpPrev" data-act="spPrev" title="Önceki oyuncu">◀</div>
+  <div class="tb sp" id="tbSpNext" data-act="spNext" title="Sonraki oyuncu">▶</div>
+  <div class="tb xs" id="tbSpFree" data-act="spFree" title="Serbest kamera">SERBEST KAMERA</div>
+  <div class="tb sp" id="tbSpUp" data-act="spUp" title="Yukarı">▲</div>
+  <div class="tb sp" id="tbSpDn" data-act="spDn" title="Aşağı">▼</div>
 </div>
 <div id="tedBar" class="hidden">
   <div class="tedh"><b id="tedSel">BİR BUTONA DOKUN</b><span>Sürükle: taşı · Kaydırıcı: boyut</span></div>
@@ -625,6 +648,8 @@ button.mvc.top .mvn{color:var(--teal)}
     <input id="inCode" maxlength="8" placeholder="ÖRN: K7M2Q" style="width:100%;text-transform:uppercase;font-size:24px;letter-spacing:.3em" autocomplete="off">
     <div id="joinStatus" class="note" style="margin-top:10px;line-height:1.5"></div>
     <div class="row-btn"><button data-back="scr-play" class="ghost">GERİ</button><button id="btnConnect" class="primary">BAĞLAN</button></div>
+    <button id="btnConnectSpec" class="ghost wide spjoin">👁 İZLEYİCİ OLARAK KATIL</button>
+    <div class="note spnote">İzleyiciler maç başladıktan sonra da katılabilir (en fazla 6). Oynamazlar; iki takımı da izler, takip ya da serbest kamera kullanırlar.</div>
     <div class="netlink">Farklı ağlardan bağlanamıyor musunuz? <a href="#" data-netcfg>Bağlantı ayarları (TURN)</a></div>
   </div>
 </div>
@@ -638,6 +663,7 @@ button.mvc.top .mvn{color:var(--teal)}
       <div class="t0"><h3>TAKIM 1 · İLK YARI SALDIRAN</h3><div id="lbTeam0"></div></div>
       <div class="t1"><h3>TAKIM 2 · İLK YARI SAVUNAN</h3><div id="lbTeam1"></div></div>
     </div>
+    <div id="lbSpec" class="lbspec"></div>
     <div class="grid2">
       <div><label>TAKIM BOYUTU</label><select id="lbSize"><option value="1">1v1</option><option value="2">2v2</option><option value="3">3v3</option><option value="4">4v4</option><option value="5" selected>5v5</option></select></div>
       <div><label>BOT ZORLUĞU</label><select id="lbDiff"><option value="kolay">Kolay</option><option value="normal" selected>Normal</option><option value="zor">Zor</option></select></div>
@@ -655,7 +681,7 @@ button.mvc.top .mvn{color:var(--teal)}
     <div class="note" id="lbPak"></div>
     <div id="lbNet" class="netstat"></div>
     <div id="lbHostCtl" class="row-btn"><button id="btnLobbyLeave" class="ghost">ODAYI KAPAT</button><button id="btnLobbyStart" class="primary">MAÇI BAŞLAT</button></div>
-    <div id="lbWait" class="row-btn"><button data-back="scr-play" class="ghost">AYRIL</button><div class="note" style="flex:2;align-self:center">Host'un maçı başlatması bekleniyor...</div></div>
+    <div id="lbWait" class="row-btn"><button data-back="scr-play" class="ghost">AYRIL</button><div class="note" id="lbWaitT" style="flex:2;align-self:center">Host'un maçı başlatması bekleniyor...</div></div>
   </div>
 </div>
 
@@ -970,6 +996,8 @@ button.mvc.top .mvn{color:var(--teal)}
     <div class="setrow"><span>KALİTE</span><div class="seg" id="stGfx"><button data-v="low">DÜŞÜK</button><button data-v="mid">ORTA</button><button data-v="high">YÜKSEK</button></div></div>
     <div class="note">Düşük: daha akıcı (düşük çözünürlük, dekor yok) · Yüksek: en net görüntü</div>
     <div class="setrow"><span>GÖRÜŞ AÇISI</span><input type="range" id="fovR" min="75" max="115" step="1" value="100"><b id="fovV">100°</b></div>
+    <div class="setrow"><span>KILLCAM (ÖLDÜRENİN GÖZÜNDEN TEKRAR)</span><button id="stKc" class="tog">AÇIK</button></div>
+    <div class="note">Ölünce seni öldürenin gözünden son saniyelerin kısa tekrarı. Herhangi bir tuş, tık, dokunuş ya da kolda ✕ / ○ atlar.</div>
     <div class="setrow"><span>HUD BOYUTU</span><input type="range" id="hudR" min="0.75" max="1.3" step="0.05" value="1"><b id="hudV">100%</b></div>
     <div class="setrow"><span>RENK KÖRLÜĞÜ MODU</span><div class="seg cbseg" id="stCb"><button data-v="">KAPALI</button><button data-v="d">KIRMIZI-YEŞİL<small>DÖTERANOPİ</small></button><button data-v="p">KIRMIZI-YEŞİL<small>PROTANOPİ</small></button><button data-v="t">MAVİ-SARI<small>TRİTANOPİ</small></button></div></div>
     <div class="note cbnote"><span><b>TAKIMIN</b><i class="cbA"></i></span><span><b>RAKİP</b><i class="cbE"></i></span><span>Rakip ve takım renkleri: karakter şeridi, isimler, mini harita, öldürme akışı, skor.</span></div>
@@ -1029,6 +1057,8 @@ button.mvc.top .mvn{color:var(--teal)}
     <div id="endGems"></div>
     <div id="endMvp"></div>
     <table id="endTable"></table>
+    <button id="btnEndLobby" class="primary hidden">LOBİYE DÖN</button>
+    <div id="endWait" class="note hidden"></div>
     <button id="btnEndMenu" class="primary">ANA MENÜ</button>
   </div>
 </div>
@@ -3079,7 +3109,13 @@ function chatSend(text) {
   else hostChat(G.myId, text);
 }
 function hostChat(id, text) {
-  const p = S && S.pmap[id]; text = chatClean(text); if (!p || !text) return;
+  const p = S && S.pmap[id]; text = chatClean(text);
+  if (!p && text && typeof specIsId === 'function' && specIsId(id)) { // izleyici: herkese, 👁 ile (06d)
+    const sp = specList().find(q => q.id === id), now = performance.now(); NET._sct = NET._sct || {};
+    if (now - (NET._sct[id] || 0) < 600) return; NET._sct[id] = now;
+    emit({ k: 'chat', id, n: sp.name, tm: -1, sp: 1, m: text }); return;
+  }
+  if (!p || !text) return;
   const now = performance.now(); if (now - (p._chatT || 0) < 600) return; p._chatT = now;
   emit({ k: 'chat', id, n: p.name.replace(' (BOT)', ''), tm: p.team, m: text });
   if (typeof frOn === 'function' && frOn()) modEvent({ e: 'chat', id, text }); // mod sohbet komutları (08d)
@@ -3092,14 +3128,14 @@ function lobbyChatSend(text) {
 }
 function lobbyChatHost(id, text) {
   text = chatClean(text); if (!text || !NET.lobby) return;
-  const p = NET.lobby.players.find(q => q.id === id); if (!p) return;
+  const p = NET.lobby.players.find(q => q.id === id), sp = p ? null : (NET.lobby.specs || []).find(q => q.id === id); if (!p && !sp) return; // izleyiciler de yazar (06d)
   const now = performance.now(); NET._lct = NET._lct || {}; if (now - (NET._lct[id] || 0) < 500) return; NET._lct[id] = now;
-  const m = { t: 'lchat', id, n: p.name, tm: p.team, m: text };
+  const m = p ? { t: 'lchat', id, n: p.name, tm: p.team, m: text } : { t: 'lchat', id, n: sp.name, tm: 0, sp: 1, m: text };
   broadcast(m); lobbyChatAdd(m);
 }
 function lobbyChatAdd(m) {
   NET.lchat = NET.lchat || [];
-  NET.lchat.push({ id: m.id, n: String(m.n || '').slice(0, 16), tm: m.tm ? 1 : 0, m: chatClean(m.m) });
+  NET.lchat.push({ id: m.id, n: String(m.n || '').slice(0, 16), tm: m.tm ? 1 : 0, sp: m.sp ? 1 : 0, m: chatClean(m.m) });
   if (NET.lchat.length > 60) NET.lchat.shift();
   if (typeof uiRenderLobbyChat === 'function') uiRenderLobbyChat();
   try { AU.play('click'); } catch (e) { }
@@ -5347,6 +5383,7 @@ function recordHistory() {
   for (const p of S.players) m[p.id] = [p.x, p.y];
   HIST.push({ t: S.time, m });
   if (HIST.length > 50) HIST.shift();
+  kcRecord(); // killcam tamponu, 20 Hz (07k)
 }
 /* Gecikme telafisi: atıcının ekranda gördüğü andaki pozisyonlar */
 function rewindMap(rt) {
@@ -8319,13 +8356,14 @@ function netShutdown() {
   try { VC.reset(); } catch (e) { }
   NET.vs = {}; NET.lchat = [];
   NET.mode = 'off'; NET.lastSnap = 0; NET.peer = null; NET.conns = {}; NET.conn = null; NET.lobby = null; NET.sel = null; NET.selTimer = null; NET.haveOff = false;
+  NET.spec = false; NET.selOn = false; NET.roster = null; // izleyici (06d)
 }
 
 /* ---------------- HOST ---------------- */
 function hostCreate(name, onReady, onErr) {
   if (!netAvailable()) { onErr('PeerJS kütüphanesi yüklenemedi (internet bağlantısı gerekli).'); return; }
   NET.mode = 'host'; G.myId = 'h'; NET.pc = 0; pakReset(); pakAddSaved();
-  NET.lobby = { players: [{ id: 'h', name, team: 0, bot: false, uid: FR.uid, cos: SHOP.cos() }], cfg: { teamSize: 5, fill: true, diff: 'normal', map: 0, ff: true }, inGame: false };
+  NET.lobby = { players: [{ id: 'h', name, team: 0, bot: false, uid: FR.uid, cos: SHOP.cos() }], specs: [], cfg: { teamSize: 5, fill: true, diff: 'normal', map: 0, ff: true }, inGame: false };
   if (!rtcAvailable()) { onErr(netBlockedMsg('Bu tarayıcı WebRTC desteklemiyor.')); return; }
   let opened = false, failed = false;
   const fail = msg => { if (opened || failed) return; failed = true; clearTimeout(to); NET.pendingFail = null; onErr(msg); };
@@ -8365,7 +8403,7 @@ function hostCreate(name, onReady, onErr) {
   if (NET.sigTimer) clearInterval(NET.sigTimer);
   NET.sigTimer = setInterval(hostReconnect, 3000);
 }
-function lobbyView() { const L = NET.lobby; return { players: L.players, cfg: L.cfg, code: NET.code, vs: NET.vs || {}, pub: !!L.pub, autoIn: L.autoAt ? Math.max(0, (L.autoAt - Date.now()) / 1000) : 0, mv: L.mv || {} }; }
+function lobbyView() { const L = NET.lobby; return { players: L.players, specs: (L.specs || []).map(s => ({ id: s.id, name: s.name })), cfg: L.cfg, code: NET.code, vs: NET.vs || {}, pub: !!L.pub, autoIn: L.autoAt ? Math.max(0, (L.autoAt - Date.now()) / 1000) : 0, mv: L.mv || {}, inGame: !!L.inGame, sel: !!NET.sel }; }
 function broadcastLobby() { broadcast({ t: 'lobby', lobby: lobbyView() }); if (typeof uiRenderLobby === 'function') uiRenderLobby(); }
 function hostRecv(conn, d) {
   if (!d || typeof d !== 'object') return;
@@ -8373,7 +8411,9 @@ function hostRecv(conn, d) {
   if (d instanceof ArrayBuffer) { vcHostAudio(conn, d); return; } // sesli sohbet paketi
   switch (d.t) {
     case 'hello': {
-      if (NET.lobby.inGame || NET.sel) { netSend(conn, { t: 'deny', why: 'Oyun zaten başladı.' }); setTimeout(() => conn.close(), 300); return; }
+      if (conn._pid) return; // bağlantı başına bir kez
+      if (d.spec) { hostSpecJoin(conn, d); break; } // İZLEYİCİ: maç sürerken de katılabilir (06d)
+      if (NET.lobby.inGame || NET.sel) { netSend(conn, { t: 'deny', why: 'Oyun zaten başladı — izleyici olarak katılabilirsin.' }); setTimeout(() => conn.close(), 300); return; }
       if (NET.lobby.players.length >= 10) { netSend(conn, { t: 'deny', why: 'Oda dolu (10/10).' }); setTimeout(() => conn.close(), 300); return; }
       const id = 'p' + (++NET.pc);
       conn._pid = id; NET.conns[id] = conn;
@@ -8387,7 +8427,8 @@ function hostRecv(conn, d) {
       break;
     }
     case 'ping': netSend(conn, { t: 'pong', c: d.c }); break;
-    case 'pk0': case 'pk1': pakRecv(conn, d); break; // istemcinin yüklediği içerik (06b)
+    case 'pk0': case 'pk1': if (!conn._spec) pakRecv(conn, d); break; // istemcinin yüklediği içerik (06b) · izleyici yükleyemez
+    case 'spec': if (conn._pid) hostSpecSet(conn._pid, !!d.on); break; // lobide oyuncu ↔ izleyici (06d)
     case 'vt': if (conn._pid) vcHostSet(conn._pid, d.vm ? 1 : 0, d.vt ? 1 : 0); break;
     case 'chat': if (G.running && S && conn._pid) hostChat(conn._pid, d.m); break;
     case 'lchat': if (conn._pid) lobbyChatHost(conn._pid, d.m); break;
@@ -8442,6 +8483,7 @@ function hostDrop(conn) {
   if (NET.vs) delete NET.vs[id];
   setTimeout(vcBroadcastDir, 50);
   try { conn.close(); } catch (e) { }
+  if (hostSpecDrop(id)) return; // izleyici ayrıldı (06d)
   if (G.running && S && S.pmap[id]) {
     const p = S.pmap[id];
     p.ctrl = 'bot'; p.isBot = true; p.ai = newAI(p); p.name = p.name + ' (BOT)';
@@ -8529,7 +8571,7 @@ function buildRoster(humans, cfg) {
 }
 function launchGame(roster, cfg) {
   G.mode = NET.mode === 'host' ? 'host' : 'sp';
-  G.cfg = cfg;
+  G.cfg = cfg; NET.roster = NET.mode === 'host' ? roster : null; // geç gelen izleyiciye gönderilir (06d)
   createGame(roster, cfg);
   for (const id in (NET.vs || {})) if (S.pmap[id]) { S.pmap[id].vm = NET.vs[id].vm; S.pmap[id].vt = NET.vs[id].vt; }
   if (NET.mode === 'host') { for (const id in NET.conns) { NET.conns[id]._snPrev = null; NET.conns[id]._evq = []; } NET.lobby.inGame = true; NET.lobby.autoAt = 0; try { PUB.beat(); } catch (e) { } broadcast({ t: 'start', roster, cfg }); vcBroadcastDir(); }
@@ -8564,7 +8606,8 @@ function makeSnapshot() {
     np: S.npcs ? S.npcs.map(n => [n.id, n.k, r1(n.x), r1(n.y), Math.ceil(n.hp || 0)]) : 0, nk: pakMeta(S.npcK),
     am: S.arena ? { m: S.arena.m, sc: S.arena.sc.map(r1), z: S.arena.z, zi: S.arena.zi, zt: r1(S.arena.zt), own: S.arena.own, win: S.arena.win } : 0,
     mr: rulesSnap(), // maç kuralları: uzatma, taktik mola, oylama (03e)
-    sy: spraySnap() // duvardaki spreyler (03f): geç gelen anlık görüntüde de görünür
+    sy: spraySnap(), // duvardaki spreyler (03f): geç gelen anlık görüntüde de görünür
+    sv: specCount() // izleyici sayısı (skor tablosu, 06d)
   };
 }
 function netHostUpdate(dt) {
@@ -8613,7 +8656,7 @@ function netHostUpdate(dt) {
 /* ---------------- İSTEMCİ ---------------- */
 const NAT_MSG = 'Oda bulundu ama host ile bağlantı kurulamadı (NAT / güvenlik duvarı engeli — farklı ağlarda sık olur). ' +
   'Çözüm: ana menü → BAĞLANTI AYARLARI\'ndan ücretsiz bir TURN sunucusu ekleyin (host\'un eklemesi genelde yeterli) ve odayı yeniden kurup tekrar deneyin.';
-function clientJoin(code, name, onOk, onErr, onStatus) {
+function clientJoin(code, name, onOk, onErr, onStatus, spec) { // spec: izleyici olarak katıl (06d)
   if (!netAvailable()) { onErr('PeerJS kütüphanesi yüklenemedi (internet bağlantısı gerekli).'); return; }
   code = String(code || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
   if (code.length < 4) { onErr('Geçerli bir oda kodu gir.'); return; }
@@ -8656,10 +8699,10 @@ function clientJoin(code, name, onOk, onErr, onStatus) {
       pc.addEventListener('iceconnectionstatechange', h); h();
     };
     watchIce();
-    c.on('open', () => { if (!mine()) return; stage = 'hello'; st('Bağlandı, lobiye giriliyor…'); netSend(c, { t: 'hello', name, uid: FR.uid, cos: SHOP.cos() }); });
+    c.on('open', () => { if (!mine()) return; stage = 'hello'; st('Bağlandı, lobiye giriliyor…'); netSend(c, { t: 'hello', name, uid: FR.uid, cos: SHOP.cos(), spec: spec ? 1 : 0 }); });
     c.on('data', d => {
       if (NET.conn !== c) return;
-      if (d && d.t === 'welcome') { if (done) return; done = true; NET.connecting = false; clearTimeout(to); NET.pendingFail = null; G.myId = d.id; pakReset(); onOk(); setTimeout(pakUploadSaved, 300); }
+      if (d && d.t === 'welcome') { if (done) return; done = true; NET.connecting = false; clearTimeout(to); NET.pendingFail = null; G.myId = d.id; NET.spec = !!d.spec; pakReset(); onOk(); if (!d.spec) setTimeout(pakUploadSaved, 300); }
       else if (d && d.t === 'deny') { NET.denyWhy = String(d.why || '').slice(0, 140); fail(d.why); return; } // maçtayken: bağlantı kapanınca bu sebep gösterilir
       clientRecv(d);
     });
@@ -8737,10 +8780,13 @@ function clientRecv(d) {
   if (!d || typeof d !== 'object') return;
   if (d instanceof ArrayBuffer) { const pk = vxParse(d); if (pk) VC.play(pk.id, pk.data); return; } // sesli sohbet paketi
   switch (d.t) {
-    case 'lobby': NET.lobby = d.lobby; NET.lobby._at = performance.now(); if (typeof uiRenderLobby === 'function') uiRenderLobby(); break;
-    case 'sel': NET.sel = d.sel; uiRenderSelect(d.sel); break;
+    case 'lobby': NET.lobby = d.lobby; NET.lobby._at = performance.now(); NET.spec = specIsId(G.myId); NET.selOn = !!NET.lobby.sel; if (typeof uiRenderLobby === 'function') uiRenderLobby(); break;
+    case 'sel': if (NET.spec) { if (!NET.selOn) { NET.selOn = true; uiRenderLobby(); } break; } NET.sel = d.sel; uiRenderSelect(d.sel); break; // izleyici ajan seçmez: lobide bekler
+    case 'relobby': clientBackToLobby(); break; // maç sonu: host herkesi lobiye döndürdü (06d)
+    case 'lnote': uiToast(String(d.m || '').slice(0, 120), true); break;
     case 'start':
-      NET.sel = null; G.mode = 'client'; G.cfg = d.cfg;
+      NET.sel = null; NET.selOn = false; G.mode = 'client'; G.cfg = d.cfg; NET.spec = !d.roster.some(r => r.id === G.myId); // kadroda değilsem izleyiciyim
+      kcReset();
       if (d.cfg.mode === 'pk') pkLoadMap(1, d.cfg.pkSeed); else loadMap(d.cfg.map || 0);
       S = newState(d.cfg);
       if (d.cfg.mode === 'pk') S.pk = { bk: (PKMAP.brk || []).map(() => 3), fin: {}, winner: null, champ: null, t0: 0, ord: [] };
@@ -8775,6 +8821,7 @@ function clientApplySnap(d) {
     if (s.pk && PKMAP) { S.pk = Object.assign(S.pk || {}, { bk: s.pk.bk || [], fin: s.pk.fin || {}, winner: s.pk.w, champ: s.pk.c, t0: s.pk.t0 }); pkBroken.fill(0); (s.pk.bk || []).forEach((h, n) => { if (h <= 0 && PKMAP.brk[n] !== undefined) pkBroken[PKMAP.brk[n]] = 1; }); }
   }
   if (S.cfg && s.ff !== undefined) S.cfg.ff = !!s.ff;
+  S.specN = s.sv | 0; // izleyici sayısı (06d)
   S.time = s.tm; S.phase = s.ph; S.phaseT = s.pt; S.round = s.rd; S.score = s.sc; S.swapped = !!s.sw; S.matchWinner = s.mw; S.lastResult = s.res;
   if (s.mr) rulesApply(s.mr); // olaylardan önce (03e)
   // konumu değişmeyen uzak oyuncular için de interpolasyon geçmişine nokta ekle
@@ -8822,6 +8869,7 @@ function clientApplySnap(d) {
   if ('hl' in d || !S.heal) S.heal = (MAPDATA.heal || []).map((h, i) => ({ id: h.id, x: h.x, y: h.y, cd: s.hl && s.hl[i] ? 1 : 0 }));
   if (hasTw) { S.twalls = s.tw; tgrid.fill(0); for (const w of S.twalls) for (const i of w.tiles) tgrid[i] = w.id; }
   if ('sy' in d) sprayApply(s.sy); // spreyler (03f)
+  kcRecord(); // killcam tamponu: bu anlık görüntünün konumları (07k)
   for (const ev of s.ev) handleEvent(ev);
   if (prevPhase !== S.phase && S.phase === 'buy') LOCALFIRE.mag = null;
 }
@@ -9102,6 +9150,109 @@ function banVote(agent) {
 function banLock() {
   if (NET.mode === 'client') netSend(NET.conn, { t: 'banlock' }); else banApplyLock(G.myId);
 }
+
+/* =====================================================================
+   06d · İZLEYİCİLER (çok oyunculu) + MAÇ SONU LOBİYE DÖNÜŞ
+   · İzleyici oyuncu yuvası almaz (lobide NET.lobby.specs, en fazla 6), takımları / bot doldurmayı
+     etkilemez, maç başladıktan sonra da katılabilir (oyuncular katılamaz). Host anlık görüntüleri
+     ona da gönderir; S.pmap'te olmadığı için girdileri ('in') ve eylemleri ('act': ateş, ping, oy,
+     telsiz…) host'ta reddedilir, takıma özel olaylar ona gitmez, maçta sesli sohbet ona açılmaz.
+     Lobi sohbeti ve maçta yazılı sohbet (herkese, 👁 ile) serbesttir.
+   · Lobide oyuncu ↔ izleyici geçişi: {t:'spec', on} (yalnızca lobide, host değil).
+   · Açık sunucu eşleşmesi izleyici almaz (PUB.quickJoin oyuncu olarak bağlanır).
+   · MAÇ SONU: host LOBİYE DÖN deyince odadaki herkes (izleyiciler dahil) aynı odanın lobisine
+     döner ({t:'relobby'}); ANA MENÜ odadan çıkarır (eskisi gibi).
+   ===================================================================== */
+const SPEC_MAX = 6;
+function specList() { return (NET.lobby && NET.lobby.specs) || []; }
+function specIsId(id) { return specList().some(s => s.id === id); }
+/* izleyici sayısı: host lobiden, istemci maçta anlık görüntüden (sv) */
+function specCount() {
+  if (NET.mode === 'host') return specList().length;
+  if (NET.mode === 'client') return G.running && S ? S.specN | 0 : specList().length;
+  return 0;
+}
+/* host: izleyici olarak katılma isteği ('hello' + spec) */
+function hostSpecJoin(conn, d) {
+  const L = NET.lobby; if (!L.specs) L.specs = [];
+  if (L.specs.length >= SPEC_MAX) { netSend(conn, { t: 'deny', why: 'İzleyici yeri dolu (' + SPEC_MAX + '/' + SPEC_MAX + ').' }); setTimeout(() => conn.close(), 300); return; }
+  const id = 'p' + (++NET.pc), name = String(d.name || 'İzleyici').slice(0, 16);
+  conn._pid = id; conn._spec = true; NET.conns[id] = conn;
+  L.specs.push({ id, name, uid: String(d.uid || '').replace(/[^A-Za-z0-9]/g, '').slice(0, 40), cos: cosClean(d.cos) });
+  netSend(conn, { t: 'welcome', id, spec: 1 });
+  setTimeout(() => pakSendAll(conn), 300); // odadaki özel NPC içerikleri (06b): izleyici de görür
+  broadcastLobby();
+  setTimeout(vcBroadcastDir, 400);
+  uiToast(name + ' izleyici olarak katıldı');
+  if (G.running && S && NET.roster) { // maç sürüyor: hemen izlemeye başlar (ilk anlık görüntü tam)
+    conn._snPrev = null; conn._evq = []; conn._kf = 0; conn._last = performance.now() + 20000;
+    netSend(conn, { t: 'start', roster: NET.roster, cfg: G.cfg, spec: 1 });
+  }
+}
+/* host: lobide oyuncu ↔ izleyici */
+function hostSpecSet(id, on) {
+  const L = NET.lobby, c = NET.conns[id];
+  if (!L || !c || L.inGame || NET.sel || id === 'h') return;
+  if (!L.specs) L.specs = [];
+  if (on) {
+    const p = L.players.find(q => q.id === id); if (!p) return;
+    if (L.specs.length >= SPEC_MAX) { netSend(c, { t: 'lnote', m: 'İzleyici yeri dolu (' + SPEC_MAX + '/' + SPEC_MAX + ').' }); return; }
+    L.players = L.players.filter(q => q !== p);
+    L.specs.push({ id, name: p.name, uid: p.uid, cos: p.cos });
+    if (L.mv) delete L.mv[id]; // harita oyu sayılmaz
+    c._spec = true;
+  } else {
+    const s = L.specs.find(q => q.id === id); if (!s) return;
+    if (L.players.length >= 10) { netSend(c, { t: 'lnote', m: 'Oda dolu (10/10).' }); return; }
+    L.specs = L.specs.filter(q => q !== s);
+    const t0 = L.players.filter(p => p.team === 0).length, t1 = L.players.filter(p => p.team === 1).length;
+    L.players.push({ id, name: s.name, team: t0 < t1 ? 0 : 1, bot: false, uid: s.uid, cos: s.cos });
+    c._spec = false;
+  }
+  broadcastLobby();
+}
+/* host: izleyici ayrıldı (hostDrop) */
+function hostSpecDrop(id) {
+  const L = NET.lobby; if (!L || !specIsId(id)) return false;
+  const s = L.specs.find(q => q.id === id);
+  L.specs = L.specs.filter(q => q.id !== id);
+  broadcastLobby();
+  if (s) uiToast(s.name + ' (izleyici) ayrıldı');
+  return true;
+}
+/* lobide: izleyici ol / oyuncu ol (istemci) */
+function specRequest(on) { if (NET.mode === 'client' && NET.conn) netSend(NET.conn, { t: 'spec', on: on ? 1 : 0 }); }
+
+/* ---------- MAÇ SONU: herkes aynı odanın lobisine ---------- */
+function hostBackToLobby() {
+  if (NET.mode !== 'host' || !NET.lobby) return;
+  const L = NET.lobby;
+  if (G.running) uiEndGame();
+  L.inGame = false; L.autoAt = 0; L.mv = {};
+  // maçta ayrılanlar (yerine bot geçenler, oylamayla atılanlar) lobiden çıkar
+  L.players = L.players.filter(p => p.id === 'h' || (NET.conns[p.id] && !NET.conns[p.id]._spec));
+  L.specs = (L.specs || []).filter(s => NET.conns[s.id]);
+  for (const id in NET.conns) { const c = NET.conns[id]; c._snPrev = null; c._evq = []; c._last = performance.now() + 5000; }
+  NET.roster = null;
+  broadcast({ t: 'relobby' });
+  broadcastLobby();
+  try { PUB.beat(); } catch (e) { } // açık sunucu listesinde yeniden "lobide"
+  uiShow('scr-lobby'); uiRenderLobby();
+  uiToast('Herkes lobiye döndü');
+}
+function clientBackToLobby() {
+  if (NET.mode !== 'client') return;
+  if (G.running) uiEndGame();
+  NET.sel = null; NET.selOn = false; NET.full = {}; NET.npl = {};
+  uiShow('scr-lobby'); if (NET.lobby) uiRenderLobby();
+  uiToast('Lobiye dönüldü — host yeni maçı başlatabilir');
+}
+
+Object.assign(EN_EXACT, {
+  'İzleyici yeri dolu (6/6).': 'Spectator slots are full (6/6).', 'Oyun zaten başladı — izleyici olarak katılabilirsin.': 'The game has already started — you can join as a spectator.',
+  'Herkes lobiye döndü': 'Everyone is back in the lobby', 'Lobiye dönüldü — host yeni maçı başlatabilir': 'Back in the lobby — the host can start a new match'
+});
+Object.assign(EN_FRAG, { ' izleyici olarak katıldı': ' joined as a spectator', ' (izleyici) ayrıldı': ' (spectator) left' });
 
 /* =====================================================================
    07a · WEBGL MOTORU (harici kütüphane yok)
@@ -10509,7 +10660,7 @@ function projHeight(pr) {
   return 52 - f * 42 + Math.sin(f * Math.PI) * 45;
 }
 function drawWorldDynamic(v, me, t) {
-  const mt = me ? me.team : 0;
+  const mt = perspTeam(me, v), all = specOn(); // izleyici: cesetler, bomba, mayın, taret her zaman görünür
   if (PKMAP) drawPkDynamic(t, me);
   if (arOn()) arDrawWorld(me, t);
   if (S.npcs) drawNpcs(t); // serbest mod NPC'leri (07h)
@@ -10563,13 +10714,13 @@ function drawWorldDynamic(v, me, t) {
   for (const c of S.corpses) {
     if (kfxHides(c.id)) continue; // öldürme efekti oynuyor (07i)
     const ally = c.team === mt;
-    if (!ally && !(v.alive && losClear(v.x, v.y, c.x, c.y, true))) continue;
+    if (!ally && !all && !(v.alive && losClear(v.x, v.y, c.x, c.y, true))) continue;
     drawCorpse(c, ally);
   }
   // bomba
   const sp = S.bomb;
   if (sp.state === 'planted' || sp.state === 'dropped') {
-    const show = sp.state === 'planted' || (me && sideOf(me.team) === 'atk') || (v.alive && losClear(v.x, v.y, sp.x, sp.y, true));
+    const show = sp.state === 'planted' || all || (me && sideOf(me.team) === 'atk') || (v.alive && losClear(v.x, v.y, sp.x, sp.y, true));
     if (show) {
       const ang = ((sp.x * 0.0137 + sp.y * 0.0071) % 1) * TAU;
       drawC4(sp.x, 0.5, sp.y, ang, 0, 1.25, sp.state, t, 1);
@@ -10582,7 +10733,7 @@ function drawWorldDynamic(v, me, t) {
   // reboot kartları (yerde dönen kart) ve istasyon ışıkları
   for (const c of S.cards || []) {
     if (c.carrier) continue;
-    const o = S.pmap[c.owner], ac = o ? (AGCOL[o.agent] || COL.white) : COL.white, tc2 = me && c.team === mt ? COL.ally : COL.enemy;
+    const o = S.pmap[c.owner], ac = o ? (AGCOL[o.agent] || COL.white) : COL.white, tc2 = (me || all) && c.team === mt ? COL.ally : COL.enemy;
     const bob = Math.sin(t * 3 + c.id) * 4;
     Q('box', c.x, 26 + bob, c.y, t * 2 + c.id, 0, 2, 26, 18, [0.95, 0.97, 1, 1], { em: [tc2[0] * 0.35, tc2[1] * 0.35, tc2[2] * 0.35] });
     Q('box', c.x, 29 + bob, c.y, t * 2 + c.id, 0, 2.4, 10, 10, [ac[0], ac[1], ac[2], 1], { em: [ac[0] * 0.5, ac[1] * 0.5, ac[2] * 0.5] });
@@ -10598,15 +10749,15 @@ function drawWorldDynamic(v, me, t) {
   });
   // cihazlar
   for (const d of S.deps) {
-    const ally = me && d.team === mt;
+    const ally = (me || all) && d.team === mt;
     if (d.type === 'mine') {
-      if (!ally && !(v.alive && dist(v.x, v.y, d.x, d.y) < 110 && losClear(v.x, v.y, d.x, d.y, true))) continue;
+      if (!ally && !all && !(v.alive && dist(v.x, v.y, d.x, d.y) < 110 && losClear(v.x, v.y, d.x, d.y, true))) continue;
       Q('cyl', d.x, 2, d.y, 0, 0, 18, 4, 18, hexRGB('#3a3220'));
       const blink = d.trig > 0 ? (t * 20 % 1 < 0.5) : (t * 2 % 1 < 0.2);
       Q('sphere', d.x, 5, d.y, 0, 0, 5, 5, 5, blink ? [1, 0.25, 0.3, 1] : [0.35, 0.28, 0.15, 1], { em: blink ? [1, 0.2, 0.2] : ZERO3 });
       if (ally && d.arm <= 0) Q('ring', d.x, 1, d.y, 0, 0, 116, 1, 116, [1, 0.82, 0.4, 0.25], { add: true, lit: 0 });
     } else if (d.type === 'turret') {
-      if (!ally && !(v.alive && losClear(v.x, v.y, d.x, d.y, true))) continue;
+      if (!ally && !all && !(v.alive && losClear(v.x, v.y, d.x, d.y, true))) continue;
       Q('cyl', d.x, 9, d.y, 0, 0, 20, 18, 20, hexRGB('#3b3420'));
       Q('box', d.x, 24, d.y, d.aim, 0, 16, 12, 14, hexRGB('#d9b75c'), { em: [0.15, 0.1, 0] });
       Q('box', d.x + Math.cos(d.aim) * 12, 25, d.y + Math.sin(d.aim) * 12, d.aim, 0, 14, 3.5, 3.5, hexRGB('#222'));
@@ -10672,7 +10823,7 @@ function drawWorldDynamic(v, me, t) {
   // alanlar
   for (const a of S.areas) {
     const f = clamp(Math.min(a.t / 0.6, (a.dur - a.t) / 0.25), 0, 1);
-    const enemy = me && a.team !== mt;
+    const enemy = (me || all) && a.team !== mt;
     switch (a.type) {
       case 'smoke': {
         const r = a.r * smokeScale(a) * 2;
@@ -10777,10 +10928,11 @@ function fxFromEvent(ev, me) {
     case 'puff': addFx({ type: 'glow', x: ev.x, y: 20, z: ev.y, r: 50, c: hexRGB(ev.c || '#888888'), t: 0.6, dur: 0.6 }); break;
   }
 }
-function drawFX(dt) {
-  for (let i = FX.length - 1; i >= 0; i--) {
-    const f = FX[i]; f.t -= dt;
-    if (f.t <= 0) { FX.splice(i, 1); continue; }
+function drawFX(dt, L) {
+  L = L || FX; // killcam tekrarı kendi efekt listesini çizer (07k)
+  for (let i = L.length - 1; i >= 0; i--) {
+    const f = L[i]; f.t -= dt;
+    if (f.t <= 0) { L.splice(i, 1); continue; }
     const k = f.t / f.dur;
     switch (f.type) {
       case 'tracer': {
@@ -10847,7 +10999,7 @@ function camCycle() {
 function render3D(dt, me, v) {
   const t = S ? S.time : UIS.menuT, asp = W / H;
   let ex, ey, ez, yaw, pitch;
-  const scoped = me && me.alive && v === me && me.scoped;
+  const scoped = (me && me.alive && v === me && me.scoped) || (!!v && v !== me && v.alive && v.scoped && (KC.rend || specOn())); // killcam / izleyici: izlenen oyuncunun dürbünü
   const cc = S && CINE.on ? cineCam(dt) : null;
   if (cc) { ex = cc.x; ey = cc.y; ez = cc.z; yaw = cc.yaw; pitch = cc.pitch; CAM.on = true; } // sinematik giriş kamerası
   else if (S) {
@@ -10904,25 +11056,26 @@ function render3D(dt, me, v) {
   }
   if (S) {
     drawWorldDynamic(v, me, t);
-    const mt = me ? me.team : 0;
+    const mt = perspTeam(me, v), spc = specOn();
     for (const p of S.players) {
       if (!p.alive || (p === v && !CAM.on)) continue;
       const ally = p.team === mt;
       if (cc) { if (p !== me || Math.hypot(p.x - cc.x, p.y - cc.z) > 190) drawCharacter(p, ally ? 'ally' : 'enemy', 1, false, t); continue; } // sinematikte herkes görünür (kameranın yaklaştığı kendi karakterin hariç)
       if (PKMAP) { drawCharacter(p, p === me ? 'ally' : 'enemy', 1, false, t); continue; } // parkur: yarışçıların hepsi her zaman görünür
+      if (spc) { drawCharacter(p, ally ? 'ally' : 'enemy', p.st.invis > 0 ? 0.35 : 1, false, t); continue; } // izleyici: iki takım da her zaman görünür (08j)
       if (ally) { drawCharacter(p, 'ally', p.st.invis > 0 ? 0.35 : 1, false, t); continue; }
       if (v && v !== me && v.team === p.team) { drawCharacter(p, 'enemy', p.st.invis > 0 ? 0.35 : 1, false, t); continue; } // rakibi izlerken onun takımı görünür
       const seen = v.alive ? visibleFPS(v, p) : losClear(v.x, v.y, p.x, p.y);
       if (seen) drawCharacter(p, 'enemy', 1, false, t);
       else if (p.st.reveal > 0) drawCharacter(p, 'enemy', 1, true, t);
     }
-    drawFX(dt);
+    if (KC.rend) kcDrawFX(dt); else drawFX(dt); // killcam: tekrarın atış izleri (07k)
     commDraw3D(me, v, t, dt); // pingler, spreyler, duvardan vuruş delikleri (07j)
-    drawKillFx(me, v);
-    if (v.alive && !CAM.on) drawViewmodel(v, dt, t);
+    if (!KC.rend) drawKillFx(me, v);
+    if (v.alive && !CAM.on && !v.fc) drawViewmodel(v, dt, t); // serbest izleyici kamerasında silah yok
   }
   glFlush();
-  if (S && v.alive) glFlushViewmodel(asp);
+  if (S && v.alive && !v.fc) glFlushViewmodel(asp);
 }
 
 /* =====================================================================
@@ -10974,7 +11127,7 @@ function buildMinimap() {
 }
 function viewer() {
   const me = S.pmap[G.myId];
-  if (!me) return S.players[0];
+  if (!me) return specOn() ? specViewer() : S.players[0]; // izleyici: takip edilen oyuncu ya da serbest kamera (08j)
   if (me.alive) return me;
   const pool = specPool(me);
   let sp = G.spec ? S.pmap[G.spec] : null;
@@ -10996,7 +11149,7 @@ function showMsg(big, small, col, dur) {
   if (big) UIS.banner = { big, small: small || '', col: col || PAL.white, t: dur || 2.6, dur: dur || 2.6 };
   else if (small) { UIS.msgs.push({ text: small, col: col || PAL.white, t: 2.6 }); if (UIS.msgs.length > 4) UIS.msgs.shift(); }
 }
-function myTeam() { const me = S && S.pmap[G.myId]; return me ? me.team : 0; }
+function myTeam() { const me = S && S.pmap[G.myId]; return me ? me.team : specOn() ? perspTeam(null, viewer()) : 0; } // izleyici: takip edilenin takımı
 function traceCol(w) { return w && w.trace && w.trace[0] === '#' ? hexRGB(w.trace) : [0.8, 0.9, 1, 1]; }
 
 /* ---------------- OLAYLAR (host anında, istemci snapshot ile) ---------------- */
@@ -11012,6 +11165,7 @@ function handleEvent(ev) {
       const shp = S.pmap[ev.id], sk = shp && shp.wsk && WSK[shp.wsk] && ev.w !== 'turret' ? WSK[shp.wsk] : null;
       const skc = sk ? (sk.rb ? rbCol(S.time * 3 + (ev.x + ev.y) * 0.001) : hexRGB(sk.c[2])) : null;
       const h1 = ev.z || 52, h2 = ev.z2 === undefined ? 40 : ev.z2, rail = ev.w === 'railgun';
+      kcShot(ev); // killcam tamponu (07k)
       addFx({ type: 'tracer', x: ev.x, y: ev.y, h: h1, x2: ev.x2, y2: ev.y2, h2, c: skc || traceCol(w), w: (rail ? 4.2 : ev.w === 'operator' ? 2.4 : 1.1) * (sk ? 1.35 : 1), t: rail ? 0.5 : sk ? 0.14 : 0.09, dur: rail ? 0.5 : sk ? 0.14 : 0.09 });
       if (sk) { // kendi atışında iz, kameranın dibinden değil biraz ileriden başlar (ekranı kaplamasın)
         const L = dist(ev.x, ev.y, ev.x2, ev.y2), off = fromViewer && !CAM.on ? Math.min(90, L * 0.4) : 0, f0 = L > 1 ? off / L : 0;
@@ -11054,6 +11208,7 @@ function handleEvent(ev) {
     case 'sw': {
       const sp = S.pmap[ev.id];
       if (sp) sp._sw = 0.32;
+      kcShot(ev, true);
       const vw = viewer();
       if (vw && vw.id === ev.id && !(ev.id === G.myId && G.mode === 'client')) { VM.swing = 1; VM.swingHeavy = !!ev.h; }
       if (!(ev.id === G.myId && G.mode === 'client')) AU.play('sword', ev.x, ev.y, 1, ev.id === G.myId);
@@ -11093,6 +11248,7 @@ function handleEvent(ev) {
       }
       if (ev.v === G.myId) { UIS.deathBy = ev.a; G.spec = null; }
       cmbOnKill(ev);
+      kcOnKill(ev); // KILLCAM: ölen bensem birazdan öldürenin gözünden tekrar (07k)
       kfxOnKill(ev); // öldürme efekti (07i)
       const v = S.pmap[ev.v];
       if (v) addFx({ type: 'ring', x: v.x, y: v.y, r0: 10, r1: 50, c: v.team === myTeam() ? COL.ally : COL.enemy, t: 0.5, dur: 0.5 });
@@ -11109,7 +11265,7 @@ function handleEvent(ev) {
     }
     case 'chat':
       if (ev.tmo !== undefined && me && me.team !== ev.tmo) break; // telsiz: yalnızca takım (03f)
-      UIS.chat.push({ id: ev.id, n: ev.n, tm: ev.tm, m: ev.m, r: ev.r | 0, t: 10 }); if (UIS.chat.length > 40) UIS.chat.shift();
+      UIS.chat.push({ id: ev.id, n: ev.n, tm: ev.tm, m: ev.m, r: ev.r | 0, sp: ev.sp ? 1 : 0, t: 10 }); if (UIS.chat.length > 40) UIS.chat.shift();
       AU.play(ev.r ? 'radio' : 'click');
       break;
     case 'ping': case 'spr': commEvent(ev, me); break; // ping / sprey (07j)
@@ -11123,7 +11279,7 @@ function handleEvent(ev) {
       showMsg(ev.big, ev.small, ev.big ? PAL.gold : PAL.white);
       break;
     case 'round': {
-      kfxClear(); commRound(); // pingler, delikler, (istemci) spreyler
+      kfxClear(); commRound(); kcRound(); // pingler, delikler, (istemci) spreyler, killcam
       const side = me ? sideOf(me.team) : 'atk';
       if (arOn()) { // arena modları: tek uzun raunt
         const m = arMode();
@@ -11136,6 +11292,7 @@ function handleEvent(ev) {
       if (ev.n === MATCH_ROUNDS) setTimeout(() => showMsg(null, S && Math.abs(S.score[0] - S.score[1]) === 1 ? 'SON RAUNT! · 10–10 OLURSA UZATMA' : 'SON RAUNT!', PAL.gold), 900);
       const sideTxt = side === 'atk' ? 'SALDIRI — Bombayı A veya B bölgesine kur' : 'SAVUNMA — Bölgeleri koru, bombayı imha et';
       if (ev.ot) showMsg(ev.gd ? 'ALTIN RAUNT' : 'UZATMA ' + ev.ot + ' / ' + OT_GOLD, (ev.gd ? 'BU RAUNDU KAZANAN MAÇI ALIR' : 'TARAFLAR DEĞİŞTİ · HERKESE ¤' + OT_CREDITS + ' · İKİ FARK ATAN KAZANIR') + ' · ' + (side === 'atk' ? 'SALDIRI' : 'SAVUNMA'), PAL.gold, 3.5); // uzatma (03e)
+      else if (!me && specOn()) showMsg('RAUNT ' + ev.n + ' / ' + MATCH_ROUNDS, 'İZLEYİCİ MODU · iki takımı da izliyorsun', PAL.gold, 3); // izleyici (08j)
       else showMsg('RAUNT ' + ev.n + ' / ' + MATCH_ROUNDS, sideTxt, side === 'atk' ? PAL.red : PAL.teal, 3);
       AU.play('round'); G.spec = null; UIS.deathBy = undefined; UIS.pings.length = 0; cmbReset();
       LOOK.yaw = side === 'atk' ? -Math.PI / 2 : Math.PI / 2; LOOK.pitch = 0;
@@ -11150,6 +11307,7 @@ function handleEvent(ev) {
       break;
     }
     case 'rend': {
+      if (!me && specOn()) { specRoundEnd(ev); break; } // izleyici: hangi takım kazandı (08j)
       const win = ev.w === myTeam();
       if (ev.r === 'arena') { const dr = ev.w === -1; showMsg(dr ? 'BERABERE' : win ? 'MAÇI KAZANDINIZ' : 'MAÇI KAYBETTİNİZ', ev.why || '', dr ? PAL.gold : win ? PAL.teal : PAL.red, 4); AU.play(win || dr ? 'win' : 'lose'); break; }
       showMsg(win ? 'RAUNDU KAZANDINIZ' : 'RAUNDU KAYBETTİNİZ', REASONS[ev.r] || '', win ? PAL.teal : PAL.red, 4);
@@ -11182,13 +11340,16 @@ function computeTeamSeen(me) {
 /* ---------------- ANA ÇİZİM ---------------- */
 function render(dt) {
   if (!S) return;
-  const me = S.pmap[G.myId], v = viewer();
+  const me = S.pmap[G.myId];
+  if (!me && specOn()) specTick(dt); // izleyici: serbest kamera hareketi (08j)
+  const v = viewer();
   UIS.shake = Math.max(0, UIS.shake - dt * 25);
+  kcTick(dt, me); // killcam: bekleme / ilerleme (07k)
   computeTeamSeen(me);
   // host: sabit 60 Hz simülasyon adımları arasında mermileri ileri taşıyarak çiz (yüksek Hz ekranlarda akıcı)
   const ex = G.mode !== 'client' && typeof simAcc === 'number' ? Math.min(simAcc, SIM_DT) : 0;
   if (ex > 0) for (const pr of S.proj) { pr._ox = pr.x; pr._oy = pr.y; pr.x += pr.vx * ex; pr.y += pr.vy * ex; }
-  try { if (GLX.ok) render3D(dt, me, v); }
+  try { if (GLX.ok && !(KC.on && kcRender3D(dt, me))) render3D(dt, me, v); } // killcam: öldürenin gözünden tekrar
   finally { if (ex > 0) for (const pr of S.proj) { pr.x = pr._ox; pr.y = pr._oy; } }
   if (ctx.reset) ctx.reset(); // sızan save/clip durumları birikmesin (nişangâh kaybolma hatası)
   ctx.setTransform(HUD_DPR, 0, 0, HUD_DPR, 0, 0); ctx.clearRect(0, 0, W, H); ctx.globalAlpha = 1;
@@ -11196,7 +11357,7 @@ function render(dt) {
   else { // HUD BOYUTU (08g): tuval ölçeklenir, yerleşim W/H ölçeğe bölünerek yapılır (oranlar ve ekran konumları aynı kalır)
     const k = hudScale(), W0 = W, H0 = H;
     if (k !== 1) { HUD_K = k; W = W0 / k; H = H0 / k; ctx.setTransform(HUD_DPR * k, 0, 0, HUD_DPR * k, 0, 0); }
-    try { drawHUD(dt, me, v); } finally { W = W0; H = H0; HUD_K = 1; }
+    try { if (KC.on) drawKillcamHUD(dt, me); else drawHUD(dt, me, v); } finally { W = W0; H = H0; HUD_K = 1; }
   }
   bombBeeps(dt); footstepSounds(dt, v);
 }
@@ -11334,17 +11495,19 @@ function drawMinimap(me, v) {
   }
   if (arOn()) arDrawMinimap(P, s, me);
   if (frOn()) frDrawMinimap(P);
-  const mt = me ? me.team : 0;
+  const spc = !me && specOn(), mt = spc ? perspTeam(null, v) : me ? me.team : 0; // izleyici: iki takım da, takip edilen beyaz
   for (const p of S.players) {
     if (!p.alive) continue;
-    const [px, py] = P(p.x, p.y);
-    if (p.team === mt) {
-      circle(px, py, p.id === G.myId ? 4.5 : 3.5, p.id === G.myId ? '#fff' : TC.a);
-      ctx.strokeStyle = p.id === G.myId ? '#fff' : TC.a; ctx.lineWidth = 1.5; ctx.beginPath(); const pa = p.id === G.myId && p.alive ? LOOK.yaw : p.ang; ctx.moveTo(px, py); ctx.lineTo(px + Math.cos(pa) * 8, py + Math.sin(pa) * 8); ctx.stroke();
+    const [px, py] = P(p.x, p.y), self = spc ? p === v : p.id === G.myId;
+    if (p.team === mt || spc) {
+      const col = self ? '#fff' : p.team === mt ? TC.a : TC.e;
+      circle(px, py, self ? 4.5 : 3.5, col);
+      ctx.strokeStyle = col; ctx.lineWidth = 1.5; ctx.beginPath(); const pa = p.id === G.myId && p.alive ? LOOK.yaw : p.ang; ctx.moveTo(px, py); ctx.lineTo(px + Math.cos(pa) * 8, py + Math.sin(pa) * 8); ctx.stroke();
     } else if (UIS.teamSeen.has(p.id)) circle(px, py, 3.5, TC.e);
   }
+  if (spc && v && v.fc) { const [px, py] = P(v.x, v.y); ctx.strokeStyle = PAL.gold; ctx.lineWidth = 1.5; ctx.strokeRect(px - 4, py - 4, 8, 8); } // serbest kamera
   const sp = S.bomb;
-  if (sp.state === 'planted' || (sp.state === 'dropped' && me && sideOf(me.team) === 'atk')) { const [px, py] = P(sp.x, sp.y); drawBombIcon(px, py, 5, S.time * 3 % 1 < 0.5); }
+  if (sp.state === 'planted' || (sp.state === 'dropped' && ((me && sideOf(me.team) === 'atk') || spc))) { const [px, py] = P(sp.x, sp.y); drawBombIcon(px, py, 5, S.time * 3 % 1 < 0.5); }
   // reboot istasyonları ve takım kartları
   (MAPDATA.reboot || []).forEach((r, i) => {
     const [px, py] = P(r.x, r.y), cd = S.rb[i] && S.rb[i].cd > 0;
@@ -11617,6 +11780,7 @@ function drawCenterMsgs(dt) {
 }
 
 function drawHUD(dt, me, v) {
+  if (!me && specOn()) { drawSpecHUD(dt, v); return; } // izleyici (08j)
   if (PKMAP && pkOn()) { drawPkHUD(dt, me, v); return; }
   UIS.topR = 0; UIS.topB = 0;
   drawScreenFX(dt, me, v);
@@ -11699,8 +11863,8 @@ function drawChat(dt, me) {
   ctx.save();
   for (let i = shown.length - 1; i >= 0 && y > 240; i--) {
     const c = shown[i], a = CHAT.open ? 1 : Math.min(1, c.t / 1.5);
-    const self = c.id === G.myId, ally = me && c.tm === me.team, col = self ? PAL.gold : ally ? TC.a : TC.e;
-    const name = c.n + ': ', ri = c.r ? 16 : 0, msg = c.r ? tl(c.m) : c.m; // telsiz mesajı: simge + çevrilmiş metin
+    const self = c.id === G.myId, ally = me && c.tm === me.team, col = self ? PAL.gold : c.sp ? '#b9c3cf' : ally ? TC.a : TC.e;
+    const name = (c.sp ? '👁 ' : '') + c.n + ': ', ri = c.r ? 16 : 0, msg = c.r ? tl(c.m) : c.m; // telsiz mesajı: simge + çevrilmiş metin · izleyici: göz simgesi
     ctx.font = 'bold 14px ' + FONT; const nw = ctx.measureText(name).width + ri;
     ctx.font = 'normal 14px ' + FONT; const lines = wrapText(msg, maxW - nw);
     const bh = lines.length * 19 + 6; y -= bh + 3;
@@ -11868,6 +12032,7 @@ function drawScoreboard(me) {
   const foot = sbFooter(), h = 70 + rows.length * 30 + 20 + (foot ? 22 : 0), y = H / 2 - h / 2;
   panel(x, y, w, h, 0.94);
   txt('SKOR TABLOSU', x + 20, y + 22, 18, PAL.white);
+  { const n = specCount(); if (n) { ctx.font = 'bold 18px ' + FONT; txt('👁 ' + n + ' İZLEYİCİ', x + 34 + ctx.measureText(tl('SKOR TABLOSU')).width, y + 23, 12, '#b9c3cf'); } } // izleyici sayısı (06d)
   txt(S.score[mt] + ' — ' + S.score[1 - mt], x + w - 20, y + 22, 18, PAL.gold, 'right');
   const hd = sbHeader(mt); if (hd) txt(hd, x + w / 2 + 20, y + 22, 12, PAL.gold, 'center'); // kalan taktik mola + uzatma (08h)
   if (foot) txt(foot, x + w / 2, y + h - 16, 11, PAL.dim, 'center', 'normal'); // oyuncu atma oylaması nereden açılır
@@ -13428,6 +13593,243 @@ Object.assign(EN_EXACT, {
 Object.assign(EN_FRAG, { ' · DUVARDAN': ' · WALLBANG', 'KALAN CAN: ': 'HP LEFT: ' });
 
 /* =====================================================================
+   07k · KILLCAM: ölünce, seni öldürenin GÖZÜNDEN son saniyelerin tekrarı
+   · Her cihaz son ~5 sn'yi 20 Hz halka tamponda tutar (tipli diziler, kare başına bellek ayırmaz):
+     host / tek oyunculuda simülasyondan (recordHistory), istemcide gelen anlık görüntülerden.
+     Kare: konum, yükseklik, bakış (yatay / dikey), canlı / eğik / dürbün, yuva ve silahlar + atış olayları.
+   · Ölünce ~0,8 sn sonra ~3,5 sn'lik tekrar: kamera öldürenin gözünde (silahı elinde), öldüren atışta
+     hafif ağır çekim, "seni öldüren" kartı (ad, unvan, silah, kalan can). Sonra normal izleme ekranı.
+   · Tekrar yalnızca ÇİZİMDE: oyuncu alanları çizim boyunca kayıttaki değerlerle değiştirilir, hemen
+     geri yüklenir — simülasyon, ağ ve canlı oyuncular etkilenmez.
+   · Herhangi bir tuş / tık / dokunuş / kolda ✕ ya da ○ hemen atlar. AYARLAR → KILLCAM (spk_kc).
+   · PARKUR'da yok; arena modlarında yalnızca yeniden doğuş beklemesine sığarsa (kısaltılmış).
+   ===================================================================== */
+const KC_N = 100, KC_C = 24, KC_F = 9, KC_HZ = 0.05, KC_SLOW = 0.35, KC_SW = 0.32;
+const KC_W = Object.keys(WEAPONS), KC_WI = {}; KC_W.forEach((k, i) => { KC_WI[k] = i + 1; }); // silah → sıra (0: yok)
+const KC_SAVE = ['x', 'y', 'jz', 'ang', 'pitch', 'alive', 'crouch', 'scoped', 'slot', 'primary', 'secondary', 'spd', 'reloadT', 'switchT', '_sw'];
+const KC_NONE = [];
+const KC = {
+  cfg: true,
+  T: new Float64Array(KC_N), D: new Float32Array(KC_N * KC_C * KC_F), n: 0, head: 0, last: -1e9, col: new Map(),
+  shots: [], swT: new Map(),
+  pend: null, on: false, rend: false, t: 0, t0: 0, t1: 0, tD: 0, rate: 1, slow: false, killer: null, d: null, fx: [],
+  sv: [], svN: 0, kv: null, cps: [], oc: null, op: null, view: { x: 0, y: 0, h: 0, a: 0, p: 0, sc: false }
+};
+try { KC.cfg = localStorage.getItem('spk_kc') !== '0'; } catch (e) { }
+
+/* ---------- kayıt ---------- */
+function kcReset() { KC.n = 0; KC.head = 0; KC.last = -1e9; KC.col.clear(); KC.shots.length = 0; KC.swT.clear(); KC.pend = null; kcStop(); }
+function kcCol(id) { let c = KC.col.get(id); if (c === undefined) { c = KC.col.size; if (c >= KC_C) return -1; KC.col.set(id, c); } return c; }
+function kcOldest() { return KC.n ? KC.T[(KC.head - KC.n + KC_N) % KC_N] : 0; }
+/* bir kare (host: recordHistory her adımda çağırır, 20 Hz'e seyreltilir · istemci: her anlık görüntüde) */
+function kcRecord() {
+  if (!S || pkOn()) return;
+  if (S.time < KC.last - 1) { KC.n = 0; KC.head = 0; } // zaman geri gitti: yeni maç
+  if (S.time - KC.last < KC_HZ - 1e-4) return;
+  KC.last = S.time;
+  const f = KC.head, o = f * KC_C * KC_F, D = KC.D;
+  KC.T[f] = S.time;
+  for (let c = 0; c < KC_C; c++) D[o + c * KC_F + 5] = -1; // bu karede yok
+  for (const p of S.players) {
+    const c = kcCol(p.id); if (c < 0) continue;
+    const k = o + c * KC_F;
+    D[k] = p.x; D[k + 1] = p.y; D[k + 2] = p.jz || 0; D[k + 3] = p.ang || 0; D[k + 4] = p.pitch || 0;
+    D[k + 5] = (p.alive ? 1 : 0) | (p.crouch ? 2 : 0) | (p.scoped ? 4 : 0);
+    D[k + 6] = p.slot | 0; D[k + 7] = KC_WI[p.primary] || 0; D[k + 8] = KC_WI[p.secondary] || 0;
+  }
+  KC.head = (f + 1) % KC_N; if (KC.n < KC_N) KC.n++;
+}
+/* atış ve kılıç olayları (handleEvent 'sh' / 'sw') */
+function kcShot(ev, sw) {
+  if (!S || pkOn()) return;
+  const L = KC.shots;
+  L.push(sw ? { t: S.time, id: ev.id, sw: 1, h: ev.h ? 1 : 0 } : { t: S.time, id: ev.id, x: +ev.x, y: +ev.y, z: +ev.z || 52, x2: +ev.x2, y2: +ev.y2, z2: ev.z2 === undefined ? 40 : +ev.z2, w: ev.w });
+  let k = 0; while (k < L.length && (L[k].t < S.time - 6 || L.length - k > 240)) k++;
+  if (k) L.splice(0, k);
+}
+
+/* ---------- başlatma / durdurma ---------- */
+/* 'kill' olayı (savaş raporundan sonra): ölen bensem tekrar ~0,8 sn sonra başlar */
+function kcOnKill(ev) {
+  if (!S || ev.v !== G.myId) return;
+  KC.pend = null; kcStop();
+  if (!KC.cfg || pkOn() || PKMAP || S.phase === 'over' || !ev.a || ev.a === ev.v || !S.pmap[ev.a] || !S.pmap[G.myId]) return;
+  let wait = 0.8, av = 3.5;
+  if (arOn()) { wait = 0.5; av = Math.min(3.5, (AR_RESPAWN[arMode()] || 3) - wait - 0.25); if (av < 1.2) return; } // yeniden doğuşa sığmalı
+  const r = UIS.deathRep && UIS.deathRep.a === ev.a ? UIS.deathRep : null;
+  KC.pend = { w: wait, av, tD: S.time, a: ev.a, d: { w: ev.w, hs: ev.hs ? 1 : 0, wb: ev.wb ? 1 : 0, hp: ev.ah | 0, rec: r ? r.rec : null } };
+}
+function kcStart() {
+  const P = KC.pend; KC.pend = null;
+  if (!S || !P || !KC.n || !KC.col.has(P.a)) return false;
+  const slow = P.av >= 3, post = clamp(S.time - P.tD, 0, 0.4);
+  const span = slow ? P.av - 0.3 / KC_SLOW + 0.3 : P.av; // oyun süresi (ağır çekim penceresi ±0,15 sn)
+  const t1 = P.tD + post, t0 = Math.max(kcOldest(), t1 - span);
+  if (t1 - t0 < 0.8) return false; // kayıt yok sayılacak kadar kısa
+  KC.on = true; KC.t = KC.t0 = t0; KC.t1 = t1; KC.tD = P.tD; KC.killer = P.a; KC.d = P.d; KC.slow = slow; KC.rate = 1;
+  KC.fx.length = 0; KC.swT.clear();
+  VM.kick = 0; VM.flash = 0; VM.swap = 0; VM.swing = 0; VM.lastW = null;
+  document.body.classList.add('kcam');
+  return true;
+}
+function kcStop(skipped) {
+  if (!KC.on) return;
+  KC.on = false; KC.fx.length = 0; KC.rend = false;
+  VM.kick = 0; VM.flash = 0; VM.swing = 0;
+  document.body.classList.remove('kcam');
+  if (skipped) KC.pend = null;
+}
+function kcSkip() { if (KC.on || KC.pend) { KC.pend = null; kcStop(true); return true; } return false; }
+function kcRound() { KC.pend = null; kcStop(); }
+/* klavye (08_ui onKeyDown): her tuş atlar · ESC / duraklat / sohbet atlar ve kendi işini de yapar · ses tuşu atlamaz */
+function kcKey(e) {
+  if (kbIs(e, 'mute')) return false;
+  kcSkip();
+  if (e.code === 'Escape' || kbIs(e, 'pause') || kbIs(e, 'chat')) return false;
+  e.preventDefault(); return true;
+}
+/* her kare (render başında): bekleme, ilerleme, ağır çekim, olaylar */
+function kcTick(dt, me) {
+  if (KC.pend) {
+    if (!me || me.alive || !S || S.phase === 'over' || !KC.cfg) KC.pend = null;
+    else if (!(UI.pauseOpen && G.mode === 'sp')) { KC.pend.w -= dt; if (KC.pend.w <= 0) kcStart(); } // tek oyunculu duraklatma menüsünde bekler
+  }
+  if (!KC.on) return;
+  if (!me || me.alive || !S || S.phase === 'over' || !KC.cfg || !G.running) { kcStop(); return; }
+  if (UI.pauseOpen && G.mode === 'sp') { KC.rate = 0; return; }
+  KC.rate = KC.slow && Math.abs(KC.t - KC.tD) < 0.15 ? KC_SLOW : 1;
+  const a = KC.t; KC.t = Math.min(KC.t1, KC.t + dt * KC.rate);
+  for (const s of KC.shots) if (s.t > a && s.t <= KC.t) kcEvFx(s);
+  if (KC.t >= KC.t1 - 1e-6) kcStop();
+}
+function kcEvFx(s) {
+  const own = s.id === KC.killer;
+  if (s.sw) { KC.swT.set(s.id, s.t); if (own) { VM.swing = 1; VM.swingHeavy = !!s.h; AU.play('sword', null, null, 0.6, true); } return; }
+  const w = WEAPONS[s.w], rail = s.w === 'railgun', L = KC.fx;
+  if (L.length > 120) L.splice(0, L.length - 120);
+  L.push({ type: 'tracer', x: s.x, y: s.y, h: s.z, x2: s.x2, y2: s.y2, h2: s.z2, c: traceCol(w), w: rail ? 4.2 : s.w === 'operator' ? 2.4 : 1.1, t: rail ? 0.5 : 0.09, dur: rail ? 0.5 : 0.09 });
+  L.push({ type: 'impact', x: s.x2, y: s.y2, h: s.z2, t: 0.2, dur: 0.2 });
+  if (own) { VM.kick = Math.min(1, VM.kick + (w && w.dmg > 100 ? 1 : 0.45)); VM.flash = 0.05; if (w) AU.play(w.snd, null, null, 0.55, true); }
+  else L.push({ type: 'muzzle', x: s.x, y: s.y, h: s.z, t: 0.06, dur: 0.06 });
+}
+
+/* ---------- çizim: kayıttaki değerleri geçici olarak uygula ---------- */
+function kcFrame(t) {
+  const n = KC.n; if (!n) return null;
+  let lo = 0;
+  for (let i = n - 1; i >= 0; i--) if (KC.T[(KC.head - n + i + KC_N) % KC_N] <= t) { lo = i; break; }
+  const a = (KC.head - n + lo + KC_N) % KC_N, b = lo + 1 < n ? (KC.head - n + lo + 1 + KC_N) % KC_N : a;
+  const ta = KC.T[a], tb = KC.T[b];
+  KC._f = b !== a && tb > ta ? clamp((t - ta) / (tb - ta), 0, 1) : 0; KC._dt = tb - ta;
+  KC._a = a; KC._b = b; return true;
+}
+function kcBegin() {
+  if (!S || !kcFrame(KC.t)) return false;
+  const D = KC.D, f = KC._f, dt = KC._dt, oa = KC._a * KC_C * KC_F, ob = KC._b * KC_C * KC_F;
+  let i = 0;
+  KC.rend = true;
+  for (const p of S.players) {
+    const sv = KC.sv[i] || (KC.sv[i] = {}); i++;
+    for (let j = 0; j < KC_SAVE.length; j++) sv[KC_SAVE[j]] = p[KC_SAVE[j]];
+    sv.p = p;
+    const c = KC.col.get(p.id);
+    if (c === undefined || D[oa + c * KC_F + 5] < 0) { p.alive = false; continue; }
+    const ka = oa + c * KC_F, kb0 = ob + c * KC_F, kb = D[kb0 + 5] < 0 ? ka : kb0;
+    const xa = D[ka], ya = D[ka + 1], xb = D[kb], yb = D[kb + 1], jump = Math.abs(xb - xa) + Math.abs(yb - ya) > 160;
+    p.x = jump ? (f < 0.5 ? xa : xb) : xa + (xb - xa) * f; p.y = jump ? (f < 0.5 ? ya : yb) : ya + (yb - ya) * f;
+    p.jz = jump ? D[f < 0.5 ? ka + 2 : kb + 2] : D[ka + 2] + (D[kb + 2] - D[ka + 2]) * f;
+    p.ang = D[ka + 3] + angDiff(D[ka + 3], D[kb + 3]) * f; p.pitch = D[ka + 4] + (D[kb + 4] - D[ka + 4]) * f;
+    const kk = f < 0.5 ? ka : kb, fl = D[kk + 5];
+    p.alive = !!(fl & 1); p.crouch = !!(fl & 2); p.scoped = !!(fl & 4);
+    p.slot = D[kk + 6] | 0; p.primary = KC_W[(D[kk + 7] | 0) - 1] || null; p.secondary = KC_W[(D[kk + 8] | 0) - 1] || null;
+    p.spd = dt > 0 && !jump ? Math.hypot(xb - xa, yb - ya) / dt : 0;
+    p.reloadT = 0; p.switchT = 0;
+    const st = KC.swT.get(p.id); p._sw = st !== undefined && KC.t - st < KC_SW ? KC_SW - (KC.t - st) : 0;
+  }
+  KC.svN = i;
+  // tekrarın o anında canlı olanların cesedi gizlenir · mermi / yetenek topları çizilmez (canlı konumlarındalar)
+  KC.cps.length = 0; for (const c of S.corpses) { const p = S.pmap[c.id]; if (!p || !p.alive) KC.cps.push(c); }
+  KC.oc = S.corpses; S.corpses = KC.cps; KC.op = S.proj; S.proj = KC_NONE;
+  KC.kv = S.pmap[KC.killer] || null;
+  return !!KC.kv;
+}
+function kcEnd() {
+  for (let i = 0; i < KC.svN; i++) { const sv = KC.sv[i], p = sv.p; if (!p) continue; for (let j = 0; j < KC_SAVE.length; j++) p[KC_SAVE[j]] = sv[KC_SAVE[j]]; sv.p = null; }
+  KC.svN = 0;
+  if (S && KC.oc) S.corpses = KC.oc; if (S && KC.op) S.proj = KC.op;
+  KC.oc = KC.op = null; KC.rend = false;
+}
+/* render (07c): tekrar çizildiyse true */
+function kcRender3D(dt, me) {
+  let ok = false;
+  try {
+    if (kcBegin()) {
+      const v = KC.kv, V = KC.view;
+      V.x = v.x; V.y = v.y; V.a = v.ang; V.p = v.pitch || 0; V.sc = !!(v.alive && v.scoped); V.alive = !!v.alive;
+      render3D(dt, me, v); V.h = GLX.cam[1]; ok = true;
+    }
+  } finally { kcEnd(); }
+  if (!ok) kcStop();
+  return ok;
+}
+/* tekrarın efektleri (izler ağır çekimde yavaşlar) · canlı efektler yalnızca yaşlanır */
+function kcDrawFX(dt) {
+  drawFX(dt * (KC.rate || 1), KC.fx);
+  for (let i = FX.length - 1; i >= 0; i--) { const f = FX[i]; f.t -= dt; if (f.t <= 0) FX.splice(i, 1); }
+}
+
+/* ---------- ekran katmanı ---------- */
+function kcScope() {
+  const k = HUD_K, SW = W * k, SH = H * k, x = SW / 2, y = SH / 2, R = Math.min(SW, SH) * 0.46;
+  ctx.save(); if (k !== 1) ctx.setTransform(HUD_DPR, 0, 0, HUD_DPR, 0, 0);
+  ctx.fillStyle = '#000'; ctx.beginPath(); ctx.rect(0, 0, SW, SH); ctx.arc(x, y, R, 0, TAU, true); ctx.fill();
+  ctx.strokeStyle = 'rgba(0,0,0,0.9)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x - R, y); ctx.lineTo(x + R, y); ctx.moveTo(x, y - R); ctx.lineTo(x, y + R); ctx.stroke();
+  circle(x, y, 2, PAL.red); ctx.restore();
+}
+function kcSkipHint() { return padOn() ? padGlyph('kcSkip') + ' ' + tl('ATLA') : IS_TOUCH ? 'ATLAMAK İÇİN DOKUN' : 'HERHANGİ BİR TUŞ: ATLA'; }
+function drawKillcamHUD(dt, me) {
+  const k = S.pmap[KC.killer], d = KC.d || {}, V = KC.view, sm = IS_TOUCH ? 0.85 : 1;
+  if (V.sc) kcScope();
+  else if (V.alive) { circle(W / 2, H / 2, 2.2, 'rgba(255,255,255,0.9)', 'rgba(0,0,0,0.6)', 1); }
+  const bh = Math.round(Math.min(H * 0.075, 46));
+  ctx.fillStyle = 'rgba(0,0,0,0.82)'; ctx.fillRect(0, 0, W, bh); ctx.fillRect(0, H - bh, W, bh);
+  const pr = clamp((KC.t - KC.t0) / Math.max(0.01, KC.t1 - KC.t0), 0, 1);
+  ctx.fillStyle = 'rgba(255,255,255,0.12)'; ctx.fillRect(0, H - bh, W, 3); ctx.fillStyle = PAL.red; ctx.fillRect(0, H - bh, W * pr, 3);
+  // KILLCAM etiketi (kayıt ışığı) · ağır çekim · atla ipucu
+  const lx = IS_TOUCH ? tT(14) + 236 : 18, on = (performance.now() / 520) % 1 < 0.62;
+  circle(lx + 6, bh / 2, 5.5, on ? PAL.red : 'rgba(255,70,85,0.35)');
+  txt('KILLCAM', lx + 18, bh / 2, Math.round(19 * sm), PAL.white);
+  ctx.font = 'bold ' + Math.round(19 * sm) + 'px ' + FONT; const kw = ctx.measureText('KILLCAM').width;
+  txt('ÖLDÜRENİN GÖZÜNDEN', lx + 28 + kw, bh / 2 + 1, Math.round(11 * sm), PAL.dim, 'left', 'normal');
+  if (KC.rate > 0 && KC.rate < 1) txt('◷ YAVAŞ ÇEKİM', W / 2, H - bh / 2, Math.round(12 * sm), PAL.gold, 'center');
+  txt(kcSkipHint(), W - (IS_TOUCH ? tT(14) + 150 : 18), bh / 2, Math.round(12 * sm), PAL.dim, 'right');
+  // "seni öldüren" kartı (3a): isim, unvan, silah, kalan can
+  if (k) {
+    const w = Math.min(430, W - 24), h = 62, x = W / 2 - w / 2, y = H - bh - h - (IS_TOUCH ? tT(118) : 14);
+    panel(x, y, w, h, 0.9); drawKillerBand(x, y, w, h, k, d);
+  }
+  drawFeed(dt); drawCenterMsgs(dt); drawChat(dt, me);
+}
+
+/* ---------- ayar ---------- */
+function kcUiRefresh() { const b = $('stKc'); if (!b) return; b.textContent = KC.cfg ? 'AÇIK' : 'KAPALI'; b.classList.toggle('off', !KC.cfg); }
+function kcInit() {
+  const b = $('stKc'); if (!b) return;
+  b.onclick = () => {
+    KC.cfg = !KC.cfg; try { localStorage.setItem('spk_kc', KC.cfg ? '1' : '0'); } catch (e) { }
+    if (!KC.cfg) { KC.pend = null; kcStop(); }
+    kcUiRefresh();
+  };
+  kcUiRefresh();
+}
+Object.assign(EN_EXACT, {
+  'KILLCAM': 'KILLCAM', 'ÖLDÜRENİN GÖZÜNDEN': "KILLER'S VIEW", '◷ YAVAŞ ÇEKİM': '◷ SLOW MOTION', 'ATLAMAK İÇİN DOKUN': 'TAP TO SKIP', 'HERHANGİ BİR TUŞ: ATLA': 'ANY KEY: SKIP',
+  'KILLCAM (ÖLDÜRENİN GÖZÜNDEN TEKRAR)': "KILLCAM (REPLAY FROM THE KILLER'S VIEW)",
+  'Ölünce seni öldürenin gözünden son saniyelerin kısa tekrarı. Herhangi bir tuş, tık, dokunuş ya da kolda ✕ / ○ atlar.':
+    'When you die, a short replay of the last seconds from your killer\'s view. Any key, click, tap or ✕ / ○ on a controller skips it.'
+});
+
+/* =====================================================================
    08 · ARAYÜZ: menüler, lobi, ajan seçimi, mağaza, duraklatma, maç sonu,
         girdi (klavye/fare) ve ana döngü
    ===================================================================== */
@@ -13513,9 +13915,9 @@ function uiNetStatus() {
   if (NET.mode === 'host') {
     const n = Object.keys(NET.conns).length;
     el.innerHTML = (NET.sigOk ? '<b class="ok">● Oda açık</b> — arkadaşların kodla katılabilir.' : '<b class="bad">● Eşleştirme sunucusu bağlantısı koptu</b> — yeniden bağlanılıyor… (bağlı oyuncular etkilenmez)') +
-      ' Bağlı oyuncu: ' + n + '.' + (turnUrls(turnLoad()).length ? ' Özel TURN: açık.' : ' Arkadaşın farklı ağdan bağlanamıyorsa <a href="#" data-netcfg>Bağlantı ayarları</a>.');
+      ' Bağlı oyuncu: ' + (n - specList().length) + '.' + (specList().length ? ' İzleyici: ' + specList().length + '/' + SPEC_MAX + '.' : '') + (turnUrls(turnLoad()).length ? ' Özel TURN: açık.' : ' Arkadaşın farklı ağdan bağlanamıyorsa <a href="#" data-netcfg>Bağlantı ayarları</a>.');
   } else if (NET.mode === 'client') {
-    el.innerHTML = '<b class="ok">● Host\'a bağlı</b>' + (NET.ping ? ' · gecikme ' + NET.ping + ' ms' : '');
+    el.innerHTML = '<b class="ok">● Host\'a bağlı</b>' + (NET.spec ? ' · 👁 izleyicisin' : '') + (NET.ping ? ' · gecikme ' + NET.ping + ' ms' : '');
   } else el.textContent = '';
   bindNetLinks(el);
 }
@@ -13658,6 +14060,7 @@ function uiInit() {
     $('btnMute').textContent = AU.enabled ? 'SESİ KAPAT' : 'SESİ AÇ';
     padUiRefresh(); // oyun kolu (08f)
     prefUiRefresh(); // nişangah, görüş açısı, HUD, renk körlüğü, ses düzeyleri (08g)
+    kcUiRefresh(); // KILLCAM açık / kapalı (07k)
   };
   $('stSound').onclick = () => { AU.setEnabled(!AU.enabled); LS('spk_snd', AU.enabled ? '1' : '0'); uiSettingsRefresh(); };
   $('stMus').onclick = () => { if (MUS.vol > 0.001) { MUS._last = MUS.vol; MUS.setVol(0); } else MUS.setVol(MUS._last || 0.75); LS('spk_mus', MUS.vol); uiSettingsRefresh(); };
@@ -13680,6 +14083,8 @@ function uiInit() {
   padInit(); // oyun kolu: PlayStation / standart kol (08f)
   prefInit(); // görüntü ve ses ayarları (08g)
   rulesInit(); // maç kuralları: oylama kutusu, menü düğmeleri (08h)
+  kcInit(); // KILLCAM ayarı (07k)
+  specInit(); // izleyici: katılma düğmesi, lobi, maç sonu LOBİYE DÖN (08j)
   if (!glok) setTimeout(() => uiToast('WebGL başlatılamadı — tarayıcın 3D grafiği desteklemiyor olabilir.', true), 300);
   try { const n = localStorage.getItem('spk_name'); if (n) $('inName').value = n; } catch (e) { }
   $('btnSP').onclick = () => { AU.init(); AU.resume(); uiShow('scr-sp'); };
@@ -13821,15 +14226,16 @@ function uiInit() {
     AU.resume();
     if (!G.running || !S || IS_TOUCH) return;
     if (CINE.on && e.button === 0) { cineStop(true); if (!isLocked()) lockPointer(true); return; } // tıklama sinematiği atlar
+    if (KC.on) { kcSkip(); if (!isLocked()) lockPointer(true); return; } // tıklama killcam'i atlar (07k)
     if (!isLocked()) {
       lockPointer(true);                 // her tıklamada kilidi (yeniden) iste — doğrudan kullanıcı eylemi içinde
       if (!G.freeMouse) return;          // kilit bekleniyorsa bu tıklama sadece kilitler
     }
     if (e.button === 0) {
       MOUSE.down = true; MOUSE.fp = (MOUSE.fp + 1) | 0;
-      const me = S.pmap[G.myId]; if (me && !me.alive) cycleSpec();
+      const me = S.pmap[G.myId]; if (me && !me.alive) cycleSpec(); else if (!me && specOn()) specCycle(1); // izleyici: sonraki oyuncu
     }
-    if (e.button === 2) MOUSE.right = true;
+    if (e.button === 2) { MOUSE.right = true; if (!S.pmap[G.myId] && specOn()) specCycle(-1); } // izleyici: önceki oyuncu
     if (e.button === 1) { e.preventDefault(); doPing(); } // orta tık: ping
   });
   window.addEventListener('mouseup', e => { if (e.button === 0) MOUSE.down = false; if (e.button === 2) MOUSE.right = false; });
@@ -13903,6 +14309,7 @@ function uiRenderLobby() {
   uiLobbyPub();
   pakUi(); // içerik indirme durumu (06b)
   mvRender(); // harita oylaması kartları (08h)
+  specLobbyRender(); // izleyiciler (08j)
 }
 /* açık sunucu durumu: oyuncu sayısı + otomatik başlama geri sayımı */
 function uiLobbyPub() {
@@ -13920,7 +14327,7 @@ function uiLobbyPub() {
 function uiRenderLobbyChat() {
   const log = $('lbChatLog'); if (!log) return;
   const lines = NET.lchat || [];
-  log.innerHTML = lines.length ? lines.map(c => '<div class="ln"><b class="t' + c.tm + '">' + esc(c.n) + ':</b>' + esc(c.m) + '</div>').join('') : '<div class="ln" style="color:var(--dim)">Lobi sohbeti — mesaj yaz ya da 0\'a basılı tutup konuş.</div>';
+  log.innerHTML = lines.length ? lines.map(c => '<div class="ln"><b class="' + (c.sp ? 'tsp">👁 ' : 't' + c.tm + '">') + esc(c.n) + ':</b>' + esc(c.m) + '</div>').join('') : '<div class="ln" style="color:var(--dim)">Lobi sohbeti — mesaj yaz ya da 0\'a basılı tutup konuş.</div>';
   log.scrollTop = log.scrollHeight;
 }
 /* ---------------- ARKADAŞLAR ---------------- */
@@ -14071,15 +14478,21 @@ function uiStartGame() {
   // host / tek oyunculu: ilk rauntun sinematik girişi (istemcide 'round' olayıyla başlar)
   if (G.mode !== 'client' && S && S.round === 1 && S.phase === 'buy') { if (S.cfg && S.cfg.mode === 'pk') { if (PKMAP) cineStart('pk', pkCineShots()); } else cineStart('match'); }
   document.body.classList.toggle('pk', !!(S && S.cfg && S.cfg.mode === 'pk'));
+  kcReset(); specStart(); // killcam tamponu sıfırlanır (07k) · izleyici kamerası (08j)
 }
-function uiBackToMenu(msg) {
-  const wasOver = S && S.phase === 'over';
+/* maçı yerelde kapat (ağ bağlantısı kalır): ana menüye dönüş ve maç sonu LOBİYE DÖN (06d) ortak */
+function uiEndGame() {
   G.running = false; G.paused = false; S = null; toggleEmote(false); cineStop(false); modStopAll(); npcAudioStop(); if (FRM.open) frMenuToggle(false); rulesUiTick();
-  document.body.classList.remove('pk'); if (PKMAP) loadMap(0); // parkurdan çıkınca menü arka planı normal haritaya döner
+  document.body.classList.remove('pk', 'spec'); if (PKMAP) loadMap(0); // parkurdan çıkınca menü arka planı normal haritaya döner
   if (CHAT.open) chatClose(false); UIS.chat.length = 0;
   document.body.classList.remove('ingame', 'ovl'); $('touch').classList.add('hidden');
   unlockPointer();
   closeBuy(); togglePause(false, true); $('end').classList.add('hidden');
+  kcReset(); SPEC.free = false;
+}
+function uiBackToMenu(msg) {
+  const wasOver = S && S.phase === 'over';
+  uiEndGame();
   if (NET.mode !== 'off') netShutdown();
   uiShow('scr-menu');
   if (msg) uiToast(wasOver ? 'Maç sona erdi.' : msg, !wasOver);
@@ -14207,6 +14620,8 @@ function onKeyDown(e) {
   // bas-konuş (lobide de çalışır)
   if (K('voice')) { if (!e.repeat) VC.keyDown(); return; }
   if (!G.running || !S) return;
+  if (KC.on && !e.repeat && kcKey(e)) return; // KILLCAM: tuş atlar (07k)
+  if (!S.pmap[G.myId] && specOn() && specKeyDown(e)) return; // izleyici tuşları (08j)
   // kamera — birinci şahıs → arkadan → önden
   if (K('cam')) { e.preventDefault(); if (!e.repeat) camCycle(); return; }
   // emote menüsü · menü açıkken 1–6 emote seçer
@@ -14296,6 +14711,11 @@ function setupTouch() {
       case 'drop': if (me && me.hasBomb) { if (G.mode === 'client') netSend(NET.conn, { t: 'act', a: 'drop' }); else dropBomb(me); } break;
       case 'pause': togglePause(true); break;
       case 'full': toggleFullscreen(); break;
+      case 'spNext': specCycle(1); break; // izleyici (08j)
+      case 'spPrev': specCycle(-1); break;
+      case 'spFree': specFreeToggle(); break;
+      case 'spUp': TOUCH.spUp = true; break;
+      case 'spDn': TOUCH.spDn = true; break;
     }
   };
   const btnUp = act => {
@@ -14303,6 +14723,8 @@ function setupTouch() {
     else if (act === 'mic') VC.keyUp();
     else if (act === 'use') TOUCH.use = false;
     else if (act === 'board') UI.board = false;
+    else if (act === 'spUp') TOUCH.spUp = false;
+    else if (act === 'spDn') TOUCH.spDn = false;
     else if (act === 'swap' && TOUCH.swapTm) { clearTimeout(TOUCH.swapTm); TOUCH.swapTm = 0; const me = S && S.pmap[G.myId]; if (me) doSlot(nextSlot(me, 1)); }
   };
   layer.addEventListener('pointerdown', e => {
@@ -14310,6 +14732,7 @@ function setupTouch() {
     if (UI.tedit) { tlDown(e); try { layer.setPointerCapture(e.pointerId); } catch (x) { } return; } // dokunmatik düzen düzenleyicisi (08e)
     if (CINE.on) { cineStop(true); return; } // dokunma sinematiği atlar
     const el = e.target.closest('[data-act]');
+    if (KC.on) { kcSkip(); if (!el || !/^(pause|mic|chat|board|full)$/.test(el.dataset.act)) return; } // dokunma killcam'i atlar (07k)
     const P = { x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, t: performance.now() };
     if (el) { P.role = 'btn'; P.act = el.dataset.act; P.el = el; el.classList.add('on'); btnDown(P.act, el); }
     else if (tlJoyZone(e.clientX)) { // joystick parmağın altında açılır (taraf ve boyut düzenden)
@@ -14343,7 +14766,7 @@ function setupTouch() {
     if (P.role === 'joy') { TOUCH.jx = 0; TOUCH.jy = 0; joy.classList.remove('act'); tlJoyIdle(); knob.style.transform = 'translate(0px,0px)'; }
     else if (P.role === 'btn') { P.el.classList.remove('on'); btnUp(P.act); }
     else if (P.role === 'look' && Math.hypot(e.clientX - P.sx, e.clientY - P.sy) < 8 && performance.now() - P.t < 250) {
-      const me = S && S.pmap[G.myId]; if (me && !me.alive) cycleSpec();
+      const me = S && S.pmap[G.myId]; if (me && !me.alive) cycleSpec(); else if (S && !me && specOn() && !SPEC.free) specCycle(1); // izleyici: dokun → sonraki
     }
   };
   layer.addEventListener('pointerup', end); layer.addEventListener('pointercancel', end);
@@ -14373,7 +14796,7 @@ function updateTouchButtons() {
 }
 function uiGameTick(dt) {
   G._tbT = (G._tbT || 0) - dt;
-  if (G._tbT <= 0) { G._tbT = 0.2; updateTouchButtons(); rulesUiTick(); if (UI.emoteOpen) commRefresh(); } // oylama kutusu + menüdeki kurallar (08h) · telsiz kutusu (08i)
+  if (G._tbT <= 0) { G._tbT = 0.2; updateTouchButtons(); rulesUiTick(); if (UI.emoteOpen) commRefresh(); specUiTick(); } // + izleyici düğmeleri (08j) // oylama kutusu + menüdeki kurallar (08h) · telsiz kutusu (08i)
   inspTick(dt); // silah inceleme: ateş / şarjör / silah değiştirme / nişan iptal eder (07j)
   if (UI.buyOpen) {
     G._buyT = (G._buyT || 0) - dt;
@@ -14387,6 +14810,8 @@ function uiGameTick(dt) {
 function modeOf(v) { return v === 'pk' || v === 'gg' || v === 'sn' || v === 'fr' ? v : 'bomb'; }
 function uiShowEnd() {
   const me = S.pmap[G.myId], mt = me ? me.team : 0, win = S.matchWinner === mt;
+  if (!me && specOn()) { specShowEnd(); return; } // izleyici: tarafsız sonuç, gems yok (08j)
+  endLobbyUi(); // çok oyunculu: host LOBİYE DÖN / istemci bekleme notu (08j)
   closeBuy(); $('endNote').textContent = ''; if (UI.pauseOpen) togglePause(false, true); // teslim menüden onaylanmış olabilir
   if (pkOn()) { // PARKUR: genel sıralama
     profMvp(null);
@@ -14971,8 +15396,11 @@ const KB_ACTS = [
   ['ping', 'PİNG / İŞARET (2 KEZ: TEHLİKE)', 'KeyV'], ['radio', 'HIZLI TELSİZ', 'KeyH'], ['spray', 'SPREY', 'KeyJ'], ['inspect', 'SİLAHI İNCELE', 'KeyI'],
   ['board', 'SKOR TABLOSU', 'Tab'], ['cam', 'KAMERA', 'F3'], ['pause', 'DURAKLAT', 'KeyP'], ['mute', 'SESİ AÇ / KAPAT', 'KeyM'],
   // maç kuralları (08h): taktik mola, teslim oylaması (iki kez bas), oy ver
-  ['tmo', 'TAKTİK MOLA İSTE', 'KeyY'], ['vsur', 'TESLİM OYLAMASI (2 KEZ BAS)', 'KeyU'], ['vyes', 'OY: EVET', 'KeyK'], ['vno', 'OY: HAYIR', 'KeyL']
+  ['tmo', 'TAKTİK MOLA İSTE', 'KeyY'], ['vsur', 'TESLİM OYLAMASI (2 KEZ BAS)', 'KeyU'], ['vyes', 'OY: EVET', 'KeyK'], ['vno', 'OY: HAYIR', 'KeyL'],
+  // izleyici (08j): yalnızca izlerken çalışır, oyun tuşlarıyla aynı tuşu paylaşabilir (fare: tık sonraki, sağ tık önceki)
+  ['spNext', 'İZLEYİCİ: SONRAKİ OYUNCU', 'KeyE'], ['spPrev', 'İZLEYİCİ: ÖNCEKİ OYUNCU', 'KeyQ'], ['spFree', 'İZLEYİCİ: SERBEST KAMERA', 'KeyF']
 ];
+const KB_SPEC = { spNext: 1, spPrev: 1, spFree: 1 };
 /* basılınca imleci oyuna kilitleyen (oynanış) eylemleri */
 const KB_LOCK = { fwd: 1, back: 1, left: 1, right: 1, jump: 1, crouch: 1, walk: 1, reload: 1, use: 1, slot1: 1, slot2: 1, slot3: 1, q: 1, e: 1, x: 1, drop: 1, req: 1, ping: 1, spray: 1, inspect: 1 };
 const KB = { b: {}, used: {}, ch: {}, wait: null };
@@ -15014,7 +15442,7 @@ function kbSave() {
 }
 function kbIndex() { KB.used = {}; for (const [a] of KB_ACTS) if (KB.b[a]) KB.used[KB.b[a].c] = 1; }
 /* SPAWN menüsü yalnızca SERBEST'te, yetenekler yalnızca diğer modlarda: aynı tuşu paylaşabilirler */
-function kbShare(a, b) { const ab = { q: 1, e: 1, x: 1 }; return (a === 'spawn' && !!ab[b]) || (b === 'spawn' && !!ab[a]); }
+function kbShare(a, b) { const ab = { q: 1, e: 1, x: 1 }; return (a === 'spawn' && !!ab[b]) || (b === 'spawn' && !!ab[a]) || !KB_SPEC[a] !== !KB_SPEC[b]; } // izleyici tuşları oyun tuşlarıyla çakışmaz
 function kbSet(a, code, label) {
   const old = KB.b[a];
   for (const [o] of KB_ACTS) if (o !== a && !kbShare(a, o) && KB.b[o] && KB.b[o].c === code) KB.b[o] = old ? { c: old.c, l: old.l } : null; // yer değiştir
@@ -15041,7 +15469,7 @@ function kbHeld(a) {
 /* ok tuşları hareket için yedek — başka bir eyleme atanmadıysa */
 function kbArrow(code) { return !!KEYS[code] && !KB.used[code]; }
 function kbLabel(a) { const b = KB.b[a]; return b ? b.l : '—'; }
-function kbAct(e) { for (const [a] of KB_ACTS) if (kbIs(e, a)) return a; return null; }
+function kbAct(e) { for (const [a] of KB_ACTS) if (!KB_SPEC[a] && kbIs(e, a)) return a; return null; } // izleyici tuşları 08j specKeyDown'da
 function kbLocks(e) { for (const a in KB_LOCK) if (kbIs(e, a)) return true; return false; }
 /* HUD ipuçlarındaki varsayılan tuş harflerini atanan tuşla değiştir ([B] mağaza, [F] kullan, [G] bırak, [T] iste) */
 const KB_HINT = { B: 'buy', F: 'use', G: 'drop', T: 'req' };
@@ -15064,8 +15492,10 @@ const TL = { L: {}, W: null, sel: null, drag: null };
 const TL_NAMES = {
   tbFire: 'ATEŞ', tbQ: '1. YETENEK', tbE: '2. YETENEK', tbX: 'ULTİ', tbReload: 'ŞARJÖR DEĞİŞTİR', tbSwap: 'SİLAH DEĞİŞTİR', tbUse: 'KULLAN',
   tbScope: 'NİŞAN', tbWalk: 'YÜRÜ', tbCrouch: 'EĞİL', tbPause: 'DURAKLAT', tbBoard: 'SKOR', tbBuy: 'MAĞAZA', tbDrop: 'BOMBAYI BIRAK',
-  tbReq: 'BOMBA İSTE', tbJump: 'ZIPLA', tbMic: 'MİKROFON', tbChat: 'SOHBET', tbEmote: 'EMOTE', tbCam: 'KAMERA', tbFull: 'TAM EKRAN', tbPing: 'PİNG', tbRadio: 'TELSİZ', tjoy: 'JOYSTICK'
+  tbReq: 'BOMBA İSTE', tbJump: 'ZIPLA', tbMic: 'MİKROFON', tbChat: 'SOHBET', tbEmote: 'EMOTE', tbCam: 'KAMERA', tbFull: 'TAM EKRAN', tbPing: 'PİNG', tbRadio: 'TELSİZ', tjoy: 'JOYSTICK',
+  tbSpPrev: 'İZLEYİCİ: ÖNCEKİ', tbSpNext: 'İZLEYİCİ: SONRAKİ', tbSpFree: 'İZLEYİCİ: SERBEST KAMERA', tbSpUp: 'İZLEYİCİ: YUKARI', tbSpDn: 'İZLEYİCİ: AŞAĞI'
 };
+const TB_SPEC = ['tbSpPrev', 'tbSpNext', 'tbSpFree', 'tbSpUp', 'tbSpDn'];
 function tlIds() { const out = []; for (const el of document.querySelectorAll('#touch .tb')) out.push(el.id); out.push('tjoy'); return out; }
 function tlClean(o) {
   const out = {};
@@ -15146,6 +15576,12 @@ function tlUp(e) { if (TL.drag && TL.drag.pid === e.pointerId) { TL.drag = null;
    Tek oyunculu: mikrofon yok, sohbet yok (SERBEST'te mod komutları için sohbet kalır) */
 function tbModeHidden() {
   const h = {}; if (!S) return h;
+  if (specInGame()) { // İZLEYİCİ (08j): oynanış butonları yok · ◀ ▶ SERBEST (+ serbest kamerada ▲ ▼), duraklat, skor, sohbet, tam ekran
+    for (const el of document.querySelectorAll('#touch .tb')) if (!/^tb(Sp|Pause|Board|Chat|Full)/.test(el.id)) h[el.id] = 1;
+    if (!SPEC.free) h.tbSpUp = h.tbSpDn = 1;
+    return h;
+  }
+  for (const id of TB_SPEC) h[id] = 1;
   const m = modeOf(S.cfg && S.cfg.mode), sp = G.mode === 'sp';
   if (m !== 'bomb') for (const id of ['tbQ', 'tbE', 'tbX', 'tbUse', 'tbDrop', 'tbReq']) h[id] = 1;
   if (m === 'gg' || m === 'sn' || m === 'pk') h.tbBuy = 1;
@@ -15230,16 +15666,19 @@ const PAD = {
 };
 /* tuş yazıları: PlayStation ve diğer (Xbox düzeni) kollar */
 const PAD_PS = { fire: 'R2', alt: 'L2', jump: '✕', crouch: '○', reload: '□', swap: '△', inspect: '△ BASILI', q: 'L1', e: 'R1', x: '↑', use: '↓', buy: '←', spawn: '←', drop: '→', req: '→',
-  walk: 'L3', ping: 'R3', cam: 'OPTIONS', pause: 'OPTIONS', board: 'SHARE', emote: 'TOUCHPAD', radio: 'TOUCHPAD', spray: 'TOUCHPAD', move: 'SOL ÇUBUK', look: 'SAĞ ÇUBUK' };
-const PAD_XB = Object.assign({}, PAD_PS, { fire: 'RT', alt: 'LT', jump: 'A', crouch: 'B', reload: 'X', swap: 'Y', inspect: 'Y BASILI', q: 'LB', e: 'RB', walk: 'LS', ping: 'RS', cam: 'MENU', pause: 'MENU', board: 'VIEW', emote: '—', radio: '—', spray: '—' });
+  walk: 'L3', ping: 'R3', cam: 'OPTIONS', pause: 'OPTIONS', board: 'SHARE', emote: 'TOUCHPAD', radio: 'TOUCHPAD', spray: 'TOUCHPAD', move: 'SOL ÇUBUK', look: 'SAĞ ÇUBUK',
+  kcSkip: '✕ / ○', spNext: 'R1', spPrev: 'L1', spFree: '△', spUd: '✕ / ○' }; // killcam (07k) · izleyici (08j)
+const PAD_XB = Object.assign({}, PAD_PS, { fire: 'RT', alt: 'LT', jump: 'A', crouch: 'B', reload: 'X', swap: 'Y', inspect: 'Y BASILI', q: 'LB', e: 'RB', walk: 'LS', ping: 'RS', cam: 'MENU', pause: 'MENU', board: 'VIEW', emote: '—', radio: '—', spray: '—',
+  kcSkip: 'A / B', spNext: 'RB', spPrev: 'LB', spFree: 'Y', spUd: 'A / B' });
 const PAD_MAP = [['move', 'Hareket (az it: yürü)'], ['look', 'Bakış'], ['fire', 'Ateş'], ['alt', 'Nişan / dürbün'], ['jump', 'Zıpla · ölüyken: izlenen oyuncu'], ['crouch', 'Eğil (basılı tut)'],
   ['reload', 'Şarjör değiştir'], ['swap', 'Silah değiştir'], ['inspect', 'Silahı incele'], ['q', '1. yetenek'], ['e', '2. yetenek'], ['x', 'Ulti'], ['use', 'Kullan (basılı: bomba kur / imha et)'],
   ['buy', 'Mağaza / spawn menüsü'], ['drop', 'Bombayı bırak / bomba iste'], ['walk', 'Sessiz yürü (aç / kapa)'], ['ping', 'Ping / işaret (iki kez: tehlike)'], ['pause', 'Menü (kamera da burada)'],
-  ['board', 'Skor tablosu (basılı tut)'], ['emote', 'Telsiz / emote / sprey menüsü']];
+  ['board', 'Skor tablosu (basılı tut)'], ['emote', 'Telsiz / emote / sprey menüsü'], ['kcSkip', 'Killcam: atla'],
+  ['spNext', 'İzleyici: sonraki oyuncu'], ['spPrev', 'İzleyici: önceki oyuncu'], ['spFree', 'İzleyici: serbest kamera (aç / kapa)'], ['spUd', 'İzleyici: serbest kamerada yukarı / aşağı (basılı)']];
 const PAD_HINT = { B: 'buy', F: 'use', G: 'drop', T: 'req', Q: 'spawn', 'BOŞLUK': 'jump', SPACE: 'jump' };
 /* menüde odaklanabilenler · ilk odak (ekran / pencere başına) */
 const PAD_SEL = 'button, a[href], input:not([type=hidden]):not([type=file]), select, textarea, .agent, .frrow, .item, .sc, .slot .sw, .slot .kick, .slot .fadd, label.filebtn';
-const PAD_FIRST = { pause: ['#btnResume'], 'scr-menu': ['#btnPlay'], 'scr-play': ['#btnSP'], 'scr-sp': ['#btnSpGo'], 'scr-store': ['#stTabs button.on'], end: ['#btnEndMenu'],
+const PAD_FIRST = { pause: ['#btnResume'], 'scr-menu': ['#btnPlay'], 'scr-play': ['#btnSP'], 'scr-sp': ['#btnSpGo'], 'scr-store': ['#stTabs button.on'], end: ['#btnEndLobby:not(.hidden)', '#btnEndMenu'],
   'scr-select': ['#selGrid .agent.sel', '#selGrid .agent:not(.taken):not(.banned)'], 'scr-lobby': ['#btnLobbyStart'], frPop: ['#frPopYes'], frOv: ['#frTabs button.on'],
   buy: ['#buyBody .item:not(.no):not(.owned)', '#buyBody .item'], 'scr-help': ['[data-back]'], bye: ['#btnBye'], caseOv: ['#caseSkip', '#caseClose'],
   emoteBox: ['.eg:not(.hidden) button:not(:disabled)'], 'scr-prof': ['#prTabs button.on'] };
@@ -15335,7 +15774,7 @@ function padDn(i) { return PAD.cur[i] && !PAD.prev[i]; }
 function padUp(i) { return !PAD.cur[i] && PAD.prev[i]; }
 /* ölü bölge (dairesel): çubuk değerini 0..1'e yeniden ölçekleyen çarpan */
 function padDzK(x, y, dz) { const m = Math.hypot(x, y); return m > dz ? Math.min(1, (m - dz) / (1 - dz)) / m : 0; }
-function padHold(v) { if (!v) { PAD.mx = PAD.my = 0; PAD.fire = PAD.alt = PAD.crouch = PAD.use = false; PAD.edgeT = 0; } }
+function padHold(v) { if (!v) { PAD.mx = PAD.my = 0; PAD.fire = PAD.alt = PAD.crouch = PAD.use = PAD.spUp = PAD.spDn = false; PAD.edgeT = 0; } }
 /* son girdi koldan mı (yazılar, dokunmatik butonlar, fare kilidi) */
 function padSetOn(v) {
   v = !!v; if (PAD.on === v) return;
@@ -15387,6 +15826,8 @@ function padGame(dt) {
   if (!PAD.on) { padHold(false); return; }
   const me = S.pmap[G.myId], alive = !!(me && me.alive);
   if (CINE.on) { padHold(false); if (padDn(0) || padDn(1) || padDn(2) || padDn(3) || padDn(9)) cineStop(true); return; } // yüz tuşu sinematiği atlar
+  if (KC.on && (padDn(0) || padDn(1))) { padHold(false); kcSkip(); return; } // ✕ / ○ killcam'i atlar (07k)
+  if (!me && specOn()) { padSpec(dt); return; } // izleyici: oyuncu değiştir, serbest kamera (08j)
   const dz = PAD.cfg.dz;
   let k = padDzK(PAD.lx, PAD.ly, dz);
   PAD.mx = PAD.lx * k; PAD.my = PAD.ly * k;
@@ -15741,7 +16182,8 @@ Object.assign(EN_EXACT, {
   '1. yetenek': 'Ability 1', '2. yetenek': 'Ability 2', 'Ulti': 'Ultimate', 'Kullan (basılı: bomba kur / imha et)': 'Use (hold: plant / defuse)', 'Mağaza / spawn menüsü': 'Shop / spawn menu',
   'Bombayı bırak / bomba iste': 'Drop / request the bomb', 'Sessiz yürü (aç / kapa)': 'Silent walk (toggle)', 'Kamera': 'Camera', 'Menü': 'Menu', 'Skor tablosu (basılı tut)': 'Scoreboard (hold)',
   'Emote menüsü': 'Emote menu', 'Silahı incele': 'Inspect weapon', 'Ping / işaret (iki kez: tehlike)': 'Ping / mark (twice: danger)', 'Menü (kamera da burada)': 'Menu (camera is here too)',
-  'Telsiz / emote / sprey menüsü': 'Radio / emote / spray menu', '△ BASILI': 'HOLD △', 'Y BASILI': 'HOLD Y', 'SESSİZ YÜRÜME: AÇIK': 'SILENT WALK: ON', 'SESSİZ YÜRÜME: KAPALI': 'SILENT WALK: OFF',
+  'Telsiz / emote / sprey menüsü': 'Radio / emote / spray menu', 'Killcam: atla': 'Killcam: skip', 'İzleyici: sonraki oyuncu': 'Spectator: next player', 'İzleyici: önceki oyuncu': 'Spectator: previous player',
+  'İzleyici: serbest kamera (aç / kapa)': 'Spectator: free camera (toggle)', 'İzleyici: serbest kamerada yukarı / aşağı (basılı)': 'Spectator: up / down in free camera (hold)', '△ BASILI': 'HOLD △', 'Y BASILI': 'HOLD Y', 'SESSİZ YÜRÜME: AÇIK': 'SILENT WALK: ON', 'SESSİZ YÜRÜME: KAPALI': 'SILENT WALK: OFF',
   'Menülerde: yön tuşları ya da sol çubuk ile gez · ✕ seç · ○ geri · L1 / R1 sekme değiştir · sağ çubuk kaydırır':
     'In menus: move with the D-pad or left stick · ✕ select · ○ back · L1 / R1 switch tabs · right stick scrolls',
   'Telefonda da çalışır (Android Chrome, iPhone Safari). Kolu kullanınca ekrandaki dokunmatik butonlar gizlenir, ekrana dokununca geri gelir.':
@@ -16381,6 +16823,283 @@ Object.assign(EN_EXACT, {
   'Sprey: maçta J tuşu (telefonda / kolda TELSİZ / EMOTE menüsü) — önündeki duvara, klasikte raunt başına 1.': 'Spray: J in a match (RADIO / EMOTE menu on phones / controllers) — on the wall in front of you, once per round in classic mode.',
   'Ping · iki kez: tehlike': 'Ping · twice: danger', 'Hızlı telsiz': 'Quick radio', 'kapat: ': 'close: '
 });
+try { _EN_RE = null; _EN_CACHE.clear(); } catch (e) { } // yeni çeviriler sözlüğe girsin
+
+/* =====================================================================
+   08j · İZLEYİCİ ARAYÜZÜ (ağ tarafı 06d)
+   · KATILMA: ODAYA KATIL ekranında "👁 İZLEYİCİ OLARAK KATIL" (maç sürerken de). Lobide istemci
+     İZLEYİCİ OL / OYUNCU OL ile geçer; lobide izleyiciler (n/6) listelenir, host çıkarabilir.
+   · MAÇTA: takip kamerası (her iki takımdan herhangi bir oyuncu, onun gözünden, silahı elinde) ya da
+     SERBEST KAMERA (uçarak, duvarların içinden geçer). Skor tablosu, öldürme akışı, iki takımı da
+     gösteren mini harita, oyuncuların üstünde isim + can. Kendi silah / yetenek göstergesi yok,
+     ateş / ping / oy / telsiz yok; yazılı sohbet herkese (👁).
+   · TUŞLAR (KB_ACTS, değiştirilebilir): E / tık sonraki · Q / sağ tık önceki · F serbest kamera ·
+     serbest kamerada WASD + fare, BOŞLUK yukarı, SHIFT aşağı, C yavaş. Dokunmatik: ◀ ▶ · SERBEST ·
+     ▲ ▼ + joystick ve sürükleyerek bakış. Kol: R1 / L1 (R2 / L2) oyuncu · △ serbest kamera ·
+     sol çubuk uç · sağ çubuk bakış · ✕ / ○ basılı yukarı / aşağı.
+   · Maç sonu: tarafsız sonuç (gems yok), host LOBİYE DÖN deyince lobiye dönülür (06d).
+   ===================================================================== */
+const SPEC = { free: false, h: 160, deadT: 0, cam: { id: '__fc', fc: true, name: '', team: -1, x: 0, y: 0, jz: 0, ang: 0, pitch: 0, alive: true, crouch: false, st: {}, spd: 0 } };
+function specOn() { return NET.mode === 'client' && !!NET.spec; }
+function specInGame() { return specOn() && G.running && !!S && !S.pmap[G.myId]; }
+/* çizim / HUD için "bakış takımı": oyuncunun kendi takımı · izleyicide takip edilenin takımı · serbest kamerada 1. takım */
+function perspTeam(me, v) { return me ? me.team : v && !v.fc && (v.team === 0 || v.team === 1) ? v.team : 0; }
+function specFirst() {
+  let best = null;
+  for (const p of S.players) if (p.alive && (!best || p.team < best.team)) best = p;
+  return best || S.players[0] || null;
+}
+/* render başına: takip edilen (ölünce kısa süre sonra takımındaki bir sonrakine geçer) ya da serbest kamera */
+function specViewer() {
+  if (SPEC.free) return SPEC.cam;
+  let p = G.spec ? S.pmap[G.spec] : null;
+  if (!p) { p = specFirst(); G.spec = p ? p.id : null; }
+  return p || SPEC.cam;
+}
+/* sıradaki / önceki oyuncu (iki takım: önce 1. takım, sonra 2. takım) */
+function specList2() {
+  const L = []; for (const t of [0, 1]) for (const p of S.players) if (p.team === t && p.alive) L.push(p);
+  return L;
+}
+function specCycle(dir) {
+  if (!specInGame() || UI.overlay) return;
+  const L = specList2(); if (!L.length) return;
+  const was = SPEC.free; SPEC.free = false; SPEC.deadT = 0;
+  let i = L.findIndex(p => p.id === G.spec);
+  if (was && i < 0) { // serbest kameradan: kameraya en yakın oyuncu
+    let bd = 1e18; L.forEach((p, k) => { const d = dist2(p.x, p.y, SPEC.cam.x, SPEC.cam.y); if (d < bd) { bd = d; i = k; } });
+    G.spec = L[i].id;
+  } else G.spec = L[((i < 0 ? (dir > 0 ? -1 : 0) : i) + dir + L.length) % L.length].id;
+  VM.lastW = null; // silah çekme animasyonu
+}
+function specFreeToggle() {
+  if (!specInGame() || UI.overlay) return;
+  if (SPEC.free) { specCycle(1); return; }
+  const v = specViewer(), c = SPEC.cam;
+  c.x = v.x; c.y = v.y; c.ang = v.ang || 0; c.pitch = clamp(v.pitch || 0, -1.3, 1.3);
+  SPEC.h = (v.alive ? eyeOf(v) : 160) + 24;
+  LOOK.yaw = c.ang; LOOK.pitch = c.pitch;
+  SPEC.free = true; c.jz = SPEC.h - EYE;
+  showMsg(null, 'SERBEST KAMERA', PAL.gold);
+}
+/* her kare: takip edilen öldüyse 1,2 sn sonra sonraki · serbest kamerada uçuş */
+function specTick(dt) {
+  if (!S) return;
+  if (!SPEC.free) {
+    const p = G.spec ? S.pmap[G.spec] : null;
+    if (p && !p.alive) {
+      SPEC.deadT += dt;
+      if (SPEC.deadT > 1.2) { let n = null; for (const q of S.players) if (q.alive && (!n || (q.team === p.team) > (n.team === p.team))) n = q; if (n) { G.spec = n.id; SPEC.deadT = 0; VM.lastW = null; } }
+    } else SPEC.deadT = 0;
+    return;
+  }
+  const c = SPEC.cam, blocked = UI.overlay || CHAT.open;
+  c.ang = LOOK.yaw; c.pitch = LOOK.pitch;
+  let f = 0, r = 0, u = 0;
+  if (!blocked) {
+    if (kbHeld('fwd') || kbArrow('ArrowUp')) f += 1; if (kbHeld('back') || kbArrow('ArrowDown')) f -= 1;
+    if (kbHeld('right') || kbArrow('ArrowRight')) r += 1; if (kbHeld('left') || kbArrow('ArrowLeft')) r -= 1;
+    f += -TOUCH.jy - PAD.my; r += TOUCH.jx + PAD.mx;
+    if (kbHeld('jump') || TOUCH.spUp || PAD.spUp) u += 1;
+    if (kbHeld('crouch') || TOUCH.spDn || PAD.spDn) u -= 1;
+  }
+  const l = Math.hypot(f, r); if (l > 1) { f /= l; r /= l; }
+  const sp = (kbHeld('walk') ? 260 : 760) * dt, cp = Math.cos(c.pitch), ca = Math.cos(c.ang), sa = Math.sin(c.ang);
+  c.x = clamp(c.x + (ca * cp * f - sa * r) * sp, 0, WW); c.y = clamp(c.y + (sa * cp * f + ca * r) * sp, 0, WH);
+  SPEC.h = clamp(SPEC.h + (Math.sin(c.pitch) * f + u) * sp, 12, WALL_H * 4 + 400);
+  c.jz = SPEC.h - EYE; c.spd = 0;
+}
+/* maç başında (uiStartGame) */
+function specStart() {
+  SPEC.free = false; SPEC.deadT = 0; TOUCH.spUp = TOUCH.spDn = false;
+  document.body.classList.toggle('spec', specInGame());
+}
+/* klavye (08_ui onKeyDown): izleyici eylemleri · sohbet, ESC, duraklat, ses kendi işini yapar */
+function specKeyDown(e) {
+  if (e.code === 'Escape' || kbIs(e, 'chat') || kbIs(e, 'pause') || kbIs(e, 'mute') || kbIs(e, 'board')) return false;
+  const act = kbAct(e) || (kbIs(e, 'spNext') ? 'spNext' : kbIs(e, 'spPrev') ? 'spPrev' : kbIs(e, 'spFree') ? 'spFree' : null);
+  if (act || ['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) e.preventDefault();
+  if (!isLocked() && !UI.overlay && !G.freeMouse && !IS_TOUCH && (kbLocks(e) || act)) lockPointer(true); // serbest kamerada fareyle bakış
+  if (e.repeat || UI.overlay) return true;
+  if (kbIs(e, 'spNext')) specCycle(1);
+  else if (kbIs(e, 'spPrev')) specCycle(-1);
+  else if (kbIs(e, 'spFree')) specFreeToggle();
+  return true;
+}
+/* oyun kolu (08f padGame): R1 / R2 sonraki, L1 / L2 önceki, △ serbest kamera, ✕ (takipte) sonraki, sol çubuk uç, sağ çubuk bakış, ✕ / ○ basılı yukarı / aşağı */
+function padSpec(dt) {
+  const dz = PAD.cfg.dz;
+  let k = padDzK(PAD.lx, PAD.ly, dz);
+  PAD.mx = PAD.lx * k; PAD.my = PAD.ly * k; PAD.fire = PAD.alt = PAD.crouch = PAD.use = false;
+  PAD.spUp = SPEC.free && PAD.cur[0]; PAD.spDn = SPEC.free && PAD.cur[1];
+  k = padDzK(PAD.rx, PAD.ry, dz);
+  if (k > 0) {
+    const m = Math.min(1, Math.hypot(PAD.rx, PAD.ry) * k), c = Math.pow(m, 0.8), sp = PAD.cfg.sens;
+    LOOK.yaw += PAD.rx * k * c * 3.4 * sp * dt;
+    LOOK.pitch = clamp(LOOK.pitch + (PAD.cfg.inv ? 1 : -1) * PAD.ry * k * c * 2.3 * sp * dt, -1.4, 1.4);
+  }
+  if (padDn(5) || padDn(7) || (!SPEC.free && padDn(0))) specCycle(1);
+  if (padDn(4) || padDn(6)) specCycle(-1);
+  if (padDn(3)) specFreeToggle();
+  if (padDn(8)) { UI.board = true; PAD.boardOn = true; }
+  if (padDn(9)) togglePause(true);
+}
+/* dokunmatik: düğme yazısı (0,2 sn'de bir) */
+function specUiTick() {
+  if (!IS_TOUCH || !specInGame()) return;
+  const b = $('tbSpFree'), t = SPEC.free ? 'TAKİP ET' : 'SERBEST KAMERA';
+  if (b && b.dataset.t !== t) { b.dataset.t = t; b.textContent = t; }
+}
+
+/* ---------- HUD ---------- */
+function specTeamName(t) { return t === 0 ? 'TAKIM 1' : 'TAKIM 2'; }
+function specRoundEnd(ev) {
+  if (ev.r === 'arena') { const dr = ev.w === -1; showMsg(dr ? 'BERABERE' : specTeamName(ev.w) + ' KAZANDI', ev.why || '', PAL.gold, 4); return; }
+  showMsg(specTeamName(ev.w) + ' RAUNDU KAZANDI', REASONS[ev.r] || '', PAL.gold, 4);
+}
+/* oyuncuların üstünde isim + can (iki takım) */
+function specMarkers(v) {
+  if (!GLX.ok || !v) return;
+  const mt = perspTeam(null, v);
+  ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+  for (const p of S.players) {
+    if (!p.alive || p === v) continue;
+    const s = worldToScreen(p.x, topOf(p) + 14, p.y); if (!s) continue;
+    const d = dist(v.x, v.y, p.x, p.y), sc = clamp(1.3 - d / 1600, 0.6, 1.1), col = p.team === mt ? TC.a : TC.e;
+    ctx.font = 'bold ' + Math.round(12 * sc) + 'px ' + FONT;
+    ctx.fillStyle = 'rgba(0,0,0,0.6)'; ctx.fillText(p.name, s[0] + 1, s[1] + 1); ctx.fillStyle = col; ctx.fillText(p.name, s[0], s[1]);
+    ctx.fillStyle = 'rgba(0,0,0,0.5)'; ctx.fillRect(s[0] - 16 * sc, s[1] + 4, 32 * sc, 4);
+    ctx.fillStyle = col; ctx.fillRect(s[0] - 16 * sc, s[1] + 4, 32 * sc * clamp(p.hp / 100, 0, 1), 4);
+    if (p.hasBomb) drawBombIcon(s[0] + 26 * sc, s[1] - 4, 6, true);
+  }
+  const sp = S.bomb;
+  if (sp && (sp.state === 'planted' || sp.state === 'dropped')) {
+    const s = worldToScreen(sp.x, 40, sp.y);
+    if (s) { drawBombIcon(s[0], s[1], 10, sp.state === 'planted' ? (S.time * (sp.t < 10 ? 4 : 1.5)) % 1 < 0.5 : true); txt(Math.round(dist(v.x, v.y, sp.x, sp.y) / 40) + 'm', s[0], s[1] + 22, 11, PAL.red, 'center'); }
+  }
+}
+function specHint(free) {
+  if (padOn()) return free ? tl('SOL ÇUBUK') + ': ' + tl('UÇ') + ' · ' + padGlyph('spUd') + ': ' + tl('YUKARI / AŞAĞI') + ' · ' + padGlyph('spFree') + ': ' + tl('TAKİBE DÖN')
+    : padGlyph('spNext') + ' / ' + padGlyph('spPrev') + ': ' + tl('OYUNCU DEĞİŞTİR') + ' · ' + padGlyph('spFree') + ': ' + tl('SERBEST KAMERA');
+  if (IS_TOUCH) return free ? tl('JOYSTICK: UÇ · ▲ ▼: YUKARI / AŞAĞI') : tl('◀ ▶ İLE OYUNCU DEĞİŞTİR · DOKUN: SONRAKİ');
+  return free ? 'WASD + ' + tl('FARE') + ': ' + tl('UÇ') + ' · [' + kbLabel('jump') + '] ' + tl('YUKARI') + ' · [' + kbLabel('crouch') + '] ' + tl('AŞAĞI') + ' · [' + kbLabel('spFree') + '] ' + tl('TAKİBE DÖN')
+    : '[' + kbLabel('spNext') + '] / ' + tl('TIK') + ': ' + tl('SONRAKİ') + ' · [' + kbLabel('spPrev') + '] / ' + tl('SAĞ TIK') + ': ' + tl('ÖNCEKİ') + ' · [' + kbLabel('spFree') + '] ' + tl('SERBEST KAMERA');
+}
+/* altta: izlenen oyuncunun bilgisi + tuşlar */
+function specPanel(v) {
+  const free = !v || v.fc, w = Math.min(IS_TOUCH ? 380 : 470, W - 24), h = free ? 50 : 72, x = W / 2 - w / 2, y = H - h - (IS_TOUCH ? tT(14) : 18);
+  panel(x, y, w, h, 0.88); ctx.fillStyle = '#b9c3cf'; ctx.fillRect(x, y, w, 2);
+  txt('👁 İZLEYİCİ', x + 12, y + 14, 11, '#b9c3cf');
+  const n = specCount(); if (n > 1) txt(n + ' İZLEYİCİ', x + w - 12, y + 14, 10, PAL.dim, 'right', 'normal');
+  if (free) txt('SERBEST KAMERA', W / 2, y + 16, 15, PAL.gold, 'center');
+  else {
+    const ag = AGENTS[v.agent] || { name: '', color: PAL.white }, col = TC.a, wid = curW(v), wn = WEAPONS[wid] ? WEAPONS[wid].name : '';
+    txt(v.name, W / 2, y + 16, 16, col, 'center');
+    txt(ag.name + ' · ' + specTeamName(v.team) + ' · ' + v.kills + ' / ' + v.deaths, W / 2, y + 33, 11, PAL.dim, 'center', 'normal');
+    const bx = x + 14, bw = Math.min(150, w * 0.32);
+    ctx.fillStyle = 'rgba(255,255,255,0.15)'; ctx.fillRect(bx, y + 40, bw, 5);
+    ctx.fillStyle = v.hp < 35 ? PAL.red : PAL.white; ctx.fillRect(bx, y + 40, bw * clamp(v.hp / 100, 0, 1), 5);
+    txt(v.alive ? Math.ceil(v.hp) + ' CAN · ⛨ ' + Math.ceil(v.armor || 0) : 'ÖLDÜ', bx, y + 30, 12, v.alive ? PAL.white : PAL.red, 'left');
+    txt(wn, x + w - 14, y + 30, 12, PAL.white, 'right');
+    if (v.hasBomb) drawBombIcon(x + w - 20, y + 44, 6, true);
+  }
+  txt(specHint(free), W / 2, y + h - 11, 11, PAL.dim, 'center', 'normal');
+}
+function drawSpecHUD(dt, v) {
+  const pm = v && !v.fc ? v : null;
+  if (PKMAP && pkOn()) { drawPkHUD(dt, null, v); specPanel(v); return; }
+  UIS.topR = 0; UIS.topB = 0;
+  drawScreenFX(dt, null, v);
+  specMarkers(v);
+  drawTopBar(pm);
+  drawMinimap(null, v);
+  drawFeed(dt);
+  specPanel(v);
+  drawCenterMsgs(dt);
+  drawChat(dt, null);
+  drawEmotes(dt, null, v);
+  if (pm && pm.alive && !UI.overlay) { if (pm.scoped) kcScope(); else circle(W / 2, H / 2, 2, 'rgba(255,255,255,0.85)', 'rgba(0,0,0,0.6)', 1); }
+  if (UI.board) drawScoreboard(pm);
+}
+
+/* ---------- maç sonu (izleyici): tarafsız sonuç, gems yok ---------- */
+function specShowEnd() {
+  closeBuy(); if (UI.pauseOpen) togglePause(false, true);
+  $('endGems').innerHTML = '<span>' + esc(tl('İzleyiciler gems kazanmaz')) + '</span>';
+  if (pkOn()) { pkShowEnd(null); profMvp(null); $('endTitle').textContent = 'PARKUR BİTTİ'; $('endTitle').className = ''; $('endNote').textContent = ''; }
+  else {
+    const mw = S.matchWinner, draw = mw === -1 || mw === null;
+    $('endTitle').textContent = draw ? 'BERABERE' : 'MAÇ BİTTİ'; $('endTitle').className = '';
+    $('endScore').style.fontSize = ''; $('endScore').textContent = S.score[0] + ' — ' + S.score[1];
+    $('endNote').textContent = draw ? '' : specTeamName(mw) + ' KAZANDI';
+    const rows = S.players.slice().sort((a, b) => a.team - b.team || b.kills - a.kills || (b.dmg || 0) - (a.dmg || 0));
+    const mvp = S.players.slice().sort((a, b) => b.kills - a.kills || (b.dmg || 0) - (a.dmg || 0))[0];
+    profMvp(mvp);
+    $('endTable').innerHTML = '<tr><th>OYUNCU</th><th>AJAN</th><th>K</th><th>Ö</th><th>HASAR</th></tr>' + rows.map(p =>
+      '<tr class="' + (p.team === 0 ? 'al' : 'en') + '"><td>' + esc(p.name) + (p === mvp ? ' <b class="mvp">MVP</b>' : '') + '</td><td>' + AGENTS[p.agent].name + '</td><td>' + p.kills + '</td><td>' + p.deaths + '</td><td>' + Math.round(p.dmg || 0) + '</td></tr>').join('');
+  }
+  endLobbyUi();
+  $('end').classList.remove('hidden'); unlockPointer(); syncCursor(); AU.play('win');
+}
+/* maç sonu düğmeleri: host LOBİYE DÖN (herkes döner) · istemci: bekleme notu */
+function endLobbyUi() {
+  const b = $('btnEndLobby'), w = $('endWait'); if (!b || !w) return;
+  b.classList.toggle('hidden', NET.mode !== 'host');
+  w.classList.toggle('hidden', NET.mode !== 'client');
+  w.textContent = NET.mode === 'client' ? 'Host LOBİYE DÖN derse sen de odanın lobisine dönersin · ANA MENÜ: odadan çık' : '';
+}
+
+/* ---------- LOBİ ---------- */
+function specLobbyRender() {
+  const box = $('lbSpec'), L = NET.lobby; if (!box || !L) return;
+  const host = NET.mode === 'host', sl = L.specs || [], me = specIsId(G.myId);
+  let h = '<div class="lbsh">👁 ' + esc(tl('İZLEYİCİLER')) + ' · ' + sl.length + '/' + SPEC_MAX + '</div><div class="lbsl">';
+  h += sl.length ? sl.map(s => '<span class="spc' + (s.id === G.myId ? ' me' : '') + '">' + esc(s.name) + (host ? '<b class="kick" data-k="' + esc(s.id) + '" title="Çıkar">✕</b>' : '') + '</span>').join('') : '<span class="none">' + esc(tl('İzleyici yok')) + '</span>';
+  h += '</div>';
+  if (NET.mode === 'client') h += '<button type="button" id="lbSpecBtn" class="ghost">' + esc(tl(me ? '🎮 OYUNCU OL' : '👁 İZLEYİCİ OL')) + '</button>';
+  box.innerHTML = h;
+  for (const k of box.querySelectorAll('[data-k]')) k.onclick = () => hostKick(k.dataset.k);
+  const bt = $('lbSpecBtn'); if (bt) { bt.disabled = !!(L.inGame || L.sel); bt.onclick = () => specRequest(!specIsId(G.myId)); }
+  const wt = $('lbWaitT');
+  if (wt) wt.textContent = tl(me ? (NET.selOn || L.sel ? 'Ajan seçimi sürüyor — maç başlayınca izlemeye başlayacaksın' : 'İzleyicisin: maçta oynamazsın, iki takımı da izlersin') : "Host'un maçı başlatması bekleniyor...");
+  for (const b of document.querySelectorAll('#lbVoteG .mvc')) b.disabled = me; // izleyici harita oyu veremez
+}
+
+/* ---------- kurulum ---------- */
+function specInit() {
+  const jb = $('btnConnectSpec');
+  if (jb) jb.onclick = () => {
+    const code = $('inCode').value.trim().toUpperCase();
+    if (code.length < 4) { $('joinStatus').textContent = 'Geçerli bir oda kodu gir.'; return; }
+    $('joinStatus').textContent = 'Bağlanılıyor (izleyici)...'; $('btnConnect').disabled = jb.disabled = true;
+    clientJoin(code, playerName(), () => { $('btnConnect').disabled = jb.disabled = false; if (!G.running) { uiShow('scr-lobby'); uiRenderLobby(); } },
+      err => { $('btnConnect').disabled = jb.disabled = false; $('joinStatus').textContent = err; },
+      msg => { if (UI.screen === 'scr-join') $('joinStatus').textContent = msg; }, true);
+  };
+  const eb = $('btnEndLobby'); if (eb) eb.onclick = () => hostBackToLobby();
+}
+
+Object.assign(EN_EXACT, {
+  'İZLEYİCİ: SONRAKİ OYUNCU': 'SPECTATOR: NEXT PLAYER', 'İZLEYİCİ: ÖNCEKİ OYUNCU': 'SPECTATOR: PREVIOUS PLAYER', 'İZLEYİCİ: SERBEST KAMERA': 'SPECTATOR: FREE CAMERA',
+  'İZLEYİCİ: ÖNCEKİ': 'SPECTATOR: PREVIOUS', 'İZLEYİCİ: SONRAKİ': 'SPECTATOR: NEXT', 'İZLEYİCİ: YUKARI': 'SPECTATOR: UP', 'İZLEYİCİ: AŞAĞI': 'SPECTATOR: DOWN',
+  'SERBEST KAMERA': 'FREE CAMERA', 'TAKİP ET': 'FOLLOW', '👁 İZLEYİCİ': '👁 SPECTATOR', 'TIK': 'CLICK', 'ÖLDÜ': 'DEAD', 'TAKIM 1': 'TEAM 1', 'TAKIM 2': 'TEAM 2',
+  'TAKIM 1 KAZANDI': 'TEAM 1 WINS', 'TAKIM 2 KAZANDI': 'TEAM 2 WINS', 'TAKIM 1 RAUNDU KAZANDI': 'TEAM 1 WINS THE ROUND', 'TAKIM 2 RAUNDU KAZANDI': 'TEAM 2 WINS THE ROUND',
+  'PARKUR BİTTİ': 'PARKOUR OVER', 'İzleyiciler gems kazanmaz': 'Spectators do not earn gems',
+  'UÇ': 'FLY', 'YUKARI / AŞAĞI': 'UP / DOWN', 'TAKİBE DÖN': 'BACK TO FOLLOW', 'OYUNCU DEĞİŞTİR': 'SWITCH PLAYER', 'YUKARI': 'UP', 'AŞAĞI': 'DOWN',
+  'SONRAKİ': 'NEXT', 'ÖNCEKİ': 'PREVIOUS', 'SAĞ TIK': 'RIGHT CLICK', 'JOYSTICK: UÇ · ▲ ▼: YUKARI / AŞAĞI': 'JOYSTICK: FLY · ▲ ▼: UP / DOWN',
+  '◀ ▶ İLE OYUNCU DEĞİŞTİR · DOKUN: SONRAKİ': '◀ ▶ TO SWITCH PLAYER · TAP: NEXT',
+  'İZLEYİCİLER': 'SPECTATORS', 'İzleyici yok': 'No spectators', '🎮 OYUNCU OL': '🎮 BECOME A PLAYER', '👁 İZLEYİCİ OL': '👁 BECOME A SPECTATOR',
+  'Ajan seçimi sürüyor — maç başlayınca izlemeye başlayacaksın': 'Agent select in progress — you will start watching when the match begins',
+  'İzleyicisin: maçta oynamazsın, iki takımı da izlersin': 'You are a spectator: you do not play, you watch both teams',
+  "Host'un maçı başlatması bekleniyor...": 'Waiting for the host to start the match...',
+  '👁 İZLEYİCİ OLARAK KATIL': '👁 JOIN AS SPECTATOR', 'Bağlanılıyor (izleyici)...': 'Connecting (spectator)...',
+  'İzleyiciler maç başladıktan sonra da katılabilir (en fazla 6). Oynamazlar; iki takımı da izler, takip ya da serbest kamera kullanırlar.':
+    'Spectators can join even after the match has started (up to 6). They do not play; they watch both teams with a follow or free camera.',
+  'LOBİYE DÖN': 'BACK TO LOBBY', 'Host LOBİYE DÖN derse sen de odanın lobisine dönersin · ANA MENÜ: odadan çık': 'If the host picks BACK TO LOBBY you return to the room lobby too · MAIN MENU: leave the room',
+  'İZLEYİCİ MODU · iki takımı da izliyorsun': 'SPECTATOR MODE · you are watching both teams'
+});
+Object.assign(EN_FRAG, { ' CAN · ⛨ ': ' HP · ⛨ ', ' · 👁 izleyicisin': ' · 👁 you are spectating', ' İzleyici: ': ' Spectators: ' });
+EN_RULES.push([/^(👁 )?(\d+) İZLEYİCİ$/, (m, a, n) => (a || '') + n + (n === '1' ? ' SPECTATOR' : ' SPECTATORS')]); // skor tablosu / izleyici paneli
 try { _EN_RE = null; _EN_CACHE.clear(); } catch (e) { } // yeni çeviriler sözlüğe girsin
 
 </script>

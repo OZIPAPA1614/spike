@@ -172,6 +172,7 @@ function recordHistory() {
   for (const p of S.players) m[p.id] = [p.x, p.y];
   HIST.push({ t: S.time, m });
   if (HIST.length > 50) HIST.shift();
+  kcRecord(); // killcam tamponu, 20 Hz (07k)
 }
 /* Gecikme telafisi: atıcının ekranda gördüğü andaki pozisyonlar */
 function rewindMap(rt) {

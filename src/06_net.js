@@ -77,13 +77,14 @@ function netShutdown() {
   try { VC.reset(); } catch (e) { }
   NET.vs = {}; NET.lchat = [];
   NET.mode = 'off'; NET.lastSnap = 0; NET.peer = null; NET.conns = {}; NET.conn = null; NET.lobby = null; NET.sel = null; NET.selTimer = null; NET.haveOff = false;
+  NET.spec = false; NET.selOn = false; NET.roster = null; // izleyici (06d)
 }
 
 /* ---------------- HOST ---------------- */
 function hostCreate(name, onReady, onErr) {
   if (!netAvailable()) { onErr('PeerJS kütüphanesi yüklenemedi (internet bağlantısı gerekli).'); return; }
   NET.mode = 'host'; G.myId = 'h'; NET.pc = 0; pakReset(); pakAddSaved();
-  NET.lobby = { players: [{ id: 'h', name, team: 0, bot: false, uid: FR.uid, cos: SHOP.cos() }], cfg: { teamSize: 5, fill: true, diff: 'normal', map: 0, ff: true }, inGame: false };
+  NET.lobby = { players: [{ id: 'h', name, team: 0, bot: false, uid: FR.uid, cos: SHOP.cos() }], specs: [], cfg: { teamSize: 5, fill: true, diff: 'normal', map: 0, ff: true }, inGame: false };
   if (!rtcAvailable()) { onErr(netBlockedMsg('Bu tarayıcı WebRTC desteklemiyor.')); return; }
   let opened = false, failed = false;
   const fail = msg => { if (opened || failed) return; failed = true; clearTimeout(to); NET.pendingFail = null; onErr(msg); };
@@ -123,7 +124,7 @@ function hostCreate(name, onReady, onErr) {
   if (NET.sigTimer) clearInterval(NET.sigTimer);
   NET.sigTimer = setInterval(hostReconnect, 3000);
 }
-function lobbyView() { const L = NET.lobby; return { players: L.players, cfg: L.cfg, code: NET.code, vs: NET.vs || {}, pub: !!L.pub, autoIn: L.autoAt ? Math.max(0, (L.autoAt - Date.now()) / 1000) : 0, mv: L.mv || {} }; }
+function lobbyView() { const L = NET.lobby; return { players: L.players, specs: (L.specs || []).map(s => ({ id: s.id, name: s.name })), cfg: L.cfg, code: NET.code, vs: NET.vs || {}, pub: !!L.pub, autoIn: L.autoAt ? Math.max(0, (L.autoAt - Date.now()) / 1000) : 0, mv: L.mv || {}, inGame: !!L.inGame, sel: !!NET.sel }; }
 function broadcastLobby() { broadcast({ t: 'lobby', lobby: lobbyView() }); if (typeof uiRenderLobby === 'function') uiRenderLobby(); }
 function hostRecv(conn, d) {
   if (!d || typeof d !== 'object') return;
@@ -131,7 +132,9 @@ function hostRecv(conn, d) {
   if (d instanceof ArrayBuffer) { vcHostAudio(conn, d); return; } // sesli sohbet paketi
   switch (d.t) {
     case 'hello': {
-      if (NET.lobby.inGame || NET.sel) { netSend(conn, { t: 'deny', why: 'Oyun zaten başladı.' }); setTimeout(() => conn.close(), 300); return; }
+      if (conn._pid) return; // bağlantı başına bir kez
+      if (d.spec) { hostSpecJoin(conn, d); break; } // İZLEYİCİ: maç sürerken de katılabilir (06d)
+      if (NET.lobby.inGame || NET.sel) { netSend(conn, { t: 'deny', why: 'Oyun zaten başladı — izleyici olarak katılabilirsin.' }); setTimeout(() => conn.close(), 300); return; }
       if (NET.lobby.players.length >= 10) { netSend(conn, { t: 'deny', why: 'Oda dolu (10/10).' }); setTimeout(() => conn.close(), 300); return; }
       const id = 'p' + (++NET.pc);
       conn._pid = id; NET.conns[id] = conn;
@@ -145,7 +148,8 @@ function hostRecv(conn, d) {
       break;
     }
     case 'ping': netSend(conn, { t: 'pong', c: d.c }); break;
-    case 'pk0': case 'pk1': pakRecv(conn, d); break; // istemcinin yüklediği içerik (06b)
+    case 'pk0': case 'pk1': if (!conn._spec) pakRecv(conn, d); break; // istemcinin yüklediği içerik (06b) · izleyici yükleyemez
+    case 'spec': if (conn._pid) hostSpecSet(conn._pid, !!d.on); break; // lobide oyuncu ↔ izleyici (06d)
     case 'vt': if (conn._pid) vcHostSet(conn._pid, d.vm ? 1 : 0, d.vt ? 1 : 0); break;
     case 'chat': if (G.running && S && conn._pid) hostChat(conn._pid, d.m); break;
     case 'lchat': if (conn._pid) lobbyChatHost(conn._pid, d.m); break;
@@ -200,6 +204,7 @@ function hostDrop(conn) {
   if (NET.vs) delete NET.vs[id];
   setTimeout(vcBroadcastDir, 50);
   try { conn.close(); } catch (e) { }
+  if (hostSpecDrop(id)) return; // izleyici ayrıldı (06d)
   if (G.running && S && S.pmap[id]) {
     const p = S.pmap[id];
     p.ctrl = 'bot'; p.isBot = true; p.ai = newAI(p); p.name = p.name + ' (BOT)';
@@ -287,7 +292,7 @@ function buildRoster(humans, cfg) {
 }
 function launchGame(roster, cfg) {
   G.mode = NET.mode === 'host' ? 'host' : 'sp';
-  G.cfg = cfg;
+  G.cfg = cfg; NET.roster = NET.mode === 'host' ? roster : null; // geç gelen izleyiciye gönderilir (06d)
   createGame(roster, cfg);
   for (const id in (NET.vs || {})) if (S.pmap[id]) { S.pmap[id].vm = NET.vs[id].vm; S.pmap[id].vt = NET.vs[id].vt; }
   if (NET.mode === 'host') { for (const id in NET.conns) { NET.conns[id]._snPrev = null; NET.conns[id]._evq = []; } NET.lobby.inGame = true; NET.lobby.autoAt = 0; try { PUB.beat(); } catch (e) { } broadcast({ t: 'start', roster, cfg }); vcBroadcastDir(); }
@@ -322,7 +327,8 @@ function makeSnapshot() {
     np: S.npcs ? S.npcs.map(n => [n.id, n.k, r1(n.x), r1(n.y), Math.ceil(n.hp || 0)]) : 0, nk: pakMeta(S.npcK),
     am: S.arena ? { m: S.arena.m, sc: S.arena.sc.map(r1), z: S.arena.z, zi: S.arena.zi, zt: r1(S.arena.zt), own: S.arena.own, win: S.arena.win } : 0,
     mr: rulesSnap(), // maç kuralları: uzatma, taktik mola, oylama (03e)
-    sy: spraySnap() // duvardaki spreyler (03f): geç gelen anlık görüntüde de görünür
+    sy: spraySnap(), // duvardaki spreyler (03f): geç gelen anlık görüntüde de görünür
+    sv: specCount() // izleyici sayısı (skor tablosu, 06d)
   };
 }
 function netHostUpdate(dt) {
@@ -371,7 +377,7 @@ function netHostUpdate(dt) {
 /* ---------------- İSTEMCİ ---------------- */
 const NAT_MSG = 'Oda bulundu ama host ile bağlantı kurulamadı (NAT / güvenlik duvarı engeli — farklı ağlarda sık olur). ' +
   'Çözüm: ana menü → BAĞLANTI AYARLARI\'ndan ücretsiz bir TURN sunucusu ekleyin (host\'un eklemesi genelde yeterli) ve odayı yeniden kurup tekrar deneyin.';
-function clientJoin(code, name, onOk, onErr, onStatus) {
+function clientJoin(code, name, onOk, onErr, onStatus, spec) { // spec: izleyici olarak katıl (06d)
   if (!netAvailable()) { onErr('PeerJS kütüphanesi yüklenemedi (internet bağlantısı gerekli).'); return; }
   code = String(code || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
   if (code.length < 4) { onErr('Geçerli bir oda kodu gir.'); return; }
@@ -414,10 +420,10 @@ function clientJoin(code, name, onOk, onErr, onStatus) {
       pc.addEventListener('iceconnectionstatechange', h); h();
     };
     watchIce();
-    c.on('open', () => { if (!mine()) return; stage = 'hello'; st('Bağlandı, lobiye giriliyor…'); netSend(c, { t: 'hello', name, uid: FR.uid, cos: SHOP.cos() }); });
+    c.on('open', () => { if (!mine()) return; stage = 'hello'; st('Bağlandı, lobiye giriliyor…'); netSend(c, { t: 'hello', name, uid: FR.uid, cos: SHOP.cos(), spec: spec ? 1 : 0 }); });
     c.on('data', d => {
       if (NET.conn !== c) return;
-      if (d && d.t === 'welcome') { if (done) return; done = true; NET.connecting = false; clearTimeout(to); NET.pendingFail = null; G.myId = d.id; pakReset(); onOk(); setTimeout(pakUploadSaved, 300); }
+      if (d && d.t === 'welcome') { if (done) return; done = true; NET.connecting = false; clearTimeout(to); NET.pendingFail = null; G.myId = d.id; NET.spec = !!d.spec; pakReset(); onOk(); if (!d.spec) setTimeout(pakUploadSaved, 300); }
       else if (d && d.t === 'deny') { NET.denyWhy = String(d.why || '').slice(0, 140); fail(d.why); return; } // maçtayken: bağlantı kapanınca bu sebep gösterilir
       clientRecv(d);
     });
@@ -495,10 +501,13 @@ function clientRecv(d) {
   if (!d || typeof d !== 'object') return;
   if (d instanceof ArrayBuffer) { const pk = vxParse(d); if (pk) VC.play(pk.id, pk.data); return; } // sesli sohbet paketi
   switch (d.t) {
-    case 'lobby': NET.lobby = d.lobby; NET.lobby._at = performance.now(); if (typeof uiRenderLobby === 'function') uiRenderLobby(); break;
-    case 'sel': NET.sel = d.sel; uiRenderSelect(d.sel); break;
+    case 'lobby': NET.lobby = d.lobby; NET.lobby._at = performance.now(); NET.spec = specIsId(G.myId); NET.selOn = !!NET.lobby.sel; if (typeof uiRenderLobby === 'function') uiRenderLobby(); break;
+    case 'sel': if (NET.spec) { if (!NET.selOn) { NET.selOn = true; uiRenderLobby(); } break; } NET.sel = d.sel; uiRenderSelect(d.sel); break; // izleyici ajan seçmez: lobide bekler
+    case 'relobby': clientBackToLobby(); break; // maç sonu: host herkesi lobiye döndürdü (06d)
+    case 'lnote': uiToast(String(d.m || '').slice(0, 120), true); break;
     case 'start':
-      NET.sel = null; G.mode = 'client'; G.cfg = d.cfg;
+      NET.sel = null; NET.selOn = false; G.mode = 'client'; G.cfg = d.cfg; NET.spec = !d.roster.some(r => r.id === G.myId); // kadroda değilsem izleyiciyim
+      kcReset();
       if (d.cfg.mode === 'pk') pkLoadMap(1, d.cfg.pkSeed); else loadMap(d.cfg.map || 0);
       S = newState(d.cfg);
       if (d.cfg.mode === 'pk') S.pk = { bk: (PKMAP.brk || []).map(() => 3), fin: {}, winner: null, champ: null, t0: 0, ord: [] };
@@ -533,6 +542,7 @@ function clientApplySnap(d) {
     if (s.pk && PKMAP) { S.pk = Object.assign(S.pk || {}, { bk: s.pk.bk || [], fin: s.pk.fin || {}, winner: s.pk.w, champ: s.pk.c, t0: s.pk.t0 }); pkBroken.fill(0); (s.pk.bk || []).forEach((h, n) => { if (h <= 0 && PKMAP.brk[n] !== undefined) pkBroken[PKMAP.brk[n]] = 1; }); }
   }
   if (S.cfg && s.ff !== undefined) S.cfg.ff = !!s.ff;
+  S.specN = s.sv | 0; // izleyici sayısı (06d)
   S.time = s.tm; S.phase = s.ph; S.phaseT = s.pt; S.round = s.rd; S.score = s.sc; S.swapped = !!s.sw; S.matchWinner = s.mw; S.lastResult = s.res;
   if (s.mr) rulesApply(s.mr); // olaylardan önce (03e)
   // konumu değişmeyen uzak oyuncular için de interpolasyon geçmişine nokta ekle
@@ -580,6 +590,7 @@ function clientApplySnap(d) {
   if ('hl' in d || !S.heal) S.heal = (MAPDATA.heal || []).map((h, i) => ({ id: h.id, x: h.x, y: h.y, cd: s.hl && s.hl[i] ? 1 : 0 }));
   if (hasTw) { S.twalls = s.tw; tgrid.fill(0); for (const w of S.twalls) for (const i of w.tiles) tgrid[i] = w.id; }
   if ('sy' in d) sprayApply(s.sy); // spreyler (03f)
+  kcRecord(); // killcam tamponu: bu anlık görüntünün konumları (07k)
   for (const ev of s.ev) handleEvent(ev);
   if (prevPhase !== S.phase && S.phase === 'buy') LOCALFIRE.mag = null;
 }

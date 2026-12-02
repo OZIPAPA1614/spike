@@ -22,8 +22,11 @@ const KB_ACTS = [
   ['ping', 'PİNG / İŞARET (2 KEZ: TEHLİKE)', 'KeyV'], ['radio', 'HIZLI TELSİZ', 'KeyH'], ['spray', 'SPREY', 'KeyJ'], ['inspect', 'SİLAHI İNCELE', 'KeyI'],
   ['board', 'SKOR TABLOSU', 'Tab'], ['cam', 'KAMERA', 'F3'], ['pause', 'DURAKLAT', 'KeyP'], ['mute', 'SESİ AÇ / KAPAT', 'KeyM'],
   // maç kuralları (08h): taktik mola, teslim oylaması (iki kez bas), oy ver
-  ['tmo', 'TAKTİK MOLA İSTE', 'KeyY'], ['vsur', 'TESLİM OYLAMASI (2 KEZ BAS)', 'KeyU'], ['vyes', 'OY: EVET', 'KeyK'], ['vno', 'OY: HAYIR', 'KeyL']
+  ['tmo', 'TAKTİK MOLA İSTE', 'KeyY'], ['vsur', 'TESLİM OYLAMASI (2 KEZ BAS)', 'KeyU'], ['vyes', 'OY: EVET', 'KeyK'], ['vno', 'OY: HAYIR', 'KeyL'],
+  // izleyici (08j): yalnızca izlerken çalışır, oyun tuşlarıyla aynı tuşu paylaşabilir (fare: tık sonraki, sağ tık önceki)
+  ['spNext', 'İZLEYİCİ: SONRAKİ OYUNCU', 'KeyE'], ['spPrev', 'İZLEYİCİ: ÖNCEKİ OYUNCU', 'KeyQ'], ['spFree', 'İZLEYİCİ: SERBEST KAMERA', 'KeyF']
 ];
+const KB_SPEC = { spNext: 1, spPrev: 1, spFree: 1 };
 /* basılınca imleci oyuna kilitleyen (oynanış) eylemleri */
 const KB_LOCK = { fwd: 1, back: 1, left: 1, right: 1, jump: 1, crouch: 1, walk: 1, reload: 1, use: 1, slot1: 1, slot2: 1, slot3: 1, q: 1, e: 1, x: 1, drop: 1, req: 1, ping: 1, spray: 1, inspect: 1 };
 const KB = { b: {}, used: {}, ch: {}, wait: null };
@@ -65,7 +68,7 @@ function kbSave() {
 }
 function kbIndex() { KB.used = {}; for (const [a] of KB_ACTS) if (KB.b[a]) KB.used[KB.b[a].c] = 1; }
 /* SPAWN menüsü yalnızca SERBEST'te, yetenekler yalnızca diğer modlarda: aynı tuşu paylaşabilirler */
-function kbShare(a, b) { const ab = { q: 1, e: 1, x: 1 }; return (a === 'spawn' && !!ab[b]) || (b === 'spawn' && !!ab[a]); }
+function kbShare(a, b) { const ab = { q: 1, e: 1, x: 1 }; return (a === 'spawn' && !!ab[b]) || (b === 'spawn' && !!ab[a]) || !KB_SPEC[a] !== !KB_SPEC[b]; } // izleyici tuşları oyun tuşlarıyla çakışmaz
 function kbSet(a, code, label) {
   const old = KB.b[a];
   for (const [o] of KB_ACTS) if (o !== a && !kbShare(a, o) && KB.b[o] && KB.b[o].c === code) KB.b[o] = old ? { c: old.c, l: old.l } : null; // yer değiştir
@@ -92,7 +95,7 @@ function kbHeld(a) {
 /* ok tuşları hareket için yedek — başka bir eyleme atanmadıysa */
 function kbArrow(code) { return !!KEYS[code] && !KB.used[code]; }
 function kbLabel(a) { const b = KB.b[a]; return b ? b.l : '—'; }
-function kbAct(e) { for (const [a] of KB_ACTS) if (kbIs(e, a)) return a; return null; }
+function kbAct(e) { for (const [a] of KB_ACTS) if (!KB_SPEC[a] && kbIs(e, a)) return a; return null; } // izleyici tuşları 08j specKeyDown'da
 function kbLocks(e) { for (const a in KB_LOCK) if (kbIs(e, a)) return true; return false; }
 /* HUD ipuçlarındaki varsayılan tuş harflerini atanan tuşla değiştir ([B] mağaza, [F] kullan, [G] bırak, [T] iste) */
 const KB_HINT = { B: 'buy', F: 'use', G: 'drop', T: 'req' };
@@ -115,8 +118,10 @@ const TL = { L: {}, W: null, sel: null, drag: null };
 const TL_NAMES = {
   tbFire: 'ATEŞ', tbQ: '1. YETENEK', tbE: '2. YETENEK', tbX: 'ULTİ', tbReload: 'ŞARJÖR DEĞİŞTİR', tbSwap: 'SİLAH DEĞİŞTİR', tbUse: 'KULLAN',
   tbScope: 'NİŞAN', tbWalk: 'YÜRÜ', tbCrouch: 'EĞİL', tbPause: 'DURAKLAT', tbBoard: 'SKOR', tbBuy: 'MAĞAZA', tbDrop: 'BOMBAYI BIRAK',
-  tbReq: 'BOMBA İSTE', tbJump: 'ZIPLA', tbMic: 'MİKROFON', tbChat: 'SOHBET', tbEmote: 'EMOTE', tbCam: 'KAMERA', tbFull: 'TAM EKRAN', tbPing: 'PİNG', tbRadio: 'TELSİZ', tjoy: 'JOYSTICK'
+  tbReq: 'BOMBA İSTE', tbJump: 'ZIPLA', tbMic: 'MİKROFON', tbChat: 'SOHBET', tbEmote: 'EMOTE', tbCam: 'KAMERA', tbFull: 'TAM EKRAN', tbPing: 'PİNG', tbRadio: 'TELSİZ', tjoy: 'JOYSTICK',
+  tbSpPrev: 'İZLEYİCİ: ÖNCEKİ', tbSpNext: 'İZLEYİCİ: SONRAKİ', tbSpFree: 'İZLEYİCİ: SERBEST KAMERA', tbSpUp: 'İZLEYİCİ: YUKARI', tbSpDn: 'İZLEYİCİ: AŞAĞI'
 };
+const TB_SPEC = ['tbSpPrev', 'tbSpNext', 'tbSpFree', 'tbSpUp', 'tbSpDn'];
 function tlIds() { const out = []; for (const el of document.querySelectorAll('#touch .tb')) out.push(el.id); out.push('tjoy'); return out; }
 function tlClean(o) {
   const out = {};
@@ -197,6 +202,12 @@ function tlUp(e) { if (TL.drag && TL.drag.pid === e.pointerId) { TL.drag = null;
    Tek oyunculu: mikrofon yok, sohbet yok (SERBEST'te mod komutları için sohbet kalır) */
 function tbModeHidden() {
   const h = {}; if (!S) return h;
+  if (specInGame()) { // İZLEYİCİ (08j): oynanış butonları yok · ◀ ▶ SERBEST (+ serbest kamerada ▲ ▼), duraklat, skor, sohbet, tam ekran
+    for (const el of document.querySelectorAll('#touch .tb')) if (!/^tb(Sp|Pause|Board|Chat|Full)/.test(el.id)) h[el.id] = 1;
+    if (!SPEC.free) h.tbSpUp = h.tbSpDn = 1;
+    return h;
+  }
+  for (const id of TB_SPEC) h[id] = 1;
   const m = modeOf(S.cfg && S.cfg.mode), sp = G.mode === 'sp';
   if (m !== 'bomb') for (const id of ['tbQ', 'tbE', 'tbX', 'tbUse', 'tbDrop', 'tbReq']) h[id] = 1;
   if (m === 'gg' || m === 'sn' || m === 'pk') h.tbBuy = 1;

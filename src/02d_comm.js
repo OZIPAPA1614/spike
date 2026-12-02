@@ -254,7 +254,13 @@ function chatSend(text) {
   else hostChat(G.myId, text);
 }
 function hostChat(id, text) {
-  const p = S && S.pmap[id]; text = chatClean(text); if (!p || !text) return;
+  const p = S && S.pmap[id]; text = chatClean(text);
+  if (!p && text && typeof specIsId === 'function' && specIsId(id)) { // izleyici: herkese, 👁 ile (06d)
+    const sp = specList().find(q => q.id === id), now = performance.now(); NET._sct = NET._sct || {};
+    if (now - (NET._sct[id] || 0) < 600) return; NET._sct[id] = now;
+    emit({ k: 'chat', id, n: sp.name, tm: -1, sp: 1, m: text }); return;
+  }
+  if (!p || !text) return;
   const now = performance.now(); if (now - (p._chatT || 0) < 600) return; p._chatT = now;
   emit({ k: 'chat', id, n: p.name.replace(' (BOT)', ''), tm: p.team, m: text });
   if (typeof frOn === 'function' && frOn()) modEvent({ e: 'chat', id, text }); // mod sohbet komutları (08d)
@@ -267,14 +273,14 @@ function lobbyChatSend(text) {
 }
 function lobbyChatHost(id, text) {
   text = chatClean(text); if (!text || !NET.lobby) return;
-  const p = NET.lobby.players.find(q => q.id === id); if (!p) return;
+  const p = NET.lobby.players.find(q => q.id === id), sp = p ? null : (NET.lobby.specs || []).find(q => q.id === id); if (!p && !sp) return; // izleyiciler de yazar (06d)
   const now = performance.now(); NET._lct = NET._lct || {}; if (now - (NET._lct[id] || 0) < 500) return; NET._lct[id] = now;
-  const m = { t: 'lchat', id, n: p.name, tm: p.team, m: text };
+  const m = p ? { t: 'lchat', id, n: p.name, tm: p.team, m: text } : { t: 'lchat', id, n: sp.name, tm: 0, sp: 1, m: text };
   broadcast(m); lobbyChatAdd(m);
 }
 function lobbyChatAdd(m) {
   NET.lchat = NET.lchat || [];
-  NET.lchat.push({ id: m.id, n: String(m.n || '').slice(0, 16), tm: m.tm ? 1 : 0, m: chatClean(m.m) });
+  NET.lchat.push({ id: m.id, n: String(m.n || '').slice(0, 16), tm: m.tm ? 1 : 0, sp: m.sp ? 1 : 0, m: chatClean(m.m) });
   if (NET.lchat.length > 60) NET.lchat.shift();
   if (typeof uiRenderLobbyChat === 'function') uiRenderLobbyChat();
   try { AU.play('click'); } catch (e) { }

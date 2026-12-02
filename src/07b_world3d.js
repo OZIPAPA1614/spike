@@ -810,7 +810,7 @@ function projHeight(pr) {
   return 52 - f * 42 + Math.sin(f * Math.PI) * 45;
 }
 function drawWorldDynamic(v, me, t) {
-  const mt = me ? me.team : 0;
+  const mt = perspTeam(me, v), all = specOn(); // izleyici: cesetler, bomba, mayın, taret her zaman görünür
   if (PKMAP) drawPkDynamic(t, me);
   if (arOn()) arDrawWorld(me, t);
   if (S.npcs) drawNpcs(t); // serbest mod NPC'leri (07h)
@@ -864,13 +864,13 @@ function drawWorldDynamic(v, me, t) {
   for (const c of S.corpses) {
     if (kfxHides(c.id)) continue; // öldürme efekti oynuyor (07i)
     const ally = c.team === mt;
-    if (!ally && !(v.alive && losClear(v.x, v.y, c.x, c.y, true))) continue;
+    if (!ally && !all && !(v.alive && losClear(v.x, v.y, c.x, c.y, true))) continue;
     drawCorpse(c, ally);
   }
   // bomba
   const sp = S.bomb;
   if (sp.state === 'planted' || sp.state === 'dropped') {
-    const show = sp.state === 'planted' || (me && sideOf(me.team) === 'atk') || (v.alive && losClear(v.x, v.y, sp.x, sp.y, true));
+    const show = sp.state === 'planted' || all || (me && sideOf(me.team) === 'atk') || (v.alive && losClear(v.x, v.y, sp.x, sp.y, true));
     if (show) {
       const ang = ((sp.x * 0.0137 + sp.y * 0.0071) % 1) * TAU;
       drawC4(sp.x, 0.5, sp.y, ang, 0, 1.25, sp.state, t, 1);
@@ -883,7 +883,7 @@ function drawWorldDynamic(v, me, t) {
   // reboot kartları (yerde dönen kart) ve istasyon ışıkları
   for (const c of S.cards || []) {
     if (c.carrier) continue;
-    const o = S.pmap[c.owner], ac = o ? (AGCOL[o.agent] || COL.white) : COL.white, tc2 = me && c.team === mt ? COL.ally : COL.enemy;
+    const o = S.pmap[c.owner], ac = o ? (AGCOL[o.agent] || COL.white) : COL.white, tc2 = (me || all) && c.team === mt ? COL.ally : COL.enemy;
     const bob = Math.sin(t * 3 + c.id) * 4;
     Q('box', c.x, 26 + bob, c.y, t * 2 + c.id, 0, 2, 26, 18, [0.95, 0.97, 1, 1], { em: [tc2[0] * 0.35, tc2[1] * 0.35, tc2[2] * 0.35] });
     Q('box', c.x, 29 + bob, c.y, t * 2 + c.id, 0, 2.4, 10, 10, [ac[0], ac[1], ac[2], 1], { em: [ac[0] * 0.5, ac[1] * 0.5, ac[2] * 0.5] });
@@ -899,15 +899,15 @@ function drawWorldDynamic(v, me, t) {
   });
   // cihazlar
   for (const d of S.deps) {
-    const ally = me && d.team === mt;
+    const ally = (me || all) && d.team === mt;
     if (d.type === 'mine') {
-      if (!ally && !(v.alive && dist(v.x, v.y, d.x, d.y) < 110 && losClear(v.x, v.y, d.x, d.y, true))) continue;
+      if (!ally && !all && !(v.alive && dist(v.x, v.y, d.x, d.y) < 110 && losClear(v.x, v.y, d.x, d.y, true))) continue;
       Q('cyl', d.x, 2, d.y, 0, 0, 18, 4, 18, hexRGB('#3a3220'));
       const blink = d.trig > 0 ? (t * 20 % 1 < 0.5) : (t * 2 % 1 < 0.2);
       Q('sphere', d.x, 5, d.y, 0, 0, 5, 5, 5, blink ? [1, 0.25, 0.3, 1] : [0.35, 0.28, 0.15, 1], { em: blink ? [1, 0.2, 0.2] : ZERO3 });
       if (ally && d.arm <= 0) Q('ring', d.x, 1, d.y, 0, 0, 116, 1, 116, [1, 0.82, 0.4, 0.25], { add: true, lit: 0 });
     } else if (d.type === 'turret') {
-      if (!ally && !(v.alive && losClear(v.x, v.y, d.x, d.y, true))) continue;
+      if (!ally && !all && !(v.alive && losClear(v.x, v.y, d.x, d.y, true))) continue;
       Q('cyl', d.x, 9, d.y, 0, 0, 20, 18, 20, hexRGB('#3b3420'));
       Q('box', d.x, 24, d.y, d.aim, 0, 16, 12, 14, hexRGB('#d9b75c'), { em: [0.15, 0.1, 0] });
       Q('box', d.x + Math.cos(d.aim) * 12, 25, d.y + Math.sin(d.aim) * 12, d.aim, 0, 14, 3.5, 3.5, hexRGB('#222'));
@@ -973,7 +973,7 @@ function drawWorldDynamic(v, me, t) {
   // alanlar
   for (const a of S.areas) {
     const f = clamp(Math.min(a.t / 0.6, (a.dur - a.t) / 0.25), 0, 1);
-    const enemy = me && a.team !== mt;
+    const enemy = (me || all) && a.team !== mt;
     switch (a.type) {
       case 'smoke': {
         const r = a.r * smokeScale(a) * 2;
@@ -1078,10 +1078,11 @@ function fxFromEvent(ev, me) {
     case 'puff': addFx({ type: 'glow', x: ev.x, y: 20, z: ev.y, r: 50, c: hexRGB(ev.c || '#888888'), t: 0.6, dur: 0.6 }); break;
   }
 }
-function drawFX(dt) {
-  for (let i = FX.length - 1; i >= 0; i--) {
-    const f = FX[i]; f.t -= dt;
-    if (f.t <= 0) { FX.splice(i, 1); continue; }
+function drawFX(dt, L) {
+  L = L || FX; // killcam tekrarı kendi efekt listesini çizer (07k)
+  for (let i = L.length - 1; i >= 0; i--) {
+    const f = L[i]; f.t -= dt;
+    if (f.t <= 0) { L.splice(i, 1); continue; }
     const k = f.t / f.dur;
     switch (f.type) {
       case 'tracer': {
@@ -1148,7 +1149,7 @@ function camCycle() {
 function render3D(dt, me, v) {
   const t = S ? S.time : UIS.menuT, asp = W / H;
   let ex, ey, ez, yaw, pitch;
-  const scoped = me && me.alive && v === me && me.scoped;
+  const scoped = (me && me.alive && v === me && me.scoped) || (!!v && v !== me && v.alive && v.scoped && (KC.rend || specOn())); // killcam / izleyici: izlenen oyuncunun dürbünü
   const cc = S && CINE.on ? cineCam(dt) : null;
   if (cc) { ex = cc.x; ey = cc.y; ez = cc.z; yaw = cc.yaw; pitch = cc.pitch; CAM.on = true; } // sinematik giriş kamerası
   else if (S) {
@@ -1205,23 +1206,24 @@ function render3D(dt, me, v) {
   }
   if (S) {
     drawWorldDynamic(v, me, t);
-    const mt = me ? me.team : 0;
+    const mt = perspTeam(me, v), spc = specOn();
     for (const p of S.players) {
       if (!p.alive || (p === v && !CAM.on)) continue;
       const ally = p.team === mt;
       if (cc) { if (p !== me || Math.hypot(p.x - cc.x, p.y - cc.z) > 190) drawCharacter(p, ally ? 'ally' : 'enemy', 1, false, t); continue; } // sinematikte herkes görünür (kameranın yaklaştığı kendi karakterin hariç)
       if (PKMAP) { drawCharacter(p, p === me ? 'ally' : 'enemy', 1, false, t); continue; } // parkur: yarışçıların hepsi her zaman görünür
+      if (spc) { drawCharacter(p, ally ? 'ally' : 'enemy', p.st.invis > 0 ? 0.35 : 1, false, t); continue; } // izleyici: iki takım da her zaman görünür (08j)
       if (ally) { drawCharacter(p, 'ally', p.st.invis > 0 ? 0.35 : 1, false, t); continue; }
       if (v && v !== me && v.team === p.team) { drawCharacter(p, 'enemy', p.st.invis > 0 ? 0.35 : 1, false, t); continue; } // rakibi izlerken onun takımı görünür
       const seen = v.alive ? visibleFPS(v, p) : losClear(v.x, v.y, p.x, p.y);
       if (seen) drawCharacter(p, 'enemy', 1, false, t);
       else if (p.st.reveal > 0) drawCharacter(p, 'enemy', 1, true, t);
     }
-    drawFX(dt);
+    if (KC.rend) kcDrawFX(dt); else drawFX(dt); // killcam: tekrarın atış izleri (07k)
     commDraw3D(me, v, t, dt); // pingler, spreyler, duvardan vuruş delikleri (07j)
-    drawKillFx(me, v);
-    if (v.alive && !CAM.on) drawViewmodel(v, dt, t);
+    if (!KC.rend) drawKillFx(me, v);
+    if (v.alive && !CAM.on && !v.fc) drawViewmodel(v, dt, t); // serbest izleyici kamerasında silah yok
   }
   glFlush();
-  if (S && v.alive) glFlushViewmodel(asp);
+  if (S && v.alive && !v.fc) glFlushViewmodel(asp);
 }
