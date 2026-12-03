@@ -1,10 +1,12 @@
 # Firebase Auth + Realtime Database REST taklidi (yalnızca test): CORS, kurallar (sahibi yazar, inbox/<gönderen>,
 # gk/<kod>: yalnızca admin ve n<kod>@ e-postalı hesap), sunucu zamanı
+# lb/<uid>: genel dereceli sıralama — gerçek veritabanında kural HENÜZ YOK (izin yok); test /lbmode?on=1 ile kuralı eklenmiş gibi açar
 import json, sys, time, random, string, re
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlparse, parse_qs
 USERS = {}; TOK = {}; REF = {}; DB = {}; EM = {}
 ADMIN = 'nn55g4@spike-oyun.app'  # OZN
+LB = {'on': False}
 def rid(n): return ''.join(random.choice(string.ascii_letters + string.digits) for _ in range(n))
 def sv(v):
     if isinstance(v, dict):
@@ -66,6 +68,24 @@ class H(BaseHTTPRequestHandler):
             if path[0] == 'clk' and v != {'.sv': 'timestamp'}: return self.out(401, {'error': 'Permission denied'})
             put(path, sv(v)); return self.out(200, sv(v))
         if not auth: return self.out(401, {'error': 'Permission denied'})
+        if path and path[0] == 'lb':  # scratchpad/firebase_lb_rule.json ile aynı: herkes okur (puana göre), herkes yalnızca kendi kaydını yazar
+            if not LB['on']: return self.out(401, {'error': 'Permission denied'})
+            if method == 'GET':
+                d = get(path) if len(path) > 1 else dict(get(['lb']) or {})
+                if len(path) == 1 and q.get('orderBy', [''])[0] == '"r"':
+                    items = sorted(d.items(), key=lambda kv: kv[1].get('r', 0))
+                    n = int(q.get('limitToLast', ['0'])[0] or 0)
+                    if n: items = items[-n:]
+                    d = dict(items)
+                return self.out(200, d)
+            if len(path) != 2 or path[1] != auth: return self.out(401, {'error': 'Permission denied'})
+            b = self.body(); v = json.loads(b) if b else None
+            if method == 'DELETE': put(path, None); return self.out(200, None)
+            if method != 'PUT' or not isinstance(v, dict) or set(v) != {'n', 'r', 'lv', 't', 'u'} or not isinstance(v['n'], str) or not 1 <= len(v['n']) <= 16 \
+               or not isinstance(v['r'], (int, float)) or not 0 <= v['r'] <= 5000 or not isinstance(v['lv'], (int, float)) or not isinstance(v['t'], (int, float)) or not 0 <= v['t'] <= 21 \
+               or v['u'] != {'.sv': 'timestamp'} or v['n'] != (get(['users', auth, 'p', 'nick']) or ''):
+                return self.out(401, {'error': 'Permission denied'})
+            put(path, sv(v)); return self.out(200, sv(v))
         if path and path[0] == 'gk':  # admin hediyeleri: gerçek kurallarla aynı
             em = EM.get(auth, '')
             if len(path) < 2 or not (em == 'n' + path[1] + '@spike-oyun.app' or em == ADMIN): return self.out(401, {'error': 'Permission denied'})
@@ -85,6 +105,7 @@ class H(BaseHTTPRequestHandler):
         if method == 'DELETE': put(path, None); return self.out(200, None)
     def do_GET(self):
         if self.path.startswith('/dump'): return self.out(200, {'users': len(USERS), 'db': DB})
+        if self.path.startswith('/lbmode'): LB['on'] = 'on=1' in self.path; return self.out(200, LB)
         self.dbreq('GET')
     def do_PUT(self): self.dbreq('PUT')
     def do_PATCH(self): self.dbreq('PATCH')

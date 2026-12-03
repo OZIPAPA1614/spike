@@ -49,7 +49,7 @@ function rkHostEnd() {
 }
 /* uiStartGame: bekleyen maç profile yazılır */
 function rkStart() {
-  RK.cur = null; RK.qArm = 0; RK.last = null; RK.psig = '';
+  RK.cur = null; RK.qArm = -1e9; RK.last = null; RK.psig = '';
   const m = S && S.cfg && S.cfg.rkm, me = S && S.pmap[G.myId];
   if (S && S.cfg && S.cfg.rkx && me) uiToast(tl('Puansız maç: dereceli için en az 2 oyuncu gerekli'));
   if (!m || !me || m.r[G.myId] === undefined) return;
@@ -58,7 +58,7 @@ function rkStart() {
 }
 /* maç yerelde kapanırken (uiEndGame): hâlâ bekleyen maç → maç bitmişse sonuç gelmemiştir (iptal), bitmemişse çıkılmıştır (yenilgi) */
 function rkEndGame() {
-  const id = RK.cur; RK.cur = null; RK.qArm = 0;
+  const id = RK.cur; RK.cur = null; RK.qArm = -1e9;
   const R = SHOP.prof && SHOP.prof.rk; if (!id || !R || !R.pend || R.pend.i !== id) return;
   rkPendResolve(S && S.phase === 'over' ? 'cancel' : 'leave');
 }
@@ -72,7 +72,7 @@ function rkNetLost(kicked) {
 function rkQuitGuard() {
   if (!rkMine() || S.phase === 'over') return false;
   const now = performance.now();
-  if (now - RK.qArm < 5000) { RK.qArm = 0; const id = RK.cur; RK.cur = null; if (SHOP.prof.rk.pend && SHOP.prof.rk.pend.i === id) rkPendResolve('leave'); return false; }
+  if (now - RK.qArm < 5000) { RK.qArm = -1e9; const id = RK.cur; RK.cur = null; if (SHOP.prof.rk.pend && SHOP.prof.rk.pend.i === id) rkPendResolve('leave'); return false; }
   RK.qArm = now; try { AU.play('empty'); } catch (e) { }
   if (typeof rkPauseUi === 'function') rkPauseUi();
   return true;

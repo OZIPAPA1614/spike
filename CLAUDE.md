@@ -22,7 +22,9 @@ The owner writes in Turkish: reply to them in Turkish and write commit messages 
   ATIŞ POLİGONU (hits / headshots / accuracy, REFLEKS, 30 HEDEF + record, TAKİP, menu weapons, controller, phone),
   DEATHMATCH (bot match, single-player FFA / respawn / ranking / gems, 3-browser multiplayer with spectator) and
   İLERLEME (match-end XP / level-up, stats + history, achievements, missions, battle pass, controller / phone / English,
-  client stats in multiplayer, two-device cloud merge with the Firebase mock).
+  client stats in multiplayer, two-device cloud merge with the Firebase mock) and
+  DERECELİ (rating math / tiers / season reset / pending marker / cloud merge, 3-browser ranked match with balancing, ±RP,
+  kick / leave = loss, host gone = no change, 1-human room unranked, ranked public room, FRIENDS + GLOBAL leaderboard with the mock).
   `--quick` skips the full matches. Needs Playwright + `/usr/bin/google-chrome`; no internet needed
   (local signalling server `tests/sigserver.py` and Firebase mock `tests/fbmock.py`).
 - Exit code 0 and `SONUÇ: SORUN YOK` = healthy. Every problem line starts with `FAIL:`.
@@ -106,6 +108,17 @@ The owner writes in Turkish: reply to them in Turkish and write commit messages 
   sword kills, rounds won, kills per weapon — sent once at match end as event `mst`). `src/08m_prog.js` (⭐ İLERLEME menu button, `#scr-prog`
   with tabs GÖREVLER / BATTLE PASS / BAŞARIMLAR / İSTATİSTİK, end-screen `#endXp` panel via `progEnd`, achievement toasts, level badge
   `lvBadge` on scoreboards / lobby / profile card / MVP + killer card). New locked cards / titles / sprays for levels and the pass in `02l`.
+- Ranked (phase 5b): `src/02n_rank.js` (logic, data in `SHOP.prof.rk`: `r` rating (start 1000) / `q` + `qt` placements left / total
+  (5 first season, 3 later) / `n` all-time ranked matches (cloud merge `rkMerge`: side with more matches wins) / `w` `l` season W/L / `pk` season
+  peak / `hs` past season peaks / `h` last 10 / `pend` pending match / `x` resolved ids; Elo `rkDelta` (K 32, placements 64, +4/+2 in-team bonus,
+  loss never positive, win ≥ +5); tiers `RK_MIN` Demir … Ustalar I–III + NOVA (2050+); season = `PASS.s` → soft reset halfway to 1000;
+  pending marker `rkPendSet` / `rkPendResolve` (leave / page closed / kicked = loss, host gone = cancel; phase 6 rejoin hooks in there);
+  friends summary `users/<uid>/p/sm` (`rkPubSync`); GLOBAL leaderboard `lb/<uid>` read once per session (`lbSession`) — **its Firebase rule is
+  NOT deployed yet**: until the owner adds it, reads are denied, the tab shows "yakında" and nothing is written). `src/06e_ranked.js` (lobby
+  `cfg.rk` locks rules: 20 rounds, agent ban, hard bots; `rkPrep` in `selStart` balances teams by rating (snake, bots = humans' average) and puts
+  `cfg.rkm` in `start`; < 2 humans → unrated `cfg.rkx`; host sends deltas in event `rkr` from `stOver`; ESC quit needs two presses; admin powers
+  off). `src/08n_rank.js` (code-drawn badges `rkBadgeCv` / `rkBadgeUrl` / `rkBadge` / `rkImg`, lobby switch + bar, in-game tag, end panel `#endRk`,
+  İLERLEME tab DERECELİ with ARKADAŞLAR / GENEL + DERECE / SEVİYE sort, PROFİL line). Public rooms carry `rk` (`GAME_VER` 14), "Dereceli oda ara".
 - Display/audio prefs (`src/08g_prefs.js`): crosshair styles + preview, FOV, HUD scale, colour-blind palettes
   (team colours always come from its palette helpers and CSS vars `--ally` / `--enemy`), per-category volumes
   (`spk_vol`, gain chain in `src/02_audio.js`).

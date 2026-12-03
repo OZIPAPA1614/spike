@@ -21,7 +21,7 @@ const RK_TIERS = [
   { n: 'Ustalar', u: 'USTALAR', c: ['#ff8fd8', '#8c1866'] }, { n: 'NOVA', u: 'NOVA', c: ['#ff8088', '#8e0f1f'] }
 ];
 const RK_ROM = ['I', 'II', 'III'], RK_EN = ['Iron', 'Bronze', 'Silver', 'Gold', 'Platinum', 'Diamond', 'Masters', 'NOVA'];
-const RK = { cur: null, last: null, qArm: 0, psig: '', sm: '', tab: '' };
+const RK = { cur: null, last: null, qArm: -1e9, psig: '', sm: '', tab: '' };
 const LB = { gs: null, list: [], t: 0 }; // genel sıralama: null denenmedi · load · on · off (kural yok: "yakında") · err
 
 /* ---------- KÜMELER ---------- */

@@ -322,7 +322,7 @@ html[lang=en] #scr-lobby.lbrk h2::after{content:'RANKED'}
 .lvb.sm{min-width:26px;height:20px;font-size:11px;padding:0 4px}
 .rkoff,.rklog{display:flex;flex-direction:column;align-items:center;gap:8px;padding:18px;text-align:center;border:1px dashed rgba(236,232,225,.2)} .rkoff b{color:#ffe27a;letter-spacing:.2em} .rkoff span,.rklog span{color:var(--dim);font-size:13px}
 .rklog button,.rkoff button{width:auto;padding:8px 14px}
-@media (max-width:900px){.rkcard{grid-template-columns:auto 1fr}.rkcs{grid-column:1/3;grid-template-columns:repeat(4,1fr)}.rkr{grid-template-columns:28px 24px 1fr 1fr 64px 36px 52px;gap:5px;font-size:12px}}
+@media (max-width:700px){.rkcard{grid-template-columns:auto 1fr}.rkcs{grid-column:1/3;grid-template-columns:repeat(4,1fr)}.rkr{grid-template-columns:28px 24px 1fr 1fr 64px 36px 52px;gap:5px;font-size:12px}}
 @media (max-height:500px){.rkbig{width:56px;height:56px}.rkcn{font-size:19px}.rkcard{padding:6px 10px;gap:8px 10px}.rkcs .stc{padding:3px 8px}.rkcs .stc b{font-size:14px}.rkhl{margin:6px 0 2px}.rklh{margin:6px 0 4px}
  .rkeb{width:44px;height:44px}.rke{padding:6px 10px}.rkban{font-size:17px;margin-top:4px;padding:2px}.rkd{font-size:17px}.prrk{margin:-2px 0 4px;padding:3px 8px}.prrk img.rkb{width:22px;height:22px}}
 .slot.pslot{background:linear-gradient(90deg,rgba(15,25,35,.25),rgba(15,25,35,.9) 72%),var(--pc) left center/auto 100% no-repeat,rgba(255,255,255,.04)}
@@ -6004,7 +6004,7 @@ const RK_TIERS = [
   { n: 'Ustalar', u: 'USTALAR', c: ['#ff8fd8', '#8c1866'] }, { n: 'NOVA', u: 'NOVA', c: ['#ff8088', '#8e0f1f'] }
 ];
 const RK_ROM = ['I', 'II', 'III'], RK_EN = ['Iron', 'Bronze', 'Silver', 'Gold', 'Platinum', 'Diamond', 'Masters', 'NOVA'];
-const RK = { cur: null, last: null, qArm: 0, psig: '', sm: '', tab: '' };
+const RK = { cur: null, last: null, qArm: -1e9, psig: '', sm: '', tab: '' };
 const LB = { gs: null, list: [], t: 0 }; // genel sıralama: null denenmedi · load · on · off (kural yok: "yakında") · err
 
 /* ---------- KÜMELER ---------- */
@@ -10740,7 +10740,7 @@ function rkHostEnd() {
 }
 /* uiStartGame: bekleyen maç profile yazılır */
 function rkStart() {
-  RK.cur = null; RK.qArm = 0; RK.last = null; RK.psig = '';
+  RK.cur = null; RK.qArm = -1e9; RK.last = null; RK.psig = '';
   const m = S && S.cfg && S.cfg.rkm, me = S && S.pmap[G.myId];
   if (S && S.cfg && S.cfg.rkx && me) uiToast(tl('Puansız maç: dereceli için en az 2 oyuncu gerekli'));
   if (!m || !me || m.r[G.myId] === undefined) return;
@@ -10749,7 +10749,7 @@ function rkStart() {
 }
 /* maç yerelde kapanırken (uiEndGame): hâlâ bekleyen maç → maç bitmişse sonuç gelmemiştir (iptal), bitmemişse çıkılmıştır (yenilgi) */
 function rkEndGame() {
-  const id = RK.cur; RK.cur = null; RK.qArm = 0;
+  const id = RK.cur; RK.cur = null; RK.qArm = -1e9;
   const R = SHOP.prof && SHOP.prof.rk; if (!id || !R || !R.pend || R.pend.i !== id) return;
   rkPendResolve(S && S.phase === 'over' ? 'cancel' : 'leave');
 }
@@ -10763,7 +10763,7 @@ function rkNetLost(kicked) {
 function rkQuitGuard() {
   if (!rkMine() || S.phase === 'over') return false;
   const now = performance.now();
-  if (now - RK.qArm < 5000) { RK.qArm = 0; const id = RK.cur; RK.cur = null; if (SHOP.prof.rk.pend && SHOP.prof.rk.pend.i === id) rkPendResolve('leave'); return false; }
+  if (now - RK.qArm < 5000) { RK.qArm = -1e9; const id = RK.cur; RK.cur = null; if (SHOP.prof.rk.pend && SHOP.prof.rk.pend.i === id) rkPendResolve('leave'); return false; }
   RK.qArm = now; try { AU.play('empty'); } catch (e) { }
   if (typeof rkPauseUi === 'function') rkPauseUi();
   return true;
@@ -16075,7 +16075,7 @@ function togglePause(force, noRelock) {
   if (open) unlockPointer(); else if (was && !noRelock && G.running) lockPointer();
   MOUSE.down = false;
   if (G.mode === 'sp') G.paused = open;
-  if (open) { uiFFBtn(); pmRefresh(true); camBtnLabel(); RK.qArm = 0; rkPauseUi(); } // + dereceli çıkış uyarısı (08n) // maç kuralları bölümü (08h) · KAMERA düğmesi (08i)
+  if (open) { uiFFBtn(); pmRefresh(true); camBtnLabel(); RK.qArm = -1e9; rkPauseUi(); } // maç kuralları bölümü (08h) · KAMERA düğmesi (08i) · dereceli çıkış uyarısı (08n)
   $('pauseNote').textContent = G.mode === 'sp' ? 'Oyun duraklatıldı.' : 'Çok oyunculu modda maç arkada devam ediyor!';
   UI.overlay = UI.pauseOpen || UI.buyOpen || !!UI.setOpen;
   syncCursor();

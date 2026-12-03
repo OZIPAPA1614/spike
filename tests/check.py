@@ -16,13 +16,16 @@ Kullanım (depo kökünden):  python3 tests/check.py [--quick]
      + maç kuralları + iletişim (kart / unvan eşitlemesi, takıma özel ping / telsiz, sprey) + DEATHMATCH (host ↔ istemci rakip, izleyici, aynı sıralama)
   4j) İLERLEME: maç sonu XP / seviye, istatistik + geçmiş, başarımlar, görevler, battle pass, kol, telefon, İngilizce · 5f) istemcinin kendi istatistiği
   6) Herkese açık sunucu eşleşmesi (yerel Firebase taklidiyle) · 7b) İLERLEME bulut birleştirme (iki cihaz, aynı hesap)
+  4k) DERECELİ: puan hesabı, kümeler, sezon, bekleyen maç, bulut, kol, İngilizce, telefon · 5g) 3 tarayıcıda dereceli maç (dengeleme, ±RP,
+      atılma / çıkma = yenilgi, host gidince iptal, tek insan puansız) · 6b) dereceli açık oda · 7c) ARKADAŞLAR / GENEL sıralama (Firebase taklidi)
 Çıkış kodu 0 = sorun yok. Her bulgu "FAIL:" ile başlar.
 """
-import functools, http.server, json, os, socketserver, subprocess, sys, tempfile, threading, time
+import functools, http.server, json, os, socketserver, subprocess, sys, tempfile, threading, time, urllib.request
 from playwright.sync_api import sync_playwright
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 QUICK = '--quick' in sys.argv
+SHOTS = os.environ.get('NOVA_SHOTS', '')  # ekran görüntüleri klasörü (isteğe bağlı)
 CHROME = os.environ.get('CHROME', '/usr/bin/google-chrome')
 ARGS = ['--no-sandbox', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist',
         '--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream', '--disable-features=WebRtcHideLocalIpsWithMdns']
@@ -1216,6 +1219,106 @@ try:
     report_errs(errs, 'ilerleme telefonda')
     ctx.close()
 
+    # ---------- 4k) DERECELİ (tek sayfa): puan hesabı (beklenen, yerleştirme K'si, yenilgi asla artı, galibiyet en az +5), küme sınırları,
+    #      sezon sıfırlama, yerleştirme → rozet + başarımlar, bulut birleştirme (rk), bekleyen maç: yeniden yükleme = yenilgi, maçta çıkış onayı,
+    #      admin güçleri kapalı, DERECELİ sekmesi (kol R1, İngilizce), lobi bandı İngilizce ----------
+    errs = []
+    ctx = b.new_context(viewport={'width': 1100, 'height': 680})
+    RU = page(ctx, 'DERECE', errs, 'Derececi', init=PADMOCK)
+    try:
+        bad = []
+        u = RU.evaluate("""() => { const o = {};
+            o.e = [rkExpect(1000, 1000), Math.round(rkExpect(1200, 1000) * 1000) / 1000];
+            o.d = [rkDelta({ ta: 1000, ea: 1000, res: 1, rank: 0 }), rkDelta({ ta: 1000, ea: 1000, res: 1, pl: 1, rank: 0 }), rkDelta({ ta: 1000, ea: 1000, res: 0, rank: 1 }),
+                   rkDelta({ ta: 600, ea: 2000, res: 0, rank: 0 }), rkDelta({ ta: 2000, ea: 600, res: 1, rank: 4 }), rkDelta({ ta: 1000, ea: 1500, res: 1, rank: 2 }), rkDelta({ ta: 1000, ea: 1000, res: 0, pl: 1, rank: 9 })];
+            let n = 0; for (let ta = 0; ta <= 3000; ta += 150) for (let ea = 0; ea <= 3000; ea += 150) for (let k = 0; k < 6; k++) for (const pl of [0, 1]) if (rkDelta({ ta, ea, res: 0, rank: k, pl }) >= 0 || rkDelta({ ta, ea, res: 1, rank: k, pl }) < RK_WMIN) n++;
+            o.bad = n;
+            o.n = [0, 599, 600, 739, 740, 949, 950, 1000, 1159, 1160, 1300, 1799, 1800, 2049, 2050, 3999].map(r => rkName(rkDiv(r)));
+            const I = rkInfo(1195); o.inf = [I.n, I.next, I.hi, Math.round(I.f * 100)];
+            const p = { rk: { s: 1, r: 1400, q: 0, qt: 5, n: 12, w: 7, l: 5, pk: 1450, hs: [] } }; PASS.s = 2; rkFix(p); PASS.s = 1;
+            o.sz = [p.rk.s, p.rk.r, p.rk.q, p.rk.qt, p.rk.w, p.rk.l, p.rk.pk, JSON.stringify(p.rk.hs), p.rk.n];
+            const p2 = { rk: { s: 1 } }; PASS.s = 2; rkFix(p2); PASS.s = 1; o.sz2 = [p2.rk.r, p2.rk.q];
+            // yerleştirme: 5 galibiyet → küme görünür, rozet lobiye gider, iki başarım
+            const R = rkData(), P = SHOP.prof.pg; Object.assign(R, rkBlank()); const c0 = SHOP.cos().rq;
+            for (let k = 0; k < 5; k++) rkApply('w', 36, 'pl' + k);
+            o.pl = [c0, R.r, R.q, R.w, R.n, R.pk, R.bd, SHOP.cos().rq, SHOP.cos().rr, rkSelfDiv(), P.a.includes('rk1'), P.a.includes('rkau'), R.h.length, R.h[0].pl, RK.last.pl];
+            return o; }""")
+        wu = {'e': [0.5, 0.76], 'd': [20, 36, -14, -1, 5, 30, -32], 'bad': 0,
+              'n': ['Demir I', 'Demir I', 'Demir II', 'Demir III', 'Bronz I', 'Bronz III', 'Gümüş I', 'Gümüş I', 'Gümüş III', 'Altın I', 'Altın III', 'Elmas III', 'Ustalar I', 'Ustalar III', 'NOVA', 'NOVA'],
+              'inf': ['Altın I', 'Altın II', 1230, 50], 'sz': [2, 1200, 3, 3, 0, 0, 0, '[[1,1450]]', 12], 'sz2': [1000, 5],
+              'pl': [5, 1180, 0, 5, 5, 1180, 10, 0, 1180, 9, True, True, 5, 1, True]}
+        if u != wu: bad.append(f'puan / küme / sezon / yerleştirme {u}')
+        # bulut: çok maç oynamış taraf kazanır · başka cihazda sonuçlanmış bekleyen maç silinir · buluttan gelen 2 saatlik bekleyen maç = yenilgi, yenisi bekler
+        cl = RU.evaluate("""() => { const J = o => JSON.parse(JSON.stringify(o)), out = [];
+            let C = J(SHOP.prof); C.v = SHOP.prof.v + 5; C.rk.n += 2; C.rk.r = 1300; SHOP.cloud(C); out.push(SHOP.prof.rk.r, SHOP.prof.rk.n);
+            SHOP.prof.rk.n += 5; SHOP.prof.rk.r = 1500; SHOP.bump(); C = J(SHOP.prof); C.v = SHOP.prof.v + 5; C.rk.n -= 5; C.rk.r = 900; SHOP.cloud(C); out.push(SHOP.prof.rk.r, SHOP.prof.rk.n);
+            SHOP.prof.rk.pend = { i: 'pA', t: progNow(), c: -16 }; SHOP.bump(); C = J(SHOP.prof); C.v = SHOP.prof.v + 5; C.rk.pend = null; C.rk.x = ['pA']; SHOP.cloud(C); out.push(SHOP.prof.rk.pend, SHOP.prof.rk.r);
+            C = J(SHOP.prof); C.v = SHOP.prof.v + 5; C.rk.pend = { i: 'pB', t: progNow() - 7200e3, c: -16 }; const n0 = SHOP.prof.rk.n; SHOP.cloud(C); out.push(SHOP.prof.rk.pend, SHOP.prof.rk.r, SHOP.prof.rk.n - n0, SHOP.prof.rk.h[0].i, SHOP.prof.rk.h[0].r);
+            C = J(SHOP.prof); C.v = SHOP.prof.v + 5; C.rk.pend = { i: 'pC', t: progNow(), c: -16 }; SHOP.cloud(C); out.push(SHOP.prof.rk.pend && SHOP.prof.rk.pend.i);
+            SHOP.prof.rk.pend = null; SHOP.bump(); return out; }""")
+        if cl != [1300, 7, 1500, 12, None, 1500, None, 1474, 1, 'pB', 'a', 'pC']: bad.append(f'bulut birleştirme (rk) {cl}')
+        # bekleyen maç kalmışken sayfa kapanır → yeniden açılışta yenilgi (−16 − 10) + bildirim
+        RU.evaluate("() => { const R = rkData(); R.r = 1200; R.q = 0; SHOP.save(); rkPendSet({ id: 'pendT1', a: [1000, 1000] }, 0); }")
+        RU.reload(); RU.wait_for_timeout(300)
+        rl = [until(RU, "() => [...document.querySelectorAll('#toasts .toast')].some(t => t.textContent.includes('Yarıda bıraktığın dereceli maç yenilgi sayıldı (−26 RP)'))", 20)]
+        if RU.is_visible('#accOv'): RU.click('#accGuest'); RU.wait_for_timeout(200)
+        rl.append(RU.evaluate("() => { const R = rkData(); return [R.pend, R.r, R.h[0].i, R.h[0].r, R.h[0].c, R.x[0]]; }"))
+        if rl != [True, [None, 1174, 'pendT1', 'a', -26, 'pendT1']]: bad.append(f'yeniden yüklemede bekleyen maç yenilgi sayılmadı {rl}')
+        # maçta (tek cihazda taklit): admin güçleri kapalı, üst çubukta DERECELİ, çıkış iki kez onay → yenilgi
+        mt = RU.evaluate("""() => { const A = ['vex', 'ignis'], roster = [{ id: 'h', name: 'Derececi', team: 0, agent: 'vex', bot: false, cos: SHOP.cos() }, { id: 'y0', name: 'B', team: 1, agent: 'ignis', bot: true }];
+            NET.mode = 'off'; G.myId = 'h'; launchGame(roster, { teamSize: 1, fill: true, diff: 'zor', map: 0, rounds: 20, rkm: { id: 'mT', r: { h: 1174 }, q: { h: 0 }, a: [1174, 1174] } }); cineStop(false); S.phase = 'live'; S.phaseT = 99;
+            const out = [rkMine(), rkData().pend && rkData().pend.i, admGameOk()]; admRender(); out.push($('admGameMsg').textContent);
+            const seen = []; const o = txt; window.txt = function (s) { seen.push(String(s)); return o.apply(this, arguments); }; UI.board = true; try { render(1/60); } finally { window.txt = o; UI.board = false; }
+            out.push(seen.includes('DERECELİ'), seen.includes('SKOR TABLOSU · DERECELİ'));
+            togglePause(true); quitToMenu(); rkPauseUi(); out.push(G.running, $('btnQuit').textContent, $('quitSub').textContent);
+            quitToMenu(); const R = rkData(); out.push(G.running, R.pend, R.h[0].i, R.h[0].r, R.r); return out; }""")
+        if mt != [True, 'mT', False, 'Dereceli maçta admin güçleri kapalı', True, True, True, 'EMİN MİSİN? ÇIK — YENİLGİ SAYILIR', 'Onaylamak için tekrar bas', False, None, 'mT', 'a', 1148]:
+            bad.append(f'maçta admin / etiket / çıkış onayı {mt}')
+        # DERECELİ sekmesi: kol R1 ile ulaşılır · İngilizce (sekme, lobi bandı, maç sonu paneli, çıkış uyarısı) Türkçe kalmaz
+        RU.evaluate(PCON); until(RU, "() => PAD.idx === 0", 20)
+        RU.evaluate("() => { uiShow('scr-menu'); progOpen('ms'); }")
+        for _ in range(4): ptap(RU, 5)
+        k1 = RU.evaluate("() => [PGUI.tab, !!document.querySelector('#pgBody .rkcard'), document.querySelectorAll('#pgBody [data-rkv]').length]")
+        RU.evaluate("() => { __pad.connected = false; }")
+        if k1 != ['rk', True, 2]: bad.append(f'kol ile DERECELİ sekmesi {k1}')
+        en = RU.evaluate("""async () => { setLang('en'); const bad = new Set(), w = () => new Promise(r => setTimeout(r, 90)), scan = root => { const t = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); let n; while ((n = t.nextNode())) if (/[ÇĞİÖŞÜçğıöşü]/.test(n.data) && !n.parentNode.closest('[data-noi18n]')) bad.add(n.data.trim()); };
+            for (const v of ['fr', 'gl']) { RK.v = v; progOpen('rk'); await w(); scan($('scr-prog')); }
+            const R = rkData(); R.q = 2; progOpen('rk'); await w(); scan($('scr-prog')); R.q = 0;
+            NET.lobby = { players: [{ id: 'h', name: 'X', team: 0, bot: false, cos: SHOP.cos() }], specs: [], cfg: { teamSize: 5, fill: true, diff: 'zor', map: -2, ff: true, mode: 'bomb', ban: true, rounds: 20, rk: 1 }, code: 'ABCDE' };
+            uiShow('scr-lobby'); uiRenderLobby(); await w(); scan($('lbRkBar')); scan($('lbRkRow')); const lb = [$('lbRkBar').textContent, getComputedStyle($('scr-lobby').querySelector('h2'), '::after').content];
+            NET.lobby = null; uiShow('scr-menu');
+            $('end').classList.remove('hidden'); RKE.id = 'zz'; RKE.done = null; RK.last = { i: 'zz', r0: 1150, r1: 1170, q0: 0, q1: 0, c: 20, res: 'w' }; rkEndRender(); await new Promise(r => setTimeout(r, 1300)); scan($('endRk'));
+            const end = [$('endRk').textContent.includes('PROMOTED!'), $('rkeN').textContent, $('endRk').textContent.includes('+20 RP')]; rkEndClear(); $('end').classList.add('hidden');
+            const t = [$('pgTabs').textContent.includes('RANKED'), tl('YERLEŞTİRME 3/5'), tl('Altın II')]; setLang('tr'); return [[...bad].slice(0, 6), t, lb, end]; }""")
+        if en[0] or en[1] != [True, 'PLACEMENT 3/5', 'Gold II'] or 'RANKED MATCH' not in en[2][0] or 'At least 2 players' not in en[2][0] or en[2][1] != '"RANKED"' or en[3] != [True, 'Gold I', True]:
+            bad.append(f'İngilizce {en}')
+        if bad: fail('DERECELİ: ' + ' · '.join(bad))
+        else: ok('DERECELİ: puan hesabı (beklenen 0.5 / 0.76, galibiyet +20, yerleştirmede +36, yenilgi asla artı, galibiyet en az +5), küme sınırları (Demir I … NOVA), yeni sezonda 1400 → 1200 + 3 yerleştirme + eski en yüksek saklandı, 5 yerleştirme → Altın I rozeti + 2 başarım · bulutta çok maçlı taraf kazandı, başka cihazda sonuçlanan bekleyen maç silindi, eski bekleyen maç yenilgi · yeniden yüklemede yarıda kalan maç yenilgi (−26 RP, bildirim) · maçta admin güçleri kapalı, DERECELİ etiketi, çıkış iki kez onay → yenilgi · kol R1 ile sekme · İngilizcede Türkçe kalmadı')
+    except Exception as e: fail('DERECELİ: ' + str(e)[:300])
+    report_errs(errs, 'dereceli')
+    ctx.close()
+    # telefonda: DERECELİ sekmesi sığar (iki görünüm), maç sonu paneli sığar
+    errs = []
+    ctx = b.new_context(viewport={'width': 844, 'height': 390}, has_touch=True, is_mobile=True)
+    PT = page(ctx, 'DERECE-TEL', errs, 'DereceTel'); PT.goto(URL + '?touch=1'); PT.wait_for_timeout(700)
+    try:
+        if PT.is_visible('#accOv'): PT.click('#accGuest'); PT.wait_for_timeout(200)
+        PT.evaluate("() => { const R = rkData(); R.q = 0; R.r = 1185; R.w = 4; R.l = 2; R.pk = 1200; R.hs = [[1, 1320]]; for (let k = 0; k < 10; k++) R.h.push({ i: 'x' + k, d: Date.now(), r: 'wlwakwlwwl'[k], c: 15 - k * 3, a: 1100, pl: 0 }); SHOP.save(); }")
+        PT.tap('#btnProg'); PT.wait_for_timeout(250); PT.tap('#pgTabs button[data-tab="rk"]'); PT.wait_for_timeout(250)
+        FIT = "() => { const b = $('pgBack').getBoundingClientRect(), tb = $('pgTabs').getBoundingClientRect(); return b.bottom <= innerHeight + 1 && b.top > 0 && tb.top >= 0 && document.documentElement.scrollWidth <= innerWidth; }"
+        r = [PT.evaluate("() => PGUI.tab"), PT.evaluate(FIT)]
+        if SHOTS: PT.screenshot(path=SHOTS + '/rk_tab_phone.png')
+        PT.tap('#pgBody [data-rkv="gl"]'); PT.wait_for_timeout(150); r.append(PT.evaluate("() => RK.v")); r.append(PT.evaluate(FIT))
+        r.append(PT.evaluate("""async () => { uiShow(null); $('end').classList.remove('hidden'); $('endTitle').textContent = 'ZAFER'; $('endScore').textContent = '13 — 9';
+            RKE.id = 'zz'; RKE.done = null; RK.last = { i: 'zz', r0: 1185, r1: 1150, q0: 0, q1: 0, c: -35, res: 'l' }; rkEndRender(); await new Promise(r => setTimeout(r, 1300));
+            const e = $('endRk').getBoundingClientRect(); return e.width <= innerWidth && e.height < 140 && $('endRk').textContent.includes('KÜME DÜŞTÜN'); }"""))
+        if SHOTS: PT.screenshot(path=SHOTS + '/rk_end_phone.png')
+        if r != ['rk', True, 'gl', True, True]: fail(f'DERECELİ telefonda sığmıyor {r}')
+        else: ok('telefon: DERECELİ sekmesi (ARKADAŞLAR / GENEL) sığıyor, dokunmayla görünüm değişiyor, maç sonu KÜME DÜŞTÜN paneli sığıyor')
+    except Exception as e: fail('DERECELİ telefonda: ' + str(e)[:300])
+    report_errs(errs, 'dereceli telefonda')
+    ctx.close()
+
     # ---------- 5) çok oyunculu ----------
     errs = []
     ctx = b.new_context(viewport={'width': 560, 'height': 340}, permissions=['microphone'])
@@ -1635,6 +1738,111 @@ try:
     report_errs(errs, 'çok oyunculu deathmatch')
     ch.close(); cc.close(); cv.close()
 
+    # ---------- 5g) çok oyunculu DERECELİ (3 tarayıcı): host DERECELİ'yi açar (kurallar kilitli, istemcilerde etiket + rozetler), takımlar puana göre
+    #      dengelenir, host her insanın puan değişimini gönderir, herkes kendi profiline yazar, maç sonunda ±RP · 2. maç: oylamayla atılan = yenilgi,
+    #      host bilerek çıkar = yenilgi, istemcide maç iptal (puan değişmez) · tek insanlı oda: puansız ----------
+    errs = []
+    ch = b.new_context(viewport={'width': 960, 'height': 540}); cc = b.new_context(viewport={'width': 960, 'height': 540}); cd = b.new_context(viewport={'width': 760, 'height': 460})
+    SETRK = "([r, q]) => { const R = rkData(); R.r = r; R.q = q; R.qt = 5; SHOP.save(); }"
+    START = "() => { const s = NET.sel; if (s && s.ph === 'ban') banFinish(); const t = NET.sel, free = AGENT_IDS.filter(a => !t.bans.includes(a)); t.players.forEach((p, i) => { t.picks[p.id] = free[i]; t.locks[p.id] = true; }); selBroadcast(); }"
+    try:
+        bad = []
+        H = page(ch, 'DER-HOST', errs, 'DerHost'); C = page(cc, 'DER-İST1', errs, 'DerMisafir'); D = page(cd, 'DER-İST2', errs, 'DerUcuncu')
+        H.evaluate(SETRK, [1500, 0]); C.evaluate(SETRK, [900, 0]); D.evaluate(SETRK, [1100, 2])
+        H.click('#btnPlay'); H.click('#btnHost')
+        if not until(H, "() => UI.screen==='scr-lobby' && (document.getElementById('lbCode').textContent||'').replace(/-/g,'').length>=5", 60): raise Exception('oda açılamadı')
+        code = H.inner_text('#lbCode')
+        for X in (C, D):
+            X.click('#btnPlay'); X.click('#btnJoin'); X.fill('#inCode', code); X.click('#btnConnect')
+            if not until(X, "() => UI.screen==='scr-lobby'", 80): raise Exception('istemci katılamadı')
+        H.select_option('#lbSize', '1'); H.wait_for_timeout(300)
+        H.check('#lbRk')
+        lb = until(C, "() => NET.lobby.cfg.rk === 1 && $('lbRk').checked && $('lbRk').disabled && !$('lbRkBar').classList.contains('hidden') && $('scr-lobby').classList.contains('lbrk') && $('lbRounds').value === '20' && $('lbBan').checked && $('lbDiff').value === 'zor' && $('lbMap').value === '-2' && document.querySelectorAll('#scr-lobby .slot img.rkb').length === 2", 40)
+        lh = H.evaluate("() => [$('lbRounds').disabled, $('lbBan').disabled, $('lbDiff').disabled, $('lbFill').disabled, getComputedStyle($('lbRkRow')).display !== 'none', $('lbRkBar').textContent.includes('En az 2')]")
+        if SHOTS: C.bring_to_front(); C.wait_for_timeout(200); C.screenshot(path=SHOTS + '/rk_lobby_desktop.png')
+        if not lb or lh != [True, True, True, True, True, False]: bad.append(f'lobi: istemci DERECELİ\'yi görmüyor / kurallar kilitli değil {lb} {lh}')
+        # 1. MAÇ: puana göre yılan sırası → host (1500) tek, iki istemci (1100 + 900) karşı takımda
+        H.click('#btnLobbyStart')
+        if not until(H, "() => !!NET.sel && NET.sel.ph === 'ban'", 40): raise Exception('dereceli maç ajan yasaklama evresiyle başlamadı')
+        H.evaluate(START)
+        if not until(D, "() => !!(G.running && S && S.pmap.h)", 80): raise Exception('dereceli maç istemcide başlamadı')
+        cid, did = C.evaluate("() => G.myId"), D.evaluate("() => G.myId")
+        m1 = H.evaluate("() => S.cfg.rkm")
+        tm = [H.evaluate(f"() => [S.pmap.h.team, S.pmap['{cid}'].team, S.pmap['{did}'].team, MATCH_ROUNDS, (S.cfg.bans || []).length, S.cfg.diff]"), C.evaluate("() => [S.cfg.rkm && S.cfg.rkm.id, rkData().pend && rkData().pend.i, MATCH_ROUNDS]"), D.evaluate("() => rkData().pend && rkData().pend.i")]
+        if tm != [[0, 1, 1, 20, 2, 'zor'], [m1['id'], m1['id'], 20], m1['id']] or m1['a'] != [1500, 1000] or H.evaluate("() => rkData().pend && rkData().pend.i") != m1['id']:
+            bad.append(f'takım dengeleme / bekleyen maç {tm} {m1}')
+        H.evaluate("() => { cineStop(false); S.phase = 'live'; S.phaseT = 200; }")
+        for X in (C, D): X.evaluate("() => { cineStop(false); if (UI.pauseOpen) togglePause(false); }")
+        C.bring_to_front(); C.wait_for_timeout(400)
+        sb = C.evaluate("() => { const seen = []; const o = txt; window.txt = function (s) { seen.push(String(s)); return o.apply(this, arguments); }; UI.board = true; try { render(1/60); } finally { window.txt = o; } return [seen.includes('SKOR TABLOSU · DERECELİ'), seen.includes('DERECELİ'), S.players.filter(p => p.prq === 0).length]; }")
+        if SHOTS:
+            C.wait_for_timeout(150); C.screenshot(path=SHOTS + '/rk_scoreboard_desktop.png')
+            C.set_viewport_size({'width': 844, 'height': 390}); C.wait_for_timeout(400); C.screenshot(path=SHOTS + '/rk_scoreboard_phone_size.png'); C.set_viewport_size({'width': 960, 'height': 540}); C.wait_for_timeout(200)
+        C.evaluate("() => { UI.board = false; }")
+        if sb != [True, True, 2]: bad.append(f'maçta DERECELİ etiketi / skor tablosunda rozetler {sb}')
+        # maç biter: istemcilerin takımı kazanır (D 5, C 2 öldürme) → host −26, C +32, D (yerleştirme, K = 64) +65
+        H.evaluate(f"() => {{ S.pmap['{did}'].kills = 5; S.pmap['{cid}'].kills = 2; S.pmap.h.kills = 1; S.score = [4, 11]; S.matchWinner = 1; S.phase = 'over'; S.phaseT = 0; }}")
+        ends = []
+        for X in (H, C, D):
+            X.bring_to_front()
+            ends.append(until(X, "() => G.overShown && !$('end').classList.contains('hidden') && /[+−]\\d+ RP/.test($('endRk').textContent)", 60))
+        res = [X.evaluate("() => { const R = rkData(); return [R.r, R.q, R.n, R.w, R.l, R.pend, R.h[0] && R.h[0].c, R.h[0] && R.h[0].r]; }") for X in (H, C, D)]
+        et = [X.evaluate("() => $('endRk').textContent") for X in (H, C, D)]
+        if SHOTS: C.bring_to_front(); C.wait_for_timeout(1500); C.screenshot(path=SHOTS + '/rk_end_desktop.png')
+        if ends != [True] * 3 or res != [[1474, 0, 1, 0, 1, None, -26, 'l'], [932, 0, 1, 1, 0, None, 32, 'w'], [1165, 1, 1, 1, 0, None, 65, 'w']] \
+           or '−26 RP' not in et[0] or '+32 RP' not in et[1] or 'YERLEŞTİRME' not in et[2] or '4/5' not in et[2] or '+65 RP' not in et[2]:
+            bad.append(f'maç sonu puanlar: ekran {ends}, profiller {res}, panel {et}')
+        # LOBİYE DÖN → istemcilerin yeni puanı lobide host'a gider
+        H.bring_to_front(); H.click('#btnEndLobby')
+        rl = until(H, f"() => UI.screen === 'scr-lobby' && profCosClean(NET.lobby.players.find(p => p.id === '{cid}').cos).rr === 932", 40) and until(C, "() => UI.screen === 'scr-lobby'", 40) and until(D, "() => UI.screen === 'scr-lobby'", 40)
+        if not rl: bad.append('lobiye dönüşte yeni puan host\'a gitmedi')
+        # 2. MAÇ: D oylamayla atılır (yenilgi) · host bilerek çıkar (onay → yenilgi) · C'de maç iptal, puan değişmez
+        H.click('#btnLobbyStart'); until(H, "() => !!NET.sel && NET.sel.ph === 'ban'", 40); H.evaluate(START)
+        if not until(D, "() => !!(G.running && S && S.pmap.h && S.cfg.rkm)", 80) or not until(C, "() => !!(G.running && S && S.cfg.rkm)", 80): raise Exception('2. dereceli maç başlamadı')
+        H.evaluate("() => { cineStop(false); S.phase = 'live'; S.phaseT = 200; S.round = 5; }")
+        for X in (C, D): X.evaluate("() => { cineStop(false); if (UI.pauseOpen) togglePause(false); }")
+        H.wait_for_timeout(400)
+        c0, d0, h0 = C.evaluate("() => [rkData().r, rkData().n]"), D.evaluate("() => rkData().pend"), H.evaluate("() => rkData().pend")
+        C.evaluate(f"() => rulesAct('vkick', {{ id: '{did}' }})")
+        until(H, "() => !!S.vote", 20); H.evaluate("() => hostVote(S.pmap.h, true)")
+        D.bring_to_front()
+        kd = until(D, "() => UI.screen === 'scr-menu' && NET.mode === 'off' && rkData().h[0].r === 'k'", 40)
+        kr = D.evaluate("() => { const R = rkData(); return [R.pend, R.h[0].c, R.r, R.q, R.l]; }")
+        if not kd or kr != [None, d0['c'], 1165 + d0['c'], 0, 1]: bad.append(f'oylamayla atılan dereceli yenilgi almadı {kd} {kr} (bekleyen {d0})')
+        H.bring_to_front(); H.evaluate("() => togglePause(true)"); H.wait_for_timeout(200)
+        H.click('#btnQuit'); H.wait_for_timeout(250)
+        q1 = H.evaluate("() => [G.running, $('btnQuit').textContent, $('quitSub').textContent]")
+        H.click('#btnQuit')
+        hq = until(H, "() => UI.screen === 'scr-menu' && !G.running", 20)
+        hr = H.evaluate("() => { const R = rkData(); return [R.pend, R.h[0].r, R.h[0].c, R.r]; }")
+        C.bring_to_front()
+        cq = until(C, "() => UI.screen === 'scr-menu' && [...document.querySelectorAll('#toasts .toast')].some(t => t.textContent.includes('Maç iptal — puan değişmedi'))", 40)
+        cr = C.evaluate("() => { const R = rkData(); return [R.r, R.n, R.pend, R.x.includes(RK.last && RK.last.i)]; }")
+        if q1 != [True, 'EMİN MİSİN? ÇIK — YENİLGİ SAYILIR', 'Onaylamak için tekrar bas'] or not hq or hr != [None, 'a', h0['c'] - 10, 1474 + h0['c'] - 10]:
+            bad.append(f'host bilerek çıkınca onay / yenilgi {q1} {hq} {hr} (bekleyen {h0})')
+        if not cq or cr != [c0[0], c0[1], None, True]: bad.append(f'host gidince istemcide maç iptal olmadı / puan değişti {cq} {cr} önce {c0}')
+        # TEK İNSANLI ODA: DERECELİ açık ama puansız oynanır
+        H.bring_to_front(); H.click('#btnPlay'); H.click('#btnHost')
+        if not until(H, "() => UI.screen==='scr-lobby' && (document.getElementById('lbCode').textContent||'').replace(/-/g,'').length>=5", 60): raise Exception('oda açılamadı (tek kişi)')
+        H.select_option('#lbSize', '1'); H.check('#lbRk'); H.wait_for_timeout(300)
+        one = [H.evaluate("() => $('lbRkBar').textContent.includes('En az 2 oyuncu gerekli')")]
+        if SHOTS:
+            H.evaluate("() => $('lbRkRow').scrollIntoView({ block: 'center' })"); H.wait_for_timeout(200); H.screenshot(path=SHOTS + '/rk_lobby_rules_desktop.png')
+            H.set_viewport_size({'width': 844, 'height': 390}); H.wait_for_timeout(300); H.evaluate("() => $('lbRkBar').scrollIntoView({ block: 'center' })"); H.wait_for_timeout(200); H.screenshot(path=SHOTS + '/rk_lobby_phone_size.png'); H.set_viewport_size({'width': 960, 'height': 540})
+        r0 = H.evaluate("() => [rkData().r, rkData().n]")
+        H.click('#btnLobbyStart'); until(H, "() => !!NET.sel", 40); H.evaluate(START)
+        until(H, "() => !!(G.running && S)", 60)
+        one.append(H.evaluate("() => [S.cfg.rkx, !!S.cfg.rkm, rkData().pend]"))
+        H.evaluate("() => { cineStop(false); S.score = [11, 2]; S.matchWinner = 0; S.phase = 'over'; S.phaseT = 0; }")
+        one.append(until(H, "() => G.overShown && !$('end').classList.contains('hidden') && $('endRk').textContent.includes('PUANSIZ MAÇ')", 40))
+        one.append(H.evaluate("() => [rkData().r, rkData().n]") == r0)
+        if one != [True, [1, False, None], True, True]: bad.append(f'tek insanlı oda puansız olmalı {one}')
+        if bad: fail('çok oyunculu DERECELİ: ' + ' · '.join(bad))
+        else: ok('çok oyunculu DERECELİ: lobide anahtar + kilitli kurallar (20 raunt, yasaklama, zor botlar, harita oylaması), istemcide etiket + rozetler · takımlar puana göre (1500 | 1100 + 900), ajan yasaklama evresi, herkes bekleyen maçı yazdı · maçta etiket + skor tablosunda rozetler · maç sonu host −26, istemci +32, yerleştirmedeki istemci +65 (4/5), ±RP paneli · lobiye dönüşte yeni puan host\'ta · oylamayla atılan yenilgi, host bilerek çıkınca (iki onay) yenilgi, istemcide "Maç iptal — puan değişmedi" · tek insanlı odada puansız maç')
+    except Exception as e: fail('çok oyunculu DERECELİ: ' + str(e)[:300])
+    report_errs(errs, 'çok oyunculu dereceli')
+    ch.close(); cc.close(); cd.close()
+
     # ---------- 6) herkese açık sunucu ----------
     errs = []
     ctx = b.new_context(viewport={'width': 520, 'height': 320})
@@ -1657,6 +1865,24 @@ try:
                 else: ok('açık sunucu: harita oylaması, otomatik başlatma oylanan haritayla başladı')
     except Exception as e: fail('açık sunucu: ' + str(e)[:300])
     report_errs(errs, 'açık sunucu')
+    ctx.close()
+    # ---------- 6b) herkese açık sunucu + DERECELİ: "Dereceli oda ara" açıkken dereceli açık oda kurulur (listede rk: 1), ikinci oyuncu ona girer ----------
+    errs = []
+    ctx = b.new_context(viewport={'width': 520, 'height': 320})
+    A = page(ctx, 'AÇIK-DER-A', errs, 'AcikDerA'); B = page(ctx, 'AÇIK-DER-B', errs, 'AcikDerB')
+    try:
+        A.click('#btnPlay'); A.check('#pubRk'); A.click('#btnPub')
+        if not until(A, "() => UI.screen==='scr-lobby' && PUB.on && NET.lobby.cfg.rk === 1 && NET.lobby.cfg.rounds === 20 && NET.lobby.cfg.ban", 60): raise Exception('dereceli açık oda kurulmadı')
+        A.wait_for_timeout(800)
+        ls = B.evaluate(f"async () => {{ const L = await PUB.list(); const r = L.find(x => x.code === '{A.evaluate('() => NET.code')}'); return [!!r && r.rk, localStorage.getItem('spk_pubrk')]; }}")
+        B.click('#btnPlay'); B.check('#pubRk'); B.click('#btnPub')
+        jn = until(B, "() => UI.screen==='scr-lobby' && NET.mode==='client' && NET.lobby.cfg.rk === 1 && !$('lbRkBar').classList.contains('hidden')", 80)
+        inf = B.evaluate("() => $('pubInfo').textContent")
+        if ls != [True, '1'] or not jn or 'Dereceli: 1' not in inf: fail(f'açık sunucu DERECELİ: liste {ls}, katıldı {jn}, bilgi {inf!r}')
+        else: ok('açık sunucu DERECELİ: "Dereceli oda ara" ile dereceli açık oda kuruldu (listede rk: 1, kurallar sabit), ikinci oyuncu ona girdi')
+        B.evaluate("() => { $('pubRk').checked = false; localStorage.setItem('spk_pubrk', '0'); }")
+    except Exception as e: fail('açık sunucu DERECELİ: ' + str(e)[:300])
+    report_errs(errs, 'açık sunucu dereceli')
     ctx.close()
 
     # ---------- 7) admin paneli (OZN): gems ver/sil, yetkisiz yazma, oyun içi güçler ----------
@@ -1724,6 +1950,55 @@ try:
         else: ok('İLERLEME bulut: iki cihazda oynanan maçlar ve XP birleşti (3 maç, 240 XP), iki cihazda alınan aynı pass kademesi bir kez sayıldı (290 gems), yalnızca bir cihazda alınan kademenin spreyi ikisinde de, tekrar eşitleme değiştirmedi')
     except Exception as e: fail('İLERLEME bulut: ' + str(e)[:300])
     report_errs(errs, 'ilerleme bulut')
+    ca.close(); cb.close()
+
+    # ---------- 7c) DERECELİ sıralama (Firebase taklidi): iki arkadaş hesap birbirinin derecesini görür (users/<uid>/p/sm), DERECE / SEVİYE sırası;
+    #      GENEL: lb kuralı yokken "yakında" ve hiç yazılmaz, kural eklenince (taklit) kendiliğinden açılır, herkes kendi kaydını yazar, liste görünür ----------
+    errs = []
+    ca = b.new_context(viewport={'width': 1100, 'height': 680}); cb = b.new_context(viewport={'width': 1100, 'height': 680})
+    DUMP = lambda: json.loads(urllib.request.urlopen(f'http://127.0.0.1:{FBP}/dump').read())['db']
+    try:
+        bad = []
+        A = page(ca, 'SIRA-A', errs, 'Siralama1'); B = page(cb, 'SIRA-B', errs, 'Siralama2')
+        A.evaluate("async () => { await ACC.signUp('Siralama1', 'sifre123'); FR.onLogin(); SHOP.load(); }")
+        B.evaluate("async () => { await ACC.signUp('Siralama2', 'sifre123'); FR.onLogin(); SHOP.load(); }")
+        ua, ub = A.evaluate("() => ACC.uid"), B.evaluate("() => ACC.uid")
+        A.evaluate("async ([u, r, q, w, l]) => { await ACC.friendAdd(u, 'Siralama2'); const R = rkData(); Object.assign(R, { r, q, w, l }); SHOP.bump(); await ACC.sync('menu', ''); }", [ub, 1250, 0, 3, 1])
+        B.evaluate("async ([u, r, q, w, l]) => { await ACC.friendAdd(u, 'Siralama1'); const R = rkData(); Object.assign(R, { r, q, w, l }); SHOP.prof.pg.x = lvXpAt(12); SHOP.bump(); await ACC.sync('menu', ''); }", [ua, 980, 0, 1, 2])
+        B.wait_for_timeout(300)
+        if not until(A, f"async () => {{ const p = await ACC.db('GET', 'users/{ub}/p'); return !!(p && p.sm && p.sm.lv === 12); }}", 20): bad.append('arkadaş özeti (sm) yazılmadı')
+        A.evaluate("async () => { await FR.doSync(); RK.v = 'fr'; RK.so = 'r'; RK.frT = Date.now(); progOpen('rk'); }")
+        ROWS = "() => [...document.querySelectorAll('#rkLb .rkr:not(.rkhd)')].map(r => [r.querySelector('.rknm').textContent, r.querySelector('.rktn').textContent, !!r.querySelector('img.rkb'), r.classList.contains('me')])"
+        fr1 = until(A, "() => document.querySelectorAll('#rkLb .rkr:not(.rkhd)').length === 2", 20)
+        r1 = A.evaluate(ROWS)
+        if SHOTS: A.screenshot(path=SHOTS + '/rk_friends_desktop.png')
+        A.click('#pgBody [data-rks="lv"]'); A.wait_for_timeout(150); r2 = A.evaluate(ROWS)
+        sm = A.evaluate("() => FR.list[0] && FR.list[0].sm")
+        if not fr1 or r1 != [['Siralama1', 'Altın II', True, True], ['Siralama2', 'Gümüş I', True, False]] or [x[0] for x in r2] != ['Siralama2', 'Siralama1'] or not sm or sm['lv'] != 12 or sm['r'] != 980:
+            bad.append(f'ARKADAŞLAR sıralaması {fr1} {r1} {r2} {sm}')
+        # GENEL: kural yok → yakında, hiç yazılmadı
+        A.click('#pgBody [data-rks="r"]'); A.click('#pgBody [data-rkv="gl"]')
+        g1 = until(A, "() => LB.gs === 'off' && $('rkLb').textContent.includes('GENEL SIRALAMA YAKINDA')", 20)
+        if SHOTS: A.screenshot(path=SHOTS + '/rk_global_soon_desktop.png')
+        if not g1 or 'lb' in DUMP(): bad.append(f'GENEL: kural yokken "yakında" gösterilmeli ve yazılmamalı {g1} {A.evaluate("() => LB.gs")}')
+        # kural eklendi (taklit): yeni oturumda okunur, kendi kaydı yazılır, liste görünür
+        urllib.request.urlopen(f'http://127.0.0.1:{FBP}/lbmode?on=1').read()
+        B.evaluate("async () => { LB.gs = null; await lbSession(); }")
+        A.evaluate("async () => { LB.gs = null; await lbSession(); }")
+        until(B, "() => !!(LB.list.length)", 20)
+        A.evaluate("() => lbSession(true)")
+        g2 = until(A, "() => LB.gs === 'on' && document.querySelectorAll('#rkLb .rkr:not(.rkhd)').length === 2", 20)
+        r3 = A.evaluate(ROWS)
+        db = DUMP().get('lb', {})
+        if SHOTS: A.screenshot(path=SHOTS + '/rk_global_desktop.png'); A.set_viewport_size({'width': 844, 'height': 390}); A.wait_for_timeout(200); A.screenshot(path=SHOTS + '/rk_global_phone_size.png'); A.set_viewport_size({'width': 1100, 'height': 680})
+        bad_w = A.evaluate(f"async () => {{ try {{ await ACC.db('PUT', 'lb/{ub}', {{ n: 'Siralama2', r: 4999, lv: 1, t: 21, u: {{ '.sv': 'timestamp' }} }}); return 'yazdı'; }} catch (e) {{ return 'red'; }} }}")
+        if not g2 or [x[0] for x in r3] != ['Siralama1', 'Siralama2'] or sorted(db) != sorted([ua, ub]) or db[ua]['r'] != 1250 or db[ua]['n'] != 'Siralama1' or bad_w != 'red':
+            bad.append(f'GENEL: kural eklenince liste {g2} {r3} {db} başkasının kaydına yazma {bad_w}')
+        urllib.request.urlopen(f'http://127.0.0.1:{FBP}/lbmode?on=0').read()
+        if bad: fail('DERECELİ sıralama: ' + ' · '.join(bad))
+        else: ok('DERECELİ sıralama: iki arkadaş hesap birbirinin derecesini görüyor (Altın II / Gümüş I, rozet), SEVİYE sırası değişiyor · GENEL: kural yokken "yakında" ve hiç yazılmadı, kural eklenince kendiliğinden açıldı, iki kayıt yazıldı, puana göre liste, başkasının kaydına yazılamıyor')
+    except Exception as e: fail('DERECELİ sıralama: ' + str(e)[:300])
+    report_errs(errs, 'dereceli sıralama')
     ca.close(); cb.close()
 
     # ---------- 8) SERBEST mod: NPC, pill, bedava silah, JS modları; çok oyunculu eşitleme ----------
