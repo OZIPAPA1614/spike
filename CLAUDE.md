@@ -24,7 +24,9 @@ The owner writes in Turkish: reply to them in Turkish and write commit messages 
   İLERLEME (match-end XP / level-up, stats + history, achievements, missions, battle pass, controller / phone / English,
   client stats in multiplayer, two-device cloud merge with the Firebase mock) and
   DERECELİ (rating math / tiers / season reset / pending marker / cloud merge, 3-browser ranked match with balancing, ±RP,
-  kick / leave = loss, host gone = no change, 1-human room unranked, ranked public room, FRIENDS + GLOBAL leaderboard with the mock).
+  kick / leave = loss, host gone = no change, 1-human room unranked, ranked public room, FRIENDS + GLOBAL leaderboard with the mock),
+  MAÇA GERİ DÖN (page closed → bot + reserved slot → rejoin from the menu banner with a controller, auto-reconnect overlay, stranger / wrong
+  token / kicked denied, ranked result + abandon loss, deathmatch, parkour) and region + ping matchmaking (mocked time zones, probes, English / phone UI).
   `--quick` skips the full matches. Needs Playwright + `/usr/bin/google-chrome`; no internet needed
   (local signalling server `tests/sigserver.py` and Firebase mock `tests/fbmock.py`).
 - Exit code 0 and `SONUÇ: SORUN YOK` = healthy. Every problem line starts with `FAIL:`.
@@ -119,6 +121,20 @@ The owner writes in Turkish: reply to them in Turkish and write commit messages 
   `cfg.rkm` in `start`; < 2 humans → unrated `cfg.rkx`; host sends deltas in event `rkr` from `stOver`; ESC quit needs two presses; admin powers
   off). `src/08n_rank.js` (code-drawn badges `rkBadgeCv` / `rkBadgeUrl` / `rkBadge` / `rkImg`, lobby switch + bar, in-game tag, end panel `#endRk`,
   İLERLEME tab DERECELİ with ARKADAŞLAR / GENEL + DERECE / SEVİYE sort, PROFİL line). Public rooms carry `rk` (`GAME_VER` 14), "Dereceli oda ara".
+- Rejoin + region matchmaking (phase 6a): `src/06f_rejoin.js` (host: `launchGame` gives the match an id `cfg.mid` and each human client a
+  secret token `{t:'rjt'}` (`NET.rj`); `hostDrop` → bot takes over (`rjBotAI`) but the slot is reserved (`NET.rj.res`, HUD "… BAĞLANTISI KOPTU — BOT
+  OYNUYOR"); `hello` + `rj:{m,k,id}` → `hostRejoin`: same slot back (id, team, money, weapons, K/D, `p.ms`, cosmetics, ranked), late `start` (`rj:1`) +
+  full snapshot, "… GERİ DÖNDÜ"; denies `over` / `kick` (`hostKick` → `NET.rj.ban`) / `left` (client sent `{t:'bye'}` from `quitToMenu`) / `bad`;
+  strangers still can't join a running match. Client: `spk_rejoin` {c code, h host peer, m, k, id, mo, rk ranked id, t last seen, e estimated end}
+  refreshed every 2 s, cleared on match end / purposeful leave / kick / deny; valid ≤ 45 min and until the estimated end. Connection lost without
+  reload → `rjCanAuto()` → `rjAutoStart` (client sim frozen, overlay `#rjOv`, retries ~60 s via `clientJoin(…, opt {rj, peer, quick})`, 5× room
+  not found = host gone → cancel). Host leaving sends `hostByeMsg()` from `netShutdown` → clients don't retry (ranked cancel). Ranked: `rkPendCheck`
+  waits while `rjHold(id)`; afterwards loss. Ping: host `{t:'hp'}` every 2 s → client `hq` → `conn._rtt` → `NET.pg` (lobby `{t:'pg'}`, snapshot `pg`),
+  `pingOf(id)`. **6b hook points:** `rjTarget()` / `rjSetTarget(peer, code)` (reconnect target), `hostByeMsg()`, `rjCanAuto()` in `clientLost`,
+  `clientJoin` `opt.peer`. `src/02o_region.js` (region from time zone + language TR EU ME NA SA AS OC AF, `rgMine()` honours `spk_region`, `rgDist`,
+  `pubProbe(codes, ms)` = short probe connections `{t:'probe'}` ×3, answered in `hostRecv` without adding a player); `02i_pub.js` (`GAME_VER` 15,
+  `rg` in `pub/<code>`, quick-match: same / near region → probe best 3 → lowest ping). `src/08o_rejoin.js` (menu banner `#rjBan` / `#btnRejoin` /
+  ✕ VAZGEÇ, overlay `#rjOv` (in `PAD_OV`), ping bars `pingDraw` (3 scoreboards) / `pingSlot` (lobby), Settings `#stRegion`, `#pubList`).
 - Display/audio prefs (`src/08g_prefs.js`): crosshair styles + preview, FOV, HUD scale, colour-blind palettes
   (team colours always come from its palette helpers and CSS vars `--ally` / `--enemy`), per-category volumes
   (`spk_vol`, gain chain in `src/02_audio.js`).

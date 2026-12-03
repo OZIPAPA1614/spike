@@ -967,7 +967,8 @@ function drawScoreboard(me) {
   txt(S.score[mt] + ' — ' + S.score[1 - mt], x + w - 20, y + 22, 18, PAL.gold, 'right');
   const hd = sbHeader(mt); if (hd) txt(hd, x + w / 2 + 20, y + 22, 12, PAL.gold, 'center'); // kalan taktik mola + uzatma (08h)
   if (foot) txt(foot, x + w / 2, y + h - 16, 11, PAL.dim, 'center', 'normal'); // oyuncu atma oylaması nereden açılır
-  const cols = [['AJAN', 20], ['OYUNCU', 80], ['K', w - 330], ['Ö', w - 280], ['HASAR', w - 220], ['KREDİ', w - 140], ['ULTİ', w - 60]];
+  const cols = [['AJAN', 20], ['OYUNCU', 80], ['K', w - 330], ['Ö', w - 280], ['HASAR', w - 220], ['KREDİ', w - 140], ['ULTİ', w - 60]], png = NET.mode !== 'off';
+  if (png) cols.push(['PİNG', w - 400]); // çok oyunculu: gecikme (08o)
   for (const c of cols) txt(c[0], x + c[1], y + 50, 11, PAL.dim);
   rows.forEach((p, i) => {
     const ry = y + 66 + i * 30, ally = p.team === mt, ag = AGENTS[p.agent];
@@ -980,6 +981,7 @@ function drawScoreboard(me) {
     if (ttl) txt(ttl, nx0, ry + 21, 9, 'rgba(245,196,81,0.85)', 'left', 'normal');
     { const self = p.id === G.myId, vm = self ? !!VC.stream : !!p.vm, vt = self ? VC.talking : !!p.vt && (ally || (VC.in[p.id] && VC.in[p.id].g > 0.03));
       if (vm || vt) { ctx.font = 'bold 13px ' + FONT; const nx = nx0 + ctx.measureText(tl(nm)).width + 14; drawMic(nx, ny, vt ? (ally ? TC.a : TC.e) : 'rgba(236,232,225,0.35)', vt); } }
+    if (png) pingDraw(x + w - 400, ry + 13, p);
     txt(String(p.kills), x + w - 330, ry + 13, 13, PAL.white);
     txt(String(p.deaths), x + w - 280, ry + 13, 13, PAL.white);
     txt(String(Math.round(p.dmg || 0)), x + w - 220, ry + 13, 13, PAL.white);

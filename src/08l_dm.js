@@ -41,7 +41,8 @@ function dmBoard(me) {
   { const n = specCount(); if (n) txt('👁 ' + n + ' İZLEYİCİ', x + w / 2 + 40, y + 23, 12, '#b9c3cf'); }
   txt('İLK ' + kl + ' ÖLDÜRME', x + w - 20, y + 22, 14, PAL.gold, 'right');
   if (foot) txt(foot, x + w / 2, y + h - 16, 11, PAL.dim, 'center', 'normal'); // oyuncu atma oylaması nereden açılır (08h)
-  const cols = [['#', 16], ['AJAN', 52], ['OYUNCU', 100], ['K', w - 250], ['Ö', w - 190], ['HASAR', w - 120]];
+  const cols = [['#', 16], ['AJAN', 52], ['OYUNCU', 100], ['K', w - 250], ['Ö', w - 190], ['HASAR', w - 120]], png = NET.mode !== 'off';
+  if (png) cols.push(['PİNG', w - 320]); // gecikme (08o)
   for (const c of cols) txt(c[0], x + c[1], y + top - 20, 11, PAL.dim);
   r.forEach((p, i) => {
     const ry = y + top - 4 + i * rh, self = !!(me && p === me), ag = AGENTS[p.agent], cy = ry + (rh - 4) / 2;
@@ -54,6 +55,7 @@ function dmBoard(me) {
     const nx0 = x + 100 + lvBadge(x + 100, cy, p.plv, sm ? 14 : 16) + 6; // seviye rozeti (08m)
     txt(nm, nx0, ny, 13, self ? TC.a : TC.e);
     if (ttl) txt(ttl, nx0, ry + 21, 9, 'rgba(245,196,81,0.85)', 'left', 'normal');
+    if (png) pingDraw(x + w - 320, cy, p);
     txt(String(p.kills), x + w - 250, cy, 13, PAL.white);
     txt(String(p.deaths), x + w - 190, cy, 13, PAL.white);
     txt(String(Math.round(p.dmg || 0)), x + w - 120, cy, 13, PAL.white);

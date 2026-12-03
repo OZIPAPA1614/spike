@@ -9,8 +9,10 @@
      (10 kişi dolarsa 3 sn). Boş yerleri botlar doldurur.
    · Maç başlayan odalar listeden çıkar; oyun sürümü farklı odalara girilmez.
    · DERECELİ odalar listede rk: 1 taşır; "Dereceli oda ara" açıksa yalnızca onlara girilir, yoksa dereceli açık oda kurulur (06e).
+   · BÖLGE (6a, 02o): kayıtta rg (host'un bölgesi). Hızlı katılma önce kendi / komşu bölgedeki odaları sıralar, en iyi 3 adayın
+     gecikmesini ölçer (pubProbe) ve en düşük gecikmeli odaya girer (eşit sayılırsa kalabalık olan); ölçülemeyenler sonra denenir.
    ===================================================================== */
-const GAME_VER = 14;
+const GAME_VER = 15; // 15: yeniden katılma + bölge / gecikme (6a)
 const PUB = {
   on: false, code: null, timer: null, autoTimer: null, skew: 0, skewOk: false, searching: false, cancelled: false, rk: false,
   async req(method, path, body, keep) {
@@ -47,7 +49,7 @@ const PUB = {
     if (!this.on || NET.mode !== 'host' || !NET.code || !NET.lobby) return;
     if (this.code !== NET.code) { if (this.code) this.req('DELETE', 'pub/' + this.code).catch(() => { }); this.code = NET.code; }
     const L = NET.lobby, hostP = L.players.find(p => p.id === 'h');
-    this.req('PUT', 'pub/' + NET.code, { n: String(hostP ? hostP.name : 'Oda').slice(0, 16), p: this.humans(), mx: 10, g: L.inGame || NET.sel ? 1 : 0, m: L.cfg.map, rk: L.cfg.rk && modeOf(L.cfg.mode) === 'bomb' ? 1 : 0, ts: { '.sv': 'timestamp' }, v: GAME_VER }).catch(() => { });
+    this.req('PUT', 'pub/' + NET.code, { n: String(hostP ? hostP.name : 'Oda').slice(0, 16), p: this.humans(), mx: 10, g: L.inGame || NET.sel ? 1 : 0, m: L.cfg.map, rk: L.cfg.rk && modeOf(L.cfg.mode) === 'bomb' ? 1 : 0, rg: rgMine(), ts: { '.sv': 'timestamp' }, v: GAME_VER }).catch(() => { });
   },
   /* lobide yeterli kişi olunca maçı kendiliğinden başlat */
   autoTick() {
@@ -68,7 +70,7 @@ const PUB = {
       const age = now - (r.ts || 0);
       if (age > 120000) { this.req('DELETE', 'pub/' + code).catch(() => { }); continue; }  // terk edilmiş kaydı temizle
       if (age > 30000 || r.v !== GAME_VER) continue;
-      out.push({ code, n: String(r.n || 'Oda'), p: r.p | 0, mx: r.mx | 0 || 10, g: !!r.g, m: r.m, rk: !!r.rk });
+      out.push({ code, n: String(r.n || 'Oda'), p: r.p | 0, mx: r.mx | 0 || 10, g: !!r.g, m: r.m, rk: !!r.rk, rg: RG_NAME[r.rg] ? r.rg : '' });
     }
     return out;
   },
@@ -81,13 +83,27 @@ const PUB = {
       let rooms = [];
       try { rooms = await this.list(); } catch (e) { ui.status('Sunucu listesine ulaşılamadı — yeni bir açık oda kuruluyor…'); }
       if (this.cancelled) return;
-      const all = rooms.length, players = rooms.reduce((a, r) => a + r.p, 0);
-      ui.info(all ? 'Açık oda: ' + all + ' · Dereceli: ' + rooms.filter(r => r.rk).length + ' · Oyuncu: ' + players : 'Şu an açık oda yok');
-      // dolmaya en yakın (ama dolu olmayan) lobiler önce; eşit olanlar arasında rastgele
-      const cand = rooms.filter(r => !r.g && r.p < r.mx && (!this.rk || r.rk)).map(r => ({ r, k: r.p + Math.random() * 0.9 })).sort((a, b) => b.k - a.k).map(x => x.r).slice(0, 4);
+      const all = rooms.length, players = rooms.reduce((a, r) => a + r.p, 0), me = rgMine();
+      ui.info(all ? 'Açık oda: ' + all + ' · Dereceli: ' + rooms.filter(r => r.rk).length + ' · Oyuncu: ' + players + ' · Bölgen: ' + rgName(me) : 'Şu an açık oda yok · Bölgen: ' + rgName(me));
+      // önce bölge yakınlığı (aynı → komşu → uzak), sonra dolmaya en yakın (ama dolu olmayan) lobiler; eşit olanlar arasında rastgele
+      const cand = rooms.filter(r => !r.g && r.p < r.mx && (!this.rk || r.rk)).map(r => Object.assign(r, { rd: rgDist(me, r.rg), k: r.p + Math.random() * 0.9, ping: null }))
+        .sort((a, b) => a.rd - b.rd || b.k - a.k).slice(0, 4);
+      this.cand = cand; if (ui.list) ui.list(cand);
+      // en iyi 3 adayın gerçek gecikmesi (aynı anda, kısa süre): en düşük gecikmeli oda önce, ölçülemeyenler sonra
+      if (cand.length > 1) {
+        ui.status('Odaların gecikmesi ölçülüyor…');
+        let pr = {}; try { pr = await pubProbe(cand.slice(0, 3).map(r => r.code), 2500); } catch (e) { }
+        if (this.cancelled) return;
+        for (const r of cand) { const q = pr[r.code]; if (!q) continue; r.ping = q.ms; r.p = Math.max(r.p, q.p); if (q.g) r.g = true; if (q.rg) r.rg = q.rg; }
+        const B = r => r.ping === null ? 1e9 : Math.floor(r.ping / 30); // ~30 ms içindekiler eşit sayılır
+        cand.sort((a, b) => B(a) - B(b) || a.rd - b.rd || b.k - a.k);
+        for (let i = cand.length - 1; i >= 0; i--) if (cand[i].g || cand[i].p >= cand[i].mx) cand.splice(i, 1); // bu arada maç başlamış / dolmuş
+        if (ui.list) ui.list(cand);
+      }
       for (const r of cand) {
         if (this.cancelled) return;
-        ui.status('Odaya bağlanılıyor: ' + r.n + ' (' + r.p + '/' + r.mx + ')' + (r.rk ? ' · DERECELİ' : '') + '…');
+        ui.status('Odaya bağlanılıyor: ' + r.n + ' (' + r.p + '/' + r.mx + ')' + (r.rg ? ' · ' + r.rg : '') + (r.ping !== null ? ' · ' + r.ping + ' ms' : '') + (r.rk ? ' · DERECELİ' : '') + '…');
+        if (ui.list) ui.list(cand, r.code);
         const ok = await new Promise(res => clientJoin(r.code, name, () => res(true), () => res(false), m => { if (!this.cancelled) ui.status(m); }));
         if (this.cancelled) { if (ok) netShutdown(); return; }
         if (ok) { ui.joined(); return; }

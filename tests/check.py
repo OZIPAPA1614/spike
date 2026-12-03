@@ -18,9 +18,12 @@ Kullanım (depo kökünden):  python3 tests/check.py [--quick]
   6) Herkese açık sunucu eşleşmesi (yerel Firebase taklidiyle) · 7b) İLERLEME bulut birleştirme (iki cihaz, aynı hesap)
   4k) DERECELİ: puan hesabı, kümeler, sezon, bekleyen maç, bulut, kol, İngilizce, telefon · 5g) 3 tarayıcıda dereceli maç (dengeleme, ±RP,
       atılma / çıkma = yenilgi, host gidince iptal, tek insan puansız) · 6b) dereceli açık oda · 7c) ARKADAŞLAR / GENEL sıralama (Firebase taklidi)
+  5h–5j) MAÇA GERİ DÖN: kopan istemcinin yerine bot + uyarı, yeni sayfadan menü bandıyla (kol) dönüş, aynı yer / para / skor / sayaçlar, sayfa
+      yenilenmeden kendiliğinden yeniden bağlanma, yabancı / yanlış anahtar / atılan reddi, maç sonu XP · dereceli geri dönüş + dönmeyene yenilgi ·
+      deathmatch ve parkur · 6c) bölge (saat dilimi) + gecikmeye göre açık oda eşleşmesi, yoklama oyuncu eklemez · 6d) İngilizce + telefon arayüzü
 Çıkış kodu 0 = sorun yok. Her bulgu "FAIL:" ile başlar.
 """
-import functools, http.server, json, os, socketserver, subprocess, sys, tempfile, threading, time, urllib.request
+import functools, http.server, json, os, re, socketserver, subprocess, sys, tempfile, threading, time, urllib.request
 from playwright.sync_api import sync_playwright
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -1843,6 +1846,211 @@ try:
     report_errs(errs, 'çok oyunculu dereceli')
     ch.close(); cc.close(); cd.close()
 
+    # ---------- 5h) MAÇA GERİ DÖN (3 tarayıcı): istemci maçta düşer → host'ta bot devralır + herkese uyarı, yeri ayrılır · aynı tarayıcıda yeni sayfa
+    #      (telefon boyutu) → ana menüde MAÇA GERİ DÖN (kolla ✕) → aynı oyuncu / takım / para / K-Ö / host'taki sayaçlar, anlık görüntü, hareket host'ta,
+    #      "geri döndü" · sayfa yenilenmeden bağlantı kopunca BAĞLANTI KOPTU ekranı + kendiliğinden dönüş · yabancı / yanlış anahtar / eski maç reddi ·
+    #      oylamayla atılan geri dönemez · maç sonu istatistik + XP · lobide ve skor tablosunda gecikme, oda bölgesi ----------
+    errs = []
+    ch = b.new_context(viewport={'width': 960, 'height': 540}); cc = b.new_context(viewport={'width': 960, 'height': 540}); cd = b.new_context(viewport={'width': 760, 'height': 460})
+    try:
+        bad = []
+        H = page(ch, 'GERİ-HOST', errs, 'GeriHost'); C = page(cc, 'GERİ-İST', errs, 'GeriMisafir'); D = page(cd, 'GERİ-İST2', errs, 'GeriUcuncu')
+        H.click('#btnPlay'); H.click('#btnHost')
+        if not until(H, "() => UI.screen==='scr-lobby' && (document.getElementById('lbCode').textContent||'').replace(/-/g,'').length>=5", 60): raise Exception('oda açılamadı')
+        code = H.inner_text('#lbCode')
+        for X in (C, D):
+            X.click('#btnPlay'); X.click('#btnJoin'); X.fill('#inCode', code); X.click('#btnConnect')
+            if not until(X, "() => UI.screen==='scr-lobby'", 80): raise Exception('istemci katılamadı')
+        # lobide gecikme çubukları (host hariç herkes) + oda bölgesi
+        lp = until(C, "() => [...document.querySelectorAll('#scr-lobby .slot .png')].filter(e => /^\\d+ ms$/.test(e.textContent)).length === 2 && $('lbNet').textContent.includes('Oda bölgesi') && !!document.querySelector('#lbNet .rgtag')", 40)
+        lph = until(H, "() => [...document.querySelectorAll('#scr-lobby .slot .png')].filter(e => /^\\d+ ms$/.test(e.textContent)).length === 2", 20)
+        if not lp or not lph: bad.append(f'lobide gecikme / bölge {lp} {lph}')
+        if SHOTS: C.bring_to_front(); C.screenshot(path=SHOTS + '/6a_lobi_ping_pc.png')
+        cid, did = C.evaluate("() => G.myId"), D.evaluate("() => G.myId")
+        H.evaluate(f"() => {{ NET.lobby.players.find(p => p.id === '{cid}').team = 1; NET.lobby.players.find(p => p.id === '{did}').team = 0; broadcastLobby(); }}")
+        H.select_option('#lbSize', '2'); H.wait_for_timeout(400); H.click('#btnLobbyStart')
+        until(C, "() => UI.screen==='scr-select'", 60)
+        for X, a in ((C, 'vex'), (D, 'ignis'), (H, 'mist')): X.click(f'.agent[data-id="{a}"]'); X.wait_for_timeout(150); X.click('#btnLock')
+        if not until(C, "() => !!(G.running && S && S.pmap.h)", 80) or not until(D, "() => !!(G.running && S)", 80): raise Exception('maç başlamadı')
+        H.evaluate("() => { cineStop(false); S.phase = 'live'; S.phaseT = 200; for (const p of S.players) if (p.isBot) { p.ctrl = 'remote'; p.ai = null; } }")
+        for X in (C, D): X.evaluate("() => { cineStop(false); if (UI.pauseOpen) togglePause(false); }")
+        rec = until(C, f"() => {{ const r = JSON.parse(localStorage.getItem('spk_rejoin') || 'null'); return !!r && r.id === '{cid}' && r.c === '{code}' && r.m === S.cfg.mid && r.k.length >= 16 && r.e > Date.now(); }}", 20)
+        # skor tablosunda gecikme sütunu (insanlarda ms, host'ta HOST)
+        C.bring_to_front(); C.wait_for_timeout(2200)
+        sb = C.evaluate("() => { const seen = []; const o = txt; window.txt = function (s) { seen.push(String(s)); return o.apply(this, arguments); }; UI.board = true; try { render(1/60); } finally { window.txt = o; UI.board = false; } return [seen.includes('PİNG'), seen.filter(t => /^\\d+ ms$/.test(t)).length, seen.includes('HOST')]; }")
+        if not rec or sb[0] is not True or sb[1] < 2 or not sb[2]: bad.append(f'kayıt {rec} / skor tablosunda gecikme {sb}')
+        H.evaluate("(id) => { const q = S.pmap[id]; q.credits = 3456; q.kills = 3; q.deaths = 1; q.ms.sh = 11; q.ms.hi = 5; }", cid)
+        team0 = H.evaluate(f"() => S.pmap['{cid}'].team")
+        D.evaluate("() => { UIS.msgs.length = 0; }")
+        # 1) sayfa kapanır → host'ta bot devralır, yer ayrılır, herkese uyarı
+        C.close()
+        H.bring_to_front()
+        t1 = until(H, f"() => S.pmap['{cid}'].isBot && S.pmap['{cid}'].ctrl === 'bot' && !NET.conns['{cid}'] && !!NET.rj.res['{cid}'] && UIS.msgs.some(m => m.text === 'GeriMisafir BAĞLANTISI KOPTU — BOT OYNUYOR')", 80)
+        t1d = until(D, "() => UIS.msgs.some(m => m.text === 'GeriMisafir BAĞLANTISI KOPTU — BOT OYNUYOR')", 20)
+        if not t1 or not t1d: bad.append(f'kopunca bot + uyarı {t1} {t1d}')
+        # yabancı (anahtarsız) / yanlış anahtar / eski maçın anahtarı: reddedilir, ayrılmış yer kimseye verilmez
+        st = H.evaluate(f"""() => {{ const R = NET.rj, out = []; for (const h of [{{ t: 'hello', name: 'Yabanci' }}, {{ t: 'hello', name: 'Sahte', rj: {{ m: R.mid, k: 'yanlis', id: '{cid}' }} }}, {{ t: 'hello', name: 'Eski', rj: {{ m: 'eskimac', k: R.tok['{cid}'], id: '{cid}' }} }}]) {{
+            let why = '', rj = ''; const c = {{ open: true, send(m) {{ if (m && m.t === 'deny') {{ why = m.why; rj = m.rj || ''; }} }}, close() {{ this.open = false; }} }}; hostRecv(c, h); out.push([rj, !!why, !c._pid]); }}
+            return [out, S.pmap['{cid}'].ctrl, !NET.conns['{cid}'], NET.lobby.players.length]; }}""")
+        if st != [[['', True, True], ['bad', True, True], ['over', True, True]], 'bot', True, 3]: bad.append(f'yabancı / yanlış anahtar / eski maç reddi {st}')
+        # 2) aynı tarayıcıda yeni sayfa (telefon boyutu, oyun kolu): ana menüde MAÇA GERİ DÖN → kolda ✕
+        C2 = page(cc, 'GERİ-İST-YENİ', errs, 'GeriMisafir', init=PADMOCK)
+        bn = C2.evaluate(f"() => [!$('rjBan').classList.contains('hidden'), $('rjInfo').textContent.includes('{code}'), $('rjInfo').textContent.includes('KLASİK'), $('rjRk').classList.contains('hidden')]")
+        C2.set_viewport_size({'width': 844, 'height': 390}); C2.wait_for_timeout(300)
+        fit = C2.evaluate("() => { const r = $('btnRejoin').getBoundingClientRect(), q = $('btnPlay').getBoundingClientRect(), s = document.querySelector('#scr-menu .menu-col').getBoundingClientRect(); return [r.top >= 0 && r.bottom <= innerHeight, q.bottom <= innerHeight, s.bottom <= innerHeight + 1, document.documentElement.scrollWidth <= innerWidth]; }")
+        if SHOTS: C2.screenshot(path=SHOTS + '/6a_menu_banner_tel.png')
+        C2.evaluate(PCON); until(C2, "() => PAD.idx === 0", 20); C2.wait_for_timeout(200)
+        ptap(C2, 13); foc = C2.evaluate("() => PAD.foc && PAD.foc.id") # ilk ↓ odağı gösterir: ilk odak MAÇA GERİ DÖN
+        ptap(C2, 0)
+        rj = until(C2, f"() => G.running && S && G.myId === '{cid}' && S.pmap['{cid}'] && S.pmap['{cid}'].credits === 3456 && !UI.rjOpen", 80)
+        rs = C2.evaluate(f"() => {{ const me = S.pmap['{cid}']; return [me.team, me.credits, me.kills, me.deaths, NET.spec, me.ctrl]; }}")
+        rh = H.evaluate(f"() => {{ const q = S.pmap['{cid}']; return [q.isBot, q.ctrl, q.name, !!NET.conns['{cid}'], !NET.rj.res['{cid}'], UIS.msgs.some(m => m.text === 'GeriMisafir GERİ DÖNDÜ'), q.ms.sh]; }}")
+        if bn != [True, True, True, True] or fit != [True, True, True, True] or foc != 'btnRejoin' or not rj or rs != [team0, 3456, 3, 1, False, 'local'] or rh != [False, 'remote', 'GeriMisafir', True, True, True, 11]:
+            bad.append(f'menüden geri dönüş: bant {bn} telefon {fit} kol odak {foc}, döndü {rj} {rs}, host {rh}')
+        C2.evaluate("() => { __pad.connected = false; window.dispatchEvent(new Event('gamepaddisconnected')); }")
+        C2.set_viewport_size({'width': 960, 'height': 540})
+        # geri dönen istemci oynar: girdisi host'ta doğrulanır (hareket), anlık görüntü alır
+        C2.bring_to_front(); C2.evaluate("() => { if (UI.pauseOpen) togglePause(false); }"); C2.wait_for_timeout(300)
+        x0 = H.evaluate(f"() => [S.pmap['{cid}'].x, S.pmap['{cid}'].y]")
+        C2.keyboard.down('KeyW'); C2.wait_for_timeout(900); C2.keyboard.up('KeyW'); C2.wait_for_timeout(500)
+        x1 = H.evaluate(f"() => [S.pmap['{cid}'].x, S.pmap['{cid}'].y]")
+        H.evaluate("() => { S.pmap.h.hp = 61; }")
+        sn = until(C2, "() => S.pmap.h.hp === 61", 20)
+        if abs(x1[0] - x0[0]) + abs(x1[1] - x0[1]) < 20 or not sn: bad.append(f'geri dönen istemci hareket etmiyor / anlık görüntü yok {x0} {x1} {sn}')
+        # 3) sayfa yenilenmeden bağlantı kopar → BAĞLANTI KOPTU ekranı → kendiliğinden döner
+        C2.evaluate("() => NET.conn.close()")
+        ov = until(C2, "() => UI.rjOpen && !$('rjOv').classList.contains('hidden') && $('rjOvT').textContent === 'BAĞLANTI KOPTU' && /yeniden bağlanılıyor… \\(\\d\\)/.test($('rjOvS').textContent) && G.running", 20)
+        ab = until(C2, f"() => G.running && !RJ.auto && !UI.rjOpen && NET.mode === 'client' && G.myId === '{cid}' && S.pmap['{cid}'].credits === 3456", 80)
+        ah = until(H, f"() => !S.pmap['{cid}'].isBot && !!NET.conns['{cid}']", 20)
+        if not ov or not ab or not ah: bad.append(f'kendiliğinden yeniden bağlanma: ekran {ov}, döndü {ab}, host {ah}')
+        # 4) oylamayla atılan geri dönemez (eski kaydı geri koysa da)
+        drec = D.evaluate("() => localStorage.getItem('spk_rejoin')")
+        C2.evaluate(f"() => rulesAct('vkick', {{ id: '{did}' }})")
+        until(H, "() => !!S.vote", 20); H.evaluate("() => hostVote(S.pmap.h, true)")
+        kd = until(D, "() => UI.screen === 'scr-menu' && NET.mode === 'off' && !localStorage.getItem('spk_rejoin') && $('rjBan').classList.contains('hidden')", 40)
+        D.evaluate("(r) => { localStorage.setItem('spk_rejoin', r); rjMenu(); }", drec)
+        kb = D.evaluate("() => !$('rjBan').classList.contains('hidden')")
+        D.click('#btnRejoin')
+        kr = until(D, "() => !localStorage.getItem('spk_rejoin') && [...document.querySelectorAll('#toasts .toast')].some(t => t.textContent.includes('geri dönemezsin')) && UI.screen === 'scr-menu' && !G.running", 60)
+        kh = H.evaluate(f"() => [!!NET.rj.ban['{did}'], S.pmap['{did}'].isBot, !NET.conns['{did}']]")
+        if not drec or not kd or not kb or not kr or kh != [True, True, True]: bad.append(f'atılan geri dönebildi / ret yok: {bool(drec)} {kd} {kb} {kr} {kh}')
+        # 5) maç biter: geri dönen istemci bütün maçın istatistiğini (host'taki sayaçlar) ve XP'yi alır, kayıt silinir
+        H.evaluate(f"() => {{ S.score = [3, 11]; S.matchWinner = {team0}; S.phase = 'over'; S.phaseT = 0; }}")
+        C2.bring_to_front()
+        en = until(C2, "() => G.overShown && !$('end').classList.contains('hidden') && !$('endXp').classList.contains('hidden')", 60)
+        ex = C2.evaluate("() => { const e = SHOP.prof.pg.h[0]; return [e && e.k, e && e.sh, e && e.hi, e && e.r, !!e && e.x > 0, $('endTitle').textContent]; }")
+        cl = until(C2, "() => !localStorage.getItem('spk_rejoin')", 20)
+        if not en or ex != [3, 11, 5, 'w', True, 'ZAFER'] or not cl: bad.append(f'maç sonu istatistik / XP {en} {ex} kayıt silindi {cl}')
+        if bad: fail('MAÇA GERİ DÖN: ' + ' · '.join(bad))
+        else: ok('MAÇA GERİ DÖN: lobide gecikme + oda bölgesi, skor tablosunda PİNG · sayfa kapanınca host\'ta bot + "bağlantısı koptu" (herkeste), yer ayrıldı · yabancı / yanlış anahtar / eski maç reddedildi · yeni sayfada (telefon boyutu) MAÇA GERİ DÖN bandı, kolla ✕ → aynı oyuncu, takım, para, K/Ö, host\'ta sayaçlar, "geri döndü", hareket + anlık görüntü · bağlantı kopunca BAĞLANTI KOPTU ekranı ve kendiliğinden dönüş · oylamayla atılan dönemedi · maç sonunda istatistik (11 atış) + XP, kayıt silindi')
+    except Exception as e: fail('MAÇA GERİ DÖN: ' + str(e)[:300])
+    report_errs(errs, 'maça geri dön')
+    ch.close(); cc.close(); cd.close()
+
+    # ---------- 5i) DERECELİ + MAÇA GERİ DÖN: istemci dereceli maçta sayfayı kapatır → yeni sayfa açılışta bekleyen maçı yenilgi SAYMAZ (maç sürüyor
+    #      olabilir), menüde dereceli uyarılı MAÇA GERİ DÖN → döner → maç sonunda normal dereceli sonucu · süresi geçmiş kayıt açılışta yenilgi ·
+    #      süresi geçmemiş kayıt bekler, ✕ VAZGEÇ iki basışla yenilgi ----------
+    errs = []
+    ch = b.new_context(viewport={'width': 760, 'height': 460}); cc = b.new_context(viewport={'width': 760, 'height': 460})
+    try:
+        bad = []
+        H = page(ch, 'DGERİ-HOST', errs, 'DGeriHost'); C = page(cc, 'DGERİ-İST', errs, 'DGeriMisafir')
+        H.evaluate(SETRK, [1200, 0]); C.evaluate(SETRK, [1000, 0])
+        H.click('#btnPlay'); H.click('#btnHost')
+        if not until(H, "() => UI.screen==='scr-lobby' && (document.getElementById('lbCode').textContent||'').replace(/-/g,'').length>=5", 60): raise Exception('oda açılamadı')
+        code = H.inner_text('#lbCode')
+        C.click('#btnPlay'); C.click('#btnJoin'); C.fill('#inCode', code); C.click('#btnConnect')
+        if not until(C, "() => UI.screen==='scr-lobby'", 80): raise Exception('istemci katılamadı')
+        H.select_option('#lbSize', '1'); H.wait_for_timeout(300); H.check('#lbRk'); H.wait_for_timeout(300)
+        H.click('#btnLobbyStart'); until(H, "() => !!NET.sel", 40); H.evaluate(START)
+        if not until(C, "() => !!(G.running && S && S.cfg.rkm && S.pmap.h)", 80): raise Exception('dereceli maç başlamadı')
+        cid, mid = C.evaluate("() => G.myId"), C.evaluate("() => S.cfg.rkm.id")
+        H.evaluate("() => { cineStop(false); S.phase = 'live'; S.phaseT = 200; for (const p of S.players) if (p.isBot) { p.ctrl = 'remote'; p.ai = null; } }")
+        C.evaluate("() => { cineStop(false); if (UI.pauseOpen) togglePause(false); }")
+        rc = until(C, f"() => {{ const r = JSON.parse(localStorage.getItem('spk_rejoin') || 'null'); return !!r && r.rk === '{mid}' && rkData().pend && rkData().pend.i === '{mid}'; }}", 20)
+        C.close()
+        until(H, f"() => S.pmap['{cid}'].isBot && !!NET.rj.res['{cid}']", 80)
+        C2 = page(cc, 'DGERİ-İST-YENİ', errs, 'DGeriMisafir')
+        p2 = C2.evaluate(f"() => {{ const R = rkData(); return [R.pend && R.pend.i === '{mid}', R.n, R.l, !$('rjBan').classList.contains('hidden'), !$('rjRk').classList.contains('hidden')]; }}")
+        C2.click('#btnRejoin')
+        rj = until(C2, f"() => G.running && S && G.myId === '{cid}' && !!S.cfg.rkm && !UI.rjOpen && RK.cur === '{mid}'", 80)
+        tm = H.evaluate(f"() => S.pmap['{cid}'].team")
+        H.evaluate(f"() => {{ S.pmap['{cid}'].kills = 4; S.score = [{tm} === 0 ? 11 : 4, {tm} === 0 ? 4 : 11]; S.matchWinner = {tm}; S.phase = 'over'; S.phaseT = 0; }}")
+        C2.bring_to_front()
+        en = until(C2, "() => G.overShown && !$('end').classList.contains('hidden') && /[+−]\\d+ RP/.test($('endRk').textContent)", 60)
+        rr = C2.evaluate(f"() => {{ const R = rkData(); return [R.pend, R.n, R.w, R.l, R.h[0] && R.h[0].r, R.h[0] && R.h[0].c > 0, R.h[0] && R.h[0].i === '{mid}', R.r > 1000]; }}")
+        if not rc or p2 != [True, 0, 0, True, True] or not rj or not en or rr != [None, 1, 1, 0, 'w', True, True, True]:
+            bad.append(f'dereceli geri dönüş: kayıt {rc}, açılışta {p2}, döndü {rj}, maç sonu {en} {rr}')
+        # hiç dönmeyen: kayıt süresi geçince açılışta yenilgi (−10 bırakma cezasıyla) · süresi geçmemişse bekler, VAZGEÇ (iki basış) yenilgi
+        C2.evaluate("() => uiBackToMenu()")
+        PEND = """(o) => { const R = rkData(), now = Date.now(); R.pend = { i: o.i, t: now - o.ago, c: -14 }; SHOP.save();
+            localStorage.setItem('spk_rejoin', JSON.stringify({ v: 1, c: 'QWERT', h: 'x', m: 'm' + o.i, k: 'k'.repeat(16), id: 'p7', n: 'DGeriMisafir', mo: 'bomb', rk: o.i, t: now - o.ago, e: now + o.left })); }"""
+        C2.evaluate(PEND, {'i': 'eskimac1', 'ago': 46 * 60000, 'left': 10 * 60000})
+        n0 = C2.evaluate("() => rkData().n")
+        C2.reload(); C2.wait_for_timeout(800)
+        ex = C2.evaluate("() => { const R = rkData(); return [R.pend, R.h[0] && R.h[0].i, R.h[0] && R.h[0].r, R.h[0] && R.h[0].c, R.n, localStorage.getItem('spk_rejoin'), $('rjBan').classList.contains('hidden')]; }")
+        C2.evaluate(PEND, {'i': 'eskimac2', 'ago': 60000, 'left': 20 * 60000})
+        C2.reload(); C2.wait_for_timeout(800)
+        hd = C2.evaluate("() => { const R = rkData(); return [R.pend && R.pend.i, !$('rjBan').classList.contains('hidden'), !$('rjRk').classList.contains('hidden')]; }")
+        C2.click('#rjForget'); f1 = C2.evaluate("() => [rkData().pend && rkData().pend.i, $('rjForget').textContent]")
+        C2.click('#rjForget'); f2 = C2.evaluate("() => { const R = rkData(); return [R.pend, R.h[0].i, R.h[0].r, localStorage.getItem('spk_rejoin'), $('rjBan').classList.contains('hidden')]; }")
+        if ex != [None, 'eskimac1', 'a', -24, n0 + 1, None, True] or hd != ['eskimac2', True, True] or f1 != ['eskimac2', 'EMİN MİSİN? YENİLGİ SAYILIR'] or f2 != [None, 'eskimac2', 'a', None, True]:
+            bad.append(f'dönmeyen oyuncu: süresi geçmiş {ex}, geçmemiş {hd}, vazgeç {f1} {f2}')
+        if bad: fail('DERECELİ geri dönüş: ' + ' · '.join(bad))
+        else: ok('DERECELİ geri dönüş: sayfa kapanıp açılınca bekleyen maç yenilgi sayılmadı (maç sürüyor), menüde dereceli uyarılı MAÇA GERİ DÖN, döndü, maç sonunda normal sonuç (+RP, galibiyet) · dönmeyen: süre geçince açılışta yenilgi (−24), süre geçmeden bekledi, ✕ VAZGEÇ iki basışla yenilgi')
+    except Exception as e: fail('DERECELİ geri dönüş: ' + str(e)[:300])
+    report_errs(errs, 'dereceli geri dönüş')
+    ch.close(); cc.close()
+
+    # ---------- 5j) DEATHMATCH ve PARKUR'da geri dönüş: deathmatch'te sayfa kapanır → yeni sayfadan dönen oyuncu kendi takım kimliğini (herkes ayrı
+    #      takım) ve öldürmelerini korur · parkurda 2. rauntta bağlantı kopar → kendiliğinden döner, aynı raunt haritası ----------
+    errs = []
+    ch = b.new_context(viewport={'width': 760, 'height': 460}); cc = b.new_context(viewport={'width': 760, 'height': 460})
+    GH = "() => { let h=0; for (let i=0;i<grid.length;i++) h=(h*31+grid[i])|0; return [PKMAP && PKMAP.round, MW, MH, h]; }"
+    try:
+        bad = []
+        H = page(ch, 'DMGERİ-HOST', errs, 'DmGeriHost'); C = page(cc, 'DMGERİ-İST', errs, 'DmGeriMisafir')
+        H.click('#btnPlay'); H.click('#btnHost')
+        if not until(H, "() => UI.screen==='scr-lobby' && (document.getElementById('lbCode').textContent||'').replace(/-/g,'').length>=5", 60): raise Exception('oda açılamadı')
+        code = H.inner_text('#lbCode')
+        C.click('#btnPlay'); C.click('#btnJoin'); C.fill('#inCode', code); C.click('#btnConnect')
+        if not until(C, "() => UI.screen==='scr-lobby'", 80): raise Exception('istemci katılamadı')
+        H.select_option('#lbMode', 'dm'); H.select_option('#lbSize', '2'); H.wait_for_timeout(500); H.click('#btnLobbyStart')
+        if not until(C, "() => !!(G.running && S && S.arena && S.arena.m === 'dm' && S.pmap.h)", 80): raise Exception('deathmatch başlamadı')
+        cid = C.evaluate("() => G.myId")
+        H.evaluate("(id) => { cineStop(false); S.phase = 'live'; S.phaseT = 300; for (const p of S.players) if (p.isBot) { p.ctrl = 'remote'; p.ai = null; } S.pmap[id].kills = 2; }", cid)
+        C.evaluate("() => { cineStop(false); if (UI.pauseOpen) togglePause(false); }")
+        until(C, "() => !!localStorage.getItem('spk_rejoin')", 20)
+        t0 = H.evaluate(f"() => S.pmap['{cid}'].team")
+        C.close()
+        dr = until(H, f"() => S.pmap['{cid}'].isBot && !!NET.rj.res['{cid}']", 80)
+        C2 = page(cc, 'DMGERİ-İST-YENİ', errs, 'DmGeriMisafir')
+        bn = C2.evaluate("() => [!$('rjBan').classList.contains('hidden'), $('rjInfo').textContent.includes('DEATHMATCH')]")
+        C2.click('#btnRejoin')
+        rj = until(C2, f"() => G.running && S && G.myId === '{cid}' && dmOn() && S.pmap['{cid}'].kills === 2 && !UI.rjOpen", 80)
+        dm = C2.evaluate(f"() => [S.pmap['{cid}'].team, new Set(S.players.map(p => p.team)).size === S.players.length, S.pmap['{cid}'].team !== S.pmap.h.team, perspTeam(S.pmap['{cid}'], null) === S.pmap['{cid}'].team]")
+        hk = H.evaluate(f"() => [S.pmap['{cid}'].team, S.pmap['{cid}'].isBot, new Set(S.players.map(p => p.team)).size === S.players.length]")
+        if not dr or bn != [True, True] or not rj or dm != [t0, True, True, True] or hk != [t0, False, True]: bad.append(f'deathmatch: düştü {dr}, bant {bn}, döndü {rj} {dm}, host {hk}')
+        # LOBİYE DÖN → PARKUR: 2. rauntta bağlantı kopar → kendiliğinden döner, aynı raunt haritası
+        H.evaluate("() => hostBackToLobby()")
+        until(C2, "() => UI.screen === 'scr-lobby' && !G.running", 30)
+        H.select_option('#lbMode', 'pk'); H.wait_for_timeout(400); H.click('#btnLobbyStart')
+        if not until(C2, "() => !!(G.running && S && PKMAP && S.cfg.mode === 'pk' && S.pmap.h)", 80): raise Exception('parkur başlamadı')
+        H.evaluate("() => { cineStop(false); S.phase = 'live'; S.phaseT = 200; S.pk.t0 = S.time; pkEndRound(S.pmap.h, 'fin'); S.phaseT = 0.05; }")
+        C2.evaluate("() => { cineStop(false); if (UI.pauseOpen) togglePause(false); }")
+        r2 = until(C2, "() => PKMAP && PKMAP.round === 2 && S.round === 2", 60)
+        C2.evaluate("() => NET.conn.close()")
+        ov = until(C2, "() => UI.rjOpen && !!RJ.auto", 20)
+        pb = until(C2, f"() => G.running && !RJ.auto && !UI.rjOpen && G.myId === '{cid}' && PKMAP && PKMAP.round === 2 && S.round === 2", 80)
+        same = H.evaluate(GH) == C2.evaluate(GH)
+        ph = until(H, f"() => !S.pmap['{cid}'].isBot && !!NET.conns['{cid}']", 20)
+        if not r2 or not ov or not pb or not same or not ph: bad.append(f'parkur: 2. raunt {r2}, ekran {ov}, döndü {pb}, aynı harita {same}, host {ph}')
+        if bad: fail('DEATHMATCH / PARKUR geri dönüş: ' + ' · '.join(bad))
+        else: ok('DEATHMATCH / PARKUR geri dönüş: deathmatch\'te yeni sayfadan dönen oyuncu kendi takım kimliğini ve öldürmelerini korudu (herkes ayrı takım) · parkurda 2. rauntta bağlantı koptu, kendiliğinden döndü, aynı raunt haritası')
+    except Exception as e: fail('DEATHMATCH / PARKUR geri dönüş: ' + str(e)[:300])
+    report_errs(errs, 'deathmatch / parkur geri dönüş')
+    ch.close(); cc.close()
+
     # ---------- 6) herkese açık sunucu ----------
     errs = []
     ctx = b.new_context(viewport={'width': 520, 'height': 320})
@@ -1883,6 +2091,99 @@ try:
         B.evaluate("() => { $('pubRk').checked = false; localStorage.setItem('spk_pubrk', '0'); }")
     except Exception as e: fail('açık sunucu DERECELİ: ' + str(e)[:300])
     report_errs(errs, 'açık sunucu dereceli')
+    ctx.close()
+
+    # ---------- 6c) BÖLGE + GECİKMEYE GÖRE EŞLEŞME: saat diliminden bölge (taklit saat dilimi), açık oda kaydında rg, ayardan elle bölge ·
+    #      hızlı katılma: aynı bölgedeki odalar önce, en iyi 3'üne yoklama (yavaş oda 600 ms geç yanıtlar, hayalet oda hiç), en düşük gecikmeli
+    #      odaya girer · yoklamalar host'a oyuncu eklemez · açık oda listesinde bölge + ms ----------
+    errs = []
+    cA = b.new_context(viewport={'width': 760, 'height': 460}, timezone_id='Europe/Istanbul'); cB = b.new_context(viewport={'width': 760, 'height': 460}, timezone_id='Europe/Istanbul')
+    cN = b.new_context(viewport={'width': 760, 'height': 460}, timezone_id='America/New_York'); cJ = b.new_context(viewport={'width': 760, 'height': 460}, timezone_id='Europe/Istanbul', locale='tr-TR')
+    cE = b.new_context(viewport={'width': 760, 'height': 460}, timezone_id='Asia/Tokyo', locale='ja-JP')
+    try:
+        bad = []
+        A = page(cA, 'BÖLGE-A', errs, 'BolgeA'); B = page(cB, 'BÖLGE-B', errs, 'BolgeB'); N = page(cN, 'BÖLGE-N', errs, 'BolgeN'); J = page(cJ, 'BÖLGE-ARAYAN', errs, 'BolgeArayan'); E = page(cE, 'BÖLGE-AS', errs, 'BolgeAs')
+        rg = [X.evaluate("() => rgDetect()") for X in (A, N, J, E)]
+        tz = J.evaluate("""() => [['Europe/Istanbul', ''], ['Europe/Berlin', ''], ['Asia/Dubai', ''], ['America/New_York', ''], ['America/Sao_Paulo', ''], ['Asia/Tokyo', ''], ['Australia/Sydney', ''], ['Africa/Lagos', ''], ['Africa/Cairo', ''], ['', 'tr-TR'], ['', 'pt-BR'], ['UTC', 'en-GB']].map(([t, l]) => rgFromTz(t, l)).join(',')""")
+        if rg != ['TR', 'NA', 'TR', 'AS'] or tz != 'TR,EU,ME,NA,SA,AS,OC,AF,ME,TR,SA,EU': bad.append(f'bölge tespiti {rg} {tz}')
+        # ayardan elle bölge (AYARLAR → ÇOK OYUNCULU → BÖLGE), kaydedilir; Otomatik'e dönünce saat dilimi
+        E.click('#btnSettings'); E.select_option('#stRegion', 'EU')
+        ov = [E.evaluate("() => [rgMine(), localStorage.getItem('spk_region'), $('stRegion').options.length, $('stRegion').options[0].textContent.includes('Asya')]")]
+        E.select_option('#stRegion', ''); ov.append(E.evaluate("() => [rgMine(), localStorage.getItem('spk_region')]")); E.evaluate("() => closeSettings()")
+        if ov != [['EU', 'EU', 9, True], ['AS', None]]: bad.append(f'bölge ayarı {ov}')
+        for X in (A, B, N):
+            X.click('#btnPlay'); X.click('#btnHost')
+            if not until(X, "() => UI.screen==='scr-lobby' && !!NET.code", 60): raise Exception('oda açılamadı')
+            X.check('#lbPubChk')
+        A.evaluate("() => { const o = hostRecv; window.hostRecv = (c, d) => d && d.t === 'probe' ? setTimeout(() => o(c, d), 600) : o(c, d); }") # A yavaş yanıtlar
+        J.evaluate("() => PUB.req('PUT', 'pub/HAYLT', { n: 'Hayalet', p: 6, mx: 10, g: 0, m: 0, rk: 0, rg: 'TR', ts: { '.sv': 'timestamp' }, v: GAME_VER })") # host'u olmayan (kalabalık) TR odası
+        names = {A.evaluate("() => NET.code"): 'A', B.evaluate("() => NET.code"): 'B', N.evaluate("() => NET.code"): 'N', 'HAYLT': 'Hayalet'}
+        until(J, f"async () => {{ const L = await PUB.list(); return L.length >= 4 && L.every(r => r.rg); }}", 20)
+        lr = J.evaluate("async () => (await PUB.list()).map(r => r.rg).sort().join(',')")
+        J.evaluate("() => { window.__pl = []; const o = pubListRender; window.pubListRender = (L, c) => { window.__pl.push(L.map(r => [r.code, r.rg, r.ping])); o(L, c); }; }")
+        J.click('#btnPlay'); J.click('#btnPub')
+        jn = until(J, "() => UI.screen==='scr-lobby' && NET.mode==='client'", 80)
+        pl = J.evaluate("() => window.__pl")
+        who = names.get(J.evaluate("() => NET.joinCode"))
+        first = [names.get(r[0]) for r in pl[0]] if pl else []
+        probed = {names.get(r[0]): r[2] for r in pl[1]} if len(pl) > 1 else {}
+        dom = J.evaluate("() => [document.querySelectorAll('#pubList .pubr').length, $('pubList').textContent.includes('TR'), $('pubList').textContent.includes('NA'), /\\d+ ms/.test($('pubList').textContent), $('pubInfo').textContent.includes('Bölgen: Türkiye')]")
+        J.wait_for_timeout(2500)
+        pc = [X.evaluate("() => [NET.lobby.players.length, Object.keys(NET.conns).length]") for X in (A, N)]
+        if lr != 'NA,TR,TR,TR' or not jn or who != 'B' or first[-1:] != ['N'] or set(first[:3]) != {'A', 'B', 'Hayalet'} or not (probed.get('B') and probed.get('A') and probed['A'] > probed['B'] + 300) or probed.get('Hayalet') is not None \
+           or dom != [4, True, True, True, True] or pc != [[1, 0], [1, 0]]:
+            bad.append(f'eşleşme: liste {lr}, katıldı {jn} {who}, sıra {first}, yoklama {probed}, ekran {dom}, yoklanan host\'lar (oyuncu, bağlantı) {pc}')
+        if bad: fail('BÖLGE / GECİKME eşleşmesi: ' + ' · '.join(bad))
+        else: ok(f"BÖLGE / GECİKME eşleşmesi: saat diliminden TR / NA / AS, 12 saat dilimi + dil yedeği doğru, ayardan elle bölge · açık oda kaydında rg · aynı bölge önce (NA odası sona), yoklama: B {probed['B']} ms, yavaş A {probed['A']} ms, hayalet yanıtsız → en düşük gecikmeli B'ye girdi · yoklamalar host'a oyuncu eklemedi · listede bölge + ms")
+    except Exception as e: fail('BÖLGE / GECİKME eşleşmesi: ' + str(e)[:300])
+    report_errs(errs, 'bölge / gecikme eşleşmesi')
+    for X in (cA, cB, cN, cJ, cE): X.close()
+
+    # ---------- 6d) MAÇA GERİ DÖN arayüzü: İngilizcede yeni metinlerde Türkçe kalmaz · telefonda (844×390) menü bandı ve BAĞLANTI KOPTU ekranı sığar ----------
+    errs = []
+    ctx = b.new_context(viewport={'width': 844, 'height': 390}, has_touch=True, is_mobile=True)
+    TRK = "(sel) => { const t = [...document.querySelectorAll(sel)].map(e => e.innerText + ' ' + (e.title || '')).join(' ').replace(/Türkiye/g, ''); return /[çğıöşüÇĞİÖŞÜ]/.test(t) ? t.slice(0, 160) : ''; }"
+    FIT = "(sel) => { const r = document.querySelector(sel).getBoundingClientRect(); return r.top >= 0 && r.left >= 0 && r.bottom <= innerHeight + 1 && r.right <= innerWidth + 1 && r.height > 20; }"
+    try:
+        bad = []
+        T = page(ctx, 'GERİ-ARAYÜZ', errs, 'GeriArayuz'); T.goto(URL + '?touch=1'); T.wait_for_timeout(700)
+        if T.is_visible('#accOv'): T.click('#accGuest'); T.wait_for_timeout(200)
+        T.evaluate("() => { const now = Date.now(); localStorage.setItem('spk_rejoin', JSON.stringify({ v: 1, c: 'K7M2Q', h: 'x', m: 'mm', k: 'k'.repeat(16), id: 'p2', n: 'GeriArayuz', mo: 'dm', rk: '', t: now - 75000, e: now + 600000 })); rjMenu(); }")
+        tr0 = T.evaluate("() => [!$('rjBan').classList.contains('hidden'), $('btnRejoin').textContent, $('rjInfo').textContent]")
+        T.evaluate("() => setLang('en')"); T.wait_for_timeout(1300)
+        b1 = T.evaluate("(t) => [$('btnRejoin').textContent, $('rjInfo').textContent, $('rjForget').textContent, TRK('#rjBan')]".replace('TRK', '(' + TRK + ')'), None)
+        fbn = [T.evaluate(FIT, '#btnRejoin'), T.evaluate(FIT, '#btnPlay'), T.evaluate(FIT, '#btnSettings')]
+        if SHOTS: T.screenshot(path=SHOTS + '/6a_menu_banner_tel_en.png')
+        # BAĞLANTI KOPTU (maçta, sayaçlı) · MAÇA GERİ DÖNÜLÜYOR (menüden)
+        T.evaluate("() => { RJ.auto = { t0: performance.now() - 20000, n: 3, nf: 0, busy: true, timer: 0 }; rjOvShow('auto'); }"); T.wait_for_timeout(300)
+        o1 = T.evaluate("(trk) => [$('rjOvT').textContent, $('rjOvS').textContent, $('rjOvMenu').textContent, $('rjOvN').textContent.startsWith('The match is still running'), parseFloat($('rjOvF').style.width) < 80, trk('#rjOv')]".replace('trk(', '(' + TRK + ')('))
+        fo = [T.evaluate(FIT, '#rjOv .panel'), T.evaluate(FIT, '#rjOvMenu')]
+        if SHOTS: T.screenshot(path=SHOTS + '/6a_reconnect_tel_en.png')
+        T.evaluate("() => { RJ.auto = null; rjOvShow('go'); rjOvStatus(tl('Bağlandı — maç yükleniyor…')); }"); T.wait_for_timeout(200)
+        o2 = T.evaluate("() => [$('rjOvT').textContent, $('rjOvMenu').textContent, $('rjOvN').textContent, $('rjOvD').textContent, $('rjOv').classList.contains('ind')]")
+        T.evaluate("() => rjOvHide()")
+        # açık oda listesi + bilgi satırı · ayarlar → bölge · HUD uyarıları
+        T.evaluate("() => { uiShow('scr-pub'); $('pubInfo').textContent = 'Açık oda: 3 · Dereceli: 0 · Oyuncu: 5 · Bölgen: ' + rgName('EU'); pubListRender([{ code: 'AAAAA', n: 'Ali', p: 3, mx: 10, rg: 'EU', ping: 42 }, { code: 'BBBBB', n: 'Ayşe', p: 1, mx: 10, rg: 'TR', ping: 160, rk: 1 }, { code: 'CCCCC', n: 'Bob', p: 2, mx: 10, rg: 'NA', ping: null }], 'AAAAA'); }")
+        T.wait_for_timeout(300)
+        pb = T.evaluate("(trk) => [$('pubInfo').textContent, document.querySelectorAll('#pubList .pubr').length, $('pubList').textContent.includes('42 ms'), trk('#scr-pub .panel > :not(#pubList)')]".replace('trk(', '(' + TRK + ')('))
+        if SHOTS: T.screenshot(path=SHOTS + '/6a_publist_tel_en.png')
+        T.evaluate("() => { uiShow('scr-menu'); openSettings(); $('stRegion').scrollIntoView({ block: 'center' }); }"); T.wait_for_timeout(300)
+        st = T.evaluate("(trk) => [$('stRegion').options[0].textContent, $('stRegion').options[2].textContent, $('stRegion').closest('.setrow').innerText, trk('#stRegion, #stRegion + .note, #stRegion ~ span')]".replace('trk(', '(' + TRK + ')('))
+        T.evaluate("() => closeSettings()")
+        hu = T.evaluate("() => [tl('GeriX BAĞLANTISI KOPTU — BOT OYNUYOR'), tl('GeriX GERİ DÖNDÜ'), tl('GeriX maça geri döndü'), tl('PİNG'), tl('Oylamayla maçtan atıldın — bu maça geri dönemezsin.'), tl('Maça geri döndün!')]")
+        T.evaluate("() => setLang('tr')")
+        if tr0[:2] != [True, '⟲ MAÇA GERİ DÖN'] or not re.match(r'^Oda K7M2Q · DEATHMATCH · bağlantı 7\d sn önce koptu$', tr0[2]) or b1[0] != '⟲ REJOIN MATCH' or b1[2] != '✕ DISMISS' \
+           or not re.match(r'^Room K7M2Q · DEATHMATCH · disconnected 7\d s ago$', b1[1]) or b1[3] or fbn != [True, True, True]:
+            bad.append(f'menü bandı TR {tr0} / EN {b1} / telefonda sığıyor {fbn}')
+        if o1[:4] != ['CONNECTION LOST', 'reconnecting… (3)', 'MAIN MENU', True] or not o1[4] or o1[5] or fo != [True, True]: bad.append(f'BAĞLANTI KOPTU ekranı EN {o1} / telefonda {fo}')
+        if o2 != ['REJOINING MATCH', 'CANCEL', 'Room K7M2Q · DEATHMATCH', 'Connected — loading the match…', True]: bad.append(f'geri dönülüyor ekranı EN {o2}')
+        if pb[0] != 'Public rooms: 3 · Ranked: 0 · Players: 5 · Your region: Europe' or pb[1] != 3 or not pb[2] or pb[3]: bad.append(f'açık oda listesi EN {pb}')
+        if not st[0].startswith('Automatic · ') or st[1] != 'EU · Europe' or 'REGION' not in st[2] or st[3]: bad.append(f'bölge ayarı EN {st}')
+        if hu != ['GeriX LOST CONNECTION — A BOT IS PLAYING', 'GeriX IS BACK', 'GeriX is back in the match', 'PING', 'You were kicked from the match by vote — you cannot return to it.', 'You are back in the match!']: bad.append(f'HUD / bildirim çevirileri {hu}')
+        if bad: fail('MAÇA GERİ DÖN arayüzü: ' + ' · '.join(bad))
+        else: ok('MAÇA GERİ DÖN arayüzü: İngilizcede menü bandı, BAĞLANTI KOPTU / geri dönülüyor ekranları, açık oda listesi, bölge ayarı ve HUD uyarılarında Türkçe kalmadı · telefonda (844×390) bant, OYNA ve ekran sığıyor')
+    except Exception as e: fail('MAÇA GERİ DÖN arayüzü: ' + str(e)[:300])
+    report_errs(errs, 'maça geri dön arayüzü')
     ctx.close()
 
     # ---------- 7) admin paneli (OZN): gems ver/sil, yetkisiz yazma, oyun içi güçler ----------

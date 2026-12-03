@@ -54,7 +54,7 @@ function rkStart() {
   if (S && S.cfg && S.cfg.rkx && me) uiToast(tl('Puansız maç: dereceli için en az 2 oyuncu gerekli'));
   if (!m || !me || m.r[G.myId] === undefined) return;
   RK.cur = m.id; rkPendSet(m, me.team); rkBeat();
-  uiToast(tl('DERECELİ MAÇ — takımlar puana göre dengelendi'));
+  if (!RJ.back) uiToast(tl('DERECELİ MAÇ — takımlar puana göre dengelendi')); // geri dönüşte tekrar söylenmez (06f)
 }
 /* maç yerelde kapanırken (uiEndGame): hâlâ bekleyen maç → maç bitmişse sonuç gelmemiştir (iptal), bitmemişse çıkılmıştır (yenilgi) */
 function rkEndGame() {

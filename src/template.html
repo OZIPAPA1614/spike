@@ -378,6 +378,48 @@ button.pub:hover:not(:disabled){background:rgba(30,227,207,.12);border-color:var
 .pubspin span:nth-child(2){animation-delay:.15s}.pubspin span:nth-child(3){animation-delay:.3s}
 @keyframes pubb{0%,80%,100%{transform:scale(.5);opacity:.4}40%{transform:scale(1);opacity:1}}
 .pubst{text-align:center;font-size:15px;letter-spacing:.06em;margin-bottom:10px;min-height:20px}
+/* MAÇA GERİ DÖN (08o) */
+.rjban{display:flex;flex-direction:column;gap:6px;padding:10px 12px;border:1px solid rgba(255,70,85,.65);background:linear-gradient(90deg,rgba(255,70,85,.2),rgba(255,70,85,.06));box-shadow:0 0 24px rgba(255,70,85,.25);animation:rjpulse 1.6s ease-in-out infinite}
+@keyframes rjpulse{50%{box-shadow:0 0 6px rgba(255,70,85,.1)}}
+.menu-col .rjban button.rjgo{margin:0;padding:14px 18px;font-size:18px;letter-spacing:.16em}
+.rjinf{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;letter-spacing:.06em;color:var(--white)}
+.menu-col .rjinf button.rjx{width:auto;margin:0;padding:4px 10px;font-size:11px;letter-spacing:.08em;white-space:nowrap}
+.rjinf button.rjx.warn{border-color:var(--enemy);color:#fff;background:var(--enemy)}
+.rjrk{font-size:11px;letter-spacing:.05em;color:#ffe27a;line-height:1.35}
+body.rjon #scr-menu .tagline{display:none}
+#rjOv{background:rgba(4,7,11,.72)} /* duraklatma menüsü (DOM'da sonra) üstte kalır */
+.rjpanel{width:min(460px,92vw);text-align:center}
+.rjpanel h2{color:var(--enemy2);margin-bottom:4px}
+.rjspin{display:flex;gap:8px;justify-content:center;margin:2px 0 10px}
+.rjspin span{width:11px;height:11px;border-radius:50%;background:var(--enemy2);animation:pubb 1s infinite ease-in-out}
+.rjspin span:nth-child(2){animation-delay:.15s}.rjspin span:nth-child(3){animation-delay:.3s}
+#rjOv.go .rjspin span{background:var(--teal)} #rjOv.go h2{color:var(--teal)}
+.rjst{font-size:16px;letter-spacing:.08em;margin-bottom:10px}
+.rjbar{height:6px;background:rgba(255,255,255,.08);overflow:hidden;margin:0 0 8px}
+.rjbar i{display:block;height:100%;width:100%;background:var(--enemy2);transition:width .25s linear}
+#rjOv.ind .rjbar i{width:35%!important;background:var(--teal);animation:rjind 1.2s ease-in-out infinite;transition:none}
+@keyframes rjind{0%{transform:translateX(-100%)}100%{transform:translateX(290%)}}
+.rjd{min-height:16px;color:var(--dim)}
+#rjOv .row-btn button{flex:0 1 220px}
+@media (max-height:500px){.rjpanel{padding:12px 18px}.rjpanel h2{font-size:20px}.rjspin{margin:0 0 6px}.rjst{font-size:14px;margin-bottom:6px}.rjpanel .note{margin-top:4px;font-size:11px}
+ .menu-col .rjban{padding:6px 10px;gap:4px}.menu-col .rjban button.rjgo{padding:8px 14px;font-size:15px}.rjrk{font-size:10px}}
+/* gecikme çubukları (lobi) + bölge etiketi */
+.slot .png{display:inline-flex;align-items:center;gap:4px;font-size:11px;color:var(--dim);white-space:nowrap;margin-left:auto}
+.slot .png .pb{display:inline-flex;align-items:flex-end;gap:1px;height:11px}
+.slot .png .pb i{display:block;width:3px;background:rgba(236,232,225,.18)}
+.slot .png .pb i:nth-child(1){height:4px}.slot .png .pb i:nth-child(2){height:6px}.slot .png .pb i:nth-child(3){height:8px}.slot .png .pb i:nth-child(4){height:11px}
+.slot .png .pb.q4 i,.slot .png .pb.q3 i:nth-child(-n+3){background:var(--ally)}
+.slot .png .pb.q2 i:nth-child(-n+2){background:var(--gold)} .slot .png .pb.q1 i:nth-child(1){background:var(--enemy)}
+.slot .png b{font-weight:600} .slot .png u{display:none}
+.rgtag{display:inline-block;padding:0 5px;font-size:10px;letter-spacing:.1em;color:#0b1016;background:var(--teal);font-weight:800;line-height:15px;vertical-align:1px}
+.rgn{color:var(--dim)}
+.publist{display:flex;flex-direction:column;gap:4px;margin:8px 0}
+.pubr{display:flex;align-items:center;gap:8px;padding:5px 8px;background:rgba(255,255,255,.04);border-left:3px solid rgba(255,255,255,.15);font-size:13px}
+.pubr.same .rgtag{background:var(--gold)} .pubr.cur{border-left-color:var(--teal);background:rgba(30,227,207,.1)}
+.pubr .pn{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap} .pubr .pp{color:var(--dim);font-size:12px}
+.pubr .pms{width:58px;text-align:right;font-size:12px;color:var(--dim)} .pubr .pms.q4,.pubr .pms.q3{color:var(--ally)} .pubr .pms.q2{color:var(--gold)} .pubr .pms.q1{color:var(--enemy)}
+.setrow select.rgsel{flex:1;margin:0;padding:8px 10px}
+@media (max-height:500px){.publist{margin:4px 0}.pubr{padding:3px 8px;font-size:12px}}
 .pubbar{margin:8px 0;padding:8px 12px;border:1px solid rgba(30,227,207,.45);background:rgba(30,227,207,.08);color:var(--teal);font-size:13px;letter-spacing:.06em;text-align:center}
 #gemBar{position:absolute;left:max(20px,3vw);bottom:max(16px,4vh);display:flex;align-items:center;gap:6px;font-size:14px;letter-spacing:.14em;color:#7cf3ff;font-weight:700;background:rgba(15,25,35,.72);border:1px solid rgba(94,242,255,.35);padding:8px 14px}
 #gemBar b{font-size:22px;color:#fff;letter-spacing:.04em}
@@ -755,6 +797,11 @@ button.mvc.top .mvn{color:var(--teal)}
 <div id="scr-menu" class="screen">
   <div class="menu-col">
     <div class="tagline">TAKTİKSEL 5v5 · BOMBA · AJANLAR</div>
+    <div id="rjBan" class="rjban hidden">
+      <button id="btnRejoin" class="primary big rjgo">⟲ MAÇA GERİ DÖN</button>
+      <div class="rjinf"><span id="rjInfo" data-noi18n></span><button id="rjForget" class="ghost rjx">✕ VAZGEÇ</button></div>
+      <div id="rjRk" class="rjrk hidden">🏆 Dereceli maç devam ediyor olabilir: GERİ DÖN — dönmezsen yenilgi sayılır</div>
+    </div>
     <button id="btnPlay" class="primary big">OYNA</button>
     <div class="mrow"><button id="btnStore" class="store big">💎 MAĞAZA</button><button id="btnProf" class="big prof">👤 PROFİL</button></div>
     <button id="btnProg" class="big prog" title="Seviye, görevler, battle pass, başarımlar, istatistik"><span class="lvb" id="pgMLv">1</span><span class="pgt">⭐ İLERLEME</span><i id="pgMN" class="pgn hidden">0</i></button>
@@ -923,6 +970,9 @@ button.mvc.top .mvn{color:var(--teal)}
     <h3>SAVAŞ</h3>
     <h3>FARKLI AĞLARDAN OYNAMAK</h3>
     <p>Oda kodu PeerJS eşleştirme sunucusu üzerinden bulunur, sonra oyun verisi doğrudan cihazlar arasında akar. Farklı ağlarda (mobil veri, başka ev, okul/iş ağı) doğrudan yol kurulamazsa <b>BAĞLANTI AYARLARI</b>'ndan ücretsiz bir TURN sunucusu ekle (ExpressTURN veya Metered'da ücretsiz hesap açıp verilen adres, kullanıcı adı ve şifreyi gir) ve <b>BAĞLANTIYI TEST ET</b> ile "Aktarma (TURN) ✓" gördüğünden emin ol. Host telefondaysa kodu paylaşırken oyunu arka planda uzun süre bırakmasın.</p>
+    <h3>BAĞLANTI KOPARSA: MAÇA GERİ DÖN · BÖLGE VE GECİKME</h3>
+    <p>Çok oyunculu maçta bağlantın koparsa (internet gitti, sayfa yenilendi, telefonda uygulama kapandı) maç seni beklemez ama <b>yerin saklanır</b>: o sırada senin yerine bot oynar, herkes "bağlantısı koptu — bot oynuyor" görür. Sayfa açıksa oyun donar ve <b>BAĞLANTI KOPTU — yeniden bağlanılıyor…</b> ekranı yaklaşık 1 dakika boyunca kendiliğinden dener. Sayfa kapandıysa oyunu tekrar açınca ana menüde <b>⟲ MAÇA GERİ DÖN</b> çıkar (maç bitene kadar, en fazla 45 dakika). Döndüğünde aynı takımda, aynı para, silah ve skorla devam edersin; bot yaşıyorsa onun bedenini alırsın, ölüyse sonraki raunt / doğuşu beklersin. Maç istatistiklerin, XP'n ve dereceli sonucun bütün maç için sayılır. Bilerek çıkan ya da oylamayla atılan oyuncu geri dönemez. <b>Dereceli:</b> geri dönersen normal sonucunu alırsın; dönmezsen süre dolunca maç yenilgi sayılır. Host oyundan çıkarsa maç biter (dereceli puan değişmez).</p>
+    <p><b>HERKESE AÇIK SUNUCU</b> önce kendi bölgendeki odaları seçer (TR, Avrupa, Orta Doğu, Kuzey / Güney Amerika, Asya, Okyanusya, Afrika — cihazının saat diliminden bulunur, AYARLAR → ÇOK OYUNCULU → BÖLGE ile değiştirilebilir), en iyi 3 odanın gecikmesini ölçer ve <b>en düşük gecikmeli</b> odaya girer. Lobide ve skor tablosunda (TAB) her oyuncunun gecikmesi (ping) çubuk ve ms olarak görünür.</p>
     <h3>PARKUR MODU</h3>
     <p>OYNA → TEK OYUNCULU (ya da oda kurarken) <b>OYUN MODU: PARKUR</b>. 5 raunt; her raunt farklı, çok uzun ve ince bir pist. Bitişe ilk varan raundu alır, 5 raunt sonunda en çok raunt alan şampiyon olur. Elinde yalnızca <b>kılıç</b> var: <b>sol tık</b> hızlı darbe, <b>sağ tık</b> güçlü darbe. Kılıç rakibi öldürmez, <b>iter ve yavaşlatır</b> (boşluğa düşürebilirsin) ve <b>barikatları kırar</b>. <b>BOŞLUK</b> ile boşlukların ve blokların üstünden zıpla; mavi <b>pedler</b> seni havaya fırlatır, turuncu oklu <b>şeritler</b> hızlandırır, kırmızı-beyaz <b>dönen çubukların</b> üstünden zıpla. Düşersen son <b>kontrol noktasından</b> devam edersin. Her raunt öncesi pistin üstünden kısa bir kamera uçuşu ve 3-2-1 geri sayım var.</p>
     <h3>SİLAH YARIŞI</h3>
@@ -1001,6 +1051,9 @@ button.mvc.top .mvn{color:var(--teal)}
     <p>In a multiplayer room the host can turn on <b>🏆 RANKED</b> in classic mode: the rules are fixed (20 rounds + overtime, agent ban, hard bots in empty slots, map vote) and admin powers are off in the match. If at least <b>2 players</b> are in the room when the match starts, it is rated and the teams are balanced by rating (bots count as the players' average); with fewer players it is a normal (unrated) match. On a public server, tick <b>Look for ranked rooms</b> to join ranked rooms only. Your rating (<b>RP</b>) changes at match end: beating a stronger team gives more, playing well within your team gives a small bonus, and a loss never gains rating. After <b>5 placement matches</b> your rank is revealed: <b>Iron, Bronze, Silver, Gold, Platinum, Diamond, Masters</b> (each I–II–III) and <b>NOVA</b> at the top. Your badge shows in the lobby, on the scoreboard, at match end and on cards. <b>Leaving a ranked match</b> (ESC → QUIT GAME, confirm twice), closing the page or being kicked by vote counts as a <b>loss</b>; if the host leaves and the match dies your rating does not change. The season changes with the battle pass: your rating moves halfway back to 1000, you play 3 placement matches and last season's peak stays on your profile. <b>PROGRESS → RANKED</b>: your rank, your last 10 matches and the <b>FRIENDS</b> / <b>GLOBAL</b> leaderboard (by rank or level; needs an account).</p>
     <h3>PLAYING ACROSS NETWORKS</h3>
     <p>The room code is found via the PeerJS matchmaking server, then game data flows directly between devices. If players on different networks can't connect, add a free TURN server in <b>CONNECTION SETTINGS</b> (e.g. ExpressTURN or Metered) and use <b>TEST CONNECTION</b>.</p>
+    <h3>IF YOU DISCONNECT: REJOIN MATCH · REGION AND PING</h3>
+    <p>If you lose connection in a multiplayer match (internet dropped, page reloaded, the app was closed on your phone) the match goes on but <b>your slot is kept</b>: a bot plays for you meanwhile and everyone sees "lost connection — a bot is playing". If the page is still open the game freezes and the <b>CONNECTION LOST — reconnecting…</b> screen retries by itself for about 1 minute. If the page was closed, open the game again and the main menu shows <b>⟲ REJOIN MATCH</b> (until the match ends, at most 45 minutes). You come back on the same team with the same money, weapons and score; if the bot is alive you take over its body, if not you wait for the next round / respawn. Your match stats, XP and ranked result count for the whole match. Players who quit on purpose or were kicked by vote cannot return. <b>Ranked:</b> if you come back you get your normal result; if you don't, the match counts as a loss once the time is up. If the host quits, the match ends (ranked rating unchanged).</p>
+    <p><b>PUBLIC SERVER</b> picks rooms in your own region first (TR, Europe, Middle East, North / South America, Asia, Oceania, Africa — detected from your device's time zone, changeable in SETTINGS → MULTIPLAYER → REGION), measures the latency of the best 3 rooms and joins the one with the <b>lowest ping</b>. Every player's latency (ping) is shown as bars and ms in the lobby and on the scoreboard (TAB).</p>
     </div>
     <div class="row-btn"><button data-back class="primary">ANLADIM</button></div>
   </div>
@@ -1017,6 +1070,18 @@ button.mvc.top .mvn{color:var(--teal)}
 <div id="emoteBox" class="hidden"></div>
 <div id="voteBox" class="hidden" data-noi18n><div class="vt" id="voteT"></div><div class="vs" id="voteS"></div><div class="vb" id="voteB"><button id="voteY" class="primary">EVET</button><button id="voteN">HAYIR</button></div></div>
 <div id="chatBox" class="hidden"><b>SOHBET</b><input id="chatIn" maxlength="120" autocomplete="off" enterkeyhint="send" placeholder="Mesajını yaz, Enter ile gönder · Esc kapat"></div>
+
+<div id="rjOv" class="overlay hidden">
+  <div class="panel rjpanel">
+    <div class="rjspin"><span></span><span></span><span></span></div>
+    <h2 id="rjOvT">BAĞLANTI KOPTU</h2>
+    <div id="rjOvS" class="rjst">yeniden bağlanılıyor…</div>
+    <div class="rjbar"><i id="rjOvF"></i></div>
+    <div id="rjOvD" class="note rjd"></div>
+    <div id="rjOvN" class="note"></div>
+    <div class="row-btn"><button id="rjOvMenu" class="ghost">ANA MENÜ</button></div>
+  </div>
+</div>
 
 <div id="pause" class="overlay hidden">
   <div class="panel">
@@ -1046,6 +1111,7 @@ button.mvc.top .mvn{color:var(--teal)}
     <div class="pubspin"><span></span><span></span><span></span></div>
     <div id="pubStatus" class="pubst">Açık sunucular aranıyor…</div>
     <div id="pubInfo" class="note"></div>
+    <div id="pubList" class="publist hidden" data-noi18n></div>
     <div class="note">Boş yer olan bir odaya otomatik girersin. Hiç oda yoksa yeni bir açık oda kurulur ve başkaları sana katılır. Lobide 2 kişi olunca maç 25 saniye içinde kendiliğinden başlar, boş yerleri botlar doldurur.</div>
     <div class="row-btn"><button id="btnPubCancel" class="ghost">İPTAL</button></div>
   </div>
@@ -1225,6 +1291,9 @@ button.mvc.top .mvn{color:var(--teal)}
     </div>
     <h4>DİL / LANGUAGE</h4>
     <div class="setrow"><span>DİL / LANGUAGE</span><div class="seg" id="stLang" data-noi18n><button data-v="tr">TÜRKÇE</button><button data-v="en">ENGLISH</button></div></div>
+    <h4>ÇOK OYUNCULU</h4>
+    <div class="setrow"><span>BÖLGE</span><select id="stRegion" class="rgsel"></select></div>
+    <div class="note">Açık sunucu ararken önce kendi bölgendeki odalar seçilir, sonra gecikmesi (ping) en düşük olana girilir. Otomatik: cihazının saat diliminden bulunur.</div>
     <h4>KONTROLLER</h4>
     <div class="setrow"><span>FARE HASSASİYETİ</span><input type="range" id="sensR2" min="0.2" max="3" step="0.05" value="1"><b id="sensV2">1.00</b></div>
     <div id="setTouch" class="hidden">

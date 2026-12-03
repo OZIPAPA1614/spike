@@ -61,7 +61,7 @@ function freeLookTick(dt) {
 }
 /* "Tıkla ve kilitle" ipucu + imleç durumu */
 function syncLockHint() {
-  const need = G.running && !!S && !IS_TOUCH && !isLocked() && !G.freeMouse && !UI.overlay && !(S.phase === 'over') && !padOn() && !(specInGame() && !SPEC.free) && !KC.on; // izleyici takipte / killcam: fare gerekmez
+  const need = G.running && !!S && !IS_TOUCH && !isLocked() && !G.freeMouse && !UI.overlay && !(S.phase === 'over') && !padOn() && !(specInGame() && !SPEC.free) && !KC.on && !UI.rjOpen; // izleyici takipte / killcam / yeniden bağlanma ekranı: fare gerekmez
   if (need !== G._needLock) { G._needLock = need; $('lockHint').classList.toggle('hidden', !need); document.body.classList.toggle('needlock', need); }
 }
 function unlockPointer() { G._noPauseOnUnlock = true; try { if (document.pointerLockElement) document.exitPointerLock(); } catch (e) { } setTimeout(() => { G._noPauseOnUnlock = false; }, 300); }
@@ -76,7 +76,7 @@ function aimPoint(me) {
 /* Oyun içi fare imleci: oyun sırasında gizli, menü/mağaza/maç sonu açıkken görünür */
 function syncCursor() {
   const endOpen = !$('end').classList.contains('hidden');
-  document.body.classList.toggle('ovl', !!(UI.pauseOpen || UI.buyOpen || UI.frOpen || UI.trOpen || UI.admOpen || UI.setOpen || endOpen)); // spawn menüsü / admin paneli açıkken de imleç görünür
+  document.body.classList.toggle('ovl', !!(UI.pauseOpen || UI.buyOpen || UI.frOpen || UI.trOpen || UI.admOpen || UI.setOpen || UI.rjOpen || endOpen)); // + yeniden bağlanma ekranı (08o) // spawn menüsü / admin paneli açıkken de imleç görünür
 }
 /* Bağlantı durumu (lobi) */
 function uiNetStatus() {
@@ -86,8 +86,11 @@ function uiNetStatus() {
     el.innerHTML = (NET.sigOk ? '<b class="ok">● Oda açık</b> — arkadaşların kodla katılabilir.' : '<b class="bad">● Eşleştirme sunucusu bağlantısı koptu</b> — yeniden bağlanılıyor… (bağlı oyuncular etkilenmez)') +
       ' Bağlı oyuncu: ' + (n - specList().length) + '.' + (specList().length ? ' İzleyici: ' + specList().length + '/' + SPEC_MAX + '.' : '') + (turnUrls(turnLoad()).length ? ' Özel TURN: açık.' : ' Arkadaşın farklı ağdan bağlanamıyorsa <a href="#" data-netcfg>Bağlantı ayarları</a>.');
   } else if (NET.mode === 'client') {
-    el.innerHTML = '<b class="ok">● Host\'a bağlı</b>' + (NET.spec ? ' · 👁 izleyicisin' : '') + (NET.ping ? ' · gecikme ' + NET.ping + ' ms' : '');
+    const pg = pingOf(G.myId);
+    el.innerHTML = '<b class="ok">● Host\'a bağlı</b>' + (NET.spec ? ' · 👁 izleyicisin' : '') + (pg > 0 ? ' · gecikme ' + pg + ' ms' : '');
   } else el.textContent = '';
+  { const rg = NET.mode === 'host' ? rgMine() : NET.mode === 'client' && NET.lobby ? NET.lobby.rg : ''; // oda bölgesi (02o)
+    if (rg) el.insertAdjacentHTML('beforeend', ' <span class="rgn">· ' + esc('Oda bölgesi: ' + rgName(rg)) + ' <b class="rgtag">' + esc(rg) + '</b></span>'); }
   bindNetLinks(el);
 }
 let NETCFG_BACK = 'scr-menu';
@@ -115,6 +118,7 @@ function quitToMenu() {
   if (!G.running) return;
   if (rkQuitGuard()) return; // DERECELİ: önce onay — çıkarsan yenilgi (06e)
   if (FRM.open) frMenuToggle(false);
+  if (G.mode === 'client' && NET.conn && NET.conn.open) { netSend(NET.conn, { t: 'bye' }); NET.byeAt = performance.now(); } // bilerek çıktı: host yerini ayırmaz (06f)
   uiBackToMenu();
   uiToast('Maçtan çıkıldı — ana menü');
 }
@@ -133,6 +137,7 @@ function uiShow(id) {
   if (id) $(id).classList.remove('hidden');
   UI.screen = id || 'game';
   if (id === 'scr-menu' && typeof progMenu === 'function') progMenu(); // seviye düğmesi + koleksiyon başarımları (08m)
+  if (id === 'scr-menu' && typeof rjMenu === 'function') rjMenu(); // MAÇA GERİ DÖN bandı (08o)
 }
 function uiToast(msg, bad) {
   const el = document.createElement('div'); el.className = 'toast' + (bad ? ' bad' : ''); el.textContent = msg;
@@ -259,6 +264,7 @@ function uiInit() {
   trInit(); // atış poligonu menüsü (08k)
   progInit(); // İLERLEME: görevler, battle pass, başarımlar, istatistik (08m)
   rkInit(); // DERECELİ: lobi anahtarı, açık oda filtresi, sıralama sekmesi (08n)
+  rjInit(); // MAÇA GERİ DÖN bandı, yeniden bağlanma ekranı, bölge ayarı, açık oda listesi (08o)
   if (!glok) setTimeout(() => uiToast('WebGL başlatılamadı — tarayıcın 3D grafiği desteklemiyor olabilir.', true), 300);
   try { const n = localStorage.getItem('spk_name'); if (n) $('inName').value = n; } catch (e) { }
   $('btnSP').onclick = () => { AU.init(); AU.resume(); uiShow('scr-sp'); };
@@ -280,6 +286,7 @@ function uiInit() {
     PUB.quickJoin(playerName(), {
       status: m => { if (UI.screen === 'scr-pub') $('pubStatus').textContent = m; },
       info: m => { $('pubInfo').textContent = m; },
+      list: (L, cur) => pubListRender(L, cur), // bölge + gecikmeyle aday odalar (08o)
       joined: () => { uiShow('scr-lobby'); uiRenderLobby(); uiToast('Açık sunucuya katıldın!'); },
       hosted: () => { uiShow('scr-lobby'); uiRenderLobby(); uiToast('Yeni açık sunucu kuruldu — oyuncular bekleniyor'); },
       fail: m => { uiShow('scr-play'); $('netStatus').textContent = m; uiToast(m.length > 90 ? 'Açık sunucuya bağlanılamadı — ayrıntı menüde.' : m, true); }
@@ -485,6 +492,7 @@ function uiRenderLobby() {
       if (host && !dmm) d.querySelector('.sw').onclick = () => { p.team = 1 - p.team; broadcastLobby(); };
       if (host && p.id !== 'h') { const k = document.createElement('span'); k.className = 'kick'; k.textContent = '✕'; k.title = 'Çıkar'; k.onclick = () => hostKick(p.id); d.appendChild(k); }
       profSlot(d, p); // mini oyuncu kartı + unvan (08i)
+      pingSlot(d, p); // gecikme çubukları (08o)
       box.appendChild(d);
     }
     const fillN = L.cfg.fill ? Math.max(0, (dmm ? (team ? 0 : Math.min(DM_MAX, L.cfg.teamSize * 2)) : L.cfg.teamSize) - ps.length) : 0;
@@ -666,11 +674,13 @@ function uiStartGame() {
   document.body.classList.toggle('pk', !!(S && S.cfg && S.cfg.mode === 'pk'));
   kcReset(); specStart(); // killcam tamponu sıfırlanır (07k) · izleyici kamerası (08j)
   progStart(); // maç istatistikleri / canlı başarımlar sıfırlanır (08m)
+  rjStarted(); // yeniden katılma: bekleme ekranı kapanır, başka maçsa eski kayıt silinir (06f)
   rkStart(); // dereceli: bekleyen maç profile yazılır (06e)
 }
 /* maçı yerelde kapat (ağ bağlantısı kalır): ana menüye dönüş ve maç sonu LOBİYE DÖN (06d) ortak */
 function uiEndGame() {
   rkEndGame(); // dereceli: sonuçsuz kalan maç (06e)
+  rjEnd(); // yeniden katılma kaydı: bilerek çıkış / maç sonu → silinir (06f)
   G.running = false; G.paused = false; S = null; toggleEmote(false); cineStop(false); modStopAll(); npcAudioStop(); if (FRM.open) frMenuToggle(false); if (UI.trOpen) trMenu(false); rulesUiTick();
   document.body.classList.remove('pk', 'spec'); if (PKMAP) loadMap(0); // parkurdan çıkınca menü arka planı normal haritaya döner
   if (CHAT.open) chatClose(false); UIS.chat.length = 0;

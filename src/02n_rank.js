@@ -8,7 +8,8 @@
    +4 / +2 küçük ek; yenilgi hiçbir zaman artı olmaz, galibiyet en az +5. Botlar odadaki insanların ortalaması sayılır (06e).
    İlk sezon 5, sonraki sezonlar 3 yerleştirme maçı; yeni sezonda puan 1000'e doğru yarı yarıya yaklaşır, eski sezonun en yükseği kalır.
    BEKLEYEN MAÇ (rkPendSet / rkPendResolve): dereceli maç başlarken profile yazılır. Sonuç gelirse silinir; bilerek çıkma, sayfayı
-   kapatma (sonraki açılışta) ve oylamayla atılma = yenilgi; host gidip maç ölürse puan değişmez. (6. aşama: yeniden katılma buraya bağlanır.)
+   kapatma (sonraki açılışta, MAÇA GERİ DÖN süresi geçtikten sonra — 06f rjHold) ve oylamayla atılma = yenilgi; host gidip maç ölürse
+   puan değişmez. Maça geri dönen oyuncu maç sonunda normal sonucunu alır.
    Bulutta (02h SHOP.cloud → rkMerge) daha çok dereceli maç oynamış taraf kazanır; bir maç iki kez sayılmaz.
    ===================================================================== */
 const RK_START = 1000, RK_PL = 5, RK_PL_S = 3, RK_K = 32, RK_KPL = 64, RK_WMIN = 5, RK_LEAVE = 10, RK_MAX = 4000, RK_H = 10;
@@ -137,6 +138,7 @@ function rkPendCheck(soft) {
   const p = Q.rk.pend;
   if (RK.cur === p.i && typeof G !== 'undefined' && G.running) return null;
   if (rkAlive(p.i)) return null;
+  if (typeof rjHold === 'function' && rjHold(p.i)) return null; // maç sürüyor olabilir: MAÇA GERİ DÖN süresi bitene kadar bekler (06f)
   if (soft && progNow() - p.t < 3600e3) return null;
   return rkPendResolve('stale');
 }

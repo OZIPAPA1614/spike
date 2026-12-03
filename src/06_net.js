@@ -66,11 +66,22 @@ function hostReconnect() {
 function genCode() { const ch = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; let s = ''; for (let i = 0; i < 5; i++) s += ch[Math.floor(Math.random() * ch.length)]; return s; }
 function netSend(conn, msg) { try { if (conn && conn.open) conn.send(msg); } catch (e) { /* yoksay */ } }
 function broadcast(msg) { for (const id in NET.conns) netSend(NET.conns[id], msg); }
-function netShutdown() {
+/* silent: host'a / istemcilere "ayrılıyorum" denmez (06f: bağlantı koptu, yeniden denenecek) */
+function netShutdown(silent) {
   try { PUB.stop(); } catch (e) { }
-  try { for (const id in NET.conns) NET.conns[id].close(); } catch (e) { }
-  try { if (NET.conn) NET.conn.close(); } catch (e) { }
-  try { if (NET.peer) NET.peer.destroy(); } catch (e) { }
+  // host ayrılıyor: istemciler bunu bilsin ('bye' → yeniden bağlanmayı denemez, dereceli maç iptal) · istemci bilerek çıktıysa
+  // ('bye' quitToMenu'de gönderildi) — kapatma biraz bekler ki son mesaj karşıya ulaşsın
+  const conns = NET.conns, cc = NET.conn, peer = NET.peer; let late = false;
+  if (!silent && NET.mode === 'host') for (const id in conns) { const c = conns[id]; if (c && c.open) { netSend(c, hostByeMsg()); late = true; } }
+  if (!silent && NET.mode === 'client' && cc && cc.open && NET.byeAt && performance.now() - NET.byeAt < 3000) late = true;
+  for (const id in conns) conns[id]._dead = true;
+  const kill = () => {
+    try { for (const id in conns) conns[id].close(); } catch (e) { }
+    try { if (cc) cc.close(); } catch (e) { }
+    try { if (peer) peer.destroy(); } catch (e) { }
+  };
+  if (late) setTimeout(kill, 300); else kill();
+  NET.byeAt = 0; NET.rj = null; NET.pg = {};
   if (NET.selTimer) clearInterval(NET.selTimer);
   if (NET.sigTimer) clearInterval(NET.sigTimer);
   NET.sigTimer = null; NET.sigOk = false; NET.pendingFail = null;
@@ -124,23 +135,24 @@ function hostCreate(name, onReady, onErr) {
   if (NET.sigTimer) clearInterval(NET.sigTimer);
   NET.sigTimer = setInterval(hostReconnect, 3000);
 }
-function lobbyView() { const L = NET.lobby; return { players: L.players, specs: (L.specs || []).map(s => ({ id: s.id, name: s.name })), cfg: L.cfg, code: NET.code, vs: NET.vs || {}, pub: !!L.pub, autoIn: L.autoAt ? Math.max(0, (L.autoAt - Date.now()) / 1000) : 0, mv: L.mv || {}, inGame: !!L.inGame, sel: !!NET.sel }; }
+function lobbyView() { const L = NET.lobby; return { players: L.players, specs: (L.specs || []).map(s => ({ id: s.id, name: s.name })), cfg: L.cfg, code: NET.code, vs: NET.vs || {}, pub: !!L.pub, autoIn: L.autoAt ? Math.max(0, (L.autoAt - Date.now()) / 1000) : 0, mv: L.mv || {}, inGame: !!L.inGame, sel: !!NET.sel, rg: rgMine() }; }
 function broadcastLobby() { broadcast({ t: 'lobby', lobby: lobbyView() }); if (typeof uiRenderLobby === 'function') uiRenderLobby(); }
 function hostRecv(conn, d) {
-  if (!d || typeof d !== 'object') return;
+  if (!d || typeof d !== 'object' || conn._dead) return;
   conn._last = performance.now();
   if (d instanceof ArrayBuffer) { vcHostAudio(conn, d); return; } // sesli sohbet paketi
   switch (d.t) {
     case 'hello': {
       if (conn._pid) return; // bağlantı başına bir kez
       if (d.spec) { hostSpecJoin(conn, d); break; } // İZLEYİCİ: maç sürerken de katılabilir (06d)
+      if (d.rj && hostRejoin(conn, d)) break; // MAÇA GERİ DÖN: anahtarla ayrılmış yerine döner ya da gerekçeyle reddedilir (06f)
       if (NET.lobby.inGame || NET.sel) { netSend(conn, { t: 'deny', why: 'Oyun zaten başladı — izleyici olarak katılabilirsin.' }); setTimeout(() => conn.close(), 300); return; }
       if (NET.lobby.players.length >= 10) { netSend(conn, { t: 'deny', why: 'Oda dolu (10/10).' }); setTimeout(() => conn.close(), 300); return; }
       const id = 'p' + (++NET.pc);
       conn._pid = id; NET.conns[id] = conn;
       const t0 = NET.lobby.players.filter(p => p.team === 0).length, t1 = NET.lobby.players.filter(p => p.team === 1).length;
       NET.lobby.players.push({ id, name: String(d.name || 'Oyuncu').slice(0, 16), team: t0 <= t1 ? (t0 < t1 ? 0 : 1) : 1, bot: false, uid: String(d.uid || '').replace(/[^A-Za-z0-9]/g, '').slice(0, 40), cos: cosClean(d.cos) });
-      netSend(conn, { t: 'welcome', id });
+      netSend(conn, { t: 'welcome', id }); netSend(conn, { t: 'hp', c: performance.now() }); // + ilk gecikme ölçümü (06f)
       setTimeout(() => pakSendAll(conn), 300); // içerik (özel NPC resim/ses) — 06b
       broadcastLobby();
       setTimeout(vcBroadcastDir, 400);
@@ -148,6 +160,14 @@ function hostRecv(conn, d) {
       break;
     }
     case 'ping': netSend(conn, { t: 'pong', c: d.c }); break;
+    case 'hq': rjPong(conn, d); break; // host'un ölçtüğü gecikme (06f)
+    case 'probe': { // açık sunucu eşleşmesi gecikme yoklaması (02o): oyuncu eklenmez, bağlantı birkaç sn'de kapanır
+      if (conn._pid) break;
+      netSend(conn, { t: 'probe', c: d.c, p: PUB.humans(), g: NET.lobby && (NET.lobby.inGame || NET.sel) ? 1 : 0, rg: rgMine() });
+      if (!conn._probeT) conn._probeT = setTimeout(() => { if (!conn._pid) try { conn.close(); } catch (e) { } }, 6000);
+      break;
+    }
+    case 'bye': conn._bye = 1; break; // istemci bilerek çıktı: geri dönemez (06f)
     case 'pk0': case 'pk1': if (!conn._spec) pakRecv(conn, d); break; // istemcinin yüklediği içerik (06b) · izleyici yükleyemez
     case 'spec': if (conn._pid) hostSpecSet(conn._pid, !!d.on); break; // lobide oyuncu ↔ izleyici (06d)
     case 'cos': { // maç sonu lobiye dönünce güncel kozmetik + seviye (02m) · yalnızca lobide, saniyede en fazla bir
@@ -205,16 +225,17 @@ function hostRecv(conn, d) {
   }
 }
 function hostDrop(conn) {
-  const id = conn._pid; if (!id || !NET.conns[id]) return;
+  const id = conn._pid; if (!id || NET.conns[id] !== conn) return;
   delete NET.conns[id];
   if (NET.vs) delete NET.vs[id];
   setTimeout(vcBroadcastDir, 50);
   try { conn.close(); } catch (e) { }
   if (hostSpecDrop(id)) return; // izleyici ayrıldı (06d)
   if (G.running && S && S.pmap[id]) {
-    const p = S.pmap[id];
-    p.ctrl = 'bot'; p.isBot = true; p.ai = newAI(p); p.name = p.name + ' (BOT)';
-    emit({ k: 'msg', small: p.name.replace(' (BOT)', '') + ' AYRILDI — BOT DEVRALDI' });
+    // yerine bot geçer; bilerek çıkmadıysa / atılmadıysa YERİ AYRILIR: anahtarıyla geri dönebilir (06f)
+    const p = S.pmap[id], nm = String(p.name).replace(/ \(BOT\)$/, ''), res = rjHostDrop(id, conn, p);
+    p.ctrl = 'bot'; p.isBot = true; p.ai = rjBotAI(p); p.name = nm + ' (BOT)';
+    emit({ k: 'msg', small: nm + (res ? ' BAĞLANTISI KOPTU — BOT OYNUYOR' : ' AYRILDI — BOT DEVRALDI') });
   } else if (NET.lobby) {
     const lp = NET.lobby.players.find(p => p.id === id);
     NET.lobby.players = NET.lobby.players.filter(p => p.id !== id);
@@ -223,7 +244,7 @@ function hostDrop(conn) {
     if (lp) uiToast(lp.name + ' ayrıldı');
   }
 }
-function hostKick(id, why) { const c = NET.conns[id]; if (c) { netSend(c, { t: 'deny', why: why || 'Host tarafından çıkarıldın.' }); setTimeout(() => { try { c.close(); } catch (e) { } }, 200); } }
+function hostKick(id, why) { if (NET.rj) NET.rj.ban[id] = 1; /* atılan geri dönemez (06f) */ const c = NET.conns[id]; if (c) { netSend(c, { t: 'deny', why: why || 'Host tarafından çıkarıldın.' }); setTimeout(() => { try { c.close(); } catch (e) { } }, 200); } }
 
 /* ---------------- AJAN SEÇİMİ (host/tek oyunculu ortak) ---------------- */
 function selStart(players, cfg) {
@@ -301,10 +322,11 @@ function buildRoster(humans, cfg) {
 }
 function launchGame(roster, cfg) {
   G.mode = NET.mode === 'host' ? 'host' : 'sp';
+  if (NET.mode === 'host') cfg.mid = rjNewId(10); else delete cfg.mid; // maç kimliği: yeniden katılma anahtarları bu maça bağlı (06f)
   G.cfg = cfg; NET.roster = NET.mode === 'host' ? roster : null; // geç gelen izleyiciye gönderilir (06d)
   createGame(roster, cfg);
   for (const id in (NET.vs || {})) if (S.pmap[id]) { S.pmap[id].vm = NET.vs[id].vm; S.pmap[id].vt = NET.vs[id].vt; }
-  if (NET.mode === 'host') { for (const id in NET.conns) { NET.conns[id]._snPrev = null; NET.conns[id]._evq = []; } NET.lobby.inGame = true; NET.lobby.autoAt = 0; try { PUB.beat(); } catch (e) { } broadcast({ t: 'start', roster, cfg }); vcBroadcastDir(); }
+  if (NET.mode === 'host') { for (const id in NET.conns) { NET.conns[id]._snPrev = null; NET.conns[id]._evq = []; } NET.lobby.inGame = true; NET.lobby.autoAt = 0; try { PUB.beat(); } catch (e) { } broadcast({ t: 'start', roster, cfg }); rjHostStart(roster, cfg); vcBroadcastDir(); }
   uiStartGame();
 }
 
@@ -337,7 +359,8 @@ function makeSnapshot() {
     am: S.arena ? { m: S.arena.m, sc: S.arena.sc.map(r1), z: S.arena.z, zi: S.arena.zi, zt: r1(S.arena.zt), own: S.arena.own, win: S.arena.win, kl: S.arena.kl || 0, rk: S.arena.rk || 0 } : 0, // + deathmatch: öldürme sınırı, son sıralama (03h)
     mr: rulesSnap(), // maç kuralları: uzatma, taktik mola, oylama (03e)
     sy: spraySnap(), // duvardaki spreyler (03f): geç gelen anlık görüntüde de görünür
-    sv: specCount() // izleyici sayısı (skor tablosu, 06d)
+    sv: specCount(), // izleyici sayısı (skor tablosu, 06d)
+    pg: NET.pg || 0 // host'un ölçtüğü gecikmeler (06f): 2 sn'de bir değişir
   };
 }
 function netHostUpdate(dt) {
@@ -386,23 +409,27 @@ function netHostUpdate(dt) {
 /* ---------------- İSTEMCİ ---------------- */
 const NAT_MSG = 'Oda bulundu ama host ile bağlantı kurulamadı (NAT / güvenlik duvarı engeli — farklı ağlarda sık olur). ' +
   'Çözüm: ana menü → BAĞLANTI AYARLARI\'ndan ücretsiz bir TURN sunucusu ekleyin (host\'un eklemesi genelde yeterli) ve odayı yeniden kurup tekrar deneyin.';
-function clientJoin(code, name, onOk, onErr, onStatus, spec) { // spec: izleyici olarak katıl (06d)
+/* spec: izleyici olarak katıl (06d) · opt (06f): { rj: yeniden katılma anahtarı, peer: hedef eş kimliği (6b host göçü), quick: kısa süreler }
+   onErr(mesaj, kod): kod 'deny:<sebep>' (host reddetti) · 'nf' (oda bulunamadı) · yoksa ağ / zaman aşımı */
+function clientJoin(code, name, onOk, onErr, onStatus, spec, opt) {
+  opt = opt || {};
   if (!netAvailable()) { onErr('PeerJS kütüphanesi yüklenemedi (internet bağlantısı gerekli).'); return; }
   code = String(code || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
   if (code.length < 4) { onErr('Geçerli bir oda kodu gir.'); return; }
   if (!rtcAvailable()) { onErr(netBlockedMsg('Bu tarayıcı WebRTC desteklemiyor.')); return; }
-  NET.mode = 'client'; NET.connecting = true; NET.denyWhy = null;
+  NET.mode = 'client'; NET.connecting = true; NET.denyWhy = null; NET.hostBye = false; NET.joinCode = code;
+  const target = opt.peer || PEER_PREFIX + code.toLowerCase();
   const st = m => { if (onStatus) onStatus(m); };
-  let stage = 'server', tries = 0, done = false;
-  const fail = msg => {
-    if (done) return; done = true; NET.connecting = false; clearTimeout(to); NET.pendingFail = null;
-    NET.conn = null; netShutdown(); onErr(msg);
+  let stage = 'server', tries = 0, done = false, peer = null;
+  const fail = (msg, kod) => {
+    if (done) return; done = true; clearTimeout(to);
+    if (!peer || NET.peer === peer) { NET.connecting = false; NET.pendingFail = null; NET.conn = null; netShutdown(true); } // bu arada başka bağlantı kurulduysa ona dokunma
+    onErr(msg, kod);
   };
   NET.pendingFail = fail;
   const to = setTimeout(() => fail(stage === 'server' ? netBlockedMsg('Eşleştirme sunucusuna (PeerJS) ulaşılamadı. İnternet bağlantını kontrol et ya da biraz sonra tekrar dene.')
-    : stage === 'room' ? 'Oda bulunamadı. Kodu kontrol et; host\'un oyunu açık ve lobide olmalı.' : NAT_MSG), 35000);
+    : stage === 'room' ? 'Oda bulunamadı. Kodu kontrol et; host\'un oyunu açık ve lobide olmalı.' : NAT_MSG, stage === 'room' ? 'nf' : ''), opt.quick ? 12000 : 35000);
   st('Eşleştirme sunucusuna bağlanılıyor…');
-  let peer;
   try { peer = new Peer(peerOpts()); }
   catch (e) { fail(netBlockedMsg('Bağlantı başlatılamadı (' + (e && e.message ? e.message : e) + ').')); return; }
   NET.peer = peer;
@@ -411,7 +438,7 @@ function clientJoin(code, name, onOk, onErr, onStatus, spec) { // spec: izleyici
   const attempt = () => {
     if (done || NET.peer !== peer) return;
     stage = 'room'; st(tries ? 'Oda aranıyor… (' + (tries + 1) + '. deneme)' : 'Oda aranıyor…');
-    const c = peer.connect(PEER_PREFIX + code.toLowerCase(), { reliable: true, serialization: 'json' });
+    const c = peer.connect(target, { reliable: true, serialization: 'json' });
     NET.conn = c;
     const mine = () => NET.conn === c && !done;
     // ICE durumunu izle: "checking" → NAT geçişi sürüyor, "failed" → doğrudan/aktarma yolu yok
@@ -429,16 +456,16 @@ function clientJoin(code, name, onOk, onErr, onStatus, spec) { // spec: izleyici
       pc.addEventListener('iceconnectionstatechange', h); h();
     };
     watchIce();
-    c.on('open', () => { if (!mine()) return; stage = 'hello'; st('Bağlandı, lobiye giriliyor…'); netSend(c, { t: 'hello', name, uid: FR.uid, cos: SHOP.cos(), spec: spec ? 1 : 0 }); });
+    c.on('open', () => { if (!mine()) return; stage = 'hello'; st('Bağlandı, lobiye giriliyor…'); netSend(c, { t: 'hello', name, uid: FR.uid, cos: SHOP.cos(), spec: spec ? 1 : 0, rj: opt.rj || undefined }); });
     c.on('data', d => {
       if (NET.conn !== c) return;
-      if (d && d.t === 'welcome') { if (done) return; done = true; NET.connecting = false; clearTimeout(to); NET.pendingFail = null; G.myId = d.id; NET.spec = !!d.spec; pakReset(); onOk(); if (!d.spec) setTimeout(pakUploadSaved, 300); }
-      else if (d && d.t === 'deny') { NET.denyWhy = String(d.why || '').slice(0, 140); fail(d.why); return; } // maçtayken: bağlantı kapanınca bu sebep gösterilir
+      if (d && d.t === 'welcome') { if (done) return; done = true; NET.connecting = false; clearTimeout(to); NET.pendingFail = null; G.myId = d.id; NET.spec = !!d.spec; pakReset(); onOk(d); if (!d.spec) setTimeout(pakUploadSaved, 300); }
+      else if (d && d.t === 'deny') { NET.denyWhy = String(d.why || '').slice(0, 140); fail(d.why, 'deny:' + String(d.rj || '')); return; } // maçtayken: bağlantı kapanınca bu sebep gösterilir
       clientRecv(d);
     });
     const onClose = () => {
       if (NET.conn !== c) return;
-      if (NET.connecting) { if (stage === 'ice' || stage === 'hello') fail(stage === 'ice' ? NAT_MSG : 'Host bağlantıyı kapattı.'); }
+      if (NET.connecting) { if (stage === 'ice' || stage === 'hello') fail(stage === 'ice' ? NAT_MSG : 'Host bağlantıyı kapattı.', ''); }
       else clientLost();
     };
     c.on('close', onClose);
@@ -451,8 +478,8 @@ function clientJoin(code, name, onOk, onErr, onStatus, spec) { // spec: izleyici
     if (!NET.connecting) return; // maç sırasında sunucu hataları önemsiz (veri doğrudan akar)
     if (ty === 'peer-unavailable') {
       // host'un sunucu bağlantısı geçici kopmuş olabilir (ör. telefonda başka uygulamaya geçti): birkaç kez dene
-      if (++tries < 4) { stage = 'room'; st('Oda henüz bulunamadı, tekrar deneniyor… (' + tries + '/3)'); setTimeout(attempt, 2000); }
-      else fail('Oda bulunamadı. Kodu kontrol et; host\'un oyunu açık ve lobide olmalı. (Host telefondaysa kodu paylaşırken oyunu arka planda bırakmasın.)');
+      if (++tries < (opt.quick ? 2 : 4)) { stage = 'room'; st('Oda henüz bulunamadı, tekrar deneniyor… (' + tries + '/' + (opt.quick ? 1 : 3) + ')'); setTimeout(attempt, opt.quick ? 1200 : 2000); }
+      else fail('Oda bulunamadı. Kodu kontrol et; host\'un oyunu açık ve lobide olmalı. (Host telefondaysa kodu paylaşırken oyunu arka planda bırakmasın.)', 'nf');
       return;
     }
     if (NET_SIG_ERR[ty] && stage !== 'server') { try { if (!peer.destroyed && peer.disconnected) peer.reconnect(); } catch (x) { } return; }
@@ -502,10 +529,11 @@ function netDiag(done) {
 function clientLost() {
   if (NET.mode !== 'client') return;
   const why = NET.denyWhy; NET.denyWhy = null; // host çıkardıysa (ör. atma oylaması) sebebi
+  if (!why && rjCanAuto()) { rjAutoStart(); return; } // maç sürerken bağlantı koptu: oyun donar, yeniden bağlanmayı dener (06f)
   if (G.running) rkNetLost(!!why); // DERECELİ: atıldıysan yenilgi, host gittiyse maç iptal (06e)
   NET.mode = 'off'; // kapanırken gelen 'close' olayı clientLost'u ikinci kez çalıştırmasın (çift bildirim)
-  netShutdown();
-  uiBackToMenu(why || 'Host ile bağlantı koptu.');
+  netShutdown(true);
+  uiBackToMenu(why || (NET.hostBye ? 'Host odadan ayrıldı.' : 'Host ile bağlantı koptu.'));
 }
 function clientRecv(d) {
   if (!d || typeof d !== 'object') return;
@@ -515,6 +543,10 @@ function clientRecv(d) {
     case 'sel': if (NET.spec) { if (!NET.selOn) { NET.selOn = true; uiRenderLobby(); } break; } NET.sel = d.sel; uiRenderSelect(d.sel); break; // izleyici ajan seçmez: lobide bekler
     case 'relobby': clientBackToLobby(); break; // maç sonu: host herkesi lobiye döndürdü (06d)
     case 'lnote': uiToast(String(d.m || '').slice(0, 120), true); break;
+    case 'rjt': rjGotToken(d); break; // yeniden katılma anahtarı (06f)
+    case 'hp': netSend(NET.conn, { t: 'hq', c: d.c }); break; // host gecikmeyi ölçüyor (06f)
+    case 'pg': NET.pg = d.p && typeof d.p === 'object' ? d.p : {}; if (typeof uiLobbyPing === 'function') uiLobbyPing(); break;
+    case 'bye': NET.hostBye = true; clientLost(); break; // host oyundan ayrıldı: yeniden denenmez (06f)
     case 'start':
       NET.sel = null; NET.selOn = false; G.mode = 'client'; G.cfg = d.cfg; NET.spec = !d.roster.some(r => r.id === G.myId); // kadroda değilsem izleyiciyim
       kcReset();
@@ -553,6 +585,7 @@ function clientApplySnap(d) {
   }
   if (S.cfg && s.ff !== undefined) S.cfg.ff = !!s.ff;
   S.specN = s.sv | 0; // izleyici sayısı (06d)
+  if ('pg' in d) NET.pg = s.pg || {}; // gecikmeler (06f)
   S.time = s.tm; S.phase = s.ph; S.phaseT = s.pt; S.round = s.rd; S.score = s.sc; S.swapped = !!s.sw; S.matchWinner = s.mw; S.lastResult = s.res;
   if (s.mr) rulesApply(s.mr); // olaylardan önce (03e)
   // konumu değişmeyen uzak oyuncular için de interpolasyon geçmişine nokta ekle
@@ -561,6 +594,7 @@ function clientApplySnap(d) {
     let p = S.pmap[sp.id];
     if (!p) { p = makePlayer({ id: sp.id, name: sp.name, team: sp.team, agent: sp.agent, bot: sp.isBot }); p.ai = null; S.players.push(p); S.pmap[p.id] = p; }
     if (sp.id === G.myId) {
+      if (NET.rjYaw && sp.ang !== undefined) { LOOK.yaw = sp.ang; LOOK.pitch = 0; NET.rjYaw = false; } // geri dönünce bot'un baktığı yöne (06f)
       const keep = { x: p.x, y: p.y, ang: p.ang, pitch: p.pitch, crouch: p.crouch, vx: p.vx, vy: p.vy, imp: p.imp, posVer: p.posVer, spd: p.spd, input: p.input, ctrl: 'local', jz: p.jz, jvz: p.jvz, lastJc: p.lastJc };
       const wasAlive = p.alive;
       Object.assign(p, sp); Object.assign(p, keep); p.st = Object.assign({}, sp.st);
@@ -626,6 +660,7 @@ function clientInterp() {
 /* İstemci kendi atışını anında hisseder (ses + namlu alevi); isabet hesabı host'ta */
 const LOCALFIRE = { cd: 0, lastFp: 0, pend: false, pendT: 0, mag: null };
 function clientUpdate(dt) {
+  if (RJ.auto) return; // bağlantı koptu, yeniden bağlanılıyor: oyun donar (06f)
   const me = S.pmap[G.myId];
   if (NET.lastSnap && performance.now() - NET.lastSnap > 10000) { clientLost(); return; }
   clientInterp();
