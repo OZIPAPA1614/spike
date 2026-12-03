@@ -17,10 +17,13 @@ Kullanım (depo kökünden):  python3 tests/check.py [--quick]
   4j) İLERLEME: maç sonu XP / seviye, istatistik + geçmiş, başarımlar, görevler, battle pass, kol, telefon, İngilizce · 5f) istemcinin kendi istatistiği
   6) Herkese açık sunucu eşleşmesi (yerel Firebase taklidiyle) · 7b) İLERLEME bulut birleştirme (iki cihaz, aynı hesap)
   4k) DERECELİ: puan hesabı, kümeler, sezon, bekleyen maç, bulut, kol, İngilizce, telefon · 5g) 3 tarayıcıda dereceli maç (dengeleme, ±RP,
-      atılma / çıkma = yenilgi, host gidince iptal, tek insan puansız) · 6b) dereceli açık oda · 7c) ARKADAŞLAR / GENEL sıralama (Firebase taklidi)
+      atılma / çıkma = yenilgi, host gidince yeni host, tek insan puansız) · 6b) dereceli açık oda · 7c) ARKADAŞLAR / GENEL sıralama (Firebase taklidi)
   5h–5j) MAÇA GERİ DÖN: kopan istemcinin yerine bot + uyarı, yeni sayfadan menü bandıyla (kol) dönüş, aynı yer / para / skor / sayaçlar, sayfa
       yenilenmeden kendiliğinden yeniden bağlanma, yabancı / yanlış anahtar / atılan reddi, maç sonu XP · dereceli geri dönüş + dönmeyene yenilgi ·
       deathmatch ve parkur · 6c) bölge (saat dilimi) + gecikmeye göre açık oda eşleşmesi, yoklama oyuncu eklemez · 6d) İngilizce + telefon arayüzü
+  5k–5m) HOST GÖÇÜ: ardıl sırası, liste + yedek, kendi bağlantısı kopan ardıl host olmaz, host çöker → ardıl yeni host (dereceli, istemci + izleyici,
+      durum, botlar, girdi, uyarı), eski host MAÇA GERİ DÖN ile döner, maç sonu ±RP / XP / istatistik · lobi göçü (aynı kod, ayarlar, kimlikler, kodla
+      yeni oyuncu), ajan seçiminde → lobi, deathmatch'te bilerek çıkış · zincir (host + ardıl) + kurulu bomba, parkur, ardılsız → maç biter · 6e) arayüz
 Çıkış kodu 0 = sorun yok. Her bulgu "FAIL:" ile başlar.
 """
 import functools, http.server, json, os, re, socketserver, subprocess, sys, tempfile, threading, time, urllib.request
@@ -49,7 +52,7 @@ if open(built, encoding='utf-8').read() != open(os.path.join(ROOT, 'index.html')
 else: ok('index.html = src/ derlemesi')
 
 # ---------- yerel sunucular ----------
-class Q(socketserver.TCPServer): allow_reuse_address = True
+class Q(socketserver.ThreadingMixIn, socketserver.TCPServer): allow_reuse_address = True; daemon_threads = True  # tek iş parçacığında boşta bekleyen bir bağlantı sayfa yüklemesini kilitlemesin
 class Quiet(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *a): pass
 srv = Q(('127.0.0.1', 0), functools.partial(Quiet, directory=ROOT))
@@ -1743,7 +1746,7 @@ try:
 
     # ---------- 5g) çok oyunculu DERECELİ (3 tarayıcı): host DERECELİ'yi açar (kurallar kilitli, istemcilerde etiket + rozetler), takımlar puana göre
     #      dengelenir, host her insanın puan değişimini gönderir, herkes kendi profiline yazar, maç sonunda ±RP · 2. maç: oylamayla atılan = yenilgi,
-    #      host bilerek çıkar = yenilgi, istemcide maç iptal (puan değişmez) · tek insanlı oda: puansız ----------
+    #      host bilerek çıkar = yenilgi, kalan istemci yeni host olur, maç sürer, sonucunu kendisi hesaplar (6b) · tek insanlı oda: puansız ----------
     errs = []
     ch = b.new_context(viewport={'width': 960, 'height': 540}); cc = b.new_context(viewport={'width': 960, 'height': 540}); cd = b.new_context(viewport={'width': 760, 'height': 460})
     SETRK = "([r, q]) => { const R = rkData(); R.r = r; R.q = q; R.qt = 5; SHOP.save(); }"
@@ -1819,11 +1822,16 @@ try:
         hq = until(H, "() => UI.screen === 'scr-menu' && !G.running", 20)
         hr = H.evaluate("() => { const R = rkData(); return [R.pend, R.h[0].r, R.h[0].c, R.r]; }")
         C.bring_to_front()
-        cq = until(C, "() => UI.screen === 'scr-menu' && [...document.querySelectorAll('#toasts .toast')].some(t => t.textContent.includes('Maç iptal — puan değişmedi'))", 40)
-        cr = C.evaluate("() => { const R = rkData(); return [R.r, R.n, R.pend, R.x.includes(RK.last && RK.last.i)]; }")
+        # 6b: host bilerek çıkınca maç bitmez — tek kalan insan C yeni host olur (eski host'un yeri ayrılmaz), sonucu kendisi hesaplar
+        cq = until(C, "() => G.running && NET.mode === 'host' && G.mode === 'host' && !MG.hold && S.pmap.h.isBot && NET.rj.left.h === 1 && !!S.cfg.rkm", 60)
+        tmc = C.evaluate("() => S.pmap[G.myId].team")
+        C.evaluate(f"() => {{ S.score = [{tmc} === 0 ? 11 : 6, {tmc} === 0 ? 6 : 11]; S.matchWinner = {tmc}; S.phase = 'over'; S.phaseT = 0; }}")
+        ce = until(C, "() => G.overShown && /[+−]\\d+ RP/.test($('endRk').textContent)", 60)
+        cr = C.evaluate("() => { const R = rkData(); return [R.n, R.pend, R.h[0] && R.h[0].r, R.h[0] && R.h[0].c > 0]; }")
+        C.evaluate("() => uiBackToMenu()")
         if q1 != [True, 'EMİN MİSİN? ÇIK — YENİLGİ SAYILIR', 'Onaylamak için tekrar bas'] or not hq or hr != [None, 'a', h0['c'] - 10, 1474 + h0['c'] - 10]:
             bad.append(f'host bilerek çıkınca onay / yenilgi {q1} {hq} {hr} (bekleyen {h0})')
-        if not cq or cr != [c0[0], c0[1], None, True]: bad.append(f'host gidince istemcide maç iptal olmadı / puan değişti {cq} {cr} önce {c0}')
+        if not cq or not ce or cr != [c0[1] + 1, None, 'w', True]: bad.append(f'host bilerek çıkınca istemci yeni host olmadı / dereceli sonucu hesaplanmadı {cq} {ce} {cr} önce {c0}')
         # TEK İNSANLI ODA: DERECELİ açık ama puansız oynanır
         H.bring_to_front(); H.click('#btnPlay'); H.click('#btnHost')
         if not until(H, "() => UI.screen==='scr-lobby' && (document.getElementById('lbCode').textContent||'').replace(/-/g,'').length>=5", 60): raise Exception('oda açılamadı (tek kişi)')
@@ -1841,7 +1849,7 @@ try:
         one.append(H.evaluate("() => [rkData().r, rkData().n]") == r0)
         if one != [True, [1, False, None], True, True]: bad.append(f'tek insanlı oda puansız olmalı {one}')
         if bad: fail('çok oyunculu DERECELİ: ' + ' · '.join(bad))
-        else: ok('çok oyunculu DERECELİ: lobide anahtar + kilitli kurallar (20 raunt, yasaklama, zor botlar, harita oylaması), istemcide etiket + rozetler · takımlar puana göre (1500 | 1100 + 900), ajan yasaklama evresi, herkes bekleyen maçı yazdı · maçta etiket + skor tablosunda rozetler · maç sonu host −26, istemci +32, yerleştirmedeki istemci +65 (4/5), ±RP paneli · lobiye dönüşte yeni puan host\'ta · oylamayla atılan yenilgi, host bilerek çıkınca (iki onay) yenilgi, istemcide "Maç iptal — puan değişmedi" · tek insanlı odada puansız maç')
+        else: ok('çok oyunculu DERECELİ: lobide anahtar + kilitli kurallar (20 raunt, yasaklama, zor botlar, harita oylaması), istemcide etiket + rozetler · takımlar puana göre (1500 | 1100 + 900), ajan yasaklama evresi, herkes bekleyen maçı yazdı · maçta etiket + skor tablosunda rozetler · maç sonu host −26, istemci +32, yerleştirmedeki istemci +65 (4/5), ±RP paneli · lobiye dönüşte yeni puan host\'ta · oylamayla atılan yenilgi, host bilerek çıkınca (iki onay) yenilgi, kalan istemci yeni host oldu ve dereceli sonucunu kendisi hesapladı (6b) · tek insanlı odada puansız maç')
     except Exception as e: fail('çok oyunculu DERECELİ: ' + str(e)[:300])
     report_errs(errs, 'çok oyunculu dereceli')
     ch.close(); cc.close(); cd.close()
@@ -2045,7 +2053,9 @@ try:
         same = H.evaluate(GH) == C2.evaluate(GH)
         ph = until(H, f"() => !S.pmap['{cid}'].isBot && !!NET.conns['{cid}']", 20)
         if not r2 or not ov or not pb or not same or not ph: bad.append(f'parkur: 2. raunt {r2}, ekran {ov}, döndü {pb}, aynı harita {same}, host {ph}')
-        # host çöker ('bye' gidemez): istemci ~1 dk dener, oda hiç bulunamazsa maç bitti (kayıt silinir, ana menü)
+        # host çöker ('bye' gidemez), istemcinin ardıl listesi yok (ör. eski sürüm host; göç 5k–5m'de): istemci ~1 dk dener, oda hiç bulunamazsa maç bitti
+        H.evaluate("() => { window.mgSendList = () => { }; MG.sc = []; broadcast({ t: 'mgl', l: [], h: 'h' }); }"); C2.wait_for_timeout(400)
+        if C2.evaluate("() => MG.sc.length") != 0: bad.append('ardıl listesi boşaltılamadı')
         H.evaluate("() => { window.hostByeMsg = () => ({ t: 'yok' }); }"); H.close()
         hg = until(C2, "() => UI.rjOpen && !!RJ.auto && RJ.auto.nf >= 3", 120)
         C2.evaluate("() => { if (RJ.auto) RJ.auto.t0 -= 61000; }") # 1 dakikayı bekleme
@@ -2056,6 +2066,248 @@ try:
     except Exception as e: fail('DEATHMATCH / PARKUR geri dönüş: ' + str(e)[:300])
     report_errs(errs, 'deathmatch / parkur geri dönüş')
     ch.close(); cc.close()
+
+    # ---------- 5k) HOST GÖÇÜ (4 tarayıcı: host + 2 istemci + izleyici, dereceli klasik): ardıl sırası (en düşük gecikme, eşitlikte katılma sırası,
+    #      birinci titreşmez) · ardıl listesi herkeste, yedek yalnızca ardıllarda · kendi bağlantısı kopan ardıl host OLMAZ (6a BAĞLANTI KOPTU, sonra eski
+    #      host'a döner) · host sayfası ÇÖKER (bye yok) → ardıl yeni host, diğer istemci + izleyici bağlanır (~3-6 sn), aynı raunt / skor / para / K-Ö /
+    #      sayaç / süre, botlar hareket eder, istemcinin girdisi kabul edilir, herkese "… YENİ HOST OLDU", eski host'un yeri bot (ayrılmış) · eski host sayfayı
+    #      açar → MAÇA GERİ DÖN → yeni host'a istemci olarak döner · maç sonu: herkeste dereceli ±RP, XP, istatistik (eski host'un saydığı atışlar dahil) ----------
+    errs = []
+    ch = b.new_context(viewport={'width': 760, 'height': 460}); cc = b.new_context(viewport={'width': 760, 'height': 460})
+    cd = b.new_context(viewport={'width': 760, 'height': 460}); ce = b.new_context(viewport={'width': 760, 'height': 460})
+    LIVE = "() => { cineStop(false); if (UI.pauseOpen) togglePause(false); }"
+    MSTART = "() => { const s = NET.sel; if (s && s.ph === 'ban') banFinish(); const t = NET.sel, free = AGENT_IDS.filter(a => !(t.bans || []).includes(a)); t.players.forEach((p, i) => { t.picks[p.id] = free[i]; t.locks[p.id] = true; }); selBroadcast(); }"
+    def mg_room(H, players, spec=None, size='2', mode=None):
+        H.click('#btnPlay'); H.click('#btnHost')
+        if not until(H, "() => UI.screen==='scr-lobby' && (document.getElementById('lbCode').textContent||'').replace(/-/g,'').length>=5", 60): raise Exception('oda açılamadı')
+        code = H.inner_text('#lbCode')
+        for X in players:
+            X.click('#btnPlay'); X.click('#btnJoin'); X.fill('#inCode', code); X.click('#btnConnect')
+            if not until(X, "() => UI.screen==='scr-lobby'", 80): raise Exception('istemci katılamadı')
+        if spec:
+            spec.click('#btnPlay'); spec.click('#btnJoin'); spec.fill('#inCode', code); spec.click('#btnConnectSpec')
+            if not until(spec, "() => UI.screen==='scr-lobby' && NET.spec", 80): raise Exception('izleyici katılamadı')
+        if mode: H.select_option('#lbMode', mode)
+        H.select_option('#lbSize', size); H.wait_for_timeout(500)
+        return code
+    try:
+        bad = []
+        H = page(ch, 'GÖÇ-HOST', errs, 'GocHost'); C = page(cc, 'GÖÇ-İST1', errs, 'GocBir'); D = page(cd, 'GÖÇ-İST2', errs, 'GocIki'); E = page(ce, 'GÖÇ-İZLEYİCİ', errs, 'GocIzle')
+        od = H.evaluate("""() => { const o = (c, t) => mgOrder(c, t).map(x => x.id).join(','); return [o([{ id: 'a', rtt: 90, jn: 1 }, { id: 'b', rtt: 30, jn: 2 }, { id: 'c', rtt: 31, jn: 3 }], ''),
+            o([{ id: 'a', rtt: 0, jn: 1 }, { id: 'b', rtt: 140, jn: 2 }], ''), o([{ id: 'a', rtt: 60, jn: 1 }, { id: 'b', rtt: 20, jn: 2 }], 'a'), o([{ id: 'a', rtt: 200, jn: 1 }, { id: 'b', rtt: 25, jn: 2 }], 'a')]; }""")
+        if od != ['b,c,a', 'b,a', 'a,b', 'b,a']: bad.append(f'ardıl sırası (gecikme, katılma sırası, titreşmeme) {od}')
+        H.evaluate(SETRK, [1200, 0]); C.evaluate(SETRK, [1100, 0]); D.evaluate(SETRK, [1000, 0])
+        code = mg_room(H, (C, D), spec=E, size='2')
+        H.check('#lbRk'); H.wait_for_timeout(300)
+        H.click('#btnLobbyStart'); until(H, "() => !!NET.sel", 40); H.evaluate(MSTART)
+        if not until(C, "() => !!(G.running && S && S.cfg.rkm && S.pmap.h)", 80) or not until(D, "() => !!(G.running && S)", 80) or not until(E, "() => !!(G.running && S && NET.spec)", 80): raise Exception('dereceli maç başlamadı')
+        cid, did = C.evaluate("() => G.myId"), D.evaluate("() => G.myId")
+        mid = H.evaluate("() => S.cfg.rkm.id")
+        H.evaluate("() => { cineStop(false); S.phase = 'live'; S.phaseT = 150; S.round = 6; S.score = [3, 2]; for (const p of S.players) if (p.isBot) { p.ctrl = 'remote'; p.ai = null; } }")
+        for X in (C, D, E): X.evaluate(LIVE)
+        H.evaluate(f"() => {{ const c = S.pmap['{cid}'], d = S.pmap['{did}']; c.credits = 4321; c.kills = 2; c.deaths = 1; c.ms.sh = 9; d.credits = 2900; d.kills = 3; d.deaths = 2; d.ms.sh = 17; d.ms.hi = 6; }}")
+        lst = until(D, f"() => MG.sc.length === 2 && MG.sc.some(e => e[0] === '{cid}') && MG.sc.some(e => e[0] === '{did}') && NET.lobby.hid === 'h'", 30) and until(E, "() => MG.sc.length === 2", 20)
+        bk = [until(C, "() => !!(MG.bk && MG.bk.rj && MG.bk.rj.tok && MG.bk.ms)", 20), until(D, "() => !!(MG.bk && MG.bk.rj)", 20), E.evaluate("() => !MG.bk")]
+        hr0 = H.evaluate("() => { const r = JSON.parse(localStorage.getItem('spk_rejoin') || 'null'); return !!r && r.id === 'h' && r.h === MG.sc[0][1] && r.k === NET.rj.tok.h && r.rk === S.cfg.rkm.id; }")
+        if not lst or bk != [True, True, True] or not hr0: bad.append(f'ardıl listesi herkeste {lst}, yedek yalnızca ardıllarda {bk}, host\'un kendi kaydı {hr0}')
+        # A) birinci ardılın KENDİ bağlantısı kopar (eşleştirme sunucusu da yok): host OLMAZ, 6a ekranı; ağ gelince eski host'a döner
+        sc0 = H.evaluate("() => MG.sc.map(e => e[0])")
+        X1, X2 = (C, D) if sc0[0] == cid else (D, C); x1 = sc0[0]
+        X1.evaluate("() => { window.__RealPeer = window.Peer; window.Peer = function () { throw new Error('ağ yok'); }; const pr = NET.peer; pr._connect = () => { }; pr._closeWs(); NET.conn.close(); }")
+        on = until(X1, "() => UI.rjOpen && !!RJ.auto && $('rjOvT').textContent === 'BAĞLANTI KOPTU'", 80)
+        oh = [X1.evaluate("() => [NET.mode === 'host', G.mode]"), H.evaluate(f"() => [NET.mode, S.pmap['{x1}'].isBot, !!NET.rj.res['{x1}']]"), X2.evaluate("() => [NET.mode, !!MG.cl, !!(NET.conn && NET.conn.open)]")]
+        X1.evaluate("() => { window.Peer = window.__RealPeer; }")
+        ob = until(X1, "() => G.running && !RJ.auto && !UI.rjOpen && NET.mode === 'client' && NET.conn && NET.conn.open", 120) and until(H, f"() => !S.pmap['{x1}'].isBot && !!NET.conns['{x1}']", 20)
+        if not on or oh != [[False, 'client'], ['host', True, True], ['client', False, True]] or not ob: bad.append(f'kendi bağlantısı kopan ardıl: 6a ekranı {on}, durum {oh}, eski host\'a döndü {ob}')
+        H.evaluate(f"() => {{ S.pmap['{x1}'].credits = {4321 if x1 == cid else 2900}; S.phaseT = 150; }}")
+        until(H, f"() => MG.sc.length === 2 && MG.sc.every(e => !!NET.conns[e[0]] && NET.conns[e[0]].peer === e[1])", 30)
+        H.wait_for_timeout(1300)
+        # B) host sayfası ÇÖKER ('bye' gitmez)
+        sc = H.evaluate("() => MG.sc.map(e => e[0])")
+        S1, S2 = (C, D) if sc[0] == cid else (D, C); s1, s2 = (cid, did) if sc[0] == cid else (did, cid)
+        S2.evaluate("() => { UIS.msgs.length = 0; }"); E.evaluate("() => { UIS.msgs.length = 0; }")
+        pre = H.evaluate("() => [S.round, S.score.join('-'), Math.round(S.phaseT)]")
+        s1n = S1.evaluate("() => mgMyName()")
+        H.evaluate("() => { window.hostByeMsg = () => ({ t: 'yok' }); }"); t0 = time.time(); H.close()
+        nh = until(S1, "() => NET.mode === 'host' && G.mode === 'host' && G.running && !MG.hold", 120, 100); tn = round(time.time() - t0, 1)
+        rc = until(S2, "() => NET.mode === 'client' && G.running && !MG.cl && !UI.rjOpen && NET.conn && NET.conn.open", 80, 100) and until(E, "() => NET.mode === 'client' && G.running && NET.spec && !MG.cl && NET.conn && NET.conn.open", 80, 100)
+        ta = round(time.time() - t0, 1)
+        st = S1.evaluate(f"""() => {{ const c = S.pmap['{cid}'], d = S.pmap['{did}'], h = S.pmap.h; return [S.round, S.score.join('-'), S.phase, c.credits, c.kills, c.deaths, d.credits, d.kills, d.deaths, d.ms.sh, c.ms.sh, h.isBot, h.ctrl, h.name,
+            !!NET.rj.res.h, !NET.rj.left.h, NET.hid === G.myId, S.cfg.rkm && S.cfg.rkm.id, G.cfg.mid === NET.rj.mid, Object.keys(NET.conns).length]; }}""")
+        pt = S1.evaluate("() => Math.round(S.phaseT)")
+        nt = [S2.evaluate("(n) => UIS.msgs.some(m => m.text === n + ' YENİ HOST OLDU')", s1n), E.evaluate("(n) => UIS.msgs.some(m => m.text === n + ' YENİ HOST OLDU')", s1n), S2.evaluate("() => [NET.lobby.hid, pingOf(NET.lobby.hid)]")]
+        if not nh or not rc or tn > 9 or ta > 10: bad.append(f'çöken host: yeni host {nh} ({tn} sn), diğerleri bağlandı {rc} ({ta} sn)')
+        if st != [6, '3-2', 'live', 4321, 2, 1, 2900, 3, 2, 17, 9, True, 'bot', 'GocHost (BOT)', True, True, True, mid, True, 2] or not (pre[2] - 12 <= pt <= pre[2]): bad.append(f'yeni host\'ta durum {st} süre {pre} → {pt}')
+        if nt != [True, True, [s1, 0]]: bad.append(f'"YENİ HOST OLDU" uyarısı / host kimliği {nt}')
+        if SHOTS: S2.bring_to_front(); S2.screenshot(path=SHOTS + '/6b_yeni_host_uyari_pc.png')
+        # botlar (eski host dahil) hareket eder · kalan istemcinin girdisi yeni host'ta kabul edilir
+        S1.evaluate("() => { for (const p of S.players) if (p.isBot && p.id !== 'h') { p.ctrl = 'bot'; p.ai = rjBotAI(p); } }")
+        b0 = S1.evaluate("() => S.players.filter(p => p.isBot && p.alive).map(p => [p.x, p.y])")
+        S1.wait_for_timeout(1500)
+        b1 = S1.evaluate("() => S.players.filter(p => p.isBot && p.alive).map(p => [p.x, p.y])")
+        mv = sum(1 for a, c in zip(b0, b1) if abs(a[0] - c[0]) + abs(a[1] - c[1]) > 15)
+        S1.evaluate("() => { for (const p of S.players) if (p.isBot) { p.ctrl = 'remote'; p.ai = null; } }")
+        x0 = S1.evaluate(f"() => [S.pmap['{s2}'].x, S.pmap['{s2}'].y]")
+        S2.bring_to_front(); S2.evaluate(LIVE); S2.wait_for_timeout(200)
+        S2.keyboard.down('KeyW'); S2.wait_for_timeout(900); S2.keyboard.up('KeyW'); S2.wait_for_timeout(500)
+        x1 = S1.evaluate(f"() => [S.pmap['{s2}'].x, S.pmap['{s2}'].y]")
+        S1.evaluate("() => { S.pmap.h.hp = 63; }")
+        sn = until(S2, "() => S.pmap.h.hp === 63", 20) and until(E, "() => S.pmap.h.hp === 63", 20)
+        if mv < 1 or abs(x1[0] - x0[0]) + abs(x1[1] - x0[1]) < 20 or not sn: bad.append(f'yeni host\'ta botlar hareket {mv}, istemci girdisi {x0} → {x1}, anlık görüntü {sn}')
+        # C) eski host sayfayı yeniden açar → MAÇA GERİ DÖN bandı → yeni host'a istemci olarak döner (aynı yer, bot bırakır)
+        H2 = page(ch, 'GÖÇ-ESKİ-HOST', errs, 'GocHost')
+        bn = H2.evaluate(f"() => [!$('rjBan').classList.contains('hidden'), $('rjInfo').textContent.includes('{code}'), !$('rjRk').classList.contains('hidden'), rkData().pend && rkData().pend.i]")
+        H2.click('#btnRejoin')
+        hb = until(H2, "() => G.running && S && G.myId === 'h' && NET.mode === 'client' && !UI.rjOpen && RK.cur === S.cfg.rkm.id", 80)
+        hb2 = S1.evaluate("() => [S.pmap.h.isBot, S.pmap.h.ctrl, S.pmap.h.name, !!NET.conns.h, !NET.rj.res.h]")
+        if bn != [True, True, True, mid] or not hb or hb2 != [False, 'remote', 'GocHost', True, True]: bad.append(f'eski host geri dönüş: bant {bn}, döndü {hb}, yeni host\'ta {hb2}')
+        # D) maç sonu yeni host'ta: herkeste dereceli ±RP + XP + istatistik (eski host'un saydığı 17 atış)
+        tm = S1.evaluate(f"() => S.pmap['{s1}'].team")
+        S1.evaluate(f"() => {{ S.score = [{tm} === 0 ? 11 : 5, {tm} === 0 ? 5 : 11]; S.matchWinner = {tm}; S.phase = 'over'; S.phaseT = 0; }}")
+        ends = []
+        for X in (S1, S2, H2):
+            X.bring_to_front()
+            ends.append(until(X, "() => G.overShown && !$('end').classList.contains('hidden') && /[+−]\\d+ RP/.test($('endRk').textContent) && !$('endXp').classList.contains('hidden')", 60))
+        rk = [X.evaluate(f"() => {{ const R = rkData(), h = SHOP.prof.pg.h[0]; return [R.pend, R.h[0] && R.h[0].i === '{mid}', R.n, !!h && h.x > 0]; }}") for X in (S1, S2, H2)]
+        dsh = (D if s2 == did else S1).evaluate("() => [SHOP.prof.pg.h[0].sh, SHOP.prof.pg.h[0].hi, SHOP.prof.pg.h[0].k]")
+        if ends != [True] * 3 or rk != [[None, True, 1, True]] * 3 or dsh != [17, 6, 3]: bad.append(f'maç sonu (dereceli / XP / istatistik): ekran {ends}, profiller {rk}, sayaçlar {dsh}')
+        if bad: fail('HOST GÖÇÜ: ' + ' · '.join(bad))
+        else: ok(f'HOST GÖÇÜ: ardıl sırası (gecikme → katılma sırası, birinci titreşmez), liste herkeste, yedek yalnızca ardıllarda, host\'un kendi kaydı · kendi bağlantısı kopan ardıl host olmadı (BAĞLANTI KOPTU, sonra eski host\'a döndü) · host çöktü → {tn} sn\'de yeni host, {ta} sn\'de herkes bağlı; aynı raunt / skor / para / K-Ö / sayaçlar / süre, eski host bot (yeri ayrılmış), "YENİ HOST OLDU" (istemci + izleyici), botlar hareket ediyor, istemci girdisi kabul · eski host MAÇA GERİ DÖN ile istemci olarak döndü · maç sonunda herkese dereceli ±RP, XP, istatistik (17 atış)')
+    except Exception as e: fail('HOST GÖÇÜ: ' + str(e)[:300])
+    report_errs(errs, 'host göçü')
+    for X in (ch, cc, cd, ce): X.close()
+
+    # ---------- 5l) HOST GÖÇÜ: LOBİ + BİLEREK ÇIKIŞ · host lobiden ayrılır → ardıl aynı oda kodu, ayarlar ve oyuncu kimlikleriyle lobi host'u, izleyici yine
+    #      izleyici · yeni gelen oyuncu ODA KODUYLA yeni host'a katılır (kodun eş kimliği devralındı) · ajan seçiminde host ayrılır → herkes lobiye döner ·
+    #      DEATHMATCH'te host bilerek çıkar (ESC → OYUNDAN ÇIK, bye) → yeni host: öldürmeler, öldürme sınırı, ayrı takımlar korunur, eski host'un yeri AYRILMAZ ----------
+    errs = []
+    cx5 = [b.new_context(viewport={'width': 760, 'height': 460}) for _ in range(5)]
+    try:
+        bad = []
+        H = page(cx5[0], 'LGÖÇ-HOST', errs, 'LgHost'); C = page(cx5[1], 'LGÖÇ-İST1', errs, 'LgBir'); D = page(cx5[2], 'LGÖÇ-İST2', errs, 'LgIki'); E = page(cx5[3], 'LGÖÇ-İZL', errs, 'LgIzle')
+        code = mg_room(H, (C, D), spec=E, size='3', mode='gg')
+        H.select_option('#lbDiff', 'kolay'); H.wait_for_timeout(500)
+        cid, did, eid = C.evaluate("() => G.myId"), D.evaluate("() => G.myId"), E.evaluate("() => G.myId")
+        if not until(C, "() => MG.sc.length === 2 && !!MG.mk && !!MG.bk && NET.lobby.cfg.mode === 'gg'", 30): bad.append('lobide ardıl listesi / anahtar / yedek gelmedi')
+        sc = H.evaluate("() => MG.sc.map(e => e[0])")
+        L1, L2 = (C, D) if sc[0] == cid else (D, C); l1, l2 = sc[0], sc[1]
+        t0 = time.time(); H.click('#btnLobbyLeave')
+        lm = until(L1, "() => NET.mode === 'host' && UI.screen === 'scr-lobby' && !MG.lobbyWait", 60, 100) and until(L2, "() => NET.mode === 'client' && UI.screen === 'scr-lobby' && !MG.cl && NET.lobby.hid !== 'h'", 60, 100) \
+            and until(E, "() => NET.mode === 'client' && NET.spec && !MG.cl && NET.lobby.hid !== 'h'", 60, 100)
+        tl_ = round(time.time() - t0, 1)
+        lh = L1.evaluate("() => [NET.code, NET.lobby.players.map(p => p.id).sort().join(','), NET.lobby.specs.map(s => s.id).join(','), NET.lobby.cfg.mode, NET.lobby.cfg.teamSize, NET.lobby.cfg.diff, $('lbHostCtl').style.display !== 'none', $('lbCode').textContent]")
+        lc = [L2.evaluate("() => [G.myId, NET.lobby.hid, $('lbCode').textContent, document.querySelector('#scr-lobby .slot b.tag') && document.querySelector('#scr-lobby .slot b.tag').closest('.slot').textContent.includes(NET.lobby.players.find(p => p.id === NET.lobby.hid).name)]"), E.evaluate("() => [G.myId, NET.spec]")]
+        if not lm or lh != [code, ','.join(sorted([cid, did])), eid, 'gg', 3, 'kolay', True, code] or lc != [[l2, l1, code, True], [eid, True]]:
+            bad.append(f'lobi göçü ({tl_} sn): yeni host {lm} {lh}, diğerleri {lc}')
+        if SHOTS: L2.bring_to_front(); L2.screenshot(path=SHOTS + '/6b_lobi_gocu_pc.png')
+        # oda koduyla yeni oyuncu (yeni host oda kodunun eş kimliğini devraldı)
+        F = page(cx5[4], 'LGÖÇ-YENİ', errs, 'LgYeni')
+        F.click('#btnPlay'); F.click('#btnJoin'); F.fill('#inCode', code); F.click('#btnConnect')
+        fj = until(F, "() => UI.screen === 'scr-lobby' && NET.mode === 'client'", 80) and until(L1, "() => MG.claimOk && NET.lobby.players.length === 3", 20)
+        if not fj: bad.append(f'oda koduyla yeni host\'a katılma {F.inner_text("#joinStatus")[:120]}')
+        # ajan seçiminde yeni host ayrılır → herkes (sıradaki ardılla) lobiye döner
+        until(L1, "() => MG.sc.length === 2", 20); L1.wait_for_timeout(700)
+        L1.click('#btnLobbyStart')
+        se = until(L2, "() => UI.screen === 'scr-select'", 40) and until(F, "() => UI.screen === 'scr-select'", 40)
+        sc2 = L1.evaluate("() => MG.sc.map(e => e[0])")
+        fid = F.evaluate("() => G.myId")
+        M1, M2 = (L2, F) if sc2[0] == l2 else (F, L2)
+        L1.evaluate("() => netShutdown()"); L1.evaluate("() => uiShow('scr-menu')")
+        sl = until(M1, "() => NET.mode === 'host' && UI.screen === 'scr-lobby' && !NET.sel && !NET.lobby.inGame && !MG.lobbyWait", 60, 100) and until(M2, "() => NET.mode === 'client' && UI.screen === 'scr-lobby' && !NET.sel && !MG.cl", 60, 100) \
+            and until(E, "() => UI.screen === 'scr-lobby' && NET.spec && !MG.cl", 60, 100)
+        if not se or not sl or M1.evaluate("() => NET.lobby.players.map(p => p.id).sort().join(',')") != ','.join(sorted([l2, fid])): bad.append(f'ajan seçiminde göç → lobi: seçim {se}, lobi {sl}')
+        # DEATHMATCH: host bilerek çıkar (bye) → yeni host, öldürmeler + sınır korunur, eski host'un yeri ayrılmaz
+        M1.select_option('#lbMode', 'dm'); M1.select_option('#lbSize', '2'); M1.wait_for_timeout(500)
+        M1.click('#btnLobbyStart')
+        ds = until(M2, "() => !!(G.running && S && dmOn())", 80) and until(E, "() => !!(G.running && S && dmOn() && NET.spec)", 80)
+        m1, m2 = M1.evaluate("() => G.myId"), M2.evaluate("() => G.myId")
+        M1.evaluate(f"() => {{ cineStop(false); S.phase = 'live'; S.phaseT = 300; S.arena.kl = 9; for (const p of S.players) if (p.isBot) {{ p.ctrl = 'remote'; p.ai = null; }} S.pmap['{m1}'].kills = 5; S.pmap['{m2}'].kills = 7; S.pmap['{m2}'].deaths = 2; }}")
+        for X in (M2, E): X.evaluate(LIVE)
+        until(M2, "() => MG.sc.length === 1 && !!(MG.bk && MG.bk.rj)", 30)
+        tms = M1.evaluate("() => S.players.map(p => p.id + ':' + p.team).join(',')")
+        M1.bring_to_front(); M1.evaluate("() => togglePause(true)"); M1.click('#btnQuit')
+        dq = until(M2, "() => NET.mode === 'host' && G.running && !MG.hold", 60, 100) and until(E, "() => NET.mode === 'client' && G.running && NET.spec && !MG.cl", 60, 100)
+        dmv = M2.evaluate(f"() => [S.arena.kl, S.pmap['{m1}'].kills, S.pmap['{m2}'].kills, S.pmap['{m2}'].deaths, S.players.map(p => p.id + ':' + p.team).join(','), dmPlace(S.pmap['{m2}']), S.pmap['{m1}'].isBot, NET.rj.left['{m1}'] === 1, !NET.rj.res['{m1}']]")
+        mq = M1.evaluate("() => [UI.screen, NET.mode, localStorage.getItem('spk_rejoin')]")
+        M2.evaluate(f"() => {{ const a = S.pmap['{m2}'], t = S.pmap['{m1}']; a.kills = 8; killPlayer(t, a, 'vandal', false); }}")
+        dw = until(M2, "() => S.phase === 'end' || S.phase === 'over'", 20) and until(E, f"() => S.arena && Array.isArray(S.arena.rk) && S.arena.rk[0] === '{m2}'", 20)
+        if not ds or not dq or dmv != [9, 5, 7, 2, tms, 1, True, True, True] or mq != ['scr-menu', 'off', None] or not dw: bad.append(f'deathmatch bilerek çıkış: başladı {ds}, göç {dq}, durum {dmv} (takımlar {tms}), eski host {mq}, 9. öldürmede bitti {dw}')
+        if bad: fail('HOST GÖÇÜ (lobi / bilerek çıkış): ' + ' · '.join(bad))
+        else: ok(f'HOST GÖÇÜ (lobi / bilerek çıkış): host lobiden ayrıldı → {tl_} sn\'de ardıl aynı kod, ayarlar (mod, takım boyutu, zorluk) ve kimliklerle lobi host\'u, izleyici yine izleyici · yeni oyuncu oda koduyla yeni host\'a katıldı · ajan seçiminde host ayrıldı → herkes lobide · deathmatch\'te host bilerek çıktı → yeni host\'ta öldürmeler, sınır (9), ayrı takımlar korundu, eski host\'un yeri ayrılmadı, 9. öldürmede maç bitti')
+    except Exception as e: fail('HOST GÖÇÜ (lobi / bilerek çıkış): ' + str(e)[:300])
+    report_errs(errs, 'host göçü lobi')
+    for X in cx5: X.close()
+
+    # ---------- 5m) HOST GÖÇÜ: ZİNCİR + BOMBA + PARKUR + ARDILSIZ · kurulmuş bomba varken host VE birinci ardıl birlikte çöker → ikinci ardıl yeni host
+    #      (birinciyi beklemez, onun yerine de bot), izleyici ona bağlanır, bomba kurulu kalır, sayaç işler ve patlar · PARKUR 2. rauntta host çöker →
+    #      tek kalan oyuncu yeni host, aynı raunt haritası · ardıl yoksa (tek insan host + izleyici) eski davranış: maç biter ----------
+    errs = []
+    cx6 = [b.new_context(viewport={'width': 760, 'height': 460}) for _ in range(4)]
+    GH = "() => { let h=0; for (let i=0;i<grid.length;i++) h=(h*31+grid[i])|0; return [PKMAP && PKMAP.round, MW, MH, h]; }"
+    try:
+        bad = []
+        H = page(cx6[0], 'ZGÖÇ-HOST', errs, 'ZgHost'); C = page(cx6[1], 'ZGÖÇ-İST1', errs, 'ZgBir'); D = page(cx6[2], 'ZGÖÇ-İST2', errs, 'ZgIki'); E = page(cx6[3], 'ZGÖÇ-İZL', errs, 'ZgIzle')
+        mg_room(H, (C, D), spec=E, size='2')
+        H.click('#btnLobbyStart'); until(H, "() => !!NET.sel", 40); H.evaluate(MSTART)
+        if not until(C, "() => !!(G.running && S && S.pmap.h)", 80) or not until(D, "() => !!(G.running && S)", 80) or not until(E, "() => !!(G.running && S)", 80): raise Exception('maç başlamadı')
+        H.evaluate("() => { cineStop(false); S.phase = 'live'; S.phaseT = 60; S.round = 4; S.score = [1, 2]; for (const p of S.players) if (p.isBot) { p.ctrl = 'remote'; p.ai = null; } const a = S.players.find(p => sideOf(p.team) === 'atk'); a.hasBomb = true; S.bomb.carrier = a.id; S.bomb.state = 'carried'; plantBomb(a, 'A'); }")
+        for X in (C, D, E): X.evaluate(LIVE)
+        until(D, "() => MG.sc.length === 2 && !!(MG.bk && MG.bk.pl === 1)", 30); until(C, "() => !!(MG.bk && MG.bk.pl === 1)", 30)
+        cid, did = C.evaluate("() => G.myId"), D.evaluate("() => G.myId")
+        sc = H.evaluate("() => MG.sc.map(e => e[0])")
+        S1, S2 = (C, D) if sc[0] == cid else (D, C); s1, s2 = sc[0], sc[1]
+        atk = H.evaluate("() => teamOfSide('atk')")
+        bt0 = H.evaluate("() => S.bomb.t")
+        for X in (H, S1): X.evaluate("() => { window.hostByeMsg = () => ({ t: 'yok' }); }")
+        t0 = time.time(); H.close(); S1.close()
+        ch_ = until(S2, "() => NET.mode === 'host' && G.running && !MG.hold", 120, 100); tz = round(time.time() - t0, 1)
+        ce_ = until(E, "() => NET.mode === 'client' && G.running && NET.spec && !MG.cl && NET.conn && NET.conn.open", 80, 100)
+        zb = S2.evaluate(f"() => [S.phase, S.bomb.state, S.bomb.site, S.planted, S.round, S.score.join('-'), S.pmap['{s1}'].isBot, !!NET.rj.res['{s1}'], S.pmap.h.isBot, Math.round(S.bomb.t)]")
+        S2.wait_for_timeout(1500)
+        bt2 = S2.evaluate("() => S.bomb.t")
+        S2.evaluate("() => { S.bomb.t = 0.4; }")
+        bx = until(S2, "() => S.lastResult && S.lastResult.reason === 'bomb'", 30) and until(E, "() => S.lastResult && S.lastResult.reason === 'bomb'", 30)
+        zs = S2.evaluate("() => S.score.join('-')")
+        if not ch_ or not ce_ or tz > 10 or zb[:9] != ['planted', 'planted', 'A', True, 4, '1-2', True, True, True] or not (bt0 - 14 < zb[9] <= bt0) or not (bt2 < zb[9]) or not bx or zs != ('2-2' if atk == 0 else '1-3'):
+            bad.append(f'zincir + bomba: yeni host {ch_} ({tz} sn), izleyici {ce_}, durum {zb} (önce {round(bt0)} sn, sonra {round(bt2, 1)}), patladı {bx} skor {zs}')
+        for X in (S2, E):
+            try: X.close()
+            except Exception: pass
+        # PARKUR: 2. rauntta host çöker → tek kalan oyuncu yeni host, aynı raunt haritası, botlar koşar
+        H = page(cx6[0], 'PGÖÇ-HOST', errs, 'PgHost'); C = page(cx6[1], 'PGÖÇ-İST', errs, 'PgMisafir')
+        mg_room(H, (C,), size='2', mode='pk')
+        H.click('#btnLobbyStart')
+        if not until(C, "() => !!(G.running && S && PKMAP && S.pmap.h)", 80): raise Exception('parkur başlamadı')
+        H.evaluate("() => { cineStop(false); S.phase = 'live'; S.phaseT = 200; S.pk.t0 = S.time; pkEndRound(S.pmap.h, 'fin'); S.phaseT = 0.05; }"); C.evaluate(LIVE)
+        r2 = until(C, "() => PKMAP && PKMAP.round === 2 && S.round === 2", 60)
+        H.evaluate("() => { S.phase = 'live'; S.phaseT = 200; S.pk.t0 = S.time; }")
+        until(C, "() => !!(MG.bk && MG.bk.rj)", 20)
+        g0 = C.evaluate(GH)
+        H.evaluate("() => { window.hostByeMsg = () => ({ t: 'yok' }); }"); H.close()
+        pm = until(C, "() => NET.mode === 'host' && G.running && !MG.hold", 120, 100)
+        pv = C.evaluate("() => [PKMAP.round, S.round, S.pmap.h.pkW, S.pmap.h.isBot, S.phase]")
+        bx0 = C.evaluate("() => S.players.filter(p => p.isBot).map(p => p.x)")
+        C.wait_for_timeout(1500)
+        bx1 = C.evaluate("() => S.players.filter(p => p.isBot).map(p => p.x)")
+        if not r2 or not pm or C.evaluate(GH) != g0 or pv != [2, 2, 1, True, 'live'] or not any(b1 - b0 > 30 for b0, b1 in zip(bx0, bx1)): bad.append(f'parkur göçü: 2. raunt {r2}, yeni host {pm}, durum {pv}, harita aynı {C.evaluate(GH) == g0}, botlar {bx0} → {bx1}')
+        try: C.close()
+        except Exception: pass
+        # ARDIL YOK: tek insan host (botlarla) + izleyici → host çıkınca eski davranış (maç biter)
+        H = page(cx6[0], 'AGÖÇ-HOST', errs, 'AgHost'); E = page(cx6[3], 'AGÖÇ-İZL', errs, 'AgIzle')
+        mg_room(H, (), spec=E, size='2')
+        H.click('#btnLobbyStart'); until(H, "() => !!NET.sel", 40); H.evaluate(MSTART)
+        if not until(E, "() => !!(G.running && S && NET.spec)", 80): raise Exception('ardılsız maç başlamadı')
+        H.evaluate("() => { cineStop(false); S.phase = 'live'; S.phaseT = 200; }")
+        H.wait_for_timeout(2300)
+        ns = [H.evaluate("() => MG.sc.length"), E.evaluate("() => MG.sc.length")]
+        H.evaluate("() => togglePause(true)"); H.click('#btnQuit')
+        ne = until(E, "() => UI.screen === 'scr-menu' && !G.running && NET.mode === 'off' && [...document.querySelectorAll('#toasts .toast')].some(t => t.textContent.includes('Host oyundan ayrıldı'))", 40)
+        if ns != [0, 0] or not ne: bad.append(f'ardıl yokken maç bitmeli: liste {ns}, izleyici ana menüde {ne}')
+        if bad: fail('HOST GÖÇÜ (zincir / bomba / parkur / ardılsız): ' + ' · '.join(bad))
+        else: ok(f'HOST GÖÇÜ (zincir / bomba / parkur / ardılsız): host + birinci ardıl birlikte çöktü → {tz} sn\'de ikinci ardıl yeni host, izleyici bağlandı, kurulu bomba korundu, sayaç işledi, patladı (saldıran takıma raunt) · parkurda 2. rauntta host çöktü → yeni host aynı haritada, botlar koşuyor · ardıl yokken (tek insan + izleyici) maç eskisi gibi bitti')
+    except Exception as e: fail('HOST GÖÇÜ (zincir / bomba / parkur / ardılsız): ' + str(e)[:300])
+    report_errs(errs, 'host göçü zincir')
+    for X in cx6: X.close()
 
     # ---------- 6) herkese açık sunucu ----------
     errs = []
@@ -2191,6 +2443,53 @@ try:
     except Exception as e: fail('MAÇA GERİ DÖN arayüzü: ' + str(e)[:300])
     report_errs(errs, 'maça geri dön arayüzü')
     ctx.close()
+
+    # ---------- 6e) HOST GÖÇÜ arayüzü: HOST AYRILDI ekranı (bağlanılıyor / yeni host sen oluyorsun / diğerleri bekleniyor) ve YENİ HOST SENSİN (bekleme,
+    #      BEKLEMEDEN DEVAM) · masaüstü (1280×720) ve telefonda (844×390) sığar · İngilizcede yeni metinlerde Türkçe kalmaz · HUD / bildirim / yardım çevirileri ----------
+    errs = []
+    cdk = b.new_context(viewport={'width': 1280, 'height': 720}); ctl = b.new_context(viewport={'width': 844, 'height': 390}, has_touch=True, is_mobile=True)
+    MGFAKE = """(k) => { const now = performance.now();
+        if (k === 'host') { NET.mode = 'host'; for (const id of ['b1', 'b2']) { const p = S.pmap[id]; if (p) { p.isBot = false; p.ctrl = 'remote'; } } MG.wait = { b1: 1 }; MG.hold = now + 1e6; mgOvShow(); return; }
+        MG.cl = { t0: now + 1e6, why: 'lost', list: [['p2', 'x', 'Ayse']], i: 0, n: 2, cur: 'Ayse', oldName: 'Mehmet', match: true, pend: k === 'pend', wait: k === 'wait' ? 1 : 0, ok: 0, dead: {}, timer: 0, dial: null }; mgOvShow(); }"""
+    MGOFF = "() => { mgStop(); MG.hold = 0; MG.wait = {}; NET.mode = 'off'; for (const id of ['b1', 'b2']) { const p = S.pmap[id]; if (p) { p.isBot = true; p.ctrl = 'bot'; } } mgOvHide(); }"
+    OV = "() => [$('rjOvT').textContent, $('rjOvS').textContent, $('rjOvD').textContent, $('rjOvN').textContent, $('rjOvMenu').textContent, $('rjOv').classList.contains('mg'), UI.rjOpen]"
+    try:
+        bad = []
+        for X, tag in ((cdk, 'pc'), (ctl, 'tel')):
+            T = page(X, 'GÖÇ-ARAYÜZ-' + tag, errs, 'GocArayuz')
+            if tag == 'tel': T.goto(URL + '?touch=1'); T.wait_for_timeout(700)
+            if T.is_visible('#accOv'): T.click('#accGuest'); T.wait_for_timeout(200)
+            T.evaluate("() => { NET.mode = 'off'; G.myId = 'h'; launchGame(buildRoster([{ id: 'h', name: 'GocArayuz', team: 0, agent: 'ignis', cos: SHOP.cos() }], { teamSize: 2, fill: true, mode: 'bomb' }), { teamSize: 2, fill: true, diff: 'normal', map: 0, mode: 'bomb' }); cineStop(false); S.phase = 'live'; S.phaseT = 90; }")
+            T.wait_for_timeout(400)
+            for lang in ('tr', 'en'):
+                T.evaluate(f"() => setLang('{lang}')"); T.wait_for_timeout(300)
+                for k in ('dial', 'pend', 'wait', 'host'):
+                    T.evaluate(MGFAKE, k); T.wait_for_timeout(350)
+                    o = T.evaluate(OV)
+                    fit = [T.evaluate(FIT, '#rjOv .panel'), T.evaluate(FIT, '#rjOvMenu')]
+                    trk = T.evaluate("(trk) => trk('#rjOv')".replace('trk(', '(' + TRK + ')('))
+                    if SHOTS and (k in ('dial', 'host')) and ((tag == 'pc' and lang == 'tr') or (tag == 'tel' and lang == 'en')): T.screenshot(path=SHOTS + f'/6b_gocu_{k}_{tag}_{lang}.png')
+                    want = {'tr': {'dial': ['HOST AYRILDI', 'yeni host: Ayse — bağlanılıyor… (2)', 'Mehmet oyundan ayrıldı', 'ANA MENÜ'], 'pend': ['HOST AYRILDI', 'Yeni host sen oluyorsun…', 'Mehmet oyundan ayrıldı', 'ANA MENÜ'],
+                                   'wait': ['HOST AYRILDI', 'Diğer oyuncular bekleniyor…', 'Mehmet oyundan ayrıldı', 'ANA MENÜ'], 'host': ['YENİ HOST SENSİN', 'oyuncular yeniden bağlanıyor… (1/2)', '', 'BEKLEMEDEN DEVAM']},
+                            'en': {'dial': ['HOST LEFT', 'new host: Ayse — connecting… (2)', 'Mehmet left the game', 'MAIN MENU'], 'pend': ['HOST LEFT', 'You are becoming the new host…', 'Mehmet left the game', 'MAIN MENU'],
+                                   'wait': ['HOST LEFT', 'Waiting for the other players…', 'Mehmet left the game', 'MAIN MENU'], 'host': ['YOU ARE THE NEW HOST', 'players reconnecting… (1/2)', '', 'CONTINUE NOW']}}[lang][k]
+                    if [o[0], o[1], o[2], o[4]] != want or not o[3] or not o[5] or not o[6] or fit != [True, True] or (lang == 'en' and trk): bad.append(f'{tag} {lang} {k}: {o} sığıyor {fit} türkçe {trk!r}')
+                    T.evaluate(MGOFF); T.wait_for_timeout(150)
+            if T.evaluate("() => [UI.rjOpen, MG.cl, MG.hold]") != [False, None, 0]: bad.append(f'{tag}: ekran kapanmadı')
+            # HUD uyarısı (oyun içinde) + çeviriler
+            T.evaluate("() => setLang('en')"); T.evaluate("() => { showMsg(null, 'Ayse YENİ HOST OLDU'); }"); T.wait_for_timeout(300)
+            if SHOTS: T.screenshot(path=SHOTS + f'/6b_hud_uyari_{tag}_en.png')
+            hu = T.evaluate("""() => [tl('Ayse YENİ HOST OLDU'), tl('Ayse yeni host oldu'), tl('Host ayrıldı — yeni host sensin. Oda kodu aynı: ABCDE'), tl('Yeni host sensin — maç devam ediyor'), tl('Host hâlâ bağlı — tekrar dene.'),
+                tl("MODLAR DURDU — modlar yalnızca eski host'ta çalışıyordu"), tl('Lobi yeni host\\'la sürecek — oda kodu aynı.'), $('helpEN').textContent.includes('IF THE HOST LEAVES: NEW HOST'), $('helpTR').textContent.includes('HOST AYRILIRSA: YENİ HOST')]""")
+            T.evaluate("() => setLang('tr')")
+            if hu != ['Ayse IS THE NEW HOST', 'Ayse is the new host', 'The host left — you are the new host. Same room code: ABCDE', 'You are the new host — the match goes on', 'The host is still connected — try again.',
+                      'MODS STOPPED — mods only ran on the old host', 'The lobby continues with the new host — same room code.', True, True]: bad.append(f'{tag} çeviriler / yardım {hu}')
+            T.evaluate("() => uiBackToMenu()")
+        if bad: fail('HOST GÖÇÜ arayüzü: ' + ' · '.join(bad))
+        else: ok('HOST GÖÇÜ arayüzü: HOST AYRILDI (bağlanılıyor / yeni host sen oluyorsun / diğerleri bekleniyor) ve YENİ HOST SENSİN (BEKLEMEDEN DEVAM) masaüstünde ve telefonda sığıyor, İngilizcede Türkçe kalmadı · HUD uyarısı, bildirimler ve yardım (TR + EN) çevrili')
+    except Exception as e: fail('HOST GÖÇÜ arayüzü: ' + str(e)[:300])
+    report_errs(errs, 'host göçü arayüzü')
+    cdk.close(); ctl.close()
 
     # ---------- 7) admin paneli (OZN): gems ver/sil, yetkisiz yazma, oyun içi güçler ----------
     errs = []

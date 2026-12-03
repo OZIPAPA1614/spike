@@ -26,7 +26,10 @@ The owner writes in Turkish: reply to them in Turkish and write commit messages 
   DERECELİ (rating math / tiers / season reset / pending marker / cloud merge, 3-browser ranked match with balancing, ±RP,
   kick / leave = loss, host gone = no change, 1-human room unranked, ranked public room, FRIENDS + GLOBAL leaderboard with the mock),
   MAÇA GERİ DÖN (page closed → bot + reserved slot → rejoin from the menu banner with a controller, auto-reconnect overlay, stranger / wrong
-  token / kicked denied, ranked result + abandon loss, deathmatch, parkour) and region + ping matchmaking (mocked time zones, probes, English / phone UI).
+  token / kicked denied, ranked result + abandon loss, deathmatch, parkour) and region + ping matchmaking (mocked time zones, probes, English / phone UI) and
+  HOST GÖÇÜ (4 browsers: host crash → successor, client + spectator reconnect, state / bots / input / notice, own-connection loss ≠ host, old host rejoins,
+  ranked / XP / stats at the end; lobby + agent-select migration, join by code, deathmatch quit, host + successor crash with a planted bomb, parkour, no
+  successor → match over, English / phone overlay).
   `--quick` skips the full matches. Needs Playwright + `/usr/bin/google-chrome`; no internet needed
   (local signalling server `tests/sigserver.py` and Firebase mock `tests/fbmock.py`).
 - Exit code 0 and `SONUÇ: SORUN YOK` = healthy. Every problem line starts with `FAIL:`.
@@ -135,6 +138,19 @@ The owner writes in Turkish: reply to them in Turkish and write commit messages 
   `pubProbe(codes, ms)` = short probe connections `{t:'probe'}` ×3, answered in `hostRecv` without adding a player); `02i_pub.js` (`GAME_VER` 15,
   `rg` in `pub/<code>`, quick-match: same / near region → probe best 3 → lowest ping). `src/08o_rejoin.js` (menu banner `#rjBan` / `#btnRejoin` /
   ✕ VAZGEÇ, overlay `#rjOv` (in `PAD_OV`), ping bars `pingDraw` (3 scoreboards) / `pingSlot` (lobby), Settings `#stRegion`, `#pubList`).
+- Host migration (phase 6b): `src/06g_migrate.js` (host: successor list `MG.sc` = connected human PLAYERS `[id, peer id, name]`, lowest RTT (25 ms
+  buckets) then join order, top keeps its place unless 1.5× + 30 ms worse (`mgOrder`), sent as `{t:'mgl'}` + lobby view `sc` / `hid`; backup `{t:'mgb'}`
+  (`mgBackup`: rejoin tokens / reservations / bans, `p.ms`, input counters, loss streak, planted, `S.nid`, parkour order, lobby keys `mk`, specs) ONLY to the
+  top 2, ~1 s + on events (`mgHostSnap` from `netHostUpdate`); `hostByeMsg(pg)` → `mgByeMsg` adds `mg:{l, q, h, n}` (q = quit on purpose → `R.left`, page
+  close → reserved slot); host keeps its own `spk_rejoin` (token `R.tok[hostId()]`, `h` = top successor, `hl` = the rest; `mgHostRec`). Client: `mgArm(peer)`
+  listens on its own MiniPeer id; host lost (bye / conn close / ~3 s no snapshot, own stalls discounted by `mgClientTick`) → `mgStart` freezes, overlay
+  (`08p`, `#rjOv` mode `mg`), dials candidates in order with its own peer (`mgDial`, hello `mg:{id,k,h}` + `rj`); its own turn → pending: becomes host
+  (`mgPromote` → `mgTakeMatch`: client S + backup → host S, bots re-AI, old host → bot) only if the bye named it, another member dialed it, or signalling
+  says the old host is gone ('nf'); else 6a overlay (`mgFallback` → `clientLost`). New host holds the sim (`mgHolding`, ≤ 6 s) until players rejoin via
+  `hostRejoin` (`d.mg` → quiet, `start` `mg:1|2` → client `mgResume` keeps its state), then "X YENİ HOST OLDU" + `{t:'mgok'}`; claims the room-code peer id in
+  the background (`mgClaim`), public rooms carry `pub/<code>.h` (`GAME_VER` 16, `clientJoin` falls back to it, `pubProbe` hosts map). Lobby / agent select:
+  `mgHello` gives players / specs their ids back (lobby keys `{t:'mgk'}`), select → lobby. Host identity: `hostId()` (`NET.hid`, lobby `hid`) — never
+  hard-code `'h'`. No migration on the end screen (`over`) or without a successor (only bots / spectators): old behaviour. Free-roam mods stop.
 - Display/audio prefs (`src/08g_prefs.js`): crosshair styles + preview, FOV, HUD scale, colour-blind palettes
   (team colours always come from its palette helpers and CSS vars `--ally` / `--enemy`), per-category volumes
   (`spk_vol`, gain chain in `src/02_audio.js`).

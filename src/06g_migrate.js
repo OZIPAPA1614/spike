@@ -11,7 +11,7 @@
    · Ayrılırken 'bye' içinde ardıl listesi + q (1: bilerek çıktı → yeri ayrılmaz, dereceli yenilgi · 0: sayfa kapandı →
      yeri ayrılır, MAÇA GERİ DÖN ile istemci olarak döner: host da kendi spk_rejoin kaydını tutar, hedef = ardıl).
    İSTEMCİ
-   · Host gidince (bye / bağlantı kapandı / ~3 sn anlık görüntü yok / lobide ~8 sn ses yok): oyun donar, "HOST AYRILDI" (08p);
+   · Host gidince (bye / bağlantı kapandı / maçta ~3 sn anlık görüntü yok): oyun donar, "HOST AYRILDI" (08p);
      listede sırayla ardıla bağlanır (kendi eşiyle: kimliği değişmez). Sıra kendisine gelince BEKLEYEN HOST olur ve yalnızca
      bye onu seçtiyse, başka bir oyuncu ona bağlandıysa ya da eşleştirme sunucusu eski host'u artık tanımıyorsa ('nf' — kendi
      bağlantısının çalıştığını da kanıtlar) host olur. Hiçbiri olmazsa (ör. kendi interneti gitti) 6a'nın BAĞLANTI KOPTU ekranı.
@@ -20,9 +20,9 @@
      dönmeyenin yerine bot geçer (yeri ayrılır). Herkese "<isim> YENİ HOST OLDU". Oda kodunun eş kimliği arka planda alınır
      (eski kayıt düşünce); açık odada pub/<kod>.h yeni host'u gösterir. Maç sonu (over) ekranında göç yok.
    ===================================================================== */
-const MG_N = 4, MG_SNAP = 3000, MG_DIAL = 7000, MG_MAX = 24000, MG_HOLD = 6000, MG_PEND = 9000, MG_LOBBY = 10000;
+const MG_N = 4, MG_SNAP = 3000, MG_DIAL = 7000, MG_PDIAL = 8000, MG_MAX = 24000, MG_HOLD = 6000, MG_PEND = 7000, MG_LOBBY = 10000; // PDIAL: gerçek PeerJS sunucusu olmayan kimliği ~5-6 sn'de bildirir
 const MG_EV = { rend: 1, plant: 1, round: 1, kill: 1, over: 1, pkend: 1, pkfin: 1, gg: 1, vote: 1, tmo: 1, reboot: 1 };
-const MG = { sc: [], top: '', sig: '', scT: 0, jn: 0, keys: {}, bk: null, bkT: 1, byeT: 0, endPh: '', endT: 0, hrec: false,
+const MG = { ct: 0, sc: [], top: '', sig: '', scT: 0, jn: 0, keys: {}, bk: null, bkT: 1, byeT: 0, endPh: '', endT: 0, hrec: false,
   mk: null, roster: null, cl: null, skip: false, hold: 0, wait: {}, lobbyWait: false, claim: null, claimT: 0, claimN: 0, claimOk: false, lbT: 0 };
 
 /* şu anki host'un oyuncu kimliği (göçten sonra 'h' olmayabilir) */
@@ -178,6 +178,12 @@ function mgLost() {
   if (!mgCan()) return false;
   mgStart('lost'); return true;
 }
+/* clientUpdate (her kare): kendi döngümüz durduysa (telefon arka planda, uzun yükleme) o süre "sessizlik" sayılmaz — ayırma yok */
+function mgClientTick() {
+  const now = performance.now();
+  if (MG.ct && now - MG.ct > 500 && NET.lastSnap) NET.lastSnap += now - MG.ct;
+  MG.ct = now;
+}
 /* clientUpdate: anlık görüntü gelmiyor */
 function mgSuspect() { if (MG.cl || !mgCan()) return false; mgStart('snap'); return true; }
 
@@ -212,7 +218,7 @@ function mgStep() {
     M.dial = null;
     if (res === 'ok') return; // maç: 'start' (mg) bekleniyor · lobi: bitti
     if (res === 'deny') {
-      if (code === 'alive') { if (++M.alive > 8) { M.alive = 0; M.i++; } M.timer = setTimeout(mgStep, 900); return; }
+      if (code === 'alive') { if (++M.alive >= 4) { mgFallback(); return; } M.timer = setTimeout(mgStep, 900); return; } // ardıl host'u hâlâ görüyor: kopan benim bağlantım → 6a (eski host'a dön)
       if (M.match && (code === 'over' || code === 'kick' || code === 'left' || code === 'bad')) { mgStop(); rjDenied(code, msg, true); return; }
     }
     if (res === 'nf') M.dead[e[0]] = 1; // eşleştirme sunucusu: bu ardıl da yok (yeni host onu beklemez)
@@ -233,7 +239,7 @@ function mgPending() {
     if (res === 'ok') return; // eski host yaşıyor: ona geri döndük
     if (performance.now() - M.pt0 > MG_PEND) { mgFallback(); return; } // kimse gelmedi, eski host belirsiz: host olma
     M.timer = setTimeout(() => { if (MG.cl === M && M.pend && !M.dial) { M.pend = false; mgPending(); } }, 1200);
-  });
+  }, MG_PDIAL);
 }
 function mgStop() {
   const M = MG.cl; MG.cl = null;
@@ -259,7 +265,7 @@ function mgHelloMsg() {
   return h;
 }
 /* bir eşe bağlan (kendi eşimle: kimliğim değişmez) · cb(res, kod, mesaj): ok · nf (sunucu: kayıtlı değil) · deny · to · cl · x (iptal) */
-function mgDial(target, cb) {
+function mgDial(target, cb, ms) {
   let peer = NET.peer;
   if (!peer || peer.destroyed) {
     try { peer = NET.peer = new Peer(peerOpts()); peer.on('call', c => VC.onCall(c)); mgArm(peer); }
@@ -275,7 +281,7 @@ function mgDial(target, cb) {
     cb(res, code, msg);
   };
   peer.on('error', onErr);
-  const to = setTimeout(() => end('to'), MG_DIAL);
+  const to = setTimeout(() => end('to'), ms || MG_DIAL);
   try { c = peer.connect(target, { reliable: true, serialization: 'json' }); } catch (e) { setTimeout(() => end('to'), 0); return { cancel() { end('x'); } }; }
   c.on('open', () => { if (!done) netSend(c, mgHelloMsg()); });
   c.on('data', d => {
@@ -296,7 +302,7 @@ function mgDial(target, cb) {
 function mgDialOk(c, d) {
   const M = MG.cl;
   NET.conn = c; NET.connecting = false; NET.denyWhy = null; NET.hostBye = false; NET.pendingFail = null;
-  NET.lastMsg = performance.now(); NET.lastSnap = performance.now();
+  NET.lastSnap = performance.now();
   G.myId = String(d.id); NET.spec = !!d.spec;
   mgArm(NET.peer);
   if (c.peer && RJ.rec) { try { rjSetTarget(String(c.peer), NET.joinCode); } catch (e) { } } // 6a yeniden bağlanma hedefi = yeni host
@@ -354,8 +360,8 @@ function mgRoute(c, d) {
   c._mgSeen = 1;
   const deny = (why, code) => { netSend(c, { t: 'deny', why, rj: code }); setTimeout(() => { try { c.close(); } catch (e) { } }, 300); };
   if (!d.mg || NET.mode !== 'client') { deny('Oda bulunamadı.', ''); return; }
-  // host benim için hâlâ yaşıyor mu? (maçta anlık görüntü 1.5 sn, lobide ping 3 sn)
-  const last = Math.max(NET.lastSnap || 0, NET.lastMsg || 0), fresh = NET.conn && NET.conn.open && performance.now() - last < (G.running ? 1500 : 3000);
+  // host benim için hâlâ yaşıyor mu? (maçta: son 1.5 sn'de anlık görüntü · lobide: bağlantı açık — host arka plandayken ping gecikebilir)
+  const fresh = NET.conn && NET.conn.open && (!(G.running && S) || performance.now() - (NET.lastSnap || 0) < 1500);
   if (!MG.cl && fresh) { deny('Host hâlâ bağlı — tekrar dene.', 'alive'); return; }
   if (!MG.cl) { if (!mgCan()) { deny('Host hâlâ bağlı — tekrar dene.', 'alive'); return; } mgStart('peer'); }
   const M = MG.cl;
@@ -549,11 +555,10 @@ function mgReset() {
   NET.hid = null;
 }
 
-/* 1 sn'de bir: lobide host sessiz kaldı mı · göç zaman aşımları */
+/* 1 sn'de bir: göç zaman aşımları */
 setInterval(() => {
   try {
     const now = performance.now(), M = MG.cl;
-    if (NET.mode === 'client' && !G.running && !M && NET.conn && NET.conn.open && !NET.connecting && NET.lastMsg && now - NET.lastMsg > 8000 && mgCan()) mgStart('quiet');
     if (M && M.ok && now - M.ok > (M.wait ? 12000 : 8000)) { // bağlandık ama maç gelmedi / yeni host devam demedi
       if (M.wait && G.running && NET.conn && NET.conn.open) mgDone(''); else { NET.conn = null; mgLost(); }
     }

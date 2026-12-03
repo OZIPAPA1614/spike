@@ -463,7 +463,7 @@ function clientJoin(code, name, onOk, onErr, onStatus, spec, opt) {
     c.on('open', () => { if (!mine()) return; stage = 'hello'; st('Bağlandı, lobiye giriliyor…'); netSend(c, { t: 'hello', name, uid: FR.uid, cos: SHOP.cos(), spec: spec ? 1 : 0, rj: opt.rj || undefined }); });
     c.on('data', d => {
       if (NET.conn !== c) return;
-      if (d && d.t === 'welcome') { if (done) return; done = true; NET.connecting = false; clearTimeout(to); NET.pendingFail = null; G.myId = d.id; NET.spec = !!d.spec; NET.lastMsg = performance.now(); pakReset(); mgArm(peer); onOk(d); if (!d.spec) setTimeout(pakUploadSaved, 300); } // mgArm: ardıl olursam başkaları bana bağlanır (06g)
+      if (d && d.t === 'welcome') { if (done) return; done = true; NET.connecting = false; clearTimeout(to); NET.pendingFail = null; G.myId = d.id; NET.spec = !!d.spec; pakReset(); mgArm(peer); onOk(d); if (!d.spec) setTimeout(pakUploadSaved, 300); } // mgArm: ardıl olursam başkaları bana bağlanır (06g)
       else if (d && d.t === 'deny') { NET.denyWhy = String(d.why || '').slice(0, 140); fail(d.why, 'deny:' + String(d.rj || '')); return; } // maçtayken: bağlantı kapanınca bu sebep gösterilir
       clientRecv(d);
     });
@@ -546,7 +546,6 @@ function clientLost() {
 }
 function clientRecv(d) {
   if (!d || typeof d !== 'object') return;
-  NET.lastMsg = performance.now(); // host'tan son haber (lobide sessizlik → göç, 06g)
   if (d instanceof ArrayBuffer) { const pk = vxParse(d); if (pk) VC.play(pk.id, pk.data); return; } // sesli sohbet paketi
   switch (d.t) {
     case 'lobby': NET.lobby = d.lobby; NET.lobby._at = performance.now(); NET.spec = specIsId(G.myId); NET.selOn = !!NET.lobby.sel; if (typeof uiRenderLobby === 'function') uiRenderLobby(); break;
@@ -650,6 +649,7 @@ function clientApplySnap(d) {
   kcRecord(); // killcam tamponu: bu anlık görüntünün konumları (07k)
   for (const ev of s.ev) handleEvent(ev);
   if (prevPhase !== S.phase && S.phase === 'buy') LOCALFIRE.mag = null;
+  NET.lastSnap = performance.now(); // uzun işlemden (parkur haritası üretimi) sonra da taze say (06g)
 }
 function clientServerNow() { return performance.now() / 1000 + NET.offset; }
 function clientInterp() {
@@ -673,7 +673,8 @@ function clientInterp() {
 /* İstemci kendi atışını anında hisseder (ses + namlu alevi); isabet hesabı host'ta */
 const LOCALFIRE = { cd: 0, lastFp: 0, pend: false, pendT: 0, mag: null };
 function clientUpdate(dt) {
-  if (RJ.auto || MG.cl) return; // bağlantı koptu / host göçü sürüyor: oyun donar (06f, 06g)
+  if (RJ.auto || MG.cl) { MG.ct = 0; return; } // bağlantı koptu / host göçü sürüyor: oyun donar (06f, 06g)
+  mgClientTick();
   const me = S.pmap[G.myId];
   if (NET.lastSnap && performance.now() - NET.lastSnap > MG_SNAP && mgSuspect()) return; // ~3 sn anlık görüntü yok: host gitmiş olabilir (06g)
   if (NET.lastSnap && performance.now() - NET.lastSnap > 10000) { clientLost(); return; }
