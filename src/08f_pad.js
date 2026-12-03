@@ -27,16 +27,16 @@ const PAD = {
 const PAD_PS = { fire: 'R2', alt: 'L2', jump: '✕', crouch: '○', reload: '□', swap: '△', inspect: '△ BASILI', q: 'L1', e: 'R1', x: '↑', use: '↓', buy: '←', spawn: '←', drop: '→', req: '→',
   walk: 'L3', ping: 'R3', cam: 'OPTIONS', pause: 'OPTIONS', board: 'SHARE', emote: 'TOUCHPAD', radio: 'TOUCHPAD', spray: 'TOUCHPAD', move: 'SOL ÇUBUK', look: 'SAĞ ÇUBUK',
   kcSkip: '✕ / ○', spNext: 'R1', spPrev: 'L1', spFree: '△', spUd: '✕ / ○' }; // killcam (07k) · izleyici (08j)
-const PAD_XB = Object.assign({}, PAD_PS, { fire: 'RT', alt: 'LT', jump: 'A', crouch: 'B', reload: 'X', swap: 'Y', inspect: 'Y BASILI', q: 'LB', e: 'RB', walk: 'LS', ping: 'RS', cam: 'MENU', pause: 'MENU', board: 'VIEW', emote: '—', radio: '—', spray: '—',
+const PAD_XB = Object.assign({}, PAD_PS, { fire: 'RT', alt: 'LT', jump: 'A', crouch: 'B', reload: 'X', swap: 'Y', inspect: 'Y BASILI', q: 'LB', e: 'RB', walk: 'LS', ping: 'RS', cam: 'MENU', pause: 'MENU', board: 'VIEW', emote: 'MENU', radio: 'MENU', spray: 'MENU', // touchpad yok: MENU → TELSİZ / EMOTE (08i)
   kcSkip: 'A / B', spNext: 'RB', spPrev: 'LB', spFree: 'Y', spUd: 'A / B' });
 const PAD_MAP = [['move', 'Hareket (az it: yürü)'], ['look', 'Bakış'], ['fire', 'Ateş'], ['alt', 'Nişan / dürbün'], ['jump', 'Zıpla · ölüyken: izlenen oyuncu'], ['crouch', 'Eğil (basılı tut)'],
   ['reload', 'Şarjör değiştir'], ['swap', 'Silah değiştir'], ['inspect', 'Silahı incele'], ['q', '1. yetenek'], ['e', '2. yetenek'], ['x', 'Ulti'], ['use', 'Kullan (basılı: bomba kur / imha et)'],
-  ['buy', 'Mağaza / spawn / poligon menüsü'], ['drop', 'Bombayı bırak / bomba iste'], ['walk', 'Sessiz yürü (aç / kapa)'], ['ping', 'Ping / işaret (iki kez: tehlike)'], ['pause', 'Menü (kamera da burada)'],
+  ['buy', 'Mağaza / spawn / poligon menüsü'], ['drop', 'Bombayı bırak / bomba iste'], ['walk', 'Sessiz yürü (aç / kapa)'], ['ping', 'Ping / işaret (iki kez: tehlike)'], ['pause', 'Menü (kamera, telsiz / emote da burada)'],
   ['board', 'Skor tablosu (basılı tut)'], ['emote', 'Telsiz / emote / sprey menüsü'], ['kcSkip', 'Killcam: atla'],
   ['spNext', 'İzleyici: sonraki oyuncu'], ['spPrev', 'İzleyici: önceki oyuncu'], ['spFree', 'İzleyici: serbest kamera (aç / kapa)'], ['spUd', 'İzleyici: serbest kamerada yukarı / aşağı (basılı)']];
 const PAD_HINT = { B: 'buy', F: 'use', G: 'drop', T: 'req', Q: 'spawn', 'BOŞLUK': 'jump', SPACE: 'jump' };
 /* menüde odaklanabilenler · ilk odak (ekran / pencere başına) */
-const PAD_SEL = 'button, a[href], input:not([type=hidden]):not([type=file]), select, textarea, .agent, .frrow, .item, .sc, .slot .sw, .slot .kick, .slot .fadd, label.filebtn';
+const PAD_SEL = 'button, a[href], input:not([type=hidden]):not([type=file]), select, textarea, [role=button], .agent, .frrow, .item, .sc, .slot .sw, .slot .kick, .slot .fadd, label.filebtn';
 const PAD_FIRST = { pause: ['#btnResume'], 'scr-menu': ['#btnPlay'], 'scr-play': ['#btnSP'], 'scr-sp': ['#btnSpGo'], 'scr-store': ['#stTabs button.on'], 'scr-prog': ['#pgTabs button.on'], end: ['#btnEndLobby:not(.hidden)', '#btnEndMenu'],
   'scr-select': ['#selGrid .agent.sel', '#selGrid .agent:not(.taken):not(.banned)'], 'scr-lobby': ['#btnLobbyStart'], frPop: ['#frPopYes'], frOv: ['#frTabs button.on'], trOv: ['#trAgain', '#trDrills button.on', '#trDrills button'],
   buy: ['#buyBody .item:not(.no):not(.owned)', '#buyBody .item'], 'scr-help': ['[data-back]'], bye: ['#btnBye'], caseOv: ['#caseSkip', '#caseClose'],
@@ -541,7 +541,7 @@ Object.assign(EN_EXACT, {
   'Zıpla · ölüyken: izlenen oyuncu': 'Jump · while dead: switch player', 'Eğil (basılı tut)': 'Crouch (hold)', 'Şarjör değiştir': 'Reload', 'Silah değiştir': 'Switch weapon',
   '1. yetenek': 'Ability 1', '2. yetenek': 'Ability 2', 'Ulti': 'Ultimate', 'Kullan (basılı: bomba kur / imha et)': 'Use (hold: plant / defuse)', 'Mağaza / spawn / poligon menüsü': 'Shop / spawn / range menu',
   'Bombayı bırak / bomba iste': 'Drop / request the bomb', 'Sessiz yürü (aç / kapa)': 'Silent walk (toggle)', 'Kamera': 'Camera', 'Menü': 'Menu', 'Skor tablosu (basılı tut)': 'Scoreboard (hold)',
-  'Emote menüsü': 'Emote menu', 'Silahı incele': 'Inspect weapon', 'Ping / işaret (iki kez: tehlike)': 'Ping / mark (twice: danger)', 'Menü (kamera da burada)': 'Menu (camera is here too)',
+  'Emote menüsü': 'Emote menu', 'Silahı incele': 'Inspect weapon', 'Ping / işaret (iki kez: tehlike)': 'Ping / mark (twice: danger)', 'Menü (kamera da burada)': 'Menu (camera is here too)', 'Menü (kamera, telsiz / emote da burada)': 'Menu (camera, radio / emote here too)',
   'Telsiz / emote / sprey menüsü': 'Radio / emote / spray menu', 'Killcam: atla': 'Killcam: skip', 'İzleyici: sonraki oyuncu': 'Spectator: next player', 'İzleyici: önceki oyuncu': 'Spectator: previous player',
   'İzleyici: serbest kamera (aç / kapa)': 'Spectator: free camera (toggle)', 'İzleyici: serbest kamerada yukarı / aşağı (basılı)': 'Spectator: up / down in free camera (hold)', '△ BASILI': 'HOLD △', 'Y BASILI': 'HOLD Y', 'SESSİZ YÜRÜME: AÇIK': 'SILENT WALK: ON', 'SESSİZ YÜRÜME: KAPALI': 'SILENT WALK: OFF',
   'Menülerde: yön tuşları ya da sol çubuk ile gez · ✕ seç · ○ geri · L1 / R1 sekme değiştir · sağ çubuk kaydırır':

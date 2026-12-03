@@ -60,7 +60,7 @@ const EN_FRAG = {
   'TAKIM ARKADAŞININ CANINI ALDIN!': 'YOU HURT A TEAMMATE!', ' SENİ VURDU — TAKIM ATEŞİ': ' SHOT YOU — FRIENDLY FIRE', ' SENİ ÖLDÜRDÜ — TAKIM ATEŞİ': ' KILLED YOU — FRIENDLY FIRE',
   ' OYUNCUSUNUN KARTINI ALDI': " PICKED UP THE PLAYER'S CARD:", ' — REBOOT İSTASYONUNA GÖTÜR': ' — TAKE IT TO A REBOOT STATION', ' YENİDEN DOĞDU (REBOOT · ': ' RESPAWNED (REBOOT · ',
   'RAKİP ': 'ENEMY ', ' REBOOT İLE DÖNDÜ': ' CAME BACK VIA REBOOT', 'YENİDEN DOĞDUN': 'YOU RESPAWNED', 'Takım arkadaşın seni reboot etti — sadece tabanca ve kılıcın var': 'A teammate rebooted you — you only have a pistol and sword',
-  ' öldü': ' died', 'SON RAUNT!': 'FINAL ROUND!', "SALDIRI — Bombayı A veya B bölgesine kur": 'ATTACK — Plant the bomb at site A or B', "SAVUNMA — Bölgeleri koru, bombayı imha et": 'DEFENSE — Hold the sites, defuse the bomb',
+  'SON RAUNT!': 'FINAL ROUND!', "SALDIRI — Bombayı A veya B bölgesine kur": 'ATTACK — Plant the bomb at site A or B', "SAVUNMA — Bölgeleri koru, bombayı imha et": 'DEFENSE — Hold the sites, defuse the bomb',
   'RAUNT BAŞLADI — BARİYERLER KALKTI': 'ROUND STARTED — BARRIERS DOWN', 'RAUNDU KAZANDINIZ': 'ROUND WON', 'RAUNDU KAYBETTİNİZ': 'ROUND LOST', 'BOMBA KURULDU': 'BOMB PLANTED',
   ' BÖLGESİ — ': ' SITE — ', ' SANİYE': ' SECONDS', 'SATIN ALMA EVRESİ BİTTİ': 'BUY PHASE OVER', 'SATIN ALMA': 'BUY PHASE', 'BOMBA KURULU': 'BOMB PLANTED', 'RAUNT SONU': 'ROUND OVER', 'MAÇ BİTTİ': 'MATCH OVER',
   'Rakip takım elendi': 'Enemy team eliminated', 'Süre doldu': 'Time ran out', 'Bomba patladı': 'Bomb detonated', 'Bomba imha edildi': 'Bomb defused',
@@ -201,7 +201,8 @@ Object.assign(EN_FRAG, {
 });
 for (const k of Object.keys(EN_FRAG)) { if (k.length < 26 && /^[A-Za-zÇĞİÖŞÜçğıöşü ]+$/.test(k)) { const u = k.toLocaleUpperCase('tr-TR'); if (u !== k && !(u in EN_FRAG)) EN_FRAG[u] = EN_FRAG[k].toUpperCase(); } }
 const EN_RULES = [
-  [/^\+(\d+) CAN$/, '+$1 HP'], [/^RAUNT (\d+)( \/ |\/)(\d+)$/, 'ROUND $1$2$3'], [/^(\d+) sn$/, '$1 s'], [/(\d+) sn\b/g, '$1 s'], [/ \(BOT\)$/, ' (BOT)'], [/^» HIZ ×(.+)$/, '» SPEED ×$1'], [/^✦ GÜÇ ×(.+)$/, '✦ POWER ×$1'], [/^1 isabet$/, '1 hit'], [/^(\d+) isabet$/, '$1 hits']
+  [/^\+(\d+) CAN$/, '+$1 HP'], [/^RAUNT (\d+)( \/ |\/)(\d+)$/, 'ROUND $1$2$3'], [/^(\d+) sn$/, '$1 s'], [/(\d+) sn\b/g, '$1 s'], [/ \(BOT\)$/, ' (BOT)'], [/^» HIZ ×(.+)$/, '» SPEED ×$1'], [/^✦ GÜÇ ×(.+)$/, '✦ POWER ×$1'], [/^1 isabet$/, '1 hit'], [/^(\d+) isabet$/, '$1 hits'],
+  [/ öldü$/, ' died'] // "… · <isim> öldü" (takım ateşi): yalnızca sonda — "öldürme" gibi kelimeleri bozmasın
 ];
 let _EN_RE = null; const _EN_CACHE = new Map();
 function tl(s) { return LANG === 'tr' ? s : tlEN(s); }

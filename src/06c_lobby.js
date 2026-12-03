@@ -46,7 +46,7 @@ function banInit(s) {
   s.ph = 'ban'; s.remain = BAN_TIME; s.bv = {}; s.bl = {}; s.bans = null;
 }
 function banApplyVote(id, agent) {
-  const s = NET.sel; if (!s || s.ph !== 'ban' || !AGENTS[agent] || s.bl[id]) return;
+  const s = NET.sel; if (!s || s.ph !== 'ban' || !agentOk(agent) || s.bl[id]) return;
   if (!s.players.some(p => p.id === id)) return;
   s.bv[id] = agent; selBroadcast();
 }
@@ -61,7 +61,7 @@ function banFinish() {
   const bans = [];
   for (const team of [0, 1]) {
     const c = {};
-    for (const p of s.players) if (p.team === team && AGENTS[s.bv[p.id]]) c[s.bv[p.id]] = (c[s.bv[p.id]] || 0) + 1;
+    for (const p of s.players) if (p.team === team && agentOk(s.bv[p.id])) c[s.bv[p.id]] = (c[s.bv[p.id]] || 0) + 1;
     const mx = Math.max(0, ...Object.values(c));
     let ag = mx ? pick(Object.keys(c).filter(a => c[a] === mx)) : null;
     if (!ag) ag = pick(AGENT_IDS.filter(a => !bans.includes(a))); // oy yok / insan yok: rastgele (diğer takımın yasağı dışında)

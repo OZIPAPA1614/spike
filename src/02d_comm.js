@@ -269,7 +269,7 @@ function hostChat(id, text) {
 /* ---------------- LOBİ SOHBETİ (host üzerinden herkese) ---------------- */
 function lobbyChatSend(text) {
   text = chatClean(text); if (!text || NET.mode === 'off') return;
-  if (NET.mode === 'client') netSend(NET.conn, { t: 'lchat', m: text }); else lobbyChatHost('h', text);
+  if (NET.mode === 'client') netSend(NET.conn, { t: 'lchat', m: text }); else lobbyChatHost(G.myId, text); // host'un kimliği (göçten sonra 'h' değil, 06g)
 }
 function lobbyChatHost(id, text) {
   text = chatClean(text); if (!text || !NET.lobby) return;

@@ -7,6 +7,8 @@
      'start' ile herkese gider. Daha az insanla maç puansız oynanır (cfg.rkx: lobide ve maç başında söylenir).
    · Herkes maç başında kendi profiline "bekleyen maç" yazar (rkStart → rkPendSet). Maç bitince host her insanın puan
      değişimini hesaplar ve 'rkr' olayıyla gönderir (stOver, 03i); herkes kendi satırını kendi profiline yazar.
+   · Bağlantısı kopup yeri ayrılan oyuncunun sonucu da hesaplanır: maç bitince dönmeye çalışırsa (host sonucu hâlâ tutuyorsa) 'over' retiyle
+     kendi satırı gider ve onu uygular (yarıda bırakma yenilgisi yerine) · dönmezse eskisi gibi yenilgi.
    · ESC → OYUNDAN ÇIK iki kez onaylanır (yenilgi sayılır). Atılan istemci: yenilgi. Host giderse maç yeni host'la sürer (06g) ve sonucu
      o hesaplar; ardıl yoksa / göç olmazsa istemcilerde maç iptal (puan değişmez).
    ===================================================================== */
@@ -40,13 +42,15 @@ function rkPrep(players, cfg) {
 function rkHostEnd() {
   const m = S && S.cfg && S.cfg.rkm; if (!m || G.mode === 'client' || S._rkr) return; S._rkr = 1;
   const d = {}, a = Array.isArray(m.a) ? m.a : [RK_START, RK_START], W = S.matchWinner;
+  const R = NET.rj, res0 = R && R.mid === G.cfg.mid ? R.res : {}; // yeri ayrılmış (bağlantısı kopmuş, bot oynuyor) oyuncu: sonucu host'ta saklanır (06f)
   for (const id in m.r) {
-    const p = S.pmap[id]; if (!p || !isHuman(p) || (p.team !== 0 && p.team !== 1)) continue;
+    const p = S.pmap[id]; if (!p || !(isHuman(p) || res0[id]) || (p.team !== 0 && p.team !== 1)) continue;
     const res = W === 0 || W === 1 ? (p.team === W ? 1 : 0) : 0.5;
     const tm = S.players.filter(x => x.team === p.team).sort((x, y) => y.kills - x.kills || (y.dmg || 0) - (x.dmg || 0));
     d[id] = [res === 1 ? 'w' : res === 0 ? 'l' : 'd', rkDelta({ ta: a[p.team], ea: a[1 - p.team], res, pl: (m.q[id] | 0) > 0, rank: tm.indexOf(p) })];
   }
   emit({ k: 'rkr', i: m.id, d });
+  if (R && R.mid === G.cfg.mid) R.rkr = { i: m.id, d }; // maç bittikten sonra dönmeye çalışana 'over' retiyle birlikte gider
 }
 /* uiStartGame: bekleyen maç profile yazılır */
 function rkStart() {

@@ -7,11 +7,12 @@
      geçerli olur: satın alma +30 sn, herkese "TAKTİK MOLA — <TAKIM>" bandı. Botlar istemez.
    · TESLİM OYLAMASI: 4. rauntten itibaren, takım başına 3 rauntta bir. Takımdaki bütün insan
      oyuncular EVET derse geçer (tek insan tek başına teslim olabilir); 20 sn, HAYIR / süre = red.
-   · OYUNCU ATMA OYLAMASI (çok oyunculu, her modda): host dışındaki bir insan oyuncu için;
-     hedef dışındaki insanların salt çoğunluğu EVET derse oyuncu atılır, yerine bot geçer.
+   · OYUNCU ATMA OYLAMASI (çok oyunculu, CS gibi): yalnızca TAKIM ARKADAŞI atılabilir, oyu da yalnızca hedefin takımındaki
+     diğer insanlar verir (en az 2 seçmen; parkurda takım yok: herkes); salt çoğunluk EVET derse atılır, yerine bot geçer.
+     Host atılamaz, deathmatch'te (herkes ayrı takım) atma yok.
    İstemciler {t:'act', a:'tmo' | 'vsur' | 'vkick' | 'vote'} gönderir, host doğrular.
    ===================================================================== */
-const OT_CREDITS = 5000, OT_GOLD = 6, TMO_MAX = 2, TMO_TIME = 30, VOTE_TIME = 20, SUR_FROM = 4, SUR_EVERY = 3, KICK_CD = 45;
+const OT_CREDITS = 5000, OT_GOLD = 6, TMO_MAX = 2, TMO_TIME = 30, VOTE_TIME = 20, SUR_FROM = 4, SUR_EVERY = 3, KICK_CD = 45, KICK_MIN = 2;
 function bombOn() { return !!(S && S.cfg) && modeOf(S.cfg.mode) === 'bomb'; }
 function isHuman(p) { return !!p && !p.isBot && p.ctrl !== 'bot'; }
 function voteHumans(team) { return S ? S.players.filter(p => isHuman(p) && (team === undefined || p.team === team)) : []; }
@@ -69,14 +70,21 @@ function hostSurrender(p) {
   S.surLast[p.team] = S.round;
   voteStart({ k: 'sur', team: p.team, el: voteHumans(p.team).map(q => q.id) }, p);
 }
+/* atma oylamasında hedefin takımı (parkurda takım yok: -1 = herkes) ve oy verenler: hedefin takımındaki diğer insanlar */
+function kickTeam(t) { return pkOn() ? -1 : t.team; }
+function kickVoters(t) { const tm = kickTeam(t); return voteHumans(tm < 0 ? undefined : tm).filter(q => q.id !== t.id); }
+/* bu oyuncu için atma oylaması açılabilir mi (istemci de aynı kuralla listeler, 08h) */
+function kickable(t, by) {
+  return !!t && !!by && !dmOn() && t.id !== hostId() && t.id !== by.id && isHuman(t) && (kickTeam(t) < 0 || t.team === by.team) && kickVoters(t).length >= KICK_MIN;
+}
 function hostKickVote(p, tid) {
   if (NET.mode !== 'host' || !voteOk(p)) return; // yalnızca çok oyunculu odada
   const t = S.pmap[tid];
-  if (!t || t.id === hostId() || t.id === p.id || !isHuman(t)) { msgTo(p, 'BU OYUNCU İÇİN ATMA OYLAMASI AÇILAMAZ'); return; }
+  if (!kickable(t, p)) { msgTo(p, 'BU OYUNCU İÇİN ATMA OYLAMASI AÇILAMAZ'); return; }
   if (S.vote) { msgTo(p, 'BAŞKA BİR OYLAMA SÜRÜYOR'); return; }
   if (S.time < (p._kickT || 0)) { msgTo(p, 'YENİ ATMA OYLAMASI İÇİN ' + Math.ceil(p._kickT - S.time) + ' SN BEKLE'); return; }
   p._kickT = S.time + KICK_CD;
-  voteStart({ k: 'kick', tgt: t.id, team: -1, el: voteHumans().filter(q => q.id !== t.id).map(q => q.id) }, p);
+  voteStart({ k: 'kick', tgt: t.id, team: kickTeam(t), el: kickVoters(t).map(q => q.id) }, p);
 }
 function voteStart(v, p) {
   v.by = p.id; v.y = [p.id]; v.n = []; v.end = S.time + VOTE_TIME; // başlatan EVET sayılır
@@ -99,6 +107,7 @@ function voteCheck() {
   if (v.k === 'kick' && !isHuman(S.pmap[v.tgt])) { voteEnd(false, 'x'); return; } // hedef zaten ayrıldı
   const n = v.el.length;
   if (!n) { voteEnd(false, 'x'); return; }
+  if (v.k === 'kick' && n < KICK_MIN) { voteEnd(false); return; } // seçmen ayrıldı: tek kişi kimseyi atamaz
   if (v.k === 'sur') { // oybirliği
     if (v.n.length) voteEnd(false);
     else if (v.y.length >= n) voteEnd(true);

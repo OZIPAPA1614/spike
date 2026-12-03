@@ -61,9 +61,12 @@ function rjHostDrop(id, conn, p) {
 /* hostRecv 'hello' + rj → true: işlendi (geri alındı ya da reddedildi) */
 function hostRejoin(conn, d) {
   const R = NET.rj, q = d.rj && typeof d.rj === 'object' ? d.rj : {}, id = String(q.id || '').slice(0, 12);
-  const deny = (why, code) => { netSend(conn, { t: 'deny', why, rj: code }); setTimeout(() => { try { conn.close(); } catch (e) { } }, 300); return true; };
+  const deny = (why, code, rk) => { netSend(conn, { t: 'deny', why, rj: code, rk }); setTimeout(() => { try { conn.close(); } catch (e) { } }, 300); return true; };
   if (d.mg) mgTrust(R, id, q); // host göçü: yedeği gelmemiş anahtar, beklenen oyuncuda ilk dönüşte kabul (06g)
-  if (!R || !G.running || !S || String(q.m || '') !== R.mid || S.phase === 'over') return deny('Maç bitti — geri dönülecek maç yok.', 'over');
+  if (!R || !G.running || !S || String(q.m || '') !== R.mid || S.phase === 'over') { // maç bitti: geçerli anahtarla gelen ayrılmış oyuncuya dereceli sonucu (06e)
+    const v = R && R.rkr && String(q.m || '') === R.mid && R.tok[id] && R.tok[id] === String(q.k || '') && !R.ban[id] && !R.left[id] ? R.rkr.d[id] : null;
+    return deny('Maç bitti — geri dönülecek maç yok.', 'over', Array.isArray(v) ? { i: R.rkr.i, v } : undefined);
+  }
   if (R.ban[id]) return deny('Oylamayla maçtan atıldın — bu maça geri dönemezsin.', 'kick');
   if (R.left[id]) return deny('Maçtan ayrılmıştın — bu maça geri dönemezsin.', 'left');
   const p = S.pmap[id];
@@ -117,6 +120,8 @@ function pingOf(id) {
 function rjLoad() {
   try { const r = JSON.parse(localStorage.getItem('spk_rejoin') || 'null'); return r && typeof r === 'object' && r.m && r.k && r.c && r.id ? r : null; } catch (e) { return null; }
 }
+/* başka bir sekme bu maçı şu an oynuyor (kaydı son ~6 sn'de o tazeledi): bu sekmede MAÇA GERİ DÖN gösterilmez (08o) */
+function rjOtherTab(r) { return !!(r && r.tb && r.tb !== RK_TAB && Math.abs(Date.now() - (+r.t || 0)) < 6000); }
 /* hâlâ geri dönülebilir mi: son görülmeden 45 dk ve tahmini maç sonu geçmedi */
 function rjValid(r, now) { if (!r) return false; now = now || Date.now(); const t = +r.t || 0; return now - t < RJ_MAX && now < (+r.e || 0) && now > t - 60e3; }
 /* dereceli bekleyen maç (02n rkPendCheck): bu maç sürüyor olabilir → henüz yenilgi sayma */
@@ -137,7 +142,7 @@ function rjSave() {
   const m = G.cfg.rkm, me = S.pmap[G.myId], now = Date.now();
   const r = { v: 1, c: code, h: RJ.peer || PEER_PREFIX + code.toLowerCase(), m: RJ.tok.m, k: RJ.tok.k, id: G.myId, n: String((me && me.name) || playerName()).replace(/ \(BOT\)$/, '').slice(0, 16),
     mo: modeOf(G.cfg.mode), rk: m && m.r && m.r[G.myId] !== undefined ? String(m.id) : '', t: now, e: now + rjLeftMs(),
-    hl: MG.sc.filter(e => e[0] !== G.myId).map(e => e[1]).slice(0, 4) }; // host bulunamazsa sıradaki hedefler: ardıllar (06g)
+    hl: MG.sc.filter(e => e[0] !== G.myId).map(e => e[1]).slice(0, 4), tb: RK_TAB }; // host bulunamazsa sıradaki hedefler: ardıllar (06g) · tb: kaydı tazeleyen sekme
   RJ.rec = r;
   try { localStorage.setItem('spk_rejoin', JSON.stringify(r)); } catch (e) { }
 }
@@ -195,10 +200,10 @@ function rjAutoTry() {
   A.busy = true; A.n++; A.ok = false;
   if (typeof rjOvRender === 'function') rjOvRender();
   clientJoin(T.code, r.n || playerName(), () => { if (RJ.auto !== A) return; A.ok = true; A.nf = 0; if (typeof rjOvStatus === 'function') rjOvStatus('Bağlandı — maç yükleniyor…'); },
-    (msg, code) => {
+    (msg, code, x) => {
       if (RJ.auto !== A) return;
       A.busy = false;
-      if (code && code.indexOf('deny:') === 0) { rjDenied(code.slice(5), msg, true); return; }
+      if (code && code.indexOf('deny:') === 0) { rjDenied(code.slice(5), msg, true, x && x.rk); return; }
       if (code === 'nf') { A.nf++; mgNextTarget(); } else A.net++; // oda bulunamadı (host'un sunucu bağlantısı yok → sıradaki hedef: ardıl, 06g) · ağ / zaman aşımı
       A.timer = setTimeout(rjAutoTry, 2500);
     }, st => { if (RJ.auto === A && typeof rjOvStatus === 'function') rjOvStatus(st); }, false, { rj: rjHello(), peer: T.peer, quick: true, mg: A.mg });
@@ -219,10 +224,18 @@ function rjHostGone() {
   if (NET.mode !== 'off') netShutdown(true);
   uiBackToMenu('Host oyundan ayrıldı — maç bitti.');
 }
-/* host geri dönmeyi reddetti */
-function rjDenied(code, msg, inGame) {
+/* host geri dönmeyi reddetti · rk: maç bitmişse host'un sakladığı dereceli sonuç ({ i, v: [sonuç, puan] }) */
+function rjDenied(code, msg, inGame, rk) {
   const r = RJ.rec || rjLoad();
-  if (r && r.rk) { const R = rkData(); if (R.pend && R.pend.i === r.rk) { if (inGame) RK.cur = null; rkPendResolve(code === 'kick' ? 'kick' : 'stale'); } }
+  if (r && r.rk) {
+    const R = rkData();
+    if (R.pend && R.pend.i === r.rk) {
+      if (inGame) RK.cur = null;
+      const o = code === 'over' && rk && typeof rk === 'object' && rk.i === r.rk ? rkRow(rk.i, rk.v) : null; // sen yokken biten maçın gerçek sonucu
+      if (o) uiToast(tl('Dereceli maç sen yokken bitti') + ' · ' + tl(o.res === 'w' ? 'ZAFER' : o.res === 'd' ? 'BERABERE' : 'BOZGUN') + ' (' + rkRP(o.c) + ')');
+      else rkPendResolve(code === 'kick' ? 'kick' : 'stale');
+    }
+  }
   rjClear();
   const why = msg || 'Maça geri dönülemedi.';
   if (inGame) { rjAutoStop(); if (NET.mode !== 'off') netShutdown(true); uiBackToMenu(why); }
@@ -231,6 +244,8 @@ function rjDenied(code, msg, inGame) {
 
 /* host sekmeyi kapatırsa / sayfadan çıkarsa istemcilere son bir 'bye' (gidebilirse): yeniden denemezler, dereceli iptal */
 window.addEventListener('pagehide', () => { try { if (NET.mode === 'host') for (const id in NET.conns) netSend(NET.conns[id], hostByeMsg(true)); } catch (e) { } }); // + ardıl (06g): yer ayrılır
+/* sekme kapanıyor / yenileniyor: kayıt artık bu sekmede oynanmıyor → diğer sekmede (ya da yenilenen sayfada) bant hemen görünür */
+window.addEventListener('pagehide', () => { try { const r = rjLoad(); if (r && r.tb === RK_TAB) { r.tb = ''; localStorage.setItem('spk_rejoin', JSON.stringify(r)); } } catch (e) { } });
 
 /* ---------- ANA MENÜDEN: MAÇA GERİ DÖN ---------- */
 function rjGo() {
@@ -243,9 +258,9 @@ function rjGo() {
   RJ.rec = r;
   if (typeof rjOvShow === 'function') rjOvShow('go');
   clientJoin(T.code, r.n || playerName(), () => { if (RJ.go === me && typeof rjOvStatus === 'function') rjOvStatus('Bağlandı — maç yükleniyor…'); },
-    (msg, code) => {
+    (msg, code, x) => {
       if (RJ.go !== me) return;
-      if (code && code.indexOf('deny:') === 0) { rjDenied(code.slice(5), msg, false); return; }
+      if (code && code.indexOf('deny:') === 0) { rjDenied(code.slice(5), msg, false, x && x.rk); return; }
       if (code === 'nf' && (RJ.goN = (RJ.goN | 0) + 1) < 4 && mgNextTarget()) { RJ.go = null; setTimeout(rjGo, 300); return; } // host göçü: sıradaki hedef (ardıl / oda kodu)
       RJ.goN = 0;
       RJ.go = null; if (typeof rjOvHide === 'function') rjOvHide();
@@ -279,7 +294,10 @@ function rjEnd() {
   mgEndHook(); // host: son yedek, kendi kaydı silinir (06g)
   if (RJ.auto) rjAutoStop();
   if (RJ.go) { RJ.go = null; if (typeof rjOvHide === 'function') rjOvHide(); }
-  if (!RJ.keep && G.running && G.mode === 'client') rjClear(); // yalnızca gerçekten oynanan maç kapanırken
+  if (!RJ.keep && G.running) { // yalnızca gerçekten oynanan maç kapanırken · göçle host olan istemcinin eski kaydı da (bu maçınki) silinir
+    const r = RJ.rec || rjLoad();
+    if (G.mode === 'client' || (r && G.cfg && r.m === G.cfg.mid)) rjClear();
+  }
   RJ.keep = false; RJ.back = false;
 }
 
@@ -294,6 +312,7 @@ Object.assign(EN_EXACT, {
   'Oda bulunamadı — host oyunu kapatmış ya da bağlantısı kopmuş olabilir. Biraz sonra tekrar dene.': 'Room not found — the host may have closed the game or lost connection. Try again a little later.',
   'Bağlandı — maç yükleniyor…': 'Connected — loading the match…', 'Maça geri döndün!': 'You are back in the match!'
 });
+Object.assign(EN_FRAG, { 'Dereceli maç sen yokken bitti': 'The ranked match ended while you were away' });
 Object.assign(EN_FRAG, {
   ' BAĞLANTISI KOPTU — BOT OYNUYOR': ' LOST CONNECTION — A BOT IS PLAYING', ' GERİ DÖNDÜ': ' IS BACK', ' maça geri döndü': ' is back in the match',
   'Oda henüz bulunamadı, tekrar deneniyor… (': 'Room not found yet, retrying… ('

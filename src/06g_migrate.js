@@ -126,7 +126,7 @@ function mgHostRec() {
   if (!me || !R || S.phase === 'over' || !R.tok[G.myId] || !MG.sc.length || !NET.code || G.mode !== 'host') { if (MG.hrec) { MG.hrec = false; rjClear(); } return; }
   const m = G.cfg && G.cfg.rkm, now = Date.now();
   const r = { v: 1, c: NET.code, h: MG.sc[0][1], hl: MG.sc.slice(1).map(e => e[1]), m: R.mid, k: R.tok[G.myId], id: G.myId, n: mgMyName(),
-    mo: modeOf(G.cfg.mode), rk: m && m.r && m.r[G.myId] !== undefined ? String(m.id) : '', t: now, e: now + rjLeftMs() };
+    mo: modeOf(G.cfg.mode), rk: m && m.r && m.r[G.myId] !== undefined ? String(m.id) : '', t: now, e: now + rjLeftMs(), tb: RK_TAB };
   MG.hrec = true;
   try { localStorage.setItem('spk_rejoin', JSON.stringify(r)); } catch (e) { }
 }
@@ -417,6 +417,7 @@ function mgTakeMatch(M, B) {
   const R = NET.rj = { mid: String(G.cfg.mid || ''), tok: {}, res: {}, ban: {}, left: {}, name: {} };
   if (B.rj && typeof B.rj === 'object') for (const k of ['tok', 'res', 'ban', 'left', 'name']) if (B.rj[k] && typeof B.rj[k] === 'object') R[k] = Object.assign({}, B.rj[k]);
   if (!R.tok[G.myId] && RJ.tok && RJ.tok.m === R.mid && RJ.tok.k) R.tok[G.myId] = RJ.tok.k;
+  MG.hrec = true; // istemciyken yazılan kayıt (eski host'a dönük) artık host kaydı: mgHostRec yeniler ya da (ardıl yoksa) siler
   NET.roster = Array.isArray(MG.roster) ? MG.roster : S.players.map(p => ({ id: p.id, name: String(p.name).replace(/ \(BOT\)$/, ''), team: p.team, agent: p.agent, bot: !!p.isBot }));
   const ms = B.ms || {}, fp = B.fp || {}, oid = M.oldId, nowD = Date.now(), gone = [];
   S.players.forEach((p, i) => {

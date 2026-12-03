@@ -27,7 +27,7 @@ function surState(me) {
 }
 function kickTargets(me) {
   if (G.mode === 'sp' || !S || !isHuman(me) || S.phase === 'over') return [];
-  return S.players.filter(p => p.id !== hostId() && p.id !== me.id && isHuman(p)); // host maçı yürütür: atılamaz
+  return S.players.filter(p => kickable(p, me)); // yalnızca takım arkadaşı, en az 2 seçmen · host atılamaz (03e)
 }
 function myVote() {
   const v = S && S.vote; if (!v) return null;
@@ -76,7 +76,7 @@ function rulesKey(act) {
 /* ---------- olaylar (host anında, istemci anlık görüntüyle) ---------- */
 function rulesEvent(ev, me) {
   if (ev.k === 'tmo') { AU.play('lockbeep'); return; }
-  const mine = !!me && (ev.v === 'kick' || me.team === ev.tm);
+  const mine = !!me && (me.team === ev.tm || ev.tm === -1); // atma oylaması hedefin takımında (parkurda herkes)
   if (ev.s === 'start') {
     if (!mine) return;
     AU.play('request');
@@ -86,7 +86,7 @@ function rulesEvent(ev, me) {
   if (ev.v === 'sur') {
     if (ev.s === 'pass') { const my = !!me && me.team === ev.tm; showMsg(my ? 'TESLİM OLDUNUZ' : 'RAKİP TESLİM OLDU', my ? 'Takımın oybirliğiyle teslim oldu' : 'Rakip takım oybirliğiyle teslim oldu', my ? PAL.red : PAL.teal, 4); }
     else if (mine) showMsg(null, ev.s === 'time' ? 'TESLİM OYLAMASI SÜRESİ DOLDU — REDDEDİLDİ' : 'TESLİM OYLAMASI REDDEDİLDİ', PAL.dim);
-  } else if (ev.s !== 'pass') showMsg(null, 'ATMA OYLAMASI REDDEDİLDİ: ' + ev.tg, PAL.dim);
+  } else if (ev.s !== 'pass' && mine) showMsg(null, 'ATMA OYLAMASI REDDEDİLDİ: ' + ev.tg, PAL.dim);
 }
 
 /* ---------- HUD: taktik mola bandı, skor tablosu, maç sonu ---------- */
@@ -131,7 +131,7 @@ function vbUpdate() {
   const box = $('voteBox'); if (!box) return;
   const me = S && G.running ? S.pmap[G.myId] : null, mv = me ? myVote() : null;
   let show = false;
-  if (mv && !CINE.on && !UI.pauseOpen && !UI.setOpen && !UI.tedit && S.phase !== 'over') show = mv.el || (mv.v.k === 'kick' ? isHuman(me) : me.team === mv.v.team);
+  if (mv && !CINE.on && !UI.pauseOpen && !UI.setOpen && !UI.tedit && S.phase !== 'over') show = mv.el || me.team === mv.v.team || (mv.v.k === 'kick' && mv.v.team === -1 && isHuman(me));
   box.classList.toggle('hidden', !show);
   if (!show) { UIS.voteOff = 0; RUL.vsig = ''; return; }
   const v = mv.v, btns = mv.can && IS_TOUCH && !padOn();

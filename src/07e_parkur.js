@@ -250,22 +250,23 @@ function drawPkTags(me, v) {
   }
 }
 function drawPkBoard(me) {
-  const rows = pkMatchRank(), w = Math.min(640, W - 40), x = W / 2 - w / 2, h = 70 + rows.length * 30 + 20, y = H / 2 - h / 2;
+  const rows = pkMatchRank(), w = Math.min(640, W - 40), x = W / 2 - w / 2, { rh, h, y } = sbFit(rows.length, 66, 24, 30), bh = rh - 4; // telefonda sığsın (07c)
   panel(x, y, w, h, 0.94);
   txt('PARKUR · GENEL SIRALAMA', x + 20, y + 22, 18, PAL.white);
   txt('RAUNT ' + S.round + ' / ' + PK_ROUNDS, x + w - 20, y + 22, 16, PAL.gold, 'right');
   const png = NET.mode !== 'off'; // gecikme (08o)
   for (const [c, cx] of [['#', 20], ['OYUNCU', 60], ['RAUNT', w - 230], ['İLERLEME', w - 150], ['SÜRE', w - 60]].concat(png ? [['PİNG', w - 300]] : [])) txt(c, x + cx, y + 50, 11, PAL.dim);
   rows.forEach((p, i) => {
-    const ry = y + 66 + i * 30, mine = p.id === G.myId;
-    ctx.fillStyle = mine ? 'rgba(245,196,81,0.12)' : 'rgba(255,255,255,0.04)'; ctx.fillRect(x + 10, ry, w - 20, 26);
-    txt(String(i + 1), x + 20, ry + 13, 14, i === 0 ? PAL.gold : PAL.white);
-    txt(p.name + (p.isBot ? ' [BOT]' : '') + (mine ? '  (SEN)' : ''), x + 66 + lvBadge(x + 60, ry + 13, p.plv, 16), ry + 13, 13, mine ? PAL.gold : AGENTS[p.agent].color); // seviye rozeti (08m)
-    if (png) pingDraw(x + w - 300, ry + 13, p);
-    txt(String(p.pkW || 0), x + w - 230, ry + 13, 14, PAL.gold);
-    txt(Math.round((p.pkP || 0) * 100) + '%', x + w - 150, ry + 13, 13, PAL.white);
-    txt(p.pkT ? fmtTime2(p.pkT) : '—', x + w - 60, ry + 13, 13, PAL.white);
+    const ry = y + 66 + i * rh, cy = ry + bh / 2, mine = p.id === G.myId;
+    ctx.fillStyle = mine ? 'rgba(245,196,81,0.12)' : 'rgba(255,255,255,0.04)'; ctx.fillRect(x + 10, ry, w - 20, bh);
+    txt(String(i + 1), x + 20, cy, 14, i === 0 ? PAL.gold : PAL.white);
+    txt(p.name + (p.isBot ? ' [BOT]' : '') + (mine ? '  (SEN)' : ''), x + 66 + lvBadge(x + 60, cy, p.plv, 16), cy, 13, mine ? PAL.gold : AGENTS[p.agent].color); // seviye rozeti (08m)
+    if (png) pingDraw(x + w - 300, cy, p);
+    txt(String(p.pkW || 0), x + w - 230, cy, 14, PAL.gold);
+    txt(Math.round((p.pkP || 0) * 100) + '%', x + w - 150, cy, 13, PAL.white);
+    txt(p.pkT ? fmtTime2(p.pkT) : '—', x + w - 60, cy, 13, PAL.white);
   });
+  UIS.sbBox = [y, h];
 }
 /* maç sonu tablosu (08_ui uiShowEnd) */
 function pkShowEnd(me) {

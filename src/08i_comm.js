@@ -90,6 +90,16 @@ function doSpray() {
   const me = S && S.pmap[G.myId]; if (!me || !me.alive || UI.overlay || CINE.on || pkOn()) return;
   commSend({ a: 'spray', ang: r3(LOOK.yaw), pt: r3(LOOK.pitch) });
 }
+/* duraklatma menüsünde TELSİZ / EMOTE: kolda touchpad (17) olmasa da, telefonda ve klavyede de açılır (izleyicide yok; takımsız modlarda yalnızca EMOTE) */
+function commPauseBtn() {
+  const b = $('btnPauseComm'); if (!b) return;
+  const me = S && G.running ? S.pmap[G.myId] : null;
+  b.classList.toggle('hidden', !me);
+  if (!me) return;
+  const solo = soloOn(), kh = IS_TOUCH || padOn() ? '' : ' <span class="kh">' + esc(kbLabel(solo ? 'emote' : 'radio')) + '</span>';
+  b.innerHTML = esc(solo ? 'EMOTE' : 'TELSİZ / EMOTE') + kh;
+}
+function commFromPause() { if (!(S && G.running && S.pmap[G.myId])) return; togglePause(false); commToggle(true, soloOn() ? 'e' : 'r'); }
 /* duraklatma menüsündeki KAMERA düğmesi (F3 tuşu da çalışır) */
 function camBtnLabel() { const b = $('btnPauseCam'); if (b) b.textContent = 'KAMERA: ' + (['BİRİNCİ ŞAHIS', 'ARKADAN', 'ÖNDEN'][CAM.mode] || ''); } // (DOM çevirmeni İngilizceye çevirir)
 
@@ -118,7 +128,7 @@ function profRender() {
     const own = profHas(k, it.id), sel = d[k] === it.id;
     const vis = k === 'c' ? '<span class="pcv" style="background-image:url(' + cardUrl(it.id) + ')"></span>' : k === 's' ? '<img class="psv" src="' + sprayUrl(it.id) + '" alt="">' : '';
     return '<button type="button" class="pri' + (sel ? ' sel' : '') + (own ? '' : ' lk') + '" data-id="' + it.id + '">' + vis + '<b>' + esc(it.n) + '</b>' +
-      (own ? (sel ? '<small class="ok">SEÇİLİ</small>' : '<small>SEÇ</small>') : '<small>🔒 ' + esc(it.lock) + '</small>') + '</button>';
+      (own ? (sel ? '<small class="ok">SEÇİLİ</small>' : '<small>SEÇ</small>') : '<small>🔒 ' + esc(tl(it.lock)) + '</small>') + '</button>';
   }).join('');
   $('prNote').textContent = k === 'c' ? 'Kartın lobide, maç sonunda (MVP olursan) ve öldürdüğün rakibin ekranında görünür.' : k === 't' ? 'Unvanın lobide ve skor tablosunda isminin altında görünür.' : 'Sprey: maçta J tuşu (telefonda / kolda TELSİZ / EMOTE menüsü) — önündeki duvara, klasikte raunt başına 1.';
 }
@@ -157,11 +167,12 @@ function commInit() {
     profRender();
   };
   $('btnPauseCam').onclick = () => { camCycle(); camBtnLabel(); };
+  $('btnPauseComm').onclick = () => commFromPause();
 }
 
 Object.assign(EN_EXACT, {
   'PİNG / İŞARET (2 KEZ: TEHLİKE)': 'PING / MARK (TWICE: DANGER)', 'HIZLI TELSİZ': 'QUICK RADIO', 'SPREY': 'SPRAY', 'SİLAHI İNCELE': 'INSPECT WEAPON',
-  'PİNG': 'PING', 'TELSİZ': 'RADIO', 'PROFİL': 'PROFILE', '👤 PROFİL': '👤 PROFILE', 'KART': 'CARD', 'UNVAN': 'TITLE', 'SEÇİLİ': 'SELECTED', 'SEÇ': 'SELECT', 'KİLİTLİ': 'LOCKED',
+  'PİNG': 'PING', 'TELSİZ': 'RADIO', 'TELSİZ / EMOTE': 'RADIO / EMOTE', 'PROFİL': 'PROFILE', '👤 PROFİL': '👤 PROFILE', 'KART': 'CARD', 'UNVAN': 'TITLE', 'SEÇİLİ': 'SELECTED', 'SEÇ': 'SELECT', 'KİLİTLİ': 'LOCKED',
   'ile seç': 'to pick', 'sekme': 'tab', 'seç': 'pick', 'TELSİZ · dokunarak seç': 'RADIO · tap to pick', 'EMOTE · dokunarak seç': 'EMOTE · tap to pick',
   'Oyuncu kartın ve unvanın lobide, skor tablosunda, maç sonunda ve seni öldürdüğün rakibin ekranında görünür · Sprey: J tuşu ya da TELSİZ / EMOTE menüsü':
     'Your player card and title show in the lobby, on the scoreboard, at match end and on the screen of the enemy you kill · Spray: J key or the RADIO / EMOTE menu',

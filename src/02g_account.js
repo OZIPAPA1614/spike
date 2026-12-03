@@ -6,7 +6,10 @@
      users/<uid>/p        { nick, lastSeen, st, code, sm }   herkese açık durum (sm: seviye / derece özeti, 02n)
      users/<uid>/friends  { <uid>: nick }                arkadaş listesi
      users/<uid>/inbox    { <gönderen>: { t:'req'|'acc'|'unf', nick, ts } }
+     users/<uid>/prof     profil (02h) · users/<uid>/pv: profil her yazılışta değişen küçük damga
    Şifre hiçbir yerde saklanmaz; cihazda yalnızca oturum yenileme anahtarı tutulur.
+   Eşitleme (15 sn): p / arkadaşlar / gelen kutusu / pv okunur; profilin tamamı (birkaç KB) yalnızca damga başkası
+   tarafından değiştiyse, girişte, sekmeye dönünce ya da en geç 2 dakikada bir indirilir.
    ===================================================================== */
 const FB = {
   apiKey: 'AIzaSyBFUACPXMC5skW3V1KLrwp_8NMhfK7H5fQ',
@@ -16,7 +19,7 @@ const FB = {
 };
 if (typeof window !== 'undefined' && window.__FB_OPTS) Object.assign(FB, window.__FB_OPTS); // (yalnızca testler)
 const ACC = {
-  uid: null, nick: null, idToken: null, refresh: null, exp: 0, skew: 0, guest: false, busy: false,
+  uid: null, nick: null, idToken: null, refresh: null, exp: 0, skew: 0, guest: false, busy: false, pv: undefined, pvT: 0,
   /* kullanıcı adı → benzersiz e-posta (büyük/küçük harf farkı yok, Türkçe harfler korunur) */
   email(nick) {
     const b = new TextEncoder().encode(String(nick).trim().toLocaleLowerCase('tr-TR'));
@@ -44,12 +47,13 @@ const ACC = {
     return j;
   },
   setSession(uid, idToken, refresh, expiresIn) {
+    if (uid !== this.uid) this.pvT = 0; // başka hesap: profil yeniden indirilir
     this.uid = uid; this.idToken = idToken; this.refresh = refresh; this.exp = Date.now() + (parseInt(expiresIn, 10) || 3600) * 1000;
     this.save();
   },
   save() { try { if (this.uid && this.refresh) localStorage.setItem('spk_acc', JSON.stringify({ uid: this.uid, nick: this.nick, refresh: this.refresh })); } catch (e) { } },
   load() { try { const a = JSON.parse(localStorage.getItem('spk_acc') || 'null'); if (a && a.uid && a.refresh) { this.uid = a.uid; this.nick = a.nick; this.refresh = a.refresh; return true; } } catch (e) { } return false; },
-  logout() { try { localStorage.removeItem('spk_acc'); } catch (e) { } this.uid = this.nick = this.idToken = this.refresh = null; },
+  logout() { try { localStorage.removeItem('spk_acc'); } catch (e) { } this.uid = this.nick = this.idToken = this.refresh = null; this.pvT = 0; },
   async token() {
     if (this.idToken && Date.now() < this.exp - 60000) return this.idToken;
     if (!this.refresh) throw new Error('NO_SESSION');
@@ -88,15 +92,20 @@ const ACC = {
   async inboxDel(uid) { await this.db('DELETE', 'users/' + this.uid + '/inbox/' + uid); },
   /* ---- düzenli eşitleme: durumumu yaz, arkadaşları/gelen kutusunu oku ---- */
   async sync(st, code) {
-    const t0 = Date.now();
-    await this.db('PATCH', 'users/' + this.uid + '/p', { nick: this.nick, lastSeen: { '.sv': 'timestamp' }, st: st || 'menu', code: code || '' });
-    const me = await this.db('GET', 'users/' + this.uid) || {};
-    if (me.p && me.p.lastSeen) this.skew = me.p.lastSeen - Math.round((t0 + Date.now()) / 2);
-    const out = { friends: me.friends || {}, inbox: me.inbox || {}, pres: {} };
-    try { if (typeof SHOP !== 'undefined') { SHOP.cloud(me.prof); SHOP.claimGifts(); } } catch (e) { } // gems/skin profili eşitle + admin hediyeleri
+    const t0 = Date.now(), u = 'users/' + this.uid;
+    await this.db('PATCH', u + '/p', { nick: this.nick, lastSeen: { '.sv': 'timestamp' }, st: st || 'menu', code: code || '' });
+    const g = k => this.db('GET', u + '/' + k);
+    const [p, fr, ib, pv] = await Promise.all([g('p'), g('friends'), g('inbox'), g('pv').catch(() => undefined)]); // (eskiden tek istek: users/<uid> — profil dahil)
+    if (p && p.lastSeen) this.skew = p.lastSeen - Math.round((t0 + Date.now()) / 2);
+    const out = { friends: fr || {}, inbox: ib || {}, pres: {} };
+    // profil yalnızca başka bir cihaz yazdıysa (damga değişti) ya da girişte / sekmeye dönünce / 2 dakikada bir indirilir
+    const full = !this.pvT || Date.now() - this.pvT > 120e3 || pv !== this.pv;
+    let prof; if (full) { prof = await this.db('GET', u + '/prof'); this.pv = pv; this.pvT = Date.now(); }
+    try { if (typeof SHOP !== 'undefined') { if (full) SHOP.cloud(prof); else rkPendCheck(true); SHOP.claimGifts(); } } catch (e) { } // gems/skin profili eşitle + admin hediyeleri
     try { rkPubSync(); lbSession(); } catch (e) { } // arkadaşlara seviye / derece özeti · genel sıralama (oturumda bir kez, 02n)
     await Promise.all(Object.keys(out.friends).slice(0, 40).map(async f => { try { out.pres[f] = await this.db('GET', 'users/' + f + '/p'); } catch (e) { } }));
     return out;
   },
   now() { return Date.now() + this.skew; }
 };
+document.addEventListener('visibilitychange', () => { if (!document.hidden) ACC.pvT = 0; }); // sekmeye dönünce profil bir kez tam indirilir

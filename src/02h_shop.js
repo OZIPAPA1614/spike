@@ -266,7 +266,10 @@ const SHOP = {
   pushSoon() {
     if (!(FR && FR.acc && ACC.uid)) return;
     clearTimeout(this._push);
-    this._push = setTimeout(() => { ACC.db('PUT', 'users/' + ACC.uid + '/prof', this.prof).catch(() => { }); }, 600);
+    this._push = setTimeout(() => {
+      const u = 'users/' + ACC.uid, pv = (this.prof.v | 0) + '.' + Math.random().toString(36).slice(2, 8); // damga: diğer cihazlar profili yeniden indirir (02g)
+      ACC.db('PUT', u + '/prof', this.prof).then(() => { ACC.pv = pv; return ACC.db('PUT', u + '/pv', pv); }).catch(() => { });
+    }, 600);
   },
   /* ACC.sync ile gelen sunucu profilini birleştir: sürümü yüksek olan kazanır (eşitlikte yerel); diğer taraftaki
      ilerleme (maçlar, XP, görev / pass / başarım ödülleri) kazanana eklenir, hiçbiri iki kez sayılmaz (02m progMerge) */
@@ -563,6 +566,7 @@ Object.assign(EN_EXACT, {
   'Sahipsin': 'Owned', 'TAKIM İYİLEŞTİRİLDİ': 'TEAM HEALED', 'Toplam': 'Total', 'MAĞAZA · GEMS': 'STORE · GEMS',
   'Kuzey Yıldızı': 'North Star', 'Nova Çekirdeği': 'Nova Core', 'Sezon 1 Komutanı': 'Season 1 Commander', '🎟 Yalnızca Battle Pass': '🎟 Battle Pass only'
 });
+for (const t of SWORD_TIERS) EN_EXACT['🔒 ' + t.n.toUpperCase()] = '🔒 ' + String(EN_EXACT[t.n] || t.n).toUpperCase(); // kilitli kılıç düğmesi ("DEMIR KILIÇ": yerelsiz büyük harf)
 Object.assign(EN_FRAG, {
   'YÜKSELT': 'UPGRADE', 'SATIN AL': 'BUY', 'TAHTA KILIÇ': 'WOODEN SWORD', 'TAŞ KILIÇ': 'STONE SWORD', 'ALTIN KILIÇ': 'GOLD SWORD', 'DEMİR KILIÇ': 'IRON SWORD',
   'Renk değiştiren': 'Color-shifting', 'Işıklı': 'Glowing', 'Hız ×': 'Speed ×', ' hasar': ' dmg', ' alındı!': ' unlocked!',

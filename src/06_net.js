@@ -278,8 +278,10 @@ function selTaken(team, agent, exceptId) {
   if (banBanned(agent)) return true; // yasaklı ajanı kimse alamaz (06c)
   return NET.sel.players.some(p => p.team === team && p.id !== exceptId && NET.sel.picks[p.id] === agent);
 }
+/* ağdan gelen ajan kimliği gerçek bir ajan mı ('constructor' / 'toString' gibi nesne alanları değil) */
+function agentOk(a) { return typeof a === 'string' && AGENT_IDS.includes(a); }
 function selApplyPick(id, agent) {
-  const s = NET.sel; if (!s || s.ph === 'ban' || !AGENTS[agent] || s.locks[id]) return;
+  const s = NET.sel; if (!s || s.ph === 'ban' || !agentOk(agent) || s.locks[id]) return;
   const pl = s.players.find(p => p.id === id); if (!pl) return;
   if (selTaken(pl.team, agent, id)) return;
   s.picks[id] = agent; selBroadcast();
@@ -428,10 +430,10 @@ function clientJoin(code, name, onOk, onErr, onStatus, spec, opt) {
   let target = opt.peer || PEER_PREFIX + code.toLowerCase(), pubTried = !!opt.peer;
   const st = m => { if (onStatus) onStatus(m); };
   let stage = 'server', tries = 0, done = false, peer = null;
-  const fail = (msg, kod) => {
+  const fail = (msg, kod, x) => { // x: ret mesajı (06f: maç bittiyse dereceli sonuç)
     if (done) return; done = true; clearTimeout(to);
     if (!peer || NET.peer === peer) { NET.connecting = false; NET.pendingFail = null; NET.conn = null; netShutdown(true); } // bu arada başka bağlantı kurulduysa ona dokunma
-    onErr(msg, kod);
+    onErr(msg, kod, x);
   };
   NET.pendingFail = fail;
   const to = setTimeout(() => fail(stage === 'server' ? netBlockedMsg('Eşleştirme sunucusuna (PeerJS) ulaşılamadı. İnternet bağlantını kontrol et ya da biraz sonra tekrar dene.')
@@ -467,7 +469,7 @@ function clientJoin(code, name, onOk, onErr, onStatus, spec, opt) {
     c.on('data', d => {
       if (NET.conn !== c) return;
       if (d && d.t === 'welcome') { if (done) return; done = true; NET.connecting = false; clearTimeout(to); NET.pendingFail = null; G.myId = d.id; NET.spec = !!d.spec; pakReset(); mgArm(peer); onOk(d); if (!d.spec) setTimeout(pakUploadSaved, 300); } // mgArm: ardıl olursam başkaları bana bağlanır (06g)
-      else if (d && d.t === 'deny') { NET.denyWhy = String(d.why || '').slice(0, 140); fail(d.why, 'deny:' + String(d.rj || '')); return; } // maçtayken: bağlantı kapanınca bu sebep gösterilir
+      else if (d && d.t === 'deny') { NET.denyWhy = String(d.why || '').slice(0, 140); fail(d.why, 'deny:' + String(d.rj || ''), d); return; } // maçtayken: bağlantı kapanınca bu sebep gösterilir
       clientRecv(d);
     });
     const onClose = () => {

@@ -269,7 +269,23 @@ function lvBadgeDraw(g, x, cy, h, lv) {
   g.restore();
   return w;
 }
-function lvBadge(x, cy, lv, h) { return lvBadgeDraw(ctx, x, cy, h || 15, lv); }
+/* HUD (skor tabloları, her kare): rozet seviye + boy + ölçek başına bir kez küçük tuvale çizilir, sonra yalnızca kopyalanır */
+const LVB = new Map();
+function lvBadge(x, cy, lv, h) {
+  h = h || 15;
+  const sc = HUD_DPR * HUD_K, s = String(lv | 0 || 1), key = s + '|' + h + '|' + sc;
+  let c = LVB.get(key);
+  if (!c) {
+    if (LVB.size > 200) LVB.clear();
+    const w = Math.max(h * 1.15, h * (0.42 + 0.36 * s.length)), p = 2; // p: kenar çizgisi / gölge payı
+    c = document.createElement('canvas'); c.width = Math.ceil((w + p * 2) * sc); c.height = Math.ceil((h + p * 2) * sc);
+    const g = c.getContext('2d'); g.scale(sc, sc); lvBadgeDraw(g, p, p + h / 2, h, lv | 0 || 1);
+    c._w = w; c._p = p; c._dw = c.width / sc; c._dh = c.height / sc;
+    LVB.set(key, c);
+  }
+  ctx.drawImage(c, x - c._p, cy - h / 2 - c._p, c._dw, c._dh);
+  return c._w;
+}
 
 Object.assign(EN_EXACT, {
   'İLERLEME': 'PROGRESS', '⭐ İLERLEME': '⭐ PROGRESS', 'GÖREVLER': 'MISSIONS', 'BATTLE PASS': 'BATTLE PASS', 'BAŞARIMLAR': 'ACHIEVEMENTS', 'İSTATİSTİK': 'STATS', '📊 İSTATİSTİK': '📊 STATS',

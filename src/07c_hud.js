@@ -954,41 +954,52 @@ function drawCrosshair(me, v) {
   }
   ctx.restore();
 }
+/* skor tabloları: telefonda üstteki düğme sırasının altından başlar, ekrana sığmazsa satırlar kısalır
+   n satır · top: panelin üstünden ilk satıra · pad: son satırdan sonra · rh0: normal satır yüksekliği */
+function sbFit(n, top, pad, rh0) {
+  const y0 = IS_TOUCH ? tT(46) + 4 : 4, av = H - y0 - 4;
+  const rh = Math.max(18, Math.min(rh0, Math.floor((av - top - pad) / Math.max(1, n)))), h = top + n * rh + pad;
+  return { rh, h, y: Math.max(y0, H / 2 - h / 2) };
+}
 function drawScoreboard(me) {
   if (dmOn() && S.arena) { dmBoard(me); return; } // deathmatch: tek sıralama (08l)
   if (S.tr) { trBoard(); return; } // poligon: istatistikler ve en iyi sonuçlar (08k)
   const mt = me ? me.team : 0, w = Math.min(820, W - 40), x = W / 2 - w / 2;
   const rows = S.players.slice().sort((a, b) => (a.team === mt ? 0 : 1) - (b.team === mt ? 0 : 1) || b.kills - a.kills);
-  const foot = sbFooter(), h = 70 + rows.length * 30 + 20 + (foot ? 22 : 0), y = H / 2 - h / 2;
+  const foot = IS_TOUCH ? '' : sbFooter(), fh = foot ? 22 : 0; // telefonda yer yok: OYUNCU AT ❚❚ menüsünde
+  let F = sbFit(rows.length, 66, 24 + fh, 30); const sm = F.rh < 30; // sığmıyor: başlık da sıkışır
+  if (sm) F = sbFit(rows.length, 56, 8 + fh, 30);
+  const { rh, h, y } = F, ty = sm ? 18 : 22, top = sm ? 56 : 66, bh = rh - 4;
   panel(x, y, w, h, 0.94);
   const sbt = rkOn() ? 'SKOR TABLOSU · DERECELİ' : 'SKOR TABLOSU'; // dereceli maç (08n)
-  txt(sbt, x + 20, y + 22, 18, rkOn() ? '#ffe27a' : PAL.white);
-  { const n = specCount(); if (n) { ctx.font = 'bold 18px ' + FONT; txt('👁 ' + n + ' İZLEYİCİ', x + 34 + ctx.measureText(tl(sbt)).width, y + 23, 12, '#b9c3cf'); } } // izleyici sayısı (06d)
-  txt(S.score[mt] + ' — ' + S.score[1 - mt], x + w - 20, y + 22, 18, PAL.gold, 'right');
-  const hd = sbHeader(mt); if (hd) txt(hd, x + w / 2 + 20, y + 22, 12, PAL.gold, 'center'); // kalan taktik mola + uzatma (08h)
+  txt(sbt, x + 20, y + ty, 18, rkOn() ? '#ffe27a' : PAL.white);
+  { const n = specCount(); if (n) { ctx.font = 'bold 18px ' + FONT; txt('👁 ' + n + ' İZLEYİCİ', x + 34 + ctx.measureText(tl(sbt)).width, y + ty + 1, 12, '#b9c3cf'); } } // izleyici sayısı (06d)
+  txt(S.score[mt] + ' — ' + S.score[1 - mt], x + w - 20, y + ty, 18, PAL.gold, 'right');
+  const hd = sbHeader(mt); if (hd) txt(hd, x + w / 2 + 20, y + ty, 12, PAL.gold, 'center'); // kalan taktik mola + uzatma (08h)
   if (foot) txt(foot, x + w / 2, y + h - 16, 11, PAL.dim, 'center', 'normal'); // oyuncu atma oylaması nereden açılır
   const cols = [['AJAN', 20], ['OYUNCU', 80], ['K', w - 330], ['Ö', w - 280], ['HASAR', w - 220], ['KREDİ', w - 140], ['ULTİ', w - 60]], png = NET.mode !== 'off';
   if (png) cols.push(['PİNG', w - 400]); // çok oyunculu: gecikme (08o)
-  for (const c of cols) txt(c[0], x + c[1], y + 50, 11, PAL.dim);
+  for (const c of cols) txt(c[0], x + c[1], y + top - 16, 11, PAL.dim);
   rows.forEach((p, i) => {
-    const ry = y + 66 + i * 30, ally = p.team === mt, ag = AGENTS[p.agent];
-    ctx.fillStyle = ally ? TC.aT : TC.eT; ctx.fillRect(x + 10, ry, w - 20, 26);
+    const ry = y + top + i * rh, cy = ry + bh / 2, ally = p.team === mt, ag = AGENTS[p.agent];
+    ctx.fillStyle = ally ? TC.aT : TC.eT; ctx.fillRect(x + 10, ry, w - 20, bh);
     ctx.save(); ctx.globalAlpha = p.alive ? 1 : 0.45;
-    circle(x + 34, ry + 13, 11, ag.color); txt(ag.icon, x + 34, ry + 14, 11, '#0b1016', 'center');
-    const nm = p.name + (p.isBot ? ' [BOT]' : '') + (p.id === G.myId ? '  (SEN)' : ''), ttl = titleName(p.ptl), ny = ttl ? ry + 9 : ry + 13; // unvan ismin altında (02l)
-    const lw = lvBadge(x + 80, ry + 13, p.plv, 16), nx0 = x + 80 + lw + 6 + rkBadge(x + 84 + lw, ry + 13, p, 18); // seviye (08m) + derece rozeti (08n)
+    circle(x + 34, cy, Math.min(11, bh / 2 - 1), ag.color); txt(ag.icon, x + 34, cy + 1, 11, '#0b1016', 'center');
+    const nm = p.name + (p.isBot ? ' [BOT]' : '') + (p.id === G.myId ? '  (SEN)' : ''), ttl = bh >= 22 && titleName(p.ptl), ny = ttl ? cy - 4 : cy; // unvan ismin altında (02l)
+    const lw = lvBadge(x + 80, cy, p.plv, 16), nx0 = x + 80 + lw + 6 + rkBadge(x + 84 + lw, cy, p, Math.min(18, bh)); // seviye (08m) + derece rozeti (08n)
     txt(nm, nx0, ny, 13, ally ? TC.a : TC.e);
-    if (ttl) txt(ttl, nx0, ry + 21, 9, 'rgba(245,196,81,0.85)', 'left', 'normal');
+    if (ttl) txt(ttl, nx0, cy + 8, 9, 'rgba(245,196,81,0.85)', 'left', 'normal');
     { const self = p.id === G.myId, vm = self ? !!VC.stream : !!p.vm, vt = self ? VC.talking : !!p.vt && (ally || (VC.in[p.id] && VC.in[p.id].g > 0.03));
       if (vm || vt) { ctx.font = 'bold 13px ' + FONT; const nx = nx0 + ctx.measureText(tl(nm)).width + 14; drawMic(nx, ny, vt ? (ally ? TC.a : TC.e) : 'rgba(236,232,225,0.35)', vt); } }
-    if (png) pingDraw(x + w - 400, ry + 13, p);
-    txt(String(p.kills), x + w - 330, ry + 13, 13, PAL.white);
-    txt(String(p.deaths), x + w - 280, ry + 13, 13, PAL.white);
-    txt(String(Math.round(p.dmg || 0)), x + w - 220, ry + 13, 13, PAL.white);
-    txt(ally ? '¤ ' + p.credits : '—', x + w - 140, ry + 13, 13, PAL.gold);
-    txt(p.ult + '/' + ag.x.pts, x + w - 60, ry + 13, 13, p.ult >= ag.x.pts ? PAL.gold : PAL.white);
+    if (png) pingDraw(x + w - 400, cy, p);
+    txt(String(p.kills), x + w - 330, cy, 13, PAL.white);
+    txt(String(p.deaths), x + w - 280, cy, 13, PAL.white);
+    txt(String(Math.round(p.dmg || 0)), x + w - 220, cy, 13, PAL.white);
+    txt(ally ? '¤ ' + p.credits : '—', x + w - 140, cy, 13, PAL.gold);
+    txt(p.ult + '/' + ag.x.pts, x + w - 60, cy, 13, p.ult >= ag.x.pts ? PAL.gold : PAL.white);
     ctx.restore();
   });
+  UIS.sbBox = [y, h]; // (testler: tablo ekrana sığıyor mu)
 }
 
 /* ---------------- SES YARDIMCILARI ---------------- */

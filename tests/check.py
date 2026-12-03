@@ -1405,7 +1405,7 @@ try:
     # ---------- 5c) çok oyunculu maç kuralları: harita oylaması, ajan yasaklama, oyuncu atma, teslim oylaması, uzatma eşitlemesi ----------
     errs = []
     ctx = b.new_context(viewport={'width': 760, 'height': 460})
-    H = page(ctx, 'KURAL-HOST', errs, 'KuralHost'); C = page(ctx, 'KURAL-İST1', errs, 'KuralMisafir'); D = page(ctx, 'KURAL-İST2', errs, 'KuralUcuncu')
+    H = page(ctx, 'KURAL-HOST', errs, 'KuralHost'); C = page(ctx, 'KURAL-İST1', errs, 'KuralMisafir'); D = page(ctx, 'KURAL-İST2', errs, 'KuralUcuncu'); E = page(ctx, 'KURAL-İST3', errs, 'KuralDorduncu')
     try:
         bad = []
         H.click('#btnPlay'); H.click('#btnHost')
@@ -1425,47 +1425,59 @@ try:
         if tie != [[1, 2], H.evaluate("() => MAPS.length")]: bad.append(f'oy eşitliği / oy yoksa rastgele harita {tie}')
         D.click('#btnPlay'); D.click('#btnJoin'); D.fill('#inCode', code); D.click('#btnConnect')
         if not until(D, "() => UI.screen==='scr-lobby' && mvCounts(NET.lobby)[3] === 2", 80): raise Exception('2. istemci katılamadı / oyları görmüyor')
-        # 1. istemci host'un takımına (teslim testi için), AJAN YASAKLAMA açık
-        H.evaluate("() => { NET.lobby.players.find(p => p.id === 'p1').team = 0; NET.lobby.players.find(p => p.id === 'p2').team = 1; broadcastLobby(); }")
+        E.click('#btnPlay'); E.click('#btnJoin'); E.fill('#inCode', code); E.click('#btnConnect')
+        if not until(E, "() => UI.screen==='scr-lobby' && NET.lobby.players.length === 4", 80): raise Exception('3. istemci katılamadı')
+        # 1. ve 3. istemci host'un takımına (atma + teslim testi için: 3 insan), 2. istemci rakip; AJAN YASAKLAMA açık
+        H.evaluate("() => { NET.lobby.players.find(p => p.id === 'p1').team = 0; NET.lobby.players.find(p => p.id === 'p2').team = 1; NET.lobby.players.find(p => p.id === 'p3').team = 0; broadcastLobby(); }")
         H.check('#lbBan'); H.select_option('#lbSize', '3'); H.wait_for_timeout(500)
         if not C.evaluate("() => NET.lobby.cfg.ban === true && $('lbBan').checked && $('lbBan').disabled"): bad.append('istemci ajan yasaklama ayarını görmüyor')
         H.click('#btnLobbyStart')
         if not until(D, "() => UI.screen==='scr-select' && NET.sel && NET.sel.ph === 'ban'", 40): raise Exception('yasaklama evresi istemcide başlamadı')
-        # AJAN YASAKLAMA: takım 0'ın iki insanı vex, takım 1 ignis · yasaklılar seçilemez
+        # AJAN YASAKLAMA: takım 0'ın üç insanı vex, takım 1 ignis · yasaklılar seçilemez · nesne alanı ('constructor') ajan sayılmaz
         pv = [D.evaluate("() => padList($('scr-select')).filter(e => e.classList.contains('agent')).length")]
-        H.click('.agent[data-id="vex"]'); C.click('.agent[data-id="vex"]'); D.click('.agent[data-id="ignis"]')
-        until(H, "() => NET.sel && NET.sel.bv.p1 === 'vex' && NET.sel.bv.p2 === 'ignis'", 20)
+        D.evaluate("() => { netSend(NET.conn, { t: 'ban', agent: 'constructor' }); netSend(NET.conn, { t: 'ban', agent: 'toString' }); }"); D.wait_for_timeout(400)
+        evil = [H.evaluate("() => NET.sel.bv.p2 === undefined")]
+        H.click('.agent[data-id="vex"]'); C.click('.agent[data-id="vex"]'); E.click('.agent[data-id="vex"]'); D.click('.agent[data-id="ignis"]')
+        until(H, "() => NET.sel && NET.sel.bv.p1 === 'vex' && NET.sel.bv.p3 === 'vex' && NET.sel.bv.p2 === 'ignis'", 20)
         bv = C.evaluate("() => document.querySelector('.agent[data-id=\"vex\"] .bc').textContent")
-        H.click('#btnLock'); C.click('#btnLock'); D.click('#btnLock')
+        H.click('#btnLock'); C.click('#btnLock'); D.click('#btnLock'); E.click('#btnLock')
         if not until(D, "() => NET.sel && NET.sel.ph === 'pick' && NET.sel.bans", 30): raise Exception('yasaklama evresi bitmedi')
         bn = D.evaluate("() => [NET.sel.bans, NET.sel.cfg.map, [...document.querySelectorAll('#selGrid .agent.banned')].map(e => e.dataset.id).sort()]")
         pv.append(D.evaluate("() => padList($('scr-select')).filter(e => e.classList.contains('agent')).length"))
         if pv != [10, 8]: bad.append(f'oyun kolu: yasak evresinde 10, seçimde yasaklılar hariç 8 ajana ulaşmalı {pv}')
-        D.evaluate("() => netSend(NET.conn, { t: 'pick', agent: 'ignis' })"); D.wait_for_timeout(400)
-        if bv != '✕2' or bn[0] != ['vex', 'ignis'] or bn[1] != 3 or bn[2] != ['ignis', 'vex'] or H.evaluate("() => NET.sel.picks.p2 || null"): bad.append(f'ajan yasaklama çok oyunculu {bv} {bn}')
+        D.evaluate("() => { netSend(NET.conn, { t: 'pick', agent: 'ignis' }); netSend(NET.conn, { t: 'pick', agent: 'constructor' }); netSend(NET.conn, { t: 'pick', agent: '__proto__' }); }"); D.wait_for_timeout(400)
+        evil.append(H.evaluate("() => NET.sel.picks.p2 === undefined"))
+        if bv != '✕3' or bn[0] != ['vex', 'ignis'] or bn[1] != 3 or bn[2] != ['ignis', 'vex'] or evil != [True, True]: bad.append(f'ajan yasaklama çok oyunculu {bv} {bn} · yasaklı / geçersiz ajan reddi {evil}')
         H.click('.agent[data-id="mist"]'); H.wait_for_timeout(150); H.click('#btnLock')
         C.click('.agent[data-id="chrono"]'); C.wait_for_timeout(150); C.click('#btnLock')
         D.click('.agent[data-id="terra"]'); D.wait_for_timeout(150); D.click('#btnLock')
-        if not until(D, "() => !!(G.running && S && S.pmap.h)", 80): raise Exception('maç istemcide başlamadı')
+        E.click('.agent[data-id="pulse"]'); E.wait_for_timeout(150); E.click('#btnLock')
+        if not until(D, "() => !!(G.running && S && S.pmap.h)", 80) or not until(E, "() => !!(G.running && S && S.pmap.h)", 80): raise Exception('maç istemcide başlamadı')
         ag = H.evaluate("() => [CUR_MAP, S.players.length, S.players.filter(p => ['vex', 'ignis'].includes(p.agent)).length]")
         if ag != [3, 6, 0] or C.evaluate("() => CUR_MAP") != 3: bad.append(f'oylanan harita oynanmadı / yasaklı ajan alındı {ag}')
         H.evaluate("() => { cineStop(false); S.phase = 'live'; S.phaseT = 200; S.round = 5; }")
-        for X in (C, D): X.evaluate("() => { cineStop(false); if (UI.pauseOpen) togglePause(false); }")
+        for X in (C, D, E): X.evaluate("() => { cineStop(false); if (UI.pauseOpen) togglePause(false); }")
         H.wait_for_timeout(400)
-        # OYUNCU ATMA (3 kişilik oda): host atılamaz · 1. istemci menüden 2. istemciyi oylamaya koyar → host EVET (K) → atılır, yerine bot
+        # OYUNCU ATMA (CS gibi): host atılamaz · rakip atılamaz (listede yok, istek reddedilir) · 1. istemci takım arkadaşını (3. istemci) oylamaya koyar,
+        # seçmenler hedefin takımındaki diğer insanlar (host + 1. istemci) → host EVET (K) → atılır, yerine bot · sonra takımda tek seçmen kalır: atma yok
         H.bring_to_front()
-        C.evaluate("() => rulesAct('vkick', { id: 'h' })"); C.wait_for_timeout(400)
+        C.evaluate("() => rulesAct('vkick', { id: 'h' })"); C.evaluate("() => rulesAct('vkick', { id: 'p2' })"); D.evaluate("() => rulesAct('vkick', { id: 'p1' })"); C.wait_for_timeout(500)
         hk = H.evaluate("() => !!S.vote")
+        dk = D.evaluate("() => [kickTargets(S.pmap[G.myId]).length, $('pmKick').classList.contains('hidden') || !UI.pauseOpen]")
         C.evaluate("() => togglePause(true)"); C.wait_for_timeout(300)
         kl = C.evaluate("() => [...document.querySelectorAll('#pmKickL button')].map(b => b.dataset.id)")
-        C.click('#pmKickL button[data-id="p2"]')
+        C.click('#pmKickL button[data-id="p3"]')
         kv = until(H, "() => S.vote && S.vote.k === 'kick' && !$('voteBox').classList.contains('hidden') && $('voteS').textContent.includes('1/2')", 20)
         kd = H.evaluate("() => [S.vote && S.vote.tgt, S.vote && S.vote.el, $('voteT').textContent]")
+        ke = until(E, "() => !!S.vote && myVote() && !myVote().el && S.vote.tgt === G.myId", 20) and D.evaluate("() => !!S.vote && myVote() && !myVote().el") # hedef oy veremez · rakip de
         H.keyboard.press('KeyK')
-        kp = until(H, "() => !S.vote && S.pmap.p2.isBot && S.pmap.p2.ctrl === 'bot' && !NET.conns.p2", 30)
-        kc = until(D, "() => UI.screen === 'scr-menu' && NET.mode === 'off' && [...document.querySelectorAll('#toasts .toast')].some(t => t.textContent.includes('oylamasıyla'))", 30)
+        kp = until(H, "() => !S.vote && S.pmap.p3.isBot && S.pmap.p3.ctrl === 'bot' && !NET.conns.p3", 30)
+        kc = until(E, "() => UI.screen === 'scr-menu' && NET.mode === 'off' && [...document.querySelectorAll('#toasts .toast')].some(t => t.textContent.includes('oylamasıyla'))", 30)
         C.evaluate("() => togglePause(false)")
-        if hk or kl != ['p2'] or not kv or kd[:2] != ['p2', ['h', 'p1']] or not kp or not kc: bad.append(f'oyuncu atma oylaması: host oylanmamalı {hk}, liste {kl}, oylama {kv} {kd}, atıldı {kp}, istemci menüde {kc}')
+        H.evaluate("() => { for (const p of S.players) p._kickT = 0; }"); H.evaluate("() => rulesAct('vkick', { id: 'p1' })"); H.wait_for_timeout(300)
+        k1 = [H.evaluate("() => [!!S.vote, kickTargets(S.pmap.h).length, kickVoters(S.pmap.p1).length]"), C.evaluate("() => kickTargets(S.pmap[G.myId]).length")]
+        if hk or dk != [0, True] or kl != ['p3'] or not kv or kd[:2] != ['p3', ['h', 'p1']] or not ke or not kp or not kc or k1 != [[False, 0, 1], 0]:
+            bad.append(f'oyuncu atma oylaması: host / rakip oylanmamalı {hk} {dk}, liste {kl}, oylama {kv} {kd} hedef/rakip oy veremez {ke}, atıldı {kp}, istemci menüde {kc}, tek seçmenli takımda atma yok {k1}')
         # TESLİM (aynı takımda 2 insan): HAYIR → red · süre dolar → red · EVET → maç biter, iki tarafta da doğru maç sonu
         H.bring_to_front() # oylama kutusu çizim döngüsünde güncellenir (arka plandaki sekmede rAF durur)
         C.keyboard.press('KeyU'); C.wait_for_timeout(60); C.keyboard.press('KeyU')
@@ -1487,7 +1499,7 @@ try:
         if not s1 or s1c != [['h', 'p1'], ['p1']] or not s2 or not s3 or not s4 or s4r != [['over', 1, 0], ['over', 1, 0, 'BOZGUN', 'TAKIMIN TESLİM OLDU']]:
             bad.append(f'çok oyunculu teslim oylaması: başladı {s1} {s1c}, HAYIR {s2}, süre {s3}, maç sonu {s4} {s4r}')
         if bad: fail('çok oyunculu maç kuralları: ' + ' · '.join(bad))
-        else: ok('çok oyunculu maç kuralları: harita oylaması (canlı sayılar, en çok oy, eşitlik rastgele), ajan yasaklama (takım oyu, yasaklıyı kimse alamıyor), oyuncu atma (host atılamaz, çoğunluk, bot devralır, atılan menüye döner), teslim (HAYIR / süre / EVET, iki tarafta maç sonu)')
+        else: ok('çok oyunculu maç kuralları: harita oylaması (canlı sayılar, en çok oy, eşitlik rastgele), ajan yasaklama (takım oyu, yasaklıyı kimse alamıyor), geçersiz ajan kimliği reddi, oyuncu atma (yalnızca takım arkadaşı, rakip / host atılamaz, hedefin takımı oy verir, çoğunluk, bot devralır, atılan menüye döner, tek seçmenli takımda atma yok), teslim (HAYIR / süre / EVET, iki tarafta maç sonu)')
     except Exception as e: fail('çok oyunculu maç kuralları: ' + str(e)[:300])
     report_errs(errs, 'çok oyunculu maç kuralları')
     ctx.close()
@@ -1810,8 +1822,11 @@ try:
         for X in (C, D): X.evaluate("() => { cineStop(false); if (UI.pauseOpen) togglePause(false); }")
         H.wait_for_timeout(400)
         c0, d0, h0 = C.evaluate("() => [rkData().r, rkData().n]"), D.evaluate("() => rkData().pend"), H.evaluate("() => rkData().pend")
-        C.evaluate(f"() => rulesAct('vkick', {{ id: '{did}' }})")
-        until(H, "() => !!S.vote", 20); H.evaluate("() => hostVote(S.pmap.h, true)")
+        # atma oylaması: rakip (host → C) atılamaz, takımında tek seçmen kalan (C → D) atma açamaz — dereceli 1'e 1 kötüye kullanım yok
+        H.evaluate(f"() => rulesAct('vkick', {{ id: '{cid}' }})"); C.evaluate(f"() => rulesAct('vkick', {{ id: '{did}' }})"); C.wait_for_timeout(500)
+        kv0 = [H.evaluate("() => !!S.vote"), C.evaluate("() => kickTargets(S.pmap[G.myId]).length"), H.evaluate("() => kickTargets(S.pmap.h).length")]
+        if kv0 != [False, 0, 0]: bad.append(f'dereceli: rakip / tek seçmenli takımda atma oylaması açıldı {kv0}')
+        H.evaluate(f"() => kickByVote('{did}')") # (geçmiş bir oylama gibi) atılan: dereceli yenilgi
         D.bring_to_front()
         kd = until(D, "() => UI.screen === 'scr-menu' && NET.mode === 'off' && rkData().h[0].r === 'k'", 40)
         kr = D.evaluate("() => { const R = rkData(); return [R.pend, R.h[0].c, R.r, R.q, R.l]; }")
@@ -1934,8 +1949,7 @@ try:
         if not ov or not ab or not ah: bad.append(f'kendiliğinden yeniden bağlanma: ekran {ov}, döndü {ab}, host {ah}')
         # 4) oylamayla atılan geri dönemez (eski kaydı geri koysa da)
         drec = D.evaluate("() => localStorage.getItem('spk_rejoin')")
-        C2.evaluate(f"() => rulesAct('vkick', {{ id: '{did}' }})")
-        until(H, "() => !!S.vote", 20); H.evaluate("() => hostVote(S.pmap.h, true)")
+        H.evaluate(f"() => kickByVote('{did}')") # (geçmiş bir oylama gibi)
         kd = until(D, "() => UI.screen === 'scr-menu' && NET.mode === 'off' && !localStorage.getItem('spk_rejoin') && $('rjBan').classList.contains('hidden')", 40)
         D.evaluate("(r) => { localStorage.setItem('spk_rejoin', r); rjMenu(); }", drec)
         kb = D.evaluate("() => !$('rjBan').classList.contains('hidden')")

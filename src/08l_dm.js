@@ -34,8 +34,8 @@ function dmTopBar(me) {
 /* skor tablosu: tek sıralama */
 function dmBoard(me) {
   const r = dmRank(), kl = (S.arena && S.arena.kl) || DM_KILLS, w = Math.min(720, W - 40), x = W / 2 - w / 2;
-  const sm = H < 520, rh = sm ? 26 : 30, top = sm ? 58 : 70; // telefonda 10 oyuncu sığsın
-  const foot = sbFooter(), h = top + r.length * rh + (sm ? 10 : 20) + (foot ? 22 : 0), y = Math.max(4, H / 2 - h / 2);
+  const sm = H < 520, top = sm ? 58 : 70; // telefonda 10 oyuncu sığsın
+  const foot = IS_TOUCH ? '' : sbFooter(), { rh, h, y } = sbFit(r.length, top, (sm ? 10 : 20) + (foot ? 22 : 0), sm ? 26 : 30); // üst düğme sırasının altında (07c) · telefonda OYUNCU AT ❚❚ menüsünde
   panel(x, y, w, h, 0.94);
   txt('DEATHMATCH · SIRALAMA', x + 20, y + 22, 18, PAL.white);
   { const n = specCount(); if (n) txt('👁 ' + n + ' İZLEYİCİ', x + w / 2 + 40, y + 23, 12, '#b9c3cf'); }
@@ -61,6 +61,7 @@ function dmBoard(me) {
     txt(String(Math.round(p.dmg || 0)), x + w - 120, cy, 13, PAL.white);
     ctx.restore();
   });
+  UIS.sbBox = [y, h];
 }
 /* maç sonu: sıralama + MVP · dönüş: { place, res (gems türü), draw } */
 function dmShowEnd(me) {
@@ -109,6 +110,6 @@ Object.assign(EN_FRAG, {
   'Herkes herkese karşı · ilk ': 'Free for all · first to ', ' öldürme kazanır': ' kills wins', 'HERKES HERKESE KARŞI · İLK ': 'FREE FOR ALL · FIRST TO ', ' ÖLDÜRME KAZANIR': ' KILLS WINS',
   'Mod: DEATHMATCH · herkes herkese karşı · ': 'Mode: DEATHMATCH · free for all · ', ' ÖLDÜRMEYE ULAŞTI': ' KILLS REACHED',
   'ÖLDÜN — ': 'YOU DIED — ', // ölüm paneli: öldürenin adı (07c)
-  ' ÖLDÜRME': ' KILLS' // ' ÖLDÜ' (öldü → died) parçasından uzun olduğu için önce eşleşir
+  ' ÖLDÜRME': ' KILLS'
 });
 EN_RULES.push([/^(.+) KAZANDI$/, '$1 WINS'], [/^(\d+) oyuncu$/, '$1 players'], [/^İLK (\d+) KILLS$/, 'FIRST TO $1 KILLS'], [/^(\d+) KILLS REACHED$/, 'REACHED $1 KILLS']);

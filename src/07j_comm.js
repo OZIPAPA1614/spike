@@ -43,6 +43,7 @@ function commPenFx(pn, col) {
 const _cmR = new Array(9);
 function sprayTex(id) { return COMM.tex[id] || (COMM.tex[id] = mkTex(sprayCanvas(id), false)); }
 function commDraw3D(me, v, t, dt) {
+  if (!COMM.pings.size && !COMM.holes.length && !(S.sprays && S.sprays.length)) return; // çoğu karede çizilecek bir şey yok
   for (const [id, pg] of COMM.pings) {
     pg.t -= dt; if (pg.t <= 0) { COMM.pings.delete(id); continue; }
     const c = pingRGB(pg.ty), d = Math.hypot(pg.x - GLX.cam[0], pg.y - GLX.cam[2]), s = 10 + d * 0.014; // uzaktan da görünsün

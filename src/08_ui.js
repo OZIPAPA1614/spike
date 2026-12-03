@@ -719,7 +719,7 @@ function togglePause(force, noRelock) {
   if (open) unlockPointer(); else if (was && !noRelock && G.running) lockPointer();
   MOUSE.down = false;
   if (G.mode === 'sp') G.paused = open;
-  if (open) { uiFFBtn(); pmRefresh(true); camBtnLabel(); RK.qArm = -1e9; rkPauseUi(); } // maç kuralları bölümü (08h) · KAMERA düğmesi (08i) · dereceli çıkış uyarısı (08n)
+  if (open) { uiFFBtn(); pmRefresh(true); camBtnLabel(); commPauseBtn(); RK.qArm = -1e9; rkPauseUi(); } // maç kuralları bölümü (08h) · KAMERA, TELSİZ / EMOTE düğmeleri (08i) · dereceli çıkış uyarısı (08n)
   $('pauseNote').textContent = G.mode === 'sp' ? 'Oyun duraklatıldı.' : 'Çok oyunculu modda maç arkada devam ediyor!';
   UI.overlay = UI.pauseOpen || UI.buyOpen || !!UI.setOpen;
   syncCursor();
@@ -1113,3 +1113,12 @@ function startBgTicker() {
   });
 }
 window.addEventListener('DOMContentLoaded', () => splashStart(() => { uiInit(); startBgTicker(); })); // açılış ekranı (07f) çizildikten sonra yükle
+
+/* İngilizce: lobi bağlantı ipucu, oda bulunamadı notu, mağaza (satın alma) silah satırı "Tüfek · 40 hasar · 9.75/sn · 25 mermi" */
+Object.assign(EN_EXACT, { 'Bağlantı ayarları': 'Connection settings' });
+Object.assign(EN_FRAG, {
+  ' Arkadaşın farklı ağdan bağlanamıyorsa ': ' If a friend on another network cannot connect: ',
+  ' (Host telefondaysa kodu paylaşırken oyunu arka planda bırakmasın.)': ' (If the host is on a phone, they should keep the game open while sharing the code.)'
+});
+EN_RULES.push([/^(?:([^·]+) · )?(TEK ATAR|\d+ dmg)( · [\d.]+\/s · \d+) mermi$/, (m, t, d, r) => (t ? (EN_EXACT[t] || t) + ' · ' : '') + (d === 'TEK ATAR' ? 'ONE-SHOT' : d) + r + ' rounds']);
+try { _EN_RE = null; _EN_CACHE.clear(); } catch (e) { }

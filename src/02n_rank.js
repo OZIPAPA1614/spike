@@ -96,13 +96,16 @@ function rkApply(res, c, id) {
 /* maç sonu (host 'rkr' olayı, 06e): yalnızca bu cihazda bekleyen maça bir kez uygulanır */
 function rkEvent(ev) {
   if (!ev || !ev.d || typeof ev.d !== 'object' || !SHOP.prof) return;
-  const R = rkData(), v = ev.d[G.myId];
-  if (!Array.isArray(v) || !R.pend || R.pend.i !== ev.i) return;
+  if (rkRow(ev.i, ev.d[G.myId]) && typeof rkEndRender === 'function') rkEndRender();
+}
+/* host'un hesapladığı satır v = [sonuç, puan] → bekleyen maç i'ye (yoksa / başka maçsa null) · geri dönüş reddinde de (06f) */
+function rkRow(i, v) {
+  const R = rkData();
+  if (!Array.isArray(v) || !R.pend || R.pend.i !== i) return null;
   const res = v[0] === 'w' || v[0] === 'd' ? v[0] : 'l';
   let c = Math.round(+v[1] || 0);
   c = res === 'w' ? clamp(c, RK_WMIN, 120) : res === 'l' ? clamp(c, -120, -1) : clamp(c, -60, 60);
-  rkApply(res, c, ev.i);
-  if (typeof rkEndRender === 'function') rkEndRender();
+  return rkApply(res, c, i);
 }
 
 /* ---------- BEKLEYEN MAÇ (6. aşamada yeniden katılma / host göçü buraya bağlanır) ---------- */

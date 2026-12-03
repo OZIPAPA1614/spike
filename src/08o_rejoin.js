@@ -17,12 +17,12 @@ const RJ_MODE = { bomb: 'KLASİK', gg: 'SİLAH YARIŞI', sn: 'SÜPERNOVA', dm: '
 /* ana menü bandı */
 function rjMenu() {
   const ban = $('rjBan'); if (!ban) return;
-  let r = RJ.rec || rjLoad();
+  let r; try { localStorage.getItem('spk_rejoin'); r = rjLoad(); } catch (e) { r = RJ.rec; } // kayıt ortak (localStorage): diğer sekmenin tazelemesi / silmesi de görünür
   if (r && !rjValid(r)) { // süre doldu: kayıt silinir, dereceli bekleyen maç artık yenilgi (02n)
     rjClear(); r = null;
     try { rkPendCheck(false); } catch (e) { }
   }
-  const show = !!r && !G.running && NET.mode === 'off' && !RJ.go;
+  const show = !!r && !G.running && NET.mode === 'off' && !RJ.go && !rjOtherTab(r); // aynı maç başka sekmede sürüyorsa gizli (o sekme kapanınca / ~6 sn tazelenmezse görünür)
   ban.classList.toggle('hidden', !show);
   document.body.classList.toggle('rjon', show);
   if (!show) return;

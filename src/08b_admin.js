@@ -113,3 +113,5 @@ function admInit() {
   $('admNick').addEventListener('keydown', e => { if (e.key === 'Enter') $('admAmt').focus(); });
   admVis(); setInterval(admVis, 1000);
 }
+// ' şarj' parçası "şarjör"ü bozmasın (02e)
+Object.assign(EN_EXACT, { 'MERMİ +100 · şarjör dolu': 'AMMO +100 · magazine full', 'Elinde mermili silah yok': 'No weapon with ammo in hand' });
