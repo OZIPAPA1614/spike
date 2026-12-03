@@ -75,10 +75,8 @@ function pingDraw(x, cy, p) {
   txt(v + ' ms', x + 19, cy, 11, col, 'left', 'normal');
 }
 function pingHtml(id) {
-  const v = pingOf(id); if (v < 0) return '';
-  if (v === 0) return '';
-  const q = pingQ(v), c = q >= 3 ? 'g' : q === 2 ? 'm' : 'b';
-  return '<i class="pb q' + q + '"><i></i><i></i><i></i><i></i></i><b>' + v + ' ms</b>' + '<u class="' + c + '"></u>';
+  const v = pingOf(id); if (v <= 0) return ''; // bilinmiyor / host
+  return '<i class="pb q' + pingQ(v) + '"><i></i><i></i><i></i><i></i></i><b>' + v + ' ms</b>';
 }
 /* lobi satırı (uiRenderLobby) */
 function pingSlot(d, p) {
@@ -140,7 +138,6 @@ Object.assign(EN_EXACT, {
   'BAĞLANTI KOPTU': 'CONNECTION LOST', 'MAÇA GERİ DÖNÜLÜYOR': 'REJOINING MATCH', 'İPTAL': 'CANCEL',
   'Maç sürüyor — bu sırada senin yerine bot oynuyor. Bağlanınca kaldığın yerden devam edersin.': 'The match is still running — a bot plays for you meanwhile. Once connected you continue where you left off.',
   'Maçtan koptun — ana menüdeki MAÇA GERİ DÖN ile maça dönebilirsin.': 'You dropped out of the match — use REJOIN MATCH in the main menu to return.',
-  'Eşleştirme sunucusuna bağlanılıyor…': 'Connecting to the matchmaking server…',
   'ÇOK OYUNCULU': 'MULTIPLAYER', 'BÖLGE': 'REGION', 'Otomatik': 'Automatic', 'PİNG': 'PING',
   'Açık sunucu ararken önce kendi bölgendeki odalar seçilir, sonra gecikmesi (ping) en düşük olana girilir. Otomatik: cihazının saat diliminden bulunur.': 'When searching for a public server, rooms in your own region are picked first, then you join the one with the lowest latency (ping). Automatic: detected from your device\'s time zone.'
 });

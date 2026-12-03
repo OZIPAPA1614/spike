@@ -533,7 +533,7 @@ function clientLost() {
   if (G.running) rkNetLost(!!why); // DERECELİ: atıldıysan yenilgi, host gittiyse maç iptal (06e)
   NET.mode = 'off'; // kapanırken gelen 'close' olayı clientLost'u ikinci kez çalıştırmasın (çift bildirim)
   netShutdown(true);
-  uiBackToMenu(why || (NET.hostBye ? 'Host odadan ayrıldı.' : 'Host ile bağlantı koptu.'));
+  uiBackToMenu(why || (NET.hostBye ? (G.running ? 'Host oyundan ayrıldı — maç bitti.' : 'Host odadan ayrıldı.') : 'Host ile bağlantı koptu.'));
 }
 function clientRecv(d) {
   if (!d || typeof d !== 'object') return;

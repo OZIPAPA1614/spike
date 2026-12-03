@@ -19,7 +19,7 @@
    6b (HOST GÖÇÜ) İÇİN KANCALAR: rjTarget() yeniden bağlanma hedefi (oda kodu + eş kimliği), rjSetTarget() onu değiştirir;
      hostByeMsg() host ayrılırken istemcilere giden mesaj; rjCanAuto() bağlantı kopunca yeniden denenip denenmeyeceği.
    ===================================================================== */
-const RJ_MAX = 45 * 60e3, RJ_AUTO = 60e3, RJ_NF = 5;
+const RJ_MAX = 45 * 60e3, RJ_AUTO = 60e3, RJ_NF = 3;
 const RJ = { tok: null, rec: null, peer: '', auto: null, go: null, keep: false, back: false };
 
 /* ---------- ORTAK ---------- */
@@ -115,7 +115,7 @@ function rjLoad() {
   try { const r = JSON.parse(localStorage.getItem('spk_rejoin') || 'null'); return r && typeof r === 'object' && r.m && r.k && r.c && r.id ? r : null; } catch (e) { return null; }
 }
 /* hâlâ geri dönülebilir mi: son görülmeden 45 dk ve tahmini maç sonu geçmedi */
-function rjValid(r, now) { now = now || Date.now(); const t = +r.t || 0; return !!r && now - t < RJ_MAX && now < (+r.e || 0) && now > t - 60e3; }
+function rjValid(r, now) { if (!r) return false; now = now || Date.now(); const t = +r.t || 0; return now - t < RJ_MAX && now < (+r.e || 0) && now > t - 60e3; }
 /* dereceli bekleyen maç (02n rkPendCheck): bu maç sürüyor olabilir → henüz yenilgi sayma */
 function rjHold(id) { const r = rjLoad(); return !!(r && id && r.rk === id && rjValid(r)); }
 /* maçın kalan süresi için cömert tahmin (ms) */
@@ -171,7 +171,7 @@ function rjCanAuto() {
   return !!(G.running && S && G.mode === 'client' && !NET.spec && S.phase !== 'over' && !NET.hostBye && RJ.tok && RJ.rec && G.cfg && RJ.tok.m === G.cfg.mid);
 }
 function rjAutoStart() {
-  const A = RJ.auto || (RJ.auto = { t0: performance.now(), n: 0, nf: 0, busy: false, timer: 0 });
+  const A = RJ.auto || (RJ.auto = { t0: performance.now(), n: 0, nf: 0, net: 0, busy: false, timer: 0 });
   clearTimeout(A.timer); A.busy = false;
   NET.mode = 'off'; netShutdown(true); // eski bağlantı (host'a "ayrıldım" denmez)
   LOCALFIRE.pend = false; MOUSE.down = false;
@@ -182,7 +182,10 @@ function rjAutoStart() {
 function rjAutoTry() {
   const A = RJ.auto; if (!A || A.busy) return;
   if (!G.running) { rjAutoStop(); return; }
-  if (performance.now() - A.t0 > RJ_AUTO) { rjAutoEnd('Yeniden bağlanılamadı — ana menüdeki MAÇA GERİ DÖN ile tekrar deneyebilirsin.'); return; }
+  if (performance.now() - A.t0 > RJ_AUTO) { // süre doldu: oda hiç bulunamadıysa host oyunu kapatmıştır (maç bitti), yoksa ana menüden yine dönülebilir
+    if (A.nf >= RJ_NF && !A.net) rjHostGone(); else rjAutoEnd('Yeniden bağlanılamadı — ana menüdeki MAÇA GERİ DÖN ile tekrar deneyebilirsin.');
+    return;
+  }
   const T = rjTarget(), r = RJ.rec || rjLoad(); if (!T || !r) { rjAutoEnd('Host ile bağlantı koptu.'); return; }
   A.busy = true; A.n++; A.ok = false;
   if (typeof rjOvRender === 'function') rjOvRender();
@@ -191,8 +194,7 @@ function rjAutoTry() {
       if (RJ.auto !== A) return;
       A.busy = false;
       if (code && code.indexOf('deny:') === 0) { rjDenied(code.slice(5), msg, true); return; }
-      A.nf = code === 'nf' ? A.nf + 1 : 0;
-      if (A.nf >= RJ_NF) { rjHostGone(); return; } // oda defalarca bulunamadı: host oyunu kapatmış
+      if (code === 'nf') A.nf++; else A.net++; // oda bulunamadı (host'un sunucu bağlantısı yok) · ağ / zaman aşımı
       A.timer = setTimeout(rjAutoTry, 2500);
     }, st => { if (RJ.auto === A && typeof rjOvStatus === 'function') rjOvStatus(st); }, false, { rj: rjHello(), peer: T.peer, quick: true });
 }
@@ -204,7 +206,7 @@ function rjAutoEnd(msg) {
   if (NET.mode !== 'off') netShutdown(true);
   uiBackToMenu(msg);
 }
-/* host oyunu kapatmış (oda bulunamıyor): maç bitti, dereceli puan değişmez */
+/* host oyunu kapatmış (~1 dk boyunca oda hiç bulunamadı, kendi bağlantımız sağlam): maç bitti, dereceli puan değişmez */
 function rjHostGone() {
   rjAutoStop();
   if (G.running) rkNetLost(false);
@@ -221,6 +223,9 @@ function rjDenied(code, msg, inGame) {
   if (inGame) { rjAutoStop(); if (NET.mode !== 'off') netShutdown(true); uiBackToMenu(why); }
   else { RJ.go = null; if (typeof rjOvHide === 'function') rjOvHide(); uiToast(why, true); }
 }
+
+/* host sekmeyi kapatırsa / sayfadan çıkarsa istemcilere son bir 'bye' (gidebilirse): yeniden denemezler, dereceli iptal */
+window.addEventListener('pagehide', () => { try { if (NET.mode === 'host') for (const id in NET.conns) netSend(NET.conns[id], hostByeMsg()); } catch (e) { } });
 
 /* ---------- ANA MENÜDEN: MAÇA GERİ DÖN ---------- */
 function rjGo() {
@@ -264,7 +269,8 @@ function rjStarted() {
 /* uiEndGame: bilerek çıkış / maç sonu / atılma → kayıt silinir (vazgeç / süre dolduysa kalır) */
 function rjEnd() {
   if (RJ.auto) rjAutoStop();
-  if (!RJ.keep && G.mode === 'client') rjClear();
+  if (RJ.go) { RJ.go = null; if (typeof rjOvHide === 'function') rjOvHide(); }
+  if (!RJ.keep && G.running && G.mode === 'client') rjClear(); // yalnızca gerçekten oynanan maç kapanırken
   RJ.keep = false; RJ.back = false;
 }
 
@@ -280,6 +286,7 @@ Object.assign(EN_EXACT, {
   'Bağlandı — maç yükleniyor…': 'Connected — loading the match…', 'Maça geri döndün!': 'You are back in the match!'
 });
 Object.assign(EN_FRAG, {
-  ' BAĞLANTISI KOPTU — BOT OYNUYOR': ' LOST CONNECTION — A BOT IS PLAYING', ' GERİ DÖNDÜ': ' IS BACK', ' maça geri döndü': ' is back in the match'
+  ' BAĞLANTISI KOPTU — BOT OYNUYOR': ' LOST CONNECTION — A BOT IS PLAYING', ' GERİ DÖNDÜ': ' IS BACK', ' maça geri döndü': ' is back in the match',
+  'Oda henüz bulunamadı, tekrar deneniyor… (': 'Room not found yet, retrying… ('
 });
 try { _EN_RE = null; _EN_CACHE.clear(); } catch (e) { }
