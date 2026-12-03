@@ -14,7 +14,8 @@ Kullanım (depo kökünden):  python3 tests/check.py [--quick]
   4i) ATIŞ POLİGONU (isabet / kafa / doğruluk, REFLEKS, 30 HEDEF + rekor, sınırsız mermi, menüden silah, kol, telefon) ve DEATHMATCH (tek oyunculu)
   5) Çok oyunculu: yerel eşleştirme sunucusuyla host + istemci (oda, katılma, maç, hareket, sohbet, ses) + PARKUR eşitlemesi
      + maç kuralları + iletişim (kart / unvan eşitlemesi, takıma özel ping / telsiz, sprey) + DEATHMATCH (host ↔ istemci rakip, izleyici, aynı sıralama)
-  6) Herkese açık sunucu eşleşmesi (yerel Firebase taklidiyle)
+  4j) İLERLEME: maç sonu XP / seviye, istatistik + geçmiş, başarımlar, görevler, battle pass, kol, telefon, İngilizce · 5f) istemcinin kendi istatistiği
+  6) Herkese açık sunucu eşleşmesi (yerel Firebase taklidiyle) · 7b) İLERLEME bulut birleştirme (iki cihaz, aynı hesap)
 Çıkış kodu 0 = sorun yok. Her bulgu "FAIL:" ile başlar.
 """
 import functools, http.server, json, os, socketserver, subprocess, sys, tempfile, threading, time
@@ -1061,6 +1062,9 @@ try:
         ed = TR.evaluate("() => [$('endTitle').textContent, $('endTable').rows[1].textContent.includes('🥇') && $('endTable').rows[1].textContent.includes(S.players[3].name), $('endTable').rows[2].textContent.includes('(sen)'), SHOP.prof.gems - ((PROG.last && PROG.last.bg) || 0)]") # seviye / başarım gems'i (02m) ayrı
         want = 100 + 3 * 5
         if en != ['end', True, True, 'over'] or not ov or ed[:3] != ['2. OLDUN', True, True] or ed[3] - g0 != want: bad.append(f'öldürme sınırı / kazanan / maç sonu / gems {en} {ov} {ed} (beklenen +{want})')
+        until(TR, "() => PGUI.done", 20)
+        px = TR.evaluate("() => { const e = SHOP.prof.pg.h[0]; return [PROG.last.xp, e.mo, e.pl, e.r, e.k, e.x, SHOP.prof.pg.md.dm.m, $('endXp').textContent.includes('+180 XP')]; }") # 80 + 2. sıra 70 + 3 × 10
+        if px != [180, 'dm', 2, 'l', 3, 180, 1, True]: bad.append(f'deathmatch XP / geçmiş {px}')
         TR.evaluate("() => uiBackToMenu()")
         if bad: fail('DEATHMATCH (tek oyunculu): ' + ' · '.join(bad))
         else: ok('DEATHMATCH (tek oyunculu): 6 oyuncu 6 ayrı takım, tüfek + tabanca, bomba yok · geri sayımda yerinde · bot botu, oyuncu herkesi vurur, bot rakibi görür · ~2 sn sonra uzakta doğuş + koruma (ipucu) · üst çubuk (eşitlikte ortak sıra) ve skor tablosu sıralaması · 6. öldürmede lider kazandı · maç sonu 🥇 sıralama, 2. sıraya +' + str(want) + ' gems')
