@@ -25,6 +25,8 @@ Kullanım (depo kökünden):  python3 tests/check.py [--quick]
       durum, botlar, girdi, uyarı), eski host MAÇA GERİ DÖN ile döner, maç sonu ±RP / XP / istatistik · lobi göçü (aynı kod, ayarlar, kimlikler, kodla
       yeni oyuncu), ajan seçiminde → lobi, deathmatch'te bilerek çıkış · zincir (host + ardıl) + kurulu bomba, parkur, ardılsız → maç biter · 6e) arayüz
   5n) HOST ARKA PLANDA: donan (CDP Debugger.pause) host kısa donmada host kalır, uzun donmada yeni host'u bulup (duyuru / dedektör) ona istemci olarak döner
+  6f) İnceleme düzeltmeleri: telefonda skor tabloları / maç sonu düğmesi sığar, duraklatma menüsünde TELSİZ / EMOTE (kol), PROFİL İngilizce kilit
+      yazıları, başka sekmede süren maç için bant gizli, normal arama dereceli odaya girmez (atma oylaması 5c / 5g, dereceli sonuç 5i, profil indirme 7b)
 Çıkış kodu 0 = sorun yok. Her bulgu "FAIL:" ile başlar.
 """
 import functools, http.server, json, os, re, socketserver, subprocess, sys, tempfile, threading, time, urllib.request
