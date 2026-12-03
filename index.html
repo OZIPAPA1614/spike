@@ -19386,7 +19386,7 @@ function pgRk() {
   let h = '<div class="rkcard"><img class="rkbig" src="' + rkBadgeUrl(pl ? -1 : I.i) + '" alt=""><div class="rkci"><small><span>SEZON</span> ' + R.s + ' · <span>DERECEN</span></small>' +
     (pl ? '<b class="rkcn"><span>YERLEŞTİRME</span> ' + (qt - R.q) + '/' + qt + '</b><div class="rkpips">' + Array.from({ length: qt }, (_, k) => '<i class="' + (k < qt - R.q ? 'on' : '') + '"></i>').join('') + '</div><i>Kümen yerleştirme maçları bitince belli olur</i>'
       : '<b class="rkcn"><span>' + I.n + '</span></b><div class="xpbar rkbar"><i style="width:' + (I.f * 100).toFixed(1) + '%"></i></div><i><b>' + R.r + '</b> RP' + (I.hi ? ' · <span>sonraki</span>: <span>' + I.next + '</span> (' + I.hi + ')' : '') + '</i>') +
-    '</div><div class="rkcs">' + st('GALİBİYET / YENİLGİ', R.w + ' / ' + R.l) + st('KAZANMA ORANI', pgPct(wr)) + st('BU SEZON EN YÜKSEK', R.pk ? '<span>' + rkName(rkDiv(R.pk)) + '</span>' : '—') + st('MAÇ', fmtN(R.n)) + '</div></div>';
+    '</div><div class="rkcs">' + st('GALİBİYET / YENİLGİ', R.w + ' / ' + R.l) + st('KAZANMA ORANI', pgPct(wr)) + st('BU SEZON EN YÜKSEK', R.pk ? '<span>' + rkName(rkDiv(R.pk)) + '</span>' : '—') + st('MAÇ SAYISI', fmtN(R.n)) + '</div></div>';
   if (R.hs.length) h += '<div class="note rkpast">' + rkPeaks(R).slice(3) + '</div>';
   h += '<div class="rkhl"><span class="rkhh">SON 10</span>' + (R.h.length ? R.h.map(e => '<span class="rkhc ' + (e.r === 'w' ? 'w' : e.r === 'd' ? 'd' : 'l') + '" title="' + pgDate(e.d) + '"><u>' + RK_RES[e.r] + '</u> <b>' + rkRP(e.c) + '</b></span>').join('') : '<span class="note">Henüz dereceli maç yok — çok oyunculu odada host DERECELİ\'yi açınca başlar</span>') + '</div>';
   const ch = (k, v, l) => '<button type="button" class="chip' + (RK[k] === v ? ' on' : '') + '" data-' + (k === 'v' ? 'rkv' : 'rks') + '="' + v + '">' + l + '</button>';
@@ -19463,10 +19463,10 @@ Object.assign(EN_EXACT, {
   'En az 2 oyuncu gerekli — şu an başlarsa puansız (normal) maç olur': 'At least 2 players needed — if it starts now it is a normal (unranked) match',
   '🏆 DERECELİ (puanlı maç · kurallar sabit: 20 raunt, ajan yasaklama, zor botlar)': '🏆 RANKED (rated match · fixed rules: 20 rounds, agent ban, hard bots)',
   '🏆 Dereceli oda ara': '🏆 Look for ranked rooms', 'EMİN MİSİN? ÇIK — YENİLGİ SAYILIR': 'SURE? LEAVE — COUNTS AS A LOSS', 'Onaylamak için tekrar bas': 'Press again to confirm',
-  'Dereceli maçtan çıkarsan yenilgi sayılır': 'Leaving a ranked match counts as a loss', 'Maçı bırakıp ana menüye dönersin': 'You leave the match and return to the main menu',
+  'Dereceli maçtan çıkarsan yenilgi sayılır': 'Leaving a ranked match counts as a loss',
   'Dereceli için en az 2 oyuncu gerekliydi — puan değişmedi': 'Ranked needs at least 2 players — rating unchanged', 'Puansız maç: dereceli için en az 2 oyuncu gerekli': 'Unranked match: ranked needs at least 2 players',
   'DERECELİ MAÇ — takımlar puana göre dengelendi': 'RANKED MATCH — teams balanced by rating', 'Dereceli maçta admin güçleri kapalı': 'Admin powers are off in ranked matches',
-  'SKOR TABLOSU · DERECELİ': 'SCOREBOARD · RANKED'
+  'SKOR TABLOSU · DERECELİ': 'SCOREBOARD · RANKED', 'MAÇ SAYISI': 'MATCHES'
 });
 Object.assign(EN_FRAG, { ' · Dereceli: ': ' · Ranked: ', ' · DERECELİ…': ' · RANKED…' });
 EN_RULES.push([/^YERLEŞTİRME (\d)\/(\d)$/, 'PLACEMENT $1/$2']);
