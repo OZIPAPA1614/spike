@@ -1,7 +1,7 @@
 /* =====================================================================
    02n · DERECELİ (mantık): PUAN (RP) · KÜMELER · YERLEŞTİRME · SEZON · BEKLEYEN MAÇ · BULUT · ARKADAŞ ÖZETİ · GENEL SIRALAMA
    Veri SHOP.prof.rk (yerelde + hesapta bulutta):
-     s sezon (= battle pass sezonu PASS.s) · r puan · q kalan yerleştirme maçı · n toplam dereceli maç (hiç azalmaz)
+     s sezon (= battle pass sezonu PASS.s) · r puan · q kalan / qt bu sezonun yerleştirme maçı · n toplam dereceli maç (hiç azalmaz)
      w / l bu sezonun galibiyet / yenilgisi · tw toplam galibiyet · bd ulaşılan en iyi küme (sıra + 1) · pk bu sezonun en yükseği
      hs önceki sezonların en yükseği [[sezon, puan]] · h son 10 dereceli maç · pend bekleyen maç { i, t, c } · x sonuçlanan son maçlar
    Puan (Elo): beklenen = 1 / (1 + 10^((rakip ort. − takım ort.) / 400)); K = 32, yerleştirmede 64; takım içi skor sırasına göre
@@ -42,12 +42,13 @@ function rkDelta(o) {
 const rkRP = c => (c > 0 ? '+' : c < 0 ? '−' : '±') + Math.abs(c | 0) + ' RP';
 
 /* ---------- VERİ ---------- */
-function rkBlank() { return { s: PASS.s, r: RK_START, q: RK_PL, n: 0, w: 0, l: 0, tw: 0, bd: 0, pk: 0, hs: [], h: [], pend: null, x: [] }; }
+function rkBlank() { return { s: PASS.s, r: RK_START, q: RK_PL, qt: RK_PL, n: 0, w: 0, l: 0, tw: 0, bd: 0, pk: 0, hs: [], h: [], pend: null, x: [] }; }
 function rkFix(p) {
   const s = p.rk && typeof p.rk === 'object' ? p.rk : {}, o = rkBlank(), I = (v, a, b) => clamp(Math.round(+v || 0), a, b);
   o.s = _N(s.s) || PASS.s;
   if (s.r !== undefined) o.r = I(s.r, 0, RK_MAX);
   if (s.q !== undefined) o.q = I(s.q, 0, RK_PL);
+  o.qt = Math.max(o.q, I(s.qt === undefined ? RK_PL : s.qt, 1, RK_PL));
   o.n = Math.min(1e7, _N(s.n)); o.w = Math.min(1e6, _N(s.w)); o.l = Math.min(1e6, _N(s.l)); o.tw = Math.min(1e6, _N(s.tw));
   o.bd = I(s.bd, 0, RK_MIN.length); o.pk = I(s.pk, 0, RK_MAX);
   o.hs = Array.isArray(s.hs) ? s.hs.filter(e => Array.isArray(e) && _N(e[0]) && _N(e[1])).map(e => [_N(e[0]), I(e[1], 0, RK_MAX)]).slice(0, 4) : [];
@@ -62,6 +63,7 @@ function rkFix(p) {
 function rkSeason(o) {
   if (o.pk) o.hs = [[o.s, o.pk]].concat(o.hs).slice(0, 4);
   if (o.n) { o.r = Math.round((o.r + RK_START) / 2); o.q = RK_PL_S; } else { o.r = RK_START; o.q = RK_PL; }
+  o.qt = o.q;
   o.s = PASS.s; o.w = 0; o.l = 0; o.pk = 0;
   return o;
 }

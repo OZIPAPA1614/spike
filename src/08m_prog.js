@@ -1,7 +1,7 @@
 /* =====================================================================
    08m · İLERLEME ARAYÜZÜ (mantık 02m)
    · Ana menüde ⭐ İLERLEME düğmesi: seviye rozeti, ince XP çubuğu, alınabilir ödül sayısı.
-   · İLERLEME ekranı (#scr-prog, sekmeler: GÖREVLER · BATTLE PASS · BAŞARIMLAR · İSTATİSTİK; kolda L1 / R1):
+   · İLERLEME ekranı (#scr-prog, sekmeler: GÖREVLER · BATTLE PASS · BAŞARIMLAR · İSTATİSTİK · DERECELİ (08n); kolda L1 / R1):
      görev kartları (ÖDÜLÜ AL, günde 1 ↻ değiştirme), yatay kayan 40 kademelik pass şeridi (fare tekerleği / parmak / kol),
      başarım kategorileri + ilerleme çubukları, istatistik kartları + mod tablosu + son 30 maç (dokununca ayrıntı).
      PROFİL ekranındaki 📊 İSTATİSTİK düğmesi de buraya açılır.
@@ -66,8 +66,9 @@ function progRender() {
     const i = b.querySelector('i'); if (i) { const n = badge[b.dataset.tab] || 0; i.textContent = n; i.classList.toggle('hidden', !n); }
   }
   const body = $('pgBody'); body.className = 'pgbody pg-' + PGUI.tab;
-  body.innerHTML = PGUI.tab === 'bp' ? pgBp() : PGUI.tab === 'ach' ? pgAch() : PGUI.tab === 'st' ? pgSt() : pgMs();
+  body.innerHTML = PGUI.tab === 'bp' ? pgBp() : PGUI.tab === 'ach' ? pgAch() : PGUI.tab === 'st' ? pgSt() : PGUI.tab === 'rk' ? pgRk() : pgMs();
   if (PGUI.tab === 'bp') pgBpAfter();
+  if (PGUI.tab === 'rk') pgRkAfter(); // DERECELİ sekmesi (08n)
   progMenuRender();
 }
 /* kalan süre: "05:12" ya da "3 gün 05:12" (birim ayrı düğüm: çevrilir) */
@@ -171,6 +172,7 @@ function pgHist(e) {
 function pgToast(msg, bad) { uiToast(msg, bad); }
 function pgClick(e) {
   const t = e.target.closest && e.target.closest('button'); if (!t || t.disabled) return;
+  if (PGUI.tab === 'rk' && rkTabClick(t)) return; // DERECELİ: görünüm / sıralama düğmeleri (08n)
   if (t.dataset.cl) { // görev ödülü
     const r = progClaimMs(t.dataset.cl[0], +t.dataset.cl.slice(1));
     if (r.r === 'ok') { try { AU.play('buy'); } catch (x) { } pgToast(tl('GÖREV TAMAMLANDI') + ' · +' + r.xp + ' XP · +' + r.gm + ' 💎'); pgUps(r.ups); }

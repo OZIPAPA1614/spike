@@ -3,7 +3,7 @@
    Kayıt/giriş Firebase Authentication REST API'si ile yapılır; kullanıcı
    adı içeride benzersiz bir e-postaya çevrilir (aynı ad iki kez alınamaz).
    Veritabanı (Realtime Database REST):
-     users/<uid>/p        { nick, lastSeen, st, code }   herkese açık durum
+     users/<uid>/p        { nick, lastSeen, st, code, sm }   herkese açık durum (sm: seviye / derece özeti, 02n)
      users/<uid>/friends  { <uid>: nick }                arkadaş listesi
      users/<uid>/inbox    { <gönderen>: { t:'req'|'acc'|'unf', nick, ts } }
    Şifre hiçbir yerde saklanmaz; cihazda yalnızca oturum yenileme anahtarı tutulur.
@@ -57,10 +57,10 @@ const ACC = {
     this.setSession(j.user_id || this.uid, j.id_token, j.refresh_token || this.refresh, j.expires_in);
     return this.idToken;
   },
-  async db(method, path, body) {
+  async db(method, path, body, q) { // q: sorgu (ör. orderBy=%22r%22&limitToLast=100)
     const t = await this.token();
     let r;
-    try { r = await fetch(FB.db + '/' + path + '.json?auth=' + encodeURIComponent(t), { method, body: body === undefined ? undefined : JSON.stringify(body) }); }
+    try { r = await fetch(FB.db + '/' + path + '.json?auth=' + encodeURIComponent(t) + (q ? '&' + q : ''), { method, body: body === undefined ? undefined : JSON.stringify(body) }); }
     catch (e) { throw new Error('NETWORK'); }
     if (!r.ok) throw new Error('DB ' + r.status);
     return r.json();
@@ -94,6 +94,7 @@ const ACC = {
     if (me.p && me.p.lastSeen) this.skew = me.p.lastSeen - Math.round((t0 + Date.now()) / 2);
     const out = { friends: me.friends || {}, inbox: me.inbox || {}, pres: {} };
     try { if (typeof SHOP !== 'undefined') { SHOP.cloud(me.prof); SHOP.claimGifts(); } } catch (e) { } // gems/skin profili eşitle + admin hediyeleri
+    try { rkPubSync(); lbSession(); } catch (e) { } // arkadaşlara seviye / derece özeti · genel sıralama (oturumda bir kez, 02n)
     await Promise.all(Object.keys(out.friends).slice(0, 40).map(async f => { try { out.pres[f] = await this.db('GET', 'users/' + f + '/p'); } catch (e) { } }));
     return out;
   },

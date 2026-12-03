@@ -35,7 +35,7 @@ const FR = {
       this.list = Object.keys(res.friends).map(u => {
         const f = old.get(u) || { uid: u, since: Date.now() }; f.nick = res.friends[u] || f.nick;
         const p = res.pres[u], live = !!(this.conns[u] && this.conns[u].open);
-        if (p) { f.nick = p.nick || f.nick; if (p.lastSeen) f.lastSeen = Math.max(f.lastSeen || 0, p.lastSeen); f.dbOnline = ACC.now() - (p.lastSeen || 0) < 75000; if (!live) { f.st = p.st; f.code = p.code || null; } }
+        if (p) { f.nick = p.nick || f.nick; if (p.lastSeen) f.lastSeen = Math.max(f.lastSeen || 0, p.lastSeen); f.dbOnline = ACC.now() - (p.lastSeen || 0) < 75000; if (!live) { f.st = p.st; f.code = p.code || null; } if (p.sm) f.sm = rkSmClean(p.sm); } // sm: seviye / derece özeti (02n)
         f.online = live || !!f.dbOnline; return f;
       });
       for (const from in res.inbox) {

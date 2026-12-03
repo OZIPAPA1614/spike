@@ -125,7 +125,7 @@ function endNoteText(mt) {
 /* ---------- oylama kutusu + ESC menüsü (5 Hz) ---------- */
 function rulesUiTick() {
   vbUpdate();
-  if (UI.pauseOpen) pmRefresh(false);
+  if (UI.pauseOpen) { pmRefresh(false); rkPauseUi(); } // + dereceli çıkış uyarısı (08n)
 }
 function vbUpdate() {
   const box = $('voteBox'); if (!box) return;

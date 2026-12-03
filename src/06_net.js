@@ -228,6 +228,7 @@ function hostKick(id, why) { const c = NET.conns[id]; if (c) { netSend(c, { t: '
 /* ---------------- AJAN SEÇİMİ (host/tek oyunculu ortak) ---------------- */
 function selStart(players, cfg) {
   cfg = Object.assign({}, cfg); delete cfg.bans;
+  rkPrep(players, cfg); // DERECELİ: puana göre takımlar + puanlar + maç kimliği (06e)
   if (cfg.map === MAP_VOTE && cfg.mode !== 'pk') { const L = NET.lobby, m = mapVotePick(L); cfg.mapVote = mvCounts(L)[m]; cfg.map = m; } // harita oylaması (06c)
   if (cfg.map === undefined || cfg.map === null || cfg.map < 0) cfg.map = randi(0, MAPS.length - 1);
   if (cfg.mode === 'pk') cfg.pkSeed = randi(1, 2000000000); // PARKUR: 5 parkur bu tohumdan üretilir
@@ -501,6 +502,7 @@ function netDiag(done) {
 function clientLost() {
   if (NET.mode !== 'client') return;
   const why = NET.denyWhy; NET.denyWhy = null; // host çıkardıysa (ör. atma oylaması) sebebi
+  if (G.running) rkNetLost(!!why); // DERECELİ: atıldıysan yenilgi, host gittiyse maç iptal (06e)
   NET.mode = 'off'; // kapanırken gelen 'close' olayı clientLost'u ikinci kez çalıştırmasın (çift bildirim)
   netShutdown();
   uiBackToMenu(why || 'Host ile bağlantı koptu.');

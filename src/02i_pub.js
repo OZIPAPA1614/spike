@@ -8,10 +8,11 @@
    · Lobide en az 2 kişi olunca maç 25 sn içinde kendiliğinden başlar
      (10 kişi dolarsa 3 sn). Boş yerleri botlar doldurur.
    · Maç başlayan odalar listeden çıkar; oyun sürümü farklı odalara girilmez.
+   · DERECELİ odalar listede rk: 1 taşır; "Dereceli oda ara" açıksa yalnızca onlara girilir, yoksa dereceli açık oda kurulur (06e).
    ===================================================================== */
-const GAME_VER = 13;
+const GAME_VER = 14;
 const PUB = {
-  on: false, code: null, timer: null, autoTimer: null, skew: 0, skewOk: false, searching: false, cancelled: false,
+  on: false, code: null, timer: null, autoTimer: null, skew: 0, skewOk: false, searching: false, cancelled: false, rk: false,
   async req(method, path, body, keep) {
     let r;
     try { r = await fetch(FB.db + '/' + path + '.json', { method, body: body === undefined ? undefined : JSON.stringify(body), keepalive: !!keep }); }
@@ -46,7 +47,7 @@ const PUB = {
     if (!this.on || NET.mode !== 'host' || !NET.code || !NET.lobby) return;
     if (this.code !== NET.code) { if (this.code) this.req('DELETE', 'pub/' + this.code).catch(() => { }); this.code = NET.code; }
     const L = NET.lobby, hostP = L.players.find(p => p.id === 'h');
-    this.req('PUT', 'pub/' + NET.code, { n: String(hostP ? hostP.name : 'Oda').slice(0, 16), p: this.humans(), mx: 10, g: L.inGame || NET.sel ? 1 : 0, m: L.cfg.map, ts: { '.sv': 'timestamp' }, v: GAME_VER }).catch(() => { });
+    this.req('PUT', 'pub/' + NET.code, { n: String(hostP ? hostP.name : 'Oda').slice(0, 16), p: this.humans(), mx: 10, g: L.inGame || NET.sel ? 1 : 0, m: L.cfg.map, rk: L.cfg.rk && modeOf(L.cfg.mode) === 'bomb' ? 1 : 0, ts: { '.sv': 'timestamp' }, v: GAME_VER }).catch(() => { });
   },
   /* lobide yeterli kişi olunca maçı kendiliğinden başlat */
   autoTick() {
@@ -67,7 +68,7 @@ const PUB = {
       const age = now - (r.ts || 0);
       if (age > 120000) { this.req('DELETE', 'pub/' + code).catch(() => { }); continue; }  // terk edilmiş kaydı temizle
       if (age > 30000 || r.v !== GAME_VER) continue;
-      out.push({ code, n: String(r.n || 'Oda'), p: r.p | 0, mx: r.mx | 0 || 10, g: !!r.g, m: r.m });
+      out.push({ code, n: String(r.n || 'Oda'), p: r.p | 0, mx: r.mx | 0 || 10, g: !!r.g, m: r.m, rk: !!r.rk });
     }
     return out;
   },
@@ -81,12 +82,12 @@ const PUB = {
       try { rooms = await this.list(); } catch (e) { ui.status('Sunucu listesine ulaşılamadı — yeni bir açık oda kuruluyor…'); }
       if (this.cancelled) return;
       const all = rooms.length, players = rooms.reduce((a, r) => a + r.p, 0);
-      ui.info(all ? 'Açık oda: ' + all + ' · Oyuncu: ' + players : 'Şu an açık oda yok');
+      ui.info(all ? 'Açık oda: ' + all + ' · Dereceli: ' + rooms.filter(r => r.rk).length + ' · Oyuncu: ' + players : 'Şu an açık oda yok');
       // dolmaya en yakın (ama dolu olmayan) lobiler önce; eşit olanlar arasında rastgele
-      const cand = rooms.filter(r => !r.g && r.p < r.mx).map(r => ({ r, k: r.p + Math.random() * 0.9 })).sort((a, b) => b.k - a.k).map(x => x.r).slice(0, 4);
+      const cand = rooms.filter(r => !r.g && r.p < r.mx && (!this.rk || r.rk)).map(r => ({ r, k: r.p + Math.random() * 0.9 })).sort((a, b) => b.k - a.k).map(x => x.r).slice(0, 4);
       for (const r of cand) {
         if (this.cancelled) return;
-        ui.status('Odaya bağlanılıyor: ' + r.n + ' (' + r.p + '/' + r.mx + ')…');
+        ui.status('Odaya bağlanılıyor: ' + r.n + ' (' + r.p + '/' + r.mx + ')' + (r.rk ? ' · DERECELİ' : '') + '…');
         const ok = await new Promise(res => clientJoin(r.code, name, () => res(true), () => res(false), m => { if (!this.cancelled) ui.status(m); }));
         if (this.cancelled) { if (ok) netShutdown(); return; }
         if (ok) { ui.joined(); return; }
@@ -97,6 +98,7 @@ const PUB = {
       await new Promise(res => hostCreate(name, () => {
         if (this.cancelled) { netShutdown(); res(); return; }
         NET.lobby.cfg.map = MAP_VOTE; // açık odalarda harita oylamayla seçilir (oy yoksa rastgele) — 06c
+        if (this.rk) { NET.lobby.cfg.rk = 1; rkCfgFix(NET.lobby.cfg); } // dereceli oda arandıysa yeni oda da dereceli (06e)
         this.start(); ui.hosted(); res();
       }, err => { ui.fail(err); netShutdown(); res(); }));
     } finally { this.searching = false; }

@@ -113,6 +113,7 @@ function mapLabel(i) { return i >= 0 && MAPS[i] ? MAPS[i].name : i === MAP_VOTE 
 /* ESC: maçtan çıkıp ana menüye dön */
 function quitToMenu() {
   if (!G.running) return;
+  if (rkQuitGuard()) return; // DERECELİ: önce onay — çıkarsan yenilgi (06e)
   if (FRM.open) frMenuToggle(false);
   uiBackToMenu();
   uiToast('Maçtan çıkıldı — ana menü');
@@ -257,6 +258,7 @@ function uiInit() {
   specInit(); // izleyici: katılma düğmesi, lobi, maç sonu LOBİYE DÖN (08j)
   trInit(); // atış poligonu menüsü (08k)
   progInit(); // İLERLEME: görevler, battle pass, başarımlar, istatistik (08m)
+  rkInit(); // DERECELİ: lobi anahtarı, açık oda filtresi, sıralama sekmesi (08n)
   if (!glok) setTimeout(() => uiToast('WebGL başlatılamadı — tarayıcın 3D grafiği desteklemiyor olabilir.', true), 300);
   try { const n = localStorage.getItem('spk_name'); if (n) $('inName').value = n; } catch (e) { }
   $('btnSP').onclick = () => { AU.init(); AU.resume(); uiShow('scr-sp'); };
@@ -274,6 +276,7 @@ function uiInit() {
     AU.init(); AU.resume();
     if (!netAvailable() || !rtcAvailable()) { const m = netBlockedMsg('Çok oyunculu mod bu sayfada çalışmıyor.'); $('netStatus').textContent = m; uiToast(m.length > 90 ? 'Çok oyunculu başlatılamadı — ayrıntı menüde.' : m, true); return; }
     uiShow('scr-pub'); $('pubStatus').textContent = 'Açık sunucular aranıyor…'; $('pubInfo').textContent = '';
+    PUB.rk = !!$('pubRk').checked; // yalnızca dereceli odalar (06e)
     PUB.quickJoin(playerName(), {
       status: m => { if (UI.screen === 'scr-pub') $('pubStatus').textContent = m; },
       info: m => { $('pubInfo').textContent = m; },
@@ -366,8 +369,9 @@ function uiInit() {
   $('btnLobbyLeave').onclick = () => { netShutdown(); uiShow('scr-play'); };
   for (const id of ['lbSize', 'lbFill', 'lbDiff', 'lbMap', 'lbMode', 'lbBan', 'lbRounds']) $(id).onchange = () => {
     if (NET.mode !== 'host') return;
-    NET.lobby.cfg = { teamSize: +$('lbSize').value, fill: $('lbFill').checked, diff: $('lbDiff').value, map: +$('lbMap').value, ff: NET.lobby.cfg.ff !== false, mode: modeOf($('lbMode').value), ban: $('lbBan').checked , rounds: +$('lbRounds').value || 20 };
-    broadcastLobby();
+    NET.lobby.cfg = { teamSize: +$('lbSize').value, fill: $('lbFill').checked, diff: $('lbDiff').value, map: +$('lbMap').value, ff: NET.lobby.cfg.ff !== false, mode: modeOf($('lbMode').value), ban: $('lbBan').checked , rounds: +$('lbRounds').value || 20, rk: NET.lobby.cfg.rk ? 1 : 0 };
+    rkCfgFix(NET.lobby.cfg); // dereceli kurallar sabit (06e)
+    broadcastLobby(); try { PUB.beat(); } catch (e) { }
   };
   // TAKIM ATEŞİ: tek tıkla aç/kapa (lobide host, maçta host veya tek oyunculu)
   $('lbFF').onclick = () => { if (NET.mode !== 'host' || !NET.lobby) return; NET.lobby.cfg.ff = NET.lobby.cfg.ff === false; broadcastLobby(); uiRenderLobby(); };
@@ -491,6 +495,7 @@ function uiRenderLobby() {
   pakUi(); // içerik indirme durumu (06b)
   mvRender(); // harita oylaması kartları (08h)
   specLobbyRender(); // izleyiciler (08j)
+  rkLobbyUi(L, host); // DERECELİ anahtarı, etiket, rozetler (08n)
 }
 /* açık sunucu durumu: oyuncu sayısı + otomatik başlama geri sayımı */
 function uiLobbyPub() {
@@ -661,9 +666,11 @@ function uiStartGame() {
   document.body.classList.toggle('pk', !!(S && S.cfg && S.cfg.mode === 'pk'));
   kcReset(); specStart(); // killcam tamponu sıfırlanır (07k) · izleyici kamerası (08j)
   progStart(); // maç istatistikleri / canlı başarımlar sıfırlanır (08m)
+  rkStart(); // dereceli: bekleyen maç profile yazılır (06e)
 }
 /* maçı yerelde kapat (ağ bağlantısı kalır): ana menüye dönüş ve maç sonu LOBİYE DÖN (06d) ortak */
 function uiEndGame() {
+  rkEndGame(); // dereceli: sonuçsuz kalan maç (06e)
   G.running = false; G.paused = false; S = null; toggleEmote(false); cineStop(false); modStopAll(); npcAudioStop(); if (FRM.open) frMenuToggle(false); if (UI.trOpen) trMenu(false); rulesUiTick();
   document.body.classList.remove('pk', 'spec'); if (PKMAP) loadMap(0); // parkurdan çıkınca menü arka planı normal haritaya döner
   if (CHAT.open) chatClose(false); UIS.chat.length = 0;
@@ -702,7 +709,7 @@ function togglePause(force, noRelock) {
   if (open) unlockPointer(); else if (was && !noRelock && G.running) lockPointer();
   MOUSE.down = false;
   if (G.mode === 'sp') G.paused = open;
-  if (open) { uiFFBtn(); pmRefresh(true); camBtnLabel(); } // maç kuralları bölümü (08h) · KAMERA düğmesi (08i)
+  if (open) { uiFFBtn(); pmRefresh(true); camBtnLabel(); RK.qArm = 0; rkPauseUi(); } // + dereceli çıkış uyarısı (08n) // maç kuralları bölümü (08h) · KAMERA düğmesi (08i)
   $('pauseNote').textContent = G.mode === 'sp' ? 'Oyun duraklatıldı.' : 'Çok oyunculu modda maç arkada devam ediyor!';
   UI.overlay = UI.pauseOpen || UI.buyOpen || !!UI.setOpen;
   syncCursor();
@@ -995,7 +1002,7 @@ function uiGameTick(dt) {
 function modeOf(v) { return v === 'pk' || v === 'gg' || v === 'sn' || v === 'fr' || v === 'dm' || v === 'tr' ? v : 'bomb'; }
 function uiShowEnd() {
   const me = S.pmap[G.myId], mt = me ? me.team : 0, win = S.matchWinner === mt;
-  progEndClear(); // XP paneli (08m)
+  progEndClear(); rkEndClear(); // XP paneli (08m) · dereceli paneli (08n)
   if (!me && specOn()) { specShowEnd(); return; } // izleyici: tarafsız sonuç, gems ve XP yok (08j)
   endLobbyUi(); // çok oyunculu: host LOBİYE DÖN / istemci bekleme notu (08j)
   closeBuy(); $('endNote').textContent = ''; if (UI.pauseOpen) togglePause(false, true); // teslim menüden onaylanmış olabilir
@@ -1025,10 +1032,11 @@ function uiShowEnd() {
   const mvp = rows[0];
   profMvp(mvp); // MVP'nin oyuncu kartı (08i)
   $('endTable').innerHTML = '<tr><th>OYUNCU</th><th>AJAN</th><th>K</th><th>Ö</th><th>HASAR</th></tr>' + rows.map(p =>
-    '<tr class="' + (p.team === mt ? 'al' : 'en') + '"><td>' + esc(p.name) + (p === mvp ? ' <b class="mvp">MVP</b>' : '') + (p.id === G.myId ? ' (sen)' : '') + '</td><td>' + AGENTS[p.agent].name + '</td><td>' + p.kills + '</td><td>' + p.deaths + '</td><td>' + Math.round(p.dmg || 0) + '</td></tr>').join('');
+    '<tr class="' + (p.team === mt ? 'al' : 'en') + '"><td>' + esc(p.name) + rkImg(p) + (p === mvp ? ' <b class="mvp">MVP</b>' : '') + (p.id === G.myId ? ' (sen)' : '') + '</td><td>' + AGENTS[p.agent].name + '</td><td>' + p.kills + '</td><td>' + p.deaths + '</td><td>' + Math.round(p.dmg || 0) + '</td></tr>').join('');
   // GEMS ödülü (maç başına bir kez)
   { const g = SHOP.award(draw ? 'draw' : win ? 'win' : 'lose', me ? me.kills : 0);
     progEnd(me, { r: draw ? 'd' : win ? 'w' : 'l', place: 0, mvp: !!me && mvp === me, sc: S.score[mt] + '–' + S.score[1 - mt], g });
+    rkEndShow(); // dereceli: RP değişimi, küme çubuğu, TERFİ! (08n)
     $('endGems').innerHTML = '+' + g + ' 💎 <span>GEMS KAZANDIN</span> · <span>Toplam</span> ' + SHOP.prof.gems; }
   $('end').classList.remove('hidden');
   unlockPointer(); syncCursor();

@@ -50,4 +50,5 @@ function stOver() {
   if (!S || S._mst) return; S._mst = 1;
   const s = {}; for (const p of S.players) if (!p.isBot) s[p.id] = stPack(p);
   emit({ k: 'mst', s });
+  rkHostEnd(); // dereceli: herkesin puan değişimi (06e)
 }

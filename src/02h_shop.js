@@ -243,7 +243,7 @@ const SHOP = {
       p[k] = Array.isArray(p[k]) ? p[k].filter((id, i, a) => K.map[id] && a.indexOf(id) === i) : [];
       if (p[K.eq] && !p[k].includes(p[K.eq])) p[K.eq] = '';
     }
-    return progFix(profFix(p)); // kart / unvan / sprey (02l) · ilerleme (02m)
+    return rkFix(progFix(profFix(p))); // kart / unvan / sprey (02l) · ilerleme (02m) · dereceli (02n)
   },
   owns(kind, id) { const p = this.prof || this.load(); return !!(p[kind] && p[kind].includes(id)); },
   /* hesap değişince (giriş/misafir) ilgili profili yükle */
@@ -252,6 +252,7 @@ const SHOP = {
     let p = null; try { p = JSON.parse(localStorage.getItem(this.key) || 'null'); } catch (e) { }
     this.prof = this.fix(p);
     if (typeof uiGemsChanged === 'function') uiGemsChanged();
+    try { rkPendCheck(false); } catch (e) { } // yarıda bırakılmış dereceli maç = yenilgi (02n)
     return this.prof;
   },
   save(push) {
@@ -275,10 +276,12 @@ const SHOP = {
     cp = this.fix(cp);
     const cw = cp.v > this.prof.v, W = cw ? cp : this.prof, L = cw ? this.prof : cp;
     let ch = false; try { ch = progMerge(W, L); } catch (e) { }
+    try { if (rkMerge(W, L)) ch = true; } catch (e) { } // dereceli: çok maç oynamış taraf (02n)
     if (cw) this.prof = W;
     if (ch) { W.v = Math.max(cp.v, L.v) + 1; this.save(); } // birleşen hâl buluta da yazılır
     else if (cw) this.save(false);
     else if (this.prof.v > cp.v) this.pushSoon();
+    try { rkPendCheck(true); } catch (e) { } // buluttan gelen eski bekleyen maç (1 saatten eski) = yenilgi
     if (cw || ch) { if (typeof uiStoreRender === 'function') uiStoreRender(); if (typeof progUiRefresh === 'function') progUiRefresh(); }
   },
   /* ADMİN HEDİYESİ: admin'in gk/<anahtar>/ altına bıraktığı gems ekleme/silme kayıtları.

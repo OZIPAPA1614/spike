@@ -11,7 +11,7 @@ const ADM = { email: 'nn55g4@spike-oyun.app', spd: [1, 1.5, 2, 3], dmg: [1, 2, 5
 function admIs() { try { return !!(FR && FR.acc && ACC.uid && ACC.nick && ACC.email(ACC.nick) === ADM.email); } catch (e) { return false; } }
 function admKey(nick) { const e = ACC.email(nick); return e.slice(1, e.indexOf('@')); }
 function admMe() { return G.running && S && S.pmap ? S.pmap[G.myId] : null; }
-function admGameOk() { return !!(admMe() && G.mode !== 'client'); }
+function admGameOk() { return !!(admMe() && G.mode !== 'client' && !rkOn()); } // dereceli maçta kapalı (06e)
 
 function admOpen() {
   if (!admIs()) return;
@@ -36,7 +36,7 @@ function admRender() {
   $('admSpd').textContent = '» HIZ ×' + sp; $('admSpd').classList.toggle('on', sp > 1);
   $('admDmg').textContent = '✦ GÜÇ ×' + dm; $('admDmg').classList.toggle('on', dm > 1);
   for (const b of document.querySelectorAll('#admOv [data-adm]')) b.disabled = !ok;
-  $('admGameMsg').textContent = ok ? ADM.gm : G.running ? 'Başkasının odasında kapalı: tek oyunculu ya da kendi kurduğun odada çalışır' : 'Maçtayken kullanılır (tek oyunculu ya da kendi kurduğun oda)';
+  $('admGameMsg').textContent = ok ? ADM.gm : G.running && rkOn() ? 'Dereceli maçta admin güçleri kapalı' : G.running ? 'Başkasının odasında kapalı: tek oyunculu ya da kendi kurduğun odada çalışır' : 'Maçtayken kullanılır (tek oyunculu ya da kendi kurduğun oda)';
 }
 
 /* ---- oyun içi güçler (bu cihaz oyunu yönetiyorsa doğrudan oyuncuya uygulanır) ---- */

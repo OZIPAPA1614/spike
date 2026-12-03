@@ -62,11 +62,12 @@ function profSel(kind, id) {
   const d = profData(); if (d[k] === id) return 'ok';
   d[k] = id; SHOP.bump(); return 'ok';
 }
-function profCos() { const d = profData(); return { cd: d.c, tl: d.t, sp: d.s, lv: typeof progLevel === 'function' ? progLevel() : 1 }; } // + seviye (02m)
+function profCos() { const d = profData(); return Object.assign({ cd: d.c, tl: d.t, sp: d.s, lv: typeof progLevel === 'function' ? progLevel() : 1 }, typeof rkCos === 'function' ? rkCos() : {}); } // + seviye (02m) + dereceli puanı / kalan yerleştirme (02n)
 /* ağdan gelen kart / unvan / sprey (host doğrular; bilinmeyen → varsayılan) */
 function profCosClean(c) {
   c = c && typeof c === 'object' ? c : {};
-  return { cd: PKIND.c.M[c.cd] ? c.cd : PROF_DEF.c, tl: PKIND.t.M[c.tl] ? c.tl : PROF_DEF.t, sp: PKIND.s.M[c.sp] ? c.sp : PROF_DEF.s, lv: clamp(parseInt(c.lv, 10) || 1, 1, 9999) };
+  return { cd: PKIND.c.M[c.cd] ? c.cd : PROF_DEF.c, tl: PKIND.t.M[c.tl] ? c.tl : PROF_DEF.t, sp: PKIND.s.M[c.sp] ? c.sp : PROF_DEF.s, lv: clamp(parseInt(c.lv, 10) || 1, 1, 9999),
+    rr: clamp(parseInt(c.rr, 10) || 1000, 0, 4000), rq: c.rq === undefined ? 5 : clamp(parseInt(c.rq, 10) || 0, 0, 5) }; // dereceli: puan, kalan yerleştirme (5 = derecesiz)
 }
 function titleName(id) { const t = PKIND.t.M[id]; return t ? t.n : ''; }
 function profBotCos() { const f = k => pick(PKIND[k].L.filter(x => !x.lock)).id; return { cd: f('c'), tl: f('t'), sp: f('s'), lv: randi(1, 35) }; }

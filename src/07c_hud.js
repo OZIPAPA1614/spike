@@ -248,6 +248,7 @@ function handleEvent(ev) {
     case 'buy': if (ev.id === G.myId) { AU.play('buy'); if (UI.buyOpen) uiRenderBuy(); } break;
     case 'vote': case 'tmo': rulesEvent(ev, me); break; // oylama / taktik mola (08h)
     case 'mst': progEvent(ev); break; // maç sonu istatistikleri (03i → 08m)
+    case 'rkr': rkEvent(ev); break; // dereceli puan değişimi (06e → 02n)
   }
 }
 function computeTeamSeen(me) {
@@ -346,6 +347,7 @@ function drawTopBar(me) {
     panel(cx - 52, y + 50, 104, 17, 0.9); ctx.fillStyle = PAL.gold; ctx.fillRect(cx - 52, y + 66, 104, 1);
     txt(ot, cx, y + 59, 10, PAL.gold, 'center');
   }
+  if (rkOn()) rkTopTag(cx, y + (S.ot ? 69 : 50)); // DERECELİ etiketi (08n)
   ctx.fillStyle = TC.aF; ctx.fillRect(cx - 124, y, 60, 48);
   txt(String(myScore), cx - 94, y + 25, 30, TC.aD, 'center');
   ctx.fillStyle = TC.eF; ctx.fillRect(cx + 64, y, 60, 48);
@@ -959,8 +961,9 @@ function drawScoreboard(me) {
   const rows = S.players.slice().sort((a, b) => (a.team === mt ? 0 : 1) - (b.team === mt ? 0 : 1) || b.kills - a.kills);
   const foot = sbFooter(), h = 70 + rows.length * 30 + 20 + (foot ? 22 : 0), y = H / 2 - h / 2;
   panel(x, y, w, h, 0.94);
-  txt('SKOR TABLOSU', x + 20, y + 22, 18, PAL.white);
-  { const n = specCount(); if (n) { ctx.font = 'bold 18px ' + FONT; txt('👁 ' + n + ' İZLEYİCİ', x + 34 + ctx.measureText(tl('SKOR TABLOSU')).width, y + 23, 12, '#b9c3cf'); } } // izleyici sayısı (06d)
+  const sbt = rkOn() ? 'SKOR TABLOSU · DERECELİ' : 'SKOR TABLOSU'; // dereceli maç (08n)
+  txt(sbt, x + 20, y + 22, 18, rkOn() ? '#ffe27a' : PAL.white);
+  { const n = specCount(); if (n) { ctx.font = 'bold 18px ' + FONT; txt('👁 ' + n + ' İZLEYİCİ', x + 34 + ctx.measureText(tl(sbt)).width, y + 23, 12, '#b9c3cf'); } } // izleyici sayısı (06d)
   txt(S.score[mt] + ' — ' + S.score[1 - mt], x + w - 20, y + 22, 18, PAL.gold, 'right');
   const hd = sbHeader(mt); if (hd) txt(hd, x + w / 2 + 20, y + 22, 12, PAL.gold, 'center'); // kalan taktik mola + uzatma (08h)
   if (foot) txt(foot, x + w / 2, y + h - 16, 11, PAL.dim, 'center', 'normal'); // oyuncu atma oylaması nereden açılır
@@ -972,7 +975,7 @@ function drawScoreboard(me) {
     ctx.save(); ctx.globalAlpha = p.alive ? 1 : 0.45;
     circle(x + 34, ry + 13, 11, ag.color); txt(ag.icon, x + 34, ry + 14, 11, '#0b1016', 'center');
     const nm = p.name + (p.isBot ? ' [BOT]' : '') + (p.id === G.myId ? '  (SEN)' : ''), ttl = titleName(p.ptl), ny = ttl ? ry + 9 : ry + 13; // unvan ismin altında (02l)
-    const nx0 = x + 80 + lvBadge(x + 80, ry + 13, p.plv, 16) + 6; // seviye rozeti (08m)
+    const lw = lvBadge(x + 80, ry + 13, p.plv, 16), nx0 = x + 80 + lw + 6 + rkBadge(x + 84 + lw, ry + 13, p, 18); // seviye (08m) + derece rozeti (08n)
     txt(nm, nx0, ny, 13, ally ? TC.a : TC.e);
     if (ttl) txt(ttl, nx0, ry + 21, 9, 'rgba(245,196,81,0.85)', 'left', 'normal');
     { const self = p.id === G.myId, vm = self ? !!VC.stream : !!p.vm, vt = self ? VC.talking : !!p.vt && (ally || (VC.in[p.id] && VC.in[p.id].g > 0.03));
