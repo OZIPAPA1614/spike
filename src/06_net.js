@@ -150,6 +150,12 @@ function hostRecv(conn, d) {
     case 'ping': netSend(conn, { t: 'pong', c: d.c }); break;
     case 'pk0': case 'pk1': if (!conn._spec) pakRecv(conn, d); break; // istemcinin yüklediği içerik (06b) · izleyici yükleyemez
     case 'spec': if (conn._pid) hostSpecSet(conn._pid, !!d.on); break; // lobide oyuncu ↔ izleyici (06d)
+    case 'cos': { // maç sonu lobiye dönünce güncel kozmetik + seviye (02m) · yalnızca lobide, saniyede en fazla bir
+      const now = performance.now(); if (!conn._pid || NET.lobby.inGame || now - (conn._cosT || 0) < 1000) break; conn._cosT = now;
+      const lp = NET.lobby.players.find(p => p.id === conn._pid) || (NET.lobby.specs || []).find(p => p.id === conn._pid);
+      if (lp) { lp.cos = cosClean(d.cos); broadcastLobby(); }
+      break;
+    }
     case 'vt': if (conn._pid) vcHostSet(conn._pid, d.vm ? 1 : 0, d.vt ? 1 : 0); break;
     case 'chat': if (G.running && S && conn._pid) hostChat(conn._pid, d.m); break;
     case 'lchat': if (conn._pid) lobbyChatHost(conn._pid, d.m); break;

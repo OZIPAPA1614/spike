@@ -180,6 +180,7 @@ function progFix(p) {
   o.cl = SL(s.cl, (k, i, A) => typeof k === 'string' && k.length < 32 && A.indexOf(k) === i).slice(-PG_CL);
   o.bc = SL(s.bc, (n, i, A) => Number.isInteger(n) && n >= 1 && n <= PASS.tiers.length && A.indexOf(n) === i);
   o.ms = msFix(s.ms);
+  if (!p.pg) { if (p.played) o.t.m = _N(p.played); if (p.won) o.t.w = _N(p.won); } // ilerleme öncesi profil: eski maç / galibiyet sayıları
   if (o.s !== PASS.s) { o.s = PASS.s; o.bx = 0; o.bc = []; } // yeni sezon: pass baştan
   p.pg = o; return p;
 }
@@ -282,7 +283,7 @@ function progAch(L) {
     if (d.gm) Q.gems += d.gm;
     for (const it of d.it || []) giveTo(Q, it);
   }
-  if (got.length && typeof progToastAch === 'function') for (const d of got) progToastAch(d);
+  if (got.length && !PROG.quiet && typeof progToastAch === 'function') for (const d of got) progToastAch(d);
   return got;
 }
 /* menüye dönünce / kasa kapanınca: koleksiyon / seviye başarımları + bekleyen seviye ödülleri */
@@ -333,7 +334,7 @@ function progMatchEnd(o) {
   out.ms = msProgress(o);
   progAddXp(calc.xp, out);
   PROG.live = { s: null, k: 0, hk: 0, sw: 0, wb: 0, op: 0, ks: 0, bs: 0 };
-  out.ach = progAch(null);
+  PROG.quiet = true; try { out.ach = progAch(null); } finally { PROG.quiet = false; } // maç sonu panelinde gösterilir (bildirim yok)
   out.bg = Q.gems - out.g0; if (out.bg) e.b = out.bg; // seviye + başarım gems'i (maç gems'i e.g)
   out.lv1 = lvInfo(P.x); out.bp1 = passTier(P); out.bx1 = P.bx; out.e = e;
   SHOP.bump();

@@ -131,6 +131,7 @@ function uiShow(id) {
   for (const el of document.querySelectorAll('.screen')) el.classList.add('hidden');
   if (id) $(id).classList.remove('hidden');
   UI.screen = id || 'game';
+  if (id === 'scr-menu' && typeof progMenu === 'function') progMenu(); // seviye düğmesi + koleksiyon başarımları (08m)
 }
 function uiToast(msg, bad) {
   const el = document.createElement('div'); el.className = 'toast' + (bad ? ' bad' : ''); el.textContent = msg;
@@ -255,6 +256,7 @@ function uiInit() {
   kcInit(); // KILLCAM ayarı (07k)
   specInit(); // izleyici: katılma düğmesi, lobi, maç sonu LOBİYE DÖN (08j)
   trInit(); // atış poligonu menüsü (08k)
+  progInit(); // İLERLEME: görevler, battle pass, başarımlar, istatistik (08m)
   if (!glok) setTimeout(() => uiToast('WebGL başlatılamadı — tarayıcın 3D grafiği desteklemiyor olabilir.', true), 300);
   try { const n = localStorage.getItem('spk_name'); if (n) $('inName').value = n; } catch (e) { }
   $('btnSP').onclick = () => { AU.init(); AU.resume(); uiShow('scr-sp'); };
@@ -658,6 +660,7 @@ function uiStartGame() {
   if (G.mode !== 'client' && S && S.round === 1 && S.phase === 'buy') { if (S.cfg && S.cfg.mode === 'pk') { if (PKMAP) cineStart('pk', pkCineShots()); } else cineStart('match'); }
   document.body.classList.toggle('pk', !!(S && S.cfg && S.cfg.mode === 'pk'));
   kcReset(); specStart(); // killcam tamponu sıfırlanır (07k) · izleyici kamerası (08j)
+  progStart(); // maç istatistikleri / canlı başarımlar sıfırlanır (08m)
 }
 /* maçı yerelde kapat (ağ bağlantısı kalır): ana menüye dönüş ve maç sonu LOBİYE DÖN (06d) ortak */
 function uiEndGame() {
@@ -992,18 +995,22 @@ function uiGameTick(dt) {
 function modeOf(v) { return v === 'pk' || v === 'gg' || v === 'sn' || v === 'fr' || v === 'dm' || v === 'tr' ? v : 'bomb'; }
 function uiShowEnd() {
   const me = S.pmap[G.myId], mt = me ? me.team : 0, win = S.matchWinner === mt;
-  if (!me && specOn()) { specShowEnd(); return; } // izleyici: tarafsız sonuç, gems yok (08j)
+  progEndClear(); // XP paneli (08m)
+  if (!me && specOn()) { specShowEnd(); return; } // izleyici: tarafsız sonuç, gems ve XP yok (08j)
   endLobbyUi(); // çok oyunculu: host LOBİYE DÖN / istemci bekleme notu (08j)
   closeBuy(); $('endNote').textContent = ''; if (UI.pauseOpen) togglePause(false, true); // teslim menüden onaylanmış olabilir
   if (dmOn()) { // DEATHMATCH: sıralama, gems sıraya göre (08l)
-    const r = dmShowEnd(me), g = SHOP.award(r.res, me ? me.kills : 0);
+    const r = dmShowEnd(me), g = SHOP.award(r.res, me ? me.kills : 0), top = dmRank()[0];
+    const tie = !!(r.draw && me && top && me.kills === top.kills && me.deaths === top.deaths);
+    progEnd(me, { r: tie ? 'd' : r.place === 1 ? 'w' : 'l', place: r.place, mvp: r.place === 1 && !r.draw, sc: '#' + r.place, g }); // XP / seviye / istatistik (08m)
     $('endGems').innerHTML = '+' + g + ' 💎 <span>GEMS KAZANDIN</span> · <span>Toplam</span> ' + SHOP.prof.gems;
     $('end').classList.remove('hidden'); unlockPointer(); syncCursor(); AU.play(r.place && r.place <= 3 ? 'win' : 'lose');
     return;
   }
   if (pkOn()) { // PARKUR: genel sıralama
     profMvp(null);
-    const r = pkShowEnd(me), g = SHOP.award(r.win ? 'win' : 'lose', 0);
+    const r = pkShowEnd(me), g = SHOP.award(r.win ? 'win' : 'lose', 0), place = me ? pkMatchRank().indexOf(me) + 1 : 0;
+    progEnd(me, { r: r.win ? 'w' : 'l', place, mvp: false, sc: '#' + place, g });
     $('endGems').innerHTML = '+' + g + ' 💎 <span>GEMS KAZANDIN</span> · <span>Toplam</span> ' + SHOP.prof.gems;
     $('end').classList.remove('hidden'); unlockPointer(); syncCursor(); AU.play(r.win ? 'win' : 'lose');
     return;
@@ -1021,6 +1028,7 @@ function uiShowEnd() {
     '<tr class="' + (p.team === mt ? 'al' : 'en') + '"><td>' + esc(p.name) + (p === mvp ? ' <b class="mvp">MVP</b>' : '') + (p.id === G.myId ? ' (sen)' : '') + '</td><td>' + AGENTS[p.agent].name + '</td><td>' + p.kills + '</td><td>' + p.deaths + '</td><td>' + Math.round(p.dmg || 0) + '</td></tr>').join('');
   // GEMS ödülü (maç başına bir kez)
   { const g = SHOP.award(draw ? 'draw' : win ? 'win' : 'lose', me ? me.kills : 0);
+    progEnd(me, { r: draw ? 'd' : win ? 'w' : 'l', place: 0, mvp: !!me && mvp === me, sc: S.score[mt] + '–' + S.score[1 - mt], g });
     $('endGems').innerHTML = '+' + g + ' 💎 <span>GEMS KAZANDIN</span> · <span>Toplam</span> ' + SHOP.prof.gems; }
   $('end').classList.remove('hidden');
   unlockPointer(); syncCursor();
@@ -1043,6 +1051,7 @@ function simAdvance() {
     // yavaş cihazda "yetişmeye çalışırken daha da yavaşlama" döngüsüne girmemek için kare başına en fazla 8 adım
     while (simAcc >= SIM_DT && n < 8) { hostTick(SIM_DT); simAcc -= SIM_DT; n++; }
     if (n >= 8) simAcc = 0;
+    if (S && S.phase === 'over' && !S._mst) stOver(); // maç istatistikleri herkese (03i)
   }
   netHostUpdate(dt);
 }

@@ -133,6 +133,7 @@ function drawKillerBand(x, y, w, h, k, d) {
   ctx.fillStyle = PAL.red; ctx.fillRect(x, y, w, 3);
   txt('SENİ ÖLDÜREN', x + 14, y + 13, 10, PAL.dim);
   txt(k.name, x + 14, y + 31, 17, TC.e);
+  { ctx.font = 'bold 17px ' + FONT; lvBadge(x + 20 + ctx.measureText(tl(k.name)).width, y + 31, k.plv, 16); } // seviye (08m)
   const tt = titleName(k.ptl); if (tt) txt(tt, x + 14, y + 49, 11, PAL.gold);
   txt(srcName(d.w) + (d.hs ? ' ✦' : '') + (d.wb ? ' · DUVARDAN' : ''), x + w - 14, y + 14, 12, PAL.white, 'right');
   if (d.hp) txt('KALAN CAN: ' + d.hp, x + w - 14, y + 32, 13, d.hp < 35 ? PAL.red : PAL.green, 'right');

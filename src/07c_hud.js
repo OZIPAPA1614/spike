@@ -168,6 +168,7 @@ function handleEvent(ev) {
       }
       if (ev.v === G.myId) { UIS.deathBy = ev.a; G.spec = null; }
       cmbOnKill(ev);
+      progLiveKill(ev); // maç içi başarımlar (02m)
       kcOnKill(ev); // KILLCAM: ölen bensem birazdan öldürenin gözünden tekrar (07k)
       kfxOnKill(ev); // öldürme efekti (07i)
       const v = S.pmap[ev.v];
@@ -246,6 +247,7 @@ function handleEvent(ev) {
     }
     case 'buy': if (ev.id === G.myId) { AU.play('buy'); if (UI.buyOpen) uiRenderBuy(); } break;
     case 'vote': case 'tmo': rulesEvent(ev, me); break; // oylama / taktik mola (08h)
+    case 'mst': progEvent(ev); break; // maç sonu istatistikleri (03i → 08m)
   }
 }
 function computeTeamSeen(me) {
@@ -970,10 +972,11 @@ function drawScoreboard(me) {
     ctx.save(); ctx.globalAlpha = p.alive ? 1 : 0.45;
     circle(x + 34, ry + 13, 11, ag.color); txt(ag.icon, x + 34, ry + 14, 11, '#0b1016', 'center');
     const nm = p.name + (p.isBot ? ' [BOT]' : '') + (p.id === G.myId ? '  (SEN)' : ''), ttl = titleName(p.ptl), ny = ttl ? ry + 9 : ry + 13; // unvan ismin altında (02l)
-    txt(nm, x + 80, ny, 13, ally ? TC.a : TC.e);
-    if (ttl) txt(ttl, x + 80, ry + 21, 9, 'rgba(245,196,81,0.85)', 'left', 'normal');
+    const nx0 = x + 80 + lvBadge(x + 80, ry + 13, p.plv, 16) + 6; // seviye rozeti (08m)
+    txt(nm, nx0, ny, 13, ally ? TC.a : TC.e);
+    if (ttl) txt(ttl, nx0, ry + 21, 9, 'rgba(245,196,81,0.85)', 'left', 'normal');
     { const self = p.id === G.myId, vm = self ? !!VC.stream : !!p.vm, vt = self ? VC.talking : !!p.vt && (ally || (VC.in[p.id] && VC.in[p.id].g > 0.03));
-      if (vm || vt) { ctx.font = 'bold 13px ' + FONT; const nx = x + 80 + ctx.measureText(tl(nm)).width + 14; drawMic(nx, ny, vt ? (ally ? TC.a : TC.e) : 'rgba(236,232,225,0.35)', vt); } }
+      if (vm || vt) { ctx.font = 'bold 13px ' + FONT; const nx = nx0 + ctx.measureText(tl(nm)).width + 14; drawMic(nx, ny, vt ? (ally ? TC.a : TC.e) : 'rgba(236,232,225,0.35)', vt); } }
     txt(String(p.kills), x + w - 330, ry + 13, 13, PAL.white);
     txt(String(p.deaths), x + w - 280, ry + 13, 13, PAL.white);
     txt(String(Math.round(p.dmg || 0)), x + w - 220, ry + 13, 13, PAL.white);

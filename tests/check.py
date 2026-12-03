@@ -406,15 +406,15 @@ try:
     try:
         G1.evaluate(PCON)
         if not until(G1, "() => PAD.idx === 0 && PAD.ps && [...document.querySelectorAll('#toasts .toast')].some(t => t.textContent.includes('PlayStation kolu bağlandı'))", 20): fail('oyun kolu: "PlayStation kolu bağlandı" bildirimi / durumu yok')
-        # ana menü: ↓ (ilk basış yalnızca odağı gösterir) ↓ ↓ → AYARLAR · ✕ açar · → kaydırıcı · ○ kapatır · ↑ ✕ → MAĞAZA · R1 sekme · ○ geri
-        for i in (13, 13, 13): ptap(G1, i)
+        # ana menü: ↓ (ilk basış yalnızca odağı gösterir) ↓ ↓ ↓ → AYARLAR (araya İLERLEME girdi) · ✕ açar · → kaydırıcı · ○ kapatır · ↑ ↑ ✕ → MAĞAZA · R1 sekme · ○ geri
+        for i in (13, 13, 13, 13): ptap(G1, i)
         f1 = pfoc(G1); ptap(G1, 0)
         st = G1.evaluate("() => [UI.setOpen, !!document.querySelector('#settings .padfoc'), $('padStat').textContent]")
         G1.evaluate("() => padSetFoc($('padSens'))"); ptap(G1, 15)
         sens = G1.evaluate("() => [PAD.cfg.sens, JSON.parse(localStorage.getItem('spk_pad') || '{}').s]")
         ptap(G1, 1); f2 = pfoc(G1); so = G1.evaluate("() => UI.setOpen")
         en = G1.evaluate("() => { setLang('en'); const t = [$('setPad').querySelector('h4').textContent, $('padStat').textContent, $('padMap').textContent.includes('Switch weapon')]; setLang('tr'); return t; }")
-        ptap(G1, 12); G1.evaluate("() => { SHOP.prof.gems = 5000; SHOP.save(); }"); ptap(G1, 0); ptap(G1, 5)
+        ptap(G1, 12); ptap(G1, 12); G1.evaluate("() => { SHOP.prof.gems = 5000; SHOP.save(); }"); ptap(G1, 0); ptap(G1, 5)
         stv = G1.evaluate("() => [UI.screen, STORE.tab]")
         # kasa: R1 ×3 → KASALAR · ↓ kasa · ✕ seç · ✕ aç · ✕ atla → odak KAPAT'ta (✕'e basmaya devam eden yanlışlıkla yeni kasa almasın) · ○ kapat → odak kasada
         for i in (5, 5, 5, 13, 0, 0): ptap(G1, i)
@@ -723,12 +723,12 @@ try:
         I1.click('#prTabs button[data-tab=t]'); I1.click('#prGrid button[data-id=gece]')
         I1.click('#prTabs button[data-tab=s]'); I1.click('#prGrid button[data-id=fire]')
         I1.click('#prTabs button[data-tab=c]'); I1.click('#prGrid button[data-id=c3]'); I1.click('#prGrid button[data-id=c10]')
-        pr = I1.evaluate("() => [SHOP.prof.pr.c, SHOP.prof.pr.t, SHOP.prof.pr.s, SHOP.cos().tl, SHOP.cos().cd, padList($('scr-prof')).filter(e => e.classList.contains('pri')).length, !!padList($('scr-prof')).find(e => e.dataset.tab === 's')]")
+        pr = I1.evaluate("() => [SHOP.prof.pr.c, SHOP.prof.pr.t, SHOP.prof.pr.s, SHOP.cos().tl, SHOP.cos().cd, padList($('scr-prof')).filter(e => e.classList.contains('pri')).length === PCARDS.length, !!padList($('scr-prof')).find(e => e.dataset.tab === 's')]")
         pu = I1.evaluate("() => [profUnlock('card', 'c10', true), profUnlock('card', 'c10', true), profSel('c', 'c10'), profUnlock('title', 'yok', true)]")
         I1.reload(); I1.wait_for_timeout(800)
         if I1.is_visible('#accOv'): I1.click('#accGuest'); I1.wait_for_timeout(200)
         pr2 = I1.evaluate("() => [SHOP.prof.pr.c, SHOP.prof.pr.t, SHOP.prof.pr.s, SHOP.prof.pr.u.c]")
-        if pr != ['c3', 'gece', 'fire', 'gece', 'c3', 11, True] or pu != ['ok', 'owned', 'ok', 'bad'] or pr2 != ['c10', 'gece', 'fire', ['c10']]: bad.append(f'profil seçimi / kilit / kalıcılık {pr} {pu} {pr2}')
+        if pr != ['c3', 'gece', 'fire', 'gece', 'c3', True, True] or pu != ['ok', 'owned', 'ok', 'bad'] or pr2 != ['c10', 'gece', 'fire', ['c10']]: bad.append(f'profil seçimi / kilit / kalıcılık {pr} {pu} {pr2}')
         # PİNG: klavye (V) → takım işareti + akış satırı · kol (R3) · görünen rakip → DÜŞMAN · iki kez → TEHLİKE · 4 sn'de en fazla 3
         I1.evaluate(CM_GO, 0)
         I1.keyboard.press('KeyV'); I1.wait_for_timeout(80)
@@ -1058,7 +1058,7 @@ try:
         en = TR.evaluate("""() => { const [h, a, c, d] = S.players; S.arena.kl = 6; c.prot = 0; c.alive = true; c.hp = 100; damage(c, 999, d, 'vandal');
             const out = [S.phase, S.matchWinner === d.team, S.arena.rk && S.arena.rk[0] === d.id && S.arena.rk[1] === h.id]; S.phaseT = 0; hostTick(SIM_DT); out.push(S.phase); return out; }""")
         ov = until(TR, "() => G.overShown && !$('end').classList.contains('hidden')", 30)
-        ed = TR.evaluate("() => [$('endTitle').textContent, $('endTable').rows[1].textContent.includes('🥇') && $('endTable').rows[1].textContent.includes(S.players[3].name), $('endTable').rows[2].textContent.includes('(sen)'), SHOP.prof.gems]")
+        ed = TR.evaluate("() => [$('endTitle').textContent, $('endTable').rows[1].textContent.includes('🥇') && $('endTable').rows[1].textContent.includes(S.players[3].name), $('endTable').rows[2].textContent.includes('(sen)'), SHOP.prof.gems - ((PROG.last && PROG.last.bg) || 0)]") # seviye / başarım gems'i (02m) ayrı
         want = 100 + 3 * 5
         if en != ['end', True, True, 'over'] or not ov or ed[:3] != ['2. OLDUN', True, True] or ed[3] - g0 != want: bad.append(f'öldürme sınırı / kazanan / maç sonu / gems {en} {ov} {ed} (beklenen +{want})')
         TR.evaluate("() => uiBackToMenu()")
@@ -1086,6 +1086,130 @@ try:
         else: ok('telefon: poligonda yetenek butonları + POLİGON menü düğmesi, deathmatch\'te yetenek / mağaza / bomba / telsiz yok')
     except Exception as e: fail('eğitim modları telefonda: ' + str(e)[:300])
     report_errs(errs, 'eğitim modları telefonda')
+    ctx.close()
+
+    # ---------- 4j) İLERLEME: XP / seviye (maç sonu, seviye ödülü + kilometre taşı), istatistik + geçmiş, başarımlar (maç içi bildirim, bir kez),
+    #      görevler (tarihe göre aynı, ilerleme, bir kez alma, günde bir değiştirme, gün / hafta yenilenmesi), battle pass (kademe, pass'e özel skin,
+    #      satılmaz, kasada yok), yeniden yüklemede kalıcı, arayüz (sekme, geçmiş ayrıntısı, kol, telefon, İngilizce) ----------
+    errs = []
+    ctx = b.new_context(viewport={'width': 1100, 'height': 680})
+    PG = page(ctx, 'İLERLEME', errs, 'Ilerici', init=PADMOCK)
+    PG_GO = """() => { const A=['vex','ignis','mist','aegis','pulse'], B=['chrono','terra','vital','volt','phantom'], roster=[];
+        A.forEach((a,j)=>roster.push({id:j?'x'+j:'h',name:j?a:'Ilerici',team:0,agent:a,bot:j>0,cos:j?undefined:SHOP.cos()})); B.forEach((a,j)=>roster.push({id:'y'+j,name:a,team:1,agent:a,bot:true}));
+        NET.mode='off'; G.myId='h'; launchGame(roster, {teamSize:5, fill:true, diff:'normal', map:0}); cineStop(false); S.phase='live'; S.phaseT=200; G.paused=true; }"""
+    PG_INFO = "({ mo: 'gg', mp: 'X', r: 'l', place: 0, sc: '0–0', k: 0, d: 0, dm: 0, a: 0, hk: 0, hh: 0, sh: 0, hi: 0, pln: 0, df: 0, ace: 0, cl: 0, bs: 0, wb: 0, sw: 0, rw: 0, wk: {}, mvp: 0, pkr: 0, tm: 60, ot: 0, g: 0 })"
+    try:
+        bad = []
+        # A) tek oyunculu klasik maç sonu: 12 öldürme (3 kafadan), 2 asist, 9 raunt, 1 bomba, galibiyet, MVP → 620 XP; seviye 4 → 5 (+30 gems, unvan Tecrübeli)
+        PG.evaluate(PG_GO)
+        PG.evaluate("""() => { const P = SHOP.prof.pg; P.x = lvXpAt(5) - 100; P.lr = 4; SHOP.save(); window.__g0 = SHOP.prof.gems; window.__x0 = P.x;
+            const me = S.pmap.h; me.kills = 12; me.deaths = 5; me.dmg = 1800; Object.assign(me.ms, { hk: 3, hh: 5, a: 2, rw: 9, pl: 1, sh: 40, hi: 18, wk: { vandal: 12 } });
+            for (const p of S.players) if (p !== me) { p.kills = 0; p.dmg = 0; }
+            S.score = [10, 6]; S.matchWinner = 0; S.phase = 'over'; S.phaseT = 0; G.paused = false; }""")
+        if not until(PG, "() => G.overShown && PGUI.done && !$('end').classList.contains('hidden')", 40): raise Exception('maç sonu XP paneli bitmedi')
+        a1 = PG.evaluate("""() => { const P = SHOP.prof.pg, L = PROG.last, e = P.h[0];
+            return { xp: L.xp, dx: P.x - __x0, lv: lvInfo(P.x).lv, lr: P.lr, tec: profHas('t', 'tecrube'), crown: profHas('s', 'crown'), mst: !!S._mst,
+              up: !$('exUp').classList.contains('hidden') && $('exUp').textContent.includes('SEVİYE ATLADIN') && $('exUp').textContent.includes('Tecrübeli'), exLv: $('exLv').textContent,
+              gm: SHOP.prof.gems - __g0 - L.bg, bgok: L.bg === L.ups.reduce((s, u) => s + u.gm, 0) + L.ach.reduce((s, d) => s + (d.gm | 0), 0) && L.ups.some(u => u.lv === 5 && u.gm === 30),
+              ach: ['k1', 'w1', 'mvp1'].every(id => P.a.includes(id) && L.ach.some(d => d.id === id)), list: $('endXp').textContent.includes('İlk Zafer'),
+              e: [e.mo, e.r, e.k, e.de, e.dm, e.hk, e.x, e.g, e.sc, e.mv, e.sh, e.hi, e.a], t: [P.t.m, P.t.w, P.t.k, P.t.hk, P.t.rw, P.t.pl, (P.md.bomb || {}).m, P.wk.vandal],
+              panel: $('endXp').textContent.includes('+620 XP'), gems: $('endGems').textContent.startsWith('+210') }; }""")
+        want = {'xp': 620, 'dx': 620, 'lv': 5, 'lr': 5, 'tec': True, 'crown': True, 'mst': True, 'up': True, 'exLv': '5', 'gm': 210, 'bgok': True, 'ach': True, 'list': True,
+                'e': ['bomb', 'w', 12, 5, 1800, 3, 620, 210, '10–6', 1, 40, 18, 2], 't': [1, 1, 12, 3, 9, 1, 1, 12], 'panel': True, 'gems': True}
+        if a1 != want: bad.append(f'klasik maç sonu XP / seviye / geçmiş {a1}')
+        PG.evaluate("() => uiBackToMenu()")
+        # C) maç içinde öldürünce başarım: kılıçla öldürme → Kılıç Darbesi (+25) bildirimi, ikinci kez verilmez
+        PG.evaluate(PG_GO)
+        c1 = PG.evaluate("""() => { const g0 = SHOP.prof.gems, had = SHOP.prof.pg.a.includes('sw1');
+            handleEvent({ k: 'kill', a: 'h', v: 'y0', w: 'sword', hs: 0 }); handleEvent({ k: 'kill', a: 'h', v: 'y1', w: 'sword', hs: 0 });
+            return [had, SHOP.prof.pg.a.filter(x => x === 'sw1').length, SHOP.prof.gems - g0]; }""")
+        c1.append(until(PG, "() => [...document.querySelectorAll('#toasts .toast.ach')].some(t => t.textContent.includes('Kılıç Darbesi'))", 12))
+        PG.evaluate("() => uiBackToMenu()")
+        c2 = PG.evaluate("() => { const g0 = SHOP.prof.gems; SHOP.prof.co = 20; uiShow('scr-menu'); const a = SHOP.prof.pg.a, r = [a.includes('case1'), a.includes('case20'), profHas('c', 'c9'), profHas('t', 'kasa'), SHOP.prof.gems - g0]; uiShow('scr-menu'); r.push(SHOP.prof.gems - g0); return r; }")
+        if c1 != [False, 1, 25, True] or c2 != [True, True, True, True, 50, 50]: bad.append(f'başarım (maç içi bildirim, bir kez; kasa başarımları + profUnlock) {c1} {c2}')
+        # D) görevler: tarihe göre aynı liste, maç sonunda ilerleme, bir kez alma, günde bir değiştirme, gece yarısı / pazartesi yenilenme
+        d1 = PG.evaluate("""() => { const T0 = new Date(2026, 11, 9, 15, 0).getTime(); window.__progNow = T0;
+            const P = SHOP.prof.pg, M = P.ms; M.d = ''; M.w = ''; progEnsure(); const L1 = M.dl.slice(), W1 = M.wl.slice();
+            M.d = ''; M.w = ''; progEnsure();
+            const same = JSON.stringify(L1) === JSON.stringify(M.dl) && JSON.stringify(W1) === JSON.stringify(M.wl) && JSON.stringify(L1) === JSON.stringify(msShuffle(MS_D, 'd2026-12-09').slice(0, 3).map(d => d.id)) && M.w === '2026-12-07';
+            M.dl = ['dk15', 'dp3', 'dw1']; M.dp = [0, 0, 0]; M.rr = 0; M.wl = ['wk100', 'ww5', 'wp10']; M.wp = [0, 0, 0];
+            const R = progMatchEnd(Object.assign(""" + PG_INFO + """, { r: 'w', k: 20 }));
+            const prog = [M.dp.slice(), M.wp.slice(), R.ms.map(d => d.id).sort().join(',')];
+            const g0 = SHOP.prof.gems, x0 = P.x, c1 = progClaimMs('d', 0), c2 = progClaimMs('d', 0), c3 = progClaimMs('d', 1);
+            const cg = SHOP.prof.gems - g0 === 25 + c1.ups.reduce((s, u) => s + u.gm, 0) + c1.ach.reduce((s, d) => s + (d.gm | 0), 0), cx = P.x - x0;
+            progOpen('ms'); const btn = document.querySelector('#pgBody [data-cl="d2"]'); const bt = btn ? btn.textContent : ''; if (btn) btn.click();
+            const ui = [bt, P.cl.includes('d2026-12-09:dw1'), !!document.querySelector('#pgBody [data-cl="d0"]'), document.querySelectorAll('#pgBody .msc.cl').length];
+            const nx = msShuffle(MS_D, 'r2026-12-09').filter(d => !['dk15', 'dp3', 'dw1'].includes(d.id))[0].id;
+            const rr = [progReroll(1), M.dl[1] === nx, M.dp[1], progReroll(1), progReroll(0)];
+            window.__progNow = new Date(2026, 11, 9, 23, 59).getTime(); progEnsure(); const same2 = M.d === '2026-12-09';
+            window.__progNow = new Date(2026, 11, 10, 0, 1).getTime(); progEnsure(); const day = [same2, M.d, M.dp.join(','), M.rr, M.w, M.wp.join(',')];
+            window.__progNow = new Date(2026, 11, 14, 10).getTime(); progEnsure(); day.push(M.w, M.wp.join(','));
+            return { same, prog, claim: [c1.r, c2.r, c3.r, cg, cx], ui, rr, day }; }""")
+        wd = {'same': True, 'prog': [[15, 1, 1], [20, 1, 1], 'dk15,dw1'], 'claim': ['ok', 'claimed', 'notyet', True, 150], 'ui': ['ÖDÜLÜ AL', True, False, 2], 'rr': ['ok', True, 0, 'used', 'used'],
+              'day': [True, '2026-12-10', '0,0,0', 0, '2026-12-07', '20,1,1', '2026-12-14', '0,0,0']}
+        if d1 != wd: bad.append(f'görevler {d1}')
+        # E) battle pass: kademe 20 = pass'e özel silah skini (satılmaz, kasada yok), alınınca sahip, ikinci kez / kilitli alınmaz; TÜMÜNÜ AL; sezon dışı XP saymaz
+        e1 = PG.evaluate("""() => { window.__progNow = new Date(2026, 11, 15, 12).getTime(); const Q = SHOP.prof, P = Q.pg;
+            const buy0 = SHOP.buy('ws', 'w45'), inCase = CASES.some(c => c.all.some(([k, id]) => ['w45', 'w46', 'c66'].includes(id)));
+            STORE.tab = 'ws'; uiShow('scr-store'); uiStoreRender(); const sc = document.querySelector('#stGrid .sc[data-id="w45"] button'), store = !!sc && sc.disabled && sc.textContent.includes('BATTLE PASS');
+            P.bx = 20 * PASS.per + 500; P.bc = []; SHOP.save(); progOpen('bp');
+            const card = document.querySelector('#bpTrack [data-n="20"]'), st = [card.classList.contains('can'), document.querySelector('#bpTrack [data-n="21"]').classList.contains('lock'), document.querySelectorAll('#bpTrack .bpc').length];
+            card.click();
+            const own = SHOP.owns('ws', 'w45'), again = progClaimTier(20).r, lock = progClaimTier(21).r;
+            const g0 = Q.gems, a0 = P.a.slice(); document.getElementById('bpAll').click();
+            const exp = PASS.tiers.slice(0, 19).reduce((s, T) => s + (T.gm | 0), 0) + P.a.filter(id => !a0.includes(id)).reduce((s, id) => s + (ACHM[id].gm | 0), 0), dg = Q.gems - g0;
+            const its = [profHas('c', 'c8'), profHas('s', 's1'), profHas('t', 'oncu'), profHas('c', 'c13'), profHas('s', 'rocket')];
+            const bx0 = P.bx; window.__progNow = new Date(2027, 2, 1).getTime(); progAddXp(500, null); const off = [P.bx === bx0, passActive()]; window.__progNow = new Date(2026, 11, 15, 12).getTime();
+            progAddXp(500, null); off.push(P.bx === bx0 + 500);
+            SHOP.save(); return [buy0, inCase, store, st, own, again, lock, dg === exp || [dg, exp], P.bc.length, its, off]; }""")
+        if e1 != ['ex', False, True, [True, True, 40], True, 'claimed', 'locked', True, 20, [True] * 5, [True, False, True]]: bad.append(f'battle pass {e1}')
+        # İSTATİSTİK: kartlar, mod tablosu, geçmiş satırına dokununca ayrıntı · BAŞARIMLAR kategorisi
+        s1 = PG.evaluate("""() => { progOpen('st'); const n = document.querySelectorAll('#pgBody .hr').length; document.querySelector('#pgBody [data-h="1"]').click();
+            const det = document.querySelector('#pgBody .hdet'); const r = [n, document.querySelectorAll('#pgBody .stc').length, document.querySelectorAll('#pgBody .stt tr').length, !!det && det.textContent.includes('1.800'), document.querySelector('#pgBody .hr.sel').dataset.h];
+            progOpen('ach'); document.querySelector('#pgBody [data-cat="ko"]').click(); r.push(document.querySelectorAll('#pgBody .ac').length === ACH.filter(d => d.c === 'ko').length, document.querySelectorAll('#pgBody .ac.on').length >= 2); return r; }""")
+        if s1[0] < 2 or s1[1:] != [8, 6, True, '1', True, True]: bad.append(f'istatistik / başarım ekranı {s1}')
+        # yeniden yükleyince kalır
+        before = PG.evaluate("() => { const P = SHOP.prof.pg; return [P.x, P.a.slice().sort().join(','), P.bc.slice().sort((a, b) => a - b).join(','), P.h.length, P.t.k, SHOP.owns('ws', 'w45'), SHOP.prof.pr.u.t.slice().sort().join(',')]; }")
+        PG.reload(); PG.wait_for_timeout(800)
+        if PG.is_visible('#accOv'): PG.click('#accGuest'); PG.wait_for_timeout(200)
+        after = PG.evaluate("() => { const P = SHOP.prof.pg; return [P.x, P.a.slice().sort().join(','), P.bc.slice().sort((a, b) => a - b).join(','), P.h.length, P.t.k, SHOP.owns('ws', 'w45'), SHOP.prof.pr.u.t.slice().sort().join(',')]; }")
+        if before != after: bad.append(f'yeniden yüklemede kayboldu {before} → {after}')
+        # kol: İLERLEME ✕ ile açılır, R1 sekme (BATTLE PASS), ↓ şeride, → sonraki kademe (şerit kayar), ✕ alır, ○ ana menü
+        PG.evaluate(PCON); until(PG, "() => PAD.idx === 0", 20)
+        PG.evaluate("() => { const P = SHOP.prof.pg; P.bc = P.bc.filter(n => n > 3); SHOP.save(); PGUI.tab = 'ms'; uiShow('scr-menu'); }")
+        ptap(PG, 13); PG.evaluate("() => padSetFoc($('btnProg'))"); ptap(PG, 0)
+        k1 = [PG.evaluate("() => UI.screen")]; ptap(PG, 5); k1.append(PG.evaluate("() => PGUI.tab"))
+        ptap(PG, 13); f1 = PG.evaluate("() => PAD.foc && PAD.foc.classList.contains('bpc') ? +PAD.foc.dataset.n : 0")
+        ptap(PG, 15); f2 = PG.evaluate("() => PAD.foc && PAD.foc.classList.contains('bpc') ? +PAD.foc.dataset.n : 0")
+        PG.evaluate("() => padSetFoc(document.querySelector('#bpTrack [data-n=\"2\"]'))"); ptap(PG, 0)
+        k1.append(PG.evaluate("() => SHOP.prof.pg.bc.includes(2)")); ptap(PG, 1); k1.append(PG.evaluate("() => UI.screen"))
+        if k1 != ['scr-prog', 'bp', True, 'scr-menu'] or not f1 or f2 <= f1: bad.append(f'kol ile İLERLEME {k1} odak {f1} → {f2}')
+        PG.evaluate("() => { __pad.connected = false; }")
+        # İngilizce: ekran ve maç sonu paneli
+        en = PG.evaluate("""async () => { setLang('en'); const bad = new Set(), scan = root => { const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); let n; while ((n = w.nextNode())) if (/[ÇĞİÖŞÜçğıöşü]/.test(n.data) && !n.parentNode.closest('[data-noi18n]')) bad.add(n.data.trim()); };
+            for (const t of ['ms', 'bp', 'ach', 'st']) { progOpen(t); if (t === 'st') document.querySelector('#pgBody [data-h="0"]').click(); await new Promise(r => setTimeout(r, 80)); scan($('scr-prog')); }
+            progEndRender(progMatchEnd(Object.assign(""" + PG_INFO + """, { r: 'w', k: 3, mvp: 1 }))); await new Promise(r => setTimeout(r, 80)); scan($('endXp')); progEndClear(); uiShow('scr-menu'); await new Promise(r => setTimeout(r, 80)); scan($('scr-menu'));
+            const t = [$('pgTabs').textContent, tl('58 gün kaldı')]; setLang('tr'); return [[...bad].slice(0, 6), t]; }""")
+        if en[0] or 'MISSIONS' not in en[1][0] or en[1][1] != '58 days left': bad.append(f'İngilizce {en}')
+        if bad: fail('İLERLEME: ' + ' · '.join(bad))
+        else: ok('İLERLEME: klasik maç sonu +620 XP (döküm), seviye 4 → 5 (+30 gems, Tecrübeli unvanı, SEVİYE ATLADIN!), istatistik + geçmiş doğru · başarımlar: maç içinde bildirim, ödül bir kez, kasa başarımları kart / unvan açtı · görevler: tarihe göre aynı liste, ilerleme, bir kez alma, günde bir değiştirme, gece yarısı / pazartesi yenilenme · battle pass: pass\'e özel skin satılmaz / kasada yok, alınınca sahip, TÜMÜNÜ AL, sezon dışı XP saymaz · yeniden yüklemede kalıcı · İSTATİSTİK / BAŞARIMLAR ekranı · kol · İngilizce')
+    except Exception as e: fail('İLERLEME: ' + str(e)[:300])
+    report_errs(errs, 'ilerleme')
+    ctx.close()
+    # telefonda: İLERLEME ekranı sığar (GERİ görünür), pass şeridi yatay kayar
+    errs = []
+    ctx = b.new_context(viewport={'width': 844, 'height': 390}, has_touch=True, is_mobile=True)
+    PT = page(ctx, 'İLERLEME-TEL', errs, 'IlerTel'); PT.goto(URL + '?touch=1'); PT.wait_for_timeout(700)
+    try:
+        if PT.is_visible('#accOv'): PT.click('#accGuest'); PT.wait_for_timeout(200)
+        PT.tap('#btnProg'); PT.wait_for_timeout(250)
+        r = PT.evaluate("""() => { const out = []; for (const t of ['ms', 'bp', 'ach', 'st']) { progOpen(t); const b = $('pgBack').getBoundingClientRect(), tb = $('pgTabs').getBoundingClientRect(); out.push(b.bottom <= innerHeight + 1 && b.top > 0 && tb.top >= 0 && document.documentElement.scrollWidth <= innerWidth); }
+            progOpen('bp'); const tr = $('bpTrack'); out.push(tr.scrollWidth > tr.clientWidth * 3); return out; }""")
+        PT.tap('#pgTabs button[data-tab="ach"]'); PT.wait_for_timeout(150); r.append(PT.evaluate("() => PGUI.tab"))
+        if r != [True, True, True, True, True, 'ach']: fail(f'İLERLEME telefonda sığmıyor / şerit kaymıyor {r}')
+        else: ok('telefon: İLERLEME ekranının dört sekmesi de sığıyor (GERİ görünür), pass şeridi yatay kayıyor, sekmeye dokunma çalışıyor')
+    except Exception as e: fail('İLERLEME telefonda: ' + str(e)[:300])
+    report_errs(errs, 'ilerleme telefonda')
     ctx.close()
 
     # ---------- 5) çok oyunculu ----------
@@ -1483,6 +1607,7 @@ try:
         if not vj or vs != [True, True, True, True, True]: bad.append(f'izleyici {vj} {vs}')
         # öldürme sınırı (2): host bir bot daha öldürür → maç biter; sıralama üç ekranda aynı
         H.bring_to_front()
+        H.evaluate("(id) => { const m = S.pmap[id].ms; m.sh = 7; m.hi = 3; }", cid) # istemcinin atışları host'ta sayılır → maç sonu 'mst' ile istemciye (03i)
         H.evaluate("() => { S.arena.kl = 2; const v = S.players.find(p => p.isBot && p.alive); v.prot = 0; damage(v, 999, S.pmap.h, 'vandal'); }")
         ends = []
         for pg in (H, C, V):
@@ -1494,8 +1619,14 @@ try:
         gm = [H.evaluate("() => $('endGems').textContent"), C.evaluate("() => $('endGems').textContent"), V.evaluate("() => $('endGems').textContent.includes('gems kazanmaz')")]
         if ends != [True, True, True] or len(set(rk)) != 1 or not rk[0].startswith('DmHost') or tt[0] != 'ŞAMPİYON' or not tt[1].endswith('OLDUN') or tt[2] != 'DEATHMATCH BİTTİ' or not gm[0].startswith('+160') or not gm[1].startswith('+30') or not gm[2]:
             bad.append(f'maç sonu: {ends} sıralama {rk} başlık {tt} gems {gm}')
+        # İLERLEME: istemci kendi istatistiğini host'tan alır (atış / isabet), XP sırasına göre; host da; izleyici hiçbir şey kazanmaz
+        until(C, "() => PGUI.done", 20)
+        pc = C.evaluate("() => { const e = SHOP.prof.pg.h[0], me = S.pmap[G.myId], pl = dmRank().indexOf(me) + 1; return [e && e.mo, e && e.de, e && e.sh, e && e.hi, !!e && e.x === 80 + ({ 1: 120, 2: 70, 3: 40 }[pl] || 0) + me.kills * 10, !!e && e.pl === pl, !!PROG.mst, !$('endXp').classList.contains('hidden'), SHOP.prof.pg.x === e.x]; }")
+        ph = H.evaluate("() => { const e = SHOP.prof.pg.h[0]; return [e.mo, e.r, e.k, e.pl, e.x, SHOP.prof.pg.t.w]; }")
+        pv = V.evaluate("() => [SHOP.prof.pg.h.length, SHOP.prof.pg.x, $('endXp').classList.contains('hidden')]")
+        if pc != ['dm', 1, 7, 3, True, True, True, True, True] or ph != ['dm', 'w', 2, 1, 220, 1] or pv != [0, 0, True]: bad.append(f'ilerleme: istemci {pc} host {ph} izleyici {pv}')
         if bad: fail('çok oyunculu DEATHMATCH: ' + ' · '.join(bad))
-        else: ok('çok oyunculu DEATHMATCH: lobide tek liste (4 oyuncu), ajan seçimi yok, herkes ayrı takım (host ve istemcide aynı), host ↔ istemci rakip, öldürme eşitlendi, istemcide killcam + korumalı yeniden doğuş · izleyici katıldı (sıralamayla gezinme, takip edilen dışında herkes rakip) · 2 öldürmede maç bitti, sıralama üç ekranda aynı, gems sıraya göre (izleyiciye yok)')
+        else: ok('çok oyunculu DEATHMATCH: lobide tek liste (4 oyuncu), ajan seçimi yok, herkes ayrı takım (host ve istemcide aynı), host ↔ istemci rakip, öldürme eşitlendi, istemcide killcam + korumalı yeniden doğuş · izleyici katıldı (sıralamayla gezinme, takip edilen dışında herkes rakip) · 2 öldürmede maç bitti, sıralama üç ekranda aynı, gems sıraya göre (izleyiciye yok) · XP: istemci kendi istatistiğini (atış / isabet) host\'tan aldı, host 220 XP, izleyici hiçbir şey kazanmadı')
     except Exception as e: fail('çok oyunculu DEATHMATCH: ' + str(e)[:300])
     report_errs(errs, 'çok oyunculu deathmatch')
     ch.close(); cc.close(); cv.close()
@@ -1559,6 +1690,36 @@ try:
         else: ok('admin paneli: can, kalkan, mermi, hız, atak gücü ve admin silahı çalışıyor; admin silahı satın alınamıyor')
     except Exception as e: fail('admin paneli: ' + str(e)[:300])
     report_errs(errs, 'admin paneli')
+    ca.close(); cb.close()
+
+    # ---------- 7b) İLERLEME bulut birleştirme (Firebase taklidi): iki cihaz aynı hesap, biri çevrimdışı oynayıp aynı pass kademesini de almış →
+    #      birleşince maçlar ve XP toplanır, ödüller iki kez sayılmaz, tekrar eşitleme bir şey değiştirmez, öbür cihaz da aynısını alır ----------
+    errs = []
+    ca = b.new_context(viewport={'width': 960, 'height': 540}); cb = b.new_context(viewport={'width': 960, 'height': 540})
+    try:
+        bad = []
+        D1 = page(ca, 'BULUT-1', errs, 'Bulutcu'); D2 = page(cb, 'BULUT-2', errs, 'Bulutcu')
+        MI = "(g) => progMatchEnd({ mo: 'gg', mp: 'X', r: 'l', place: 0, sc: '1–2', k: 0, d: 2, dm: 100, a: 0, hk: 0, hh: 0, sh: 0, hi: 0, pln: 0, df: 0, ace: 0, cl: 0, bs: 0, wb: 0, sw: 0, rw: 0, wk: {}, mvp: 0, pkr: 0, tm: 60, ot: 0, g: SHOP.award('lose', 0) })"
+        T0 = "window.__progNow = new Date(2026, 11, 15, 12).getTime();"
+        D1.evaluate("async () => { " + T0 + " await ACC.signUp('Bulutcu', 'sifre123'); FR.onLogin(); SHOP.load(); }")
+        D1.evaluate("() => { const f = " + MI + "; f(); f(); const P = SHOP.prof.pg; P.bx = Math.max(P.bx, 1000); progClaimTier(1); SHOP.save(); }")
+        if not until(D1, "async () => { const c = await ACC.db('GET', 'users/' + ACC.uid + '/prof'); return !!(c && c.pg && c.pg.bc && c.pg.bc.includes(1) && c.pg.h && c.pg.h.length === 2); }", 40): raise Exception('1. cihazın ilerlemesi buluta yazılmadı')
+        d1 = D1.evaluate("() => [SHOP.prof.gems, SHOP.prof.pg.x, SHOP.prof.v]")
+        # 2. cihaz: aynı hesap ama çevrimdışı (buluta yazmaz): bir maç + aynı kademe 1 + kademe 2 (sprey)
+        D2.evaluate("async () => { " + T0 + " await ACC.signIn('Bulutcu', 'sifre123'); FR.acc = true; FR.uid = ACC.uid; FR.nick = ACC.nick; SHOP._ps = SHOP.pushSoon; SHOP.pushSoon = () => { }; SHOP.load(); }")
+        d2 = D2.evaluate("() => { const f = " + MI + "; f(); const P = SHOP.prof.pg; P.bx = 2000; progClaimTier(1); progClaimTier(2); SHOP.save(); return [SHOP.prof.gems, P.x, SHOP.prof.v, profHas('s', 's1')]; }")
+        m2 = D2.evaluate("async () => { SHOP.pushSoon = SHOP._ps; await ACC.sync('menu', ''); const Q = SHOP.prof, P = Q.pg; return [Q.gems, P.x, P.h.length, new Set(P.h.map(e => e.i)).size, P.bc.slice().sort((a, b) => a - b).join(','), profHas('s', 's1'), P.bx, P.t.m, P.t.l, (P.md.gg || {}).m]; }")
+        m2b = D2.evaluate("async () => { await ACC.sync('menu', ''); await new Promise(r => setTimeout(r, 900)); await ACC.sync('menu', ''); const Q = SHOP.prof, P = Q.pg; return [Q.gems, P.x, P.h.length, P.bc.length]; }")
+        m1 = D1.evaluate("async () => { await new Promise(r => setTimeout(r, 900)); await ACC.sync('menu', ''); const Q = SHOP.prof, P = Q.pg; return [Q.gems, P.x, P.h.length, P.bc.slice().sort((a, b) => a - b).join(','), profHas('s', 's1')]; }")
+        # 150 başlangıç + 3 yenilgi × 30 + kademe 1 (50) bir kez = 290 · XP 3 × 80 (silah yarışı yenilgisi) · kademe 2 yalnızca 2. cihazda alınmıştı → sprey ikisinde de
+        if d1[:2] != [260, 160] or d2[:2] != [230, 80] or not d2[3]: bad.append(f'başlangıç {d1} {d2}')
+        if m2 != [290, 240, 3, 3, '1,2', True, 2000, 3, 3, 3]: bad.append(f'2. cihaz birleşme {m2}')
+        if m2b != [290, 240, 3, 2]: bad.append(f'tekrar eşitleme bir şey değiştirmemeli {m2b}')
+        if m1 != [290, 240, 3, '1,2', True]: bad.append(f'1. cihaz birleşen ilerlemeyi almadı {m1}')
+        if bad: fail('İLERLEME bulut: ' + ' · '.join(bad))
+        else: ok('İLERLEME bulut: iki cihazda oynanan maçlar ve XP birleşti (3 maç, 240 XP), iki cihazda alınan aynı pass kademesi bir kez sayıldı (290 gems), yalnızca bir cihazda alınan kademenin spreyi ikisinde de, tekrar eşitleme değiştirmedi')
+    except Exception as e: fail('İLERLEME bulut: ' + str(e)[:300])
+    report_errs(errs, 'ilerleme bulut')
     ca.close(); cb.close()
 
     # ---------- 8) SERBEST mod: NPC, pill, bedava silah, JS modları; çok oyunculu eşitleme ----------

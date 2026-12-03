@@ -43,8 +43,9 @@ function makePlayer(o) {
     plantT: 0, defT: 0, hasBomb: false, kit: false, crouch: false, kills: 0, deaths: 0, dmg: 0, jz: 0, jvz: 0, lastJc: 0, rbT: 0, cards: [], tk: 0, reqT: 0,
     input: blankInput(), rt: 0, netMv: 0, rebirth: null, ai: null, dotAcc: {}, roundBuys: {}, beamT: 0, hist: []
   };
-  { const c = cosClean(o.cos); p.swt = c.sw; p.wsk = c.ws; p.csk = c.cs; p.kfx = c.kf; p.pcd = c.cd; p.ptl = c.tl; p.psp = c.sp; } // kozmetik: kılıç seviyesi + skinler + öldürme efekti + kart / unvan / sprey (02l)
+  { const c = cosClean(o.cos); p.swt = c.sw; p.wsk = c.ws; p.csk = c.cs; p.kfx = c.kf; p.pcd = c.cd; p.ptl = c.tl; p.psp = c.sp; p.plv = c.lv; } // kozmetik: kılıç seviyesi + skinler + öldürme efekti + kart / unvan / sprey (02l)
   if (p.ctrl === 'bot') p.ai = newAI(p);
+  p.ms = msNew(); p.dby = {}; // maç istatistikleri (03i) · plv: seviye (02m)
   return p;
 }
 function nid() { return S.nid++; }
@@ -128,6 +129,7 @@ function endRound(win, reason) {
     p.plantT = 0; p.defT = 0;
   }
   S.lastResult = { win, reason };
+  stRoundEnd(win); // kazanılan raunt / clutch (03i)
   { const mw = otMatchEnd(win); if (mw !== null) S.matchWinner = mw; } // 10–10: uzatma · uzatmada 2 fark / altın raunt (03e)
   emit({ k: 'rend', w: win, r: reason });
 }
@@ -359,8 +361,9 @@ function fireWeapon(p, wid, w) {
   if (w.sway && p.shotN > 4) a += w.sway * Math.sin(p.shotN * 0.55) * Math.min(1, (p.shotN - 4) / 6);
   p.bloom = Math.min(w.bmax, p.bloom + w.bloom);
   if (p.st.invis) delete p.st.invis;
-  const eye = eyeOf(p);
+  const eye = eyeOf(p), hn0 = p.ms ? p.ms.hn : 0;
   const res = traceBullet(p.x, p.y, a, w.range, p.team, p, wid, w, p.ctrl === 'remote' ? rewindMap(p.rt) : null, pt, eye, ffOn());
+  stShot(p, hn0); // atış / isabet (03i)
   const sev = { k: 'sh', id: p.id, x: r1(p.x + Math.cos(a) * 18), y: r1(p.y + Math.sin(a) * 18), z: r1(eye - 8), x2: r1(res.x), y2: r1(res.y), z2: r1(res.z), w: wid };
   if (res.pen) sev.pn = res.pen; // duvardan geçti: giriş / çıkış delikleri
   emit(sev);
@@ -548,7 +551,7 @@ function damage(t, amt, att, src, hs, quiet, bp) {
   if (pierce) rem = 9999;
   else if (t.armor > 0) { const ab = Math.min(t.armor, rem); t.armor -= ab; rem -= ab; }
   t.hp -= rem;
-  if (att && att.team !== t.team) att.dmg += amt;
+  if (att && att.team !== t.team) { att.dmg += amt; stHit(t, att, hs, src); } // isabet / kafadan / asist (03i)
   else if (att && att !== t) att.tk = (att.tk || 0) + amt;
   const ev = { k: 'hit', a: att ? att.id : null, t: t.id, d: amt, hs: hs ? 1 : 0, x: r1(t.x), y: r1(t.y), ax: att ? r1(att.x) : null, ay: att ? r1(att.y) : null, q: quiet ? 1 : 0 };
   if (bp === 0 || bp === 1 || bp === 2) ev.bp = bp; else ev.w = src; // savaş raporu: silah isabetinde bölge, diğerlerinde kaynak
@@ -589,6 +592,7 @@ function killPlayer(t, att, src, hs) {
   const kev = { k: 'kill', a: att ? att.id : null, v: t.id, w: src, hs: hs ? 1 : 0, tk: att && att !== t && att.team === t.team ? 1 : 0 };
   if (WB_DMG) kev.wb = 1; // duvardan öldürme (öldürme akışında "duvardan")
   if (att && att !== t && att.alive) kev.ah = Math.max(1, Math.ceil(att.hp)); // öldürenin kalan canı ("seni öldüren" kartı)
+  stKill(t, att, src, hs); // seri / ACE / asist / clutch (03i)
   emit(kev);
   if (arOn()) arOnKill(t, att, src);
 }
@@ -682,7 +686,7 @@ function updateBomb(dt) {
       sp.prog += dt * (def.kit ? DEFUSE_TIME / KIT_TIME : 1); def.defT = sp.prog;
       if (sp.prog >= DEFUSE_TIME / 2 && !sp.half) sp.half = true;
       if (sp.prog >= DEFUSE_TIME) {
-        sp.state = 'defused'; def.defT = 0; def.ult = Math.min(AGENTS[def.agent].x.pts, def.ult + 1);
+        sp.state = 'defused'; def.defT = 0; def.ult = Math.min(AGENTS[def.agent].x.pts, def.ult + 1); if (def.ms) def.ms.df++;
         emitSnd('defused', sp.x, sp.y);
         emit({ k: 'vo', id: def.id, l: 'defuse' });
         endRound(teamOfSide('def'), 'defuse');
@@ -779,7 +783,7 @@ function doReboot(p, i) {
 function plantBomb(p, site) {
   const sp = S.bomb;
   sp.state = 'planted'; sp.x = p.x; sp.y = p.y; sp.site = site; sp.t = BOMB_TIME; sp.carrier = null; sp.prog = 0; sp.half = false; sp.defuser = null;
-  p.hasBomb = false; p.plantT = 0; p.ult = Math.min(AGENTS[p.agent].x.pts, p.ult + 1);
+  p.hasBomb = false; p.plantT = 0; p.ult = Math.min(AGENTS[p.agent].x.pts, p.ult + 1); if (p.ms) p.ms.pl++;
   S.phase = 'planted'; S.phaseT = BOMB_TIME; S.planted = true;
   emit({ k: 'plant', x: r1(p.x), y: r1(p.y), site, id: p.id });
 }

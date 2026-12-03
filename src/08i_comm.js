@@ -94,7 +94,7 @@ function doSpray() {
 function camBtnLabel() { const b = $('btnPauseCam'); if (b) b.textContent = 'KAMERA: ' + (['BİRİNCİ ŞAHIS', 'ARKADAN', 'ÖNDEN'][CAM.mode] || ''); } // (DOM çevirmeni İngilizceye çevirir)
 
 /* ---------------- PROFİL EKRANI ---------------- */
-function profCardDraw(g, w, h, cd, name, title) {
+function profCardDraw(g, w, h, cd, name, title, lv) {
   cardBlit(g, cd, 0, 0, w, h);
   const q = g.createLinearGradient(0, 0, w, 0); q.addColorStop(0, 'rgba(6,10,16,0.75)'); q.addColorStop(0.62, 'rgba(6,10,16,0.22)'); q.addColorStop(1, 'rgba(6,10,16,0.05)');
   g.fillStyle = q; g.fillRect(0, 0, w, h); g.fillStyle = 'rgba(245,196,81,0.9)'; g.fillRect(0, 0, Math.max(3, w * 0.01), h);
@@ -102,12 +102,13 @@ function profCardDraw(g, w, h, cd, name, title) {
   g.font = '900 ' + Math.round(h * 0.25) + 'px ' + FONT; g.fillStyle = '#fff'; g.fillText(String(name || ''), w * 0.05, h * 0.42);
   g.font = '700 ' + Math.round(h * 0.14) + 'px ' + FONT; g.fillStyle = '#f5c451'; g.fillText(tl(title || '').toLocaleUpperCase(LANG === 'en' ? 'en' : 'tr-TR'), w * 0.05, h * 0.7);
   g.shadowBlur = 0;
+  if (lv) { const bh = h * 0.3; lvBadgeDraw(g, w * 0.97 - bh * (0.42 + 0.36 * String(lv).length), h * 0.24, bh, lv); } // seviye rozeti (08m)
 }
 function profName() { return (typeof FR !== 'undefined' && FR.nick) || ($('inName') && $('inName').value.trim()) || 'AJAN'; }
 function profRender() {
   const scr = $('scr-prof'); if (!scr || scr.classList.contains('hidden')) return;
   const d = profData(), k = PRUI.tab, L = PKIND[k].L;
-  { const c = $('prCard'); profCardDraw(c.getContext('2d'), c.width, c.height, d.c, profName(), titleName(d.t)); }
+  { const c = $('prCard'); profCardDraw(c.getContext('2d'), c.width, c.height, d.c, profName(), titleName(d.t), progLevel()); }
   $('prSpr').src = sprayUrl(d.s); $('prSprN').textContent = PKIND.s.M[d.s].n;
   for (const b of $('prTabs').querySelectorAll('button')) b.classList.toggle('on', b.dataset.tab === k);
   const g = $('prGrid'); g.className = 'prgrid pg' + k;
@@ -126,13 +127,16 @@ function profSlot(d, p) {
   if (!p || p.bot) return;
   const c = profCosClean(p.cos || (p.id === G.myId ? SHOP.cos() : null));
   d.classList.add('pslot'); d.style.setProperty('--pc', 'url(' + cardUrl(c.cd) + ')'); d.dataset.tl = c.tl;
-  const nm = d.firstElementChild; if (nm) { const t = document.createElement('small'); t.className = 'ptl'; t.textContent = titleName(c.tl); nm.appendChild(t); }
+  const nm = d.firstElementChild; if (nm) {
+    const lv = document.createElement('b'); lv.className = 'plv'; lv.textContent = p.id === G.myId ? progLevel() : c.lv; nm.insertBefore(lv, nm.firstChild); // seviye (08m)
+    const t = document.createElement('small'); t.className = 'ptl'; t.textContent = titleName(c.tl); nm.appendChild(t);
+  }
 }
 /* maç sonu: MVP'nin kartı */
 function profMvp(p) {
   const box = $('endMvp'); if (!box) return;
   if (!p) { box.innerHTML = ''; return; }
-  box.innerHTML = '<div class="mvpc" style="--pc:url(' + cardUrl(p.pcd) + ')"><div><em>MVP</em><b>' + esc(p.name) + '</b><i>' + esc(titleName(p.ptl)) + '</i></div><span>' +
+  box.innerHTML = '<div class="mvpc" style="--pc:url(' + cardUrl(p.pcd) + ')"><div><em>MVP</em><b><span class="plv">' + (p.plv || 1) + '</span>' + esc(p.name) + '</b><i>' + esc(titleName(p.ptl)) + '</i></div><span>' +
     esc(AGENTS[p.agent] ? AGENTS[p.agent].name : '') + '<br>' + p.kills + ' / ' + p.deaths + ' · ' + Math.round(p.dmg || 0) + ' ' + esc('HASAR') + '</span></div>';
 }
 

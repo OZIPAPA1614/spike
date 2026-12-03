@@ -157,6 +157,7 @@ function caseClose() {
   if (CASEUI.spin) { caseSkip(); return; }
   cancelAnimationFrame(CASEUI.raf);
   $('caseOv').classList.add('hidden'); UI.caseOpen = false;
+  if (typeof progCheck === 'function') progCheck(); // kasa / koleksiyon başarımları (02m)
   uiStoreRender();
 }
 function uiCaseInit() {

@@ -8,7 +8,10 @@
 const PCARDS = [
   { id: 'c0', n: 'Gece Mavisi' }, { id: 'c1', n: 'Kızıl Şerit' }, { id: 'c2', n: 'Altın Petek' }, { id: 'c3', n: 'Neon Izgara' },
   { id: 'c4', n: 'Orman Kamuflajı' }, { id: 'c5', n: 'Karbon Örgü' }, { id: 'c6', n: 'Fırtına' }, { id: 'c7', n: 'Okyanus' },
-  { id: 'c8', n: 'Nova Patlaması', lock: '10 maç kazan' }, { id: 'c9', n: 'Kasa Avcısı', lock: '20 kasa aç' }, { id: 'c10', n: 'Efsane', lock: '100 maç kazan' }
+  { id: 'c8', n: 'Nova Patlaması', lock: '10 maç kazan ya da Battle Pass kademe 5' }, { id: 'c9', n: 'Kasa Avcısı', lock: '20 kasa aç' }, { id: 'c10', n: 'Efsane', lock: '100 maç kazan' },
+  // İLERLEME (02m): seviye ödülleri ve Sezon 1 battle pass'i
+  { id: 'c11', n: 'Yükseliş', lock: "Seviye 10'a ulaş" }, { id: 'c12', n: 'Zirve', lock: "Seviye 50'ye ulaş" },
+  { id: 'c13', n: 'Sezon 1', lock: 'Battle Pass kademe 10' }, { id: 'c14', n: 'Kuzey Işığı', lock: 'Battle Pass kademe 25' }, { id: 'c15', n: 'Altın Sezon', lock: 'Battle Pass kademe 35' }
 ];
 const PTITLES = [
   { id: 'yeni', n: 'Yeni Ajan' }, { id: 'takim', n: 'Takım Oyuncusu' }, { id: 'gece', n: 'Gece Kuşu' }, { id: 'sessiz', n: 'Sessiz Gölge' },
@@ -16,12 +19,16 @@ const PTITLES = [
   { id: 'keskin', n: 'Keskin Nişancı', lock: 'Atmaca ile 50 öldürme' }, { id: 'kilic', n: 'Kılıç Ustası', lock: 'Kılıçla 25 öldürme' },
   { id: 'kasa', n: 'Kasa Avcısı', lock: '20 kasa aç' }, { id: 'bomba', n: 'Bomba Uzmanı', lock: '15 bomba kur ya da imha et' },
   { id: 'duvar', n: 'Duvar Delen', lock: 'Duvardan 10 öldürme' }, { id: 'parkur', n: 'Parkur Kralı', lock: '5 parkur raundu kazan' },
-  { id: 'efsane', n: 'Efsane', lock: '100 maç kazan' }
+  { id: 'efsane', n: 'Efsane', lock: '100 maç kazan' },
+  { id: 'tecrube', n: 'Tecrübeli', lock: "Seviye 5'e ulaş" }, { id: 'usta', n: 'Usta Ajan', lock: "Seviye 30'a ulaş" },
+  { id: 'refleks', n: 'Refleks Ustası', lock: "Poligonda 30 HEDEF'i 45 sn'nin altında bitir" },
+  { id: 'oncu', n: 'Öncü', lock: 'Battle Pass kademe 8' }, { id: 'firtina', n: 'Fırtına Gibi', lock: 'Battle Pass kademe 38' }, { id: 'sezon1', n: 'Sezon 1 Gazisi', lock: 'Battle Pass kademe 40' }
 ];
 const PSPRAYS = [
   { id: 'gg', n: 'GG' }, { id: 'ez', n: 'EZ' }, { id: 'skull', n: 'Kuru Kafa' }, { id: 'fire', n: 'Alev' }, { id: 'heart', n: 'Kalp' },
-  { id: 'crown', n: 'Taç', lock: 'Bir maçta MVP ol' }, { id: 'nova', n: 'NOVA' }, { id: 'laugh', n: 'Kahkaha' }, { id: 'thumb', n: 'Süper' },
-  { id: 'qm', n: '?!' }, { id: 'star', n: 'Parlak Yıldız' }, { id: 'bolt', n: 'Yıldırım' }
+  { id: 'crown', n: 'Taç', lock: 'Bir maçta MVP ol ya da Battle Pass kademe 15' }, { id: 'nova', n: 'NOVA' }, { id: 'laugh', n: 'Kahkaha' }, { id: 'thumb', n: 'Süper' },
+  { id: 'qm', n: '?!' }, { id: 'star', n: 'Parlak Yıldız' }, { id: 'bolt', n: 'Yıldırım' },
+  { id: 'rutbe', n: 'Rütbe', lock: "Seviye 20'ye ulaş" }, { id: 's1', n: 'S1', lock: 'Battle Pass kademe 2' }, { id: 'rocket', n: 'Roket', lock: 'Battle Pass kademe 12' }, { id: 'trophy', n: 'Kupa', lock: 'Battle Pass kademe 32' }
 ];
 const PKIND = { c: { L: PCARDS, M: {} }, t: { L: PTITLES, M: {} }, s: { L: PSPRAYS, M: {} } };
 for (const k in PKIND) for (const it of PKIND[k].L) PKIND[k].M[it.id] = it;
@@ -55,14 +62,14 @@ function profSel(kind, id) {
   const d = profData(); if (d[k] === id) return 'ok';
   d[k] = id; SHOP.bump(); return 'ok';
 }
-function profCos() { const d = profData(); return { cd: d.c, tl: d.t, sp: d.s }; }
+function profCos() { const d = profData(); return { cd: d.c, tl: d.t, sp: d.s, lv: typeof progLevel === 'function' ? progLevel() : 1 }; } // + seviye (02m)
 /* ağdan gelen kart / unvan / sprey (host doğrular; bilinmeyen → varsayılan) */
 function profCosClean(c) {
   c = c && typeof c === 'object' ? c : {};
-  return { cd: PKIND.c.M[c.cd] ? c.cd : PROF_DEF.c, tl: PKIND.t.M[c.tl] ? c.tl : PROF_DEF.t, sp: PKIND.s.M[c.sp] ? c.sp : PROF_DEF.s };
+  return { cd: PKIND.c.M[c.cd] ? c.cd : PROF_DEF.c, tl: PKIND.t.M[c.tl] ? c.tl : PROF_DEF.t, sp: PKIND.s.M[c.sp] ? c.sp : PROF_DEF.s, lv: clamp(parseInt(c.lv, 10) || 1, 1, 9999) };
 }
 function titleName(id) { const t = PKIND.t.M[id]; return t ? t.n : ''; }
-function profBotCos() { const f = k => pick(PKIND[k].L.filter(x => !x.lock)).id; return { cd: f('c'), tl: f('t'), sp: f('s') }; }
+function profBotCos() { const f = k => pick(PKIND[k].L.filter(x => !x.lock)).id; return { cd: f('c'), tl: f('t'), sp: f('s'), lv: randi(1, 35) }; }
 
 /* ---------- KART ARKA PLANLARI ---------- */
 function cardPaint(g, w, h, id) {
@@ -155,6 +162,57 @@ function cardPaint(g, w, h, id) {
       g.fillStyle = 'rgba(10,6,20,0.38)'; g.fillRect(0, 0, w, h);
       for (let i = 0; i < 70; i++) { const x = R() * w, y = R() * h, s = 0.6 + R() * 2.2; g.fillStyle = 'rgba(255,255,255,' + (0.35 + R() * 0.6) + ')'; g.fillRect(x, y, s, s); }
       g.strokeStyle = 'rgba(255,255,255,0.25)'; g.lineWidth = Math.max(1, h * 0.02); for (let i = 0; i < 5; i++) { g.beginPath(); g.moveTo(w * (0.1 + i * 0.22), 0); g.lineTo(w * (0.1 + i * 0.22) - h * 0.6, h); g.stroke(); }
+      break;
+    }
+    case 'c11': { // yükseliş: yukarı bakan ışıklı şevronlar
+      g.fillStyle = lg(0, 0, w, h, ['#06222a', '#0b3b44', '#04161b']); g.fillRect(0, 0, w, h);
+      g.lineJoin = 'miter'; g.lineCap = 'butt';
+      for (let i = 0; i < 6; i++) {
+        const cx = w * 0.78, cy = h * (0.95 - i * 0.17), s = h * 0.26, a = 0.25 + i * 0.13;
+        g.strokeStyle = 'rgba(30,227,207,' + a + ')'; g.lineWidth = Math.max(2, h * 0.07); g.shadowColor = '#1ee3cf'; g.shadowBlur = i > 3 ? 10 : 0;
+        g.beginPath(); g.moveTo(cx - s, cy + s * 0.55); g.lineTo(cx, cy); g.lineTo(cx + s, cy + s * 0.55); g.stroke();
+      }
+      g.shadowBlur = 0; g.fillStyle = lg(0, 0, w, 0, ['rgba(30,227,207,0)', 'rgba(30,227,207,0.1)']); g.fillRect(0, 0, w, h);
+      break;
+    }
+    case 'c12': { // zirve: dağlar, altın tepe, yıldızlar
+      g.fillStyle = lg(0, 0, 0, h, ['#1a0f3a', '#2c1b55', '#5a2a4a']); g.fillRect(0, 0, w, h);
+      for (let i = 0; i < 50; i++) { g.fillStyle = 'rgba(255,255,255,' + (0.2 + R() * 0.6) + ')'; const s = 0.6 + R() * 1.4; g.fillRect(R() * w, R() * h * 0.6, s, s); }
+      const mt = (base, peaks, col) => { g.fillStyle = col; g.beginPath(); g.moveTo(0, h); for (const [x, y] of peaks) g.lineTo(x * w, y * h); g.lineTo(w, base * h); g.lineTo(w, h); g.closePath(); g.fill(); };
+      mt(0.7, [[0, 0.75], [0.2, 0.45], [0.38, 0.62], [0.55, 0.35], [0.7, 0.55], [0.82, 0.18], [0.95, 0.5]], '#2a1838');
+      mt(0.85, [[0, 0.9], [0.25, 0.68], [0.45, 0.82], [0.6, 0.6], [0.78, 0.8], [1, 0.66]], '#140b1e');
+      const rg = g.createRadialGradient(w * 0.82, h * 0.18, 0, w * 0.82, h * 0.18, h * 0.5); rg.addColorStop(0, 'rgba(255,214,90,0.95)'); rg.addColorStop(0.3, 'rgba(255,180,60,0.35)'); rg.addColorStop(1, 'rgba(255,180,60,0)');
+      g.fillStyle = rg; g.fillRect(0, 0, w, h); sprStar4(g, w * 0.82, h * 0.16, h * 0.14, '#fff1a8');
+      break;
+    }
+    case 'c13': { // sezon 1: kırmızı-siyah çapraz, büyük S1
+      g.fillStyle = '#0d0f14'; g.fillRect(0, 0, w, h);
+      g.fillStyle = lg(0, 0, w, h, ['#ff4655', '#8a1020']); g.beginPath(); g.moveTo(w * 0.55, 0); g.lineTo(w, 0); g.lineTo(w, h); g.lineTo(w * 0.38, h); g.closePath(); g.fill();
+      g.fillStyle = 'rgba(255,255,255,0.85)'; g.fillRect(w * 0.5, 0, Math.max(2, w * 0.008), h);
+      g.font = '900 ' + Math.round(h * 0.9) + 'px ' + FONT; g.textAlign = 'right'; g.textBaseline = 'middle';
+      g.lineWidth = Math.max(2, h * 0.02); g.strokeStyle = 'rgba(255,255,255,0.55)'; g.strokeText('S1', w * 0.97, h * 0.55);
+      sprStar4(g, w * 0.62, h * 0.3, h * 0.12, '#fff');
+      break;
+    }
+    case 'c14': { // kuzey ışığı: aurora şeritleri
+      g.fillStyle = lg(0, 0, 0, h, ['#020a14', '#06182a', '#0a1f20']); g.fillRect(0, 0, w, h);
+      for (let i = 0; i < 70; i++) { g.fillStyle = 'rgba(220,240,255,' + (0.15 + R() * 0.5) + ')'; g.fillRect(R() * w, R() * h, 1, 1); }
+      g.globalCompositeOperation = 'lighter';
+      for (const [col, y0, a] of [['rgba(77,255,184,', 0.45, 0.5], ['rgba(154,92,255,', 0.3, 0.4], ['rgba(62,193,255,', 0.6, 0.35]]) {
+        for (let k = 0; k < 14; k++) {
+          g.strokeStyle = col + (a * (1 - k / 14)) + ')'; g.lineWidth = h * 0.05;
+          g.beginPath(); for (let x = 0; x <= w; x += 8) { const y = h * y0 + Math.sin(x / w * 5 + y0 * 9) * h * 0.12 - k * h * 0.02; x ? g.lineTo(x, y) : g.moveTo(x, y); } g.stroke();
+        }
+      }
+      g.globalCompositeOperation = 'source-over';
+      break;
+    }
+    case 'c15': { // altın sezon: altın ışınlar + parıltı
+      g.fillStyle = lg(0, 0, w, h, ['#3a2600', '#7a5408', '#2a1a00']); g.fillRect(0, 0, w, h);
+      const cx = w * 0.8, cy = h * 0.5;
+      for (let i = 0; i < 24; i++) { const a = i / 24 * TAU; g.fillStyle = i & 1 ? 'rgba(255,214,90,0.28)' : 'rgba(255,241,168,0.12)'; g.beginPath(); g.moveTo(cx, cy); g.lineTo(cx + Math.cos(a) * w, cy + Math.sin(a) * w); g.lineTo(cx + Math.cos(a + 0.13) * w, cy + Math.sin(a + 0.13) * w); g.fill(); }
+      for (let i = 0; i < 40; i++) { const x = R() * w, y = R() * h; sprStar4(g, x, y, 1 + R() * h * 0.04, 'rgba(255,246,200,' + (0.4 + R() * 0.5) + ')'); }
+      g.fillStyle = lg(0, 0, w, 0, ['rgba(255,255,255,0)', 'rgba(255,255,255,0.18)', 'rgba(255,255,255,0)']); g.save(); g.translate(w * 0.4, 0); g.rotate(0.4); g.fillRect(-w * 0.06, -h, w * 0.12, h * 3); g.restore();
       break;
     }
     default: { // c0 gece mavisi: gece göğü
@@ -263,6 +321,33 @@ function sprayPaint(g, id) {
       g.fillStyle = 'rgba(255,255,255,0.7)'; g.beginPath(); g.arc(56, 56, 6, 0, TAU); g.fill();
       break;
     }
+    case 'rutbe': { // üç altın şevron + yıldız
+      glow('rgba(255,200,40,0.8)', 8); g.fillStyle = '#f5c451'; g.strokeStyle = '#3a2300'; g.lineWidth = 3;
+      for (let i = 0; i < 3; i++) { const y = 66 + i * 18; g.beginPath(); g.moveTo(22, y); g.lineTo(64, y - 22); g.lineTo(106, y); g.lineTo(106, y + 12); g.lineTo(64, y - 10); g.lineTo(22, y + 12); g.closePath(); g.stroke(); g.fill(); }
+      g.shadowBlur = 0; sprStar4(g, 64, 26, 18, '#ffffff');
+      break;
+    }
+    case 's1': { word('S1', 80, '#ff4655', '#ffffff'); sprStar4(g, 100, 26, 14, '#f5c451'); drip('#ff4655', 3); break; }
+    case 'rocket': {
+      g.save(); g.translate(64, 64); g.rotate(-0.6);
+      glow('rgba(255,140,40,0.9)', 12); g.fillStyle = '#ff8a1f'; g.beginPath(); g.moveTo(-10, 30); g.lineTo(0, 58); g.lineTo(10, 30); g.closePath(); g.fill();
+      g.fillStyle = '#ffd23a'; g.beginPath(); g.moveTo(-5, 30); g.lineTo(0, 46); g.lineTo(5, 30); g.closePath(); g.fill(); g.shadowBlur = 0;
+      g.fillStyle = '#ece8e1'; g.beginPath(); g.moveTo(0, -48); g.quadraticCurveTo(18, -20, 14, 30); g.lineTo(-14, 30); g.quadraticCurveTo(-18, -20, 0, -48); g.fill();
+      g.fillStyle = '#ff4655'; g.beginPath(); g.moveTo(0, -48); g.quadraticCurveTo(10, -36, 12, -24); g.lineTo(-12, -24); g.quadraticCurveTo(-10, -36, 0, -48); g.fill();
+      g.beginPath(); g.moveTo(-14, 14); g.lineTo(-28, 34); g.lineTo(-14, 30); g.fill(); g.beginPath(); g.moveTo(14, 14); g.lineTo(28, 34); g.lineTo(14, 30); g.fill();
+      g.fillStyle = '#3ec1ff'; g.beginPath(); g.arc(0, -6, 7, 0, TAU); g.fill(); g.strokeStyle = '#1a2a3a'; g.lineWidth = 2.5; g.stroke();
+      g.restore();
+      break;
+    }
+    case 'trophy': {
+      glow('rgba(255,200,40,0.85)', 12); g.fillStyle = '#f5c451';
+      g.beginPath(); g.moveTo(36, 22); g.lineTo(92, 22); g.quadraticCurveTo(92, 74, 64, 80); g.quadraticCurveTo(36, 74, 36, 22); g.fill();
+      g.strokeStyle = '#f5c451'; g.lineWidth = 7; g.beginPath(); g.arc(36, 40, 14, Math.PI * 0.5, Math.PI * 1.5); g.stroke(); g.beginPath(); g.arc(92, 40, 14, -Math.PI * 0.5, Math.PI * 0.5); g.stroke();
+      g.shadowBlur = 0; g.fillStyle = '#c99a12'; g.fillRect(58, 78, 12, 16); g.fillRect(42, 94, 44, 12);
+      g.fillStyle = '#7a5a08'; g.fillRect(46, 98, 36, 4);
+      sprStar4(g, 64, 46, 12, '#ffffff');
+      break;
+    }
     case 'bolt': {
       glow('rgba(255,230,60,0.9)', 10); g.fillStyle = '#ffe14a'; g.strokeStyle = '#3a2a00'; g.lineWidth = 5;
       g.beginPath(); g.moveTo(76, 8); g.lineTo(30, 72); g.lineTo(60, 72); g.lineTo(46, 120); g.lineTo(98, 50); g.lineTo(66, 50); g.lineTo(84, 8); g.closePath(); g.stroke(); g.fill();
@@ -297,5 +382,12 @@ Object.assign(EN_EXACT, {
   '10 maç kazan': 'Win 10 matches', '20 kasa aç': 'Open 20 cases', '100 maç kazan': 'Win 100 matches', 'Atmaca ile 50 öldürme': '50 kills with the Atmaca',
   'Kılıçla 25 öldürme': '25 sword kills', '15 bomba kur ya da imha et': 'Plant or defuse 15 bombs', 'Duvardan 10 öldürme': '10 wallbang kills',
   '5 parkur raundu kazan': 'Win 5 parkour rounds', 'Bir maçta MVP ol': 'Be the MVP of a match',
+  '10 maç kazan ya da Battle Pass kademe 5': 'Win 10 matches or Battle Pass tier 5', 'Bir maçta MVP ol ya da Battle Pass kademe 15': 'Be the MVP of a match or Battle Pass tier 15',
+  'Yükseliş': 'Ascent', 'Zirve': 'Summit', 'Sezon 1': 'Season 1', 'Kuzey Işığı': 'Northern Lights', 'Altın Sezon': 'Golden Season',
+  'Tecrübeli': 'Seasoned', 'Usta Ajan': 'Master Agent', 'Refleks Ustası': 'Reflex Master', 'Öncü': 'Pioneer', 'Fırtına Gibi': 'Like a Storm', 'Sezon 1 Gazisi': 'Season 1 Veteran',
+  'Rütbe': 'Rank', 'Roket': 'Rocket', 'Kupa': 'Trophy', "Seviye 10'a ulaş": 'Reach level 10', "Seviye 50'ye ulaş": 'Reach level 50', "Seviye 5'e ulaş": 'Reach level 5',
+  "Seviye 30'a ulaş": 'Reach level 30', "Seviye 20'ye ulaş": 'Reach level 20', "Poligonda 30 HEDEF'i 45 sn'nin altında bitir": 'Finish 30 TARGETS in the range in under 45 s',
+  'Battle Pass kademe 2': 'Battle Pass tier 2', 'Battle Pass kademe 8': 'Battle Pass tier 8', 'Battle Pass kademe 10': 'Battle Pass tier 10', 'Battle Pass kademe 12': 'Battle Pass tier 12',
+  'Battle Pass kademe 25': 'Battle Pass tier 25', 'Battle Pass kademe 32': 'Battle Pass tier 32', 'Battle Pass kademe 35': 'Battle Pass tier 35', 'Battle Pass kademe 38': 'Battle Pass tier 38', 'Battle Pass kademe 40': 'Battle Pass tier 40',
   'YENİ KART AÇILDI: ': 'NEW CARD UNLOCKED: ', 'YENİ UNVAN AÇILDI: ': 'NEW TITLE UNLOCKED: ', 'YENİ SPREY AÇILDI: ': 'NEW SPRAY UNLOCKED: '
 });

@@ -63,7 +63,10 @@ const WSKINS = [
   { id: 'w41', n: 'Ejder Nefesi', ex: 1, val: 5000, c: ['#ff4a1a', '#1a0500', '#ffe14a'], glow: 1, pulse: 1, duo: '#ff9a1a' },
   { id: 'w42', n: 'Galaksi', ex: 1, val: 5000, c: ['#1a0b3a', '#05020f', '#a8c8ff'], glow: 1, pulse: 1, duo: '#3a0b5a' },
   { id: 'w43', n: 'Buz Kristali', ex: 1, val: 4500, c: ['#bff4ff', '#2a5a7a', '#ffffff'], glow: 1, pulse: 1, duo: '#5ac8ff' },
-  { id: 'w44', n: 'Neon Rüya', ex: 1, val: 4500, c: ['#ff3ec8', '#120614', '#3ef1ff'], glow: 1, pulse: 1, duo: '#7b4dff' }
+  { id: 'w44', n: 'Neon Rüya', ex: 1, val: 4500, c: ['#ff3ec8', '#120614', '#3ef1ff'], glow: 1, pulse: 1, duo: '#7b4dff' },
+  // YALNIZCA BATTLE PASS (bp, Sezon 1 · 02m): satılmaz, kasada yok
+  { id: 'w45', n: 'Kuzey Yıldızı', bp: 1, val: 3000, c: ['#0b1d3a', '#040a16', '#9fe8ff'], glow: 1, pulse: 1, duo: '#1a3a6a' },
+  { id: 'w46', n: 'Nova Çekirdeği', bp: 1, val: 4000, c: ['#2a0610', '#0a0204', '#ff4655'], glow: 1, pulse: 1, duo: '#5a0a1a' }
 ];
 /* SİLAH DESENLERİ (02k): pat desen türü · pc ek renkler · pk desen paleti [ana, koyu, vurgu] (skin renginden farklıysa)
    pg desenin parlak çizgileri ışık verir · flow [u, v] desen akar (v > 0 yukarı) */
@@ -79,7 +82,8 @@ const WPAT = {
   w36: { pat: 'scale', pg: 0.6 }, w37: { pat: 'flame', pg: 0.9, flow: [0, 0.4], pk: ['#3a1400', '#7a2a00', '#ffb627'], pc: ['#fff6c2'] }, w38: { pat: 'damask', pg: 0.7 },
   w39: { pat: 'hex', pk: ['#ffffff', '#888888', '#3a3a48'] }, w40: { pat: 'stars', flow: [0.03, 0.01] },
   w41: { pat: 'flame', pg: 1, flow: [0, 0.5], pk: ['#2a0800', '#7a1500', '#ff4a1a'], pc: ['#ffe14a'] }, w42: { pat: 'stars', pg: 0.6, flow: [0.02, 0.01], pc: ['#5a1b8a', '#1a3a8a', '#8a1b5a'] },
-  w43: { pat: 'flake', pk: ['#bff4ff', '#5ac8ff', '#5ac8ff'], pc: ['#ffffff'] }, w44: { pat: 'tiger', pg: 0.8, pk: ['#160818', '#000000', '#ff3ec8'], pc: ['#3ef1ff'] }
+  w43: { pat: 'flake', pk: ['#bff4ff', '#5ac8ff', '#5ac8ff'], pc: ['#ffffff'] }, w44: { pat: 'tiger', pg: 0.8, pk: ['#160818', '#000000', '#ff3ec8'], pc: ['#3ef1ff'] },
+  w45: { pat: 'stars', pg: 0.8, flow: [0.02, 0.01], pc: ['#ffffff', '#9fe8ff'] }, w46: { pat: 'hex', pg: 0.9, flow: [0.04, 0.03], pk: ['#2a0610', '#0a0204', '#ff4655'], pc: ['#ffd23a'] }
 };
 for (const s of WSKINS) if (WPAT[s.id]) Object.assign(s, WPAT[s.id]);
 /* karakter skinleri: gövde/kollar, bacaklar, kask, vizör (ışıklı), sırt çantası, şapka */
@@ -153,7 +157,9 @@ const CSKINS = [
   { id: 'c61', n: 'Mete', ex: 1, val: 5500, suit: '#0a0a1a', legs: '#000005', helm: '#ff3a5a', visor: '#ff3a5a', pack: '#05050f', hat: 'horns', glow: 1, pulse: 1, duo: '#3a0a1a' },
   { id: 'c62', n: 'Ege', ex: 1, val: 6000, suit: '#0f6e7a', legs: '#063238', helm: '#e8fbff', visor: '#33f0d4', pack: '#0a4650', hat: 'wings', glow: 1, pulse: 1, duo: '#1d3cb8' },
   { id: 'c63', n: 'Haktan', ex: 1, val: 6500, suit: '#e2b33c', legs: '#1a1a1a', helm: '#1a1a1a', visor: '#ff4a1a', pack: '#a8781a', hat: 'flame', glow: 1, pulse: 1, duo: '#ff5a1a' },
-  { id: 'c64', n: 'Yusuf', ex: 1, val: 8000, suit: '#ffffff', legs: '#1a1a2a', helm: '#ffffff', visor: '#ffffff', pack: '#1a1a2a', hat: 'crown', glow: 1, pulse: 1, rb: 1 }
+  { id: 'c64', n: 'Yusuf', ex: 1, val: 8000, suit: '#ffffff', legs: '#1a1a2a', helm: '#ffffff', visor: '#ffffff', pack: '#1a1a2a', hat: 'crown', glow: 1, pulse: 1, rb: 1 },
+  // YALNIZCA BATTLE PASS (Sezon 1, kademe 40)
+  { id: 'c66', n: 'Sezon 1 Komutanı', bp: 1, val: 6000, suit: '#1a2238', legs: '#0b1020', helm: '#f5c451', visor: '#ff4655', pack: '#0b1020', hat: 'wings', glow: 1, pulse: 1, duo: '#2a3a6a' }
 ];
 /* ÖLDÜRME EFEKTLERİ (Arsenal gibi): rakibi öldürünce onun yerinde oynar, herkes görür (çizim: 07i) */
 const KFXS = [
@@ -189,11 +195,11 @@ const RARITY = [
   { k: 'ultra', n: '★★ Efsanevi', c: '#ff3ec8', w: 100 / 99 }
 ];
 const RARM = {}; RARITY.forEach((r, i) => { RARM[r.k] = r; r.i = i; });
-function itemVal(it) { return it ? (it.ex ? it.val : it.price) | 0 : 0; }
+function itemVal(it) { return it ? (it.ex || it.bp ? it.val : it.price) | 0 : 0; }
 function itemRar(it) {
   if (!it) return RARM.mil;
   if (it.ultra) return RARM.ultra;
-  if (it.ex) return RARM.gold;
+  if (it.ex || it.bp) return RARM.gold; // kasaya / pass'e özel
   const v = it.price;
   return v < 250 ? RARM.mil : v < 700 ? RARM.res : v < 1800 ? RARM.cla : RARM.cov;
 }
@@ -214,7 +220,7 @@ function cosClean(c) {
 }
 /* botlar: biraz çeşitlilik (kasaya özel eşyalar botlarda yok) */
 function cosRandomBot() {
-  const buyable = l => l.filter(s => !s.ex);
+  const buyable = l => l.filter(s => !s.ex && !s.bp);
   return { sw: Math.random() < 0.5 ? 0 : randi(1, 3), ws: Math.random() < 0.45 ? pick(buyable(WSKINS)).id : '', cs: Math.random() < 0.55 ? pick(buyable(CSKINS)).id : '',
     kf: Math.random() < 0.3 ? pick(buyable(KFXS)).id : '', ...profBotCos() };
 }
@@ -237,7 +243,7 @@ const SHOP = {
       p[k] = Array.isArray(p[k]) ? p[k].filter((id, i, a) => K.map[id] && a.indexOf(id) === i) : [];
       if (p[K.eq] && !p[k].includes(p[K.eq])) p[K.eq] = '';
     }
-    return profFix(p); // kart / unvan / sprey (02l)
+    return progFix(profFix(p)); // kart / unvan / sprey (02l) · ilerleme (02m)
   },
   owns(kind, id) { const p = this.prof || this.load(); return !!(p[kind] && p[kind].includes(id)); },
   /* hesap değişince (giriş/misafir) ilgili profili yükle */
@@ -261,13 +267,19 @@ const SHOP = {
     clearTimeout(this._push);
     this._push = setTimeout(() => { ACC.db('PUT', 'users/' + ACC.uid + '/prof', this.prof).catch(() => { }); }, 600);
   },
-  /* ACC.sync ile gelen sunucu profilini birleştir: hangisi daha yeniyse o kazanır */
+  /* ACC.sync ile gelen sunucu profilini birleştir: sürümü yüksek olan kazanır (eşitlikte yerel); diğer taraftaki
+     ilerleme (maçlar, XP, görev / pass / başarım ödülleri) kazanana eklenir, hiçbiri iki kez sayılmaz (02m progMerge) */
   cloud(cp) {
     if (!this.prof) this.load();
     if (!cp || typeof cp !== 'object') { if (this.prof.v > 0) this.pushSoon(); return; }
     cp = this.fix(cp);
-    if (cp.v > this.prof.v) { this.prof = cp; this.save(false); if (typeof uiStoreRender === 'function') uiStoreRender(); }
+    const cw = cp.v > this.prof.v, W = cw ? cp : this.prof, L = cw ? this.prof : cp;
+    let ch = false; try { ch = progMerge(W, L); } catch (e) { }
+    if (cw) this.prof = W;
+    if (ch) { W.v = Math.max(cp.v, L.v) + 1; this.save(); } // birleşen hâl buluta da yazılır
+    else if (cw) this.save(false);
     else if (this.prof.v > cp.v) this.pushSoon();
+    if (cw || ch) { if (typeof uiStoreRender === 'function') uiStoreRender(); if (typeof progUiRefresh === 'function') progUiRefresh(); }
   },
   /* ADMİN HEDİYESİ: admin'in gk/<anahtar>/ altına bıraktığı gems ekleme/silme kayıtları.
      Her kayıt önce sunucudan silinir, silme başarılıysa uygulanır (iki kez uygulanmaz). */
@@ -311,7 +323,7 @@ const SHOP = {
   buy(kind, id) {
     const p = this.prof, K = SHOP_KIND[kind], it = K && K.map[id]; if (!it) return 'bad';
     if (p[kind].includes(id)) return 'owned';
-    if (it.ex) return 'ex'; // yalnızca kasadan çıkar
+    if (it.ex || it.bp) return 'ex'; // yalnızca kasadan / battle pass'ten çıkar
     if (p.gems < it.price) return 'gems';
     p.gems -= it.price; p[kind].push(id); p[K.eq] = id; this.bump(); return 'ok';
   },
@@ -504,6 +516,7 @@ function uiStoreRender() {
       const own = p[tab].includes(s.id), eq = eqId === s.id, R = itemRar(s), anim = kf || (tab === 'ws' && skAnim(s));
       // açıklama (fiyat düğmede yazar): desen / ışık türü ya da efektin ne yaptığı
       const dsc = kf ? s.ds : s.pat ? PAT_N[s.pat] + (s.flow ? ' · akan' : s.rb ? ' · gökkuşağı' : '') : s.rb ? 'Renk değiştiren' : s.pulse ? 'Nabız ışıklı' : s.glow ? 'Işıklı' : tab === 'ws' ? 'Düz renk' : '';
+      if (s.bp && !own) { cards.push(card({ k: tab, id: s.id, n: s.n, ds: '🎟 Yalnızca Battle Pass', rc: R.c, rn: 'BATTLE PASS', anim, lock: true, btn: '🎟 BATTLE PASS', dis: true })); continue; }
       if (s.ex && !own) { cards.push(card({ k: tab, id: s.id, n: s.n, ds: dsc || '🎁 Yalnızca kasadan', rc: R.c, rn: R.n, anim, lock: true, btn: '🎁 KASALARDA', dis: true })); continue; }
       cards.push(card({ k: tab, id: s.id, n: s.n, ds: own ? (dsc ? dsc + ' · ✓' : 'Sahipsin') : dsc || '💎 ' + s.price, eq, rc: R.c, rn: R.n, anim,
         primary: !own && p.gems >= s.price, btn: eq ? 'KUŞANILDI' : own ? 'KUŞAN' : 'SATIN AL 💎 ' + s.price, dis: eq || (!own && p.gems < s.price) }));
@@ -544,7 +557,8 @@ Object.assign(EN_EXACT, {
   'Lav Golemi': 'Lava Golem', 'Neon Koşucu': 'Neon Runner', 'Yıldırım': 'Thunderbolt', 'Siber Punk': 'Cyberpunk', 'Altın Şövalye': 'Golden Knight', 'Kraliyet Muhafızı': 'Royal Guard',
   'Gökkuşağı Efsanesi': 'Rainbow Legend', 'Varsayılan': 'Default', 'Skin yok': 'No skin', 'KUŞAN': 'EQUIP', 'KUŞANILDI': 'EQUIPPED', 'SAHİPSİN': 'OWNED', 'MAKSİMUM': 'MAXED',
   'ŞU AN ELİNDE': 'EQUIPPED', 'KILIÇLAR': 'SWORDS', 'SİLAH SKİNLERİ': 'WEAPON SKINS', 'KARAKTER SKİNLERİ': 'CHARACTER SKINS', 'Yeterli gems yok': 'Not enough gems', 'TEK ATAR': 'ONE-SHOT',
-  'Sahipsin': 'Owned', 'TAKIM İYİLEŞTİRİLDİ': 'TEAM HEALED', 'Toplam': 'Total', 'MAĞAZA · GEMS': 'STORE · GEMS'
+  'Sahipsin': 'Owned', 'TAKIM İYİLEŞTİRİLDİ': 'TEAM HEALED', 'Toplam': 'Total', 'MAĞAZA · GEMS': 'STORE · GEMS',
+  'Kuzey Yıldızı': 'North Star', 'Nova Çekirdeği': 'Nova Core', 'Sezon 1 Komutanı': 'Season 1 Commander', '🎟 Yalnızca Battle Pass': '🎟 Battle Pass only'
 });
 Object.assign(EN_FRAG, {
   'YÜKSELT': 'UPGRADE', 'SATIN AL': 'BUY', 'TAHTA KILIÇ': 'WOODEN SWORD', 'TAŞ KILIÇ': 'STONE SWORD', 'ALTIN KILIÇ': 'GOLD SWORD', 'DEMİR KILIÇ': 'IRON SWORD',

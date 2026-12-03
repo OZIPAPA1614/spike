@@ -235,5 +235,6 @@ function trFinish(R) {
   if (rec) { B[R.d] = val; trBestSave(B); }
   R.res = { d: R.d, val, old, best: rec ? val : old, rec, ok, acc: st.acc, hsP: st.hsP, rx: st.rx, kills: R.kills, hits: R.hits, shots: R.shots, t: R.t, miss: R.rxMiss, n: R.rxCnt };
   AU.play(rec ? 'win' : 'round');
+  if (typeof progRange === 'function') progRange(R.res); // 30 HEDEF görevi + başarım (02m), XP yok
   if (typeof trShowResult === 'function') trShowResult(R.res); // sonuç paneli (08k)
 }

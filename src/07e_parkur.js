@@ -259,7 +259,7 @@ function drawPkBoard(me) {
     const ry = y + 66 + i * 30, mine = p.id === G.myId;
     ctx.fillStyle = mine ? 'rgba(245,196,81,0.12)' : 'rgba(255,255,255,0.04)'; ctx.fillRect(x + 10, ry, w - 20, 26);
     txt(String(i + 1), x + 20, ry + 13, 14, i === 0 ? PAL.gold : PAL.white);
-    txt(p.name + (p.isBot ? ' [BOT]' : '') + (mine ? '  (SEN)' : ''), x + 60, ry + 13, 13, mine ? PAL.gold : AGENTS[p.agent].color);
+    txt(p.name + (p.isBot ? ' [BOT]' : '') + (mine ? '  (SEN)' : ''), x + 66 + lvBadge(x + 60, ry + 13, p.plv, 16), ry + 13, 13, mine ? PAL.gold : AGENTS[p.agent].color); // seviye rozeti (08m)
     txt(String(p.pkW || 0), x + w - 230, ry + 13, 14, PAL.gold);
     txt(Math.round((p.pkP || 0) * 100) + '%', x + w - 150, ry + 13, 13, PAL.white);
     txt(p.pkT ? fmtTime2(p.pkT) : '—', x + w - 60, ry + 13, 13, PAL.white);

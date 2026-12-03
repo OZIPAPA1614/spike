@@ -19,8 +19,10 @@ The owner writes in Turkish: reply to them in Turkish and write commit messages 
   match rules (overtime, tactical timeout, surrender / kick votes, lobby map vote, agent ban; single-player and multiplayer),
   communication (profile card/title/spray, ping, radio, wallbang, inspect, sprays; single-player, phone and multiplayer),
   killcam (single-player + client) and spectators (3 browsers: join mid-match, follow / free cam, rejected actions, back to lobby),
-  ATIŞ POLİGONU (hits / headshots / accuracy, REFLEKS, 30 HEDEF + record, TAKİP, menu weapons, controller, phone) and
-  DEATHMATCH (bot match, single-player FFA / respawn / ranking / gems, 3-browser multiplayer with spectator).
+  ATIŞ POLİGONU (hits / headshots / accuracy, REFLEKS, 30 HEDEF + record, TAKİP, menu weapons, controller, phone),
+  DEATHMATCH (bot match, single-player FFA / respawn / ranking / gems, 3-browser multiplayer with spectator) and
+  İLERLEME (match-end XP / level-up, stats + history, achievements, missions, battle pass, controller / phone / English,
+  client stats in multiplayer, two-device cloud merge with the Firebase mock).
   `--quick` skips the full matches. Needs Playwright + `/usr/bin/google-chrome`; no internet needed
   (local signalling server `tests/sigserver.py` and Firebase mock `tests/fbmock.py`).
 - Exit code 0 and `SONUÇ: SORUN YOK` = healthy. Every problem line starts with `FAIL:`.
@@ -68,7 +70,7 @@ The owner writes in Turkish: reply to them in Turkish and write commit messages 
   `src/08i_comm.js` (TELSİZ / EMOTE box = `#emoteBox` with two tabs + SPREY entry, PROFİL screen, lobby mini cards, end MVP card,
   pause-menu KAMERA button since controller R3 = ping). Wallbang: `pen`/`penD` per weapon (`src/01_core.js`), `wallPen` /
   `bulletHits` in `traceBullet` (`src/03_game.js`); never through map border, TERRA stone walls or walls thicker than `penD`.
-  Player cards (11), titles (14), sprays (12, drawn on canvas) in `src/02l_profile.js`; owned/selected in `SHOP.prof.pr`
+  Player cards (16), titles (20), sprays (16, drawn on canvas) in `src/02l_profile.js`; owned/selected in `SHOP.prof.pr`
   (`{c, t, s, u:{c,t,s}}`, cloud-synced), `profUnlock(kind, id)` for later progression, sent as cosmetics `cd` / `tl` / `sp`.
 - Killcam & spectators (phase 3b): `src/07k_killcam.js` (every device keeps a 5 s / 20 Hz ring buffer `KC` of all players
   — typed arrays, filled by `recordHistory` on host / single-player and by `clientApplySnap` on clients — plus shot / sword events;
@@ -93,6 +95,17 @@ The owner writes in Turkish: reply to them in Turkish and write commit messages 
   (synced in snapshot `am`), `dmRank()` (sorted list) / `dmPlace()` (shared place on ties); gems by place (`GEM_REWARD.dm2/dm3`).
   `src/08l_dm.js` (top bar, scoreboard, end ranking, lobby). `soloOn()` = parkour / deathmatch / range (no radio). Any new code that
   indexes arrays by team (0/1) must handle `dmOn()`. Help screen (template.html) has DEATHMATCH / ATIŞ POLİGONU sections (TR + EN).
+- Progression (phase 5a): `src/02m_prog.js` (logic, data in `SHOP.prof.pg`: `x` XP / `lr` level rewards given / `bx` + `bc` battle pass
+  season XP + claimed tiers / `t` totals / `md` per mode / `wk` kills per weapon / `h` last 30 matches / `a` achievements / `ms` missions /
+  `cl` claimed mission keys; level N→N+1 = 400 + 120·N XP, gems every level, items at 5/10/20/30/50 (`LV_ITEMS`); XP per mode `XP_MODE`
+  (free roam / range give none, spectators nothing); ~38 achievements `ACH` (auto reward + toast, some checked live on kills via `progLiveKill`);
+  missions `MS_D` / `MS_W` picked by date (`progNow()` = server clock when logged in, `window.__progNow` in tests), daily reroll; `PASS`
+  Season 1 (40 tiers × 1000 XP, until 31 Jan 2027, pass-only skins `bp: 1` = w45 / w46 / c66, not sold, not in cases); cloud merge
+  `progMerge(W, L)` called from `SHOP.cloud` — the other side's matches (by id), XP, claims, achievements, level rewards are added once).
+  `src/03i_stats.js` (host per-player match counters `p.ms` — shots, hits, HS, assists, plants, defuses, ACE, clutch, streak, wallbang /
+  sword kills, rounds won, kills per weapon — sent once at match end as event `mst`). `src/08m_prog.js` (⭐ İLERLEME menu button, `#scr-prog`
+  with tabs GÖREVLER / BATTLE PASS / BAŞARIMLAR / İSTATİSTİK, end-screen `#endXp` panel via `progEnd`, achievement toasts, level badge
+  `lvBadge` on scoreboards / lobby / profile card / MVP + killer card). New locked cards / titles / sprays for levels and the pass in `02l`.
 - Display/audio prefs (`src/08g_prefs.js`): crosshair styles + preview, FOV, HUD scale, colour-blind palettes
   (team colours always come from its palette helpers and CSS vars `--ally` / `--enemy`), per-category volumes
   (`spk_vol`, gain chain in `src/02_audio.js`).

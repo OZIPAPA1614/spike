@@ -185,6 +185,96 @@ button.prof:hover:not(:disabled){background:rgba(245,196,81,.1);border-color:var
 .pri .psv{width:64px;height:64px;background:#2a333c}
 @media (max-height:440px){.prpanel .sub{display:none}.panel.prpanel h2{font-size:18px;margin-bottom:4px}.prtop{margin-bottom:4px}.prtop canvas{width:min(220px,40vw)}.prspr img{width:44px;height:44px}
  .prgrid{max-height:46vh}.pri{padding:4px}.pri .psv{width:44px;height:44px}.prpanel .st-tabs{margin:2px 0 6px}.prpanel .st-tabs button{padding:6px}.prpanel .row-btn{margin-top:8px}.prpanel .row-btn button{padding:8px}}
+/* İLERLEME (08m): menü düğmesi, seviye rozeti, ekran sekmeleri, görevler, battle pass, başarımlar, istatistik, maç sonu XP */
+.lvb{display:inline-flex;align-items:center;justify-content:center;min-width:30px;height:24px;padding:0 6px;font-weight:900;font-size:13px;letter-spacing:0;color:#fff;
+ background:linear-gradient(#3ec1ff,#124a6a);clip-path:polygon(22% 0,78% 0,100% 50%,78% 100%,22% 100%,0 50%);text-shadow:0 1px 2px rgba(0,0,0,.6)}
+.lvb.big{min-width:48px;height:38px;font-size:20px}
+.lvb.pop{animation:lvpop .6s ease-out}
+@keyframes lvpop{0%{transform:scale(1)}40%{transform:scale(1.5);filter:brightness(1.6)}100%{transform:scale(1)}}
+button.prog{display:flex;align-items:center;justify-content:center;gap:12px;border-color:rgba(62,193,255,.55);color:#9fdcff;overflow:hidden}
+button.prog:hover:not(:disabled){background:rgba(62,193,255,.1);border-color:#7fd0ff}
+button.prog:after{content:'';position:absolute;left:0;bottom:0;height:3px;width:var(--xpf,0%);background:linear-gradient(90deg,#3ec1ff,#9ff6ff);box-shadow:0 0 8px #3ec1ff}
+.pgn{display:inline-block;min-width:20px;height:20px;line-height:20px;padding:0 5px;border-radius:10px;background:var(--red);color:#fff;font-style:normal;font-size:12px;letter-spacing:0;text-align:center;margin-left:6px}
+button.prog .pgn{position:absolute;right:10px;top:50%;transform:translateY(-50%)}
+.xpbar{height:8px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);overflow:hidden}
+.xpbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#1e7fd8,#3ec1ff,#9ff6ff);box-shadow:0 0 10px rgba(62,193,255,.7)}
+.pbar{display:block;height:6px;background:rgba(255,255,255,.08);overflow:hidden;margin:4px 0}
+.pbar i{display:block;height:100%;background:var(--teal)}
+.pgpanel{width:min(980px,96vw)}
+.pghead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px}
+.pglvbox{display:flex;align-items:center;gap:12px;flex:1;max-width:560px}
+.pghx{flex:1} .pght{font-size:13px;letter-spacing:.12em;margin-bottom:5px;color:var(--dim)} .pght b{color:#fff;font-size:15px}
+.pghead .gems{font-size:15px;letter-spacing:.14em;color:#7cf3ff;font-weight:700} .pghead .gems b{color:#fff;font-size:22px}
+.pgbody{max-height:min(60vh,560px);overflow-y:auto;padding:2px 4px 2px 2px}
+.pgbody.pg-bp{overflow:visible;max-height:none}
+.msh{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin:6px 0 8px;font-size:12px;letter-spacing:.1em;color:var(--dim)}
+.msh>b{font-size:14px;color:#fff;letter-spacing:.16em} .msl b{color:var(--gold)} .msl u{text-decoration:none}
+.msg{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:10px}
+.msc{background:rgba(255,255,255,.04);border:1px solid rgba(236,232,225,.12);border-left:3px solid rgba(62,193,255,.6);padding:10px 12px;display:flex;flex-direction:column;gap:2px}
+.msc.done{border-left-color:var(--gold);background:rgba(245,196,81,.07)} .msc.done .pbar i{background:var(--gold)}
+.msc.cl{opacity:.55} .msn{font-weight:700;font-size:14px;letter-spacing:.04em}
+.msf{display:flex;justify-content:space-between;font-size:12px;color:var(--dim)} .msrw{color:#9ff6ff}
+.msb{display:flex;gap:6px;margin-top:6px} .msb button{flex:1;padding:8px 6px;font-size:12px} .msb button.rr{flex:0 0 44px}
+.bph{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px;font-size:13px;letter-spacing:.08em;color:var(--dim)}
+.bph b{color:#fff;font-size:15px;letter-spacing:.14em} .bpt b{font-size:24px;color:var(--gold)} .bpd{color:var(--gold)}
+.bpx{display:flex;align-items:center;gap:10px;margin:6px 0 10px;font-size:12px;color:var(--dim)} .bpx .xpbar{flex:1}
+.bpx .xpbar i{background:linear-gradient(90deg,#c99a12,#ffd23a)}
+.bptrack{display:flex;gap:8px;overflow-x:auto;overflow-y:hidden;padding:4px 2px 10px;scroll-behavior:smooth;scrollbar-width:thin}
+.bpc{flex:0 0 112px;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 5px 8px;clip-path:none;text-transform:none;letter-spacing:.03em;font-size:11px;background:rgba(255,255,255,.035);min-height:150px}
+.bpc small{align-self:flex-start;font-size:11px;color:var(--dim);font-weight:900}
+.bpc .bpv{height:58px;width:100%;display:flex;align-items:center;justify-content:center}
+.bpc canvas{width:100px;height:54px} .bpc .bpsp{width:52px;height:52px} .bpc .bpg{font-size:34px;filter:drop-shadow(0 0 8px rgba(94,242,255,.8))} .bpc .bpti{font-size:30px}
+.bpc .bpcd{display:block;width:100px;height:30px;background:center/cover no-repeat;border:1px solid rgba(0,0,0,.5)}
+.bpc .bpk{font-size:9px;color:var(--dim);letter-spacing:.12em} .bpc .bpn{font-size:12px;font-weight:700;text-align:center;line-height:1.2} .bpc .bpplus{font-size:10px;color:var(--gold)}
+.bpc em{margin-top:auto;font-style:normal;font-size:11px;font-weight:900;letter-spacing:.14em;color:var(--dim)}
+.bpc.can{border-color:var(--gold);background:rgba(245,196,81,.12);box-shadow:inset 0 0 0 1px rgba(245,196,81,.5)} .bpc.can em{color:var(--gold)}
+.bpc.got{opacity:.6} .bpc.got em{color:#5be3a0} .bpc.lock{opacity:.78} .bpc.lock .bpv{filter:saturate(.5)}
+.bpc.ex{border-bottom:3px solid #ff3ec8}
+.bpf{display:flex;align-items:center;gap:12px;margin-top:4px} .bpf button{flex:0 0 auto;padding:10px 16px} .bpf .note{flex:1;margin:0}
+.achh{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px;font-size:13px;letter-spacing:.1em;color:var(--dim)} .achn b{font-size:20px;color:var(--gold)}
+.achc{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto} .chip{padding:6px 10px;font-size:11px;clip-path:none} .chip.on{background:var(--teal);border-color:var(--teal);color:#062a26}
+.achg{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:8px}
+.ac{display:flex;align-items:center;gap:10px;padding:8px 10px;text-align:left;clip-path:none;text-transform:none;letter-spacing:.02em;font-size:12px;opacity:.72}
+.ac.on{opacity:1;border-color:rgba(245,196,81,.6);background:rgba(245,196,81,.07)} .ac.on .pbar i{background:var(--gold)}
+.ac .aci{font-size:22px;flex:0 0 28px;text-align:center} .ac .acm{flex:1;min-width:0;display:flex;flex-direction:column}
+.ac .acm b{font-size:13px} .ac .acm i{font-style:normal;font-size:11px;color:var(--dim)}
+.ac .acr{flex:0 0 auto;display:flex;flex-direction:column;align-items:flex-end;gap:2px;font-size:11px;max-width:40%;text-align:right} .ac .acr small{color:var(--dim)}
+.rg{color:#9ff6ff;font-weight:700;white-space:nowrap} .ri{color:var(--gold)} .ri u{text-decoration:none}
+.stg{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.stc{background:rgba(255,255,255,.04);border:1px solid rgba(236,232,225,.1);padding:8px 12px;display:flex;flex-direction:column}
+.stc small{font-size:10px;letter-spacing:.16em;color:var(--dim)} .stc b{font-size:22px;letter-spacing:.02em} .stc b b{font-size:22px} .stc u{text-decoration:none;font-size:12px;color:var(--dim);margin:0 3px 0 1px}
+.stc i{font-style:normal;font-size:11px;color:var(--dim)}
+.sth{margin:12px 0 6px;font-size:12px;letter-spacing:.18em;color:var(--gold)}
+.stt{width:100%;border-collapse:collapse;font-size:13px} .stt th{font-size:10px;letter-spacing:.16em;color:var(--dim);text-align:left;padding:4px 6px}
+.stt td{padding:6px;border-top:1px solid rgba(255,255,255,.06)} .stt tr.dim td{color:var(--dim)} .stt u{text-decoration:none;color:var(--dim);font-size:11px;margin:0 3px 0 1px}
+.hlist{display:flex;flex-direction:column;gap:4px}
+.hr{display:grid;grid-template-columns:84px 1.1fr 1fr 70px 64px 74px 82px;gap:6px;align-items:center;padding:7px 10px;text-align:left;clip-path:none;text-transform:none;font-size:12px;letter-spacing:.03em;border-left:3px solid var(--dim)}
+.hr.w{border-left-color:var(--teal)} .hr.l{border-left-color:var(--red)} .hr.d{border-left-color:var(--gold)} .hr.sel{background:rgba(255,255,255,.07)}
+.hr .hres{font-weight:900;letter-spacing:.1em} .hr.w .hres{color:var(--teal)} .hr.l .hres{color:var(--enemy2)} .hr .hmp,.hr .hdt{color:var(--dim)} .hr .hxp{color:#9ff6ff}
+.hdet{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;padding:8px 10px;background:rgba(255,255,255,.04);border-left:3px solid rgba(255,255,255,.2);margin-bottom:4px}
+.hdet small{display:block;font-size:10px;letter-spacing:.14em;color:var(--dim)} .hdet b{font-size:15px} .hdet u{text-decoration:none;font-size:11px;color:var(--dim)}
+#endXp{margin:0 auto 10px;max-width:560px;text-align:left}
+.exh{display:flex;align-items:center;gap:10px} .exb{flex:1} .exs{display:flex;justify-content:space-between;font-size:11px;color:var(--dim);margin-top:3px;letter-spacing:.06em}
+.exg{font-size:20px;color:#9ff6ff;letter-spacing:.04em;white-space:nowrap}
+.exl{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.xc{font-size:11px;background:rgba(255,255,255,.05);padding:2px 7px;letter-spacing:.04em;color:var(--dim)} .xc i{font-style:normal} .xc u{text-decoration:none;margin:0 4px 0 3px} .xc b{color:#fff;margin-left:4px}
+.exup{margin-top:6px;padding:6px 10px;background:linear-gradient(90deg,rgba(245,196,81,.25),rgba(245,196,81,.05));border-left:3px solid var(--gold);font-size:13px;letter-spacing:.06em;animation:lvpop .5s ease-out}
+.exup>b:first-child{color:var(--gold);letter-spacing:.14em}
+.exm,.exa{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px;font-size:11px;align-items:center}
+.xmh{color:var(--dim);letter-spacing:.14em;margin-right:4px} .xm{background:rgba(255,255,255,.05);padding:2px 7px} .xm b{color:var(--dim)} .xm.ok b{color:#5be3a0} .xm.nw{box-shadow:inset 0 0 0 1px var(--gold)}
+.xmn{color:var(--gold)} .xbp{color:var(--gold)} .xa{background:rgba(245,196,81,.12);padding:2px 8px;color:var(--gold)}
+.toast.ach{border-left-color:var(--gold);display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center}
+.toast.ach>b{color:var(--gold);font-size:12px;letter-spacing:.16em} .toast.ach .an{font-size:16px;font-weight:700} .toast.ach .an.al{font-size:13px;max-width:70vw} .toast.ach small{font-size:12px}
+.st-tabs button.on .pgn{background:#fff;color:var(--red)}
+.slot .plv{display:inline-block;min-width:22px;margin-right:6px;padding:0 4px;font-size:11px;text-align:center;color:#fff;background:linear-gradient(#3ec1ff,#124a6a);clip-path:polygon(20% 0,80% 0,100% 50%,80% 100%,20% 100%,0 50%)}
+#endMvp .mvpc b .plv{display:inline-block;font-size:12px;padding:0 6px;margin-right:8px;vertical-align:3px;background:linear-gradient(#3ec1ff,#124a6a);clip-path:polygon(20% 0,80% 0,100% 50%,80% 100%,20% 100%,0 50%)}
+@media (max-width:900px){.msg{grid-template-columns:1fr}.stg{grid-template-columns:repeat(2,1fr)}.hr{grid-template-columns:64px 1fr 60px 54px 70px}.hr .hmp,.hr .hdt{display:none}.hdet{grid-template-columns:repeat(3,1fr)}}
+@media (max-height:500px){.pgpanel h2{display:none}.pghead{margin-bottom:4px}.lvb.big{min-width:38px;height:30px;font-size:16px}.pgpanel .st-tabs{margin:2px 0 6px}.pgpanel .st-tabs button{padding:6px;min-width:90px;font-size:12px}
+ .pgbody{max-height:calc(100vh - 150px)}.pgpanel .row-btn{margin-top:4px}.pgpanel .row-btn button{padding:6px}.msg{grid-template-columns:repeat(3,1fr);gap:6px}.msc{padding:6px 8px}.msn{font-size:12px}.msb button{padding:6px 4px}
+ .bpc{min-height:104px;flex-basis:96px;padding:4px;gap:1px}.bpc .bpv{height:40px}.bpc canvas{width:76px;height:40px}.bpc .bpsp{width:38px;height:38px}.bpc .bpg{font-size:26px}.bpc .bpcd{width:84px;height:25px}.bptrack{padding-bottom:4px}
+ .bph{font-size:11px}.bpt b{font-size:18px}.bpx{margin:3px 0 6px}.bpf .note{font-size:10px;line-height:1.25}.bpf button{padding:7px 12px}
+ .stg{grid-template-columns:repeat(4,1fr)}.stc{padding:5px 8px}.stc b{font-size:17px}.achg{grid-template-columns:repeat(2,1fr)}
+ #endXp{margin-bottom:6px}.exg{font-size:16px}.xc{font-size:10px}}
 /* lobi: mini oyuncu kartı + unvan · maç sonu MVP kartı */
 .slot.pslot{background:linear-gradient(90deg,rgba(15,25,35,.25),rgba(15,25,35,.9) 72%),var(--pc) left center/auto 100% no-repeat,rgba(255,255,255,.04)}
 .slot .ptl{display:block;font-size:10px;color:var(--gold);letter-spacing:.12em;margin-top:2px;text-shadow:0 1px 2px #000}
@@ -618,6 +708,7 @@ button.mvc.top .mvn{color:var(--teal)}
     <div class="tagline">TAKTİKSEL 5v5 · BOMBA · AJANLAR</div>
     <button id="btnPlay" class="primary big">OYNA</button>
     <div class="mrow"><button id="btnStore" class="store big">💎 MAĞAZA</button><button id="btnProf" class="big prof">👤 PROFİL</button></div>
+    <button id="btnProg" class="big prog" title="Seviye, görevler, battle pass, başarımlar, istatistik"><span class="lvb" id="pgMLv">1</span><span class="pgt">⭐ İLERLEME</span><i id="pgMN" class="pgn hidden">0</i></button>
     <button id="btnSettings" class="big">AYARLAR</button>
     <button id="btnAdmin" class="big adm hidden">🛡 ADMİN</button>
   </div>
@@ -790,6 +881,8 @@ button.mvc.top .mvn{color:var(--teal)}
     <p>OYNA → TEK OYUNCULU (ya da oda kurarken) <b>OYUN MODU: DEATHMATCH</b>. Takım yok: <b>herkes herkese karşı</b> (en fazla 10 oyuncu, boş yerler botlarla dolar). Herkes Kartal ve Serçe ile doğar; mağaza, yetenek ve bomba yoktur. Ölünce yaklaşık 2 saniye sonra rakiplerden uzak bir noktada yeniden doğarsın ve kısa bir süre <b>doğuş koruması</b> altındasın (sarı kalkan). <b>30 öldürmeye</b> ilk ulaşan ya da 8 dakika sonunda en çok öldüren kazanır. Üst çubukta sıran, öldürmen ve liderin öldürmesi görünür; TAB tek sıralamayı açar. Gems sıraya göre: 1. galibiyet, 2. ve 3. azaltılmış galibiyet, diğerleri katılım (+ öldürme başına).</p>
     <h3>ATIŞ POLİGONU</h3>
     <p>OYNA → TEK OYUNCULU → <b>OYUN MODU: ATIŞ POLİGONU</b> (yalnızca tek oyunculu). Seçtiğin haritada önünde ateş etmeyen <b>hedefler</b> belirir (duran ve sağa-sola kayan); kafa isabeti kafa sayılır. <b>POLİGON MENÜSÜ</b> (mağaza tuşu B, telefonda POLİGON, kolda ←): bütün silahlar bedava (kılıç dahil), yedek mermi bitmez, yetenekler kısa sürede yeniden dolar. Antrenmanlar: <b>SERBEST ATIŞ</b> (sonsuz hedef), <b>30 HEDEF</b> (30 hedefi en kısa sürede vur), <b>REFLEKS</b> (rastgele yerde rastgele anda beliren hedef: tepki süren ölçülür), <b>TAKİP</b> (45 sn hızlı hareket eden hedefler). Üstte isabet, doğruluk, kafa yüzdesi, ortalama tepki ve süre görünür; antrenman bitince sonuç ve bu cihazdaki <b>en iyi sonucun</b> çıkar. Gems kazandırmaz.</p>
+    <h3>İLERLEME: SEVİYE, GÖREVLER, BATTLE PASS, BAŞARIMLAR</h3>
+    <p>Ana menüde <b>⭐ İLERLEME</b>. Her maçın sonunda (klasik, silah yarışı, süpernova, deathmatch, parkur) <b>XP</b> kazanırsın: oynamak + galibiyet + öldürme, kafadan öldürme, raunt, bomba kurma / imha, MVP, ACE… Maç sonu ekranında XP dökümü ve dolan seviye çubuğu görünür. Her seviyede biraz gems; 5, 10, 20, 30 ve 50. seviyelerde yeni kart, unvan ya da sprey açılır. Serbest mod ve atış poligonu XP vermez; izleyiciler hiçbir şey kazanmaz. <b>GÖREVLER</b>: her gün 3 günlük (gece yarısı yenilenir, günde bir kez ↻ ile değiştirilebilir) ve her hafta 3 haftalık görev (pazartesi yenilenir); tamamlayınca ÖDÜLÜ AL ile XP + gems. <b>BATTLE PASS · SEZON 1</b> ücretsizdir: aynı XP ile 40 kademe (kademe başına 1.000 XP, 31 Ocak 2027'ye kadar); kademelerde gems, kart / unvan / sprey ve yalnızca pass'te olan iki silah skini ile bir karakter skini var. <b>BAŞARIMLAR</b> açılınca ödülü hemen verilir (gems ya da profil eşyası). <b>İSTATİSTİK</b>: toplamlar, modlara göre tablo ve son 30 maç (satıra dokun: ayrıntı). Hesapla girdiysen ilerlemen buluta kaydedilir; iki cihazda oynasan da birleşir, ödüller iki kez verilmez.</p>
     <h3>HARİTALAR</h3>
     <p><b>Merkez</b> (klasik kapalı tesis), <b>Liman</b> (konteyner limanı, vinçler, su kanalı ve köprüler), <b>Çöl Harabesi</b> (kumtaşı kalıntılar, palmiyeler, piramitler), <b>Buzul Üssü</b> (karlı araştırma istasyonu, donmuş göl, dağlar), <b>Orman Tapınağı</b> (yeşil avlular, nehir, basamaklı tapınak) ve <b>Neon Şehir</b> (gece, gökdelenler, neon tabelalar). Haritalar, doğuştan bölgeye ~20–25 sn ve A↔B dönüşü ~20 sn sürecek büyüklüktedir; geniş koridorlarla birbirine bağlı odalardan oluşur, A/B tarafları aynalıdır. Odalarda kuru kafalar, sandıklar, fıçılar, çuvallar, meşaleler gibi dekorlar vardır. Mini harita çevreni gösterir; TAB basılıyken tüm haritayı görürsün, bölge yönleri kenarda A/B okları olarak çıkar. Duvar ve zemin dokuları Poly Haven'ın ücretsiz (CC0) fotoğraf dokularıdır; bel hizasındaki alçak siperlerin arkasında eğilerek saklanabilirsin, ayakta durana ise üstünden ateş edilebilir.</p>
     <p>Görüş konisi ve duvarlar düşmanları gizler; dumanlar görüşü keser. Kafaya isabet kritik hasardır; bacaklara isabet hasarı azaltır. Seri atışta namlu yukarı kalkar, aşağı çekerek kontrol et. Koşarken isabet düşer; seri atışta geri tepme yayılımı artırır. Ulti puanı: öldürme, ölme, bomba kurma/imha ve haritadaki turkuaz küreler.</p>
@@ -848,6 +941,8 @@ button.mvc.top .mvn{color:var(--teal)}
     <p>PLAY → SINGLE PLAYER (or when hosting a room) <b>GAME MODE: DEATHMATCH</b>. No teams: <b>free for all</b> (up to 10 players, empty slots are filled with bots). Everyone spawns with Kartal and Serçe; no store, no abilities and no bomb. After dying you respawn in about 2 seconds somewhere away from enemies, with short <b>spawn protection</b> (yellow shield). The first to <b>30 kills</b>, or the player with the most kills after 8 minutes, wins. The top bar shows your rank, your kills and the leader's kills; TAB opens the standings. Gems by placing: 1st a win, 2nd and 3rd a reduced win, everyone else the participation reward (+ per kill).</p>
     <h3>SHOOTING RANGE</h3>
     <p>PLAY → SINGLE PLAYER → <b>GAME MODE: SHOOTING RANGE</b> (single player only). Non-shooting <b>targets</b> appear in front of you on the chosen map (standing and strafing); head hits count as headshots. <b>RANGE MENU</b> (shop key B, RANGE on phones, ← on a controller): every weapon is free (sword included), reserve ammo never runs out and abilities recharge quickly. Drills: <b>FREE FIRE</b> (endless targets), <b>30 TARGETS</b> (hit 30 targets as fast as you can), <b>REFLEX</b> (a target pops up at a random spot after a random delay: your reaction time is measured), <b>TRACKING</b> (45 s of fast-moving targets). The top shows hits, accuracy, headshot %, average reaction time and time; when a drill ends you get a result panel with your <b>personal best</b> on this device. No gems.</p>
+    <h3>PROGRESSION: LEVEL, MISSIONS, BATTLE PASS, ACHIEVEMENTS</h3>
+    <p>Main menu → <b>⭐ PROGRESS</b>. You earn <b>XP</b> at the end of every match (classic, gun game, supernova, deathmatch, parkour): playing + winning + kills, headshot kills, rounds, bomb plants / defuses, MVP, ACE… The end screen shows the XP breakdown and a filling level bar. Every level gives a few gems; levels 5, 10, 20, 30 and 50 unlock a new card, title or spray. Free roam and the shooting range give no XP; spectators earn nothing. <b>MISSIONS</b>: 3 daily missions (reset at midnight, reroll one with ↻ once a day) and 3 weekly missions (reset on Monday); finish one and press CLAIM for XP + gems. <b>BATTLE PASS · SEASON 1</b> is free: the same XP fills 40 tiers (1,000 XP per tier, until 31 January 2027) with gems, cards / titles / sprays and two weapon skins plus one character skin that exist only in the pass. <b>ACHIEVEMENTS</b> pay out as soon as they unlock (gems or profile items). <b>STATS</b>: totals, a per-mode table and your last 30 matches (tap a row for details). With an account your progress is saved in the cloud; playing on two devices merges it and no reward is given twice.</p>
     <h3>PLAYING ACROSS NETWORKS</h3>
     <p>The room code is found via the PeerJS matchmaking server, then game data flows directly between devices. If players on different networks can't connect, add a free TURN server in <b>CONNECTION SETTINGS</b> (e.g. ExpressTURN or Metered) and use <b>TEST CONNECTION</b>.</p>
     </div>
@@ -919,7 +1014,20 @@ button.mvc.top .mvn{color:var(--teal)}
     <div id="prTabs" class="st-tabs"><button data-tab="c" class="on">KART</button><button data-tab="t">UNVAN</button><button data-tab="s">SPREY</button></div>
     <div id="prGrid" class="prgrid"></div>
     <div class="note" id="prNote"></div>
-    <div class="row-btn"><button data-back class="primary">GERİ</button></div>
+    <div class="row-btn"><button id="btnPrStats" class="ghost">📊 İSTATİSTİK</button><button data-back class="primary">GERİ</button></div>
+  </div>
+</div>
+
+<div id="scr-prog" class="screen hidden">
+  <div class="panel pgpanel">
+    <h2>İLERLEME</h2>
+    <div class="pghead">
+      <div class="pglvbox"><span class="lvb big" id="pgLv">1</span><div class="pghx"><div class="pght"><b>SEVİYE</b> <b id="pgLvN">1</b> · <span id="pgXpT">0 / 520 XP</span></div><div class="xpbar"><i id="pgXpF"></i></div></div></div>
+      <div class="gems"><span class="gi">💎</span> <b id="pgGems">0</b> <span>GEMS</span></div>
+    </div>
+    <div id="pgTabs" class="st-tabs"><button data-tab="ms" class="on">GÖREVLER<i class="pgn hidden"></i></button><button data-tab="bp">BATTLE PASS<i class="pgn hidden"></i></button><button data-tab="ach">BAŞARIMLAR</button><button data-tab="st">İSTATİSTİK</button></div>
+    <div id="pgBody" class="pgbody"></div>
+    <div class="row-btn"><button id="pgBack" data-back class="primary">GERİ</button></div>
   </div>
 </div>
 
@@ -1098,6 +1206,7 @@ button.mvc.top .mvn{color:var(--teal)}
     <div id="endScore">5 — 3</div>
     <div id="endNote"></div>
     <div id="endGems"></div>
+    <div id="endXp" class="hidden"></div>
     <div id="endMvp"></div>
     <table id="endTable"></table>
     <button id="btnEndLobby" class="primary hidden">LOBİYE DÖN</button>

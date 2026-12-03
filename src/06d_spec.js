@@ -78,6 +78,7 @@ function hostBackToLobby() {
   L.inGame = false; L.autoAt = 0; L.mv = {};
   // maçta ayrılanlar (yerine bot geçenler, oylamayla atılanlar) lobiden çıkar
   L.players = L.players.filter(p => p.id === 'h' || (NET.conns[p.id] && !NET.conns[p.id]._spec));
+  { const hp = L.players.find(p => p.id === 'h'); if (hp) hp.cos = SHOP.cos(); } // maçta atlanan seviye lobide görünsün (02m)
   L.specs = (L.specs || []).filter(s => NET.conns[s.id]);
   for (const id in NET.conns) { const c = NET.conns[id]; c._snPrev = null; c._evq = []; c._last = performance.now() + 5000; }
   NET.roster = null;
@@ -91,6 +92,7 @@ function clientBackToLobby() {
   if (NET.mode !== 'client') return;
   if (G.running) uiEndGame();
   NET.sel = null; NET.selOn = false; NET.full = {}; NET.npl = {};
+  netSend(NET.conn, { t: 'cos', cos: SHOP.cos() }); // yeni seviye / kozmetik lobiye (host doğrular)
   uiShow('scr-lobby'); if (NET.lobby) uiRenderLobby();
   uiToast('Lobiye dönüldü — host yeni maçı başlatabilir');
 }

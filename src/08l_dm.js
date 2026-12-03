@@ -51,8 +51,9 @@ function dmBoard(me) {
     txt(String(i + 1), x + 18, cy, 13, i < 3 ? PAL.gold : PAL.white);
     circle(x + 64, cy, sm ? 9 : 11, ag.color); txt(ag.icon, x + 64, cy + 1, sm ? 10 : 11, '#0b1016', 'center');
     const nm = p.name + (p.isBot ? ' [BOT]' : '') + (self && !specInGame() ? '  (SEN)' : ''), ttl = !sm && titleName(p.ptl), ny = ttl ? ry + 9 : cy;
-    txt(nm, x + 100, ny, 13, self ? TC.a : TC.e);
-    if (ttl) txt(ttl, x + 100, ry + 21, 9, 'rgba(245,196,81,0.85)', 'left', 'normal');
+    const nx0 = x + 100 + lvBadge(x + 100, cy, p.plv, sm ? 14 : 16) + 6; // seviye rozeti (08m)
+    txt(nm, nx0, ny, 13, self ? TC.a : TC.e);
+    if (ttl) txt(ttl, nx0, ry + 21, 9, 'rgba(245,196,81,0.85)', 'left', 'normal');
     txt(String(p.kills), x + w - 250, cy, 13, PAL.white);
     txt(String(p.deaths), x + w - 190, cy, 13, PAL.white);
     txt(String(Math.round(p.dmg || 0)), x + w - 120, cy, 13, PAL.white);
