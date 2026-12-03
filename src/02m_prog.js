@@ -146,6 +146,7 @@ function achView(Q, L) {
   for (const k of T_KEYS) V[k] = V[k] | 0;
   V.op = P.wk.operator | 0; V.lv = lvInfo(P.x).lv; V.co = Q.co | 0; V.own = Q.ws.length + Q.cs.length + Q.kf.length;
   V.modes = PG_MODES.filter(m => P.md[m] && P.md[m].m).length; V.dmw = md('dm'); V.ggw = md('gg'); V.pkw = md('pk'); V.bomb = V.pl + V.df;
+  V.rkw = Q.rk ? Q.rk.tw | 0 : 0; V.rkd = Q.rk ? Q.rk.bd | 0 : 0; // dereceli (02n)
   if (L) { V.k += L.k; V.hk += L.hk; V.sw += L.sw; V.wb += L.wb; V.op += L.op; V.bs = Math.max(V.bs, L.bs); }
   return V;
 }
