@@ -24,6 +24,7 @@ Kullanım (depo kökünden):  python3 tests/check.py [--quick]
   5k–5m) HOST GÖÇÜ: ardıl sırası, liste + yedek, kendi bağlantısı kopan ardıl host olmaz, host çöker → ardıl yeni host (dereceli, istemci + izleyici,
       durum, botlar, girdi, uyarı), eski host MAÇA GERİ DÖN ile döner, maç sonu ±RP / XP / istatistik · lobi göçü (aynı kod, ayarlar, kimlikler, kodla
       yeni oyuncu), ajan seçiminde → lobi, deathmatch'te bilerek çıkış · zincir (host + ardıl) + kurulu bomba, parkur, ardılsız → maç biter · 6e) arayüz
+  5n) HOST ARKA PLANDA: donan (CDP Debugger.pause) host kısa donmada host kalır, uzun donmada yeni host'u bulup (duyuru / dedektör) ona istemci olarak döner
 Çıkış kodu 0 = sorun yok. Her bulgu "FAIL:" ile başlar.
 """
 import functools, http.server, json, os, re, socketserver, subprocess, sys, tempfile, threading, time, urllib.request
@@ -2325,6 +2326,74 @@ try:
     except Exception as e: fail('HOST GÖÇÜ (zincir / bomba / parkur / ardılsız): ' + str(e)[:300])
     report_errs(errs, 'host göçü zincir')
     for X in cx6: X.close()
+
+    # ---------- 5n) HOST ARKA PLANDA (telefonda bildirime bakar / ekranı kilitler): host sayfası CDP Debugger.pause ile donar · kısa donma (2 sn) + görünür
+    #      oldu: kimse ayrılmadı → hiçbir şey değişmez · ~6.5 sn donma (dedektörü kapalı): diğerleri yeni host'a geçer, eski host dönünce yeni host'un oda kodu
+    #      duyurusundan öğrenir, host olmaktan vazgeçer, BAĞLANTI KOPTU ekranıyla ayrılmış yerine istemci olarak döner (aynı kimlik / takım / para / K-Ö / sayaç,
+    #      dereceli bekleyen maç bırakma sayılmaz, hareket eder) · yeni host da donar → kendi dedektörüyle sonraki host'u bulur, ona istemci olur · maç sonunda
+    #      üçüne de normal dereceli sonuç (galibiyet / yenilgi, bırakma değil) ----------
+    errs = []
+    cxf = [b.new_context(viewport={'width': 760, 'height': 460}) for _ in range(3)]
+    def mg_pause(ctx, pg):
+        cdp = ctx.new_cdp_session(pg); cdp.send('Debugger.enable'); cdp.send('Debugger.pause'); return cdp
+    try:
+        bad = []
+        H = page(cxf[0], 'DON-HOST', errs, 'DonHost'); C = page(cxf[1], 'DON-İST1', errs, 'DonBir'); D = page(cxf[2], 'DON-İST2', errs, 'DonIki')
+        H.evaluate(SETRK, [1200, 0]); C.evaluate(SETRK, [1100, 0]); D.evaluate(SETRK, [1000, 0])
+        mg_room(H, (C, D), size='2')
+        H.check('#lbRk'); H.wait_for_timeout(300)
+        H.click('#btnLobbyStart'); until(H, "() => !!NET.sel", 40); H.evaluate(MSTART)
+        if not until(C, "() => !!(G.running && S && S.cfg.rkm && S.pmap.h)", 80) or not until(D, "() => !!(G.running && S && S.cfg.rkm)", 80): raise Exception('dereceli maç başlamadı')
+        cid, did = C.evaluate("() => G.myId"), D.evaluate("() => G.myId")
+        mid = H.evaluate("() => S.cfg.rkm.id")
+        H.evaluate("() => { cineStop(false); S.phase = 'live'; S.phaseT = 200; S.round = 4; S.score = [2, 1]; for (const p of S.players) if (p.isBot) { p.ctrl = 'remote'; p.ai = null; } const h = S.pmap.h; h.credits = 3777; h.kills = 4; h.deaths = 1; h.ms.sh = 21; }")
+        for X in (C, D): X.evaluate(LIVE)
+        until(C, "() => !!(MG.bk && MG.bk.rj)", 20); until(D, "() => !!(MG.bk && MG.bk.rj)", 20); H.wait_for_timeout(600)
+        # A) kısa donma (2 sn) + "görünür oldu": herkes hâlâ bağlı → yoklama bile yapılmaz, hiçbir şey değişmez
+        cdp = mg_pause(cxf[0], H); time.sleep(2.0); cdp.send('Debugger.resume')
+        H.evaluate("() => mgWoke()"); H.wait_for_timeout(2000)
+        sh = [H.evaluate("() => [NET.mode, G.mode, Object.keys(NET.conns).length, MG.chkT > 0]")] + [X.evaluate("() => [NET.mode, !!MG.cl, !!(NET.conn && NET.conn.open)]") for X in (C, D)]
+        if sh != [['host', 'host', 2, False], ['client', False, True], ['client', False, True]]: bad.append(f'kısa donmada bir şey değişti {sh}')
+        # B) ~6.5 sn donma, dedektörü kapalı: yeni host'un oda kodu duyurusuyla vazgeçer ve ona istemci olarak döner
+        H.evaluate("() => { window.mgWoke = () => { }; }")
+        sc = H.evaluate("() => MG.sc.map(e => e[0])")
+        S1, S2 = (C, D) if sc[0] == cid else (D, C); s1, s2 = (cid, did) if sc[0] == cid else (did, cid)
+        t0 = time.time(); cdp.send('Debugger.pause')
+        nh = until(S1, "() => NET.mode === 'host' && G.running && !MG.hold", 80, 100)
+        time.sleep(max(0, 6.5 - (time.time() - t0))); cdp.send('Debugger.resume'); cdp.detach(); t1 = time.time()
+        yb = until(H, "() => G.running && NET.mode === 'client' && G.mode === 'client' && G.myId === 'h' && !RJ.auto && !UI.rjOpen && S.pmap.h.credits === 3777", 120); ty = round(time.time() - t1, 1)
+        hy = H.evaluate(f"() => [S.pmap.h.kills, S.pmap.h.deaths, NET.spec, rkData().pend && rkData().pend.i, RK.cur, PUB.on]")
+        sy = S1.evaluate("() => [S.pmap.h.isBot, S.pmap.h.ctrl, S.pmap.h.name, !!NET.conns.h, !NET.rj.res.h, S.pmap.h.ms.sh, UIS.msgs.some(m => m.text === 'DonHost GERİ DÖNDÜ')]")
+        x0 = S1.evaluate("() => [S.pmap.h.x, S.pmap.h.y]")
+        H.bring_to_front(); H.evaluate(LIVE); H.wait_for_timeout(200); H.keyboard.down('KeyW'); H.wait_for_timeout(900); H.keyboard.up('KeyW'); H.wait_for_timeout(500)
+        x1 = S1.evaluate("() => [S.pmap.h.x, S.pmap.h.y]")
+        if not nh or not yb or hy != [4, 1, False, mid, mid, False] or sy != [False, 'remote', 'DonHost', True, True, 21, True] or abs(x1[0] - x0[0]) + abs(x1[1] - x0[1]) < 20:
+            bad.append(f'donan host (duyuru): diğerleri göçtü {nh}, döndü {yb} ({ty} sn) {hy}, yeni host\'ta {sy}, hareket {x0} → {x1}')
+        # C) yeni host da donar (dedektörü açık): sonraki host'u kendisi bulur, ona istemci olur
+        S1.wait_for_timeout(2300)
+        sc2 = S1.evaluate("() => MG.sc.map(e => e[0])")
+        T1 = S2 if sc2[0] == s2 else H; t1id = sc2[0]
+        for X in (S2, H): X.evaluate("() => { window.mgAnnounce = () => { }; }") # duyuru yok: yalnızca dedektör
+        cd1 = mg_pause(cxf[[H, C, D].index(S1)], S1); t0 = time.time()
+        nh2 = until(T1, "() => NET.mode === 'host' && G.running && !MG.hold", 80, 100)
+        time.sleep(max(0, 6.5 - (time.time() - t0))); cd1.send('Debugger.resume'); cd1.detach(); t1 = time.time()
+        y2 = until(S1, f"() => G.running && NET.mode === 'client' && G.mode === 'client' && G.myId === '{s1}' && !RJ.auto && !UI.rjOpen", 120); ty2 = round(time.time() - t1, 1)
+        tv = T1.evaluate(f"() => [S.pmap['{s1}'].isBot, !!NET.conns['{s1}'], Object.keys(NET.conns).length, NET.hid === '{t1id}']")
+        if not nh2 or not y2 or tv != [False, True, 2, True]: bad.append(f'donan yeni host (dedektör): sonraki host {nh2}, döndü {y2} ({ty2} sn), {tv}')
+        # maç sonu: üçüne de normal dereceli sonuç
+        tw = T1.evaluate("() => S.pmap.h.team")
+        T1.evaluate(f"() => {{ S.score = [{tw} === 0 ? 11 : 4, {tw} === 0 ? 4 : 11]; S.matchWinner = {tw}; S.phase = 'over'; S.phaseT = 0; }}")
+        ends, rk = [], []
+        for X in (H, S1, S2):
+            X.bring_to_front()
+            ends.append(until(X, "() => G.overShown && /[+−]\\d+ RP/.test($('endRk').textContent)", 60))
+            rk.append(X.evaluate(f"() => {{ const R = rkData(), me = S.pmap[G.myId]; return [R.pend, R.h[0] && R.h[0].i === '{mid}', R.h[0] && R.h[0].r === (me.team === {tw} ? 'w' : 'l'), R.n]; }}"))
+        if ends != [True] * 3 or rk != [[None, True, True, 1]] * 3: bad.append(f'maç sonu dereceli: ekran {ends}, profiller {rk}')
+        if bad: fail('HOST ARKA PLANDA: ' + ' · '.join(bad))
+        else: ok(f'HOST ARKA PLANDA: 2 sn donma → hiçbir şey değişmedi · 6.5 sn donma → diğerleri göçtü, eski host yeni host\'un duyurusuyla {ty} sn\'de vazgeçip ayrılmış yerine istemci olarak döndü (para, K/Ö, sayaçlar, dereceli katılım korundu, hareket ediyor) · yeni host da dondu → kendi dedektörüyle {ty2} sn\'de sonraki host\'a istemci oldu · maç sonunda üçüne de normal dereceli sonuç')
+    except Exception as e: fail('HOST ARKA PLANDA: ' + str(e)[:300])
+    report_errs(errs, 'host arka planda')
+    for X in cxf: X.close()
 
     # ---------- 6) herkese açık sunucu ----------
     errs = []

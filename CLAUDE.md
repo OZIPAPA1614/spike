@@ -29,7 +29,7 @@ The owner writes in Turkish: reply to them in Turkish and write commit messages 
   token / kicked denied, ranked result + abandon loss, deathmatch, parkour) and region + ping matchmaking (mocked time zones, probes, English / phone UI) and
   HOST GÖÇÜ (4 browsers: host crash → successor, client + spectator reconnect, state / bots / input / notice, own-connection loss ≠ host, old host rejoins,
   ranked / XP / stats at the end; lobby + agent-select migration, join by code, deathmatch quit, host + successor crash with a planted bomb, parkour, no
-  successor → match over, English / phone overlay).
+  successor → match over, English / phone overlay; host frozen ~6 s → yields and rejoins the new host as a client, short freeze changes nothing).
   `--quick` skips the full matches. Needs Playwright + `/usr/bin/google-chrome`; no internet needed
   (local signalling server `tests/sigserver.py` and Firebase mock `tests/fbmock.py`).
 - Exit code 0 and `SONUÇ: SORUN YOK` = healthy. Every problem line starts with `FAIL:`.
@@ -151,6 +151,10 @@ The owner writes in Turkish: reply to them in Turkish and write commit messages 
   the background (`mgClaim`), public rooms carry `pub/<code>.h` (`GAME_VER` 16, `clientJoin` falls back to it, `pubProbe` hosts map). Lobby / agent select:
   `mgHello` gives players / specs their ids back (lobby keys `{t:'mgk'}`), select → lobby. Host identity: `hostId()` (`NET.hid`, lobby `hid`) — never
   hard-code `'h'`. No migration on the end screen (`over`) or without a successor (only bots / spectators): old behaviour. Free-roam mods stop.
+  Frozen host (phone in background): a > 2.5 s gap in its 500 ms timer / `visibilitychange` (`mgWoke`) or a `{t:'mgnew'}` from a new host that failed
+  to claim the room-code id (`mgAnnounce`) → `mgCheck` asks known human peers (`MG.known`) not talking to it with a throwaway peer (`mgProbe`, `{t:'mgq'}`,
+  answered by `mgQuery`); a host of the same match id → `mgYield`: byes its remaining clients towards it, stops the loop, leaves `pub/` alone and
+  rejoins as a client through 6a (`rjAutoStart`, `A.mg` → hello `mg` → `start` `mg:1` keeps state; ranked not a leave). Newest host always wins.
 - Display/audio prefs (`src/08g_prefs.js`): crosshair styles + preview, FOV, HUD scale, colour-blind palettes
   (team colours always come from its palette helpers and CSS vars `--ally` / `--enemy`), per-category volumes
   (`spk_vol`, gain chain in `src/02_audio.js`).

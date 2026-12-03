@@ -201,7 +201,7 @@ function rjAutoTry() {
       if (code && code.indexOf('deny:') === 0) { rjDenied(code.slice(5), msg, true); return; }
       if (code === 'nf') { A.nf++; mgNextTarget(); } else A.net++; // oda bulunamadı (host'un sunucu bağlantısı yok → sıradaki hedef: ardıl, 06g) · ağ / zaman aşımı
       A.timer = setTimeout(rjAutoTry, 2500);
-    }, st => { if (RJ.auto === A && typeof rjOvStatus === 'function') rjOvStatus(st); }, false, { rj: rjHello(), peer: T.peer, quick: true });
+    }, st => { if (RJ.auto === A && typeof rjOvStatus === 'function') rjOvStatus(st); }, false, { rj: rjHello(), peer: T.peer, quick: true, mg: A.mg });
 }
 function rjAutoStop() { const A = RJ.auto; if (A) clearTimeout(A.timer); RJ.auto = null; if (typeof rjOvHide === 'function') rjOvHide(); }
 /* vazgeç / süre doldu: kayıt ve dereceli bekleyen maç kalır (ana menüden geri dönülebilir) */

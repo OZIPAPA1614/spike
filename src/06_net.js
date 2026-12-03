@@ -140,7 +140,7 @@ function lobbyView() { const L = NET.lobby; return { players: L.players, specs: 
 function broadcastLobby() { broadcast({ t: 'lobby', lobby: lobbyView() }); if (typeof uiRenderLobby === 'function') uiRenderLobby(); mgLobbyDirty(); }
 function hostRecv(conn, d) {
   if (!d || typeof d !== 'object' || conn._dead) return;
-  conn._last = performance.now();
+  conn._last = conn._rx = performance.now(); // _rx: gerçekten veri geldi (donup dönen host bağlıları buna bakar, 06g)
   if (d instanceof ArrayBuffer) { vcHostAudio(conn, d); return; } // sesli sohbet paketi
   switch (d.t) {
     case 'hello': {
@@ -170,6 +170,8 @@ function hostRecv(conn, d) {
       break;
     }
     case 'bye': conn._bye = 1; break; // istemci bilerek çıktı: geri dönemez (06f)
+    case 'mgq': mgQuery(conn, d); break; // host göçü: "bu maçı sen mi yürütüyorsun?" (06g)
+    case 'mgnew': mgNewHost(d); break; // yeni host oda kodunu alamadı, kendini duyurdu: donup döndüysem ona geçerim (06g)
     case 'pk0': case 'pk1': if (!conn._spec) pakRecv(conn, d); break; // istemcinin yüklediği içerik (06b) · izleyici yükleyemez
     case 'spec': if (conn._pid) hostSpecSet(conn._pid, !!d.on); break; // lobide oyuncu ↔ izleyici (06d)
     case 'cos': { // maç sonu lobiye dönünce güncel kozmetik + seviye (02m) · yalnızca lobide, saniyede en fazla bir
@@ -414,7 +416,7 @@ function netHostUpdate(dt) {
 /* ---------------- İSTEMCİ ---------------- */
 const NAT_MSG = 'Oda bulundu ama host ile bağlantı kurulamadı (NAT / güvenlik duvarı engeli — farklı ağlarda sık olur). ' +
   'Çözüm: ana menü → BAĞLANTI AYARLARI\'ndan ücretsiz bir TURN sunucusu ekleyin (host\'un eklemesi genelde yeterli) ve odayı yeniden kurup tekrar deneyin.';
-/* spec: izleyici olarak katıl (06d) · opt (06f): { rj: yeniden katılma anahtarı, peer: hedef eş kimliği (6b host göçü), quick: kısa süreler }
+/* spec: izleyici olarak katıl (06d) · opt (06f): { rj: yeniden katılma anahtarı, peer: hedef eş kimliği (6b host göçü), quick: kısa süreler, mg: durumu koruyarak dön (06g) }
    onErr(mesaj, kod): kod 'deny:<sebep>' (host reddetti) · 'nf' (oda bulunamadı) · yoksa ağ / zaman aşımı */
 function clientJoin(code, name, onOk, onErr, onStatus, spec, opt) {
   opt = opt || {};
@@ -461,7 +463,7 @@ function clientJoin(code, name, onOk, onErr, onStatus, spec, opt) {
       pc.addEventListener('iceconnectionstatechange', h); h();
     };
     watchIce();
-    c.on('open', () => { if (!mine()) return; stage = 'hello'; st('Bağlandı, lobiye giriliyor…'); netSend(c, { t: 'hello', name, uid: FR.uid, cos: SHOP.cos(), spec: spec ? 1 : 0, rj: opt.rj || undefined }); });
+    c.on('open', () => { if (!mine()) return; stage = 'hello'; st('Bağlandı, lobiye giriliyor…'); netSend(c, { t: 'hello', name, uid: FR.uid, cos: SHOP.cos(), spec: spec ? 1 : 0, rj: opt.rj || undefined, mg: opt.mg ? { id: G.myId } : undefined }); }); // mg: donup dönen eski host — maç durumu korunur (06g)
     c.on('data', d => {
       if (NET.conn !== c) return;
       if (d && d.t === 'welcome') { if (done) return; done = true; NET.connecting = false; clearTimeout(to); NET.pendingFail = null; G.myId = d.id; NET.spec = !!d.spec; pakReset(); mgArm(peer); onOk(d); if (!d.spec) setTimeout(pakUploadSaved, 300); } // mgArm: ardıl olursam başkaları bana bağlanır (06g)
