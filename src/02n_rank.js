@@ -96,10 +96,10 @@ function rkApply(res, c, id) {
 /* maç sonu (host 'rkr' olayı, 06e): yalnızca bu cihazda bekleyen maça bir kez uygulanır */
 function rkEvent(ev) {
   if (!ev || !ev.d || typeof ev.d !== 'object' || !SHOP.prof) return;
-  if (rkRow(ev.i, ev.d[G.myId]) && typeof rkEndRender === 'function') rkEndRender();
+  if (rkApplyRow(ev.i, ev.d[G.myId]) && typeof rkEndRender === 'function') rkEndRender();
 }
 /* host'un hesapladığı satır v = [sonuç, puan] → bekleyen maç i'ye (yoksa / başka maçsa null) · geri dönüş reddinde de (06f) */
-function rkRow(i, v) {
+function rkApplyRow(i, v) {
   const R = rkData();
   if (!Array.isArray(v) || !R.pend || R.pend.i !== i) return null;
   const res = v[0] === 'w' || v[0] === 'd' ? v[0] : 'l';

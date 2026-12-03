@@ -1844,7 +1844,9 @@ try:
         C.evaluate(f"() => {{ S.score = [{tmc} === 0 ? 11 : 6, {tmc} === 0 ? 6 : 11]; S.matchWinner = {tmc}; S.phase = 'over'; S.phaseT = 0; }}")
         ce = until(C, "() => G.overShown && /[+−]\\d+ RP/.test($('endRk').textContent)", 60)
         cr = C.evaluate("() => { const R = rkData(); return [R.n, R.pend, R.h[0] && R.h[0].r, R.h[0] && R.h[0].c > 0]; }")
-        C.evaluate("() => uiBackToMenu()")
+        C.evaluate("() => uiBackToMenu()"); C.wait_for_timeout(300)
+        cst = C.evaluate("() => [localStorage.getItem('spk_rejoin'), UI.screen, $('rjBan').classList.contains('hidden')]") # istemciyken yazılan (eski host'a dönük) kayıt kalmadı
+        if cst != [None, 'scr-menu', True]: bad.append(f'göçle host olan istemcide maç bitince eski MAÇA GERİ DÖN kaydı / bandı kaldı {cst}')
         if q1 != [True, 'EMİN MİSİN? ÇIK — YENİLGİ SAYILIR', 'Onaylamak için tekrar bas'] or not hq or hr != [None, 'a', h0['c'] - 10, 1474 + h0['c'] - 10]:
             bad.append(f'host bilerek çıkınca onay / yenilgi {q1} {hq} {hr} (bekleyen {h0})')
         if not cq or not ce or cr != [c0[1] + 1, None, 'w', True]: bad.append(f'host bilerek çıkınca istemci yeni host olmadı / dereceli sonucu hesaplanmadı {cq} {ce} {cr} önce {c0}')
@@ -1997,13 +1999,20 @@ try:
         p2 = C2.evaluate(f"() => {{ const R = rkData(); return [R.pend && R.pend.i === '{mid}', R.n, R.l, !$('rjBan').classList.contains('hidden'), !$('rjRk').classList.contains('hidden')]; }}")
         C2.click('#btnRejoin')
         rj = until(C2, f"() => G.running && S && G.myId === '{cid}' && !!S.cfg.rkm && !UI.rjOpen && RK.cur === '{mid}'", 80)
+        # yine düşer ve maç o yokken biter (takımı kazanır) → MAÇA GERİ DÖN: host "maç bitti" derken sakladığı dereceli sonucu da gönderir → yarıda bırakma
+        # yenilgisi değil, gerçek sonuç (+RP)
+        C2.close()
+        rs = until(H, f"() => S.pmap['{cid}'].isBot && !!NET.rj.res['{cid}']", 80)
         tm = H.evaluate(f"() => S.pmap['{cid}'].team")
         H.evaluate(f"() => {{ S.pmap['{cid}'].kills = 4; S.score = [{tm} === 0 ? 11 : 4, {tm} === 0 ? 4 : 11]; S.matchWinner = {tm}; S.phase = 'over'; S.phaseT = 0; }}")
-        C2.bring_to_front()
-        en = until(C2, "() => G.overShown && !$('end').classList.contains('hidden') && /[+−]\\d+ RP/.test($('endRk').textContent)", 60)
+        rs = rs and until(H, f"() => !!(NET.rj && NET.rj.rkr && NET.rj.rkr.d['{cid}'])", 60)
+        C2 = page(cc, 'DGERİ-İST-3', errs, 'DGeriMisafir')
+        b3 = C2.evaluate("() => !$('rjBan').classList.contains('hidden')")
+        C2.click('#btnRejoin')
+        en = until(C2, "() => !rkData().pend && !localStorage.getItem('spk_rejoin') && [...document.querySelectorAll('#toasts .toast')].some(t => t.textContent.includes('sen yokken bitti'))", 60)
         rr = C2.evaluate(f"() => {{ const R = rkData(); return [R.pend, R.n, R.w, R.l, R.h[0] && R.h[0].r, R.h[0] && R.h[0].c > 0, R.h[0] && R.h[0].i === '{mid}', R.r > 1000]; }}")
-        if not rc or p2 != [True, 0, 0, True, True] or not rj or not en or rr != [None, 1, 1, 0, 'w', True, True, True]:
-            bad.append(f'dereceli geri dönüş: kayıt {rc}, açılışta {p2}, döndü {rj}, maç sonu {en} {rr}')
+        if not rc or p2 != [True, 0, 0, True, True] or not rj or not rs or not b3 or not en or rr != [None, 1, 1, 0, 'w', True, True, True]:
+            bad.append(f'dereceli geri dönüş: kayıt {rc}, açılışta {p2}, döndü {rj}, yine düştü / maç bitti {rs}, bant {b3}, sonuç {en} {rr}')
         # hiç dönmeyen: kayıt süresi geçince açılışta yenilgi (−10 bırakma cezasıyla) · süresi geçmemişse bekler, VAZGEÇ (iki basış) yenilgi
         C2.evaluate("() => uiBackToMenu()")
         PEND = """(o) => { const R = rkData(), now = Date.now(), n = R.n; R.pend = { i: o.i, t: now - o.ago, c: -14 }; SHOP.save();
@@ -2019,7 +2028,7 @@ try:
         if ex != [None, 'eskimac1', 'a', -24, n0 + 1, None, True] or hd != ['eskimac2', True, True] or f1 != ['eskimac2', 'EMİN MİSİN? YENİLGİ SAYILIR'] or f2 != [None, 'eskimac2', 'a', None, True]:
             bad.append(f'dönmeyen oyuncu: süresi geçmiş {ex}, geçmemiş {hd}, vazgeç {f1} {f2}')
         if bad: fail('DERECELİ geri dönüş: ' + ' · '.join(bad))
-        else: ok('DERECELİ geri dönüş: sayfa kapanıp açılınca bekleyen maç yenilgi sayılmadı (maç sürüyor), menüde dereceli uyarılı MAÇA GERİ DÖN, döndü, maç sonunda normal sonuç (+RP, galibiyet) · dönmeyen: süre geçince açılışta yenilgi (−24), süre geçmeden bekledi, ✕ VAZGEÇ iki basışla yenilgi')
+        else: ok('DERECELİ geri dönüş: sayfa kapanıp açılınca bekleyen maç yenilgi sayılmadı (maç sürüyor), menüde dereceli uyarılı MAÇA GERİ DÖN, döndü · yine düştü, maç o yokken bitti → MAÇA GERİ DÖN: host\'un sakladığı gerçek sonuç (+RP, galibiyet) uygulandı · dönmeyen: süre geçince açılışta yenilgi (−24), süre geçmeden bekledi, ✕ VAZGEÇ iki basışla yenilgi')
     except Exception as e: fail('DERECELİ geri dönüş: ' + str(e)[:300])
     report_errs(errs, 'dereceli geri dönüş')
     ch.close(); cc.close()
@@ -2214,6 +2223,10 @@ try:
         if not lm or lh != [code, ','.join(sorted([cid, did])), eid, 'gg', 3, 'kolay', True, code] or lc != [[l2, l1, code, True], [eid, True]]:
             bad.append(f'lobi göçü ({tl_} sn): yeni host {lm} {lh}, diğerleri {lc}')
         if SHOTS: L2.bring_to_front(); L2.screenshot(path=SHOTS + '/6b_lobi_gocu_pc.png')
+        # yeni host lobi sohbetine yazar (kimliği 'h' değil): herkeste yeni host'un adıyla görünür
+        L1.evaluate("() => lobbyChatSend('yeni hosttan merhaba')")
+        LCH = f"() => (NET.lchat || []).some(m => m.id === '{l1}' && m.m === 'yeni hosttan merhaba' && m.n === NET.lobby.players.find(p => p.id === '{l1}').name)"
+        if not (until(L1, LCH, 20) and until(L2, LCH, 20) and until(E, LCH, 20)): bad.append('göçten sonra yeni host\'un lobi sohbeti görünmüyor / yanlış isimle')
         # oda koduyla yeni oyuncu (yeni host oda kodunun eş kimliğini devraldı)
         F = page(cx5[4], 'LGÖÇ-YENİ', errs, 'LgYeni')
         F.click('#btnPlay'); F.click('#btnJoin'); F.fill('#inCode', code); F.click('#btnConnect')
@@ -2593,6 +2606,91 @@ try:
     report_errs(errs, 'host göçü arayüzü')
     cdk.close(); ctl.close()
 
+    # ---------- 6f) inceleme düzeltmeleri (telefon 844×390, kol, İngilizce): skor tabloları (klasik, deathmatch, parkur; 10 oyuncu) üst düğme sırasının
+    #      altından başlar ve ekrana sığar · maç sonu ANA MENÜ düğmesi hep görünür · duraklatma menüsünde TELSİZ / EMOTE (kolla ✕; takımsız modda EMOTE) ·
+    #      PROFİL "DERECELİ ›" kolla seçilir · PROFİL kilit yazıları İngilizce ("öldürme" bozulmaz) + eksik çeviriler · aynı maç başka sekmede sürüyorsa
+    #      MAÇA GERİ DÖN gizli, sekme kapanınca görünür · normal açık oda araması dereceli odaya girmez ----------
+    errs = []
+    ctx = b.new_context(viewport={'width': 844, 'height': 390}, has_touch=True, is_mobile=True)
+    try:
+        bad = []
+        T = page(ctx, 'DÜZ-TEL', errs, 'Duzeltici', init=PADMOCK); T.goto(URL + '?touch=1'); T.wait_for_timeout(700)
+        if T.is_visible('#accOv'): T.click('#accGuest'); T.wait_for_timeout(200)
+        GO = "(m) => { if (G.running) uiEndGame(); NET.mode = 'off'; G.myId = 'h'; const c = { teamSize: 5, fill: true, diff: 'normal', map: 0, mode: m }; const ro = buildRoster([{ id: 'h', name: 'Duzeltici', team: 0, agent: 'ignis', cos: SHOP.cos() }], c); launchGame(m === 'dm' ? dmRoster(ro.filter(r => !r.bot), c) : ro, c); cineStop(false); S.phase = 'live'; S.phaseT = 90; for (const p of S.players) { p.ptl = 'kaptan'; p.plv = 37; } }"
+        FIT = "() => { UI.board = true; UIS.sbBox = null; render(1/60); const k = hudScale(), b = UIS.sbBox || [-99, 0]; UI.board = false; return [S.players.length, Math.round(b[0] * k) >= 46, Math.round((b[0] + b[1]) * k) <= innerHeight]; }"
+        fits = []
+        for m in ('bomb', 'dm', 'pk'):
+            T.evaluate(GO, m); T.wait_for_timeout(300)
+            fits.append(T.evaluate(FIT))
+            if SHOTS and m == 'bomb': T.evaluate("() => { UI.board = true; }"); T.wait_for_timeout(250); T.screenshot(path=SHOTS + '/7_skor_tel.png'); T.evaluate("() => { UI.board = false; }")
+        if fits != [[10, True, True]] * 3: bad.append(f'skor tablosu 844×390\'a sığmıyor / üst düğmelerin altında değil (oyuncu, üst ≥ 46, alt ≤ 390) {fits}')
+        # duraklatma menüsü: TELSİZ / EMOTE (deathmatch'te yalnızca EMOTE) → kutu açılır
+        pm = []
+        for m, lbl, tab in (('bomb', 'TELSİZ / EMOTE', 'r'), ('dm', 'EMOTE', 'e')):
+            T.evaluate(GO, m); T.evaluate("() => togglePause(true)"); T.wait_for_timeout(200)
+            pm.append(T.evaluate("() => [!$('btnPauseComm').classList.contains('hidden'), $('btnPauseComm').textContent.trim(), padList($('pause')).includes($('btnPauseComm'))]") + [lbl])
+            T.click('#btnPauseComm'); T.wait_for_timeout(200)
+            pm.append(T.evaluate("() => [UI.pauseOpen, UI.emoteOpen, CUI.tab, !$('emoteBox').classList.contains('hidden')]") + [tab])
+            T.evaluate("() => commToggle(false)")
+        if pm != [[True, 'TELSİZ / EMOTE', True, 'TELSİZ / EMOTE'], [False, True, 'r', True, 'r'], [True, 'EMOTE', True, 'EMOTE'], [False, True, 'e', True, 'e']]: bad.append(f'duraklatma menüsünde TELSİZ / EMOTE {pm}')
+        # kol (touchpad'siz): OPTIONS → ↓ ↓ → ✕ = TELSİZ / EMOTE kutusu · Xbox düzeninde de MENU yazar
+        T.evaluate(GO, 'bomb'); T.evaluate("() => { G.paused = false; }")
+        T.evaluate(PCON); until(T, "() => PAD.idx === 0", 20); T.wait_for_timeout(200)
+        ptap(T, 9); T.wait_for_timeout(200)
+        pd = [T.evaluate("() => UI.pauseOpen")]
+        for _ in range(4):
+            if T.evaluate("() => PAD.foc && PAD.foc.id") == 'btnPauseComm': break
+            ptap(T, 13)
+        pd.append(T.evaluate("() => PAD.foc && PAD.foc.id")); ptap(T, 0); T.wait_for_timeout(200)
+        pd.append(T.evaluate("() => [UI.pauseOpen, UI.emoteOpen, !!(PAD.foc && PAD.foc.closest('#emoteBox'))]"))
+        pd.append(T.evaluate("() => [PAD_XB.emote, PAD_XB.radio]"))
+        T.evaluate("() => { commToggle(false); __pad.connected = false; window.dispatchEvent(new Event('gamepaddisconnected')); }")
+        if pd != [True, 'btnPauseComm', [False, True, True], ['MENU', 'MENU']]: bad.append(f'kolla duraklatma menüsünden TELSİZ / EMOTE {pd}')
+        # maç sonu: içerik uzun, ANA MENÜ düğmesi ekranda (altta yapışık)
+        T.evaluate("() => { S.score = [11, 4]; S.matchWinner = 0; S.phase = 'over'; S.phaseT = 0; }")
+        en = until(T, "() => G.overShown && !$('end').classList.contains('hidden')", 40); T.wait_for_timeout(2500)
+        eb = T.evaluate("() => { const r = $('btnEndMenu').getBoundingClientRect(), pn = $('end').firstElementChild; return [r.top >= 0, r.bottom <= innerHeight, r.height >= 30, pn.scrollHeight > pn.clientHeight, document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2) === $('btnEndMenu')]; }")
+        if SHOTS: T.screenshot(path=SHOTS + '/7_mac_sonu_tel.png')
+        if not en or eb != [True, True, True, True, True]: bad.append(f'maç sonu düğmesi telefonda görünmüyor {en} {eb}')
+        T.evaluate("() => uiBackToMenu()")
+        # PROFİL: DERECELİ › kolla seçilir · İngilizce kilit yazıları
+        T.click('#btnProf'); T.wait_for_timeout(200)
+        pr = [T.evaluate("() => padList($('scr-prof')).includes($('prRk'))")]
+        T.evaluate("() => setLang('en')"); T.click('#prTabs button[data-tab=t]'); T.wait_for_timeout(300)
+        lk = T.evaluate("() => [...document.querySelectorAll('#prGrid .pri.lk small')].map(e => e.textContent)")
+        pr.append('🔒 50 kills with the Atmaca' in lk and '🔒 25 sword kills' in lk and not any(('died' in x or 'öldür' in x or 'Seviye' in x) for x in lk))
+        if SHOTS: T.screenshot(path=SHOTS + '/7_profil_tel_en.png')
+        tr_ = T.evaluate("""() => [tl('TAKIM ARKADAŞININ CANINI ALDIN!  ·  Ali öldü'), tl('Atmaca ile 50 öldürme'), tl('Herkes herkese karşı · ilk 30 öldürme kazanır'), tl('Tüfek · 40 hasar · 9.75/sn · 25 mermi'),
+            tl('Keskin Nişancı · TEK ATAR · 0.6/sn · 5 mermi'), tl('🔒 ' + SWORD_TIERS[3].n.toUpperCase()), tl(' Bağlı oyuncu: 1. Arkadaşın farklı ağdan bağlanamıyorsa '), tl('Bağlantı ayarları'),
+            tl("Oda bulunamadı. Kodu kontrol et; host'un oyunu açık ve lobide olmalı. (Host telefondaysa kodu paylaşırken oyunu arka planda bırakmasın.)"), tl('Dereceli maç sen yokken bitti')]""")
+        T.evaluate("() => setLang('tr')")
+        pr.append(tr_ == ['YOU HURT A TEAMMATE!  ·  Ali died', '50 kills with the Atmaca', 'Free for all · first to 30 kills wins', 'Rifle · 40 dmg · 9.75/s · 25 rounds',
+                          'Sharpshooter · ONE-SHOT · 0.6/s · 5 rounds', '🔒 IRON SWORD', ' Connected players: 1. If a friend on another network cannot connect: ', 'Connection settings',
+                          "Room not found. Check the code; the host's game must be open and in the lobby. (If the host is on a phone, they should keep the game open while sharing the code.)", 'The ranked match ended while you were away'])
+        if pr != [True, True, True]: bad.append(f'PROFİL kol / İngilizce kilit yazıları / çeviriler {pr} {lk[:4]} {tr_}')
+        T.evaluate("() => uiShow('scr-menu')")
+        # başka sekme bu maçı oynuyor (kaydı son saniyelerde o tazeledi) → MAÇA GERİ DÖN gizli · o sekme kapanınca görünür
+        T2 = page(ctx, 'DÜZ-SEKME2', errs, 'Duzeltici')
+        T2.evaluate("() => { const now = Date.now(); localStorage.setItem('spk_rejoin', JSON.stringify({ v: 1, c: 'K7M2Q', h: 'x', m: 'mm', k: 'k'.repeat(16), id: 'p2', n: 'Duzeltici', mo: 'bomb', rk: '', t: now, e: now + 600000, tb: RK_TAB })); }")
+        T.evaluate("() => rjMenu()"); tb = [T.evaluate("() => $('rjBan').classList.contains('hidden')")]
+        T2.close(); T.wait_for_timeout(1300)
+        tb.append(T.evaluate("() => !$('rjBan').classList.contains('hidden')"))
+        T.evaluate("() => { const r = JSON.parse(localStorage.getItem('spk_rejoin')); r.tb = 'baskasekme'; r.t = Date.now() - 7000; localStorage.setItem('spk_rejoin', JSON.stringify(r)); rjMenu(); }")
+        tb.append(T.evaluate("() => !$('rjBan').classList.contains('hidden')")) # 6 sn'den uzun tazelenmedi: o sekme artık oynamıyor
+        T.evaluate("() => { localStorage.removeItem('spk_rejoin'); rjMenu(); }")
+        if tb != [True, True, True]: bad.append(f'başka sekmede süren maç için bant (gizli, kapanınca görünür, bayatlayınca görünür) {tb}')
+        # açık oda araması: normal arama dereceli odaya girmez, "Dereceli oda ara" yalnızca dereceliye
+        qm = T.evaluate("""async () => { const o = PUB.list, out = [];
+            PUB.list = async () => [{ code: 'RKAAA', n: 'Dereceli', p: 3, mx: 10, g: false, rk: true, rg: rgMine(), h: '' }, { code: 'NRBBB', n: 'Normal', p: 1, mx: 10, g: false, rk: false, rg: rgMine(), h: '' }];
+            try { for (const rk of [false, true]) { PUB.rk = rk; let got = null; await PUB.quickJoin('Duzeltici', { status() { }, info() { }, list(c) { if (!got) got = c.map(r => r.code); PUB.cancelled = true; }, joined() { }, hosted() { }, fail() { } }); out.push(got); } }
+            finally { PUB.list = o; PUB.rk = false; PUB.cancelled = false; PUB.searching = false; } return out; }""")
+        if qm != [['NRBBB'], ['RKAAA']]: bad.append(f'açık oda araması: normal arama dereceli odaya girdi / dereceli arama {qm}')
+        if bad: fail('inceleme düzeltmeleri (telefon / kol / İngilizce): ' + ' · '.join(bad))
+        else: ok('inceleme düzeltmeleri: skor tabloları (klasik, deathmatch, parkur; 10 oyuncu) 844×390\'a sığdı, üst düğmelerin altında · duraklatma menüsünde TELSİZ / EMOTE (deathmatch\'te EMOTE), kolla OPTIONS → ↓ → ✕ · maç sonu ANA MENÜ telefonda görünür · PROFİL DERECELİ › kolla, İngilizce kilit yazıları ("öldürme" bozulmadı) ve eksik çeviriler · başka sekmede süren maç için MAÇA GERİ DÖN gizli, sekme kapanınca görünür · normal arama dereceli odaya girmedi')
+    except Exception as e: fail('inceleme düzeltmeleri: ' + str(e)[:300])
+    report_errs(errs, 'inceleme düzeltmeleri')
+    ctx.close()
+
     # ---------- 7) admin paneli (OZN): gems ver/sil, yetkisiz yazma, oyun içi güçler ----------
     errs = []
     ca = b.new_context(viewport={'width': 960, 'height': 540}); cb = b.new_context(viewport={'width': 960, 'height': 540})
@@ -2654,8 +2752,18 @@ try:
         if m2 != [290, 240, 3, 3, '1,2', True, 2000, 3, 3, 3]: bad.append(f'2. cihaz birleşme {m2}')
         if m2b != [290, 240, 3, 2]: bad.append(f'tekrar eşitleme bir şey değiştirmemeli {m2b}')
         if m1 != [290, 240, 3, '1,2', True]: bad.append(f'1. cihaz birleşen ilerlemeyi almadı {m1}')
+        # Firebase trafiği: 15 sn'lik eşitleme profili (birkaç KB) yalnızca başka cihaz yazınca indirir (users/<uid>/pv damgası); arkadaş / gelen kutusu her seferinde
+        LOG = "() => { window.__dbl = []; if (!ACC._db0) { ACC._db0 = ACC.db; ACC.db = function (m, p, b, q) { window.__dbl.push(m + ' ' + String(p).split('/').slice(2).join('/')); return ACC._db0.call(this, m, p, b, q); }; } }"
+        GETS = "async () => { window.__dbl.length = 0; await ACC.sync('menu', ''); const L = window.__dbl; return [L.filter(x => x === 'GET prof').length, L.includes('GET friends'), L.includes('GET inbox'), L.includes('GET pv')]; }"
+        D1.evaluate(LOG); D2.evaluate(LOG); D1.wait_for_timeout(1500) # (1. cihazın bekleyen yazması bitsin)
+        g1 = D1.evaluate(GETS) # son eşitlemeden beri kimse yazmadı: profil inmez
+        D2.evaluate("() => { SHOP.prof.gems += 7; SHOP.bump(); }")
+        pw = until(D2, "async () => { const c = await ACC._db0('GET', 'users/' + ACC.uid + '/pv'); return c === ACC.pv && String(c).indexOf(SHOP.prof.v + '.') === 0; }", 40)
+        g2 = D1.evaluate(GETS) # 2. cihaz yazdı (damga değişti): profil iner, birleşir
+        g3 = D1.evaluate("() => SHOP.prof.gems")
+        if g1 != [0, True, True, True] or not pw or g2 != [1, True, True, True] or g3 != 297: bad.append(f'Firebase trafiği: değişmeyen profil indirildi / değişen inmedi {g1} {pw} {g2} {g3}')
         if bad: fail('İLERLEME bulut: ' + ' · '.join(bad))
-        else: ok('İLERLEME bulut: iki cihazda oynanan maçlar ve XP birleşti (3 maç, 240 XP), iki cihazda alınan aynı pass kademesi bir kez sayıldı (290 gems), yalnızca bir cihazda alınan kademenin spreyi ikisinde de, tekrar eşitleme değiştirmedi')
+        else: ok('İLERLEME bulut: iki cihazda oynanan maçlar ve XP birleşti (3 maç, 240 XP), iki cihazda alınan aynı pass kademesi bir kez sayıldı (290 gems), yalnızca bir cihazda alınan kademenin spreyi ikisinde de, tekrar eşitleme değiştirmedi · eşitleme profili yalnızca diğer cihaz yazınca indirdi (pv damgası)')
     except Exception as e: fail('İLERLEME bulut: ' + str(e)[:300])
     report_errs(errs, 'ilerleme bulut')
     ca.close(); cb.close()

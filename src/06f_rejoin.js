@@ -231,7 +231,7 @@ function rjDenied(code, msg, inGame, rk) {
     const R = rkData();
     if (R.pend && R.pend.i === r.rk) {
       if (inGame) RK.cur = null;
-      const o = code === 'over' && rk && typeof rk === 'object' && rk.i === r.rk ? rkRow(rk.i, rk.v) : null; // sen yokken biten maçın gerçek sonucu
+      const o = code === 'over' && rk && typeof rk === 'object' && rk.i === r.rk ? rkApplyRow(rk.i, rk.v) : null; // sen yokken biten maçın gerçek sonucu
       if (o) uiToast(tl('Dereceli maç sen yokken bitti') + ' · ' + tl(o.res === 'w' ? 'ZAFER' : o.res === 'd' ? 'BERABERE' : 'BOZGUN') + ' (' + rkRP(o.c) + ')');
       else rkPendResolve(code === 'kick' ? 'kick' : 'stale');
     }

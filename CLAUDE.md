@@ -38,7 +38,8 @@ The owner writes in Turkish: reply to them in Turkish and write commit messages 
 - Firebase project `spike-oyun` (Realtime DB europe-west1). Accounts are nickname+password
   (stored as base32 emails `n…@spike-oyun.app`). These two ids keep the game's old name on purpose:
   a Firebase project id cannot be renamed and changing the email domain would lock every player out.
-  Rules allow `users/<uid>` (owner writes),
+  Rules allow `users/<uid>` (owner writes; `pv` = stamp written after every `prof` push — the 15 s sync downloads `prof` only when `pv`
+  changed, on login / tab focus or every 2 min, `src/02g_account.js`),
   `pub/<code>` (public room list), `clk` (server clock) and `gk/<code>` (admin gem gifts: only the admin
   account OZN = `nn55g4@spike-oyun.app` and the account `n<code>@spike-oyun.app` may read/write).
 - Admin panel (`src/08b_admin.js`) is visible only when logged in as OZN.
@@ -63,8 +64,9 @@ The owner writes in Turkish: reply to them in Turkish and write commit messages 
   (gold focus highlight), rumble, pad-only aim assist, settings in `spk_pad`; tests mock the pad via `window.__pad`.
 - Match rules (classic bomb mode): `src/03e_rules.js` (host logic: OVERTIME at 10–10 — ¤5000 each round, sides swap every
   round, first to lead by 2, ALTIN RAUNT after 6 OT rounds; TAKTİK MOLA 2 per team, next buy phase +30 s; TESLİM vote from
-  round 4, once per 3 rounds per team, all humans of the team must say yes; OYUNCU ATMA vote in multiplayer, majority of the
-  other humans, never the host → `hostKick`, a bot takes over; synced to clients in snapshot field `mr`), `src/06c_lobby.js`
+  round 4, once per 3 rounds per team, all humans of the team must say yes; OYUNCU ATMA vote in multiplayer, CS-style: only a
+  TEAMMATE can be kicked, voters = the other humans of the target's team (`kickVoters`, ≥ 2 = `KICK_MIN`; parkour: all humans), majority,
+  never the host, never in deathmatch (`kickable`) → `hostKick`, a bot takes over; synced to clients in snapshot field `mr`), `src/06c_lobby.js`
   (lobby map vote `cfg.map = -2` = OYLAMA, also the public-room default; agent ban phase `cfg.ban` before agent select),
   `src/08h_rules.js` (vote box on the HUD, ESC-menu section, timeout banner, map vote cards). Number of rounds: `cfg.rounds` (6/10/12/16/20/24/30, lobby `#lbRounds`, single-player `#spRounds`),
   applied by `setMatchRounds` in `newState` (`MATCH_ROUNDS` / `HALF_ROUNDS`, overtime at a tie). Keys `tmo` / `vsur` / `vyes` /
@@ -75,7 +77,8 @@ The owner writes in Turkish: reply to them in Turkish and write commit messages 
   Team-only events carry `tmo` and are filtered per connection in `netHostUpdate`. `src/07j_comm.js` (drawing: ping diamonds
   through walls + labels + minimap, spray decals, wallbang holes, weapon INSPECT pose `INSP`, killer card band).
   `src/08i_comm.js` (TELSİZ / EMOTE box = `#emoteBox` with two tabs + SPREY entry, PROFİL screen, lobby mini cards, end MVP card,
-  pause-menu KAMERA button since controller R3 = ping). Wallbang: `pen`/`penD` per weapon (`src/01_core.js`), `wallPen` /
+  pause-menu KAMERA button since controller R3 = ping, pause-menu TELSİZ / EMOTE `#btnPauseComm` since many pads lack the touchpad).
+  Scoreboards (classic / deathmatch / parkour) are laid out by `sbFit` (07c): on touch below the top button row, rows shrink to fit. Wallbang: `pen`/`penD` per weapon (`src/01_core.js`), `wallPen` /
   `bulletHits` in `traceBullet` (`src/03_game.js`); never through map border, TERRA stone walls or walls thicker than `penD`.
   Player cards (16), titles (20), sprays (16, drawn on canvas) in `src/02l_profile.js`; owned/selected in `SHOP.prof.pr`
   (`{c, t, s, u:{c,t,s}}`, cloud-synced), `profUnlock(kind, id)` for later progression, sent as cosmetics `cd` / `tl` / `sp`.
@@ -128,8 +131,9 @@ The owner writes in Turkish: reply to them in Turkish and write commit messages 
   secret token `{t:'rjt'}` (`NET.rj`); `hostDrop` → bot takes over (`rjBotAI`) but the slot is reserved (`NET.rj.res`, HUD "… BAĞLANTISI KOPTU — BOT
   OYNUYOR"); `hello` + `rj:{m,k,id}` → `hostRejoin`: same slot back (id, team, money, weapons, K/D, `p.ms`, cosmetics, ranked), late `start` (`rj:1`) +
   full snapshot, "… GERİ DÖNDÜ"; denies `over` / `kick` (`hostKick` → `NET.rj.ban`) / `left` (client sent `{t:'bye'}` from `quitToMenu`) / `bad`;
-  strangers still can't join a running match. Client: `spk_rejoin` {c code, h host peer, m, k, id, mo, rk ranked id, t last seen, e estimated end}
-  refreshed every 2 s, cleared on match end / purposeful leave / kick / deny; valid ≤ 45 min and until the estimated end. Connection lost without
+  strangers still can't join a running match; after the match an `over` deny for a valid token of a reserved slot carries that player's ranked row
+  (`NET.rj.rkr`, `rkApplyRow`) instead of the abandon loss. Client: `spk_rejoin` {c code, h host peer, m, k, id, mo, rk ranked id, t last seen,
+  e estimated end, tb tab (`RK_TAB`; banner hidden while another tab refreshed it < 6 s, `pagehide` releases it)} refreshed every 2 s, cleared on match end / purposeful leave / kick / deny; valid ≤ 45 min and until the estimated end. Connection lost without
   reload → `rjCanAuto()` → `rjAutoStart` (client sim frozen, overlay `#rjOv`, retries ~60 s via `clientJoin(…, opt {rj, peer, quick})`, 5× room
   not found = host gone → cancel). Host leaving sends `hostByeMsg()` from `netShutdown` → clients don't retry (ranked cancel). Ranked: `rkPendCheck`
   waits while `rjHold(id)`; afterwards loss. Ping: host `{t:'hp'}` every 2 s → client `hq` → `conn._rtt` → `NET.pg` (lobby `{t:'pg'}`, snapshot `pg`),
