@@ -209,8 +209,8 @@ function mgStep() {
   if (performance.now() - M.t0 > MG_MAX) { mgFallback(); return; }
   const e = M.list[M.i];
   if (!e) { mgFallback(); return; }
+  if (e[0] === G.myId && !NET.spec) { M.cur = ''; mgPending(); return; }
   M.cur = e[2] || '';
-  if (e[0] === G.myId && !NET.spec) { mgPending(); return; }
   M.n++;
   if (typeof mgOvRender === 'function') mgOvRender();
   M.dial = mgDial(e[1], (res, code, msg) => {
@@ -327,9 +327,10 @@ function mgResume(d) {
   RJ.go = null;
   const M = MG.cl;
   if (d.mg === 2 && M) { M.wait = 1; if (typeof mgOvRender === 'function') mgOvRender(); return true; } // yeni host diğerlerini bekliyor
-  const nm = M ? M.cur : '';
+  const same = !!(M && NET.conn && M.oldPeer && String(NET.conn.peer) === M.oldPeer), nm = M && !same ? M.cur : '';
   mgStop();
-  if (nm) { uiToast(nm + ' yeni host oldu'); mgNote(nm); } // bekleme bitmişti (izleyici / geç dönen): uyarı burada
+  if (same) uiToast('Maça geri döndün!'); // host gitmemiş: yalnızca benim bağlantım kopmuştu
+  else if (nm) { uiToast(nm + ' yeni host oldu'); mgNote(nm); } // bekleme bitmişti (izleyici / geç dönen): uyarı burada
   return true;
 }
 /* HUD uyarısı (olayı kaçıranlar için, tekrar etmez) */
@@ -447,6 +448,7 @@ function mgTakeMatch(M, B) {
   for (const dp of S.deps || []) { if (dp.type === 'turret') { dp.cd = 0; dp.range = dp.range || 660; } }
   for (const bm of S.beams || []) { if (bm.type === 'orbital') { bm.gap = bm.gap || 0.45; bm.next = bm.next || 0; bm.flash = 0; } }
   for (const n of S.npcs || []) { n.path = null; n.pi = 0; n.rp = 0; n.hitT = S.time + 1; }
+  if (!frOn() && S.npcs && !S.npcs.length) delete S.npcs; // istemcide boş liste olarak gelmişti (asıl host'taki gibi yok)
   if (S.heal) for (const h of S.heal) h.cd = h.cd ? 2 : 0;
   S.known = dmOn() ? S.players.map(() => ({})) : [{}, {}];
   if (S.pk) S.pk.ord = Array.isArray(B.ord) ? B.ord.slice() : Object.keys(S.pk.fin || {}).sort((a, b) => S.pk.fin[a] - S.pk.fin[b]);
@@ -569,7 +571,7 @@ setInterval(() => {
 }, 1000);
 
 Object.assign(EN_EXACT, {
-  'Host hâlâ bağlı — tekrar dene.': 'The host is still connected — try again.', 'Bu oyuncu host olamaz.': 'This player cannot become the host.',
+  'Host hâlâ bağlı — tekrar dene.': 'The host is still connected — try again.', 'Oda bulunamadı.': 'Room not found.', 'Bu oyuncu host olamaz.': 'This player cannot become the host.',
   'Yeni host sensin — maç devam ediyor': 'You are the new host — the match goes on', 'Yeni host\'a bağlandın': 'Connected to the new host',
   'MODLAR DURDU — modlar yalnızca eski host\'ta çalışıyordu': 'MODS STOPPED — mods only ran on the old host'
 });

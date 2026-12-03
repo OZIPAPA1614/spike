@@ -77,7 +77,7 @@ function hostRejoin(conn, d) {
   p.ctrl = 'remote'; p.isBot = false; p.ai = null; p.input = blankInput(); p.input.ang = p.ang; p.name = nm; p.posVer = (p.posVer | 0) + 1; p._rej = 0; p._fpSync = 1; // ilk girdide ateş / zıplama sayaçları eşitlenir (boşa atış yok)
   delete R.res[id];
   const lp = NET.lobby.players.find(x => x.id === id); if (lp) lp.name = nm;
-  const mg = !!d.mg; // host göçüyle dönüş: sessiz, durum korunur (06g) · 2 = yeni host diğerlerini bekliyor
+  const mg = !!d.mg, quiet = mg && !!MG.wait[id]; // göç sırasında dönüş: durum korunur (06g) · yeni host'un beklediği oyuncu: sessiz · 2 = yeni host diğerlerini bekliyor
   if (mg) mgRejoined(id);
   netSend(conn, { t: 'welcome', id, rj: 1 });
   broadcastLobby();
@@ -85,7 +85,7 @@ function hostRejoin(conn, d) {
   netSend(conn, { t: 'rjt', m: R.mid, k: R.tok[id] });
   setTimeout(() => pakSendAll(conn), 300);
   setTimeout(vcBroadcastDir, 400);
-  if (!mg) { emit({ k: 'msg', small: nm + ' GERİ DÖNDÜ' }); uiToast(nm + ' maça geri döndü'); }
+  if (!quiet) { emit({ k: 'msg', small: nm + ' GERİ DÖNDÜ' }); uiToast(nm + ' maça geri döndü'); }
   return true;
 }
 /* GECİKME: host her bağlantıya 2 sn'de bir {t:'hp'} gönderir, istemci hemen {t:'hq'} ile döner → conn._rtt.

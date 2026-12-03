@@ -11090,7 +11090,7 @@ function hostRejoin(conn, d) {
   p.ctrl = 'remote'; p.isBot = false; p.ai = null; p.input = blankInput(); p.input.ang = p.ang; p.name = nm; p.posVer = (p.posVer | 0) + 1; p._rej = 0; p._fpSync = 1; // ilk girdide ateş / zıplama sayaçları eşitlenir (boşa atış yok)
   delete R.res[id];
   const lp = NET.lobby.players.find(x => x.id === id); if (lp) lp.name = nm;
-  const mg = !!d.mg; // host göçüyle dönüş: sessiz, durum korunur (06g) · 2 = yeni host diğerlerini bekliyor
+  const mg = !!d.mg, quiet = mg && !!MG.wait[id]; // göç sırasında dönüş: durum korunur (06g) · yeni host'un beklediği oyuncu: sessiz · 2 = yeni host diğerlerini bekliyor
   if (mg) mgRejoined(id);
   netSend(conn, { t: 'welcome', id, rj: 1 });
   broadcastLobby();
@@ -11098,7 +11098,7 @@ function hostRejoin(conn, d) {
   netSend(conn, { t: 'rjt', m: R.mid, k: R.tok[id] });
   setTimeout(() => pakSendAll(conn), 300);
   setTimeout(vcBroadcastDir, 400);
-  if (!mg) { emit({ k: 'msg', small: nm + ' GERİ DÖNDÜ' }); uiToast(nm + ' maça geri döndü'); }
+  if (!quiet) { emit({ k: 'msg', small: nm + ' GERİ DÖNDÜ' }); uiToast(nm + ' maça geri döndü'); }
   return true;
 }
 /* GECİKME: host her bağlantıya 2 sn'de bir {t:'hp'} gönderir, istemci hemen {t:'hq'} ile döner → conn._rtt.
@@ -11524,8 +11524,8 @@ function mgStep() {
   if (performance.now() - M.t0 > MG_MAX) { mgFallback(); return; }
   const e = M.list[M.i];
   if (!e) { mgFallback(); return; }
+  if (e[0] === G.myId && !NET.spec) { M.cur = ''; mgPending(); return; }
   M.cur = e[2] || '';
-  if (e[0] === G.myId && !NET.spec) { mgPending(); return; }
   M.n++;
   if (typeof mgOvRender === 'function') mgOvRender();
   M.dial = mgDial(e[1], (res, code, msg) => {
@@ -11642,9 +11642,10 @@ function mgResume(d) {
   RJ.go = null;
   const M = MG.cl;
   if (d.mg === 2 && M) { M.wait = 1; if (typeof mgOvRender === 'function') mgOvRender(); return true; } // yeni host diğerlerini bekliyor
-  const nm = M ? M.cur : '';
+  const same = !!(M && NET.conn && M.oldPeer && String(NET.conn.peer) === M.oldPeer), nm = M && !same ? M.cur : '';
   mgStop();
-  if (nm) { uiToast(nm + ' yeni host oldu'); mgNote(nm); } // bekleme bitmişti (izleyici / geç dönen): uyarı burada
+  if (same) uiToast('Maça geri döndün!'); // host gitmemiş: yalnızca benim bağlantım kopmuştu
+  else if (nm) { uiToast(nm + ' yeni host oldu'); mgNote(nm); } // bekleme bitmişti (izleyici / geç dönen): uyarı burada
   return true;
 }
 /* HUD uyarısı (olayı kaçıranlar için, tekrar etmez) */
@@ -11762,6 +11763,7 @@ function mgTakeMatch(M, B) {
   for (const dp of S.deps || []) { if (dp.type === 'turret') { dp.cd = 0; dp.range = dp.range || 660; } }
   for (const bm of S.beams || []) { if (bm.type === 'orbital') { bm.gap = bm.gap || 0.45; bm.next = bm.next || 0; bm.flash = 0; } }
   for (const n of S.npcs || []) { n.path = null; n.pi = 0; n.rp = 0; n.hitT = S.time + 1; }
+  if (!frOn() && S.npcs && !S.npcs.length) delete S.npcs; // istemcide boş liste olarak gelmişti (asıl host'taki gibi yok)
   if (S.heal) for (const h of S.heal) h.cd = h.cd ? 2 : 0;
   S.known = dmOn() ? S.players.map(() => ({})) : [{}, {}];
   if (S.pk) S.pk.ord = Array.isArray(B.ord) ? B.ord.slice() : Object.keys(S.pk.fin || {}).sort((a, b) => S.pk.fin[a] - S.pk.fin[b]);
@@ -11884,7 +11886,7 @@ setInterval(() => {
 }, 1000);
 
 Object.assign(EN_EXACT, {
-  'Host hâlâ bağlı — tekrar dene.': 'The host is still connected — try again.', 'Bu oyuncu host olamaz.': 'This player cannot become the host.',
+  'Host hâlâ bağlı — tekrar dene.': 'The host is still connected — try again.', 'Oda bulunamadı.': 'Room not found.', 'Bu oyuncu host olamaz.': 'This player cannot become the host.',
   'Yeni host sensin — maç devam ediyor': 'You are the new host — the match goes on', 'Yeni host\'a bağlandın': 'Connected to the new host',
   'MODLAR DURDU — modlar yalnızca eski host\'ta çalışıyordu': 'MODS STOPPED — mods only ran on the old host'
 });
@@ -20762,7 +20764,8 @@ try { _EN_RE = null; _EN_CACHE.clear(); } catch (e) { }
 
 /* =====================================================================
    08p · HOST GÖÇÜ (arayüz): 6a'nın #rjOv ekranı 'mg' kipinde
-   · İstemci: "HOST AYRILDI" · "yeni host: <isim> — bağlanılıyor… (n)" · sıra bendeyse "Yeni host sen oluyorsun…" ·
+   · İstemci: host 'bye' dediyse "HOST AYRILDI" · "yeni host: <isim> — bağlanılıyor… (n)"; bağlantı koptuysa (host mu gitti, kendi bağlantım mı
+     belli değil) 6a gibi "BAĞLANTI KOPTU" · "yeniden bağlanılıyor… (n)" · "Host yanıt vermiyor — yeni host deneniyor: <isim>" · sıra bendeyse "Yeni host sen oluyorsun…" ·
      bağlandıktan sonra yeni host diğerlerini bekliyorsa "Diğer oyuncular bekleniyor…". ANA MENÜ: maçtan çık (kayıt kalır,
      ana menüdeki MAÇA GERİ DÖN ile dönülür).
    · Yeni host: "YENİ HOST SENSİN" · "oyuncular yeniden bağlanıyor… (k/n)" · BEKLEMEDEN DEVAM (gelmeyenin yerine bot).
@@ -20787,11 +20790,14 @@ function mgOvRender() {
     $('rjOvMenu').textContent = 'BEKLEMEDEN DEVAM';
     return;
   }
-  $('rjOvT').textContent = 'HOST AYRILDI';
-  if (!M) { $('rjOvS').textContent = ''; return; }
-  $('rjOvS').textContent = M.wait ? 'Diğer oyuncular bekleniyor…' : M.pend ? 'Yeni host sen oluyorsun…' : M.cur ? 'yeni host: ' + M.cur + ' — bağlanılıyor… (' + Math.max(1, M.n) + ')' : 'yeni host aranıyor…';
-  $('rjOvD').textContent = M.oldName ? M.oldName + ' oyundan ayrıldı' : '';
-  $('rjOvN').textContent = M.match ? 'Maç kaldığı yerden devam edecek — birkaç saniye sürer.' : 'Lobi yeni host\'la sürecek — oda kodu aynı.';
+  // host 'bye' ile ayrıldıysa (ya da yeni host bizi bekletiyorsa) bunu biliyoruz: HOST AYRILDI · bağlantı koptuysa (host mu gitti, benim bağlantım mı?) BAĞLANTI KOPTU
+  if (!M) { $('rjOvT').textContent = 'BAĞLANTI KOPTU'; $('rjOvS').textContent = ''; return; }
+  const bye = M.why === 'bye', known = bye || !!M.wait, n = Math.max(1, M.n);
+  $('rjOvT').textContent = known ? 'HOST AYRILDI' : 'BAĞLANTI KOPTU';
+  $('rjOv').classList.toggle('mg', known);
+  $('rjOvS').textContent = M.wait ? 'Diğer oyuncular bekleniyor…' : !bye ? 'yeniden bağlanılıyor… (' + n + ')' : M.pend ? 'Yeni host sen oluyorsun…' : M.cur ? 'yeni host: ' + M.cur + ' — bağlanılıyor… (' + n + ')' : 'yeni host aranıyor…';
+  $('rjOvD').textContent = M.wait ? (M.cur ? 'yeni host: ' + M.cur : '') : bye ? (M.oldName ? M.oldName + ' oyundan ayrıldı' : '') : M.pend ? 'Host yanıt vermiyor — sıradaki host sensin' : M.cur ? 'Host yanıt vermiyor — yeni host deneniyor: ' + M.cur : '';
+  $('rjOvN').textContent = !M.match ? 'Lobi yeni host\'la sürecek — oda kodu aynı.' : known ? 'Maç kaldığı yerden devam edecek — birkaç saniye sürer.' : 'Host ayrıldıysa maç yeni host\'la kaldığı yerden sürer — bu sırada oyun donuk.';
   $('rjOvMenu').textContent = 'ANA MENÜ';
 }
 function mgOvMenu() {
@@ -20804,9 +20810,11 @@ Object.assign(EN_EXACT, {
   'Diğer oyuncular bekleniyor…': 'Waiting for the other players…', 'Yeni host sen oluyorsun…': 'You are becoming the new host…', 'yeni host aranıyor…': 'looking for the new host…',
   'Eski host ayrıldı, maç sende sürüyor. Gelemeyen oyuncunun yerine bot geçer.': 'The old host left, the match now runs on your device. A bot takes over for anyone who cannot come back.',
   'Maç kaldığı yerden devam edecek — birkaç saniye sürer.': 'The match will continue where it left off — this takes a few seconds.',
-  'Lobi yeni host\'la sürecek — oda kodu aynı.': 'The lobby continues with the new host — same room code.'
+  'Lobi yeni host\'la sürecek — oda kodu aynı.': 'The lobby continues with the new host — same room code.',
+  'Host ayrıldıysa maç yeni host\'la kaldığı yerden sürer — bu sırada oyun donuk.': 'If the host left, the match continues where it left off with a new host — the game is frozen meanwhile.',
+  'Host yanıt vermiyor — sıradaki host sensin': 'The host does not answer — you are next in line to host'
 });
-Object.assign(EN_FRAG, { 'yeni host: ': 'new host: ', ' — bağlanılıyor… (': ' — connecting… (', ' oyundan ayrıldı': ' left the game', 'oyuncular yeniden bağlanıyor… (': 'players reconnecting… (' });
+Object.assign(EN_FRAG, { 'Host yanıt vermiyor — yeni host deneniyor: ': 'The host does not answer — trying the new host: ', 'yeni host: ': 'new host: ', ' — bağlanılıyor… (': ' — connecting… (', ' oyundan ayrıldı': ' left the game', 'oyuncular yeniden bağlanıyor… (': 'players reconnecting… (' });
 try { _EN_RE = null; _EN_CACHE.clear(); } catch (e) { }
 
 </script>

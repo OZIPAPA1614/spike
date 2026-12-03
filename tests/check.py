@@ -1991,10 +1991,9 @@ try:
             bad.append(f'dereceli geri dönüş: kayıt {rc}, açılışta {p2}, döndü {rj}, maç sonu {en} {rr}')
         # hiç dönmeyen: kayıt süresi geçince açılışta yenilgi (−10 bırakma cezasıyla) · süresi geçmemişse bekler, VAZGEÇ (iki basış) yenilgi
         C2.evaluate("() => uiBackToMenu()")
-        PEND = """(o) => { const R = rkData(), now = Date.now(); R.pend = { i: o.i, t: now - o.ago, c: -14 }; SHOP.save();
-            localStorage.setItem('spk_rejoin', JSON.stringify({ v: 1, c: 'QWERT', h: 'x', m: 'm' + o.i, k: 'k'.repeat(16), id: 'p7', n: 'DGeriMisafir', mo: 'bomb', rk: o.i, t: now - o.ago, e: now + o.left })); }"""
-        C2.evaluate(PEND, {'i': 'eskimac1', 'ago': 46 * 60000, 'left': 10 * 60000})
-        n0 = C2.evaluate("() => rkData().n")
+        PEND = """(o) => { const R = rkData(), now = Date.now(), n = R.n; R.pend = { i: o.i, t: now - o.ago, c: -14 }; SHOP.save();
+            localStorage.setItem('spk_rejoin', JSON.stringify({ v: 1, c: 'QWERT', h: 'x', m: 'm' + o.i, k: 'k'.repeat(16), id: 'p7', n: 'DGeriMisafir', mo: 'bomb', rk: o.i, t: now - o.ago, e: now + o.left })); return n; }"""
+        n0 = C2.evaluate(PEND, {'i': 'eskimac1', 'ago': 46 * 60000, 'left': 10 * 60000}) # n0 aynı adımda (menünün 1 sn'lik denetimi araya girip bekleyeni çözse de sonuç aynı)
         C2.reload(); C2.wait_for_timeout(800)
         ex = C2.evaluate("() => { const R = rkData(); return [R.pend, R.h[0] && R.h[0].i, R.h[0] && R.h[0].r, R.h[0] && R.h[0].c, R.n, localStorage.getItem('spk_rejoin'), $('rjBan').classList.contains('hidden')]; }")
         C2.evaluate(PEND, {'i': 'eskimac2', 'ago': 60000, 'left': 20 * 60000})
@@ -2048,7 +2047,7 @@ try:
         C2.evaluate("() => { cineStop(false); if (UI.pauseOpen) togglePause(false); }")
         r2 = until(C2, "() => PKMAP && PKMAP.round === 2 && S.round === 2", 60)
         C2.evaluate("() => NET.conn.close()")
-        ov = until(C2, "() => UI.rjOpen && !!RJ.auto", 20)
+        ov = until(C2, "() => UI.rjOpen && (!!RJ.auto || !!MG.cl) && $('rjOvT').textContent === 'BAĞLANTI KOPTU'", 20) # 6b: önce ardıl / eski host denenir (göç farkındalıklı yeniden bağlanma)
         pb = until(C2, f"() => G.running && !RJ.auto && !UI.rjOpen && G.myId === '{cid}' && PKMAP && PKMAP.round === 2 && S.round === 2", 80)
         same = H.evaluate(GH) == C2.evaluate(GH)
         ph = until(H, f"() => !S.pmap['{cid}'].isBot && !!NET.conns['{cid}']", 20)
@@ -2292,6 +2291,24 @@ try:
         if not r2 or not pm or C.evaluate(GH) != g0 or pv != [2, 2, 1, True, 'live'] or not any(b1 - b0 > 30 for b0, b1 in zip(bx0, bx1)): bad.append(f'parkur göçü: 2. raunt {r2}, yeni host {pm}, durum {pv}, harita aynı {C.evaluate(GH) == g0}, botlar {bx0} → {bx1}')
         try: C.close()
         except Exception: pass
+        # SÜPERNOVA ve SERBEST: host çöker → puanlar / NPC'ler yeni host'ta sürer
+        for md in ('sn', 'fr'):
+            H = page(cx6[0], 'MGÖÇ-HOST-' + md, errs, 'MdHost'); C = page(cx6[1], 'MGÖÇ-İST-' + md, errs, 'MdMisafir')
+            mg_room(H, (C,), size='2', mode=md)
+            H.click('#btnLobbyStart'); until(H, "() => !!NET.sel || G.running", 40); H.evaluate("() => { if (NET.sel) (" + MSTART + ")(); }")
+            if not until(C, "() => !!(G.running && S && S.arena && S.pmap.h)", 80): raise Exception(md + ' başlamadı')
+            H.evaluate("() => { cineStop(false); S.phase = 'live'; S.phaseT = 300; if (S.arena.m === 'sn') S.arena.sc = [37, 12]; else { frSpawnNpc(S.pmap.h, 'cube'); frSpawnNpc(S.pmap.h, 'melon'); } }"); C.evaluate(LIVE)
+            until(C, "() => !!(MG.bk && MG.bk.rj)", 20); C.wait_for_timeout(300)
+            H.evaluate("() => { window.hostByeMsg = () => ({ t: 'yok' }); }"); H.close()
+            mm = until(C, "() => NET.mode === 'host' && G.running && !MG.hold", 120, 100)
+            n0 = C.evaluate("() => S.npcs ? S.npcs.map(n => [n.x, n.y]) : []"); C.wait_for_timeout(1200)
+            mv = C.evaluate("() => [S.arena.m, S.arena.sc.map(Math.floor).join('-'), S.npcs ? S.npcs.length : -1, S.pmap.h.isBot, S.phase]")
+            n1 = C.evaluate("() => S.npcs ? S.npcs.map(n => [n.x, n.y]) : []")
+            want = ['sn', '37-12', -1, True, 'live'] if md == 'sn' else ['fr', mv[1], 2, True, 'live']
+            if not mm or mv[:1] + mv[2:] != want[:1] + want[2:] or (md == 'sn' and not (37 <= int(mv[1].split('-')[0]) <= 42 and 12 <= int(mv[1].split('-')[1]) <= 17)) or (md == 'fr' and not any(abs(a[0] - c[0]) + abs(a[1] - c[1]) > 10 for a, c in zip(n0, n1))):
+                bad.append(f'{md} göçü: yeni host {mm}, durum {mv}, NPC hareketi {n0} → {n1}')
+            try: C.close()
+            except Exception: pass
         # ARDIL YOK: tek insan host (botlarla) + izleyici → host çıkınca eski davranış (maç biter)
         H = page(cx6[0], 'AGÖÇ-HOST', errs, 'AgHost'); E = page(cx6[3], 'AGÖÇ-İZL', errs, 'AgIzle')
         mg_room(H, (), spec=E, size='2')
@@ -2304,7 +2321,7 @@ try:
         ne = until(E, "() => UI.screen === 'scr-menu' && !G.running && NET.mode === 'off' && [...document.querySelectorAll('#toasts .toast')].some(t => t.textContent.includes('Host oyundan ayrıldı'))", 40)
         if ns != [0, 0] or not ne: bad.append(f'ardıl yokken maç bitmeli: liste {ns}, izleyici ana menüde {ne}')
         if bad: fail('HOST GÖÇÜ (zincir / bomba / parkur / ardılsız): ' + ' · '.join(bad))
-        else: ok(f'HOST GÖÇÜ (zincir / bomba / parkur / ardılsız): host + birinci ardıl birlikte çöktü → {tz} sn\'de ikinci ardıl yeni host, izleyici bağlandı, kurulu bomba korundu, sayaç işledi, patladı (saldıran takıma raunt) · parkurda 2. rauntta host çöktü → yeni host aynı haritada, botlar koşuyor · ardıl yokken (tek insan + izleyici) maç eskisi gibi bitti')
+        else: ok(f'HOST GÖÇÜ (zincir / bomba / parkur / ardılsız): host + birinci ardıl birlikte çöktü → {tz} sn\'de ikinci ardıl yeni host, izleyici bağlandı, kurulu bomba korundu, sayaç işledi, patladı (saldıran takıma raunt) · parkurda 2. rauntta host çöktü → yeni host aynı haritada, botlar koşuyor · süpernova puanları ve serbest moddaki NPC\'ler (yeni host\'ta kovalıyor) korundu · ardıl yokken (tek insan + izleyici) maç eskisi gibi bitti')
     except Exception as e: fail('HOST GÖÇÜ (zincir / bomba / parkur / ardılsız): ' + str(e)[:300])
     report_errs(errs, 'host göçü zincir')
     for X in cx6: X.close()
@@ -2444,13 +2461,13 @@ try:
     report_errs(errs, 'maça geri dön arayüzü')
     ctx.close()
 
-    # ---------- 6e) HOST GÖÇÜ arayüzü: HOST AYRILDI ekranı (bağlanılıyor / yeni host sen oluyorsun / diğerleri bekleniyor) ve YENİ HOST SENSİN (bekleme,
+    # ---------- 6e) HOST GÖÇÜ arayüzü: HOST AYRILDI (bye: yeni host'a bağlanılıyor, diğerleri bekleniyor) · BAĞLANTI KOPTU (yeni host deneniyor / sıradaki host sensin) · YENİ HOST SENSİN (bekleme,
     #      BEKLEMEDEN DEVAM) · masaüstü (1280×720) ve telefonda (844×390) sığar · İngilizcede yeni metinlerde Türkçe kalmaz · HUD / bildirim / yardım çevirileri ----------
     errs = []
     cdk = b.new_context(viewport={'width': 1280, 'height': 720}); ctl = b.new_context(viewport={'width': 844, 'height': 390}, has_touch=True, is_mobile=True)
     MGFAKE = """(k) => { const now = performance.now();
         if (k === 'host') { NET.mode = 'host'; for (const id of ['b1', 'b2']) { const p = S.pmap[id]; if (p) { p.isBot = false; p.ctrl = 'remote'; } } MG.wait = { b1: 1 }; MG.hold = now + 1e6; mgOvShow(); return; }
-        MG.cl = { t0: now + 1e6, why: 'lost', list: [['p2', 'x', 'Ayse']], i: 0, n: 2, cur: 'Ayse', oldName: 'Mehmet', match: true, pend: k === 'pend', wait: k === 'wait' ? 1 : 0, ok: 0, dead: {}, timer: 0, dial: null }; mgOvShow(); }"""
+        MG.cl = { t0: now + 1e6, why: k === 'bye' ? 'bye' : 'lost', list: [['p2', 'x', 'Ayse']], i: 0, n: 2, cur: 'Ayse', oldName: 'Mehmet', match: true, pend: k === 'pend', wait: k === 'wait' ? 1 : 0, ok: 0, dead: {}, timer: 0, dial: null }; mgOvShow(); }"""
     MGOFF = "() => { mgStop(); MG.hold = 0; MG.wait = {}; NET.mode = 'off'; for (const id of ['b1', 'b2']) { const p = S.pmap[id]; if (p) { p.isBot = true; p.ctrl = 'bot'; } } mgOvHide(); }"
     OV = "() => [$('rjOvT').textContent, $('rjOvS').textContent, $('rjOvD').textContent, $('rjOvN').textContent, $('rjOvMenu').textContent, $('rjOv').classList.contains('mg'), UI.rjOpen]"
     try:
@@ -2463,17 +2480,19 @@ try:
             T.wait_for_timeout(400)
             for lang in ('tr', 'en'):
                 T.evaluate(f"() => setLang('{lang}')"); T.wait_for_timeout(300)
-                for k in ('dial', 'pend', 'wait', 'host'):
+                for k in ('bye', 'lost', 'pend', 'wait', 'host'):
                     T.evaluate(MGFAKE, k); T.wait_for_timeout(350)
                     o = T.evaluate(OV)
                     fit = [T.evaluate(FIT, '#rjOv .panel'), T.evaluate(FIT, '#rjOvMenu')]
                     trk = T.evaluate("(trk) => trk('#rjOv')".replace('trk(', '(' + TRK + ')('))
-                    if SHOTS and (k in ('dial', 'host')) and ((tag == 'pc' and lang == 'tr') or (tag == 'tel' and lang == 'en')): T.screenshot(path=SHOTS + f'/6b_gocu_{k}_{tag}_{lang}.png')
-                    want = {'tr': {'dial': ['HOST AYRILDI', 'yeni host: Ayse — bağlanılıyor… (2)', 'Mehmet oyundan ayrıldı', 'ANA MENÜ'], 'pend': ['HOST AYRILDI', 'Yeni host sen oluyorsun…', 'Mehmet oyundan ayrıldı', 'ANA MENÜ'],
-                                   'wait': ['HOST AYRILDI', 'Diğer oyuncular bekleniyor…', 'Mehmet oyundan ayrıldı', 'ANA MENÜ'], 'host': ['YENİ HOST SENSİN', 'oyuncular yeniden bağlanıyor… (1/2)', '', 'BEKLEMEDEN DEVAM']},
-                            'en': {'dial': ['HOST LEFT', 'new host: Ayse — connecting… (2)', 'Mehmet left the game', 'MAIN MENU'], 'pend': ['HOST LEFT', 'You are becoming the new host…', 'Mehmet left the game', 'MAIN MENU'],
-                                   'wait': ['HOST LEFT', 'Waiting for the other players…', 'Mehmet left the game', 'MAIN MENU'], 'host': ['YOU ARE THE NEW HOST', 'players reconnecting… (1/2)', '', 'CONTINUE NOW']}}[lang][k]
-                    if [o[0], o[1], o[2], o[4]] != want or not o[3] or not o[5] or not o[6] or fit != [True, True] or (lang == 'en' and trk): bad.append(f'{tag} {lang} {k}: {o} sığıyor {fit} türkçe {trk!r}')
+                    if SHOTS and (k in ('bye', 'lost', 'host')) and ((tag == 'pc' and lang == 'tr') or (tag == 'tel' and lang == 'en')): T.screenshot(path=SHOTS + f'/6b_gocu_{k}_{tag}_{lang}.png')
+                    want = {'tr': {'bye': ['HOST AYRILDI', 'yeni host: Ayse — bağlanılıyor… (2)', 'Mehmet oyundan ayrıldı', 'ANA MENÜ'], 'lost': ['BAĞLANTI KOPTU', 'yeniden bağlanılıyor… (2)', 'Host yanıt vermiyor — yeni host deneniyor: Ayse', 'ANA MENÜ'],
+                                   'pend': ['BAĞLANTI KOPTU', 'yeniden bağlanılıyor… (2)', 'Host yanıt vermiyor — sıradaki host sensin', 'ANA MENÜ'], 'wait': ['HOST AYRILDI', 'Diğer oyuncular bekleniyor…', 'yeni host: Ayse', 'ANA MENÜ'],
+                                   'host': ['YENİ HOST SENSİN', 'oyuncular yeniden bağlanıyor… (1/2)', '', 'BEKLEMEDEN DEVAM']},
+                            'en': {'bye': ['HOST LEFT', 'new host: Ayse — connecting… (2)', 'Mehmet left the game', 'MAIN MENU'], 'lost': ['CONNECTION LOST', 'reconnecting… (2)', 'The host does not answer — trying the new host: Ayse', 'MAIN MENU'],
+                                   'pend': ['CONNECTION LOST', 'reconnecting… (2)', 'The host does not answer — you are next in line to host', 'MAIN MENU'], 'wait': ['HOST LEFT', 'Waiting for the other players…', 'new host: Ayse', 'MAIN MENU'],
+                                   'host': ['YOU ARE THE NEW HOST', 'players reconnecting… (1/2)', '', 'CONTINUE NOW']}}[lang][k]
+                    if [o[0], o[1], o[2], o[4]] != want or not o[3] or o[5] != (k != 'lost' and k != 'pend') or not o[6] or fit != [True, True] or (lang == 'en' and trk): bad.append(f'{tag} {lang} {k}: {o} sığıyor {fit} türkçe {trk!r}')
                     T.evaluate(MGOFF); T.wait_for_timeout(150)
             if T.evaluate("() => [UI.rjOpen, MG.cl, MG.hold]") != [False, None, 0]: bad.append(f'{tag}: ekran kapanmadı')
             # HUD uyarısı (oyun içinde) + çeviriler
@@ -2486,7 +2505,7 @@ try:
                       'MODS STOPPED — mods only ran on the old host', 'The lobby continues with the new host — same room code.', True, True]: bad.append(f'{tag} çeviriler / yardım {hu}')
             T.evaluate("() => uiBackToMenu()")
         if bad: fail('HOST GÖÇÜ arayüzü: ' + ' · '.join(bad))
-        else: ok('HOST GÖÇÜ arayüzü: HOST AYRILDI (bağlanılıyor / yeni host sen oluyorsun / diğerleri bekleniyor) ve YENİ HOST SENSİN (BEKLEMEDEN DEVAM) masaüstünde ve telefonda sığıyor, İngilizcede Türkçe kalmadı · HUD uyarısı, bildirimler ve yardım (TR + EN) çevrili')
+        else: ok('HOST GÖÇÜ arayüzü: HOST AYRILDI (yeni host\'a bağlanılıyor / diğerleri bekleniyor), BAĞLANTI KOPTU (yeni host deneniyor / sıradaki host sensin) ve YENİ HOST SENSİN (BEKLEMEDEN DEVAM) masaüstünde ve telefonda sığıyor, İngilizcede Türkçe kalmadı · HUD uyarısı, bildirimler ve yardım (TR + EN) çevrili')
     except Exception as e: fail('HOST GÖÇÜ arayüzü: ' + str(e)[:300])
     report_errs(errs, 'host göçü arayüzü')
     cdk.close(); ctl.close()
