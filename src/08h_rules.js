@@ -27,7 +27,7 @@ function surState(me) {
 }
 function kickTargets(me) {
   if (G.mode === 'sp' || !S || !isHuman(me) || S.phase === 'over') return [];
-  return S.players.filter(p => p.id !== 'h' && p.id !== me.id && isHuman(p)); // host maçı yürütür: atılamaz
+  return S.players.filter(p => p.id !== hostId() && p.id !== me.id && isHuman(p)); // host maçı yürütür: atılamaz
 }
 function myVote() {
   const v = S && S.vote; if (!v) return null;

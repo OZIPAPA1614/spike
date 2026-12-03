@@ -480,7 +480,7 @@ function uiRenderLobby() {
     for (const p of ps) {
       const d = document.createElement('div'); d.className = 'slot' + (p.id === G.myId ? ' me' : '');
       const me = p.id === G.myId, vs = ((host ? NET.vs : L.vs) || {})[p.id] || {}, talk = me ? VC.talking : !!vs.vt, hasMic = me ? !!VC.stream : !!vs.vm;
-      d.innerHTML = '<span>' + esc(p.name) + (p.id === 'h' ? ' <b class="tag">HOST</b>' : '') + (talk ? ' <span class="mic">🎤</span>' : hasMic ? ' <span class="mic idle">🎤</span>' : '') + '</span>' + (host && !dmm ? '<span class="sw" title="Takım değiştir">⇄</span>' : '');
+      d.innerHTML = '<span>' + esc(p.name) + (p.id === hostId() ? ' <b class="tag">HOST</b>' : '') + (talk ? ' <span class="mic">🎤</span>' : hasMic ? ' <span class="mic idle">🎤</span>' : '') + '</span>' + (host && !dmm ? '<span class="sw" title="Takım değiştir">⇄</span>' : '');
       if (!me && p.uid && p.uid !== FR.uid && FR.acc && FR.nick) {
         const fb = document.createElement('span'); fb.className = 'fadd';
         if (FR.isFriend(p.uid)) { fb.textContent = '✓ ARKADAŞ'; fb.classList.add('done'); }
@@ -490,7 +490,7 @@ function uiRenderLobby() {
         d.insertBefore(fb, d.children[1] || null);
       }
       if (host && !dmm) d.querySelector('.sw').onclick = () => { p.team = 1 - p.team; broadcastLobby(); };
-      if (host && p.id !== 'h') { const k = document.createElement('span'); k.className = 'kick'; k.textContent = '✕'; k.title = 'Çıkar'; k.onclick = () => hostKick(p.id); d.appendChild(k); }
+      if (host && p.id !== hostId()) { const k = document.createElement('span'); k.className = 'kick'; k.textContent = '✕'; k.title = 'Çıkar'; k.onclick = () => hostKick(p.id); d.appendChild(k); }
       profSlot(d, p); // mini oyuncu kartı + unvan (08i)
       pingSlot(d, p); // gecikme çubukları (08o)
       box.appendChild(d);
@@ -1064,7 +1064,7 @@ function simAdvance() {
   if (G.mode === 'client') { clientUpdate(dt); return; }
   const me = S.pmap[G.myId];
   if (me && me.ctrl === 'local') me.input = buildLocalInput(me);
-  if (!G.paused) {
+  if (!G.paused && !mgHolding()) { // host göçü: oyuncular yeni host'a dönene kadar bekler (06g)
     simAcc += dt; let n = 0;
     // yavaş cihazda "yetişmeye çalışırken daha da yavaşlama" döngüsüne girmemek için kare başına en fazla 8 adım
     while (simAcc >= SIM_DT && n < 8) { hostTick(SIM_DT); simAcc -= SIM_DT; n++; }

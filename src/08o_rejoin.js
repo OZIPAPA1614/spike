@@ -47,6 +47,7 @@ function rjOvHide() { if (!UI.rjOpen) return; UI.rjOpen = false; $('rjOv').class
 function rjOvStatus(st) { if (UI.rjOpen) $('rjOvD').textContent = String(st || ''); }
 function rjOvRender() {
   if (!UI.rjOpen) return;
+  if (RJUI.ovMode === 'mg') { mgOvRender(); return; } // host göçü ekranı (08p)
   const go = RJUI.ovMode === 'go', A = RJ.auto, r = RJ.rec || rjLoad();
   $('rjOvT').textContent = go ? 'MAÇA GERİ DÖNÜLÜYOR' : 'BAĞLANTI KOPTU';
   if (!go) $('rjOvS').textContent = 'yeniden bağlanılıyor… (' + (A ? Math.max(1, A.n) : 1) + ')';
@@ -57,6 +58,7 @@ function rjOvRender() {
   $('rjOvMenu').textContent = go ? 'İPTAL' : 'ANA MENÜ';
 }
 function rjOvMenu() {
+  if (RJUI.ovMode === 'mg') { mgOvMenu(); return; } // host göçü (08p)
   if (RJUI.ovMode === 'go') { rjGoCancel(); return; }
   if (RJ.auto) rjAutoEnd('Maçtan koptun — ana menüdeki MAÇA GERİ DÖN ile maça dönebilirsin.');
   else rjOvHide();
@@ -80,7 +82,7 @@ function pingHtml(id) {
 }
 /* lobi satırı (uiRenderLobby) */
 function pingSlot(d, p) {
-  if (!d || !p || p.bot || NET.mode === 'off' || p.id === 'h') return;
+  if (!d || !p || p.bot || NET.mode === 'off' || p.id === hostId()) return;
   const s = document.createElement('span'); s.className = 'png'; s.dataset.pid = p.id; s.innerHTML = pingHtml(p.id);
   const nm = d.firstElementChild; if (nm && nm.nextSibling) d.insertBefore(s, nm.nextSibling); else d.appendChild(s);
 }
@@ -114,7 +116,7 @@ function rgUiRefresh() {
 
 function rjInit() {
   RJ.rec = rjLoad();
-  $('btnRejoin').onclick = () => rjGo();
+  $('btnRejoin').onclick = () => { RJ.goN = 0; rjGo(); };
   $('rjForget').onclick = () => {
     const r = RJ.rec || rjLoad(), R = r && r.rk && SHOP.prof && SHOP.prof.rk, rk = !!(R && R.pend && R.pend.i === r.rk);
     if (rk && !RJUI.forgetT) { RJUI.forgetT = performance.now(); rjMenu(); return; } // dereceli: ikinci basış onaylar

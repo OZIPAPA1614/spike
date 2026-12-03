@@ -50,7 +50,7 @@ function rgDist(a, b) { if (!a || !b || !RG_NAME[b]) return 1.5; return a === b 
 /* ---------- YOKLAMA: odalara gerçek gecikme (ms) ----------
    codes: oda kodları (en fazla 3) · ms: eşleştirme sunucusuna bağlandıktan sonra bekleme süresi.
    Sonuç { KOD: { ms, p (insan sayısı), g (maçta), rg } } — yanıt vermeyen oda listede yok. */
-function pubProbe(codes, ms) {
+function pubProbe(codes, ms, hs) { // hs: { kod: host eş kimliği } (göçten sonra, 06g)
   return new Promise(res => {
     const out = {}; codes = (codes || []).slice(0, 3);
     if (!codes.length || !netAvailable() || !rtcAvailable()) { res(out); return; }
@@ -69,7 +69,7 @@ function pubProbe(codes, ms) {
       if (done) return;
       tB = setTimeout(fin, ms);
       for (const code of codes) {
-        let c; try { c = peer.connect(PEER_PREFIX + String(code).toLowerCase(), { reliable: true, serialization: 'json' }); } catch (e) { continue; }
+        let c; try { c = peer.connect((hs && hs[code]) || PEER_PREFIX + String(code).toLowerCase(), { reliable: true, serialization: 'json' }); } catch (e) { continue; }
         conns.push(c);
         let n = 0, best = Infinity;
         const send = () => netSend(c, { t: 'probe', c: performance.now() });

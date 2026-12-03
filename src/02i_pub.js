@@ -9,10 +9,11 @@
      (10 kişi dolarsa 3 sn). Boş yerleri botlar doldurur.
    · Maç başlayan odalar listeden çıkar; oyun sürümü farklı odalara girilmez.
    · DERECELİ odalar listede rk: 1 taşır; "Dereceli oda ara" açıksa yalnızca onlara girilir, yoksa dereceli açık oda kurulur (06e).
+   · HOST GÖÇÜ (6b, 06g): kayıtta h = şu anki host'un eş kimliği (yeni host oda kodunun kimliğini henüz alamadıysa ona bağlanılır).
    · BÖLGE (6a, 02o): kayıtta rg (host'un bölgesi). Hızlı katılma önce kendi / komşu bölgedeki odaları sıralar, en iyi 3 adayın
      gecikmesini ölçer (pubProbe) ve en düşük gecikmeli odaya girer (eşit sayılırsa kalabalık olan); ölçülemeyenler sonra denenir.
    ===================================================================== */
-const GAME_VER = 15; // 15: yeniden katılma + bölge / gecikme (6a)
+const GAME_VER = 16; // 15: yeniden katılma + bölge / gecikme (6a) · 16: host göçü (6b)
 const PUB = {
   on: false, code: null, timer: null, autoTimer: null, skew: 0, skewOk: false, searching: false, cancelled: false, rk: false,
   async req(method, path, body, keep) {
@@ -48,8 +49,8 @@ const PUB = {
   beat() {
     if (!this.on || NET.mode !== 'host' || !NET.code || !NET.lobby) return;
     if (this.code !== NET.code) { if (this.code) this.req('DELETE', 'pub/' + this.code).catch(() => { }); this.code = NET.code; }
-    const L = NET.lobby, hostP = L.players.find(p => p.id === 'h');
-    this.req('PUT', 'pub/' + NET.code, { n: String(hostP ? hostP.name : 'Oda').slice(0, 16), p: this.humans(), mx: 10, g: L.inGame || NET.sel ? 1 : 0, m: L.cfg.map, rk: L.cfg.rk && modeOf(L.cfg.mode) === 'bomb' ? 1 : 0, rg: rgMine(), ts: { '.sv': 'timestamp' }, v: GAME_VER }).catch(() => { });
+    const L = NET.lobby, hostP = L.players.find(p => p.id === hostId());
+    this.req('PUT', 'pub/' + NET.code, { n: String(hostP ? hostP.name : 'Oda').slice(0, 16), p: this.humans(), mx: 10, g: L.inGame || NET.sel ? 1 : 0, m: L.cfg.map, rk: L.cfg.rk && modeOf(L.cfg.mode) === 'bomb' ? 1 : 0, rg: rgMine(), h: NET.peer && NET.peer.id ? String(NET.peer.id) : '', ts: { '.sv': 'timestamp' }, v: GAME_VER }).catch(() => { }); // h: host'un eş kimliği (göçten sonra oda kodundan farklı, 06g)
   },
   /* lobide yeterli kişi olunca maçı kendiliğinden başlat */
   autoTick() {
@@ -70,7 +71,7 @@ const PUB = {
       const age = now - (r.ts || 0);
       if (age > 120000) { this.req('DELETE', 'pub/' + code).catch(() => { }); continue; }  // terk edilmiş kaydı temizle
       if (age > 30000 || r.v !== GAME_VER) continue;
-      out.push({ code, n: String(r.n || 'Oda'), p: r.p | 0, mx: r.mx | 0 || 10, g: !!r.g, m: r.m, rk: !!r.rk, rg: RG_NAME[r.rg] ? r.rg : '' });
+      out.push({ code, n: String(r.n || 'Oda'), p: r.p | 0, mx: r.mx | 0 || 10, g: !!r.g, m: r.m, rk: !!r.rk, rg: RG_NAME[r.rg] ? r.rg : '', h: typeof r.h === 'string' ? r.h.slice(0, 64) : '' });
     }
     return out;
   },
@@ -92,7 +93,7 @@ const PUB = {
       // en iyi 3 adayın gerçek gecikmesi (aynı anda, kısa süre): en düşük gecikmeli oda önce, ölçülemeyenler sonra
       if (cand.length > 1) {
         ui.status('Odaların gecikmesi ölçülüyor…');
-        let pr = {}; try { pr = await pubProbe(cand.slice(0, 3).map(r => r.code), 2500); } catch (e) { }
+        let pr = {}; try { const hs = {}; for (const r of cand) if (r.h) hs[r.code] = r.h; pr = await pubProbe(cand.slice(0, 3).map(r => r.code), 2500, hs); } catch (e) { }
         if (this.cancelled) return;
         for (const r of cand) { const q = pr[r.code]; if (!q) continue; r.ping = q.ms; r.p = Math.max(r.p, q.p); if (q.g) r.g = true; if (q.rg) r.rg = q.rg; }
         const B = r => r.ping === null ? 1e9 : Math.floor(r.ping / 30); // ~30 ms içindekiler eşit sayılır
@@ -104,7 +105,7 @@ const PUB = {
         if (this.cancelled) return;
         ui.status('Odaya bağlanılıyor: ' + r.n + ' (' + r.p + '/' + r.mx + ')' + (r.rg ? ' · ' + r.rg : '') + (r.ping !== null ? ' · ' + r.ping + ' ms' : '') + (r.rk ? ' · DERECELİ' : '') + '…');
         if (ui.list) ui.list(cand, r.code);
-        const ok = await new Promise(res => clientJoin(r.code, name, () => res(true), () => res(false), m => { if (!this.cancelled) ui.status(m); }));
+        const ok = await new Promise(res => clientJoin(r.code, name, () => res(true), () => res(false), m => { if (!this.cancelled) ui.status(m); }, false, r.h ? { peer: r.h } : undefined)); // göçten sonra host'un eşi kayıtta (06g)
         if (this.cancelled) { if (ok) netShutdown(); return; }
         if (ok) { ui.joined(); return; }
         netShutdown();

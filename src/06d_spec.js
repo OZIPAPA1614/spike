@@ -33,13 +33,13 @@ function hostSpecJoin(conn, d) {
   uiToast(name + ' izleyici olarak katıldı');
   if (G.running && S && NET.roster) { // maç sürüyor: hemen izlemeye başlar (ilk anlık görüntü tam)
     conn._snPrev = null; conn._evq = []; conn._kf = 0; conn._last = performance.now() + 20000;
-    netSend(conn, { t: 'start', roster: NET.roster, cfg: G.cfg, spec: 1 });
+    netSend(conn, { t: 'start', roster: NET.roster, cfg: G.cfg, spec: 1, mg: d.mg ? (MG.hold ? 2 : 1) : undefined }); // mg: host göçüyle yeniden izleyici (06g)
   }
 }
 /* host: lobide oyuncu ↔ izleyici */
 function hostSpecSet(id, on) {
   const L = NET.lobby, c = NET.conns[id];
-  if (!L || !c || L.inGame || NET.sel || id === 'h') return;
+  if (!L || !c || L.inGame || NET.sel || id === hostId()) return;
   if (!L.specs) L.specs = [];
   if (on) {
     const p = L.players.find(q => q.id === id); if (!p) return;
@@ -77,8 +77,8 @@ function hostBackToLobby() {
   if (G.running) uiEndGame();
   L.inGame = false; L.autoAt = 0; L.mv = {};
   // maçta ayrılanlar (yerine bot geçenler, oylamayla atılanlar) lobiden çıkar
-  L.players = L.players.filter(p => p.id === 'h' || (NET.conns[p.id] && !NET.conns[p.id]._spec));
-  { const hp = L.players.find(p => p.id === 'h'); if (hp) hp.cos = SHOP.cos(); } // maçta atlanan seviye lobide görünsün (02m)
+  L.players = L.players.filter(p => p.id === hostId() || (NET.conns[p.id] && !NET.conns[p.id]._spec));
+  { const hp = L.players.find(p => p.id === hostId()); if (hp) hp.cos = SHOP.cos(); } // maçta atlanan seviye lobide görünsün (02m) · host göçten sonra başka kimlik (06g)
   L.specs = (L.specs || []).filter(s => NET.conns[s.id]);
   for (const id in NET.conns) { const c = NET.conns[id]; c._snPrev = null; c._evq = []; c._last = performance.now() + 5000; }
   NET.roster = null;

@@ -394,6 +394,7 @@ body.rjon #scr-menu .tagline{display:none}
 .rjspin span{width:11px;height:11px;border-radius:50%;background:var(--enemy2);animation:pubb 1s infinite ease-in-out}
 .rjspin span:nth-child(2){animation-delay:.15s}.rjspin span:nth-child(3){animation-delay:.3s}
 #rjOv.go .rjspin span{background:var(--teal)} #rjOv.go h2{color:var(--teal)}
+#rjOv.mg .rjspin span{background:var(--gold)} #rjOv.mg h2{color:var(--gold)} #rjOv.mg .rjbar i{background:var(--gold)} /* host göçü (08p) */
 .rjst{font-size:16px;letter-spacing:.08em;margin-bottom:10px}
 .rjbar{height:6px;background:rgba(255,255,255,.08);overflow:hidden;margin:0 0 8px}
 .rjbar i{display:block;height:100%;width:100%;background:var(--enemy2);transition:width .25s linear}
@@ -971,7 +972,9 @@ button.mvc.top .mvn{color:var(--teal)}
     <h3>FARKLI AĞLARDAN OYNAMAK</h3>
     <p>Oda kodu PeerJS eşleştirme sunucusu üzerinden bulunur, sonra oyun verisi doğrudan cihazlar arasında akar. Farklı ağlarda (mobil veri, başka ev, okul/iş ağı) doğrudan yol kurulamazsa <b>BAĞLANTI AYARLARI</b>'ndan ücretsiz bir TURN sunucusu ekle (ExpressTURN veya Metered'da ücretsiz hesap açıp verilen adres, kullanıcı adı ve şifreyi gir) ve <b>BAĞLANTIYI TEST ET</b> ile "Aktarma (TURN) ✓" gördüğünden emin ol. Host telefondaysa kodu paylaşırken oyunu arka planda uzun süre bırakmasın.</p>
     <h3>BAĞLANTI KOPARSA: MAÇA GERİ DÖN · BÖLGE VE GECİKME</h3>
-    <p>Çok oyunculu maçta bağlantın koparsa (internet gitti, sayfa yenilendi, telefonda uygulama kapandı) maç seni beklemez ama <b>yerin saklanır</b>: o sırada senin yerine bot oynar, herkes "bağlantısı koptu — bot oynuyor" görür. Sayfa açıksa oyun donar ve <b>BAĞLANTI KOPTU — yeniden bağlanılıyor…</b> ekranı yaklaşık 1 dakika boyunca kendiliğinden dener. Sayfa kapandıysa oyunu tekrar açınca ana menüde <b>⟲ MAÇA GERİ DÖN</b> çıkar (maç bitene kadar, en fazla 45 dakika). Döndüğünde aynı takımda, aynı para, silah ve skorla devam edersin; bot yaşıyorsa onun bedenini alırsın, ölüyse sonraki raunt / doğuşu beklersin. Maç istatistiklerin, XP'n ve dereceli sonucun bütün maç için sayılır. Bilerek çıkan ya da oylamayla atılan oyuncu geri dönemez. <b>Dereceli:</b> geri dönersen normal sonucunu alırsın; dönmezsen süre dolunca maç yenilgi sayılır. Host oyundan çıkarsa maç biter (dereceli puan değişmez).</p>
+    <p>Çok oyunculu maçta bağlantın koparsa (internet gitti, sayfa yenilendi, telefonda uygulama kapandı) maç seni beklemez ama <b>yerin saklanır</b>: o sırada senin yerine bot oynar, herkes "bağlantısı koptu — bot oynuyor" görür. Sayfa açıksa oyun donar ve <b>BAĞLANTI KOPTU — yeniden bağlanılıyor…</b> ekranı yaklaşık 1 dakika boyunca kendiliğinden dener. Sayfa kapandıysa oyunu tekrar açınca ana menüde <b>⟲ MAÇA GERİ DÖN</b> çıkar (maç bitene kadar, en fazla 45 dakika). Döndüğünde aynı takımda, aynı para, silah ve skorla devam edersin; bot yaşıyorsa onun bedenini alırsın, ölüyse sonraki raunt / doğuşu beklersin. Maç istatistiklerin, XP'n ve dereceli sonucun bütün maç için sayılır. Bilerek çıkan ya da oylamayla atılan oyuncu geri dönemez. <b>Dereceli:</b> geri dönersen normal sonucunu alırsın; dönmezsen süre dolunca maç yenilgi sayılır.</p>
+    <h3>HOST AYRILIRSA: YENİ HOST</h3>
+    <p>Host oyundan çıkarsa, sayfasını kapatırsa ya da interneti giderse maç (ve lobi) bitmez: odadaki oyunculardan <b>gecikmesi en düşük olan yeni host olur</b>. Ekranda birkaç saniye <b>HOST AYRILDI — yeni host: …, bağlanılıyor…</b> görünür, sonra herkes kaldığı yerden devam eder: aynı raunt, skor, para, silahlar, K/Ö, istatistikler ve dereceli sonuç. Herkes "… YENİ HOST OLDU" uyarısını görür; eski host'un yerine bot geçer. Sayfası kapanan host oyunu tekrar açınca <b>⟲ MAÇA GERİ DÖN</b> ile oyuncu olarak döner; bilerek çıkan host dönemez (derecelide yenilgi). Lobide host ayrılırsa yeni host aynı oda kodu ve ayarlarla lobiyi sürdürür (ajan seçimindeyse lobiye dönülür). Yeni host'a geçemeyen oyuncu (ör. kendi interneti gittiyse) BAĞLANTI KOPTU ekranından yeniden dener. Odada başka oyuncu yoksa (yalnızca botlar / izleyiciler) maç eskisi gibi biter. Not: serbest moddaki JavaScript modları yalnızca eski host'ta çalıştığından durur; kodla katılma yeni host'ta birkaç saniye (bazen 1 dakikaya kadar) sonra çalışır — açık odalar listeden hemen bulunur.</p>
     <p><b>HERKESE AÇIK SUNUCU</b> önce kendi bölgendeki odaları seçer (TR, Avrupa, Orta Doğu, Kuzey / Güney Amerika, Asya, Okyanusya, Afrika — cihazının saat diliminden bulunur, AYARLAR → ÇOK OYUNCULU → BÖLGE ile değiştirilebilir), en iyi 3 odanın gecikmesini ölçer ve <b>en düşük gecikmeli</b> odaya girer. Lobide ve skor tablosunda (TAB) her oyuncunun gecikmesi (ping) çubuk ve ms olarak görünür.</p>
     <h3>PARKUR MODU</h3>
     <p>OYNA → TEK OYUNCULU (ya da oda kurarken) <b>OYUN MODU: PARKUR</b>. 5 raunt; her raunt farklı, çok uzun ve ince bir pist. Bitişe ilk varan raundu alır, 5 raunt sonunda en çok raunt alan şampiyon olur. Elinde yalnızca <b>kılıç</b> var: <b>sol tık</b> hızlı darbe, <b>sağ tık</b> güçlü darbe. Kılıç rakibi öldürmez, <b>iter ve yavaşlatır</b> (boşluğa düşürebilirsin) ve <b>barikatları kırar</b>. <b>BOŞLUK</b> ile boşlukların ve blokların üstünden zıpla; mavi <b>pedler</b> seni havaya fırlatır, turuncu oklu <b>şeritler</b> hızlandırır, kırmızı-beyaz <b>dönen çubukların</b> üstünden zıpla. Düşersen son <b>kontrol noktasından</b> devam edersin. Her raunt öncesi pistin üstünden kısa bir kamera uçuşu ve 3-2-1 geri sayım var.</p>
@@ -1052,7 +1055,9 @@ button.mvc.top .mvn{color:var(--teal)}
     <h3>PLAYING ACROSS NETWORKS</h3>
     <p>The room code is found via the PeerJS matchmaking server, then game data flows directly between devices. If players on different networks can't connect, add a free TURN server in <b>CONNECTION SETTINGS</b> (e.g. ExpressTURN or Metered) and use <b>TEST CONNECTION</b>.</p>
     <h3>IF YOU DISCONNECT: REJOIN MATCH · REGION AND PING</h3>
-    <p>If you lose connection in a multiplayer match (internet dropped, page reloaded, the app was closed on your phone) the match goes on but <b>your slot is kept</b>: a bot plays for you meanwhile and everyone sees "lost connection — a bot is playing". If the page is still open the game freezes and the <b>CONNECTION LOST — reconnecting…</b> screen retries by itself for about 1 minute. If the page was closed, open the game again and the main menu shows <b>⟲ REJOIN MATCH</b> (until the match ends, at most 45 minutes). You come back on the same team with the same money, weapons and score; if the bot is alive you take over its body, if not you wait for the next round / respawn. Your match stats, XP and ranked result count for the whole match. Players who quit on purpose or were kicked by vote cannot return. <b>Ranked:</b> if you come back you get your normal result; if you don't, the match counts as a loss once the time is up. If the host quits, the match ends (ranked rating unchanged).</p>
+    <p>If you lose connection in a multiplayer match (internet dropped, page reloaded, the app was closed on your phone) the match goes on but <b>your slot is kept</b>: a bot plays for you meanwhile and everyone sees "lost connection — a bot is playing". If the page is still open the game freezes and the <b>CONNECTION LOST — reconnecting…</b> screen retries by itself for about 1 minute. If the page was closed, open the game again and the main menu shows <b>⟲ REJOIN MATCH</b> (until the match ends, at most 45 minutes). You come back on the same team with the same money, weapons and score; if the bot is alive you take over its body, if not you wait for the next round / respawn. Your match stats, XP and ranked result count for the whole match. Players who quit on purpose or were kicked by vote cannot return. <b>Ranked:</b> if you come back you get your normal result; if you don't, the match counts as a loss once the time is up.</p>
+    <h3>IF THE HOST LEAVES: NEW HOST</h3>
+    <p>If the host quits, closes the page or loses internet, the match (and the lobby) does not end: <b>the player with the lowest ping becomes the new host</b>. For a few seconds the screen shows <b>HOST LEFT — new host: …, connecting…</b>, then everyone continues where they left off: same round, score, money, weapons, K/D, stats and ranked result. Everyone sees "… IS THE NEW HOST"; a bot takes over the old host's slot. A host whose page closed can open the game again and come back as a player with <b>⟲ REJOIN MATCH</b>; a host who quit on purpose cannot (a loss in ranked). If the host leaves the lobby, the new host keeps the lobby with the same room code and settings (during agent select everyone goes back to the lobby). A player who cannot reach the new host (e.g. their own internet dropped) retries from the CONNECTION LOST screen. If there is no other player in the room (only bots / spectators) the match ends as before. Note: JavaScript mods in free roam ran only on the old host, so they stop; joining by code works on the new host after a few seconds (sometimes up to a minute) — public rooms are found in the list right away.</p>
     <p><b>PUBLIC SERVER</b> picks rooms in your own region first (TR, Europe, Middle East, North / South America, Asia, Oceania, Africa — detected from your device's time zone, changeable in SETTINGS → MULTIPLAYER → REGION), measures the latency of the best 3 rooms and joins the one with the <b>lowest ping</b>. Every player's latency (ping) is shown as bars and ms in the lobby and on the scoreboard (TAB).</p>
     </div>
     <div class="row-btn"><button data-back class="primary">ANLADIM</button></div>
@@ -3186,7 +3191,7 @@ const VC = {
   sendState() {
     const vm = this.stream ? 1 : 0, vt = this.talking ? 1 : 0;
     if (NET.mode === 'client') netSend(NET.conn, { t: 'vt', vm, vt });
-    else if (NET.mode === 'host') vcHostSet('h', vm, vt);
+    else if (NET.mode === 'host') vcHostSet(G.myId, vm, vt); // host'un oyuncu kimliği (göçten sonra 'h' değil, 06g)
   },
   /* ---- bağlantılar ----
      SES, OYUNUN MEVCUT VERİ BAĞLANTISININ İÇİNDEN gider (ayrı bir ses bağlantısı AÇILMAZ).
@@ -3234,7 +3239,7 @@ const VC = {
     for (let k = 0; k < VOX_FRAME; k++) cap.frame[k] = vxEnc(cap.fl[k]);
     cap.seq = (cap.seq + 1) & 255;
     if (NET.mode === 'client') { if (vcRoom(NET.conn)) NET.conn.send(vxPacket('', cap.seq, cap.frame)); }
-    else if (NET.mode === 'host') { const pk = vxPacket('h', cap.seq, cap.frame); for (const id in NET.conns) { const cn = NET.conns[id]; if (vcRoom(cn) && vcAudible('h', id)) cn.send(pk); } }
+    else if (NET.mode === 'host') { const pk = vxPacket(G.myId, cap.seq, cap.frame); for (const id in NET.conns) { const cn = NET.conns[id]; if (vcRoom(cn) && vcAudible(G.myId, id)) cn.send(pk); } }
   },
   /* gelen sesi çal (küçük bir titreşim tamponu ile) */
   play(id, data) {
@@ -3360,7 +3365,7 @@ function vcHostSet(id, vm, vt) {
 }
 /* host: oyun kimliği → PeerJS kimliği rehberi */
 function vcDirectory() {
-  const d = {}; if (NET.peer && NET.peer.id) d.h = NET.peer.id;
+  const d = {}; if (NET.peer && NET.peer.id) d[G.myId] = NET.peer.id;
   for (const id in NET.conns) if (NET.conns[id] && NET.conns[id].peer) d[id] = NET.conns[id].peer;
   return d;
 }
@@ -4633,10 +4638,11 @@ try { _EN_RE = null; _EN_CACHE.clear(); } catch (e) { } // yeni çeviriler sözl
      (10 kişi dolarsa 3 sn). Boş yerleri botlar doldurur.
    · Maç başlayan odalar listeden çıkar; oyun sürümü farklı odalara girilmez.
    · DERECELİ odalar listede rk: 1 taşır; "Dereceli oda ara" açıksa yalnızca onlara girilir, yoksa dereceli açık oda kurulur (06e).
+   · HOST GÖÇÜ (6b, 06g): kayıtta h = şu anki host'un eş kimliği (yeni host oda kodunun kimliğini henüz alamadıysa ona bağlanılır).
    · BÖLGE (6a, 02o): kayıtta rg (host'un bölgesi). Hızlı katılma önce kendi / komşu bölgedeki odaları sıralar, en iyi 3 adayın
      gecikmesini ölçer (pubProbe) ve en düşük gecikmeli odaya girer (eşit sayılırsa kalabalık olan); ölçülemeyenler sonra denenir.
    ===================================================================== */
-const GAME_VER = 15; // 15: yeniden katılma + bölge / gecikme (6a)
+const GAME_VER = 16; // 15: yeniden katılma + bölge / gecikme (6a) · 16: host göçü (6b)
 const PUB = {
   on: false, code: null, timer: null, autoTimer: null, skew: 0, skewOk: false, searching: false, cancelled: false, rk: false,
   async req(method, path, body, keep) {
@@ -4672,8 +4678,8 @@ const PUB = {
   beat() {
     if (!this.on || NET.mode !== 'host' || !NET.code || !NET.lobby) return;
     if (this.code !== NET.code) { if (this.code) this.req('DELETE', 'pub/' + this.code).catch(() => { }); this.code = NET.code; }
-    const L = NET.lobby, hostP = L.players.find(p => p.id === 'h');
-    this.req('PUT', 'pub/' + NET.code, { n: String(hostP ? hostP.name : 'Oda').slice(0, 16), p: this.humans(), mx: 10, g: L.inGame || NET.sel ? 1 : 0, m: L.cfg.map, rk: L.cfg.rk && modeOf(L.cfg.mode) === 'bomb' ? 1 : 0, rg: rgMine(), ts: { '.sv': 'timestamp' }, v: GAME_VER }).catch(() => { });
+    const L = NET.lobby, hostP = L.players.find(p => p.id === hostId());
+    this.req('PUT', 'pub/' + NET.code, { n: String(hostP ? hostP.name : 'Oda').slice(0, 16), p: this.humans(), mx: 10, g: L.inGame || NET.sel ? 1 : 0, m: L.cfg.map, rk: L.cfg.rk && modeOf(L.cfg.mode) === 'bomb' ? 1 : 0, rg: rgMine(), h: NET.peer && NET.peer.id ? String(NET.peer.id) : '', ts: { '.sv': 'timestamp' }, v: GAME_VER }).catch(() => { }); // h: host'un eş kimliği (göçten sonra oda kodundan farklı, 06g)
   },
   /* lobide yeterli kişi olunca maçı kendiliğinden başlat */
   autoTick() {
@@ -4694,7 +4700,7 @@ const PUB = {
       const age = now - (r.ts || 0);
       if (age > 120000) { this.req('DELETE', 'pub/' + code).catch(() => { }); continue; }  // terk edilmiş kaydı temizle
       if (age > 30000 || r.v !== GAME_VER) continue;
-      out.push({ code, n: String(r.n || 'Oda'), p: r.p | 0, mx: r.mx | 0 || 10, g: !!r.g, m: r.m, rk: !!r.rk, rg: RG_NAME[r.rg] ? r.rg : '' });
+      out.push({ code, n: String(r.n || 'Oda'), p: r.p | 0, mx: r.mx | 0 || 10, g: !!r.g, m: r.m, rk: !!r.rk, rg: RG_NAME[r.rg] ? r.rg : '', h: typeof r.h === 'string' ? r.h.slice(0, 64) : '' });
     }
     return out;
   },
@@ -4716,7 +4722,7 @@ const PUB = {
       // en iyi 3 adayın gerçek gecikmesi (aynı anda, kısa süre): en düşük gecikmeli oda önce, ölçülemeyenler sonra
       if (cand.length > 1) {
         ui.status('Odaların gecikmesi ölçülüyor…');
-        let pr = {}; try { pr = await pubProbe(cand.slice(0, 3).map(r => r.code), 2500); } catch (e) { }
+        let pr = {}; try { const hs = {}; for (const r of cand) if (r.h) hs[r.code] = r.h; pr = await pubProbe(cand.slice(0, 3).map(r => r.code), 2500, hs); } catch (e) { }
         if (this.cancelled) return;
         for (const r of cand) { const q = pr[r.code]; if (!q) continue; r.ping = q.ms; r.p = Math.max(r.p, q.p); if (q.g) r.g = true; if (q.rg) r.rg = q.rg; }
         const B = r => r.ping === null ? 1e9 : Math.floor(r.ping / 30); // ~30 ms içindekiler eşit sayılır
@@ -4728,7 +4734,7 @@ const PUB = {
         if (this.cancelled) return;
         ui.status('Odaya bağlanılıyor: ' + r.n + ' (' + r.p + '/' + r.mx + ')' + (r.rg ? ' · ' + r.rg : '') + (r.ping !== null ? ' · ' + r.ping + ' ms' : '') + (r.rk ? ' · DERECELİ' : '') + '…');
         if (ui.list) ui.list(cand, r.code);
-        const ok = await new Promise(res => clientJoin(r.code, name, () => res(true), () => res(false), m => { if (!this.cancelled) ui.status(m); }));
+        const ok = await new Promise(res => clientJoin(r.code, name, () => res(true), () => res(false), m => { if (!this.cancelled) ui.status(m); }, false, r.h ? { peer: r.h } : undefined)); // göçten sonra host'un eşi kayıtta (06g)
         if (this.cancelled) { if (ok) netShutdown(); return; }
         if (ok) { ui.joined(); return; }
         netShutdown();
@@ -6348,7 +6354,7 @@ function rgDist(a, b) { if (!a || !b || !RG_NAME[b]) return 1.5; return a === b 
 /* ---------- YOKLAMA: odalara gerçek gecikme (ms) ----------
    codes: oda kodları (en fazla 3) · ms: eşleştirme sunucusuna bağlandıktan sonra bekleme süresi.
    Sonuç { KOD: { ms, p (insan sayısı), g (maçta), rg } } — yanıt vermeyen oda listede yok. */
-function pubProbe(codes, ms) {
+function pubProbe(codes, ms, hs) { // hs: { kod: host eş kimliği } (göçten sonra, 06g)
   return new Promise(res => {
     const out = {}; codes = (codes || []).slice(0, 3);
     if (!codes.length || !netAvailable() || !rtcAvailable()) { res(out); return; }
@@ -6367,7 +6373,7 @@ function pubProbe(codes, ms) {
       if (done) return;
       tB = setTimeout(fin, ms);
       for (const code of codes) {
-        let c; try { c = peer.connect(PEER_PREFIX + String(code).toLowerCase(), { reliable: true, serialization: 'json' }); } catch (e) { continue; }
+        let c; try { c = peer.connect((hs && hs[code]) || PEER_PREFIX + String(code).toLowerCase(), { reliable: true, serialization: 'json' }); } catch (e) { continue; }
         conns.push(c);
         let n = 0, best = Infinity;
         const send = () => netSend(c, { t: 'probe', c: performance.now() });
@@ -8180,7 +8186,7 @@ function hostSurrender(p) {
 function hostKickVote(p, tid) {
   if (NET.mode !== 'host' || !voteOk(p)) return; // yalnızca çok oyunculu odada
   const t = S.pmap[tid];
-  if (!t || t.id === 'h' || t.id === p.id || !isHuman(t)) { msgTo(p, 'BU OYUNCU İÇİN ATMA OYLAMASI AÇILAMAZ'); return; }
+  if (!t || t.id === hostId() || t.id === p.id || !isHuman(t)) { msgTo(p, 'BU OYUNCU İÇİN ATMA OYLAMASI AÇILAMAZ'); return; }
   if (S.vote) { msgTo(p, 'BAŞKA BİR OYLAMA SÜRÜYOR'); return; }
   if (S.time < (p._kickT || 0)) { msgTo(p, 'YENİ ATMA OYLAMASI İÇİN ' + Math.ceil(p._kickT - S.time) + ' SN BEKLE'); return; }
   p._kickT = S.time + KICK_CD;
@@ -9973,12 +9979,13 @@ function netShutdown(silent) {
   NET.vs = {}; NET.lchat = [];
   NET.mode = 'off'; NET.lastSnap = 0; NET.peer = null; NET.conns = {}; NET.conn = null; NET.lobby = null; NET.sel = null; NET.selTimer = null; NET.haveOff = false;
   NET.spec = false; NET.selOn = false; NET.roster = null; // izleyici (06d)
+  mgReset(); // host göçü: ardıl listesi, yedek, oda kodu devralma (06g)
 }
 
 /* ---------------- HOST ---------------- */
 function hostCreate(name, onReady, onErr) {
   if (!netAvailable()) { onErr('PeerJS kütüphanesi yüklenemedi (internet bağlantısı gerekli).'); return; }
-  NET.mode = 'host'; G.myId = 'h'; NET.pc = 0; pakReset(); pakAddSaved();
+  NET.mode = 'host'; G.myId = 'h'; NET.hid = null; NET.pc = 0; pakReset(); pakAddSaved();
   NET.lobby = { players: [{ id: 'h', name, team: 0, bot: false, uid: FR.uid, cos: SHOP.cos() }], specs: [], cfg: { teamSize: 5, fill: true, diff: 'normal', map: 0, ff: true }, inGame: false };
   if (!rtcAvailable()) { onErr(netBlockedMsg('Bu tarayıcı WebRTC desteklemiyor.')); return; }
   let opened = false, failed = false;
@@ -10019,8 +10026,8 @@ function hostCreate(name, onReady, onErr) {
   if (NET.sigTimer) clearInterval(NET.sigTimer);
   NET.sigTimer = setInterval(hostReconnect, 3000);
 }
-function lobbyView() { const L = NET.lobby; return { players: L.players, specs: (L.specs || []).map(s => ({ id: s.id, name: s.name })), cfg: L.cfg, code: NET.code, vs: NET.vs || {}, pub: !!L.pub, autoIn: L.autoAt ? Math.max(0, (L.autoAt - Date.now()) / 1000) : 0, mv: L.mv || {}, inGame: !!L.inGame, sel: !!NET.sel, rg: rgMine() }; }
-function broadcastLobby() { broadcast({ t: 'lobby', lobby: lobbyView() }); if (typeof uiRenderLobby === 'function') uiRenderLobby(); }
+function lobbyView() { const L = NET.lobby; return { players: L.players, specs: (L.specs || []).map(s => ({ id: s.id, name: s.name })), cfg: L.cfg, code: NET.code, vs: NET.vs || {}, pub: !!L.pub, autoIn: L.autoAt ? Math.max(0, (L.autoAt - Date.now()) / 1000) : 0, mv: L.mv || {}, inGame: !!L.inGame, sel: !!NET.sel, rg: rgMine(), hid: hostId(), sc: MG.sc }; } // + host kimliği, ardıl listesi (06g)
+function broadcastLobby() { broadcast({ t: 'lobby', lobby: lobbyView() }); if (typeof uiRenderLobby === 'function') uiRenderLobby(); mgLobbyDirty(); }
 function hostRecv(conn, d) {
   if (!d || typeof d !== 'object' || conn._dead) return;
   conn._last = performance.now();
@@ -10028,6 +10035,7 @@ function hostRecv(conn, d) {
   switch (d.t) {
     case 'hello': {
       if (conn._pid) return; // bağlantı başına bir kez
+      if (d.mg && mgHello(conn, d)) break; // HOST GÖÇÜ: lobideki yerini anahtarla geri alır (06g)
       if (d.spec) { hostSpecJoin(conn, d); break; } // İZLEYİCİ: maç sürerken de katılabilir (06d)
       if (d.rj && hostRejoin(conn, d)) break; // MAÇA GERİ DÖN: anahtarla ayrılmış yerine döner ya da gerekçeyle reddedilir (06f)
       if (NET.lobby.inGame || NET.sel) { netSend(conn, { t: 'deny', why: 'Oyun zaten başladı — izleyici olarak katılabilirsin.' }); setTimeout(() => conn.close(), 300); return; }
@@ -10071,6 +10079,7 @@ function hostRecv(conn, d) {
     case 'in': {
       if (!G.running || !S) return;
       const p = S.pmap[conn._pid]; if (!p || p.ctrl !== 'remote') return;
+      if (p._fpSync) { p._fpSync = 0; p.lastFp = d.fp | 0; p.lastJc = d.jc | 0; } // geri dönüş / göç: sayaçlar eşitlenir, boşa atış yok
       if (p.alive && d.pv >= p.posVer && isFinite(d.x) && isFinite(d.y)) {
         const nx = clamp(+d.x, PR, WW - PR), ny = clamp(+d.y, PR, WH - PR);
         PKZ = PKMAP ? (+d.jz || 0) : 0; const hit = circleHits(nx, ny, PR - 3); PKZ = 0;
@@ -10259,6 +10268,7 @@ function netHostUpdate(dt) {
   if (NET.snapT > 0) return;
   NET.snapT = 1 / 20;
   const snap = makeSnapshot();
+  mgHostSnap(snap); // host göçü: ardıllara yedek (~1 sn + önemli olaylar, 06g)
   S.evq.length = 0;
   // FARK (delta) GÖNDERİMİ: kanal sıralı + güvenilir olduğundan her istemciye yalnızca son
   // gönderilenden bu yana DEĞİŞEN alanlar gider (veri ~4-5 kat azalır). Bağlantısı yavaş olan
@@ -10302,7 +10312,7 @@ function clientJoin(code, name, onOk, onErr, onStatus, spec, opt) {
   if (code.length < 4) { onErr('Geçerli bir oda kodu gir.'); return; }
   if (!rtcAvailable()) { onErr(netBlockedMsg('Bu tarayıcı WebRTC desteklemiyor.')); return; }
   NET.mode = 'client'; NET.connecting = true; NET.denyWhy = null; NET.hostBye = false; NET.joinCode = code;
-  const target = opt.peer || PEER_PREFIX + code.toLowerCase();
+  let target = opt.peer || PEER_PREFIX + code.toLowerCase(), pubTried = !!opt.peer;
   const st = m => { if (onStatus) onStatus(m); };
   let stage = 'server', tries = 0, done = false, peer = null;
   const fail = (msg, kod) => {
@@ -10343,7 +10353,7 @@ function clientJoin(code, name, onOk, onErr, onStatus, spec, opt) {
     c.on('open', () => { if (!mine()) return; stage = 'hello'; st('Bağlandı, lobiye giriliyor…'); netSend(c, { t: 'hello', name, uid: FR.uid, cos: SHOP.cos(), spec: spec ? 1 : 0, rj: opt.rj || undefined }); });
     c.on('data', d => {
       if (NET.conn !== c) return;
-      if (d && d.t === 'welcome') { if (done) return; done = true; NET.connecting = false; clearTimeout(to); NET.pendingFail = null; G.myId = d.id; NET.spec = !!d.spec; pakReset(); onOk(d); if (!d.spec) setTimeout(pakUploadSaved, 300); }
+      if (d && d.t === 'welcome') { if (done) return; done = true; NET.connecting = false; clearTimeout(to); NET.pendingFail = null; G.myId = d.id; NET.spec = !!d.spec; NET.lastMsg = performance.now(); pakReset(); mgArm(peer); onOk(d); if (!d.spec) setTimeout(pakUploadSaved, 300); } // mgArm: ardıl olursam başkaları bana bağlanır (06g)
       else if (d && d.t === 'deny') { NET.denyWhy = String(d.why || '').slice(0, 140); fail(d.why, 'deny:' + String(d.rj || '')); return; } // maçtayken: bağlantı kapanınca bu sebep gösterilir
       clientRecv(d);
     });
@@ -10363,6 +10373,10 @@ function clientJoin(code, name, onOk, onErr, onStatus, spec, opt) {
     if (ty === 'peer-unavailable') {
       // host'un sunucu bağlantısı geçici kopmuş olabilir (ör. telefonda başka uygulamaya geçti): birkaç kez dene
       if (++tries < (opt.quick ? 2 : 4)) { stage = 'room'; st('Oda henüz bulunamadı, tekrar deneniyor… (' + tries + '/' + (opt.quick ? 1 : 3) + ')'); setTimeout(attempt, opt.quick ? 1200 : 2000); }
+      else if (!pubTried) { // host değişmiş olabilir (06g): açık odaysa kayıttaki yeni host'a bağlan
+        pubTried = true;
+        mgPubHost(code).then(h => { if (done || NET.peer !== peer) return; if (h && h !== target) { target = h; tries = 0; attempt(); } else fail('Oda bulunamadı. Kodu kontrol et; host\'un oyunu açık ve lobide olmalı. (Host telefondaysa kodu paylaşırken oyunu arka planda bırakmasın.)', 'nf'); });
+      }
       else fail('Oda bulunamadı. Kodu kontrol et; host\'un oyunu açık ve lobide olmalı. (Host telefondaysa kodu paylaşırken oyunu arka planda bırakmasın.)', 'nf');
       return;
     }
@@ -10412,6 +10426,7 @@ function netDiag(done) {
 }
 function clientLost() {
   if (NET.mode !== 'client') return;
+  if (mgLost()) return; // HOST GÖÇÜ: ardıla bağlan / yeni host ol (06g)
   const why = NET.denyWhy; NET.denyWhy = null; // host çıkardıysa (ör. atma oylaması) sebebi
   if (!why && rjCanAuto()) { rjAutoStart(); return; } // maç sürerken bağlantı koptu: oyun donar, yeniden bağlanmayı dener (06f)
   if (G.running) rkNetLost(!!why); // DERECELİ: atıldıysan yenilgi, host gittiyse maç iptal (06e)
@@ -10421,6 +10436,7 @@ function clientLost() {
 }
 function clientRecv(d) {
   if (!d || typeof d !== 'object') return;
+  NET.lastMsg = performance.now(); // host'tan son haber (lobide sessizlik → göç, 06g)
   if (d instanceof ArrayBuffer) { const pk = vxParse(d); if (pk) VC.play(pk.id, pk.data); return; } // sesli sohbet paketi
   switch (d.t) {
     case 'lobby': NET.lobby = d.lobby; NET.lobby._at = performance.now(); NET.spec = specIsId(G.myId); NET.selOn = !!NET.lobby.sel; if (typeof uiRenderLobby === 'function') uiRenderLobby(); break;
@@ -10430,8 +10446,11 @@ function clientRecv(d) {
     case 'rjt': rjGotToken(d); break; // yeniden katılma anahtarı (06f)
     case 'hp': netSend(NET.conn, { t: 'hq', c: d.c }); break; // host gecikmeyi ölçüyor (06f)
     case 'pg': NET.pg = d.p && typeof d.p === 'object' ? d.p : {}; if (typeof uiLobbyPing === 'function') uiLobbyPing(); break;
-    case 'bye': NET.hostBye = true; clientLost(); break; // host oyundan ayrıldı: yeniden denenmez (06f)
+    case 'bye': if (d.mg && mgBye(d.mg)) break; NET.hostBye = true; clientLost(); break; // host ayrıldı: ardılı varsa yeni host'a (06g), yoksa yeniden denenmez (06f)
+    case 'mgl': case 'mgb': case 'mgk': case 'mgok': mgRecv(d); break; // ardıl listesi / yedek / lobi anahtarı / yeni host devam (06g)
     case 'start':
+      if (d.mg && mgResume(d)) break; // host göçü: aynı maç sürüyor, durum korunur (06g)
+      MG.roster = d.roster; // yeni host olursam geç gelenlere gönderilir (06g)
       NET.sel = null; NET.selOn = false; G.mode = 'client'; G.cfg = d.cfg; NET.spec = !d.roster.some(r => r.id === G.myId); // kadroda değilsem izleyiciyim
       kcReset();
       if (d.cfg.mode === 'pk') pkLoadMap(1, d.cfg.pkSeed); else loadMap(d.cfg.map || 0);
@@ -10544,8 +10563,9 @@ function clientInterp() {
 /* İstemci kendi atışını anında hisseder (ses + namlu alevi); isabet hesabı host'ta */
 const LOCALFIRE = { cd: 0, lastFp: 0, pend: false, pendT: 0, mag: null };
 function clientUpdate(dt) {
-  if (RJ.auto) return; // bağlantı koptu, yeniden bağlanılıyor: oyun donar (06f)
+  if (RJ.auto || MG.cl) return; // bağlantı koptu / host göçü sürüyor: oyun donar (06f, 06g)
   const me = S.pmap[G.myId];
+  if (NET.lastSnap && performance.now() - NET.lastSnap > MG_SNAP && mgSuspect()) return; // ~3 sn anlık görüntü yok: host gitmiş olabilir (06g)
   if (NET.lastSnap && performance.now() - NET.lastSnap > 10000) { clientLost(); return; }
   clientInterp();
   for (const pr of S.proj) {
@@ -10836,13 +10856,13 @@ function hostSpecJoin(conn, d) {
   uiToast(name + ' izleyici olarak katıldı');
   if (G.running && S && NET.roster) { // maç sürüyor: hemen izlemeye başlar (ilk anlık görüntü tam)
     conn._snPrev = null; conn._evq = []; conn._kf = 0; conn._last = performance.now() + 20000;
-    netSend(conn, { t: 'start', roster: NET.roster, cfg: G.cfg, spec: 1 });
+    netSend(conn, { t: 'start', roster: NET.roster, cfg: G.cfg, spec: 1, mg: d.mg ? (MG.hold ? 2 : 1) : undefined }); // mg: host göçüyle yeniden izleyici (06g)
   }
 }
 /* host: lobide oyuncu ↔ izleyici */
 function hostSpecSet(id, on) {
   const L = NET.lobby, c = NET.conns[id];
-  if (!L || !c || L.inGame || NET.sel || id === 'h') return;
+  if (!L || !c || L.inGame || NET.sel || id === hostId()) return;
   if (!L.specs) L.specs = [];
   if (on) {
     const p = L.players.find(q => q.id === id); if (!p) return;
@@ -10880,8 +10900,8 @@ function hostBackToLobby() {
   if (G.running) uiEndGame();
   L.inGame = false; L.autoAt = 0; L.mv = {};
   // maçta ayrılanlar (yerine bot geçenler, oylamayla atılanlar) lobiden çıkar
-  L.players = L.players.filter(p => p.id === 'h' || (NET.conns[p.id] && !NET.conns[p.id]._spec));
-  { const hp = L.players.find(p => p.id === 'h'); if (hp) hp.cos = SHOP.cos(); } // maçta atlanan seviye lobide görünsün (02m)
+  L.players = L.players.filter(p => p.id === hostId() || (NET.conns[p.id] && !NET.conns[p.id]._spec));
+  { const hp = L.players.find(p => p.id === hostId()); if (hp) hp.cos = SHOP.cos(); } // maçta atlanan seviye lobide görünsün (02m) · host göçten sonra başka kimlik (06g)
   L.specs = (L.specs || []).filter(s => NET.conns[s.id]);
   for (const id in NET.conns) { const c = NET.conns[id]; c._snPrev = null; c._evq = []; c._last = performance.now() + 5000; }
   NET.roster = null;
@@ -10915,7 +10935,8 @@ Object.assign(EN_FRAG, { ' izleyici olarak katıldı': ' joined as a spectator',
      'start' ile herkese gider. Daha az insanla maç puansız oynanır (cfg.rkx: lobide ve maç başında söylenir).
    · Herkes maç başında kendi profiline "bekleyen maç" yazar (rkStart → rkPendSet). Maç bitince host her insanın puan
      değişimini hesaplar ve 'rkr' olayıyla gönderir (stOver, 03i); herkes kendi satırını kendi profiline yazar.
-   · ESC → OYUNDAN ÇIK iki kez onaylanır (yenilgi sayılır). Atılan istemci: yenilgi. Host giderse istemcilerde maç iptal.
+   · ESC → OYUNDAN ÇIK iki kez onaylanır (yenilgi sayılır). Atılan istemci: yenilgi. Host giderse maç yeni host'la sürer (06g) ve sonucu
+     o hesaplar; ardıl yoksa / göç olmazsa istemcilerde maç iptal (puan değişmez).
    ===================================================================== */
 function rkOn() { return !!(S && S.cfg && S.cfg.rkm); }
 function rkMine() { return rkOn() && G.running && S.cfg.rkm.r[G.myId] !== undefined && !!S.pmap[G.myId]; }
@@ -11005,7 +11026,7 @@ setInterval(rkBeat, 2000);
      son görülme (t) ve tahmini maç sonu (e). Normal maç sonunda, bilerek çıkınca, atılınca, host "maç bitti" deyince silinir.
    · Bağlantı sayfa yenilenmeden koparsa: oyun donar, "BAĞLANTI KOPTU — yeniden bağlanılıyor… (n)" (08o), ~60 sn boyunca
      birkaç saniyede bir denenir; ANA MENÜ / süre dolarsa kayıt kalır → ana menüde MAÇA GERİ DÖN.
-   · Host 'bye' ile ayrıldıysa (06_net netShutdown) yeniden denenmez: maç iptal (dereceli puan değişmez).
+   · Host 'bye' ile ayrıldıysa: ardılı varsa maç YENİ HOST'la sürer (06g host göçü); yoksa yeniden denenmez, maç iptal (dereceli puan değişmez).
    · DERECELİ (02n): bekleyen maç, kayıt geçerliyken (maç sürüyor olabilir) açılışta yenilgi sayılmaz (rjHold); süre dolunca sayılır.
    6b (HOST GÖÇÜ) İÇİN KANCALAR: rjTarget() yeniden bağlanma hedefi (oda kodu + eş kimliği), rjSetTarget() onu değiştirir;
      hostByeMsg() host ayrılırken istemcilere giden mesaj; rjCanAuto() bağlantı kopunca yeniden denenip denenmeyeceği.
@@ -11026,15 +11047,16 @@ function rjBotAI(p) {
   const ai = newAI(p); if (arOn()) ai.buyDone = true;
   return ai;
 }
-/* host ayrılırken istemcilere giden son mesaj (6b burada yeni host bilgisini ekleyebilir) */
-function hostByeMsg() { return { t: 'bye' }; }
+/* host ayrılırken istemcilere giden son mesaj: + ardıl listesi (6b host göçü, 06g) · pg = sayfa kapanıyor */
+function hostByeMsg(pg) { return mgByeMsg(pg); }
 
 /* ---------- HOST ---------- */
 /* launchGame: insan istemcilere anahtar */
 function rjHostStart(roster, cfg) {
   const R = NET.rj = { mid: String(cfg.mid || ''), tok: {}, res: {}, ban: {}, left: {}, name: {} };
   for (const r of roster) {
-    if (r.bot || r.id === 'h') continue;
+    if (r.bot) continue;
+    if (r.id === G.myId) { R.tok[r.id] = rjNewId(16); continue; } // host'un kendi anahtarı: sayfası kapanırsa ardıla döner (06g, yedekte gider)
     const c = NET.conns[r.id]; if (!c || c._spec) continue;
     R.tok[r.id] = rjNewId(16);
     netSend(c, { t: 'rjt', m: R.mid, k: R.tok[r.id] });
@@ -11052,6 +11074,7 @@ function rjHostDrop(id, conn, p) {
 function hostRejoin(conn, d) {
   const R = NET.rj, q = d.rj && typeof d.rj === 'object' ? d.rj : {}, id = String(q.id || '').slice(0, 12);
   const deny = (why, code) => { netSend(conn, { t: 'deny', why, rj: code }); setTimeout(() => { try { conn.close(); } catch (e) { } }, 300); return true; };
+  if (d.mg) mgTrust(R, id, q); // host göçü: yedeği gelmemiş anahtar, beklenen oyuncuda ilk dönüşte kabul (06g)
   if (!R || !G.running || !S || String(q.m || '') !== R.mid || S.phase === 'over') return deny('Maç bitti — geri dönülecek maç yok.', 'over');
   if (R.ban[id]) return deny('Oylamayla maçtan atıldın — bu maça geri dönemezsin.', 'kick');
   if (R.left[id]) return deny('Maçtan ayrılmıştın — bu maça geri dönemezsin.', 'left');
@@ -11063,17 +11086,18 @@ function hostRejoin(conn, d) {
   conn._pid = id; NET.conns[id] = conn;
   conn._snPrev = null; conn._evq = []; conn._kf = 0; conn._last = performance.now() + 20000;
   const nm = R.name[id] || String(p.name).replace(/ \(BOT\)$/, '');
-  p.ctrl = 'remote'; p.isBot = false; p.ai = null; p.input = blankInput(); p.input.ang = p.ang; p.name = nm; p.posVer = (p.posVer | 0) + 1; p._rej = 0;
+  p.ctrl = 'remote'; p.isBot = false; p.ai = null; p.input = blankInput(); p.input.ang = p.ang; p.name = nm; p.posVer = (p.posVer | 0) + 1; p._rej = 0; p._fpSync = 1; // ilk girdide ateş / zıplama sayaçları eşitlenir (boşa atış yok)
   delete R.res[id];
   const lp = NET.lobby.players.find(x => x.id === id); if (lp) lp.name = nm;
+  const mg = !!d.mg; // host göçüyle dönüş: sessiz, durum korunur (06g) · 2 = yeni host diğerlerini bekliyor
+  if (mg) mgRejoined(id);
   netSend(conn, { t: 'welcome', id, rj: 1 });
   broadcastLobby();
-  netSend(conn, { t: 'start', roster: NET.roster, cfg: G.cfg, rj: 1 });
+  netSend(conn, { t: 'start', roster: NET.roster, cfg: G.cfg, rj: 1, mg: mg ? (MG.hold ? 2 : 1) : undefined });
   netSend(conn, { t: 'rjt', m: R.mid, k: R.tok[id] });
   setTimeout(() => pakSendAll(conn), 300);
   setTimeout(vcBroadcastDir, 400);
-  emit({ k: 'msg', small: nm + ' GERİ DÖNDÜ' });
-  uiToast(nm + ' maça geri döndü');
+  if (!mg) { emit({ k: 'msg', small: nm + ' GERİ DÖNDÜ' }); uiToast(nm + ' maça geri döndü'); }
   return true;
 }
 /* GECİKME: host her bağlantıya 2 sn'de bir {t:'hp'} gönderir, istemci hemen {t:'hq'} ile döner → conn._rtt.
@@ -11095,7 +11119,7 @@ function rjPong(conn, d) {
 /* bir oyuncunun gecikmesi (ms) · −1: yok (bot / tek oyunculu / bilinmiyor) · 0: host */
 function pingOf(id) {
   if (NET.mode === 'off' || !id) return -1;
-  if (id === 'h') return 0;
+  if (id === hostId()) return 0; // host (göçten sonra başka oyuncu olabilir, 06g)
   if (id === G.myId && NET.mode === 'client' && NET.ping > 0 && G.running) return NET.ping;
   const v = NET.pg && NET.pg[id];
   return v > 0 ? v | 0 : -1;
@@ -11124,7 +11148,8 @@ function rjSave() {
   const code = NET.joinCode || (NET.lobby && NET.lobby.code) || ''; if (!code) return;
   const m = G.cfg.rkm, me = S.pmap[G.myId], now = Date.now();
   const r = { v: 1, c: code, h: RJ.peer || PEER_PREFIX + code.toLowerCase(), m: RJ.tok.m, k: RJ.tok.k, id: G.myId, n: String((me && me.name) || playerName()).replace(/ \(BOT\)$/, '').slice(0, 16),
-    mo: modeOf(G.cfg.mode), rk: m && m.r && m.r[G.myId] !== undefined ? String(m.id) : '', t: now, e: now + rjLeftMs() };
+    mo: modeOf(G.cfg.mode), rk: m && m.r && m.r[G.myId] !== undefined ? String(m.id) : '', t: now, e: now + rjLeftMs(),
+    hl: MG.sc.filter(e => e[0] !== G.myId).map(e => e[1]).slice(0, 4) }; // host bulunamazsa sıradaki hedefler: ardıllar (06g)
   RJ.rec = r;
   try { localStorage.setItem('spk_rejoin', JSON.stringify(r)); } catch (e) { }
 }
@@ -11152,6 +11177,7 @@ function rjHello() { const r = RJ.rec || rjLoad(); return r ? { m: r.m, k: r.k, 
 setInterval(() => {
   try {
     if (NET.mode === 'host') rjPingTick();
+    mgTick2(); // host göçü: ardıl listesi, lobi yedeği, host'un kendi kaydı (06g)
     if (G.mode === 'client' && G.running && S && !RJ.auto && RJ.tok && NET.mode === 'client' && NET.conn && NET.conn.open) { if (S.phase === 'over') rjClear(); else rjSave(); }
   } catch (e) { console.error(e); }
 }, 2000);
@@ -11185,7 +11211,7 @@ function rjAutoTry() {
       if (RJ.auto !== A) return;
       A.busy = false;
       if (code && code.indexOf('deny:') === 0) { rjDenied(code.slice(5), msg, true); return; }
-      if (code === 'nf') A.nf++; else A.net++; // oda bulunamadı (host'un sunucu bağlantısı yok) · ağ / zaman aşımı
+      if (code === 'nf') { A.nf++; mgNextTarget(); } else A.net++; // oda bulunamadı (host'un sunucu bağlantısı yok → sıradaki hedef: ardıl, 06g) · ağ / zaman aşımı
       A.timer = setTimeout(rjAutoTry, 2500);
     }, st => { if (RJ.auto === A && typeof rjOvStatus === 'function') rjOvStatus(st); }, false, { rj: rjHello(), peer: T.peer, quick: true });
 }
@@ -11216,7 +11242,7 @@ function rjDenied(code, msg, inGame) {
 }
 
 /* host sekmeyi kapatırsa / sayfadan çıkarsa istemcilere son bir 'bye' (gidebilirse): yeniden denemezler, dereceli iptal */
-window.addEventListener('pagehide', () => { try { if (NET.mode === 'host') for (const id in NET.conns) netSend(NET.conns[id], hostByeMsg()); } catch (e) { } });
+window.addEventListener('pagehide', () => { try { if (NET.mode === 'host') for (const id in NET.conns) netSend(NET.conns[id], hostByeMsg(true)); } catch (e) { } }); // + ardıl (06g): yer ayrılır
 
 /* ---------- ANA MENÜDEN: MAÇA GERİ DÖN ---------- */
 function rjGo() {
@@ -11232,6 +11258,8 @@ function rjGo() {
     (msg, code) => {
       if (RJ.go !== me) return;
       if (code && code.indexOf('deny:') === 0) { rjDenied(code.slice(5), msg, false); return; }
+      if (code === 'nf' && (RJ.goN = (RJ.goN | 0) + 1) < 4 && mgNextTarget()) { RJ.go = null; setTimeout(rjGo, 300); return; } // host göçü: sıradaki hedef (ardıl / oda kodu)
+      RJ.goN = 0;
       RJ.go = null; if (typeof rjOvHide === 'function') rjOvHide();
       uiToast(code === 'nf' ? 'Oda bulunamadı — host oyunu kapatmış ya da bağlantısı kopmuş olabilir. Biraz sonra tekrar dene.' : msg || 'Maça bağlanılamadı.', true);
       if (typeof rjMenu === 'function') rjMenu();
@@ -11249,6 +11277,7 @@ function rjForget() {
 /* ---------- MAÇ AKIŞI KANCALARI (08_ui) ---------- */
 /* uiStartGame (rkStart'tan önce): geri dönüldüyse yer tutucu ekranlar kapanır; başka bir maç başladıysa eski kayıt silinir */
 function rjStarted() {
+  RJ.goN = 0;
   RJ.back = !!(RJ.auto || RJ.go) && G.mode === 'client';
   if (RJ.auto) { clearTimeout(RJ.auto.timer); RJ.auto = null; }
   RJ.go = null;
@@ -11259,6 +11288,7 @@ function rjStarted() {
 }
 /* uiEndGame: bilerek çıkış / maç sonu / atılma → kayıt silinir (vazgeç / süre dolduysa kalır) */
 function rjEnd() {
+  mgEndHook(); // host: son yedek, kendi kaydı silinir (06g)
   if (RJ.auto) rjAutoStop();
   if (RJ.go) { RJ.go = null; if (typeof rjOvHide === 'function') rjOvHide(); }
   if (!RJ.keep && G.running && G.mode === 'client') rjClear(); // yalnızca gerçekten oynanan maç kapanırken
@@ -11279,6 +11309,581 @@ Object.assign(EN_EXACT, {
 Object.assign(EN_FRAG, {
   ' BAĞLANTISI KOPTU — BOT OYNUYOR': ' LOST CONNECTION — A BOT IS PLAYING', ' GERİ DÖNDÜ': ' IS BACK', ' maça geri döndü': ' is back in the match',
   'Oda henüz bulunamadı, tekrar deneniyor… (': 'Room not found yet, retrying… ('
+});
+try { _EN_RE = null; _EN_CACHE.clear(); } catch (e) { }
+
+/* =====================================================================
+   06g · HOST GÖÇÜ: host ayrılınca (bilerek / sayfa kapandı / bağlantısı koptu) maç ve lobi YENİ HOST'la sürer
+   HOST
+   · Ardıl listesi (MG.sc = [[oyuncu, eş kimliği, isim], …]): bağlı insan OYUNCULAR (izleyici / bot değil); gecikmesi (6a ölçümü,
+     25 ms'lik dilimler) en düşük olan önce, eşitlikte katılma sırası. Birinci ancak belirgin biçimde kötüleşirse değişir (titreşmez).
+     Herkese {t:'mgl'} ile (değişince + 5 sn'de bir) ve lobi yayınında (sc) gider. Eş kimliği istemcinin kendi MiniPeer kimliğidir:
+     eşleştirme sunucusunda kayıtlıdır, başkaları ona doğrudan bağlanabilir (istemci gelen bağlantıyı mgArm ile dinler).
+   · YEDEK ({t:'mgb'}) yalnızca ilk 2 ardıla: maçta ~1 sn'de bir + önemli olaylarda (raunt, bomba, öldürme, oylama…): anlık
+     görüntüde olmayan host durumu — geri dönme anahtarları / ayrılmış yerler / atılanlar, p.ms sayaçları, girdi sayaçları,
+     ekonomi (kayıp serisi), bomba kuruldu mu, nesne kimliği sayacı, parkur bitiş sırası, lobi anahtarları, izleyiciler.
+   · Ayrılırken 'bye' içinde ardıl listesi + q (1: bilerek çıktı → yeri ayrılmaz, dereceli yenilgi · 0: sayfa kapandı →
+     yeri ayrılır, MAÇA GERİ DÖN ile istemci olarak döner: host da kendi spk_rejoin kaydını tutar, hedef = ardıl).
+   İSTEMCİ
+   · Host gidince (bye / bağlantı kapandı / ~3 sn anlık görüntü yok / lobide ~8 sn ses yok): oyun donar, "HOST AYRILDI" (08p);
+     listede sırayla ardıla bağlanır (kendi eşiyle: kimliği değişmez). Sıra kendisine gelince BEKLEYEN HOST olur ve yalnızca
+     bye onu seçtiyse, başka bir oyuncu ona bağlandıysa ya da eşleştirme sunucusu eski host'u artık tanımıyorsa ('nf' — kendi
+     bağlantısının çalıştığını da kanıtlar) host olur. Hiçbiri olmazsa (ör. kendi interneti gitti) 6a'nın BAĞLANTI KOPTU ekranı.
+   · YENİ HOST: istemci durumu + yedek → otoriter durum (aynı maç kimliği, raunt, skor, para, silahlar, K/Ö/A, sayaçlar, dereceli);
+     botlar yeni yapay zekâ ile sürer, eski host'un oyuncusu bot olur. Oyuncular dönene kadar (en fazla ~6 sn) oyun bekler,
+     dönmeyenin yerine bot geçer (yeri ayrılır). Herkese "<isim> YENİ HOST OLDU". Oda kodunun eş kimliği arka planda alınır
+     (eski kayıt düşünce); açık odada pub/<kod>.h yeni host'u gösterir. Maç sonu (over) ekranında göç yok.
+   ===================================================================== */
+const MG_N = 4, MG_SNAP = 3000, MG_DIAL = 7000, MG_MAX = 24000, MG_HOLD = 6000, MG_PEND = 9000, MG_LOBBY = 10000;
+const MG_EV = { rend: 1, plant: 1, round: 1, kill: 1, over: 1, pkend: 1, pkfin: 1, gg: 1, vote: 1, tmo: 1, reboot: 1 };
+const MG = { sc: [], top: '', sig: '', scT: 0, jn: 0, keys: {}, bk: null, bkT: 1, byeT: 0, endPh: '', endT: 0, hrec: false,
+  mk: null, roster: null, cl: null, skip: false, hold: 0, wait: {}, lobbyWait: false, claim: null, claimT: 0, claimN: 0, claimOk: false, lbT: 0 };
+
+/* şu anki host'un oyuncu kimliği (göçten sonra 'h' olmayabilir) */
+function hostId() { return (NET.mode === 'host' ? NET.hid : NET.lobby && NET.lobby.hid) || 'h'; }
+function mgMyName() {
+  const me = S && S.pmap && S.pmap[G.myId], lp = NET.lobby && NET.lobby.players && NET.lobby.players.find(p => p.id === G.myId);
+  return String((me && me.name) || (lp && lp.name) || playerName()).replace(/ \(BOT\)$/, '').slice(0, 16);
+}
+
+/* ---------------- HOST: ARDIL LİSTESİ ---------------- */
+function mgCands() {
+  const out = [], L = NET.lobby, inM = !!(G.running && S);
+  for (const id in NET.conns) {
+    const c = NET.conns[id];
+    if (!c || !c.open || c._spec || c._dead || c._bye || !c.peer) continue;
+    let nm = '';
+    if (inM) { const p = S.pmap[id]; if (!p || !isHuman(p)) continue; nm = p.name; }
+    else { const lp = L && L.players.find(p => p.id === id); if (!lp) continue; nm = lp.name; }
+    if (!c._jn) c._jn = ++MG.jn;
+    out.push({ id, peer: String(c.peer), name: String(nm).replace(/ \(BOT\)$/, '').slice(0, 16), rtt: c._rtt || 0, jn: c._jn });
+  }
+  return out;
+}
+const mgBucket = x => x.rtt > 0 ? Math.floor(x.rtt / 25) : 99;
+/* sıralama: gecikme dilimi ↑, katılma sırası ↑ · şimdiki birinci (top), en iyiden 1.5 kat + 30 ms'ten kötü değilse yerinde kalır */
+function mgOrder(c, top) {
+  c.sort((a, b) => mgBucket(a) - mgBucket(b) || a.jn - b.jn);
+  const i = top ? c.findIndex(x => x.id === top) : -1;
+  if (i > 0) { const t = c[i], tr = t.rtt > 0 ? t.rtt : 2500, br = c[0].rtt > 0 ? c[0].rtt : 2500; if (tr <= br * 1.5 + 30) { c.splice(i, 1); c.unshift(t); } }
+  return c;
+}
+function mgSendList(force) {
+  if (NET.mode !== 'host') return;
+  const c = mgOrder(mgCands(), MG.top);
+  MG.top = c.length ? c[0].id : '';
+  MG.sc = c.slice(0, MG_N).map(x => [x.id, x.peer, x.name]);
+  const sig = JSON.stringify(MG.sc) + hostId(), now = performance.now();
+  if (!force && sig === MG.sig && now - MG.scT < 5000) return;
+  MG.sig = sig; MG.scT = now;
+  broadcast({ t: 'mgl', l: MG.sc, h: hostId() });
+}
+/* lobi anahtarı: göçte lobideki yerini (kimliğini) geri almak için, her bağlantıya bir kez */
+function mgKeys() {
+  for (const id in NET.conns) { const c = NET.conns[id]; if (!c || !c.open || c._mk) continue; c._mk = MG.keys[id] = rjNewId(12); netSend(c, { t: 'mgk', id, k: c._mk }); }
+}
+
+/* ---------------- HOST: YEDEK ---------------- */
+function mgBackup() {
+  const L = NET.lobby, R = NET.rj;
+  const b = { v: 1, h: hostId(), n: mgMyName(), c: NET.code, pc: NET.pc | 0, mk: MG.keys, sp: L ? (L.specs || []) : [], pub: L && L.pub ? 1 : 0 };
+  if (G.running && S && R && S.phase !== 'over') {
+    b.mid = R.mid; b.rj = { tok: R.tok, res: R.res, ban: R.ban, left: R.left, name: R.name };
+    b.ls = S.lossStreak; b.pl = S.planted ? 1 : 0; b.nid = S.nid | 0; b.ms = {}; b.fp = {}; b.md = MODS.run.length;
+    if (S.pk) b.ord = S.pk.ord;
+    for (const p of S.players) {
+      if (p.isBot && !R.tok[p.id] && p.id !== G.myId) continue; // gerçek botların sayacı gerekmez
+      b.ms[p.id] = p.ms; b.fp[p.id] = [p.lastFp | 0, p.lastJc | 0, p.frP || '', p.frS || ''];
+    }
+  }
+  return b;
+}
+function mgSendBackup() {
+  if (NET.mode !== 'host' || !MG.sc.length) return;
+  let msg = null;
+  for (let i = 0; i < 2 && i < MG.sc.length; i++) { const c = NET.conns[MG.sc[i][0]]; if (c && c.open) netSend(c, msg || (msg = { t: 'mgb', b: mgBackup() })); }
+}
+/* netHostUpdate (anlık görüntü başına, 20 Hz): ~1 sn'de bir + önemli olayda (en sık 0.25 sn'de bir) — ayırma yok */
+function mgHostSnap(snap) {
+  if (!MG.sc.length) return;
+  MG.bkT -= 0.05;
+  if (MG.bkT > 0.75) return;
+  let hot = MG.bkT <= 0;
+  if (!hot) { const ev = snap.ev; for (let i = 0; i < ev.length; i++) if (MG_EV[ev[i].k]) { hot = true; break; } }
+  if (!hot) return;
+  MG.bkT = 1;
+  mgSendBackup();
+}
+/* broadcastLobby: lobi değişti → liste + yedek (kısa gecikmeyle, toplu) */
+function mgLobbyDirty() {
+  if (NET.mode !== 'host' || MG.lbT) return;
+  MG.lbT = setTimeout(() => { MG.lbT = 0; if (NET.mode !== 'host') return; mgKeys(); mgSendList(false); if (!(G.running && S)) mgSendBackup(); }, 300);
+}
+/* 2 sn'de bir (06f zamanlayıcısı) */
+function mgTick2() {
+  if (NET.mode === 'host') {
+    mgKeys(); mgSendList(false);
+    if (!(G.running && S)) mgSendBackup();
+    mgHostRec();
+    if (NET.hid && !MG.claim && !MG.claimT) mgClaim();
+  }
+}
+/* host'un kendi MAÇA GERİ DÖN kaydı: sayfa kapanırsa ardıla istemci olarak döner */
+function mgHostRec() {
+  const R = NET.rj, me = G.running && S && S.pmap[G.myId];
+  if (!me || !R || S.phase === 'over' || !R.tok[G.myId] || !MG.sc.length || !NET.code || G.mode !== 'host') { if (MG.hrec) { MG.hrec = false; rjClear(); } return; }
+  const m = G.cfg && G.cfg.rkm, now = Date.now();
+  const r = { v: 1, c: NET.code, h: MG.sc[0][1], hl: MG.sc.slice(1).map(e => e[1]), m: R.mid, k: R.tok[G.myId], id: G.myId, n: mgMyName(),
+    mo: modeOf(G.cfg.mode), rk: m && m.r && m.r[G.myId] !== undefined ? String(m.id) : '', t: now, e: now + rjLeftMs() };
+  MG.hrec = true;
+  try { localStorage.setItem('spk_rejoin', JSON.stringify(r)); } catch (e) { }
+}
+/* rjEnd (uiEndGame başında, S henüz duruyor): host maçı kapatıyor → son yedek, kendi kaydı silinir */
+function mgEndHook() {
+  if (NET.mode !== 'host' || !G.running || !S) return;
+  MG.endPh = S.phase; MG.endT = performance.now();
+  if (S.phase !== 'over') { MG.byeT = performance.now(); try { mgSendBackup(); } catch (e) { } }
+  if (MG.hrec) { MG.hrec = false; rjClear(); }
+  MG.hold = 0; MG.wait = {};
+}
+/* host ayrılırken son mesaj (06f hostByeMsg): ardıl listesi · pg = sayfa kapanıyor (yer ayrılır) */
+function mgByeMsg(pg) {
+  const o = { t: 'bye' };
+  if (NET.mode !== 'host' || !MG.sc.length) return o;
+  const over = G.running && S ? S.phase === 'over' : (MG.endPh === 'over' && performance.now() - MG.endT < 3000);
+  if (over) return o;
+  if (G.running && S && performance.now() - MG.byeT > 400) { MG.byeT = performance.now(); try { mgSendBackup(); } catch (e) { } } // en taze yedek önce gider
+  o.mg = { l: MG.sc, q: pg ? 0 : 1, h: hostId(), n: mgMyName() };
+  return o;
+}
+
+/* ---------------- İSTEMCİ: LİSTE / YEDEK / ANAHTAR ---------------- */
+function mgRecv(d) {
+  switch (d.t) {
+    case 'mgl':
+      if (Array.isArray(d.l)) MG.sc = d.l.filter(e => Array.isArray(e) && e[0] && e[1]).slice(0, 6).map(e => [String(e[0]).slice(0, 12), String(e[1]).slice(0, 64), String(e[2] || '').slice(0, 16)]);
+      if (NET.lobby && d.h) NET.lobby.hid = String(d.h).slice(0, 12);
+      break;
+    case 'mgb': if (d.b && typeof d.b === 'object') MG.bk = d.b; break;
+    case 'mgk': MG.mk = { id: String(d.id || G.myId).slice(0, 12), k: String(d.k || '').slice(0, 24) }; break;
+    case 'mgok': mgDone(String(d.n || '').slice(0, 16)); break;
+  }
+}
+function mgListOf(info) {
+  const h = (info && info.h) || hostId(), L = info && Array.isArray(info.l) ? info.l : MG.sc;
+  return (L || []).filter(e => Array.isArray(e) && e[0] && e[1] && e[0] !== h).map(e => [String(e[0]).slice(0, 12), String(e[1]).slice(0, 64), String(e[2] || '').slice(0, 16)]);
+}
+/* göç denensin mi: maç sürüyor (bitmedi) ya da lobideyiz, listede biri var */
+function mgCan(info) {
+  if (NET.mode !== 'client' || MG.skip || NET.denyWhy || NET.connecting) return false;
+  if (!mgListOf(info).length) return false;
+  if (G.running && S) return G.mode === 'client' && S.phase !== 'over' && !!(G.cfg && G.cfg.mid);
+  return !!NET.lobby;
+}
+/* clientRecv 'bye' + ardıl bilgisi */
+function mgBye(info) { if (MG.cl || !mgCan(info)) return false; mgStart('bye', info); return true; }
+/* clientLost başında: true = göç başladı / sürüyor */
+function mgLost() {
+  if (MG.skip) return false;
+  const M = MG.cl;
+  if (M) { // göç sırasında bağlandığımız yeni host da düştü: sıradakine
+    NET.conn = null; M.ok = 0; clearTimeout(M.timer); M.i++; M.timer = setTimeout(mgStep, 300); return true;
+  }
+  if (!mgCan()) return false;
+  mgStart('lost'); return true;
+}
+/* clientUpdate: anlık görüntü gelmiyor */
+function mgSuspect() { if (MG.cl || !mgCan()) return false; mgStart('snap'); return true; }
+
+/* ---------------- İSTEMCİ: GÖÇ DÖNGÜSÜ ---------------- */
+function mgStart(why, info) {
+  const old = NET.conn, inM = !!(G.running && S);
+  NET.conn = null;
+  if (old) { old._mgOld = 1; setTimeout(() => { try { old.close(); } catch (e) { } }, 60); }
+  const oid = (info && info.h) || hostId();
+  let on = info && info.n ? String(info.n) : '';
+  if (!on) { const p = inM && S.pmap[oid], lp = NET.lobby && NET.lobby.players && NET.lobby.players.find(q => q.id === oid); on = String((p && p.name) || (lp && lp.name) || 'Host'); }
+  const R0 = RJ.rec || rjLoad();
+  MG.cl = { t0: performance.now(), why, q: info && info.q ? 1 : 0, list: mgListOf(info).slice(0, 6), i: 0, alive: 0, n: 0,
+    oldPeer: old && old.peer ? String(old.peer) : (R0 && R0.h) || '', oldId: oid, oldName: on.replace(/ \(BOT\)$/, '').slice(0, 16), match: inM,
+    timer: 0, dial: null, pend: false, pt0: 0, ok: 0, wait: 0, cur: '', dead: {} };
+  if (inM) { LOCALFIRE.pend = false; MOUSE.down = false; if (UI.buyOpen) closeBuy(); }
+  if (typeof mgOvShow === 'function') mgOvShow();
+  MG.cl.timer = setTimeout(mgStep, why === 'bye' ? 250 : 120);
+}
+function mgStep() {
+  const M = MG.cl; if (!M || M.dial || M.pend) return;
+  clearTimeout(M.timer);
+  if (performance.now() - M.t0 > MG_MAX) { mgFallback(); return; }
+  const e = M.list[M.i];
+  if (!e) { mgFallback(); return; }
+  M.cur = e[2] || '';
+  if (e[0] === G.myId && !NET.spec) { mgPending(); return; }
+  M.n++;
+  if (typeof mgOvRender === 'function') mgOvRender();
+  M.dial = mgDial(e[1], (res, code, msg) => {
+    if (MG.cl !== M || res === 'x') return;
+    M.dial = null;
+    if (res === 'ok') return; // maç: 'start' (mg) bekleniyor · lobi: bitti
+    if (res === 'deny') {
+      if (code === 'alive') { if (++M.alive > 8) { M.alive = 0; M.i++; } M.timer = setTimeout(mgStep, 900); return; }
+      if (M.match && (code === 'over' || code === 'kick' || code === 'left' || code === 'bad')) { mgStop(); rjDenied(code, msg, true); return; }
+    }
+    if (res === 'nf') M.dead[e[0]] = 1; // eşleştirme sunucusu: bu ardıl da yok (yeni host onu beklemez)
+    M.alive = 0; M.i++; M.timer = setTimeout(mgStep, res === 'nf' ? 0 : 250);
+  });
+}
+/* sıra bende: bekleyen host — bye beni seçtiyse hemen, yoksa eski host'u eşleştirme sunucusunda yokla */
+function mgPending() {
+  const M = MG.cl; if (!M) return;
+  M.pend = true; M.pt0 = M.pt0 || performance.now();
+  if (typeof mgOvRender === 'function') mgOvRender();
+  if (M.why === 'bye' && M.i === 0) { mgPromote(); return; }
+  if (!M.oldPeer) { mgPromote(); return; }
+  M.dial = mgDial(M.oldPeer, res => {
+    if (MG.cl !== M || res === 'x') return;
+    M.dial = null;
+    if (res === 'nf') { mgPromote(); return; } // eski host kayıtlı değil ve sunucu bana yanıt verdi
+    if (res === 'ok') return; // eski host yaşıyor: ona geri döndük
+    if (performance.now() - M.pt0 > MG_PEND) { mgFallback(); return; } // kimse gelmedi, eski host belirsiz: host olma
+    M.timer = setTimeout(() => { if (MG.cl === M && M.pend && !M.dial) { M.pend = false; mgPending(); } }, 1200);
+  });
+}
+function mgStop() {
+  const M = MG.cl; MG.cl = null;
+  if (M) { clearTimeout(M.timer); if (M.dial) { const d = M.dial; M.dial = null; d.cancel(); } }
+  if (typeof mgOvHide === 'function') mgOvHide();
+}
+/* göç olmadı: eski davranış (6a: maçta BAĞLANTI KOPTU ekranı ve eski host'a yeniden deneme; lobide / izleyicide ana menü) */
+function mgFallback() {
+  const M = MG.cl; mgStop();
+  if (M && M.why === 'bye') NET.hostBye = true;
+  NET.mode = 'client'; MG.skip = true;
+  try { clientLost(); } finally { MG.skip = false; }
+}
+/* kullanıcı ANA MENÜ dedi (göç ekranında) */
+function mgLeave() {
+  const M = MG.cl; mgStop();
+  if (G.running && M && M.match) { RJ.keep = true; RK.cur = null; if (NET.mode !== 'off') netShutdown(true); uiBackToMenu('Maçtan koptun — ana menüdeki MAÇA GERİ DÖN ile maça dönebilirsin.'); }
+  else { if (NET.mode !== 'off') netShutdown(true); uiShow('scr-menu'); }
+}
+function mgHelloMsg() {
+  const M = MG.cl, h = { t: 'hello', name: mgMyName(), uid: FR.uid, cos: SHOP.cos(), spec: NET.spec ? 1 : 0, mg: { id: G.myId, k: MG.mk && MG.mk.id === G.myId ? MG.mk.k : '', h: M ? M.oldId : '' } };
+  if (M && M.match && !NET.spec) { const r = rjHello(); if (r) h.rj = r; }
+  return h;
+}
+/* bir eşe bağlan (kendi eşimle: kimliğim değişmez) · cb(res, kod, mesaj): ok · nf (sunucu: kayıtlı değil) · deny · to · cl · x (iptal) */
+function mgDial(target, cb) {
+  let peer = NET.peer;
+  if (!peer || peer.destroyed) {
+    try { peer = NET.peer = new Peer(peerOpts()); peer.on('call', c => VC.onCall(c)); mgArm(peer); }
+    catch (e) { setTimeout(() => cb('to'), 0); return { cancel() { } }; }
+  }
+  if (peer.disconnected && !peer._ws) { try { peer.reconnect(); } catch (e) { } }
+  let done = false, ok = false, c = null;
+  const onErr = e => { if (e && e.type === 'peer-unavailable' && String(e.message || '').indexOf(target) >= 0) end('nf'); };
+  const end = (res, code, msg) => {
+    if (done) return; done = true; clearTimeout(to);
+    try { peer.off('error', onErr); } catch (x) { }
+    if (!ok && c) { c._mgOld = 1; try { c.close(); } catch (x) { } }
+    cb(res, code, msg);
+  };
+  peer.on('error', onErr);
+  const to = setTimeout(() => end('to'), MG_DIAL);
+  try { c = peer.connect(target, { reliable: true, serialization: 'json' }); } catch (e) { setTimeout(() => end('to'), 0); return { cancel() { end('x'); } }; }
+  c.on('open', () => { if (!done) netSend(c, mgHelloMsg()); });
+  c.on('data', d => {
+    if (!ok) {
+      if (done || !d || typeof d !== 'object') return;
+      if (d.t === 'welcome') { ok = true; mgDialOk(c, d); end('ok'); }
+      else if (d.t === 'deny') end('deny', String(d.rj || ''), String(d.why || '').slice(0, 140));
+      return;
+    }
+    if (NET.conn !== c) return;
+    if (d && d.t === 'deny') NET.denyWhy = String(d.why || '').slice(0, 140);
+    clientRecv(d);
+  });
+  c.on('close', () => { if (!ok) { end('cl'); return; } if (NET.conn === c) clientLost(); });
+  c.on('error', () => { if (!ok) end('cl'); });
+  return { cancel() { end('x'); } };
+}
+function mgDialOk(c, d) {
+  const M = MG.cl;
+  NET.conn = c; NET.connecting = false; NET.denyWhy = null; NET.hostBye = false; NET.pendingFail = null;
+  NET.lastMsg = performance.now(); NET.lastSnap = performance.now();
+  G.myId = String(d.id); NET.spec = !!d.spec;
+  mgArm(NET.peer);
+  if (c.peer && RJ.rec) { try { rjSetTarget(String(c.peer), NET.joinCode); } catch (e) { } } // 6a yeniden bağlanma hedefi = yeni host
+  if (M) M.ok = performance.now();
+  if (!M || !M.match) { // lobi: hemen devam (yeni host lobiyi yayınlar)
+    const nm = M ? M.cur : '';
+    mgStop();
+    NET.sel = null; NET.selOn = false;
+    if (!G.running && (UI.screen === 'scr-select' || UI.screen === 'scr-lobby')) { uiShow('scr-lobby'); if (NET.lobby) uiRenderLobby(); }
+    uiToast(nm ? nm + ' yeni host oldu' : 'Yeni host\'a bağlandın');
+  }
+}
+/* clientRecv 'start' + mg: aynı maç sürüyor — durumu koru, yeni host'tan anlık görüntü al (yeniden kurma yok) */
+function mgResume(d) {
+  if (!G.running || !S || !d.cfg || !G.cfg || !d.cfg.mid || d.cfg.mid !== G.cfg.mid || !Array.isArray(d.roster)) return false;
+  MG.roster = d.roster;
+  G.mode = 'client'; NET.sel = null; NET.selOn = false;
+  NET.spec = !d.roster.some(r => r.id === G.myId);
+  NET.full = {}; NET.npl = {}; NET.haveOff = false; NET.lastSnap = performance.now();
+  for (const p of S.players) { p.ctrl = p.id === G.myId ? 'local' : p.isBot ? 'bot' : 'remote'; p.ai = null; p.hist = []; }
+  if (RJ.auto) rjAutoStop();
+  RJ.go = null;
+  const M = MG.cl;
+  if (d.mg === 2 && M) { M.wait = 1; if (typeof mgOvRender === 'function') mgOvRender(); return true; } // yeni host diğerlerini bekliyor
+  const nm = M ? M.cur : '';
+  mgStop();
+  if (nm) { uiToast(nm + ' yeni host oldu'); mgNote(nm); } // bekleme bitmişti (izleyici / geç dönen): uyarı burada
+  return true;
+}
+/* HUD uyarısı (olayı kaçıranlar için, tekrar etmez) */
+function mgNote(nm) { const t = nm + ' YENİ HOST OLDU'; if (!UIS.msgs.some(m => m.text === t)) showMsg(null, t); }
+/* yeni host 'devam' dedi */
+function mgDone(nm) {
+  const M = MG.cl; if (!M || !M.ok) return;
+  mgStop();
+  uiToast((nm || M.cur || 'Yeni host') + ' yeni host oldu');
+}
+
+/* ---------------- GELEN BAĞLANTI (istemcinin eşine) ---------------- */
+function mgArm(peer) {
+  if (!peer || peer._mgArm) return; peer._mgArm = 1;
+  peer.on('connection', c => mgIncoming(c));
+  // ardıl olabilmek için eşleştirme sunucusuna kayıtlı kal
+  peer.on('disconnected', () => { if (NET.peer === peer && NET.mode === 'client' && !peer.destroyed) setTimeout(() => { try { if (!peer.destroyed && peer.disconnected && !peer._ws) peer.reconnect(); } catch (e) { } }, 1500); });
+}
+function mgIncoming(c) {
+  c.on('data', d => mgRoute(c, d));
+  const drop = () => { if (NET.mode === 'host' && c._pid) hostDrop(c); };
+  c.on('close', drop); c.on('error', drop);
+  setTimeout(() => { if (!c._pid && NET.mode !== 'host' && !c._dead) { try { c.close(); } catch (e) { } } }, 15000);
+}
+function mgRoute(c, d) {
+  if (NET.mode === 'host') { hostRecv(c, d); return; }
+  if (!d || typeof d !== 'object' || d.t !== 'hello' || c._mgSeen) return;
+  c._mgSeen = 1;
+  const deny = (why, code) => { netSend(c, { t: 'deny', why, rj: code }); setTimeout(() => { try { c.close(); } catch (e) { } }, 300); };
+  if (!d.mg || NET.mode !== 'client') { deny('Oda bulunamadı.', ''); return; }
+  // host benim için hâlâ yaşıyor mu? (maçta anlık görüntü 1.5 sn, lobide ping 3 sn)
+  const last = Math.max(NET.lastSnap || 0, NET.lastMsg || 0), fresh = NET.conn && NET.conn.open && performance.now() - last < (G.running ? 1500 : 3000);
+  if (!MG.cl && fresh) { deny('Host hâlâ bağlı — tekrar dene.', 'alive'); return; }
+  if (!MG.cl) { if (!mgCan()) { deny('Host hâlâ bağlı — tekrar dene.', 'alive'); return; } mgStart('peer'); }
+  const M = MG.cl;
+  if (!M || NET.spec || !M.list.some(e => e[0] === G.myId)) { deny('Bu oyuncu host olamaz.', 'no'); return; }
+  if (!mgPromote()) { deny('Bu oyuncu host olamaz.', 'no'); return; }
+  hostRecv(c, d);
+}
+
+/* ---------------- YENİ HOST OL ---------------- */
+function mgPromote() {
+  const M = MG.cl; if (!M) return false;
+  const B0 = MG.bk, B = B0 && (!G.cfg || !B0.mid || B0.mid === G.cfg.mid) ? B0 : {};
+  mgStop();
+  const peer = NET.peer, inM = !!(M.match && G.running && S && S.phase !== 'over'), now = performance.now(), Lv = NET.lobby || { players: [], specs: [], cfg: {} }, oid = M.oldId;
+  NET.mode = 'host'; NET.hid = G.myId; NET.conn = null; NET.conns = {}; NET.connecting = false; NET.pendingFail = null; NET.hostBye = false; NET.denyWhy = null;
+  NET.code = String(B.c || NET.joinCode || Lv.code || '').toUpperCase(); NET.pg = {}; NET.full = {}; NET.npl = {};
+  let pc = B.pc | 0; const scan = id => { const m = /^p(\d+)$/.exec(String(id || '')); if (m) pc = Math.max(pc, +m[1]); };
+  for (const p of Lv.players || []) scan(p.id); for (const s of Lv.specs || []) scan(s.id); if (S && S.players) for (const p of S.players) scan(p.id);
+  NET.pc = pc;
+  const sp = Array.isArray(B.sp) && B.sp.length >= (Lv.specs || []).length ? B.sp : (Lv.specs || []);
+  NET.lobby = { players: (Lv.players || []).filter(p => inM || p.id !== oid).map(p => Object.assign({}, p)), specs: inM ? [] : sp.map(s => Object.assign({}, s)),
+    cfg: Object.assign({}, Lv.cfg || {}), inGame: inM, pub: !!(B.pub || Lv.pub), mv: inM ? {} : Object.assign({}, Lv.mv || {}), autoAt: 0 };
+  NET.vs = Object.assign({}, Lv.vs || {});
+  NET.sel = null; NET.selOn = false;
+  MG.keys = Object.assign({}, B.mk || {}); MG.wait = {}; MG.bk = null; MG.sc = []; MG.sig = ''; MG.top = ''; MG.bkT = 1; MG.claimN = 0;
+  if (inM) { G.mode = 'host'; mgTakeMatch(M, B); }
+  else {
+    if (G.running) uiEndGame(); // (maç sonu ekranında olmaz; güvenlik)
+    for (const p of NET.lobby.players) if (p.id !== G.myId) MG.wait[p.id] = 1;
+    for (const s of NET.lobby.specs) MG.wait[s.id] = 1;
+    MG.lobbyWait = true; MG.hold = now + MG_LOBBY;
+  }
+  if (peer && !peer._mgHost) { peer._mgHost = 1; peer.on('disconnected', () => { if (NET.peer !== peer || NET.mode !== 'host') return; NET.sigOk = false; netStatusChanged(); setTimeout(hostReconnect, 500); }); }
+  NET.sigOk = !!(peer && peer.open);
+  if (NET.sigTimer) clearInterval(NET.sigTimer);
+  NET.sigTimer = setInterval(hostReconnect, 3000);
+  if (NET.lobby.pub) { try { PUB.start(); setTimeout(() => { try { PUB.beat(); } catch (e) { } }, 2500); } catch (e) { } } // eski host'un sildiği kayıt geri gelsin
+  mgClaim();
+  if (inM) { if (MG.hold && typeof mgOvShow === 'function') mgOvShow(); }
+  else { uiShow('scr-lobby'); uiRenderLobby(); uiToast('Host ayrıldı — yeni host sensin. Oda kodu aynı: ' + NET.code); }
+  return true;
+}
+/* istemcinin maç durumu + yedek → otoriter host durumu */
+function mgTakeMatch(M, B) {
+  const R = NET.rj = { mid: String(G.cfg.mid || ''), tok: {}, res: {}, ban: {}, left: {}, name: {} };
+  if (B.rj && typeof B.rj === 'object') for (const k of ['tok', 'res', 'ban', 'left', 'name']) if (B.rj[k] && typeof B.rj[k] === 'object') R[k] = Object.assign({}, B.rj[k]);
+  if (!R.tok[G.myId] && RJ.tok && RJ.tok.m === R.mid && RJ.tok.k) R.tok[G.myId] = RJ.tok.k;
+  NET.roster = Array.isArray(MG.roster) ? MG.roster : S.players.map(p => ({ id: p.id, name: String(p.name).replace(/ \(BOT\)$/, ''), team: p.team, agent: p.agent, bot: !!p.isBot }));
+  const ms = B.ms || {}, fp = B.fp || {}, oid = M.oldId, nowD = Date.now(), gone = [];
+  S.players.forEach((p, i) => {
+    p.respawnAt = +p.rsp || 0; if (p.gl !== undefined) p.ggL = p.gl | 0; p.kit = !!p.kit; p.pkSlot = i;
+    p.fireCD = 0; p.pend = false; p.pendT = 0; p.dotAcc = {}; p.roundBuys = {}; p.rebirth = null; p.dby = {}; p._rej = 0; p.netMv = 0; p.hist = [];
+    p.ms = ms[p.id] && typeof ms[p.id] === 'object' ? Object.assign(msNew(), ms[p.id]) : (p.ms || msNew());
+    const f = fp[p.id];
+    if (f) { p.lastFp = f[0] | 0; p.lastJc = f[1] | 0; if (f[2]) p.frP = f[2]; if (f[3]) p.frS = f[3]; }
+    if (frOn()) { if (!p.frP && p.primary) p.frP = p.primary; if (!p.frS && p.secondary) p.frS = p.secondary; p.modSpd = 0; } // modlar eski host'ta kaldı
+    if (p.id === G.myId) { p.ctrl = 'local'; p.isBot = false; if (!f) { p.lastFp = p.input.fp | 0; p.lastJc = p.input.jc | 0; } return; }
+    p.imp = null; p.input = blankInput(); p.input.ang = p.ang; p.input.pitch = p.pitch || 0; p.input.fp = p.lastFp | 0; p.input.jc = p.lastJc | 0;
+    if (p.id === oid) { // eski host: bot devralır · bilerek çıktıysa yeri ayrılmaz (geri dönemez), sayfa kapandıysa / koptuysa ayrılır
+      const nm = String(p.name).replace(/ \(BOT\)$/, '');
+      if (M.why === 'bye' && M.q) R.left[oid] = 1; else if (!R.left[oid] && !R.ban[oid] && R.tok[oid]) { R.res[oid] = nowD; R.name[oid] = nm; }
+      p.isBot = true; p.ctrl = 'bot'; p.name = nm + ' (BOT)'; p.ai = rjBotAI(p);
+      return;
+    }
+    if (p.isBot) { p.ctrl = 'bot'; p.ai = rjBotAI(p); return; }
+    p.ctrl = 'remote'; p.ai = null; p._fpSync = 1; MG.wait[p.id] = 1; // geri bağlanması bekleniyor (donuk)
+    if (M.dead[p.id]) gone.push(p.id); // göçte onun da gittiği anlaşıldı: beklenmez
+  });
+  // anlık görüntüde olmayan host durumu
+  S.lossStreak = Array.isArray(B.ls) ? [B.ls[0] | 0, B.ls[1] | 0] : (S.lossStreak || [0, 0]);
+  S.planted = B.pl !== undefined ? !!B.pl : !!(S.bomb && (S.bomb.state === 'planted' || S.bomb.state === 'defused' || S.bomb.state === 'exploded'));
+  S.evq = []; S.stepT = 0; S.defAlert = -9; S.frQ = [];
+  if (B.mst) S._mst = 1; if (B.rkr) S._rkr = 1;
+  if (S.vote && S.vote.k === 'kick' && (S.vote.tgt === G.myId || S.vote.tgt === oid)) S.vote = null; // host atılamaz
+  // nesneler: anlık görüntüde gelmeyen iç alanlar
+  let mx = B.nid | 0;
+  const idMax = a => { if (a) for (const o of a) { const v = typeof o.id === 'number' ? o.id : parseInt(String(o.id).replace(/\D/g, ''), 10) || 0; if (v > mx) mx = v; } };
+  idMax(S.proj); idMax(S.areas); idMax(S.deps); idMax(S.beams); idMax(S.twalls); idMax(S.cards); idMax(S.orbs); idMax(S.npcs);
+  S.nid = mx + 1;
+  S.proj = (S.proj || []).filter(pr => PROJ[pr.type]);
+  for (const pr of S.proj) { const v = Math.hypot(pr.vx, pr.vy) || 1; pr.ghost = !!pr.gh; pr.owner = pr.owner || null; pr.bounces = pr.bounces | 0; pr.hit = {}; pr.data = pr.data || {}; pr.life = clamp(((pr.maxD || 0) - (pr.trav || 0)) / v + 0.3, 0.2, 6); }
+  for (const a of S.areas || []) if (!a.data) a.data = a.type === 'sonar' ? { pulses: 0, next: 9 } : {};
+  for (const dp of S.deps || []) { if (dp.type === 'turret') { dp.cd = 0; dp.range = dp.range || 660; } }
+  for (const bm of S.beams || []) { if (bm.type === 'orbital') { bm.gap = bm.gap || 0.45; bm.next = bm.next || 0; bm.flash = 0; } }
+  for (const n of S.npcs || []) { n.path = null; n.pi = 0; n.rp = 0; n.hitT = S.time + 1; }
+  if (S.heal) for (const h of S.heal) h.cd = h.cd ? 2 : 0;
+  S.known = dmOn() ? S.players.map(() => ({})) : [{}, {}];
+  if (S.pk) S.pk.ord = Array.isArray(B.ord) ? B.ord.slice() : Object.keys(S.pk.fin || {}).sort((a, b) => S.pk.fin[a] - S.pk.fin[b]);
+  if (!pkOn() && !S.tr) S.plan = makeRoundPlan();
+  HIST.length = 0;
+  G.paused = false;
+  if (frOn() && (B.md | 0) > 0) emit({ k: 'msg', small: 'MODLAR DURDU — modlar yalnızca eski host\'ta çalışıyordu' });
+  if (gone.length) mgBotify(gone);
+  let w = 0; for (const id in MG.wait) w++;
+  if (w) MG.hold = performance.now() + MG_HOLD; else mgHoldEnd();
+}
+/* simAdvance: oyuncular dönene kadar (en fazla ~6 sn) simülasyon bekler — ayırma yok */
+function mgHolding() {
+  if (!MG.hold || NET.mode !== 'host') return false;
+  let left = 0; for (const id in MG.wait) left++;
+  if (left && performance.now() < MG.hold) return true;
+  mgHoldEnd(); return false;
+}
+/* bekleme bitti: dönmeyenin yerine bot (yeri ayrılır) · "YENİ HOST OLDU" */
+function mgHoldEnd() {
+  MG.hold = 0;
+  if (MG.lobbyWait) {
+    MG.lobbyWait = false; const L = NET.lobby;
+    if (L && NET.mode === 'host') { L.players = L.players.filter(p => p.id === G.myId || !MG.wait[p.id] || NET.conns[p.id]); L.specs = (L.specs || []).filter(s => !MG.wait[s.id] || NET.conns[s.id]); broadcastLobby(); }
+    MG.wait = {}; return;
+  }
+  if (!G.running || !S || NET.mode !== 'host') { MG.wait = {}; return; }
+  mgBotify(Object.keys(MG.wait));
+  MG.wait = {};
+  const nm = mgMyName();
+  emit({ k: 'msg', small: nm + ' YENİ HOST OLDU' });
+  broadcast({ t: 'mgok', n: nm });
+  if (typeof mgOvHide === 'function') mgOvHide();
+  uiToast('Yeni host sensin — maç devam ediyor');
+  mgSendList(true);
+}
+/* dönmeyen oyuncuların yerine bot (yeri ayrılır: anahtarıyla döner) */
+function mgBotify(ids) {
+  const R = NET.rj, nowD = Date.now();
+  for (const id of ids) {
+    delete MG.wait[id];
+    const p = S.pmap[id]; if (!p || p.ctrl !== 'remote' || NET.conns[id]) continue;
+    const nm = String(p.name).replace(/ \(BOT\)$/, '');
+    p.ctrl = 'bot'; p.isBot = true; p.ai = rjBotAI(p); p.name = nm + ' (BOT)';
+    if (R && R.tok[id] && !R.left[id] && !R.ban[id]) { R.res[id] = nowD; R.name[id] = nm; }
+    emit({ k: 'msg', small: nm + ' BAĞLANTISI KOPTU — BOT OYNUYOR' });
+  }
+}
+/* hostRejoin: göçle dönen oyuncu · yedeği gelmemiş anahtar ilk dönüşte kabul (yalnızca beklenen oyuncu) */
+function mgTrust(R, id, q) { if (R && !R.tok[id] && MG.wait[id] && q && q.k) R.tok[id] = String(q.k).slice(0, 40); }
+function mgRejoined(id) { delete MG.wait[id]; }
+/* hostRecv 'hello' + mg (lobi): lobideki yerini (kimliğini) geri alır · true = işlendi */
+function mgHello(conn, d) {
+  const q = d.mg && typeof d.mg === 'object' ? d.mg : {}, id = String(q.id || '').slice(0, 12), L = NET.lobby;
+  if (!L || NET.mode !== 'host' || (G.running && S) || NET.sel || !id || NET.conns[id]) return false;
+  const key = MG.keys[id];
+  if (key ? key !== String(q.k || '') : !MG.wait[id]) return false; // anahtar uymuyor: normal katılım (yeni kimlik)
+  const lp = L.players.find(p => p.id === id), sp = (L.specs || []).find(s => s.id === id);
+  if (!lp && !sp) return false;
+  conn._pid = id; NET.conns[id] = conn; conn._mk = key || ''; if (key) MG.keys[id] = key;
+  if (sp) conn._spec = true;
+  delete MG.wait[id];
+  if (lp) { lp.name = String(d.name || lp.name).slice(0, 16); lp.cos = cosClean(d.cos); lp.uid = String(d.uid || lp.uid || '').replace(/[^A-Za-z0-9]/g, '').slice(0, 40); }
+  netSend(conn, { t: 'welcome', id, spec: sp ? 1 : undefined }); netSend(conn, { t: 'hp', c: performance.now() });
+  setTimeout(() => pakSendAll(conn), 300);
+  broadcastLobby(); setTimeout(vcBroadcastDir, 400);
+  return true;
+}
+
+/* ---------------- ODA KODU: kodun eş kimliğini devral (eski kayıt düşünce) ---------------- */
+function mgClaim() {
+  clearTimeout(MG.claimT); MG.claimT = 0;
+  if (NET.mode !== 'host' || !NET.code || !NET.hid || !netAvailable()) return;
+  const want = PEER_PREFIX + NET.code.toLowerCase();
+  if ((NET.peer && NET.peer.id === want) || (MG.claim && !MG.claim.destroyed)) return;
+  let p; try { p = new Peer(want, peerOpts()); } catch (e) { MG.claimT = setTimeout(mgClaim, 8000); return; }
+  MG.claim = p; MG.claimOk = false; MG.claimN++;
+  p.on('open', () => { if (MG.claim === p) { MG.claimOk = true; netStatusChanged(); } });
+  p.on('connection', c => mgIncoming(c));
+  p.on('error', e => {
+    if (MG.claim !== p) return;
+    const ty = e && e.type;
+    if (ty === 'unavailable-id' || (!MG.claimOk && NET_SIG_ERR[ty])) { MG.claim = null; try { p.destroy(); } catch (x) { } if (NET.mode === 'host') MG.claimT = setTimeout(mgClaim, MG.claimN < 30 ? 6000 : 30000); }
+  });
+  p.on('disconnected', () => { if (MG.claim === p && !p.destroyed) setTimeout(() => { try { if (MG.claim === p && p.disconnected && !p._ws) p.reconnect(); } catch (x) { } }, 1500); });
+}
+function mgCodeOk() { return !NET.hid || MG.claimOk || !!(NET.peer && NET.peer.id === PEER_PREFIX + String(NET.code || '').toLowerCase()); }
+/* açık oda kaydındaki host eş kimliği (kodla katılırken oda bulunamazsa) */
+function mgPubHost(code) { return PUB.req('GET', 'pub/' + String(code).toUpperCase()).then(r => r && typeof r === 'object' && typeof r.h === 'string' ? r.h.slice(0, 64) : '').catch(() => ''); }
+/* 6a: kayıtlı hedef bulunamadı → sıradaki (ardıllar, sonra oda kodu) */
+function mgNextTarget() {
+  const r = RJ.rec || rjLoad(); if (!r || !r.c) return false;
+  const all = [r.h].concat(Array.isArray(r.hl) ? r.hl : []).concat([PEER_PREFIX + String(r.c).toLowerCase()]).filter((v, i, a) => v && a.indexOf(v) === i);
+  if (all.length < 2) return false;
+  r.h = all[1]; r.hl = all.slice(2).concat([all[0]]); RJ.rec = r; RJ.peer = r.h;
+  try { localStorage.setItem('spk_rejoin', JSON.stringify(r)); } catch (e) { }
+  return true;
+}
+
+/* netShutdown: her şey sıfırlanır */
+function mgReset() {
+  const M = MG.cl; MG.cl = null; if (M) { clearTimeout(M.timer); if (M.dial) { const d = M.dial; M.dial = null; try { d.cancel(); } catch (e) { } } }
+  if (MG.claim) { try { MG.claim.destroy(); } catch (e) { } } MG.claim = null; MG.claimOk = false; clearTimeout(MG.claimT); MG.claimT = 0;
+  clearTimeout(MG.lbT); MG.lbT = 0;
+  MG.sc = []; MG.sig = ''; MG.top = ''; MG.bk = null; MG.mk = null; MG.hold = 0; MG.wait = {}; MG.lobbyWait = false; MG.keys = {};
+  NET.hid = null;
+}
+
+/* 1 sn'de bir: lobide host sessiz kaldı mı · göç zaman aşımları */
+setInterval(() => {
+  try {
+    const now = performance.now(), M = MG.cl;
+    if (NET.mode === 'client' && !G.running && !M && NET.conn && NET.conn.open && !NET.connecting && NET.lastMsg && now - NET.lastMsg > 8000 && mgCan()) mgStart('quiet');
+    if (M && M.ok && now - M.ok > (M.wait ? 12000 : 8000)) { // bağlandık ama maç gelmedi / yeni host devam demedi
+      if (M.wait && G.running && NET.conn && NET.conn.open) mgDone(''); else { NET.conn = null; mgLost(); }
+    }
+    if (M && !M.dial && !M.pend && !M.ok && now - M.t0 > MG_MAX) mgFallback();
+    if (NET.mode === 'host' && MG.hold && !(G.running && S) && !MG.lobbyWait) MG.hold = 0;
+    if (NET.mode === 'host' && MG.lobbyWait) { let w = 0; for (const id in MG.wait) w++; if (!w || now > MG.hold) mgHoldEnd(); } // lobi: herkes döndü / süre doldu
+  } catch (e) { console.error(e); }
+}, 1000);
+
+Object.assign(EN_EXACT, {
+  'Host hâlâ bağlı — tekrar dene.': 'The host is still connected — try again.', 'Bu oyuncu host olamaz.': 'This player cannot become the host.',
+  'Yeni host sensin — maç devam ediyor': 'You are the new host — the match goes on', 'Yeni host\'a bağlandın': 'Connected to the new host',
+  'MODLAR DURDU — modlar yalnızca eski host\'ta çalışıyordu': 'MODS STOPPED — mods only ran on the old host'
+});
+Object.assign(EN_FRAG, {
+  ' YENİ HOST OLDU': ' IS THE NEW HOST', ' yeni host oldu': ' is the new host', 'Host ayrıldı — yeni host sensin. Oda kodu aynı: ': 'The host left — you are the new host. Same room code: '
 });
 try { _EN_RE = null; _EN_CACHE.clear(); } catch (e) { }
 
@@ -16360,7 +16965,7 @@ function uiRenderLobby() {
     for (const p of ps) {
       const d = document.createElement('div'); d.className = 'slot' + (p.id === G.myId ? ' me' : '');
       const me = p.id === G.myId, vs = ((host ? NET.vs : L.vs) || {})[p.id] || {}, talk = me ? VC.talking : !!vs.vt, hasMic = me ? !!VC.stream : !!vs.vm;
-      d.innerHTML = '<span>' + esc(p.name) + (p.id === 'h' ? ' <b class="tag">HOST</b>' : '') + (talk ? ' <span class="mic">🎤</span>' : hasMic ? ' <span class="mic idle">🎤</span>' : '') + '</span>' + (host && !dmm ? '<span class="sw" title="Takım değiştir">⇄</span>' : '');
+      d.innerHTML = '<span>' + esc(p.name) + (p.id === hostId() ? ' <b class="tag">HOST</b>' : '') + (talk ? ' <span class="mic">🎤</span>' : hasMic ? ' <span class="mic idle">🎤</span>' : '') + '</span>' + (host && !dmm ? '<span class="sw" title="Takım değiştir">⇄</span>' : '');
       if (!me && p.uid && p.uid !== FR.uid && FR.acc && FR.nick) {
         const fb = document.createElement('span'); fb.className = 'fadd';
         if (FR.isFriend(p.uid)) { fb.textContent = '✓ ARKADAŞ'; fb.classList.add('done'); }
@@ -16370,7 +16975,7 @@ function uiRenderLobby() {
         d.insertBefore(fb, d.children[1] || null);
       }
       if (host && !dmm) d.querySelector('.sw').onclick = () => { p.team = 1 - p.team; broadcastLobby(); };
-      if (host && p.id !== 'h') { const k = document.createElement('span'); k.className = 'kick'; k.textContent = '✕'; k.title = 'Çıkar'; k.onclick = () => hostKick(p.id); d.appendChild(k); }
+      if (host && p.id !== hostId()) { const k = document.createElement('span'); k.className = 'kick'; k.textContent = '✕'; k.title = 'Çıkar'; k.onclick = () => hostKick(p.id); d.appendChild(k); }
       profSlot(d, p); // mini oyuncu kartı + unvan (08i)
       pingSlot(d, p); // gecikme çubukları (08o)
       box.appendChild(d);
@@ -16944,7 +17549,7 @@ function simAdvance() {
   if (G.mode === 'client') { clientUpdate(dt); return; }
   const me = S.pmap[G.myId];
   if (me && me.ctrl === 'local') me.input = buildLocalInput(me);
-  if (!G.paused) {
+  if (!G.paused && !mgHolding()) { // host göçü: oyuncular yeni host'a dönene kadar bekler (06g)
     simAcc += dt; let n = 0;
     // yavaş cihazda "yetişmeye çalışırken daha da yavaşlama" döngüsüne girmemek için kare başına en fazla 8 adım
     while (simAcc >= SIM_DT && n < 8) { hostTick(SIM_DT); simAcc -= SIM_DT; n++; }
@@ -18510,7 +19115,7 @@ function surState(me) {
 }
 function kickTargets(me) {
   if (G.mode === 'sp' || !S || !isHuman(me) || S.phase === 'over') return [];
-  return S.players.filter(p => p.id !== 'h' && p.id !== me.id && isHuman(p)); // host maçı yürütür: atılamaz
+  return S.players.filter(p => p.id !== hostId() && p.id !== me.id && isHuman(p)); // host maçı yürütür: atılamaz
 }
 function myVote() {
   const v = S && S.vote; if (!v) return null;
@@ -20047,6 +20652,7 @@ function rjOvHide() { if (!UI.rjOpen) return; UI.rjOpen = false; $('rjOv').class
 function rjOvStatus(st) { if (UI.rjOpen) $('rjOvD').textContent = String(st || ''); }
 function rjOvRender() {
   if (!UI.rjOpen) return;
+  if (RJUI.ovMode === 'mg') { mgOvRender(); return; } // host göçü ekranı (08p)
   const go = RJUI.ovMode === 'go', A = RJ.auto, r = RJ.rec || rjLoad();
   $('rjOvT').textContent = go ? 'MAÇA GERİ DÖNÜLÜYOR' : 'BAĞLANTI KOPTU';
   if (!go) $('rjOvS').textContent = 'yeniden bağlanılıyor… (' + (A ? Math.max(1, A.n) : 1) + ')';
@@ -20057,6 +20663,7 @@ function rjOvRender() {
   $('rjOvMenu').textContent = go ? 'İPTAL' : 'ANA MENÜ';
 }
 function rjOvMenu() {
+  if (RJUI.ovMode === 'mg') { mgOvMenu(); return; } // host göçü (08p)
   if (RJUI.ovMode === 'go') { rjGoCancel(); return; }
   if (RJ.auto) rjAutoEnd('Maçtan koptun — ana menüdeki MAÇA GERİ DÖN ile maça dönebilirsin.');
   else rjOvHide();
@@ -20080,7 +20687,7 @@ function pingHtml(id) {
 }
 /* lobi satırı (uiRenderLobby) */
 function pingSlot(d, p) {
-  if (!d || !p || p.bot || NET.mode === 'off' || p.id === 'h') return;
+  if (!d || !p || p.bot || NET.mode === 'off' || p.id === hostId()) return;
   const s = document.createElement('span'); s.className = 'png'; s.dataset.pid = p.id; s.innerHTML = pingHtml(p.id);
   const nm = d.firstElementChild; if (nm && nm.nextSibling) d.insertBefore(s, nm.nextSibling); else d.appendChild(s);
 }
@@ -20114,7 +20721,7 @@ function rgUiRefresh() {
 
 function rjInit() {
   RJ.rec = rjLoad();
-  $('btnRejoin').onclick = () => rjGo();
+  $('btnRejoin').onclick = () => { RJ.goN = 0; rjGo(); };
   $('rjForget').onclick = () => {
     const r = RJ.rec || rjLoad(), R = r && r.rk && SHOP.prof && SHOP.prof.rk, rk = !!(R && R.pend && R.pend.i === r.rk);
     if (rk && !RJUI.forgetT) { RJUI.forgetT = performance.now(); rjMenu(); return; } // dereceli: ikinci basış onaylar
@@ -20145,6 +20752,55 @@ Object.assign(EN_FRAG, {
   'yeniden bağlanılıyor… (': 'reconnecting… (', 'yeniden bağlanılıyor…': 'reconnecting…', 'Oda bölgesi: ': 'Room region: ', 'Otomatik · ': 'Automatic · '
 });
 EN_EXACT.PARKUR = EN_EXACT.PARKUR || 'PARKOUR';
+try { _EN_RE = null; _EN_CACHE.clear(); } catch (e) { }
+
+/* =====================================================================
+   08p · HOST GÖÇÜ (arayüz): 6a'nın #rjOv ekranı 'mg' kipinde
+   · İstemci: "HOST AYRILDI" · "yeni host: <isim> — bağlanılıyor… (n)" · sıra bendeyse "Yeni host sen oluyorsun…" ·
+     bağlandıktan sonra yeni host diğerlerini bekliyorsa "Diğer oyuncular bekleniyor…". ANA MENÜ: maçtan çık (kayıt kalır,
+     ana menüdeki MAÇA GERİ DÖN ile dönülür).
+   · Yeni host: "YENİ HOST SENSİN" · "oyuncular yeniden bağlanıyor… (k/n)" · BEKLEMEDEN DEVAM (gelmeyenin yerine bot).
+   · Herkes: HUD'da "<isim> YENİ HOST OLDU" (olay) + bildirim.
+   ===================================================================== */
+function mgOvShow() {
+  rjOvShow('mg');
+  $('rjOv').classList.add('mg');
+  mgOvRender();
+}
+function mgOvHide() { if (RJUI.ovMode !== 'mg') return; $('rjOv').classList.remove('mg'); RJUI.ovMode = ''; rjOvHide(); }
+function mgOvRender() {
+  if (!UI.rjOpen || RJUI.ovMode !== 'mg') return;
+  const M = MG.cl, host = NET.mode === 'host' && !!MG.hold;
+  $('rjOv').classList.add('ind');
+  if (host) {
+    let n = 0, w = 0; if (S) for (const p of S.players) if (isHuman(p) && p.id !== G.myId) { n++; if (MG.wait[p.id]) w++; }
+    $('rjOvT').textContent = 'YENİ HOST SENSİN';
+    $('rjOvS').textContent = 'oyuncular yeniden bağlanıyor… (' + (n - w) + '/' + n + ')';
+    $('rjOvD').textContent = '';
+    $('rjOvN').textContent = 'Eski host ayrıldı, maç sende sürüyor. Gelemeyen oyuncunun yerine bot geçer.';
+    $('rjOvMenu').textContent = 'BEKLEMEDEN DEVAM';
+    return;
+  }
+  $('rjOvT').textContent = 'HOST AYRILDI';
+  if (!M) { $('rjOvS').textContent = ''; return; }
+  $('rjOvS').textContent = M.wait ? 'Diğer oyuncular bekleniyor…' : M.pend ? 'Yeni host sen oluyorsun…' : M.cur ? 'yeni host: ' + M.cur + ' — bağlanılıyor… (' + Math.max(1, M.n) + ')' : 'yeni host aranıyor…';
+  $('rjOvD').textContent = M.oldName ? M.oldName + ' oyundan ayrıldı' : '';
+  $('rjOvN').textContent = M.match ? 'Maç kaldığı yerden devam edecek — birkaç saniye sürer.' : 'Lobi yeni host\'la sürecek — oda kodu aynı.';
+  $('rjOvMenu').textContent = 'ANA MENÜ';
+}
+function mgOvMenu() {
+  if (NET.mode === 'host' && MG.hold) { mgHoldEnd(); return; } // yeni host: beklemeden devam
+  mgLeave();
+}
+
+Object.assign(EN_EXACT, {
+  'HOST AYRILDI': 'HOST LEFT', 'YENİ HOST SENSİN': 'YOU ARE THE NEW HOST', 'BEKLEMEDEN DEVAM': 'CONTINUE NOW',
+  'Diğer oyuncular bekleniyor…': 'Waiting for the other players…', 'Yeni host sen oluyorsun…': 'You are becoming the new host…', 'yeni host aranıyor…': 'looking for the new host…',
+  'Eski host ayrıldı, maç sende sürüyor. Gelemeyen oyuncunun yerine bot geçer.': 'The old host left, the match now runs on your device. A bot takes over for anyone who cannot come back.',
+  'Maç kaldığı yerden devam edecek — birkaç saniye sürer.': 'The match will continue where it left off — this takes a few seconds.',
+  'Lobi yeni host\'la sürecek — oda kodu aynı.': 'The lobby continues with the new host — same room code.'
+});
+Object.assign(EN_FRAG, { 'yeni host: ': 'new host: ', ' — bağlanılıyor… (': ' — connecting… (', ' oyundan ayrıldı': ' left the game', 'oyuncular yeniden bağlanıyor… (': 'players reconnecting… (' });
 try { _EN_RE = null; _EN_CACHE.clear(); } catch (e) { }
 
 </script>

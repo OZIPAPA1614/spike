@@ -7,7 +7,8 @@
      'start' ile herkese gider. Daha az insanla maç puansız oynanır (cfg.rkx: lobide ve maç başında söylenir).
    · Herkes maç başında kendi profiline "bekleyen maç" yazar (rkStart → rkPendSet). Maç bitince host her insanın puan
      değişimini hesaplar ve 'rkr' olayıyla gönderir (stOver, 03i); herkes kendi satırını kendi profiline yazar.
-   · ESC → OYUNDAN ÇIK iki kez onaylanır (yenilgi sayılır). Atılan istemci: yenilgi. Host giderse istemcilerde maç iptal.
+   · ESC → OYUNDAN ÇIK iki kez onaylanır (yenilgi sayılır). Atılan istemci: yenilgi. Host giderse maç yeni host'la sürer (06g) ve sonucu
+     o hesaplar; ardıl yoksa / göç olmazsa istemcilerde maç iptal (puan değişmez).
    ===================================================================== */
 function rkOn() { return !!(S && S.cfg && S.cfg.rkm); }
 function rkMine() { return rkOn() && G.running && S.cfg.rkm.r[G.myId] !== undefined && !!S.pmap[G.myId]; }

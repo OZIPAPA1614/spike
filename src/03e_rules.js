@@ -72,7 +72,7 @@ function hostSurrender(p) {
 function hostKickVote(p, tid) {
   if (NET.mode !== 'host' || !voteOk(p)) return; // yalnızca çok oyunculu odada
   const t = S.pmap[tid];
-  if (!t || t.id === 'h' || t.id === p.id || !isHuman(t)) { msgTo(p, 'BU OYUNCU İÇİN ATMA OYLAMASI AÇILAMAZ'); return; }
+  if (!t || t.id === hostId() || t.id === p.id || !isHuman(t)) { msgTo(p, 'BU OYUNCU İÇİN ATMA OYLAMASI AÇILAMAZ'); return; }
   if (S.vote) { msgTo(p, 'BAŞKA BİR OYLAMA SÜRÜYOR'); return; }
   if (S.time < (p._kickT || 0)) { msgTo(p, 'YENİ ATMA OYLAMASI İÇİN ' + Math.ceil(p._kickT - S.time) + ' SN BEKLE'); return; }
   p._kickT = S.time + KICK_CD;

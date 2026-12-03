@@ -49,7 +49,7 @@ const VC = {
   sendState() {
     const vm = this.stream ? 1 : 0, vt = this.talking ? 1 : 0;
     if (NET.mode === 'client') netSend(NET.conn, { t: 'vt', vm, vt });
-    else if (NET.mode === 'host') vcHostSet('h', vm, vt);
+    else if (NET.mode === 'host') vcHostSet(G.myId, vm, vt); // host'un oyuncu kimliği (göçten sonra 'h' değil, 06g)
   },
   /* ---- bağlantılar ----
      SES, OYUNUN MEVCUT VERİ BAĞLANTISININ İÇİNDEN gider (ayrı bir ses bağlantısı AÇILMAZ).
@@ -97,7 +97,7 @@ const VC = {
     for (let k = 0; k < VOX_FRAME; k++) cap.frame[k] = vxEnc(cap.fl[k]);
     cap.seq = (cap.seq + 1) & 255;
     if (NET.mode === 'client') { if (vcRoom(NET.conn)) NET.conn.send(vxPacket('', cap.seq, cap.frame)); }
-    else if (NET.mode === 'host') { const pk = vxPacket('h', cap.seq, cap.frame); for (const id in NET.conns) { const cn = NET.conns[id]; if (vcRoom(cn) && vcAudible('h', id)) cn.send(pk); } }
+    else if (NET.mode === 'host') { const pk = vxPacket(G.myId, cap.seq, cap.frame); for (const id in NET.conns) { const cn = NET.conns[id]; if (vcRoom(cn) && vcAudible(G.myId, id)) cn.send(pk); } }
   },
   /* gelen sesi çal (küçük bir titreşim tamponu ile) */
   play(id, data) {
@@ -223,7 +223,7 @@ function vcHostSet(id, vm, vt) {
 }
 /* host: oyun kimliği → PeerJS kimliği rehberi */
 function vcDirectory() {
-  const d = {}; if (NET.peer && NET.peer.id) d.h = NET.peer.id;
+  const d = {}; if (NET.peer && NET.peer.id) d[G.myId] = NET.peer.id;
   for (const id in NET.conns) if (NET.conns[id] && NET.conns[id].peer) d[id] = NET.conns[id].peer;
   return d;
 }
