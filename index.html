@@ -10142,6 +10142,7 @@ function hostKick(id, why) { if (NET.rj) NET.rj.ban[id] = 1; /* atılan geri dö
 /* ---------------- AJAN SEÇİMİ (host/tek oyunculu ortak) ---------------- */
 function selStart(players, cfg) {
   cfg = Object.assign({}, cfg); delete cfg.bans;
+  players = mgSelPlayers(players); // host göçünden sonra henüz dönmeyen oyuncu kadroya girmez (06g)
   rkPrep(players, cfg); // DERECELİ: puana göre takımlar + puanlar + maç kimliği (06e)
   if (cfg.map === MAP_VOTE && cfg.mode !== 'pk') { const L = NET.lobby, m = mapVotePick(L); cfg.mapVote = mvCounts(L)[m]; cfg.map = m; } // harita oylaması (06c)
   if (cfg.map === undefined || cfg.map === null || cfg.map < 0) cfg.map = randi(0, MAPS.length - 1);
@@ -11337,7 +11338,7 @@ try { _EN_RE = null; _EN_CACHE.clear(); } catch (e) { }
    ===================================================================== */
 const MG_N = 4, MG_SNAP = 3000, MG_DIAL = 7000, MG_PDIAL = 8000, MG_MAX = 24000, MG_HOLD = 6000, MG_PEND = 7000, MG_LOBBY = 10000; // PDIAL: gerçek PeerJS sunucusu olmayan kimliği ~5-6 sn'de bildirir
 const MG_EV = { rend: 1, plant: 1, round: 1, kill: 1, over: 1, pkend: 1, pkfin: 1, gg: 1, vote: 1, tmo: 1, reboot: 1 };
-const MG = { ct: 0, sc: [], top: '', sig: '', scT: 0, jn: 0, keys: {}, bk: null, bkT: 1, byeT: 0, endPh: '', endT: 0, hrec: false,
+const MG = { ct: 0, sc: [], top: '', sig: '', scT: 0, jn: 0, keys: {}, bk: null, bkT: 1, byeT: 0, endPh: '', hrec: false,
   mk: null, roster: null, cl: null, skip: false, hold: 0, wait: {}, lobbyWait: false, claim: null, claimT: 0, claimN: 0, claimOk: false, lbT: 0 };
 
 /* şu anki host'un oyuncu kimliği (göçten sonra 'h' olmayabilir) */
@@ -11442,7 +11443,7 @@ function mgHostRec() {
 /* rjEnd (uiEndGame başında, S henüz duruyor): host maçı kapatıyor → son yedek, kendi kaydı silinir */
 function mgEndHook() {
   if (NET.mode !== 'host' || !G.running || !S) return;
-  MG.endPh = S.phase; MG.endT = performance.now();
+  MG.endPh = S.phase;
   if (S.phase !== 'over') { MG.byeT = performance.now(); try { mgSendBackup(); } catch (e) { } }
   if (MG.hrec) { MG.hrec = false; rjClear(); }
   MG.hold = 0; MG.wait = {};
@@ -11451,7 +11452,7 @@ function mgEndHook() {
 function mgByeMsg(pg) {
   const o = { t: 'bye' };
   if (NET.mode !== 'host' || !MG.sc.length) return o;
-  const over = G.running && S ? S.phase === 'over' : (MG.endPh === 'over' && performance.now() - MG.endT < 3000);
+  const over = G.running && S ? S.phase === 'over' : !!(NET.lobby && NET.lobby.inGame && MG.endPh === 'over'); // maç sonu ekranından çıkış: göç yok (lobiye dönüldüyse var)
   if (over) return o;
   if (G.running && S && performance.now() - MG.byeT > 400) { MG.byeT = performance.now(); try { mgSendBackup(); } catch (e) { } } // en taze yedek önce gider
   o.mg = { l: MG.sc, q: pg ? 0 : 1, h: hostId(), n: mgMyName() };
@@ -11800,6 +11801,8 @@ function mgHoldEnd() {
   uiToast('Yeni host sensin — maç devam ediyor');
   mgSendList(true);
 }
+/* selStart (lobi göçünden hemen sonra maç başlatılırsa): henüz dönmeyenler kadroya alınmaz */
+function mgSelPlayers(pl) { if (!MG.lobbyWait || NET.mode !== 'host') return pl; const w = MG.wait; mgHoldEnd(); return pl.filter(p => !w[p.id] || NET.conns[p.id] || p.id === G.myId); }
 /* dönmeyen oyuncuların yerine bot (yeri ayrılır: anahtarıyla döner) */
 function mgBotify(ids) {
   const R = NET.rj, nowD = Date.now();

@@ -252,6 +252,7 @@ function hostKick(id, why) { if (NET.rj) NET.rj.ban[id] = 1; /* atılan geri dö
 /* ---------------- AJAN SEÇİMİ (host/tek oyunculu ortak) ---------------- */
 function selStart(players, cfg) {
   cfg = Object.assign({}, cfg); delete cfg.bans;
+  players = mgSelPlayers(players); // host göçünden sonra henüz dönmeyen oyuncu kadroya girmez (06g)
   rkPrep(players, cfg); // DERECELİ: puana göre takımlar + puanlar + maç kimliği (06e)
   if (cfg.map === MAP_VOTE && cfg.mode !== 'pk') { const L = NET.lobby, m = mapVotePick(L); cfg.mapVote = mvCounts(L)[m]; cfg.map = m; } // harita oylaması (06c)
   if (cfg.map === undefined || cfg.map === null || cfg.map < 0) cfg.map = randi(0, MAPS.length - 1);
