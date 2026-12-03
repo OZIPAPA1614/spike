@@ -87,7 +87,8 @@ const PUB = {
       const all = rooms.length, players = rooms.reduce((a, r) => a + r.p, 0), me = rgMine();
       ui.info(all ? 'Açık oda: ' + all + ' · Dereceli: ' + rooms.filter(r => r.rk).length + ' · Oyuncu: ' + players + ' · Bölgen: ' + rgName(me) : 'Şu an açık oda yok · Bölgen: ' + rgName(me));
       // önce bölge yakınlığı (aynı → komşu → uzak), sonra dolmaya en yakın (ama dolu olmayan) lobiler; eşit olanlar arasında rastgele
-      const cand = rooms.filter(r => !r.g && r.p < r.mx && (this.rk ? !!r.rk : !r.rk)) // normal arama dereceli odaya sokmaz (çıkmak puan kaybettirir).map(r => Object.assign(r, { rd: rgDist(me, r.rg), k: r.p + Math.random() * 0.9, ping: null }))
+      // normal arama dereceli odaya sokmaz (çıkmak puan kaybettirir) · "Dereceli oda ara" yalnızca dereceli odalara
+      const cand = rooms.filter(r => !r.g && r.p < r.mx && (this.rk ? !!r.rk : !r.rk)).map(r => Object.assign(r, { rd: rgDist(me, r.rg), k: r.p + Math.random() * 0.9, ping: null }))
         .sort((a, b) => a.rd - b.rd || b.k - a.k).slice(0, 4);
       this.cand = cand; if (ui.list) ui.list(cand);
       // en iyi 3 adayın gerçek gecikmesi (aynı anda, kısa süre): en düşük gecikmeli oda önce, ölçülemeyenler sonra

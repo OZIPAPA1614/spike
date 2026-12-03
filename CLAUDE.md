@@ -29,7 +29,9 @@ The owner writes in Turkish: reply to them in Turkish and write commit messages 
   token / kicked denied, ranked result + abandon loss, deathmatch, parkour) and region + ping matchmaking (mocked time zones, probes, English / phone UI) and
   HOST GÖÇÜ (4 browsers: host crash → successor, client + spectator reconnect, state / bots / input / notice, own-connection loss ≠ host, old host rejoins,
   ranked / XP / stats at the end; lobby + agent-select migration, join by code, deathmatch quit, host + successor crash with a planted bomb, parkour, no
-  successor → match over, English / phone overlay; host frozen ~6 s → yields and rejoins the new host as a client, short freeze changes nothing).
+  successor → match over, English / phone overlay; host frozen ~6 s → yields and rejoins the new host as a client, short freeze changes nothing) and
+  review fixes (phone scoreboards / end button at 844×390, pause-menu TELSİZ / EMOTE with a pad, English lock texts, other-tab rejoin banner,
+  casual quick match never ranked, team-only kick vote, ranked result after the match ended while away, profile download only on `pv` change).
   `--quick` skips the full matches. Needs Playwright + `/usr/bin/google-chrome`; no internet needed
   (local signalling server `tests/sigserver.py` and Firebase mock `tests/fbmock.py`).
 - Exit code 0 and `SONUÇ: SORUN YOK` = healthy. Every problem line starts with `FAIL:`.
