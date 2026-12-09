@@ -25,10 +25,11 @@ function commAng(d, p) { return { ang: isFinite(+d.ang) ? +d.ang : p.ang, pt: cl
 /* nişan ışını: duvar / zemin noktası, nişangâhın altında görünen rakip varsa o (gecikme telafisi: istemcinin gördüğü konum da denenir) */
 function pingAim(p, ang, pt) {
   const ux = Math.cos(ang), uy = Math.sin(ang), tp = Math.tan(pt), eh = eyeOf(p);
-  let d = raycast(p.x, p.y, ux, uy, PING_RANGE, eh, tp).d;
-  if (tp < -1e-4) d = Math.min(d, eh / -tp);
+  const rc0 = raycast(p.x, p.y, ux, uy, PING_RANGE, eh, tp), fox = FLR ? rc0.ox : 0, foz = FLR ? rc0.oz : 0; // iki kat (01f): ışının bittiği kat
+  let d = rc0.d;
+  if (tp < -1e-4 && !FLR) d = Math.min(d, eh / -tp);
   d = Math.max(16, d - 2);
-  const out = { x: p.x + ux * d, y: p.y + uy * d, h: clamp(eh + tp * d, 2, WALL_H), e: null };
+  const out = { x: p.x + ux * d + fox, y: p.y + uy * d, h: clamp(eh + tp * d + foz, 2, WALL_H), e: null };
   const rw = p.ctrl === 'remote' ? rewindMap(p.rt) : null;
   let best = d + PR;
   for (const e of S.players) {
@@ -84,7 +85,7 @@ function hostRadio(p, i) {
 function sprayAim(p, ang, pt) {
   const ux = Math.cos(ang), uy = Math.sin(ang), tp = Math.tan(clamp(pt, -1.2, 1.2)), eh = eyeOf(p);
   const rc = raycast(p.x, p.y, ux, uy, SPRAY_RANGE, eh, tp);
-  if (!rc.hit || rc.low) return null;
+  if (!rc.hit || rc.low || rc.fh || (FLR && rc.pt >= 0)) return null; // iki kat: zemin / tavan / öbür kat değil
   const d = rc.d, tx = rc.tx, ty = rc.ty;
   if (d < 4 || (tp < -1e-4 && eh / -tp < d)) return null; // zemine bakıyor
   const wall = (x, y) => tileAt(x, y) === T_WALL && !(x >= 0 && y >= 0 && x < MW && y < MH && tgrid[y * MW + x] > 0);

@@ -237,21 +237,22 @@ function movePlayer(p, dt, inp) {
   const l = Math.hypot(mx, my); if (l > 1) { mx /= l; my /= l; }
   if (p.st.knock > 0 || inp.use || S.phase === 'over' || p.plantT > 0 || p.defT > 0 || (S.phase === 'buy' && dmOn())) { mx = 0; my = 0; } // deathmatch geri sayımı: yerinde bekle
   // zıplama: giriş sayacı değişince ve yerdeyken (parkurda zemin, altındaki bloğun üstü olabilir)
-  const pk = !!PKMAP, g0 = pk ? pkGround(p.x, p.y) : 0;
+  const pk = !!PKMAP, fl = !pk && !!FLR, g0 = pk ? pkGround(p.x, p.y) : fl ? flGround(p.x, p.y) : 0; // iki kat (01f): rampa / bant yüksekliği
   if ((inp.jc | 0) !== (p.lastJc | 0)) {
     p.lastJc = inp.jc | 0;
-    const onG = pk ? (g0 > PK_VOID && p.jz <= g0 + 0.5 && p.jvz <= 0) : (p.jz <= 0.01 && p.jvz <= 0);
+    const onG = pk ? (g0 > PK_VOID && p.jz <= g0 + 0.5 && p.jvz <= 0) : fl ? (p.jz <= g0 + 0.5 && p.jvz <= 0) : (p.jz <= 0.01 && p.jvz <= 0);
     if (onG && canAct(p) && !inp.use && !(p.plantT > 0) && !(p.defT > 0) && S.phase !== 'over') {
       p.jvz = JUMP_V;
       if (p.ctrl === 'local' && typeof AU !== 'undefined') AU.play('jump', p.x, p.y, 0.8, true);
     }
   }
   if (pk) pkVertical(p, dt, g0);
+  else if (fl) flVertical(p, dt, g0);
   else if (p.jz > 0 || p.jvz > 0) {
     p.jz += p.jvz * dt - 0.5 * GRAV * dt * dt; p.jvz -= GRAV * dt; // kare hızından bağımsız (tam parabol)
     if (p.jz <= 0) { p.jz = 0; p.jvz = 0; if (p.ctrl === 'local' && typeof AU !== 'undefined') AU.play('land', p.x, p.y, 0.7, true); }
   }
-  const air = pk ? (p.jz > g0 + 0.5 || p.jvz > 0) : p.jz > 0.5;
+  const air = pk ? (p.jz > g0 + 0.5 || p.jvz > 0) : fl ? (p.jz > g0 + 0.5 || p.jvz > 0) : p.jz > 0.5;
   const sp = playerSpeed(p, inp), k = Math.min(1, dt * (air ? 3.5 : 18));
   p.vx += (mx * sp - p.vx) * k; p.vy += (my * sp - p.vy) * k;
   let vx = p.vx, vy = p.vy;
@@ -260,6 +261,7 @@ function movePlayer(p, dt, inp) {
   PKZ = p.jz || 0;
   moveCircle(p, vx * dt, vy * dt, PR, S.phase === 'buy' ? barrierFor(p) : null);
   PKZ = 0;
+  if (fl) { flPortal(p, true); const g1 = flGround(p.x, p.y); if (p.jz < g1 && p.jvz <= 0) p.jz = g1; } // merdiven kapısı: öbür kat · rampada yukarı
   if (pk) pkAfterMove(p, dt);
   p.spd = Math.hypot(p.x - ox, p.y - oy) / dt;
 }
@@ -323,7 +325,8 @@ function updateCombat(p, dt) {
   p.bloom = Math.max(0, p.bloom - dt * (w.bmax * 2.2 + 0.02));
   if (S.time - p.lastShot > 0.4) p.shotN = 0;
   if (p.reloadT > 0) { p.reloadT -= dt * fm; if (p.reloadT <= 0) finishReload(p); }
-  if (p.st.ovl > 0) { if (inp.fire && canAct(p)) overloadBeam(p, dt); return; }
+  if (p.st.ovl > 0) { if (inp.fire && canAct(p) && !camNoPvp(p)) overloadBeam(p, dt); return; }
+  if (CAMR && camNoPvp(p)) return; // kamera odası: ateş / kılıç yok (01e)
   if (inp.use || p.plantT > 0 || p.defT > 0 || p.rbT > 0 || !canAct(p) || S.phase === 'buy' || S.phase === 'over') return;
   if (w.melee) {
     const heavy = !!inp.alt && !inp.fire && !p.pend;
@@ -347,7 +350,7 @@ function calcSpread(p, w) {
   const mf = clamp((mv - 0.28) / 0.72, 0, 1);
   let s = base + w.move * mf + p.bloom;
   if (p.crouch) s *= 0.72;
-  if (p.jz > 3) s += 0.16; // havadayken isabet çok düşer
+  if ((FLR ? flAir(p) : p.jz) > 3) s += 0.16; // havadayken isabet çok düşer (iki katta: yerden yükseklik)
   if (p.st.concuss > 0) s += 0.26;
   return s;
 }
@@ -403,17 +406,28 @@ function traceBullet(ox, oy, a, range, team, att, wid, w, rw, pitch, eyeH, ff) {
   const tp = (pitch === undefined || pitch === null) ? null : Math.tan(pitch);
   const eh = eyeH === undefined ? EYE : eyeH;
   const rc = tp === null ? raycast(ox, oy, ux, uy, range) : raycast(ox, oy, ux, uy, range, eh, tp);
-  let end = rc.d; const solid = rc.hit, wallHit = rc.hit && !rc.low, wtx = rc.tx, wty = rc.ty;
-  let blockedBySphere = false, floorHit = false;
-  const fd = tp !== null && tp < -1e-4 ? eh / -tp : Infinity; // zemine çarpma mesafesi
+  let end = rc.d; const solid = rc.hit, wallHit = rc.hit && !rc.low && !rc.fh, wtx = rc.tx, wty = rc.ty;
+  const cpt = FLR && rc.pt >= 0 ? rc.pt : Infinity, crs = cpt < Infinity ? rc.cr.slice() : null; // iki kat (01f): merdiven kapısından öbür kata geçişler [t, ox, oz, …]
+  let blockedBySphere = false, floorHit = !!(FLR && rc.fh);
+  const fd = FLR ? Infinity : tp !== null && tp < -1e-4 ? eh / -tp : Infinity; // zemine çarpma mesafesi (iki katta ışın kendisi keser)
   if (fd < end) { end = fd; floorHit = true; }
   for (const ar of S.areas) if (ar.type === 'tsphere' && ar.team !== team) {
     const t = rayCircle(ox, oy, ux, uy, ar.x, ar.y, ar.r);
     if (t !== null && t > 0 && t < end) { end = t; blockedBySphere = true; floorHit = false; }
   }
-  const h1 = bulletHits(ox, oy, ux, uy, 0, end, team, att, wid, w, rw, tp, eh, ff, 1);
+  const h1 = bulletHits(ox, oy, ux, uy, 0, Math.min(end, cpt), team, att, wid, w, rw, tp, eh, ff, 1);
   if (h1 && h1.hit) return h1;
   let pierced = h1 ? h1.n : 0;
+  if (cpt < end) { // öbür katta (katlarda) kalan yol, parça parça
+    let sx = 0, sz = 0;
+    for (let i = 0; i < crs.length && crs[i] < end; i += 3) {
+      sx = crs[i + 1]; sz = crs[i + 2];
+      const h1b = bulletHits(ox + sx, oy, ux, uy, crs[i], i + 3 < crs.length ? Math.min(crs[i + 3], end) : end, team, att, wid, w, rw, tp, eh + sz, ff, 1);
+      if (h1b && h1b.hit) return h1b;
+      if (h1b) pierced += h1b.n;
+    }
+    return { x: ox + sx + ux * end, y: oy + uy * end, z: tp === null ? 40 : clamp(eh + sz + tp * end, 0, WALL_H), hit: pierced > 0 };
+  }
   if (wallHit && !blockedBySphere && !floorHit && wtx >= 0 && wty >= 0 && wtx < MW && wty < MH) {
     const id = tgrid[wty * MW + wtx]; if (id > 0) damageTWall(id, w ? falloff(w, end) : 8);
   }
@@ -543,6 +557,7 @@ function switchSlot(p, s) {
 function damage(t, amt, att, src, hs, quiet, bp) {
   if (!t || !t.alive || S.phase === 'buy' || S.phase === 'over' || PKMAP || (S.phase === 'end' && dmOn())) return; // deathmatch bitince sıralama donar
   if (t.prot && S.time < t.prot) return; // arena: yeniden doğuş koruması
+  if (CAMR && att && src !== 'bomb' && (camNoPvp(t) || (att !== t && camNoPvp(att)))) return; // kamera odasında PvP yok (01e)
   if (att && att.admDmg > 1 && att !== t) amt *= att.admDmg; // admin: atak gücü çarpanı
   amt = Math.round(amt); if (amt <= 0) return;
   if (S.tr) trOnDamage(t, att, hs, src); // poligon: isabet / kafa / tepki (03g)

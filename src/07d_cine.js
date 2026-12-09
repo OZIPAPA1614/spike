@@ -12,8 +12,10 @@ const INTRO_TIME = 8;
 const CINE = { on: false, t: 0, shots: null, total: 0, kind: '', last: null };
 const easeIO = t => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 function cineMatchShots() {
-  const cx = WW / 2, cz = WH / 2, big = Math.max(WW, WH);
-  const A = tc(...MAPDATA.sites.A.center), B = tc(...MAPDATA.sites.B.center), m = MAPS[CUR_MAP];
+  const vx0 = FLR ? FLR.off : 0, cx = vx0 + (WW - vx0) / 2, cz = WH / 2, big = Math.max(WW - vx0, WH); // iki kat (01f): görünen alan alt katın yeri
+  let A = tc(...MAPDATA.sites.A.center), B = tc(...MAPDATA.sites.B.center); const m = MAPS[CUR_MAP];
+  const Ah = FLR ? flVZ(A.x, 0) : 0, Bh = FLR ? flVZ(B.x, 0) : 0;
+  if (FLR) { A = { x: flVX(A.x), y: A.y }; B = { x: flVX(B.x), y: B.y }; }
   const hi = clamp(big * 0.3, 1400, 2600);
   if (typeof arOn === 'function' && arOn()) {
     const sn = arMode() === 'sn', dm = arMode() === 'dm', Z = sn && S.arena && S.arena.z ? { x: S.arena.z.x, y: S.arena.z.y } : { x: cx, y: cz };
@@ -26,9 +28,9 @@ function cineMatchShots() {
   return [
     { d: 2.3, p0: [cx - big * 0.42, hi * 1.05, cz + WH * 0.62], p1: [cx + big * 0.12, hi * 0.85, cz + WH * 0.58], l0: [cx, 0, cz - WH * 0.05], l1: [cx, 0, cz - WH * 0.1],
       title: m.name, sub: m.desc, col: PAL.white },
-    { d: 1.8, p0: [A.x - 1100, 760, A.y + 820], p1: [A.x - 260, 460, A.y + 620], l0: [A.x, 20, A.y], l1: [A.x + 80, 20, A.y],
+    { d: 1.8, p0: [A.x - 1100, 760 + Ah, A.y + 820], p1: [A.x - 260, 460 + Ah, A.y + 620], l0: [A.x, 20 + Ah, A.y], l1: [A.x + 80, 20 + Ah, A.y],
       title: 'A BÖLGESİ', sub: 'Bomba burada kurulabilir', col: PAL.gold },
-    { d: 1.8, p0: [B.x + 1100, 760, B.y + 820], p1: [B.x + 260, 460, B.y + 620], l0: [B.x, 20, B.y], l1: [B.x - 80, 20, B.y],
+    { d: 1.8, p0: [B.x + 1100, 760 + Bh, B.y + 820], p1: [B.x + 260, 460 + Bh, B.y + 620], l0: [B.x, 20 + Bh, B.y], l1: [B.x - 80, 20 + Bh, B.y],
       title: 'B BÖLGESİ', sub: 'Bomba burada kurulabilir', col: PAL.gold },
     { d: INTRO_TIME - 5.9, me: true, title: 'TAKIMLAR', col: PAL.teal }
   ];

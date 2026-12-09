@@ -38,7 +38,7 @@ function buildMinimap() {
   m.fillStyle = '#081018'; m.fillRect(0, 0, miniCv.width, miniCv.height);
   for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) {
     const t = grid[y * MW + x];
-    if (t === T_WALL) continue;
+    if (t === T_WALL || t === T_HID) continue;
     m.fillStyle = t === T_BOX ? '#3a3326' : t === T_LOW ? '#46503a' : t === T_WATER ? '#1d4f6e' : (t === T_A || t === T_B) ? '#4a4537' : t === T_ATK ? '#3b2630' : t === T_DEF ? '#1f3b3d' : '#2a3a48';
     m.fillRect(x * 4, y * 4, 4, 4);
   }
@@ -79,6 +79,7 @@ function handleEvent(ev) {
   if (PKMAP && pkOn() && pkEvent(ev, me)) return; // parkur olayları (07e)
   switch (ev.k) {
     case 'sh': {
+      if (FLR && flU(ev.x) !== flU(ev.x2)) ev = Object.assign({}, ev, { x: flVX(ev.x), z: flVZ(ev.x, ev.z || 52), x2: flVX(ev.x2), z2: flVZ(ev.x2, ev.z2 === undefined ? 40 : ev.z2) }); // iki kat: merdivenden öbür kata giden atış görünür konumla çizilir (01f)
       const w = WEAPONS[ev.w], own = ev.id === G.myId && ev.w !== 'turret';
       const vw = viewer(), fromViewer = vw && ev.id === vw.id && ev.w !== 'turret';
       // SİLAH SKİNİ: mermi rengi + arkasında bıraktığı renkli iz
@@ -266,7 +267,8 @@ function render(dt) {
   if (!S) return;
   const me = S.pmap[G.myId];
   if (!me && specOn()) specTick(dt); // izleyici: serbest kamera hareketi (08j)
-  const v = viewer();
+  camvTick(dt, me); // kamera odası: çıkış koşulları (07m)
+  const v = CAMV.on ? camvViewer(me) : viewer();
   UIS.shake = Math.max(0, UIS.shake - dt * 25);
   kcTick(dt, me); // killcam: bekleme / ilerleme (07k)
   computeTeamSeen(me);
@@ -281,7 +283,7 @@ function render(dt) {
   else { // HUD BOYUTU (08g): tuval ölçeklenir, yerleşim W/H ölçeğe bölünerek yapılır (oranlar ve ekran konumları aynı kalır)
     const k = hudScale(), W0 = W, H0 = H;
     if (k !== 1) { HUD_K = k; W = W0 / k; H = H0 / k; ctx.setTransform(HUD_DPR * k, 0, 0, HUD_DPR * k, 0, 0); }
-    try { if (KC.on) drawKillcamHUD(dt, me); else drawHUD(dt, me, v); } finally { W = W0; H = H0; HUD_K = 1; }
+    try { if (KC.on) drawKillcamHUD(dt, me); else if (CAMV.on) drawCamHUD(dt, me); else drawHUD(dt, me, v); } finally { W = W0; H = H0; HUD_K = 1; }
   }
   bombBeeps(dt); footstepSounds(dt, v);
 }
@@ -387,10 +389,11 @@ function miniDims() { const mw = IS_TOUCH ? Math.min(170, W * 0.2) : Math.min(25
 function drawMinimap(me, v) {
   const { mw, mh } = miniDims(), x0 = 14, y0 = IS_TOUCH ? tT(48) : 14;
   const full = !!UI.board; // TAB basılıyken tüm harita
-  const vw = full ? WW : Math.min(WW, 10000), vh = full ? WH : vw * mh / mw;
-  const s = full ? Math.min(mw / WW, mh / WH) : mw / vw;
   const fc = (v && v.alive) ? v : me;
-  let ox = full ? 0 : clamp((fc ? fc.x : WW / 2) - vw / 2, 0, Math.max(0, WW - vw)), oy = full ? 0 : clamp((fc ? fc.y : WH / 2) - vh / 2, 0, Math.max(0, WH - vh));
+  const [bx0, bx1] = FLR && !full ? flMiniBounds(fc ? fc.x : WW) : [0, WW]; // iki kat (01f): yalnızca bulunulan kat
+  const vw = full ? WW : Math.min(bx1 - bx0, 10000), vh = full ? WH : vw * mh / mw;
+  const s = full ? Math.min(mw / WW, mh / WH) : mw / vw;
+  let ox = full ? 0 : clamp((fc ? fc.x : WW / 2) - vw / 2, bx0, Math.max(bx0, bx1 - vw)), oy = full ? 0 : clamp((fc ? fc.y : WH / 2) - vh / 2, 0, Math.max(0, WH - vh));
   const ex = full ? (mw - WW * s) / 2 : 0, ey = full ? (mh - WH * s) / 2 : 0;
   panel(x0 - 4, y0 - 4, mw + 8, mh + 8, 0.85);
   ctx.save(); ctx.beginPath(); ctx.rect(x0, y0, mw, mh); ctx.clip();
@@ -404,6 +407,10 @@ function drawMinimap(me, v) {
   else ctx.drawImage(miniCv, ox * k, oy * k, vw * k, vh * k, x0, y0, mw, mh);
   ctx.imageSmoothingEnabled = true;
   const P = (x, y) => [x0 + ex + (x - ox) * s, y0 + ey + (y - oy) * s];
+  if (FLR) { // kat adı (TAB: iki kat yan yana)
+    if (full) { txt('ÜST KAT', P(FLR.wv * TILE / 2, 0)[0], y0 + 12, 12, PAL.gold, 'center'); txt('ALT KAT', P(FLR.off + FLR.wv * TILE / 2, 0)[0], y0 + 12, 12, PAL.gold, 'center'); }
+    else if (fc) txt(flFloorName(fc.x), x0 + mw / 2, y0 + mh - 10, 11, PAL.gold, 'center');
+  }
   ctx.fillStyle = '#6e5b41';
   for (const w of S.twalls) for (const i of w.tiles) { const [px, py] = P((i % MW) * TILE, ((i / MW) | 0) * TILE); ctx.fillRect(px, py, TILE * s, TILE * s); }
   for (const a of S.areas) {
@@ -669,7 +676,8 @@ function drawHints(me) {
   if (!h && me.alive && sideOf(me.team) === 'atk' && !me.hasBomb && sp.state === 'carried' && (S.phase === 'live' || S.phase === 'buy')) {
     const c = S.pmap[sp.carrier]; if (c && c.team === me.team && (!IS_TOUCH || padOn()) && S.phase !== 'buy') h = 'BOMBA: ' + c.name + ' · [T] İSTE';
   }
-  if (!h && me.alive && me.prot > S.time && S.phase === 'live' && dmOn()) h = 'DOĞUŞ KORUMASI'; // deathmatch: yeniden doğunca kısa koruma (03h)
+  if (!h && me.alive && me.prot > S.time && S.phase === 'live' && dmOn()) h = 'DOĞUŞ KORUMASI';
+  if (!h && camvCan(me)) h = '[F] KAMERALAR · KAMERA ODASI: ÇATIŞMA YOK'; // kamera odası (07m) // deathmatch: yeniden doğunca kısa koruma (03h)
   if (h) { ctx.font = 'bold 14px ' + FONT; const tw = ctx.measureText(kbHintFix(tl(h))).width + 30; panel(W / 2 - tw / 2, H - 140, tw, 26, 0.8); txt(h, W / 2, H - 127, 14, PAL.gold, 'center'); }
   const prog = me.plantT > 0 ? [me.plantT / PLANT_TIME, 'BOMBA KURULUYOR'] : me.defT > 0 ? [me.defT / DEFUSE_TIME, 'BOMBA İMHA EDİLİYOR'] : me.rbT > 0 ? [me.rbT / REBOOT_TIME, 'REBOOT EDİLİYOR'] : null;
   if (prog) {

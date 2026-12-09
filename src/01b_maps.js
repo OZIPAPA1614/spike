@@ -183,6 +183,16 @@ const THEMES = {
   }
 };
 
+/* İKİ KATLI PLAZA (01f): gündüz iş merkezi; alt kat kapalı (tavan), üst kat açık teras. Duvar = kat yüksekliği */
+THEMES.plaza = Object.assign({}, THEMES.merkez, {
+  pack: { wall: 'painted_concrete_02', wallTint: '#dde4ec', floor: 'concrete_tiles', crate: 'rusty_metal_03', crateTint: '#c8a070', detS: 1 / 120,
+    wallFx(c, w, h) { c.fillStyle = 'rgba(40,70,100,0.35)'; for (let x = 6; x < w; x += w / 4) c.fillRect(x, h * 0.18, w / 4 - 12, h * 0.34); c.strokeStyle = 'rgba(20,28,36,0.4)'; c.lineWidth = 3; c.strokeRect(2, 2, w - 4, h - 4); } },
+  sky: ['#3f86cf', '#d6e7f3'], fogCol: '#c8dbe9', fog: [1500, 5400], wallH: 170, amb: 0.58, dif: 0.64, lc: [1, 0.98, 0.94], light: [0.45, 0.85, 0.32],
+  trim: [0.96, 0.7, 0.16], stars: false, sun: { dir: [0.45, 0.6, -0.5], col: [1, 0.97, 0.88], size: 24 }, clouds: 8,
+  floor: { style: 'tiles', bg: '#3a3f45', floor: ['#8b9198', '#848a91'], site: ['#a19679', '#998e72'], atk: ['#946c72', '#8c646a'], def: ['#5f8d8f', '#578587'], water: '#2a6a98', low: '#6a6f75' },
+  decor: null
+});
+
 /* ---------- HARİTA TANIMLARI ----------
    Tüm haritalar büyük labirent haritalardır: tohumlu üreteçle sol yarı üretilir, sağ yarıya aynalanır
    (A ↔ B adil). Ortada doğuş odaları ve orta meydan; geri kalan alan çok yollu bağlı odalar,
@@ -223,9 +233,14 @@ const MAPS = [
       names: ['PAGODA', 'ÇAY EVİ', 'KÖPRÜ', 'BAHÇE', 'TAPINAK', 'DOJO', 'PAZAR', 'FENER'] } },
   { id: 'hurda', name: 'HURDALIK', desc: 'Paslı fabrika ve hurda yığınları · bacalar, zehirli atık havuzları', w: 128, h: 90, theme: THEMES.hurda,
     gen: { seed: 'v1', room: [11, 18], corr: [4, 6], fill: 0.39, gap: 5, loops: 0.33, dens: 28, site: [23, 17], mid: [24, 16], obs: { crate: 6, low: 3, pillar: 2 }, water: 0.15,
-      names: ['PRES', 'FIRIN', 'VİNÇ', 'DEPO', 'BANT', 'KAZAN', 'ATÖLYE', 'BACA'] } }
+      names: ['PRES', 'FIRIN', 'VİNÇ', 'DEPO', 'BANT', 'KAZAN', 'ATÖLYE', 'BACA'] } },
+  // ---- iki katlı harita (01f): iki kat üst üste; A üst katta, B alt katta; iki doğuşta da iki merdiven ----
+  { id: 'plaza', name: 'PLAZA', desc: 'İki katlı iş merkezi · A üst katta, B alt katta · doğuşlarda merdiven', w: 2 * 64 + 2, h: 84, theme: THEMES.plaza,
+    floors: { vw: 64, vh: 84, fl: 170 },
+    gen: { seed: 'v1', spawn: [26, 9], room: [10, 16], corr: [4, 5], fill: 0.38, gap: 5, loops: 0.42, dens: 32, site: [20, 15], mid: [20, 14], obs: { crate: 5, low: 3, pillar: 2 }, water: 0,
+      names: ['LOBİ', 'OFİS', 'KAFE', 'TOPLANTI', 'ARŞİV', 'SUNUCU', 'MUTFAK', 'DEPO'] } }
 ];
-for (const m of MAPS) m.build = function () { genBigMap(this); };
+for (const m of MAPS) m.build = function () { if (this.floors) genFloors(this); else genBigMap(this); };
 
 /* ---------- LABİRENT ÜRETECİ ---------- */
 function genBigMap(m) {
@@ -243,8 +258,9 @@ function genBigMap(m) {
     rooms.push(r); fillR(x, y, w, h, t, true); return r;
   };
   // anahtar alanlar
-  const defR = room(HW - 9, 2, 18, 7, T_DEF, 'def');
-  const atkR = room(HW - 9, H - 9, 18, 7, T_ATK, 'atk');
+  const [spw, sph] = P.spawn || [18, 7]; // doğuş odası (iki katlı haritada merdivenler için daha geniş)
+  const defR = room(HW - (spw >> 1), 2, spw, sph, T_DEF, 'def');
+  const atkR = room(HW - (spw >> 1), H - 2 - sph, spw, sph, T_ATK, 'atk');
   const [mw2, mh2] = P.mid || [24, 16];
   const midR = room(HW - (mw2 >> 1), midY - (mh2 >> 1), mw2, mh2, T_FLOOR, 'mid');
   const [sw, sh] = P.site;
@@ -430,7 +446,8 @@ function bfsFrom(type) {
     for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
       const nx = x + dx, ny = y + dy;
       if (solidT(nx, ny)) continue;
-      const ni = ny * MW + nx;
+      let ni = ny * MW + nx;
+      if (FLR && FLR.port[ni]) ni += FLR.port[ni]; // merdiven kapısı: öbür kat (01f)
       if (d[ni] < 0) { d[ni] = d[c] + 1; q.push(ni); }
     }
   }
@@ -505,7 +522,7 @@ function deriveMapData(m) {
 let CUR_MAP = -1, THEME = THEMES.merkez;
 /* Duvar içinde kalan bot noktalarını en yakın yürünebilir karoya taşı */
 function sanitizeMapData(D) {
-  const okT = (x, y) => x > 0 && y > 0 && x < MW - 1 && y < MH - 1 && !solidT(x, y);
+  const okT = (x, y) => x > 0 && y > 0 && x < MW - 1 && y < MH - 1 && !solidT(x, y) && !CAMMASK[y * MW + x]; // kamera odasına bot noktası konmaz
   const fix = p => {
     if (!p || okT(p[0], p[1])) return;
     for (let r = 1; r < 12; r++) for (let j = -r; j <= r; j++) for (let i = -r; i <= r; i++) {
@@ -521,7 +538,7 @@ function sanitizeMapData(D) {
    sol yarıda seçilip sağa aynalanır → her haritada 6 küre, iki takım için de adil */
 function placeHeal() {
   const dA = bfsFrom(T_ATK), dD = bfsFrom(T_DEF), HW = MW >> 1, out = [];
-  const okT = (x, y) => { if (x < 1 || y < 1 || x >= MW - 1 || y >= MH - 1) return false; const t = grid[y * MW + x]; return t === T_FLOOR || t === T_A || t === T_B; };
+  const okT = (x, y) => { if (x < 1 || y < 1 || x >= MW - 1 || y >= MH - 1 || CAMMASK[y * MW + x]) return false; const t = grid[y * MW + x]; return t === T_FLOOR || t === T_A || t === T_B; };
   const open = (x, y) => okT(x, y) && okT(x + 1, y) && okT(x - 1, y) && okT(x, y + 1) && okT(x, y - 1);
   const avoid = (MAPDATA.reboot || []).map(r => [r.tx, r.ty]).concat(MAPDATA.orbs || []);
   for (const tr of [0.38, 0.5, 0.62]) {
@@ -577,10 +594,12 @@ function loadMap(i) {
   m.build();
   // orta alan görüş kesici duvarlar
   if (m.blocks) for (const [bx, by, bw, bh] of m.blocks) for (let y = by; y < by + bh; y++) for (let x = bx; x < bx + bw; x++) grid[y * MW + x] = T_WALL;
+  camRoomCarve(m); // ortadaki bloğun içine kamera odası (01e)
   computeWallAdj();
   THEME = m.theme; WALL_H = THEME.wallH;
   MAPDATA = m.data ? m.data() : deriveMapData(m);
   sanitizeMapData(MAPDATA);
+  camRoomCams(m); // kamera odasının kameraları (01e)
   MAPDATA.reboot = (m.rbTiles || []).map(([x, y, dx, dy], i) => ({ site: i === 0 ? 'A' : 'B', tx: x, ty: y, dx, dy,
     x: (x + 0.5) * TILE, y: (y + 0.5) * TILE, ax: (x + dx + 0.5) * TILE, ay: (y + dy + 0.5) * TILE }));
   MAPDATA.heal = placeHeal();

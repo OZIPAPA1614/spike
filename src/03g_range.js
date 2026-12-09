@@ -33,12 +33,14 @@ function mapSpots() {
   if (st >= 0 && !solidT(s0[0], s0[1])) { seen[st] = 1; q.push(st); }
   for (let h = 0; h < q.length; h++) {
     const i = q[h], x = i % MW, y = (i / MW) | 0, c = tc(x, y);
-    all.push({ x: c.x, y: c.y });
-    if (!circleHits(c.x, c.y, PR + 30)) out.push({ x: c.x, y: c.y }); // 4 komşusu da boş: duvara yapışık değil
+    const flat = !FLR || (!FLR.rmp[i] && !FLR.base[i] && !FLR.port[i]); // iki kat (01f): merdiven / ortak bant değil
+    if (!CAMMASK[i] && flat) all.push({ x: c.x, y: c.y }); // kamera odasında doğuş / hedef yok (01e)
+    if (!circleHits(c.x, c.y, PR + 30) && !CAMMASK[i] && flat) out.push({ x: c.x, y: c.y }); // 4 komşusu da boş: duvara yapışık değil
     for (const [dx, dy] of DIRS8) {
       if (dx && dy) continue;
       const nx = x + dx, ny = y + dy; if (nx < 0 || ny < 0 || nx >= MW || ny >= MH) continue;
-      const j = ny * MW + nx; if (seen[j] || solidT(nx, ny)) continue;
+      if (solidT(nx, ny)) continue;
+      const j = flPortK(ny * MW + nx); if (seen[j]) continue; // merdiven kapısı: öbür kat (01f)
       seen[j] = 1; q.push(j);
     }
   }

@@ -211,6 +211,7 @@ function tbModeHidden() {
   for (const id of TB_SPEC) h[id] = 1;
   const m = modeOf(S.cfg && S.cfg.mode), sp = G.mode === 'sp';
   if (m !== 'bomb') for (const id of m === 'tr' ? ['tbUse', 'tbDrop', 'tbReq'] : ['tbQ', 'tbE', 'tbX', 'tbUse', 'tbDrop', 'tbReq']) h[id] = 1;
+  if (h.tbUse && (CAMV.on || camvCan(S.pmap[G.myId]))) delete h.tbUse; // kamera odası her modda (07m)
   if (m === 'gg' || m === 'sn' || m === 'pk' || m === 'dm') h.tbBuy = 1;
   if (m === 'dm' || m === 'tr') h.tbRadio = 1; // takım yok: telsiz yok (ping kişisel)
   if (m === 'pk') for (const id of ['tbReload', 'tbSwap', 'tbScope', 'tbWalk', 'tbPing', 'tbRadio']) h[id] = 1; // parkurda ping / telsiz yok (takım yok)

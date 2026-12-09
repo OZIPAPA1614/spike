@@ -30,16 +30,7 @@ function newAI() {
     clearSpot: null, post: null, reviveGoal: null, wander: null
   };
 }
-function makeRoundPlan() {
-  const site = Math.random() < 0.5 ? 'A' : 'B';
-  const atk = S.players.filter(p => sideOf(p.team) === 'atk'), def = S.players.filter(p => sideOf(p.team) === 'def');
-  const plan = { site, roles: {}, routes: {}, smoked: false, sonar: false, rotate: null, rotateT: 0 };
-  atk.forEach((p, i) => { plan.routes[p.id] = (i % 3 === 2) ? 'mid' : 'main'; });
-  const base = def.length === 1 ? [pick(['A', 'B'])] : def.length === 2 ? ['A', 'B'] : ['A', 'B', 'M', 'A', 'B'];
-  const roles = shuffle(base.slice(0, Math.max(1, def.length)));
-  def.forEach((p, i) => { plan.roles[p.id] = roles[i % roles.length]; });
-  return plan;
-}
+/* makeRoundPlan: her raunt farklı taktik — 05b_botplan.js */
 function knownEnemies(team, maxAge) {
   const out = [], K = S.known[team];
   for (const id in K) { const e = getP(id); if (e && e.alive && S.time - K[id].t < maxAge) out.push({ id, x: K[id].x, y: K[id].y, t: K[id].t }); }
@@ -68,7 +59,10 @@ function botUpdate(p, dt) {
       const side = sideOf(p.team), sp = pick(MAPDATA.spawns[side]); ai.wander = tc(sp[0], sp[1]);
     }
     if (Math.random() < 0.02) { const dx = ai.wander.x - p.x, dy = ai.wander.y - p.y, l = Math.hypot(dx, dy) || 1; inp.mvx = dx / l; inp.mvy = dy / l; inp.walk = true; }
-    p.ang = rotToward(p.ang, sideOf(p.team) === 'atk' ? -Math.PI / 2 : Math.PI / 2, 2 * dt);
+    // insan gibi: satın alırken etrafa bakın, arada bir zıpla
+    if (!ai.blT || S.time > ai.blT) { ai.blT = S.time + rand(0.8, 2.6); ai.bl = (sideOf(p.team) === 'atk' ? -Math.PI / 2 : Math.PI / 2) + rand(-1.3, 1.3); }
+    if (Math.random() < 0.0015 && !(p.jz > 0)) inp.jc = ((p.lastJc | 0) + 1) | 0;
+    p.ang = rotToward(p.ang, ai.bl, 2.4 * dt);
     p.pitch = 0; inp.ang = p.ang; inp.pitch = 0; return;
   }
   perceive(p, ai, D, dt);
@@ -98,6 +92,8 @@ function perceive(p, ai, D, dt) {
       ai.aimErr = (Math.random() < 0.5 ? -1 : 1) * D.err * rand(0.8, 2.2) * (p.st.concuss > 0 ? 2.5 : 1);
       rollHsOff(ai, D); ai.crouchEng = Math.random() < (D.crouch || 0);
     }
+    // yeni temas: savunan çatışmadan sonra çoğu zaman yerini değiştirir (aynı açıdan tekrar bakmaz)
+    if (S.time - ai.lastSeen > 3 && ai.hold && Math.random() < 0.45) ai.repick = S.time + rand(3, 5.5);
     ai.lastSeen = S.time; ai.lk = { x: best.x, y: best.y, t: S.time };
   } else if (ai.target && S.time - ai.lastSeen > 0.4) ai.target = null;
   ai.visNow = best;
@@ -109,12 +105,14 @@ function botThink(p, ai, D) {
   if (S.time >= ai.nextAbil) { ai.nextAbil = S.time + rand(0.7, 2.2) / D.abil; botAbilities(p, ai, D); }
   const wid = curW(p), w = WEAPONS[wid], am = p.ammo[wid];
   if (!vis && am && am.mag < w.mag * 0.45 && am.res > 0 && p.reloadT <= 0 && !(S.time - ai.lastSeen < 1.2)) startReload(p);
+  // mermisi tamamen biten silah: öbür silaha, o da boşsa kılıca geç (boş silahla dikilip beklemesin)
+  if (am && am.mag <= 0 && am.res <= 0 && p.reloadT <= 0 && p.slot !== 3) { switchSlot(p, p.slot === 1 && botHasAmmo(p, 2) ? 2 : p.slot === 2 && botHasAmmo(p, 1) ? 1 : 3); return; }
   // KILIÇ: sakin ve uzun yolda kılıçla koş (daha hızlı), tehlike sezince silaha dön
   const calm = !vis && S.time - ai.lastSeen > 2.5 && !(ai.lk && S.time - ai.lk.t < 3) && (S.phase === 'live' || S.phase === 'planted');
   const longTrip = ai.path && ai.path.length - ai.pi > 14 && !(ai.goal && (ai.goal.hold || ai.goal.use));
   if (p.slot !== 3 && calm && longTrip && p.reloadT <= 0) switchSlot(p, 3);
-  else if (p.slot === 3 && !(calm && longTrip)) switchSlot(p, p.primary ? 1 : 2);
-  else if (!vis && p.slot === 2 && p.primary && p.reloadT <= 0) switchSlot(p, 1);
+  else if (p.slot === 3 && !(calm && longTrip) && botGunSlot(p)) switchSlot(p, botGunSlot(p));
+  else if (!vis && p.slot === 2 && p.primary && p.reloadT <= 0 && botHasAmmo(p, 1)) switchSlot(p, 1);
   // takılma tespiti
   if (!ai.lastPos) ai.lastPos = { x: p.x, y: p.y, t: S.time };
   if (S.time - ai.lastPos.t > 1.2) {
@@ -178,16 +176,15 @@ function botGoal(p, ai) {
       if (near === p) return { x: sp.x, y: sp.y, key: 'spk' + (sp.x | 0) };
     }
     const site = MAPDATA.sites[plan.site];
-    if (!ai.route) ai.route = (plan.routes[p.id] === 'mid' ? site.routeMid : site.routeMain).map(w => tc(w[0], w[1]));
-    while (ai.route.length && dist(p.x, p.y, ai.route[0].x, ai.route[0].y) < 80) ai.route.shift();
+    // kişisel rota: ara nokta → bekleme noktası (takımı bekle) → giriş (05b)
+    const rg = botAtkRouteGoal(p, ai);
+    if (rg) return rg;
     if (p.hasBomb) {
-      if (ai.route.length) return { x: ai.route[0].x, y: ai.route[0].y, key: 'r' + ai.route.length };
       if (!ai.plantSpot) { const c = pick(site.plant); ai.plantSpot = tc(c[0], c[1]); }
       const d = dist(p.x, p.y, ai.plantSpot.x, ai.plantSpot.y);
       if (siteAt(p.x, p.y) === plan.site && d < 45) return { x: p.x, y: p.y, key: 'plant', use: !ai.visNow, hold: true };
       return { x: ai.plantSpot.x, y: ai.plantSpot.y, key: 'ps' };
     }
-    if (ai.route.length) return { x: ai.route[0].x, y: ai.route[0].y, key: 'r' + ai.route.length };
     if (!ai.clearSpot) { const c = pick(site.clear); ai.clearSpot = tc(c[0], c[1]); }
     const at = dist(p.x, p.y, ai.clearSpot.x, ai.clearSpot.y) < 30;
     const dc = tc(...MAPDATA.defCenter);
@@ -213,16 +210,25 @@ function botGoal(p, ai) {
   }
   let role = plan.roles[p.id] || 'A';
   if (S.time > plan.rotateT) { plan.rotate = threatSite(p.team); plan.rotateT = S.time + 1.5; }
-  if (plan.rotate && (role === 'M' || Math.random() < 0.002 || ai.holdRole === plan.rotate)) role = plan.rotate;
-  if (!ai.hold || ai.holdRole !== role) {
-    const holds = role === 'M' ? MAPDATA.midHold : MAPDATA.sites[role].hold;
-    const mates = S.players.filter(o => o.team === p.team && (plan.roles[o.id] === role)).map(o => o.id);
-    const idx = Math.max(0, mates.indexOf(p.id)) % holds.length;
-    const h = holds[(idx + (role === plan.rotate ? randi(0, 2) : 0)) % holds.length], a = tc(h[0], h[1]), l = tc(h[2], h[3]);
-    ai.hold = { x: a.x + rand(-10, 10), y: a.y + rand(-10, 10), lx: l.x, ly: l.y }; ai.holdRole = role;
+  // dönüş insan gibi gecikmeli: her bot kendi tepki süresinden sonra döner
+  if (plan.rotate && (role === 'M' || Math.random() < 0.002 || ai.holdRole === plan.rotate)) {
+    if (ai.rotFor !== plan.rotate) { ai.rotFor = plan.rotate; ai.rotAt = S.time + rand(0.4, 2.6); }
+    if (S.time >= ai.rotAt) role = plan.rotate;
+  }
+  // öne çıkıp bilgi alan savunan (05b): erken dakikalarda düşman görmediyse ileri noktada bekler
+  const pu = plan.push;
+  if (pu && pu.id === p.id && !plan.rotate && botLiveT() < pu.until && S.time - ai.lastSeen > 4 && !(ai.lk && S.time - ai.lk.t < 3)) {
+    const a = tc(pu.t[0], pu.t[1]), at0 = dist(p.x, p.y, a.x, a.y) < 34, ac = tc(...MAPDATA.atkCenter);
+    return { x: a.x, y: a.y, key: 'push', look: { x: ac.x, y: ac.y }, hold: at0 };
+  }
+  // çatışmadan sonra yer değiştir; uzun süre bir şey olmazsa bazen başka açıya geç
+  const repick = ai.hold && ai.holdRole === role && !ai.visNow && ((ai.repick && S.time > ai.repick) || (S.time - (ai.holdT || 0) > (ai.holdLen || (ai.holdLen = rand(28, 55))) && S.time - ai.lastSeen > 8));
+  if (!ai.hold || ai.holdRole !== role || repick) {
+    if (repick) { ai.repick = 0; ai.holdLen = Math.random() < 0.55 ? 1e9 : rand(25, 45); }
+    botPickHold(p, ai, role, role === plan.rotate);
   }
   const at = dist(p.x, p.y, ai.hold.x, ai.hold.y) < 30;
-  return { x: ai.hold.x, y: ai.hold.y, key: 'h' + role + (ai.hold.x | 0), look: { x: ai.hold.lx, y: ai.hold.ly }, hold: at };
+  return { x: ai.hold.x, y: ai.hold.y, key: 'h' + role + (ai.hold.x | 0), look: { x: ai.hold.lx, y: ai.hold.ly }, hold: at, sneak: !at && S.time - ai.lastSeen < 10 && dist(p.x, p.y, ai.hold.x, ai.hold.y) < 600 };
 }
 
 /* REBOOT görevleri: elindeki kartı istasyona götür, yakındaki takım kartını al */
@@ -268,11 +274,11 @@ function followPath(p, ai, inp) {
   if (!ai.path || ai.pi >= ai.path.length) return false;
   if (ai.pi < ai.path.length - 1) {
     const nx = ai.path[ai.pi + 1];
-    if (walkLine(p.x, p.y, nx.x, nx.y, PR + 1)) ai.pi++;
+    if (!(FLR && flShift(p.x, nx.x)) && walkLine(p.x, p.y, nx.x, nx.y, PR + 1)) ai.pi++;
   }
   let wp = ai.path[ai.pi];
-  if (dist(p.x, p.y, wp.x, wp.y) < 14) { ai.pi++; if (ai.pi >= ai.path.length) return false; wp = ai.path[ai.pi]; }
-  const dx = wp.x - p.x, dy = wp.y - p.y, l = Math.hypot(dx, dy) || 1;
+  if (dist(p.x, p.y, flApp(p.x, wp.x), wp.y) < 14) { ai.pi++; if (ai.pi >= ai.path.length) return false; wp = ai.path[ai.pi]; }
+  const dx = flApp(p.x, wp.x) - p.x, dy = wp.y - p.y, l = Math.hypot(dx, dy) || 1; // iki kat (01f): öbür kattaki nokta, merdiven kapısının ötesi
   inp.mvx = dx / l; inp.mvy = dy / l;
   if (ai.stuck > 0) { inp.mvx += rand(-0.6, 0.6); inp.mvy += rand(-0.6, 0.6); }
   return true;
@@ -293,13 +299,20 @@ function findCover(p, e) {
 }
 
 function botAct(p, ai, D, dt) {
-  const inp = p.input, t = ai.visNow, wid = curW(p), w = WEAPONS[wid];
+  const inp = p.input, wid = curW(p), w = WEAPONS[wid];
+  let t = ai.visNow;
+  if (t && FLR && flShift(p.x, t.x)) t = Object.assign(Object.create(t), { x: t.x + flShift(p.x, t.x), jz: (t.jz || 0) + flShiftZ(p.x, t.x) }); // iki kat (01f): merdivenin öbür ucundaki rakip
   const gg = ai.goal;
   if (gg && gg.force && gg.use && dist(p.x, p.y, S.bomb.x, S.bomb.y) < 50) { inp.use = true; inp.crouch = true; return; }
   if (t && w.melee) {
     // kılıç eldeyken düşman: yakınsa sapla, değilse silaha geç
-    const d0 = dist(p.x, p.y, t.x, t.y);
-    if (d0 > swordStats(p).reach + PR + 30 || ai.reactT > 0.15) { switchSlot(p, p.primary ? 1 : 2); }
+    const d0 = dist(p.x, p.y, t.x, t.y), gs = botGunSlot(p);
+    if ((d0 > swordStats(p).reach + PR + 30 || ai.reactT > 0.15) && gs) { switchSlot(p, gs); }
+    else if (!gs && d0 > swordStats(p).reach + PR + 30) { // mermi yok: kılıçla yaklaş ya da hedefine yürü
+      const a0 = Math.atan2(t.y - p.y, t.x - p.x); p.ang = rotToward(p.ang, a0, D.turn * dt);
+      if (d0 < 650) moveToward(p, inp, t.x, t.y); else followPath(p, ai, inp);
+      return;
+    }
     else {
       const a0 = Math.atan2(t.y - p.y, t.x - p.x); p.ang = rotToward(p.ang, a0, D.turn * dt);
       moveToward(p, inp, t.x, t.y);
@@ -320,7 +333,7 @@ function botAct(p, ai, D, dt) {
     const myEye = eyeOf(p), tLift = t.st.knock > 0 ? KNOCK_LIFT : 0;
     const tLift2 = tLift + (t.jz || 0);
     let aimH = (t.crouch ? D.aimC - 23 : D.aimC) + ai.hsOff * (t.crouch ? 0.72 : 1) + tLift2;
-    if (!losClear(p.x, p.y, t.x, t.y, true, myEye, (t.crouch ? 26 : 42) + tLift2)) aimH = (t.crouch ? 40 : 54) + tLift2 + Math.min(ai.hsOff, 12) * 0.5;
+    if (!losClear(p.x, p.y, ai.visNow.x, ai.visNow.y, true, myEye, (t.crouch ? 26 : 42) + tLift + (ai.visNow.jz || 0))) aimH = (t.crouch ? 40 : 54) + tLift2 + Math.min(ai.hsOff, 12) * 0.5;
     p.pitch = rotToward(p.pitch || 0, Math.atan2(aimH - myEye, Math.max(d, 1)) + ai.aimErr * 0.15, D.turn * dt);
     const aimed = Math.abs(angDiff(p.ang, desired)) < 0.05 + 12 / Math.max(d, 1);
     if (p.st.ovl > 0) {
@@ -348,6 +361,8 @@ function botAct(p, ai, D, dt) {
         const c = findCover(p, t);
         if (c) { ai.cover = c; ai.retreatT = S.time + 1.7; }
       }
+      // çok uzaktaki hedef için olduğu yerde dikilme: hedefine doğru yürümeye devam et (keskin nişancı hariç)
+      if (d > 1300 && !w.scope && !(gg && gg.hold)) { followPath(p, ai, inp); if (S.cfg.diff !== 'kolay') inp.walk = true; }
       if (d < 420 && !w.scope) {
         ai.strafeT -= dt;
         if (ai.strafeT <= 0) { ai.strafe *= -1; ai.strafeT = rand(0.22, 0.6); }
@@ -357,7 +372,7 @@ function botAct(p, ai, D, dt) {
         if (S.cfg.diff !== 'kolay' && (p.fireCD <= 0.03 || !w.auto)) inp.walk = true;
       }
     }
-    if (ai.crouchEng && d > 380 && !inp.mvx && !inp.mvy && !(ai.retreatT > S.time) && losClear(p.x, p.y, t.x, t.y, true, EYE_C, aimH)) inp.crouch = true;
+    if (ai.crouchEng && d > 380 && !inp.mvx && !inp.mvy && !(ai.retreatT > S.time) && losClear(p.x, p.y, ai.visNow.x, ai.visNow.y, true, EYE_C, aimH - (FLR ? flShiftZ(p.x, ai.visNow.x) : 0))) inp.crouch = true;
     return;
   }
   ai.pauseT = 0;
@@ -367,10 +382,17 @@ function botAct(p, ai, D, dt) {
   const lkRecent = ai.lk && S.time - ai.lk.t < 3.5;
   const g = ai.goal;
   const moving = followPath(p, ai, inp);
-  if (lkRecent) desired = Math.atan2(ai.lk.y - p.y, ai.lk.x - p.x);
-  else if (g && g.look && (g.hold || !moving)) desired = Math.atan2(g.look.y - p.y, g.look.x - p.x);
-  else if (moving) desired = Math.atan2(inp.mvy, inp.mvx);
+  if (lkRecent) desired = Math.atan2(ai.lk.y - p.y, flApp(p.x, ai.lk.x) - p.x);
+  else if (g && g.look && (g.hold || !moving)) {
+    desired = Math.atan2(g.look.y - p.y, flApp(p.x, g.look.x) - p.x);
+    // beklerken insan gibi açıyı hafifçe tara
+    if (g.hold && !moving) { if (ai.swP === undefined) { ai.swP = rand(0, TAU); ai.swF = rand(0.45, 0.9); } desired += Math.sin(S.time * ai.swF + ai.swP) * 0.24; }
+  }
+  else if (moving) { const ma = Math.atan2(inp.mvy, inp.mvx), gl = botGlance(p, ai, ma); desired = gl === null ? ma : gl; }
   if (desired !== null) p.ang = rotToward(p.ang, desired, D.turn * 0.55 * dt);
+  // sinsi yaklaşma (bekleme noktasına / tutuşa giderken) ve önündeki arkadaşa yapışmama: yürü
+  if (moving && g && g.sneak && S.cfg.diff !== 'kolay') inp.walk = true;
+  if (moving && botCrowded(p, inp.mvx, inp.mvy)) inp.walk = true;
   if (g && g.use) { inp.use = true; inp.mvx = 0; inp.mvy = 0; inp.crouch = true; }
   if (g && g.hold && !moving && g.look) {
     const la = Math.atan2(g.look.y - p.y, g.look.x - p.x);
@@ -381,7 +403,7 @@ function botAct(p, ai, D, dt) {
   if (w.scope && g && g.hold) inp.alt = true;
 }
 function moveToward(p, inp, x, y) {
-  const dx = x - p.x, dy = y - p.y, l = Math.hypot(dx, dy);
+  const dx = flApp(p.x, x) - p.x, dy = y - p.y, l = Math.hypot(dx, dy);
   if (l < 8) return;
   inp.mvx = dx / l; inp.mvy = dy / l;
 }

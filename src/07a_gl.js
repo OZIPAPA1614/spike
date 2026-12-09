@@ -135,11 +135,20 @@ function gquad(g, p0, p1, p2, p3, n, c0, c1, uv) {
    (fogCull) hiç çizilmez. Görüntü aynı kalır, ekran kartının işi 2-4 kat azalır. */
 /* değer: parçanın bu mesafeden uzaktaysa hiç çizilmediği mesafe (0 = yalnızca görüş alanı kontrolü).
    Süs eşyaları (fıçı, sandık, lamba…) oyunu etkilemez; 2600 birimden (~32 karo) uzakta birkaç piksel kalırlar. */
-const CHUNKED = { floor: 0, walls: 0, trim: 0, crates: 0, lows: 0, water: 0, props: 2600, decor: 0, decorEm: 0 };
+/* iki katlı haritada sim koordinatıyla kurulan dünya meshleri: üst kat üçgenleri görünür konuma taşınır (01f) */
+const FL_MESH = { floor: 1, walls: 1, trim: 1, crates: 1, lows: 1, water: 1, props: 1, decor: 1, decorEm: 1 };
+function flMeshShift(V) {
+  for (let i = 0; i < V.length; i += 33) {
+    if ((V[i] + V[i + 11] + V[i + 22]) / 3 >= FLR.split) continue;
+    for (let j = 0; j < 33; j += 11) { V[i + j] += FLR.off; V[i + j + 1] += FLR.fl; }
+  }
+}
+const CHUNKED = { floor: 0, walls: 0, trim: 0, crates: 0, lows: 0, water: 0, props: 2600, decor: 0, decorEm: 0, houses: 0, housesEm: 0 };
 function mkMesh(name, g) {
   const gl = GLX.gl, old = GLX.meshes[name];
   if (old) { try { if (old.b) gl.deleteBuffer(old.b); if (old.ch) for (const c of old.ch) gl.deleteBuffer(c.b); } catch (e) { } }
   if (!g.v.length) { delete GLX.meshes[name]; return; }
+  if (FLR && FL_MESH[name]) flMeshShift(g.v); // iki kat (01f)
   if (g.v.length < 200000) GLX.prim[name] = g.v; else delete GLX.prim[name]; // büyük dünya meshlerini bellekte tutma
   const nv = g.v.length / 11;
   if (name in CHUNKED && nv > 6000 && typeof WW === 'number' && WW > 0) {
@@ -286,6 +295,14 @@ function buildPrimitives() {
   g = GB(); const PB = [[-h, -h, -h], [h, -h, -h], [h, -h, h], [-h, -h, h]];
   for (let i = 0; i < 4; i++) { const a = PB[i], b = PB[(i + 1) % 4], n = [(a[0] + b[0]), 0.5, (a[2] + b[2])]; gv(g, ...a, ...n, [1, 1, 1], 0, 0); gv(g, ...b, ...n, [1, 1, 1], 1, 0); gv(g, 0, h, 0, ...n, [1, 1, 1], 0.5, 1); }
   mkMesh('pyr', g);
+  // üçgen prizma (beşik çatı): taban y -0.5, mahya y +0.5 (x = 0), z ekseni boyunca uzanır
+  g = GB();
+  { const W = [1, 1, 1], sl = Math.SQRT1_2;
+    gquad(g, [-h, -h, h], [0, h, h], [0, h, -h], [-h, -h, -h], [-sl, sl, 0], W, W, [0, 0, 1, 0, 1, 1, 0, 1]);
+    gquad(g, [0, h, h], [h, -h, h], [h, -h, -h], [0, h, -h], [sl, sl, 0], W, W, [0, 0, 1, 0, 1, 1, 0, 1]);
+    gv(g, -h, -h, h, 0, 0, 1, W, 0, 0); gv(g, h, -h, h, 0, 0, 1, W, 1, 0); gv(g, 0, h, h, 0, 0, 1, W, 0.5, 1);
+    gv(g, h, -h, -h, 0, 0, -1, W, 0, 0); gv(g, -h, -h, -h, 0, 0, -1, W, 1, 0); gv(g, 0, h, -h, 0, 0, -1, W, 0.5, 1); }
+  mkMesh('prism', g);
 }
 /* Bir ilkel şekli dönüştürüp toplu (statik) geometriye ekle — dekor tek çizim çağrısında */
 /* cell: dekor doku atlasındaki hücre (4×4); verilirse UV'ler o hücreye eşlenir */
@@ -484,6 +501,7 @@ function poolItem() {
 }
 /* QR: dönüş matrisi R ile; (x, y=yükseklik, z=2D y) */
 function QR(mesh, x, y, z, R, sx, sy, sz, col, o) {
+  if (FLR && GLX.flx && x < FLR.split && (x !== 0 || z !== 0) && !(o && (o.vm || o.sky))) { x += FLR.off; y += FLR.fl; } // iki kat (01f): üst kat alt katın üstünde görünür (statik dünya meshleri (0,0,0) zaten taşındı)
   const it = poolItem(), M = it.M;
   M[0] = R[0] * sx; M[1] = R[1] * sx; M[2] = R[2] * sx; M[3] = 0;
   M[4] = R[3] * sy; M[5] = R[4] * sy; M[6] = R[5] * sy; M[7] = 0;
@@ -586,6 +604,7 @@ function glFlushViewmodel(aspect) {
 }
 /* Dünya noktasını ekran pikseline çevir (HUD etiketleri için) */
 function worldToScreen(x, h, y) {
+  if (FLR && x < FLR.split) { x += FLR.off; h += FLR.fl; } // üst kat (01f)
   const m = GLX.vp;
   const cx = m[0] * x + m[4] * h + m[8] * y + m[12], cy = m[1] * x + m[5] * h + m[9] * y + m[13], cw = m[3] * x + m[7] * h + m[11] * y + m[15];
   if (cw <= 1) return null;

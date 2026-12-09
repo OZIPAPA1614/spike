@@ -271,6 +271,31 @@ try:
         if r['n'] < 30 or r['cv'] != r['n'] or r['tex'] != r['n'] or r['uniq'] < r['n'] - 2 or r['lost']: fail(f'silah desenleri üretilemedi / çizilemedi {r}')
         elif len(errs) == before: ok(f"silah desenleri: {r['n']} desenli skin dokusuyla çizildi")
     except Exception as e: fail('silah desenleri: ' + str(e)[:300])
+    # ---------- 3f) KAMERA ODASI: her haritada ortak oda (doğuştan ulaşılır) + kameralar · içeride PvP yok · [F] kamera ekranı ----------
+    before = len(errs)
+    try:
+        r = M.evaluate("""() => { const out = []; for (let i = 0; i < MAPS.length; i++) { loadMap(i); let reach = false;
+              if (CAMR) { const d = bfsFrom(T_ATK); reach = d[CAMR.y0 * MW + CAMR.x0] >= 0 && d[CAMR.y1 * MW + CAMR.x1] >= 0; }
+              out.push([MAPS[i].id, !!CAMR, CAMR ? CAMR.cams.length : 0, reach]); } return out; }""")
+        bad = [x for x in r if not x[1] or x[2] < 5 or not x[3]]
+        if bad: fail(f'kamera odası yok / kamerası eksik / ulaşılamıyor: {bad}')
+        M.evaluate("""() => { const roster=[{id:'h',name:'Ben',team:0,agent:'vex'},{id:'y0',name:'Bot',team:1,agent:'volt',bot:true}];
+            NET.mode='off'; G.myId='h'; launchGame(roster, {teamSize:1, fill:false, diff:'normal', map:0}); CINE.on=false; G.paused=true; S.phase='live'; S.phaseT=80;
+            const me = S.pmap.h, c = tc((CAMR.x0 + CAMR.x1) / 2, CAMR.y1); me.x = c.x; me.y = c.y; me.hasBomb = false; render(1/60); }""")
+        M.keyboard.press('KeyF'); M.wait_for_timeout(120)
+        c1 = M.evaluate("() => { render(1/60); return [CAMV.on, CAMV.i, camNoPvp(S.pmap.h), CAMR.cams.length]; }")
+        M.keyboard.press('KeyD'); M.wait_for_timeout(80)
+        c2 = M.evaluate("() => { render(1/60); return CAMV.i; }")
+        M.keyboard.press('Escape'); M.wait_for_timeout(80)
+        c3 = M.evaluate("() => CAMV.on")
+        pv = M.evaluate("""() => { const me = S.pmap.h, b = S.pmap.y0; S.phase = 'live'; b.alive = true; b.hp = 100; b.x = me.x - 3 * TILE; b.y = me.y; me.hp = 100;
+            damage(me, 40, b, 'vandal'); damage(b, 40, me, 'vandal'); const in1 = [me.hp, b.hp, useAbility(me, 'q', { x: me.x + 200, y: me.y })];
+            const mag = me.ammo.classic.mag; me.input.fp = (me.input.fp + 1) | 0; G.paused = false; for (let i = 0; i < 20; i++) hostTick(SIM_DT); G.paused = true;
+            me.x = (CAMR.x0 - 3) * TILE; damage(me, 10, b, 'vandal'); return in1.concat([mag - me.ammo.classic.mag, me.hp]); }""")
+        if c1[0] is not True or not c1[2] or c2 != (c1[1] + 1) % c1[3] or c3: fail(f'kamera ekranı açılmadı / kamera değişmedi / ESC ile kapanmadı {c1} {c2} {c3}')
+        elif pv != [100, 100, False, 0, 90]: fail(f'kamera odasında PvP yasağı bozuk (can, rakip can, yetenek, atılan mermi, dışarıda can) {pv}')
+        elif len(errs) == before: ok(f"kamera odası: {len(r)} haritada oda + {min(x[2] for x in r)}–{max(x[2] for x in r)} kamera, doğuştan ulaşılıyor · [F] kamera ekranı, kamera değiştirme, ESC · içeride hasar / ateş / yetenek yok, dışarıda var")
+    except Exception as e: fail('kamera odası: ' + str(e)[:300])
     report_errs(errs, 'menü + bot maçları')
     ctx.close()
 
@@ -357,6 +382,7 @@ try:
         if kb != ['KeyI', 'KeyR', 'Space', 'key:.', True, True]: fail(f'tuş atama: atama / yer değiştirme / ESC iptal bozuk {kb}')
         K1.click('#btnSetBack'); K1.wait_for_timeout(200)
         sp_go(K1, 'bomb')
+        K1.evaluate("() => { for (const p of S.players) if (p.isBot) { p.ctrl = 'remote'; p.ai = null; } }") # botlar yanından geçip itmesin (yalnızca tuşlar ölçülür)
         p0 = K1.evaluate("() => [S.pmap.h.x, S.pmap.h.y]")
         K1.keyboard.down('KeyW'); K1.wait_for_timeout(500); K1.keyboard.up('KeyW'); K1.wait_for_timeout(150)
         p1 = K1.evaluate("() => [S.pmap.h.x, S.pmap.h.y]")
@@ -2922,6 +2948,63 @@ try:
         else: ok('SERBEST içerik: odaya girerken host ve misafirin özel NPC resim + sesleri karşılıklı iniyor, maçta ikisi de görünüyor')
     except Exception as e: fail('İÇERİK: ' + str(e)[:300])
     report_errs(errs, 'içerik paylaşımı')
+    ch.close(); cc.close()
+
+    # ---------- 8) İKİ KATLI HARİTA (PLAZA): A üst katta, B alt katta, iki doğuşta merdivenler; kat geçişi, katlar arası görüş / mermi,
+    #             tavan + basamak çizimi, katına göre mini harita · 2 tarayıcı: istemci merdivenden çıkar, host onu üst katta görür ----------
+    errs = []
+    ch = b.new_context(viewport={'width': 900, 'height': 520}); cc = b.new_context(viewport={'width': 900, 'height': 520})
+    try:
+        H = page(ch, 'KAT-HOST', errs, 'KatHost'); C = page(cc, 'KAT-İST', errs, 'KatKonuk')
+        mi = H.evaluate("() => MAPS.findIndex(m => !!m.floors)")
+        st = H.evaluate(f"""() => {{ loadMap({mi}); const dA = bfsFrom(T_ATK), dD = bfsFrom(T_DEF), k = p => p[1] * MW + p[0], A = MAPDATA.sites.A.center, B = MAPDATA.sites.B.center;
+            const sp = MAPDATA.spawns.atk.concat(MAPDATA.spawns.def).map(p => flU(tc(...p).x));
+            return [!!FLR, FLR ? FLR.towers.length : 0, flU(tc(...A).x), !flU(tc(...B).x), dA[k(A)] > 0 && dA[k(B)] > 0 && dD[k(A)] > 0 && dD[k(B)] > 0, sp.some(u => u) && sp.some(u => !u), !!CAMR && CAMR.cams.length >= 5]; }}""")
+        if st != [True, 4, True, True, True, True, True]: fail(f'İKİ KAT: harita yapısı (katlar, 4 merdiven, A üstte, B altta, iki site de iki doğuştan ulaşılır, iki katta doğuş, kamera odası) bozuk {st}')
+        # tek oyunculu: merdivenden yürüyerek üst kata çık, katlar arası görüş + mermi, çizim
+        r = H.evaluate(f"""() => {{ const roster=[{{id:'h',name:'Ben',team:0,agent:'vex'}},{{id:'y0',name:'Bot',team:1,agent:'volt',bot:true}}];
+            NET.mode='off'; G.myId='h'; launchGame(roster, {{teamSize:1, fill:false, diff:'normal', map:{mi}}}); CINE.on=false; G.paused=true; S.phase='live'; S.phaseT=120;
+            const me = S.pmap.h, c = S.pmap.y0, tw = FLR.towers[0], out = {{}};
+            c.ctrl = 'remote'; c.ai = null; c.x = 1e3; c.y = WH - 2 * TILE;
+            me.x = (tw.xb - tw.dir + FLR.ox + 0.5) * TILE; me.y = (tw.rows[0] + 1) * TILE; me.jz = 0;
+            let zmax = 0; for (let i = 0; i < 260 && !flU(me.x); i++) {{ movePlayer(me, SIM_DT, {{ mvx: tw.dir, mvy: 0, walk: false, jc: me.lastJc }}); zmax = Math.max(zmax, me.jz); }}
+            out.up = [flU(me.x), Math.round(zmax), Math.round(me.jz)];
+            for (let i = 0; i < 260 && flU(me.x); i++) movePlayer(me, SIM_DT, {{ mvx: -tw.dir, mvy: 0, walk: false, jc: me.lastJc }});
+            out.down = [flU(me.x), Math.round(me.jz)];
+            me.x = (tw.xb + FLR.ox + 0.5) * TILE; me.jz = flGround(me.x, me.y); c.x = (tw.xb + 8 * tw.dir + 0.5) * TILE; c.y = me.y; c.jz = 0; c.hp = 100; c.alive = true;
+            const dx = c.x + flShift(me.x, c.x) - me.x, ang = Math.atan2(0, dx), pitch = Math.atan2(eyeOf(c) + flShiftZ(me.x, c.x) - 20 - eyeOf(me), Math.abs(dx));
+            out.see = [visibleFPS(me, c), visibleFPS(c, me)];
+            const res = traceBullet(me.x, me.y, ang, 3000, me.team, me, 'vandal', WEAPONS.vandal, null, pitch, eyeOf(me), false);
+            out.shot = [res.hit, c.hp < 100, flU(res.x)];
+            c.x = tc(...MAPDATA.sites.A.center).x; c.y = tc(...MAPDATA.sites.A.center).y; out.ceil = visibleFPS(me, c); // tavan / kat görüşü kesiyor
+            for (const [x, y, z] of [[me.x, me.y, 0], [c.x, c.y, 0]]) {{ me.x = x; me.y = y; me.jz = z; LOOK.pitch = 0.3; render(1/60); }}
+            UI.board = true; render(1/60); UI.board = false;
+            out.mesh = [!!GLX.meshes.flceil, !!GLX.meshes.flstairs, GLX.gl.isContextLost()]; return out; }}""")
+        if r['up'][0] is not True or r['up'][1] < 150 or r['down'][0] is not False or r['down'][1] > 150: fail(f'İKİ KAT: merdivenden çıkış / iniş (kat geçişi, rampa yüksekliği) bozuk {r}')
+        elif r['see'] != [True, True] or r['shot'] != [True, True, True] or r['ceil']: fail(f'İKİ KAT: merdivenden katlar arası görüş / mermi ya da tavanın görüşü kesmesi bozuk {r}')
+        elif r['mesh'] != [True, True, False]: fail(f'İKİ KAT: tavan / merdiven çizimi {r}')
+        # iki tarayıcı: istemci merdivenden yürüyerek üst kata çıkar; host onu üst katta görür
+        H.goto(URL); H.wait_for_timeout(900)
+        H.click('#btnPlay'); H.click('#btnHost')
+        if not until(H, "() => UI.screen==='scr-lobby' && (document.getElementById('lbCode').textContent||'').replace(/-/g,'').length>=5", 60): raise Exception('oda açılamadı')
+        code = H.inner_text('#lbCode')
+        C.click('#btnPlay'); C.click('#btnJoin'); C.fill('#inCode', code); C.click('#btnConnect')
+        if not until(C, "() => UI.screen==='scr-lobby'", 80): raise Exception('istemci katılamadı')
+        H.select_option('#lbMap', str(mi)); H.select_option('#lbSize', '2'); H.wait_for_timeout(500)
+        H.click('#btnLobbyStart'); until(H, "() => !!NET.sel", 40)
+        H.evaluate("() => { const s = NET.sel; if (s && s.ph === 'ban') banFinish(); const t = NET.sel, free = AGENT_IDS.filter(a => !(t.bans || []).includes(a)); t.players.forEach((p, i) => { t.picks[p.id] = free[i]; t.locks[p.id] = true; }); selBroadcast(); }")
+        if not until(C, "() => !!(G.running && S && FLR)", 80): raise Exception('iki katlı maç istemcide başlamadı')
+        cid = C.evaluate("() => G.myId")
+        H.evaluate("() => { cineStop(false); S.phase = 'live'; S.phaseT = 150; for (const p of S.players) if (p.isBot) { p.ctrl = 'remote'; p.ai = null; } }")
+        C.evaluate("() => { cineStop(false); if (UI.pauseOpen) togglePause(false); const me = S.pmap[G.myId], tw = FLR.towers[0]; me.x = (tw.xb - tw.dir + FLR.ox + 0.5) * TILE; me.y = (tw.rows[0] + 1) * TILE; me.jz = 0; LOOK.yaw = tw.dir > 0 ? 0 : Math.PI; LOOK.pitch = 0; TOUCH.jy = -1; }")
+        up = until(C, "() => flU(S.pmap[G.myId].x)", 40, 150)
+        C.evaluate("() => { TOUCH.jy = 0; }")
+        hs = until(H, f"() => flU(S.pmap['{cid}'].x) && Math.abs(S.pmap['{cid}'].jz) < 30", 20)
+        for X in (H, C): X.evaluate("() => render(1/60)")
+        if not up or not hs: fail(f'İKİ KAT (çok oyunculu): istemci merdivenden üst kata geçemedi {up} / host onu üst katta görmüyor {hs}')
+        elif len(errs) == 0: ok(f"İKİ KAT (PLAZA): A üst katta, B alt katta, 4 merdiven, iki katta doğuş · merdivenden çıkış (rampa {r['up'][1]}) ve iniş, kat geçişi · merdivenden katlar arası görüş + mermi, tavan görüşü keser · tavan / basamak çizimi, mini harita · 2 tarayıcıda istemci üst kata çıktı, host gördü")
+    except Exception as e: fail('İKİ KAT: ' + str(e)[:300])
+    report_errs(errs, 'iki katlı harita')
     ch.close(); cc.close()
     b.close()
 finally:

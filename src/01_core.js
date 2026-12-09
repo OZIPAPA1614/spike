@@ -79,6 +79,8 @@ function setMapSize(w, h) {
   MW = w; MH = h; WW = MW * TILE; WH = MH * TILE;
   grid = new Uint8Array(MW * MH); tgrid = new Int32Array(MW * MH); wallAdj = new Uint8Array(MW * MH); pkBroken = new Uint8Array(MW * MH);
   AS_g = new Float32Array(MW * MH); AS_came = new Int32Array(MW * MH); AS_closed = new Uint8Array(MW * MH);
+  CAMR = null; CAMMASK = new Uint8Array(MW * MH); // kamera odası (01e) loadMap'te yeniden oyulur
+  FLR = null; // iki katlı harita (01f): genFloors yeniden kurar
 }
 function carve(x, y, w, h, t) { for (let j = y; j < y + h; j++) for (let i = x; i < x + w; i++) if (i >= 0 && j >= 0 && i < MW && j < MH) grid[j * MW + i] = (t === undefined ? T_FLOOR : t); }
 function carveSym(x, y, w, h, t, t2) { carve(x, y, w, h, t); carve(MW - x - w, y, w, h, t2 === undefined ? t : t2); }
@@ -91,11 +93,12 @@ function computeWallAdj() {
   }
 }
 function tileAt(tx, ty) { return (tx < 0 || ty < 0 || tx >= MW || ty >= MH) ? T_WALL : grid[ty * MW + tx]; }
-function baseSolid(tx, ty) { const t = tileAt(tx, ty); return t === T_WALL || t === T_BOX || t === T_LOW; }
+function baseSolid(tx, ty) { const t = tileAt(tx, ty); return t === T_WALL || t === T_BOX || t === T_LOW || t === T_HID; }
 /* Hareket için katı mı? (duvar, kasa, alçak siper, su, geçici duvar) */
 function solidT(tx, ty) {
   if (tx < 0 || ty < 0 || tx >= MW || ty >= MH) return true;
   const i = ty * MW + tx, t = grid[i];
+  if (t === T_HID) return true; // merdiven boşluğu (01f)
   if (t >= T_PIT) { // parkur: boşluk geçilir (düşülür), bloklar yalnızca üstlerinden alçaktaysan engeldir
     if (t === T_BREAK) return !pkBroken[i];
     const h = PK_TOP[t]; return h !== undefined && PKZ < h - PK_STEP;
@@ -108,7 +111,7 @@ function rayKind(tx, ty) {
   const i = ty * MW + tx;
   if (tgrid[i] > 0) return 1;
   const t = grid[i];
-  return (t === T_WALL || t === T_BOX) ? 1 : t === T_LOW ? 2 : 0;
+  return (t === T_WALL || t === T_BOX || t === T_HID) ? 1 : t === T_LOW ? 2 : 0;
 }
 function solidAt(x, y) { return solidT(Math.floor(x / TILE), Math.floor(y / TILE)); }
 function rayBlockAt(x, y) { return rayKind(Math.floor(x / TILE), Math.floor(y / TILE)) === 1; }
@@ -149,26 +152,33 @@ function merkezData() {
 
 /* ---------- IŞIN İZLEME (DDA) ----------
    h0/slope verilirse ışının yüksekliği izlenir: alçak siperin (LOW_H) üstünden geçebilir */
-const RC = { d: 0, hit: false, tx: 0, ty: 0, low: false };
+const RC = { d: 0, hit: false, tx: 0, ty: 0, low: false, ox: 0, oz: 0, pt: -1, fh: false, cr: [] }; // cr: kat geçişleri [t, ox, oz, …] (01f)
 function raycast(x, y, ux, uy, maxD, h0, slope) {
   let tx = Math.floor(x / TILE), ty = Math.floor(y / TILE);
-  RC.hit = false; RC.low = false; RC.tx = tx; RC.ty = ty;
+  RC.hit = false; RC.low = false; RC.tx = tx; RC.ty = ty; RC.ox = 0; RC.oz = 0; RC.pt = -1; RC.fh = false; RC.cr.length = 0;
   if (rayKind(tx, ty) === 1) { RC.d = 0; RC.hit = true; return RC; }
   const hasH = h0 !== undefined && h0 !== null, sl = slope || 0;
   const sx = ux > 0 ? 1 : -1, sy = uy > 0 ? 1 : -1;
   const dX = ux !== 0 ? Math.abs(TILE / ux) : Infinity, dY = uy !== 0 ? Math.abs(TILE / uy) : Infinity;
   let mX = ux > 0 ? ((tx + 1) * TILE - x) / ux : ux < 0 ? (tx * TILE - x) / ux : Infinity;
   let mY = uy > 0 ? ((ty + 1) * TILE - y) / uy : uy < 0 ? (ty * TILE - y) / uy : Infinity;
+  // İKİ KAT (01f): ışın kendi katının zemini / alt katın tavanı / rampa yüzeyiyle kesilir
+  if (FLR && hasH) { const fb = flBand(x, y, ux, uy, h0, sl, 0, Math.min(mX, mY, maxD), tx, ty); if (fb >= 0) { RC.d = fb; RC.hit = true; RC.fh = true; return RC; } }
   for (let n = 0; n < 700; n++) {
     let t;
     if (mX < mY) { t = mX; mX += dX; tx += sx; } else { t = mY; mY += dY; ty += sy; }
     if (t > maxD) break;
+    if (FLR && tx >= 0 && ty >= 0 && tx < MW && ty < MH) {
+      const pd = FLR.port[ty * MW + tx];
+      if (pd) { tx += pd; RC.ox += pd * TILE; RC.oz += pd < 0 ? -FLR.fl : FLR.fl; if (RC.pt < 0) RC.pt = t; RC.cr.push(t, RC.ox, RC.oz); } // kapı karosu: ışın öbür katta sürer
+      if (hasH && rayKind(tx, ty) !== 1) { const fb = flBand(x + RC.ox, y, ux, uy, h0 + RC.oz, sl, t, Math.min(mX, mY, maxD), tx, ty); if (fb >= 0) { RC.d = fb; RC.hit = true; RC.fh = true; RC.tx = tx; RC.ty = ty; return RC; } }
+    }
     const k = rayKind(tx, ty);
     if (k === 1) { RC.d = t; RC.hit = true; RC.tx = tx; RC.ty = ty; return RC; }
     if (k === 2) {
       if (!hasH) { RC.d = t; RC.hit = true; RC.low = true; RC.tx = tx; RC.ty = ty; return RC; }
       const tOut = Math.min(Math.min(mX, mY), maxD);
-      if (Math.min(h0 + sl * t, h0 + sl * tOut) < LOW_H) { RC.d = t; RC.hit = true; RC.low = true; RC.tx = tx; RC.ty = ty; return RC; }
+      if (Math.min(h0 + RC.oz + sl * t, h0 + RC.oz + sl * tOut) < LOW_H) { RC.d = t; RC.hit = true; RC.low = true; RC.tx = tx; RC.ty = ty; return RC; }
     }
   }
   RC.d = maxD; RC.hit = false; return RC;
@@ -193,11 +203,14 @@ function blockerRay(ox, oy, ux, uy, maxD) {
 function smokeScale(a) { const age = a.dur - a.t; return age < 0.35 ? 0.3 + age * 2 : (a.t < 0.6 ? Math.max(0.2, a.t / 0.6) : 1); }
 /* h1/h2 verilirse yüksekliğe duyarlı (alçak siperin üstünden görülebilir) */
 function losClear(x1, y1, x2, y2, noSmoke, h1, h2) {
+  let fsx = 0;
+  if (FLR) { fsx = flShift(x1, x2); if (fsx) { if (h1 === undefined) { h1 = 40; h2 = 40; } h2 += flShiftZ(x1, x2); x2 += fsx; } } // öbür kattaki hedef (01f)
   const dx = x2 - x1, dy = y2 - y1, d = Math.hypot(dx, dy);
-  if (d < 1) return true;
+  if (d < 1) return !fsx;
   const ux = dx / d, uy = dy / d;
   if (h1 !== undefined) { if (raycast(x1, y1, ux, uy, d, h1, (h2 - h1) / d).hit) return false; }
   else if (raycast(x1, y1, ux, uy, d).hit) return false;
+  if (FLR && RC.ox !== -fsx) return false; // ışın hedefin katına (kapı karosundan) varmadı
   if (!noSmoke && blockerRay(x1, y1, ux, uy, d) < d - 1) return false;
   return true;
 }
@@ -212,10 +225,11 @@ function visionOf(p) {
   return { far, near, fov };
 }
 function seesPoint(v, x, y, h) {
-  const d = dist(v.x, v.y, x, y), vp = visionOf(v);
+  const ax = FLR ? x + flShift(v.x, x) : x; // öbür kat (01f)
+  const d = dist(v.x, v.y, ax, y), vp = visionOf(v);
   if (d > vp.near) {
     if (d > vp.far) return false;
-    if (Math.abs(angDiff(v.ang, Math.atan2(y - v.y, x - v.x))) > vp.fov / 2) return false;
+    if (Math.abs(angDiff(v.ang, Math.atan2(y - v.y, ax - v.x))) > vp.fov / 2) return false;
   }
   return losClear(v.x, v.y, x, y, false, eyeOf(v), h === undefined ? 40 : h);
 }
@@ -223,8 +237,8 @@ function seesPoint(v, x, y, h) {
 function fpsRange(v) { return v.st.near > 0 ? 175 : v.st.shroud > 0 ? 220 : 6000 * MS; }
 function visibleFPS(v, t) {
   if (!t.alive) return false;
-  const dx = t.x - v.x, dy = t.y - v.y, d = Math.hypot(dx, dy);
-  if (d < 1) return true;
+  const dx = t.x + (FLR ? flShift(v.x, t.x) : 0) - v.x, dy = t.y - v.y, d = Math.hypot(dx, dy); // öbür kat: görünür konum (01f)
+  if (d < 1) return !(FLR && flShift(v.x, t.x));
   if (t.st.invis > 0 && d > 70) return false;
   if (d > fpsRange(v)) return false;
   // oyuncunun görünebilen her yerine (baş, gövde, kollar, bacaklar) ışın: bir köşeden azıcık görünen oyuncu
@@ -240,7 +254,7 @@ function visibleFPS(v, t) {
 }
 function canSee(v, t) {
   if (!t.alive) return false;
-  const d = dist(v.x, v.y, t.x, t.y);
+  const d = dist(v.x, v.y, t.x + (FLR ? flShift(v.x, t.x) : 0), t.y);
   if (t.st.invis > 0 && d > 70) return false;
   if (v.st.blind > 0.3 && d > 60) return false;
   return seesPoint(v, t.x, t.y, topOf(t) - 3);
@@ -342,12 +356,13 @@ function findPath(sx, sy, gx, gy) {
       const nx = cx + d[0], ny = cy + d[1];
       if (solidT(nx, ny)) continue;
       if (d[0] && d[1] && (solidT(cx + d[0], cy) || solidT(cx, cy + d[1]))) continue;
-      const ni = ny * MW + nx;
+      let ni = ny * MW + nx;
+      if (FLR && FLR.port[ni]) ni += FLR.port[ni]; // merdiven kapısı: öbür kat (01f)
       if (AS_closed[ni]) continue;
-      const ng = AS_g[cur] + d[2] + (wallAdj[ni] ? 0.45 : 0);
+      const ng = AS_g[cur] + d[2] + (wallAdj[ni] ? 0.45 : 0) + (CAMMASK[ni] ? 4 : 0); // kamera odası (01e): kestirme yol olarak kullanılmasın
       if (ng < AS_g[ni]) {
         AS_g[ni] = ng; AS_came[ni] = cur;
-        const ddx = Math.abs(nx - gtx), ddy = Math.abs(ny - gty);
+        const ddx = FLR ? Math.abs(flVT(ni % MW) - flVT(gtx)) : Math.abs(nx - gtx), ddy = Math.abs(ny - gty);
         hPush(ni, ng + (ddx + ddy) + (1.414 - 2) * Math.min(ddx, ddy));
       }
     }

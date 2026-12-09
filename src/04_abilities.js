@@ -245,6 +245,7 @@ function useAbility(p, k, tgt) {
   if (!p || !S || !p.alive || !canAct(p) || PKMAP || arOn()) return false; // parkurda ve arena modlarında yetenek yok
   if (S.phase !== 'live' && S.phase !== 'planted') return false;
   if (p.plantT > 0 || p.defT > 0) return false;
+  if (camNoPvp(p)) return false; // kamera odasında yetenek yok (01e)
   const ag = AGENTS[p.agent];
   if (k === 'x') { if (p.ult < ag.x.pts) return false; }
   else if (k === 'q' || k === 'e') { if (!(p.ch[k] > 0)) return false; }
@@ -372,6 +373,7 @@ function updateProjectiles(dt) {
         done = true; break;
       }
       pr.x = nx; pr.y = ny; pr.trav += sp * dt / n;
+      if (FLR) flPortal(pr, false); // merdiven kapısı: öbür kat (01f)
       if (PT.touch && PT.touch(pr)) { done = 'touch'; break; }
       if (pr.trav >= pr.maxD) { done = true; break; }
     }

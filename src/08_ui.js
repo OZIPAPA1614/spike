@@ -419,6 +419,7 @@ function uiInit() {
       lockPointer(true);                 // her tıklamada kilidi (yeniden) iste — doğrudan kullanıcı eylemi içinde
       if (!G.freeMouse) return;          // kilit bekleniyorsa bu tıklama sadece kilitler
     }
+    if (CAMV.on) { if (e.button === 0) camvStep(1); else if (e.button === 2) camvStep(-1); return; } // kamera ekranı: tık = sonraki kamera (07m)
     if (e.button === 0) {
       MOUSE.down = true; MOUSE.fp = (MOUSE.fp + 1) | 0;
       const me = S.pmap[G.myId]; if (me && !me.alive) cycleSpec(); else if (!me && specOn()) specCycle(1); // izleyici: sonraki oyuncu
@@ -837,6 +838,7 @@ function onKeyDown(e) {
   if (CINE.on && !e.repeat && (K('jump') || e.code === 'Space' || e.code === 'Escape' || e.code === 'Enter')) { cineStop(true); return; }
   if (!isLocked() && !UI.overlay && !G.freeMouse && !IS_TOUCH && kbLocks(e)) lockPointer(true);
   if (e.repeat) return;
+  if (camvKey(e, act)) return; // kamera odası: gir / kamera değiştir / çık (07m)
   if (e.code === 'Escape') {
     if (UI.buyOpen) closeBuy();
     else if (UI.pauseOpen) { if (performance.now() - (G._escMenuT || 0) > 400) togglePause(false); }
@@ -866,7 +868,7 @@ function onKeyDown(e) {
   }
 }
 function buildLocalInput(me) {
-  const blocked = UI.overlay || CINE.on;
+  const blocked = UI.overlay || CINE.on || CAMV.on; // kamera ekranındayken oyuncu konsolda bekler (07m)
   let f = 0, r = 0;
   if (!blocked) {
     if (kbHeld('fwd') || kbArrow('ArrowUp')) f += 1; if (kbHeld('back') || kbArrow('ArrowDown')) f -= 1;
@@ -891,7 +893,7 @@ function setupTouch() {
   const btnDown = (act, el) => {
     const me = S && S.pmap[G.myId];
     switch (act) {
-      case 'fire': TOUCH.fire = true; MOUSE.fp = (MOUSE.fp + 1) | 0; if (me && !me.alive) cycleSpec(); break;
+      case 'fire': if (CAMV.on) { camvStep(1); break; } TOUCH.fire = true; MOUSE.fp = (MOUSE.fp + 1) | 0; if (me && !me.alive) cycleSpec(); break;
       case 'q': case 'e': case 'x': if (!UI.overlay) castAbility(act); break;
       case 'reload': doReload(); break;
       case 'swap': // dokun: silah değiştir (bırakınca) · 0,5 sn basılı tut: silahı incele (07j)
@@ -904,7 +906,7 @@ function setupTouch() {
       case 'chat': chatOpen(); break;
       case 'emote': toggleEmote(); break;
       case 'cam': camCycle(); break;
-      case 'use': TOUCH.use = true; break;
+      case 'use': if (CAMV.on || camvCan(me)) { camvToggle(); break; } TOUCH.use = true; break; // kamera odası (07m)
       case 'scope': TOUCH.alt = !TOUCH.alt; el.classList.toggle('lit', TOUCH.alt); break;
       case 'walk': TOUCH.walk = !TOUCH.walk; el.classList.toggle('lit', TOUCH.walk); break;
       case 'crouch': TOUCH.crouch = !TOUCH.crouch; el.classList.toggle('lit', TOUCH.crouch); break;
@@ -994,7 +996,7 @@ function updateTouchButtons() {
   const use = $('tbUse');
   const nearRb = (MAPDATA.reboot || []).some((r, i) => (S.cards || []).some(c => c.carrier === me.id) && dist(me.x, me.y, r.x, r.y) < REBOOT_R && !(S.rb[i] && S.rb[i].cd > 0));
   const canUse = me.alive && ((me.hasBomb && siteAt(me.x, me.y) && S.phase === 'live') || (S.phase === 'planted' && sideOf(me.team) === 'def' && dist(me.x, me.y, S.bomb.x, S.bomb.y) < 70) || nearRb);
-  use.classList.toggle('ready', !!canUse);
+  use.classList.toggle('ready', !!canUse || camvCan(me) || CAMV.on); // kamera odası (07m)
 }
 function uiGameTick(dt) {
   G._tbT = (G._tbT || 0) - dt;

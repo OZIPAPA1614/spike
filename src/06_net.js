@@ -203,7 +203,7 @@ function hostRecv(conn, d) {
       const inp = p.input;
       inp.ang = +d.ang || 0; inp.mvx = +d.mvx || 0; inp.mvy = +d.mvy || 0; inp.walk = !!d.walk; inp.fire = !!d.fire;
       inp.fp = d.fp | 0; inp.alt = !!d.alt; inp.use = !!d.use; inp.crouch = !!d.cr; inp.pitch = clamp(+d.pt || 0, -1.45, 1.45); inp.jc = d.jc | 0;
-      p.jz = p.alive ? (PKMAP ? clamp(+d.jz || 0, -420, 420) : clamp(+d.jz || 0, 0, 90)) : 0;
+      p.jz = p.alive ? (PKMAP ? clamp(+d.jz || 0, -420, 420) : FLR ? clamp(+d.jz || 0, -FLR.fl, FLR.fl + 90) : clamp(+d.jz || 0, 0, 90)) : 0; // iki kat: rampa / bant
       p.ang = inp.ang; p.pitch = inp.pitch; p.netMv = clamp(+d.mv || 0, 0, 3); p.rt = +d.rt || 0;
       break;
     }
@@ -668,6 +668,7 @@ function clientInterp() {
       if (h[i - 1].t <= rt && rt <= h[i].t) {
         const f = (rt - h[i - 1].t) / Math.max(1e-6, h[i].t - h[i - 1].t);
         const a = h[i - 1], b = h[i];
+        if (FLR && dist(a.x, a.y, b.x, b.y) > 160) { p.x = b.x; p.y = b.y; p.jz = b.z || 0; p.ang = b.a; p.pitch = b.pt || 0; done = true; break; } // iki kat: kat geçişinde yükseklik de atlar (01f)
         if (dist(a.x, a.y, b.x, b.y) > 160) { p.x = b.x; p.y = b.y; } else { p.x = lerp(a.x, b.x, f); p.y = lerp(a.y, b.y, f); }
         p.ang = a.a + angDiff(a.a, b.a) * f; p.pitch = lerp(a.pt || 0, b.pt || 0, f); p.jz = lerp(a.z || 0, b.z || 0, f); done = true; break;
       }
@@ -687,7 +688,7 @@ function clientUpdate(dt) {
   for (const pr of S.proj) {
     if (pr.tx === undefined) { pr.tx = pr.x; pr.ty = pr.y; pr.ox = 0; pr.oy = 0; }
     const nx = pr.tx + pr.vx * dt, ny = pr.ty + pr.vy * dt;
-    if (pr.gh || !rayBlockAt(nx, ny)) { pr.tx = nx; pr.ty = ny; } // duvarın içine tahmin etme; host sektirir/patlatır
+    if (pr.gh || !rayBlockAt(nx, ny)) { pr.tx = nx; pr.ty = ny; if (FLR) { const o = { x: nx, y: ny }; if (flPortal(o)) pr.tx = o.x; } } // duvarın içine tahmin etme; host sektirir/patlatır · merdiven kapısı (01f)
     const k = Math.exp(-dt * 12); pr.ox *= k; pr.oy *= k; // düzeltme farkı yumuşakça erir (gecikme yok)
     pr.x = pr.tx + pr.ox; pr.y = pr.ty + pr.oy;
     pr.trav = (pr.trav || 0) + Math.hypot(pr.vx, pr.vy) * dt;

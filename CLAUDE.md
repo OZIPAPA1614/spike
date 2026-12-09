@@ -31,7 +31,9 @@ The owner writes in Turkish: reply to them in Turkish and write commit messages 
   ranked / XP / stats at the end; lobby + agent-select migration, join by code, deathmatch quit, host + successor crash with a planted bomb, parkour, no
   successor → match over, English / phone overlay; host frozen ~6 s → yields and rejoins the new host as a client, short freeze changes nothing) and
   review fixes (phone scoreboards / end button at 844×390, pause-menu TELSİZ / EMOTE with a pad, English lock texts, other-tab rejoin banner,
-  casual quick match never ranked, team-only kick vote, ranked result after the match ended while away, profile download only on `pv` change).
+  casual quick match never ranked, team-only kick vote, ranked result after the match ended while away, profile download only on `pv` change) and
+  KAMERA ODASI (room + cameras on every map, reachable, [F] camera view / switch / ESC, no PvP inside) and İKİ KAT (PLAZA: structure, walking the
+  stairs up / down, cross-floor sight + bullet through the stairs, ceiling blocks sight, meshes, 2 browsers: client climbs, host sees it upstairs).
   `--quick` skips the full matches. Needs Playwright + `/usr/bin/google-chrome`; no internet needed
   (local signalling server `tests/sigserver.py` and Firebase mock `tests/fbmock.py`).
 - Exit code 0 and `SONUÇ: SORUN YOK` = healthy. Every problem line starts with `FAIL:`.
@@ -161,6 +163,32 @@ The owner writes in Turkish: reply to them in Turkish and write commit messages 
   to claim the room-code id (`mgAnnounce`) → `mgCheck` asks known human peers (`MG.known`) not talking to it with a throwaway peer (`mgProbe`, `{t:'mgq'}`,
   answered by `mgQuery`); a host of the same match id → `mgYield`: byes its remaining clients towards it, stops the loop, leaves `pub/` alone and
   rejoins as a client through 6a (`rjAutoStart`, `A.mg` → hello `mg` → `start` `mg:1` keeps state; ranked not a leave). Newest host always wins.
+- Bots (phase 7, `src/05b_botplan.js`): `makeRoundPlan` picks a different plan every round from `S.botMem.h` (last 6 rounds: site, strategy,
+  win, planted site): attackers HIZLI / TOPLU / BÖLÜNME / YAVAŞ / SAHTE (`plan.strat`), lost site avoided, same strategy rarely twice; each attacker
+  gets its own route `plan.r[id]` (via point → stage point with a wait `'x'` exec / `'f'` fake / `'L'` lurk → entry), `botAtkRouteGoal`, early exec
+  when a teammate dies (`botPlanCheck`); defenders get varied setups (2-1-2, 3-2, stack on the recently hit site), random holds from `BOTNAV`
+  (per-map candidates: via / stage / hold, cached by `MAPDATA`), one may push for info (`plan.push`), re-pick a hold after contact. Humanlike
+  movement in `botAct`: corner glances (`botGlance`), sweep while holding, walk when sneaking / crowded (`botCrowded`), keep moving when the target
+  is very far, switch weapon / sword when out of ammo (`botGunSlot`).
+- Houses (`src/07l_houses.js`): `buildHouses` puts theme houses (`HOUSE_ST`) + street lamps / fences + an outer ground ring outside every map's
+  border (mesh `houses` / `housesEm`; like other decor NOT drawn on low graphics — software / weak GPUs; windows are single quads to keep it light;
+  visual only, seeded by map id).
+- Camera room (`src/01e_camroom.js` logic, `src/07m_camroom.js` view): `camRoomCarve` hollows the centre block (`m.centerBlock`) of every map into a
+  6×4 room with a west and an east door (`CAMR`, `CAMMASK`; bot points / spawns / heal orbs avoid it, A* adds cost); `camRoomCams` mounts ~7 cameras
+  (A, B, mid, entries, spawn exits). `camNoPvp(p)`: no damage to / from players inside (`damage`), no firing / sword (`updateCombat`), no abilities
+  (`useAbility`). Client-only view `CAMV` (enter with the use key / touch KULLAN / pad ↓ inside the room, switch A/D ←/→ click / joystick / L1 R1,
+  leave use / ESC / ○); `render` swaps the viewer for `camvViewer`, HUD `drawCamHUD`.
+- Two-floor map PLAZA (`src/01f_floors.js` logic, `src/07n_floors.js` drawing; map entry has `floors: { vw, vh, fl }`): one floor is generated with
+  `genBigMap` (spawn size `gen.spawn`) and copied twice side by side in the grid — left half = UPPER floor (B removed, A stays), right half = LOWER
+  floor (A removed) — so the grid stays A↔B mirrored. `FLR` (null on other maps): `split`, `off` / `ox` (upper → lower shift), `fl` floor height
+  (= `WALL_H`), per tile `rmp` / `rx` / `base` (ramp / ground height, `flGround`), `ceil` (lower floor ceiling), `port` (stair door tiles). Stairs
+  (`flTower`, 4: two in each spawn) are ramps on the lower floor; the 2-tile band at the top exists on both floors and stepping on the door tile
+  moves players / projectiles to the other floor (`flPortal`, x ± off, jz ∓ fl). `raycast` follows door tiles (`RC.ox` / `RC.oz` / `RC.cr`) and is
+  cut by the ceiling / ramps (`flBand`); `losClear` / `seesPoint` / `visibleFPS` / `canSee` use the apparent position (`flShift`); `traceBullet`
+  splits the trace per floor; A* / `bfsFrom` jump through doors; bots steer to apparent points (`flApp`). Drawing: `QR` / `worldToScreen` / the
+  camera move upper-floor positions onto the lower floor (`GLX.flx` during `render3D`; static meshes in `FL_MESH` shifted in `mkMesh`), per-tile
+  floor, ceiling + lamps, stepped stairs (`flBuildMeshes`), minimap shows the current floor (`flMiniBounds`). Any new code that compares positions
+  of two players or casts rays between them must go through these helpers (other maps: all helpers are no-ops).
 - Display/audio prefs (`src/08g_prefs.js`): crosshair styles + preview, FOV, HUD scale, colour-blind palettes
   (team colours always come from its palette helpers and CSS vars `--ally` / `--enemy`), per-category volumes
   (`spk_vol`, gain chain in `src/02_audio.js`).

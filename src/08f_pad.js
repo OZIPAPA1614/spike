@@ -187,6 +187,16 @@ function padGame(dt) {
   if (CINE.on) { padHold(false); if (padDn(0) || padDn(1) || padDn(2) || padDn(3) || padDn(9)) cineStop(true); return; } // yüz tuşu sinematiği atlar
   if (KC.on && (padDn(0) || padDn(1))) { padHold(false); kcSkip(); return; } // ✕ / ○ killcam'i atlar (07k)
   if (!me && specOn()) { padSpec(dt); return; } // izleyici: oyuncu değiştir, serbest kamera (08j)
+  if (CAMV.on) { // kamera ekranı (07m): L1 / R1 / sol çubuk değiştirir, ○ / ↓ çıkar
+    padHold(false);
+    if (padDn(1) || padDn(13)) camvToggle(false);
+    else if (padDn(5) || padDn(7) || padDn(0) || padDn(15)) camvStep(1);
+    else if (padDn(4) || padDn(14)) camvStep(-1);
+    const lx = PAD.lx || 0; if (Math.abs(lx) > 0.6 && Math.abs(PAD.camLx || 0) <= 0.6) camvStep(lx > 0 ? 1 : -1); PAD.camLx = lx;
+    if (padDn(9)) togglePause(true);
+    return;
+  }
+  if (padDn(13) && camvCan(me)) { padHold(false); camvToggle(true); return; } // odada ↓: kameralar
   const dz = PAD.cfg.dz;
   let k = padDzK(PAD.lx, PAD.ly, dz);
   PAD.mx = PAD.lx * k; PAD.my = PAD.ly * k;

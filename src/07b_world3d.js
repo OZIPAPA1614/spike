@@ -18,7 +18,8 @@ function buildWorldMeshes() {
   if (PKMAP) { buildPkWorld(); return; } // parkur pisti (07e)
   for (const id of AGENT_IDS) AGCOL[id] = hexRGB(AGENTS[id].color);
   let g = GB();
-  gquad(g, [0, 0, 0], [WW, 0, 0], [WW, 0, WH], [0, 0, WH], [0, 1, 0], null, null, [0, 0, 1, 0, 1, 1, 0, 1]);
+  if (FLR) flFloorMesh(g); // iki kat (01f): karo karo, merdiven boşlukları açık
+  else gquad(g, [0, 0, 0], [WW, 0, 0], [WW, 0, WH], [0, 0, WH], [0, 1, 0], null, null, [0, 0, 1, 0, 1, 1, 0, 1]);
   mkMesh('floor', g);
   const isWall = (x, y) => tileAt(x, y) === T_WALL;
   const isBox = (x, y) => tileAt(x, y) === T_BOX;
@@ -32,7 +33,7 @@ function buildWorldMeshes() {
     for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) if (isFloor(x + i, y + j) || isBox(x + i, y + j)) adj = true;
     if (!adj) continue;
     const X = x * TILE, Z = y * TILE, X2 = X + TILE, Z2 = Z + TILE, Hh = WALL_H, s = 80;
-    gquad(g, [X, Hh, Z2], [X2, Hh, Z2], [X2, Hh, Z], [X, Hh, Z], [0, 1, 0], top, top, [X / s, Z2 / s, X2 / s, Z2 / s, X2 / s, Z / s, X / s, Z / s]);
+    if (!(FLR && x >= FLR.ox)) gquad(g, [X, Hh, Z2], [X2, Hh, Z2], [X2, Hh, Z], [X, Hh, Z], [0, 1, 0], top, top, [X / s, Z2 / s, X2 / s, Z2 / s, X2 / s, Z / s, X / s, Z / s]); // alt kat duvar tepesi üst katın zemininde kalır
     if (!isWall(x, y + 1)) gquad(g, [X, 0, Z2], [X2, 0, Z2], [X2, Hh, Z2], [X, Hh, Z2], [0, 0, 1], lo, hi, [X / s, 0, X2 / s, 0, X2 / s, Hh / s, X / s, Hh / s]);
     if (!isWall(x, y - 1)) gquad(g, [X2, 0, Z], [X, 0, Z], [X, Hh, Z], [X2, Hh, Z], [0, 0, -1], lo, hi, [X2 / s, 0, X / s, 0, X / s, Hh / s, X2 / s, Hh / s]);
     if (!isWall(x + 1, y)) gquad(g, [X2, 0, Z2], [X2, 0, Z], [X2, Hh, Z], [X2, Hh, Z2], [1, 0, 0], lo, hi, [Z2 / s, 0, Z / s, 0, Z / s, Hh / s, Z2 / s, Hh / s]);
@@ -96,6 +97,9 @@ function buildWorldMeshes() {
   mkMesh('water', g);
   buildSkyMesh();
   buildDecor();
+  buildHouses(); // harita çevresindeki evler (07l)
+  flBuildMeshes(); // iki kat (01f / 07n): alt katın tavanı + merdivenler
+  camRoomBuildMesh(); // kamera odası dekoru + dünyadaki kameralar (07m)
   // doğuş bariyerleri (satın alma evresinde görünür)
   BARRIERS = [];
   for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) {
@@ -1174,8 +1178,10 @@ function render3D(dt, me, v) {
       CAM.on = true;
     } else CAM.on = false;
   } else {
-    const k = t * 0.06; ex = WW / 2 + Math.cos(k) * WW * 0.28; ez = WH / 2 + Math.sin(k * 1.3) * WH * 0.22; ey = WALL_H + 330; yaw = k * 1.6 + 2; pitch = -0.45;
+    const k = t * 0.06, vx0 = FLR ? FLR.off : 0, vw = WW - vx0; ex = vx0 + vw / 2 + Math.cos(k) * vw * 0.28; ez = WH / 2 + Math.sin(k * 1.3) * WH * 0.22; ey = WALL_H + 330 + (FLR ? FLR.fl : 0); yaw = k * 1.6 + 2; pitch = -0.45;
   }
+  if (FLR && ex < FLR.split) { ex += FLR.off; ey += FLR.fl; } // iki kat (01f): üst kattaki göz alt katın üstünde
+  GLX.flx = !!FLR;
   // GÖRÜŞ AÇISI (08g); sinematik ve menü varsayılan açıda
   const fovY = cc || !S ? clamp(2 * Math.atan(Math.tan((scoped ? 32 : fovDef()) * Math.PI / 360) / asp), 0.35, 1.45) : camFovY(asp, scoped);
   // sis: yakın görüş / karanlık örtü
@@ -1199,6 +1205,8 @@ function render3D(dt, me, v) {
   if (!lowQ) QR('decor', 0, 0, 0, I3, 1, 1, 1, COL.wall);
   QR('props', 0, 0, 0, I3, 1, 1, 1, COL.white, { tex: GLX.tex.props });
   if (!lowQ) QR('decorEm', 0, 0, 0, I3, 1, 1, 1, COL.white, { lit: 0 });
+  if (!lowQ) { QR('houses', 0, 0, 0, I3, 1, 1, 1, COL.wall); QR('housesEm', 0, 0, 0, I3, 1, 1, 1, COL.white, { lit: 0 }); } // çevredeki evler (07l): diğer dekorlar gibi düşük grafikte çizilmez (zayıf cihazlar)
+  camRoomDraw3D(t, v); // kamera odası: ekranlar, kameraların ışıkları (07m)
   if (GLX.meshes.water) {
     const wv = 0.04 + Math.sin(t * 2) * 0.015, wc = hexRGB(THEME.floor.water), we = THEME.floor.waterEm;
     // dokulu, iki katmanı ters yönlere akan su (lav/zehirli atık: kendi ışığıyla parlar, yavaş akar)
@@ -1225,6 +1233,8 @@ function render3D(dt, me, v) {
     if (!KC.rend) drawKillFx(me, v);
     if (v.alive && !CAM.on && !v.fc) drawViewmodel(v, dt, t); // serbest izleyici kamerasında silah yok
   }
+  if (FLR) flDraw3D(t); // alt katın tavanı + merdivenler (07n)
   glFlush();
+  GLX.flx = false;
   if (S && v.alive && !v.fc) glFlushViewmodel(asp);
 }
