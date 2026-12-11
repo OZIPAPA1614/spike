@@ -1068,7 +1068,8 @@ try:
         fz = TR.evaluate("() => { const me = S.pmap.h, x = me.x, y = me.y; me.input.mvx = 1; me.input.mvy = 0; movePlayer(me, 0.2, me.input); return [S.phase, Math.round(Math.hypot(me.x - x, me.y - y))]; }")
         if fz != ['buy', 0]: bad.append(f'geri sayımda hareket {fz}')
         # FFA: bot botu vurur, oyuncu herkesi vurur (mermi yolu), bot rakibi görür
-        ff = TR.evaluate("""() => { cineStop(false); S.phase = 'live'; S.phaseT = 300; const [h, a, c] = S.players; for (const p of S.players) p.prot = 0;
+        # (botlar geri sayımda arada bir zıplar (05_bots): havadaki bot c'yi kafadan vurup öldürüyordu → herkes yere indirilir)
+        ff = TR.evaluate("""() => { cineStop(false); S.phase = 'live'; S.phaseT = 300; const [h, a, c] = S.players; for (const p of S.players) { p.prot = 0; p.jz = 0; p.jvz = 0; }
             const L = mapSpots(); let s = null; for (const q of L) if (!circleHits(q.x + 400, q.y, PR) && losClear(q.x, q.y, q.x + 400, q.y, true, 64, 64) && !S.players.some(o => o !== a && o !== c && o !== h && Math.abs(o.y - q.y) < 40 && o.x > q.x - 20 && o.x < q.x + 420)) { s = q; break; }
             setPos(a, s.x, s.y); setPos(c, s.x + 200, s.y); setPos(h, s.x + 400, s.y); a.ang = 0; c.ang = Math.PI; h.ang = Math.PI;
             const v0 = c.hp + c.armor, pt = Math.atan2(40 - 64, 200);
