@@ -4450,7 +4450,7 @@ const CSKINS = [
   { id: 'c44', n: 'Alev Meleği', ex: 1, val: 5500, suit: '#ff5a1a', legs: '#3a0a00', helm: '#ffd23a', visor: '#ffffff', pack: '#a82a00', hat: 'flame', glow: 1, pulse: 1, duo: '#ffb627' },
   // YENİDEN BAŞLIYORUZ (c45–c65, kasası 02j'de): grup sohbetinde en çok geçen 20 isim (gruptakiler hariç) + Dederam.
   // Ne kadar çok geçtiyse o kadar nadir: Askerî → Kısıtlı → Gizli → Örtülü → ★ Nadir Özel (en çok geçen 4'ü, yalnızca kasadan)
-  // Dederam: en nadir — kendi basamağı (★★ Efsanevi), Yeniden Başlıyoruz kasasında tam %1
+  // Dederam: en nadir — kendi basamağı (★★ Efsanevi), Yeniden Başlıyoruz kasasında tam %0,001
   { id: 'c65', n: 'Dederam', ex: 1, ultra: 1, val: 10000, suit: '#f5f0e6', legs: '#8a7a5a', helm: '#ffffff', visor: '#ffd23a', pack: '#c8b88a', hat: 'halo', glow: 1, pulse: 1, rb: 1 },
   { id: 'c45', n: 'Ömer', price: 120, suit: '#5a6b7a', legs: '#2c343c', helm: '#3e4a55', visor: '#9fd3ff', pack: '#2c343c', hat: 'cap' },
   { id: 'c46', n: 'Miraç', price: 150, suit: '#7a4a2a', legs: '#3a2416', helm: '#5a3620', visor: '#ffb347', pack: '#3a2416', hat: 'band' },
@@ -4505,8 +4505,8 @@ const RARITY = [
   { k: 'cla', n: 'Gizli', c: '#d32ce6', w: 10 },
   { k: 'cov', n: 'Örtülü', c: '#eb4b4b', w: 4 },
   { k: 'gold', n: '★ Nadir Özel', c: '#ffd23a', w: 1 },
-  // yalnızca Dederam (Yeniden Başlıyoruz kasası): ağırlık 100/99 → o kasada tam %1
-  { k: 'ultra', n: '★★ Efsanevi', c: '#ff3ec8', w: 100 / 99 }
+  // yalnızca Dederam (Yeniden Başlıyoruz kasası): diğer basamaklar toplam 100 → ağırlık 100/99999 = o kasada tam %0,001 (100 000 açılışta 1)
+  { k: 'ultra', n: '★★ Efsanevi', c: '#ff3ec8', w: 100 / 99999 }
 ];
 const RARM = {}; RARITY.forEach((r, i) => { RARM[r.k] = r; r.i = i; });
 function itemVal(it) { return it ? (it.ex || it.bp ? it.val : it.price) | 0 : 0; }
@@ -5066,7 +5066,7 @@ function caseTiers(c) {
   return (c._t = RARITY.filter(r => by[r.k]).map(r => ({ k: r.k, w: r.w, items: by[r.k] })));
 }
 function caseOdds(c) { const T = caseTiers(c), tot = T.reduce((a, t) => a + t.w, 0); return T.map(t => ({ r: RARM[t.k], p: t.w / tot * 100, n: t.items.length })); }
-const _pct = v => { const n = String(+v.toFixed(v >= 10 ? 0 : v >= 1 ? 1 : 2)); return LANG === 'en' ? n + '%' : '%' + n.replace('.', ','); };
+const _pct = v => { const n = String(+v.toFixed(v >= 10 ? 0 : v >= 1 ? 1 : v >= 0.01 ? 2 : 5)); return LANG === 'en' ? n + '%' : '%' + n.replace('.', ','); }; // %0,001 gibi çok küçük oranlar da görünsün (Dederam)
 
 /* 2B kasa çizimi (mağaza kartı) */
 function drawCaseArt(cv, c, t) {

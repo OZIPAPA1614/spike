@@ -37,7 +37,7 @@ function caseTiers(c) {
   return (c._t = RARITY.filter(r => by[r.k]).map(r => ({ k: r.k, w: r.w, items: by[r.k] })));
 }
 function caseOdds(c) { const T = caseTiers(c), tot = T.reduce((a, t) => a + t.w, 0); return T.map(t => ({ r: RARM[t.k], p: t.w / tot * 100, n: t.items.length })); }
-const _pct = v => { const n = String(+v.toFixed(v >= 10 ? 0 : v >= 1 ? 1 : 2)); return LANG === 'en' ? n + '%' : '%' + n.replace('.', ','); };
+const _pct = v => { const n = String(+v.toFixed(v >= 10 ? 0 : v >= 1 ? 1 : v >= 0.01 ? 2 : 5)); return LANG === 'en' ? n + '%' : '%' + n.replace('.', ','); }; // %0,001 gibi çok küçük oranlar da görünsün (Dederam)
 
 /* 2B kasa çizimi (mağaza kartı) */
 function drawCaseArt(cv, c, t) {

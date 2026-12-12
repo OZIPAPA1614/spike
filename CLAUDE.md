@@ -50,7 +50,7 @@ The owner writes in Turkish: reply to them in Turkish and write commit messages 
 - Store / cosmetics: catalog (swords, 44 weapon skins, 65 character skins, 14 kill effects, rarities) in
   `src/02h_shop.js`; CS-style cases (bought with gems in the store, opened at once, odds shown, duplicates refund 35%)
   in `src/02j_cases.js`; the "Yeniden Başlıyoruz" case (`cs4`) holds character skins c45–c65 named after the owner's
-  friend group chat (rarity by how often the name came up); `ultra: 1` = top rarity ★★ Efsanevi (only Dederam, exactly 1% there); kill effects (Arsenal-style, drawn where the victim died, everyone sees them) in
+  friend group chat (rarity by how often the name came up); `ultra: 1` = top rarity ★★ Efsanevi (only Dederam, exactly 0.001% there = weight 100/99999); kill effects (Arsenal-style, drawn where the victim died, everyone sees them) in
   `src/07i_killfx.js`. Items with `ex: 1` drop only from cases. Profile fields: `ws/cs/kf` owned, `wsk/csk/kfx` equipped.
   Weapon skin patterns (camo, carbon, scales, flames, circuits…; seeded 128 px tiles, `pat/pc/pk/pg/flow` in `WPAT`)
   are generated in `src/02k_patterns.js` — every weapon skin has its OWN pattern type (`WPAT` in `02h_shop.js`; no two skins share one,
