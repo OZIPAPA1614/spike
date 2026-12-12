@@ -13,7 +13,11 @@ const PAT_N = {
   flake: 'Kar tanesi', tiger: 'Kaplan deseni',
   pin: 'İnce çizgili', dune: 'Kum tepesi', splinter: 'Kırık kamuflaj', wind: 'Rüzgâr deseni', shard: 'Cam kırığı', lava: 'Lav kabuğu', ember: 'Kor deseni',
   claw: 'Pençe izi', bubble: 'Kabarcık deseni', glitch: 'Bozulma deseni', deco: 'Art deco', coral: 'Mercan deseni', prism: 'Prizma deseni', step: 'Basamak kesim',
-  rose: 'Gül kesim', geode: 'Jeot deseni', spiral: 'Girdap deseni', constel: 'Takımyıldız', sunburst: 'Güneş ışını'
+  rose: 'Gül kesim', geode: 'Jeot deseni', spiral: 'Girdap deseni', constel: 'Takımyıldız', sunburst: 'Güneş ışını',
+  rugby: 'Rugby şeridi', chevron: 'Zikzak', checker: 'Dama deseni', argyle: 'Baklava deseni', plaid: 'Ekose', polka: 'Puantiye', zebra: 'Zebra deseni',
+  leopard: 'Leopar deseni', herring: 'Balıksırtı', brick: 'Tuğla deseni', weave: 'Sepet örgü', topo: 'Topoğrafya', maze: 'Labirent', kilim: 'Kilim deseni',
+  rings: 'Hedef halkaları', halftone: 'Raster nokta', quilt: 'Kapitone', feather: 'Tüy deseni', skull: 'Kurukafa', runes: 'Rün deseni', marble: 'Mermer',
+  drip: 'Boya damlası'
 };
 function _prng(seed) { let a = seed >>> 0; return () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 function _hashStr(s) { let h = 2166136261; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); return h >>> 0; }
@@ -516,6 +520,191 @@ const PATGEN = {
       d[i4 + 3] = 255;
     }
     g.putImageData(id, 0, 0);
+  },
+  /* ---- karakter skinleri için ek desenler (02p: her karakterin kendine ait deseni) ---- */
+  rugby(g, C) { // kalın + ince yatay şeritler, hafif dikey dokuma
+    g.fillStyle = C.m; g.fillRect(0, 0, PAT_S, PAT_S);
+    for (let y = 0; y < PAT_S; y += 32) { g.fillStyle = C.a; g.fillRect(0, y, PAT_S, 13); g.fillStyle = C.x[0] || C.d; g.fillRect(0, y + 19, PAT_S, 3); }
+    g.fillStyle = 'rgba(0,0,0,0.08)'; for (let x = 0; x < PAT_S; x += 2) g.fillRect(x, 0, 1, PAT_S);
+  },
+  chevron(g, C) { // zikzak: V şeklinde, sırayla iki renkli şeritler
+    g.fillStyle = C.m; g.fillRect(0, 0, PAT_S, PAT_S);
+    const zig = x => { const q = ((x % 32) + 32) % 32; return (q < 16 ? q : 32 - q) * 0.75; };
+    for (let y0 = -32; y0 < PAT_S + 32; y0 += 16) {
+      g.fillStyle = ((y0 / 16) & 1) ? C.a : (C.x[0] || C.d); g.beginPath();
+      for (let x = 0; x <= PAT_S; x += 16) g.lineTo(x, y0 + zig(x));
+      for (let x = PAT_S; x >= 0; x -= 16) g.lineTo(x, y0 + zig(x) + 7);
+      g.closePath(); g.fill();
+    }
+  },
+  checker(g, C) { // dama: iki renkli kareler, her karenin içinde ince çerçeve
+    for (let y = 0; y < PAT_S; y += 16) for (let x = 0; x < PAT_S; x += 16) {
+      const on = ((x + y) / 16) & 1; g.fillStyle = on ? C.a : C.m; g.fillRect(x, y, 16, 16);
+      g.strokeStyle = _rgba(on ? C.m : C.a, 0.35); g.lineWidth = 1; g.strokeRect(x + 3.5, y + 3.5, 9, 9);
+    }
+  },
+  argyle(g, C) { // baklava: iki tonlu baklava dilimleri + kesik çapraz dikişler
+    g.fillStyle = C.d; g.fillRect(0, 0, PAT_S, PAT_S);
+    const dia = (x, y, col) => { g.fillStyle = col; g.beginPath(); g.moveTo(x, y - 32); g.lineTo(x + 16, y); g.lineTo(x, y + 32); g.lineTo(x - 16, y); g.closePath(); g.fill(); };
+    for (let y = -64; y <= PAT_S; y += 64) for (let x = -32; x <= PAT_S + 32; x += 32) { dia(x, y, C.m); dia(x + 16, y + 32, _mixH(C.m, C.x[0] || C.a, 0.45)); }
+    const L = Math.hypot(64, PAT_S) / 24; g.strokeStyle = C.a; g.lineWidth = 1; g.setLineDash([L, L]);
+    for (let x = -PAT_S; x <= PAT_S; x += 32) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x + 64, PAT_S); g.stroke(); g.beginPath(); g.moveTo(x + 64, 0); g.lineTo(x, PAT_S); g.stroke(); }
+    g.setLineDash([]);
+  },
+  plaid(g, C) { // ekose: üst üste binen yarı saydam yatay + dikey bantlar, çapraz dokuma
+    g.fillStyle = C.m; g.fillRect(0, 0, PAT_S, PAT_S);
+    const B = [[0, 22, C.d, 0.55], [30, 8, C.a, 0.5], [44, 3, C.x[0] || '#ffffff', 0.6], [52, 10, C.d, 0.35]];
+    for (const off of [0, 64]) for (const [p, w, c, al] of B) { g.fillStyle = _rgba(c, al); g.fillRect(0, off + p, PAT_S, w); g.fillRect(off + p, 0, w, PAT_S); }
+    g.fillStyle = 'rgba(0,0,0,0.08)';
+    for (let k = -PAT_S; k < PAT_S; k += 4) { g.beginPath(); g.moveTo(k, 0); g.lineTo(k + PAT_S, PAT_S); g.lineTo(k + PAT_S + 1.2, PAT_S); g.lineTo(k + 1.2, 0); g.closePath(); g.fill(); }
+  },
+  polka(g, C) { // puantiye: kaydırılmış sıralarda yuvarlak benekler + parlama
+    g.fillStyle = C.m; g.fillRect(0, 0, PAT_S, PAT_S);
+    for (let y = 0; y <= PAT_S; y += 32) for (let x = 0; x <= PAT_S; x += 32) for (const [ox, oy] of [[0, 0], [16, 16]]) {
+      const X = x + ox, Y = y + oy; g.fillStyle = C.a; g.beginPath(); g.arc(X, Y, 6, 0, TAU); g.fill();
+      g.fillStyle = 'rgba(255,255,255,0.35)'; g.beginPath(); g.arc(X - 2, Y - 2, 2, 0, TAU); g.fill();
+    }
+  },
+  zebra(g, C) { // zebra: çapraz, kalınlığı değişen keskin çizgiler (döşenen alan)
+    const id = g.createImageData(PAT_S, PAT_S), d = id.data, m = hexRGB(C.m), a = hexRGB(C.a), w = TAU / PAT_S;
+    for (let y = 0; y < PAT_S; y++) for (let x = 0; x < PAT_S; x++) {
+      const v = Math.sin((x + y) * w * 5 + 1.8 * Math.sin(x * w * 2 + 0.7) + 0.9 * Math.sin(y * w * 3)), e = clamp((v - 0.1) * 6, 0, 1), i4 = (y * PAT_S + x) * 4;
+      for (let q = 0; q < 3; q++) d[i4 + q] = Math.round(255 * clamp(lerp(m[q], a[q], e), 0, 1));
+      d[i4 + 3] = 255;
+    }
+    g.putImageData(id, 0, 0);
+  },
+  leopard(g, C, R) { // leopar: kırık koyu halkalar içinde açık benekler + küçük noktalar
+    g.fillStyle = C.m; g.fillRect(0, 0, PAT_S, PAT_S); g.lineCap = 'round';
+    const inner = _mixH(C.m, C.a, 0.45);
+    for (let i = 0; i < 22; i++) {
+      const x = R() * PAT_S, y = R() * PAT_S, r = 4 + R() * 4, p = _blobPts(R, x, y, r * 0.7, 7), segs = [], lw = 1.6 + R() * 1.2;
+      let a = R() * TAU; for (let k = 0; k < 3; k++) { const L = 1.2 + R() * 0.8; segs.push([a, a + L]); a += L + 0.35 + R() * 0.3; }
+      _wrap((dx, dy) => { g.fillStyle = inner; _smooth(g, p, dx, dy); g.strokeStyle = C.d; g.lineWidth = lw; for (const [a0, a1] of segs) { g.beginPath(); g.arc(x + dx, y + dy, r, a0, a1); g.stroke(); } });
+    }
+    for (let i = 0; i < 30; i++) { const x = R() * PAT_S, y = R() * PAT_S, r = 1 + R() * 1.5; _wrap((dx, dy) => { g.fillStyle = C.d; g.beginPath(); g.arc(x + dx, y + dy, r, 0, TAU); g.fill(); }); }
+  },
+  herring(g, C) { // balıksırtı: sütun sütun ters yöne yatan kısa tahtalar
+    g.fillStyle = C.d; g.fillRect(0, 0, PAT_S, PAT_S);
+    for (let i = 0; i < PAT_S / 16; i++) for (let y = -16; y < PAT_S + 16; y += 8) {
+      const x0 = i * 16, s = i & 1 ? -1 : 1; g.fillStyle = ((y / 8 + i) & 1) ? C.m : _mixH(C.m, C.a, 0.3);
+      g.beginPath(); g.moveTo(x0 + 0.6, y); g.lineTo(x0 + 15.4, y + 8 * s); g.lineTo(x0 + 15.4, y + 8 * s + 6.2); g.lineTo(x0 + 0.6, y + 6.2); g.closePath(); g.fill();
+    }
+  },
+  brick(g, C, R) { // tuğla duvar: kaydırılmış sıralar, tuğla başına ton farkı, derzler
+    g.fillStyle = C.d; g.fillRect(0, 0, PAT_S, PAT_S);
+    const sh = []; for (let k = 0; k < 32; k++) sh.push(0.8 + R() * 0.35);
+    for (let r = 0; r < PAT_S / 16; r++) for (let c = -1; c < PAT_S / 32; c++) {
+      const x = c * 32 + (r & 1 ? 16 : 0), k = sh[r * 4 + ((c % 4) + 4) % 4], col = k > 1 ? _mixH(C.m, '#ffffff', (k - 1) * 0.8) : _shH(C.m, k);
+      g.fillStyle = col; g.fillRect(x + 1, r * 16 + 1, 30, 14);
+      g.fillStyle = _rgba(C.a, 0.25); g.fillRect(x + 1, r * 16 + 1, 30, 2);
+    }
+  },
+  weave(g, C) { // sepet örgüsü: 16 px'lik bloklarda sırayla yatay / dikey üçlü şeritler
+    g.fillStyle = C.d; g.fillRect(0, 0, PAT_S, PAT_S);
+    for (let by = 0; by < PAT_S; by += 16) for (let bx = 0; bx < PAT_S; bx += 16) {
+      const hz = ((bx + by) / 16) & 1;
+      for (let k = 0; k < 3; k++) {
+        const o = 1 + k * 5, gr = hz ? g.createLinearGradient(0, by + o, 0, by + o + 4) : g.createLinearGradient(bx + o, 0, bx + o + 4, 0);
+        gr.addColorStop(0, _shH(C.m, 0.75)); gr.addColorStop(0.5, _mixH(C.m, C.a, 0.3)); gr.addColorStop(1, _shH(C.m, 0.7)); g.fillStyle = gr;
+        if (hz) g.fillRect(bx + 0.5, by + o, 15, 4); else g.fillRect(bx + o, by + 0.5, 4, 15);
+      }
+    }
+  },
+  topo(g, C) { // topoğrafya: eş yükselti çizgileri, her dördüncüsü kalın
+    const id = g.createImageData(PAT_S, PAT_S), d = id.data, m = hexRGB(C.m), a = hexRGB(C.a), w = TAU / PAT_S;
+    for (let y = 0; y < PAT_S; y++) for (let x = 0; x < PAT_S; x++) {
+      const v = Math.sin(x * w + 0.4) + Math.sin(y * w * 2 + 1.1) + 0.8 * Math.sin((x + y) * w + 2.3) + 0.6 * Math.sin((x - 2 * y) * w + 0.2), f = (v + 3) * 2.2;
+      const k = Math.round(f), dd = Math.abs(f - k), thr = k % 4 === 0 ? 0.13 : 0.07, line = clamp((thr - dd) / thr * 2.5, 0, 1), sh = 0.92 + 0.04 * v, i4 = (y * PAT_S + x) * 4;
+      for (let q = 0; q < 3; q++) d[i4 + q] = Math.round(255 * clamp(lerp(m[q] * sh, a[q], line * 0.9), 0, 1));
+      d[i4 + 3] = 255;
+    }
+    g.putImageData(id, 0, 0);
+  },
+  maze(g, C, R) { // labirent: her hücrede / ya da \ (kesintisiz döşenir)
+    g.fillStyle = C.m; g.fillRect(0, 0, PAT_S, PAT_S); g.lineCap = 'square'; g.strokeStyle = C.a; g.lineWidth = 2;
+    const L = []; for (let y = 0; y < PAT_S; y += 8) for (let x = 0; x < PAT_S; x += 8) L.push(R() < 0.5 ? [x, y, x + 8, y + 8] : [x + 8, y, x, y + 8]);
+    _wrap((dx, dy) => { g.beginPath(); for (const [a, b, c, e] of L) { g.moveTo(a + dx, b + dy); g.lineTo(c + dx, e + dy); } g.stroke(); });
+  },
+  kilim(g, C) { // kilim: sıra sıra testere dişi üçgenler, küçük baklavalar, ince şeritler
+    g.fillStyle = C.m; g.fillRect(0, 0, PAT_S, PAT_S);
+    for (let r = 0; r < PAT_S / 32; r++) {
+      const y = r * 32;
+      g.fillStyle = C.a; g.beginPath(); g.moveTo(0, y + 12); for (let x = 0; x < PAT_S; x += 16) { g.lineTo(x + 8, y + 2); g.lineTo(x + 16, y + 12); } g.closePath(); g.fill();
+      g.fillStyle = C.d; g.fillRect(0, y + 12, PAT_S, 2);
+      g.fillStyle = C.x[0] || C.a; for (let x = 0; x < PAT_S; x += 16) { const X = x + 8, Y = y + 21; g.beginPath(); g.moveTo(X, Y - 4.5); g.lineTo(X + 4.5, Y); g.lineTo(X, Y + 4.5); g.lineTo(X - 4.5, Y); g.closePath(); g.fill(); }
+      g.fillStyle = _rgba(C.a, 0.6); g.fillRect(0, y + 28, PAT_S, 1.5);
+    }
+  },
+  rings(g, C) { // hedef halkaları: kaydırılmış ızgarada iç içe daireler
+    g.fillStyle = C.d; g.fillRect(0, 0, PAT_S, PAT_S);
+    for (let y = 0; y <= PAT_S; y += 64) for (let x = 0; x <= PAT_S; x += 64) for (const [ox, oy] of [[0, 0], [32, 32]]) {
+      for (let r = 22, k = 0; r > 2; r -= 5, k++) { g.fillStyle = k % 2 ? C.m : C.a; g.beginPath(); g.arc(x + ox, y + oy, r, 0, TAU); g.fill(); }
+    }
+  },
+  halftone(g, C) { // raster: düzenli ızgarada büyüklüğü dalgalanan noktalar
+    g.fillStyle = C.m; g.fillRect(0, 0, PAT_S, PAT_S); g.fillStyle = C.a; const w = TAU / PAT_S;
+    for (let y = 4; y < PAT_S; y += 8) for (let x = 4; x < PAT_S; x += 8) {
+      const v = (Math.sin(x * w + y * w) + Math.sin(x * w * 2 - y * w + 1)) / 2; g.beginPath(); g.arc(x, y, 0.6 + (v + 1) * 1.7, 0, TAU); g.fill();
+    }
+  },
+  quilt(g, C) { // kapitone: çapraz dikişlerle bölünmüş kabarık baklavalar, köşelerde düğme
+    g.fillStyle = C.m; g.fillRect(0, 0, PAT_S, PAT_S);
+    const lt = _mixH(C.m, '#ffffff', 0.25);
+    for (let j = -1; j <= PAT_S / 16; j++) for (let i = -1; i <= PAT_S / 16; i++) for (const [cx, cy] of [[8 + 16 * i, 16 * j], [16 * i, 8 + 16 * j]]) {
+      const gr = g.createRadialGradient(cx - 1, cy - 2, 0, cx, cy, 8); gr.addColorStop(0, lt); gr.addColorStop(1, _rgba(C.m, 0)); g.fillStyle = gr; g.fillRect(cx - 8, cy - 8, 16, 16);
+    }
+    g.strokeStyle = _shH(C.m, 0.62); g.lineWidth = 1.4;
+    for (let k = -8; k <= 16; k++) { g.beginPath(); g.moveTo(16 * k, 0); g.lineTo(16 * k - PAT_S, PAT_S); g.stroke(); g.beginPath(); g.moveTo(16 * k, 0); g.lineTo(16 * k + PAT_S, PAT_S); g.stroke(); }
+    g.fillStyle = C.a; for (let y = 0; y <= PAT_S; y += 8) for (let x = (y / 8) & 1 ? 8 : 0; x <= PAT_S; x += 16) { g.beginPath(); g.arc(x, y, 1.3, 0, TAU); g.fill(); }
+  },
+  feather(g, C, R) { // tüy: eğri gövde çizgisi, iki yana açılan ince tüy telleri
+    g.fillStyle = C.m; g.fillRect(0, 0, PAT_S, PAT_S); g.lineCap = 'round';
+    for (let i = 0; i < 9; i++) {
+      const x = R() * PAT_S, y = R() * PAT_S, a = R() * TAU, L = 24 + R() * 16, bend = (R() - 0.5) * 0.6, col = i % 3 ? C.a : (C.x[0] || C.d), P = [];
+      for (let k = 0; k <= 20; k++) { const t = k / 20, n = bend * 10 * t * t; P.push([x + Math.cos(a) * L * t - Math.sin(a) * n, y + Math.sin(a) * L * t + Math.cos(a) * n]); }
+      _wrap((dx, dy) => {
+        g.strokeStyle = _rgba(col, 0.5); g.lineWidth = 0.8; g.beginPath();
+        for (let k = 1; k < 20; k++) { const [px, py] = P[k], t = k / 20, wl = Math.sin(t * Math.PI) * 8 + 1.5; for (const s of [-1, 1]) { const ba = a + s * 0.9 + bend * t; g.moveTo(px + dx, py + dy); g.lineTo(px + dx + Math.cos(ba) * wl, py + dy + Math.sin(ba) * wl); } }
+        g.stroke(); g.strokeStyle = col; g.lineWidth = 1.4; _strokeP(g, P, dx, dy);
+      });
+    }
+  },
+  skull(g, C) { // kurukafa: kaydırılmış ızgarada küçük kafatasları
+    g.fillStyle = C.m; g.fillRect(0, 0, PAT_S, PAT_S);
+    const sk = (x, y) => {
+      g.fillStyle = C.a; g.beginPath(); g.arc(x, y - 2, 6, 0, TAU); g.fill(); g.fillRect(x - 3.5, y + 2, 7, 4.5);
+      g.fillStyle = C.m; for (const ex of [-2.4, 2.4]) { g.beginPath(); g.arc(x + ex, y - 2, 1.7, 0, TAU); g.fill(); }
+      g.beginPath(); g.moveTo(x, y + 0.2); g.lineTo(x - 1, y + 2); g.lineTo(x + 1, y + 2); g.closePath(); g.fill();
+      for (const tx of [-1.8, 0, 1.8]) g.fillRect(x + tx - 0.4, y + 4, 0.8, 2.5);
+    };
+    for (let y = 0; y < PAT_S; y += 32) for (let x = 0; x < PAT_S; x += 32) { sk(x + 8, y + 9); sk(x + 24, y + 25); }
+  },
+  runes(g, C, R) { // rünler: ızgarada çerçeveli, parlayan, rastgele çizgili semboller
+    g.fillStyle = C.m; g.fillRect(0, 0, PAT_S, PAT_S); g.lineCap = 'round'; g.lineJoin = 'round';
+    for (let y = 0; y < PAT_S; y += 32) for (let x = 0; x < PAT_S; x += 32) {
+      const P = i => [x + 8 + (i % 3) * 8, y + 6 + Math.floor(i / 3) * 10], segs = []; let cur = Math.floor(R() * 9);
+      for (let k = 0; k < 4; k++) { let nx = Math.floor(R() * 9); if (nx === cur) nx = (nx + 4) % 9; segs.push([cur, nx]); cur = R() < 0.6 ? nx : Math.floor(R() * 9); }
+      for (const [w, col] of [[3.2, _rgba(C.a, 0.3)], [1.3, C.a]]) { g.strokeStyle = col; g.lineWidth = w; for (const [a, b] of segs) { const p = P(a), q = P(b); g.beginPath(); g.moveTo(p[0], p[1]); g.lineTo(q[0], q[1]); g.stroke(); } }
+      g.strokeStyle = _rgba(C.a, 0.25); g.lineWidth = 0.8; g.strokeRect(x + 3.5, y + 2.5, 25, 27);
+    }
+  },
+  marble(g, C) { // mermer: türbülanslı koyu damarlar + ince parlak çizgiler (döşenen alan)
+    const id = g.createImageData(PAT_S, PAT_S), d = id.data, m = hexRGB(C.m), k0 = hexRGB(C.d), a = hexRGB(C.a), w = TAU / PAT_S;
+    for (let y = 0; y < PAT_S; y++) for (let x = 0; x < PAT_S; x++) {
+      const t = Math.sin((x * 2 + y) * w) * 1.1 + Math.sin(y * w * 3 + 0.5) * 0.7 + Math.sin((x * 3 - y * 2) * w + 1.3) * 0.5 + Math.sin((x * 5 + y * 4) * w + 2) * 0.25;
+      const vein = Math.pow(1 - Math.abs(Math.sin((x + y * 2) * w + t * 2.2)), 10), thin = Math.pow(1 - Math.abs(Math.sin((x * 2 - y) * w + t * 3)), 18), soft = 0.5 + 0.5 * Math.sin(t * 1.3), i4 = (y * PAT_S + x) * 4;
+      for (let q = 0; q < 3; q++) { let v = lerp(m[q], k0[q], soft * 0.25); v = lerp(v, k0[q], vein * 0.8); v = lerp(v, a[q], thin * 0.6); d[i4 + q] = Math.round(255 * clamp(v, 0, 1)); }
+      d[i4 + 3] = 255;
+    }
+    g.putImageData(id, 0, 0);
+  },
+  drip(g, C, R) { // boya damlası: üstteki boya şeridinden aşağı akan, uçları yuvarlak damlalar
+    g.fillStyle = C.m; g.fillRect(0, 0, PAT_S, PAT_S);
+    for (const [y0, col] of [[0, C.a], [64, C.x[0] || C.d]]) {
+      g.fillStyle = col; g.fillRect(0, y0, PAT_S, 5);
+      for (let i = 0; i < 9; i++) { const x = 6 + R() * 116, L = 8 + R() * 40, w = 2 + R() * 3; g.fillRect(x - w / 2, y0, w, L); g.beginPath(); g.arc(x, y0 + L, w * 0.8, 0, TAU); g.fill(); }
+    }
   }
 };
 /* skinin desen tuvali (önbellekli) · willReadFrequently: tuval CPU belleğinde kalır, GPU sıfırlanınca boşalmaz */
@@ -540,6 +729,10 @@ Object.assign(EN_FRAG, {
   'İnce çizgili': 'Pinstripe', 'Kum tepesi': 'Dune ripples', 'Kırık kamuflaj': 'Splinter camo', 'Rüzgâr deseni': 'Wind streaks', 'Cam kırığı': 'Shattered glass',
   'Lav kabuğu': 'Lava crust', 'Kor deseni': 'Embers', 'Pençe izi': 'Claw marks', 'Kabarcık deseni': 'Bubbles', 'Bozulma deseni': 'Glitch pattern', 'Art deco': 'Art deco',
   'Mercan deseni': 'Coral pattern', 'Prizma deseni': 'Prism pattern', 'Basamak kesim': 'Step cut', 'Gül kesim': 'Rose cut', 'Jeot deseni': 'Geode pattern',
-  'Girdap deseni': 'Vortex pattern', 'Takımyıldız': 'Constellations', 'Güneş ışını': 'Sunburst', ' · akan': ' · flowing', ' · ışıklı': ' · glowing', ' · gökkuşağı': ' · rainbow', 'Düz renk': 'Solid color'
+  'Girdap deseni': 'Vortex pattern', 'Takımyıldız': 'Constellations', 'Güneş ışını': 'Sunburst',
+  'Rugby şeridi': 'Rugby stripes', 'Zikzak': 'Chevron', 'Dama deseni': 'Checkerboard', 'Baklava deseni': 'Argyle', 'Ekose': 'Plaid', 'Puantiye': 'Polka dots',
+  'Zebra deseni': 'Zebra pattern', 'Leopar deseni': 'Leopard pattern', 'Balıksırtı': 'Herringbone', 'Tuğla deseni': 'Brick pattern', 'Sepet örgü': 'Basket weave',
+  'Topoğrafya': 'Topographic', 'Labirent': 'Maze', 'Kilim deseni': 'Kilim pattern', 'Hedef halkaları': 'Target rings', 'Raster nokta': 'Halftone',
+  'Kapitone': 'Quilted', 'Tüy deseni': 'Feathers', 'Kurukafa': 'Skulls', 'Rün deseni': 'Runes', 'Mermer': 'Marble', 'Boya damlası': 'Paint drips', ' · akan': ' · flowing', ' · ışıklı': ' · glowing', ' · gökkuşağı': ' · rainbow', 'Düz renk': 'Solid color'
 });
 try { _EN_RE = null; _EN_CACHE.clear(); } catch (e) { }
