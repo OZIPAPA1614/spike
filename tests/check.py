@@ -264,12 +264,16 @@ try:
     try:
         r = M.evaluate("""() => { const me=S.pmap.h, o=S.pmap.x1; for (const q of [me, o]) { q.alive=true; q.primary='vandal'; q.ammo.vandal={mag:25,res:50}; q.slot=1; }
             o.x = me.x + Math.cos(LOOK.yaw)*90; o.y = me.y + Math.sin(LOOK.yaw)*90;
-            const L = WSKINS.filter(s => s.pat), out = { n: L.length, cv: 0, tex: 0, uniq: new Set() };
-            for (const s of L) { const c = patCanvas(s); if (c && c.width === PAT_S) { out.cv++; out.uniq.add(c.toDataURL().length + s.pat); }
+            const L = WSKINS.filter(s => s.pat), out = { n: L.length, cv: 0, tex: 0, uniq: new Set(), pats: new Set() };
+            for (const s of L) { const c = patCanvas(s); if (c && c.width === PAT_S) { out.cv++; out.pats.add(s.pat);
+                const d = c.getContext('2d').getImageData(0, 0, PAT_S, PAT_S).data; let h = 0; for (let i = 0; i < d.length; i += 3) h = (Math.imul(h, 31) + d[i]) | 0; out.uniq.add(h); }
               me.wsk = o.wsk = s.id; S.time += 0.3; render(1/60); if (gunColsFor('vandal', me, S.time).tex) out.tex++; }
-            out.uniq = out.uniq.size; out.lost = GLX.gl.isContextLost(); return out; }""")
-        if r['n'] < 30 or r['cv'] != r['n'] or r['tex'] != r['n'] or r['uniq'] < r['n'] - 2 or r['lost']: fail(f'silah desenleri üretilemedi / çizilemedi {r}')
-        elif len(errs) == before: ok(f"silah desenleri: {r['n']} desenli skin dokusuyla çizildi")
+            out.plain = WSKINS.filter(s => !s.pat && !s.rb).map(s => s.id); out.noname = [...out.pats].filter(p => !PAT_N[p] || tlEN(PAT_N[p]) === PAT_N[p] && p !== 'deco');
+            out.dup = Object.entries(L.reduce((a, s) => (a[s.pat] = (a[s.pat] || []).concat(s.id), a), {})).filter(e => e[1].length > 1);
+            out.uniq = out.uniq.size; out.pats = out.pats.size; out.lost = GLX.gl.isContextLost(); return out; }""")
+        if r['n'] < 30 or r['cv'] != r['n'] or r['tex'] != r['n'] or r['lost']: fail(f'silah desenleri üretilemedi / çizilemedi {r}')
+        elif r['pats'] != r['n'] or r['dup'] or r['uniq'] != r['n'] or r['plain'] or r['noname']: fail(f'silah skinlerinin desenleri birbirinden farklı değil / adsız {r}')
+        elif len(errs) == before: ok(f"silah desenleri: {r['n']} desenli skin dokusuyla çizildi, her skinin kendi deseni var (aynı desen yok)")
     except Exception as e: fail('silah desenleri: ' + str(e)[:300])
     # ---------- 3f) KAMERA ODASI: her haritada ortak oda (doğuştan ulaşılır) + kameralar · içeride PvP yok · [F] kamera ekranı ----------
     before = len(errs)

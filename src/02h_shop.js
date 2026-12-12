@@ -71,20 +71,21 @@ const WSKINS = [
 /* SİLAH DESENLERİ (02k): pat desen türü · pc ek renkler · pk desen paleti [ana, koyu, vurgu] (skin renginden farklıysa)
    pg desenin parlak çizgileri ışık verir · flow [u, v] desen akar (v > 0 yukarı) */
 const WPAT = {
-  w02: { pat: 'camo', pc: ['#9a8358'] }, w03: { pat: 'camo', pc: ['#5a4228'] }, w04: { pat: 'digi', pc: ['#4d4d2a'] }, w05: { pat: 'digi', pc: ['#c9d2d9'] },
+  w01: { pat: 'pin' }, w02: { pat: 'dune', pc: ['#9a8358'] }, w03: { pat: 'camo', pc: ['#5a4228'] }, w04: { pat: 'digi', pc: ['#4d4d2a'] }, w05: { pat: 'splinter', pc: ['#c9d2d9'] },
   w06: { pat: 'waves', pc: ['#1d8f9a', '#e8fbff'] }, w07: { pat: 'petal', pc: ['#ffffff', '#ffd166'] }, w08: { pat: 'bands', pc: ['#ff4d6d'] }, w09: { pat: 'brushed' },
-  w10: { pat: 'crack', pg: 0.9, pc: ['#d8c8ff'] }, w11: { pat: 'scale' }, w12: { pat: 'splat', pg: 0.8 }, w13: { pat: 'crack', pk: ['#bfe9ff', '#7fb8d8', '#3d6f8c'], pc: ['#ffffff'] },
-  w14: { pat: 'crack', pg: 1, flow: [0.03, 0.05], pc: ['#ffe14a'] }, w15: { pat: 'grid', pg: 0.9 }, w16: { pat: 'bolt', pg: 0.9 }, w17: { pat: 'circuit', pg: 0.9 },
-  w18: { pat: 'leaf' }, w19: { pat: 'damask' }, w21: { pat: 'carbon' }, w22: { pat: 'rust' }, w23: { pat: 'waves', pc: ['#b8894a', '#fff0c2'], flow: [0.05, 0] },
-  w24: { pat: 'hex' }, w25: { pat: 'facet' }, w26: { pat: 'facet' }, w27: { pat: 'facet' }, w28: { pat: 'facet' },
-  w29: { pat: 'aurora', pg: 0.8, flow: [0.06, 0], pc: ['#9a5cff'] }, w30: { pat: 'crack', pg: 1, flow: [0, 0.07], pc: ['#ffd23a'] }, w31: { pat: 'smoke', flow: [0.05, 0.04], pc: ['#ffffff'] },
+  w10: { pat: 'shard', pg: 0.9, pc: ['#d8c8ff'] }, w11: { pat: 'claw' }, w12: { pat: 'bubble', pg: 0.8 }, w13: { pat: 'crack', pk: ['#bfe9ff', '#7fb8d8', '#3d6f8c'], pc: ['#ffffff'] },
+  w14: { pat: 'lava', pg: 1, flow: [0.03, 0.05], pc: ['#ffe14a'] }, w15: { pat: 'grid', pg: 0.9 }, w16: { pat: 'bolt', pg: 0.9 }, w17: { pat: 'glitch', pg: 0.9 },
+  w18: { pat: 'leaf' }, w19: { pat: 'damask' }, w21: { pat: 'carbon' }, w22: { pat: 'rust' }, w23: { pat: 'wind', pc: ['#b8894a', '#fff0c2'], flow: [0.05, 0] },
+  w24: { pat: 'coral' }, w25: { pat: 'step' }, w26: { pat: 'rose' }, w27: { pat: 'facet' }, w28: { pat: 'geode' },
+  w29: { pat: 'aurora', pg: 0.8, flow: [0.06, 0], pc: ['#9a5cff'] }, w30: { pat: 'ember', pg: 1, flow: [0, 0.07], pc: ['#ffd23a'] }, w31: { pat: 'smoke', flow: [0.05, 0.04], pc: ['#ffffff'] },
   w32: { pat: 'plasma', pg: 0.7, flow: [0.07, 0.05], pc: ['#3a0f6a'] }, w33: { pat: 'hazard', pg: 0.6 }, w34: { pat: 'splat', pg: 0.6 }, w35: { pat: 'circuit', pg: 1, flow: [0.12, 0], pc: ['#ffffff'] },
-  w36: { pat: 'scale', pg: 0.6 }, w37: { pat: 'flame', pg: 0.9, flow: [0, 0.4], pk: ['#3a1400', '#7a2a00', '#ffb627'], pc: ['#fff6c2'] }, w38: { pat: 'damask', pg: 0.7 },
-  w39: { pat: 'hex', pk: ['#ffffff', '#888888', '#3a3a48'] }, w40: { pat: 'stars', flow: [0.03, 0.01] },
+  w36: { pat: 'scale', pg: 0.6 }, w37: { pat: 'sunburst', pg: 0.9, flow: [0.03, 0.02], pk: ['#3a1400', '#7a2a00', '#ffb627'], pc: ['#fff6c2'] }, w38: { pat: 'deco', pg: 0.7 },
+  w39: { pat: 'prism', pk: ['#ffffff', '#888888', '#3a3a48'] }, w40: { pat: 'spiral', flow: [0.03, 0.01] },
   w41: { pat: 'flame', pg: 1, flow: [0, 0.5], pk: ['#2a0800', '#7a1500', '#ff4a1a'], pc: ['#ffe14a'] }, w42: { pat: 'stars', pg: 0.6, flow: [0.02, 0.01], pc: ['#5a1b8a', '#1a3a8a', '#8a1b5a'] },
   w43: { pat: 'flake', pk: ['#bff4ff', '#5ac8ff', '#5ac8ff'], pc: ['#ffffff'] }, w44: { pat: 'tiger', pg: 0.8, pk: ['#160818', '#000000', '#ff3ec8'], pc: ['#3ef1ff'] },
-  w45: { pat: 'stars', pg: 0.8, flow: [0.02, 0.01], pc: ['#ffffff', '#9fe8ff'] }, w46: { pat: 'hex', pg: 0.9, flow: [0.04, 0.03], pk: ['#2a0610', '#0a0204', '#ff4655'], pc: ['#ffd23a'] }
+  w45: { pat: 'constel', pg: 0.8, flow: [0.02, 0.01], pc: ['#ffffff', '#9fe8ff'] }, w46: { pat: 'hex', pg: 0.9, flow: [0.04, 0.03], pk: ['#2a0610', '#0a0204', '#ff4655'], pc: ['#ffd23a'] }
 };
+/* her skinin kendi deseni var (aynı desen türü iki skinde kullanılmaz · tests/check.py 3e denetler) */
 for (const s of WSKINS) if (WPAT[s.id]) Object.assign(s, WPAT[s.id]);
 /* karakter skinleri: gövde/kollar, bacaklar, kask, vizör (ışıklı), sırt çantası, şapka */
 const CSKINS = [
