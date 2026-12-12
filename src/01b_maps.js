@@ -235,9 +235,9 @@ const MAPS = [
     gen: { seed: 'v1', room: [11, 18], corr: [4, 6], fill: 0.39, gap: 5, loops: 0.33, dens: 28, site: [23, 17], mid: [24, 16], obs: { crate: 6, low: 3, pillar: 2 }, water: 0.15,
       names: ['PRES', 'FIRIN', 'VİNÇ', 'DEPO', 'BANT', 'KAZAN', 'ATÖLYE', 'BACA'] } },
   // ---- iki katlı harita (01f): iki kat üst üste; A üst katta, B alt katta; iki doğuşta da iki merdiven ----
-  { id: 'plaza', name: 'PLAZA', desc: 'İki katlı iş merkezi · A üst katta, B alt katta · doğuşlarda merdiven', w: 2 * 64 + 2, h: 84, theme: THEMES.plaza,
+  { id: 'plaza', name: 'PLAZA', desc: 'İki katlı iş merkezi · A üst katın, B alt katın ortasında · doğuşlarda merdiven', w: 2 * 64 + 2, h: 84, theme: THEMES.plaza,
     floors: { vw: 64, vh: 84, fl: 170 },
-    gen: { seed: 'v1', spawn: [26, 9], room: [10, 16], corr: [4, 5], fill: 0.38, gap: 5, loops: 0.42, dens: 32, site: [20, 15], mid: [20, 14], obs: { crate: 5, low: 3, pillar: 2 }, water: 0,
+    gen: { seed: 'v1', spawn: [26, 9], room: [10, 16], corr: [4, 5], fill: 0.38, gap: 5, loops: 0.42, dens: 32, site: [24, 18], siteMid: 1, obs: { crate: 5, low: 3, pillar: 2 }, water: 0,
       names: ['LOBİ', 'OFİS', 'KAFE', 'TOPLANTI', 'ARŞİV', 'SUNUCU', 'MUTFAK', 'DEPO'] } }
 ];
 for (const m of MAPS) m.build = function () { if (this.floors) genFloors(this); else genBigMap(this); };
@@ -261,10 +261,11 @@ function genBigMap(m) {
   const [spw, sph] = P.spawn || [18, 7]; // doğuş odası (iki katlı haritada merdivenler için daha geniş)
   const defR = room(HW - (spw >> 1), 2, spw, sph, T_DEF, 'def');
   const atkR = room(HW - (spw >> 1), H - 2 - sph, spw, sph, T_ATK, 'atk');
-  const [mw2, mh2] = P.mid || [24, 16];
-  const midR = room(HW - (mw2 >> 1), midY - (mh2 >> 1), mw2, mh2, T_FLOOR, 'mid');
   const [sw, sh] = P.site;
-  const siteR = room(Math.round(W * (P.siteX || 0.24) - sw / 2), Math.round(H * 0.34 - sh / 2), sw, sh, T_A, 'site');
+  // siteMid (iki katlı PLAZA, 01f): bölge orta meydanın yerinde, katın tam ortasında; aynalanınca sağ yarısı B olur, 01f katlara A / B olarak dağıtır
+  const [mw2, mh2] = P.siteMid ? [sw, sh] : P.mid || [24, 16];
+  const midR = room(HW - (mw2 >> 1), midY - (mh2 >> 1), mw2, mh2, P.siteMid ? T_A : T_FLOOR, P.siteMid ? 'site' : 'mid');
+  const siteR = P.siteMid ? midR : room(Math.round(W * (P.siteX || 0.24) - sw / 2), Math.round(H * 0.34 - sh / 2), sw, sh, T_A, 'site');
   // rastgele odalar
   const overl = (x, y, w, h, g) => rooms.some(r => x < r.x + r.w + g && x + w + g > r.x && y < r.y + r.h + g && y + h + g > r.y);
   const target = (HW - 2) * (H - 2) * P.fill;
@@ -429,7 +430,7 @@ function genBigMap(m) {
   const side = rooms.filter(r => r.kind === 'room' && r.cx < HW - 12 && r.cx > W * 0.12).sort((a, b) => Math.abs(a.cy - midY * 1.15) - Math.abs(b.cy - midY * 1.15));
   const orb = side.length ? side[0] : midR;
   m.orbs = [[orb.cx, orb.cy], [W - 1 - orb.cx, orb.cy]];
-  const names = P.names.slice(), labels = [['ORTA', HW, midY - 8.5]];
+  const names = P.names.slice(), labels = P.siteMid ? [] : [['ORTA', HW, midY - 8.5]]; // ortada bölge varsa ORTA etiketi yok
   const named = rooms.filter(r => r.kind === 'room' && r.w >= 9 && r.h >= 9 && r.x + r.w < HW - 1).sort(() => R() - 0.5).slice(0, Math.min(14, names.length * 2));
   named.forEach((r, k) => { const nm = names[k % names.length] + (k >= names.length ? ' 2' : ''); labels.push(['A ' + nm, r.cx + 0.5, r.cy + 0.5], ['B ' + nm, W - 1 - r.cx + 0.5, r.cy + 0.5]); });
   m.labels = labels;
