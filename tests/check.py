@@ -2965,8 +2965,9 @@ try:
         mi = H.evaluate("() => MAPS.findIndex(m => !!m.floors)")
         st = H.evaluate(f"""() => {{ loadMap({mi}); const dA = bfsFrom(T_ATK), dD = bfsFrom(T_DEF), k = p => p[1] * MW + p[0], A = MAPDATA.sites.A.center, B = MAPDATA.sites.B.center;
             const sp = MAPDATA.spawns.atk.concat(MAPDATA.spawns.def).map(p => flU(tc(...p).x));
-            return [!!FLR, FLR ? FLR.towers.length : 0, flU(tc(...A).x), !flU(tc(...B).x), dA[k(A)] > 0 && dA[k(B)] > 0 && dD[k(A)] > 0 && dD[k(B)] > 0, sp.some(u => u) && sp.some(u => !u), !!CAMR && CAMR.cams.length >= 5]; }}""")
-        if st != [True, 4, True, True, True, True, True]: fail(f'İKİ KAT: harita yapısı (katlar, 4 merdiven, A üstte, B altta, iki site de iki doğuştan ulaşılır, iki katta doğuş, kamera odası) bozuk {st}')
+            const midF = (p, x0) => Math.abs(p[0] - x0 - (FLR.wv - 1) / 2) <= 8 && Math.abs(p[1] - MH / 2) <= 10; // bölge katının ortasında (köşede değil)
+            return [!!FLR, FLR ? FLR.towers.length : 0, flU(tc(...A).x), !flU(tc(...B).x), dA[k(A)] > 0 && dA[k(B)] > 0 && dD[k(A)] > 0 && dD[k(B)] > 0, sp.some(u => u) && sp.some(u => !u), !!CAMR && CAMR.cams.length >= 5, midF(A, 0), midF(B, FLR.ox)]; }}""")
+        if st != [True, 4, True, True, True, True, True, True, True]: fail(f'İKİ KAT: harita yapısı (katlar, 4 merdiven, A üstte, B altta, iki site de iki doğuştan ulaşılır, iki katta doğuş, kamera odası, A / B katının ORTASINDA) bozuk {st}')
         # tek oyunculu: merdivenden yürüyerek üst kata çık, katlar arası görüş + mermi, çizim
         r = H.evaluate(f"""() => {{ const roster=[{{id:'h',name:'Ben',team:0,agent:'vex'}},{{id:'y0',name:'Bot',team:1,agent:'volt',bot:true}}];
             NET.mode='off'; G.myId='h'; launchGame(roster, {{teamSize:1, fill:false, diff:'normal', map:{mi}}}); CINE.on=false; G.paused=true; S.phase='live'; S.phaseT=120;
@@ -2985,10 +2986,13 @@ try:
             c.x = tc(...MAPDATA.sites.A.center).x; c.y = tc(...MAPDATA.sites.A.center).y; out.ceil = visibleFPS(me, c); // tavan / kat görüşü kesiyor
             for (const [x, y, z] of [[me.x, me.y, 0], [c.x, c.y, 0]]) {{ me.x = x; me.y = y; me.jz = z; LOOK.pitch = 0.3; render(1/60); }}
             UI.board = true; render(1/60); UI.board = false;
-            out.mesh = [!!GLX.meshes.flceil, !!GLX.meshes.flstairs, GLX.gl.isContextLost()]; return out; }}""")
+            out.mesh = [!!GLX.meshes.flceil, !!GLX.meshes.flstairs, GLX.gl.isContextLost()];
+            const hidAt = (x, z) => tileAt(Math.floor(x / TILE), Math.floor(z / TILE)) === T_HID; // doğuş bariyeri merdiven boşluğunun kenarına çizilmez (inerken üstten geçiyordu)
+            out.bar = [BARRIERS.length > 0, BARRIERS.filter(q => (q[1] === q[3] ? hidAt((q[0] + q[2]) / 2, q[1] - 1) || hidAt((q[0] + q[2]) / 2, q[1] + 1) : hidAt(q[0] - 1, (q[1] + q[3]) / 2) || hidAt(q[0] + 1, (q[1] + q[3]) / 2))).length]; return out; }}""")
         if r['up'][0] is not True or r['up'][1] < 150 or r['down'][0] is not False or r['down'][1] > 150: fail(f'İKİ KAT: merdivenden çıkış / iniş (kat geçişi, rampa yüksekliği) bozuk {r}')
         elif r['see'] != [True, True] or r['shot'] != [True, True, True] or r['ceil']: fail(f'İKİ KAT: merdivenden katlar arası görüş / mermi ya da tavanın görüşü kesmesi bozuk {r}')
         elif r['mesh'] != [True, True, False]: fail(f'İKİ KAT: tavan / merdiven çizimi {r}')
+        elif r['bar'] != [True, 0]: fail(f'İKİ KAT: doğuş bariyeri üst kattaki merdiven boşluğunun kenarına çiziliyor (merdivenden inerken üstten geçer) {r}')
         # iki tarayıcı: istemci merdivenden yürüyerek üst kata çıkar; host onu üst katta görür
         H.goto(URL); H.wait_for_timeout(900)
         H.click('#btnPlay'); H.click('#btnHost')
@@ -3008,7 +3012,7 @@ try:
         hs = until(H, f"() => flU(S.pmap['{cid}'].x) && Math.abs(S.pmap['{cid}'].jz) < 30", 20)
         for X in (H, C): X.evaluate("() => render(1/60)")
         if not up or not hs: fail(f'İKİ KAT (çok oyunculu): istemci merdivenden üst kata geçemedi {up} / host onu üst katta görmüyor {hs}')
-        elif len(errs) == 0: ok(f"İKİ KAT (PLAZA): A üst katta, B alt katta, 4 merdiven, iki katta doğuş · merdivenden çıkış (rampa {r['up'][1]}) ve iniş, kat geçişi · merdivenden katlar arası görüş + mermi, tavan görüşü keser · tavan / basamak çizimi, mini harita · 2 tarayıcıda istemci üst kata çıktı, host gördü")
+        elif len(errs) == 0: ok(f"İKİ KAT (PLAZA): A üst katın, B alt katın ortasında, 4 merdiven, merdiven boşluğunda bariyer yok, iki katta doğuş · merdivenden çıkış (rampa {r['up'][1]}) ve iniş, kat geçişi · merdivenden katlar arası görüş + mermi, tavan görüşü keser · tavan / basamak çizimi, mini harita · 2 tarayıcıda istemci üst kata çıktı, host gördü")
     except Exception as e: fail('İKİ KAT: ' + str(e)[:300])
     report_errs(errs, 'iki katlı harita')
     ch.close(); cc.close()

@@ -106,7 +106,7 @@ function buildWorldMeshes() {
     const t = grid[y * MW + x];
     if (t !== T_ATK && t !== T_DEF) continue;
     const X = x * TILE, Z = y * TILE;
-    const e = (nx, ny, x1, z1, x2, z2) => { const n = tileAt(nx, ny); if (n !== t && n !== T_WALL && n !== T_BOX) BARRIERS.push([x1, z1, x2, z2, t]); };
+    const e = (nx, ny, x1, z1, x2, z2) => { const n = tileAt(nx, ny); if (n !== t && n !== T_WALL && n !== T_BOX && n !== T_HID) BARRIERS.push([x1, z1, x2, z2, t]); }; // T_HID: PLAZA'da üst kattaki merdiven boşluğu (katı) — kenarına bariyer çizilmez, yoksa merdivenden inerken üstten geçer
     e(x, y - 1, X, Z, X + TILE, Z); e(x, y + 1, X, Z + TILE, X + TILE, Z + TILE); e(x - 1, y, X, Z, X, Z + TILE); e(x + 1, y, X + TILE, Z, X + TILE, Z + TILE);
   }
 }

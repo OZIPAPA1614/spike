@@ -61,13 +61,13 @@ function genFloors(m) {
   // 1) bir katın yerleşimi: aynalı labirent (A solda, B sağda)
   setMapSize(Wv, H); grid.fill(T_WALL);
   genBigMap(m);
-  const L = grid.slice(), HW = Wv >> 1, OX = Wv + 2;
+  const L = grid.slice(), HW = Wv >> 1, OX = Wv + 2, mid = !!(m.gen && m.gen.siteMid); // mid: bölge katın ortasında → üst katta hepsi A, alt katta hepsi B
   // 2) iki kat yan yana: sol = ÜST (B → zemin), sağ = ALT (A → zemin)
   setMapSize(2 * Wv + 2, H); grid.fill(T_WALL);
   for (let y = 0; y < H; y++) for (let x = 0; x < Wv; x++) {
     const t = L[y * Wv + x];
-    grid[y * MW + x] = t === T_B ? T_FLOOR : t;
-    grid[y * MW + x + OX] = t === T_A ? T_FLOOR : t;
+    grid[y * MW + x] = t === T_B ? (mid ? T_A : T_FLOOR) : t;
+    grid[y * MW + x + OX] = t === T_A ? (mid ? T_B : T_FLOOR) : t;
   }
   const N = MW * MH;
   FLR = { fl: FL, wv: Wv, ox: OX, off: OX * TILE, split: (Wv + 1) * TILE, rl: 6 * TILE,

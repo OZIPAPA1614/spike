@@ -181,9 +181,9 @@ The owner writes in Turkish: reply to them in Turkish and write commit messages 
   leave use / ESC / ○); `render` swaps the viewer for `camvViewer`, HUD `drawCamHUD`.
 - Two-floor map PLAZA (`src/01f_floors.js` logic, `src/07n_floors.js` drawing; map entry has `floors: { vw, vh, fl }`): one floor is generated with
   `genBigMap` (spawn size `gen.spawn`) and copied twice side by side in the grid — left half = UPPER floor (B removed, A stays), right half = LOWER
-  floor (A removed) — so the grid stays A↔B mirrored. `FLR` (null on other maps): `split`, `off` / `ox` (upper → lower shift), `fl` floor height
+  floor (A removed) — so the grid stays A↔B mirrored. PLAZA uses `gen.siteMid`: the site replaces the mid room in the CENTRE of each floor (`genBigMap` → half A / half B, `genFloors` makes it all A upstairs, all B downstairs; the 8×8 centre block stays inside the site, the camera room is carved into the lower floor's one, no ORTA label). `FLR` (null on other maps): `split`, `off` / `ox` (upper → lower shift), `fl` floor height
   (= `WALL_H`), per tile `rmp` / `rx` / `base` (ramp / ground height, `flGround`), `ceil` (lower floor ceiling), `port` (stair door tiles). Stairs
-  (`flTower`, 4: two in each spawn) are ramps on the lower floor; the 2-tile band at the top exists on both floors and stepping on the door tile
+  (`flTower`, 4: two in each spawn) are ramps on the lower floor (the upper floor's stairwell holes `T_HID` count as wall for the buy-phase spawn barriers); the 2-tile band at the top exists on both floors and stepping on the door tile
   moves players / projectiles to the other floor (`flPortal`, x ± off, jz ∓ fl). `raycast` follows door tiles (`RC.ox` / `RC.oz` / `RC.cr`) and is
   cut by the ceiling / ramps (`flBand`); `losClear` / `seesPoint` / `visibleFPS` / `canSee` use the apparent position (`flShift`); `traceBullet`
   splits the trace per floor; A* / `bfsFrom` jump through doors; bots steer to apparent points (`flApp`). Drawing: `QR` / `worldToScreen` / the
