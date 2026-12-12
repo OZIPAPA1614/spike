@@ -56,6 +56,13 @@ The owner writes in Turkish: reply to them in Turkish and write commit messages 
   are generated in `src/02k_patterns.js` — every weapon skin has its OWN pattern type (`WPAT` in `02h_shop.js`; no two skins share one,
   test 3e checks types + pixels; a new skin needs a new `PATGEN` entry + `PAT_N` name + English in `EN_FRAG`); gun models get box-projected UVs (`src/07g_models.js`), the shader has
   `uTE` (pattern glow) and `uTO` (flowing pattern offset).
+  Character skins (`src/02p_charlook.js`): `CLOOK[id] = [pattern, body code]` — every character has its OWN pattern (worn on torso + arms as a
+  texture via `patTex`, 2D store preview fills with it) and its OWN body: 6 slots t torso / s shoulders / h head / l legs / k back / a accessory
+  (`CB_N` names, `CB_T` / `CB_H` geometry, `cbStatic(body, crouch)` cached parts + `cbLegs`, parts `[mesh, fx, y, z, sx, sy, sz, role]` drawn by
+  `drawCharacter` (07b) AND `previewChar` (02h)); codes come from an extended Reed-Solomon [6,3,4] code over GF(5) so any two characters differ in
+  ≥ 4 visible parts (`cbDist`: wings hide the back slot, pumpkin hides the head; torso 5 = robot is an extra value). Visual only: hitbox, team
+  stripe (always on the chest, team colour) and movement unchanged; no skin = `CB_DEF` (old body). Test 3e2 checks patterns / bodies / drawing.
+  A new character skin needs a new unused pattern + a body code at distance ≥ 4 from all others.
 - SERBEST (free roam, mode `fr`): `src/03d_free.js` (host: NPCs, pills, free weapons), `src/07h_npc.js`
   (drawing), `src/08c_spawn.js` (Q spawn menu), `src/08d_mods.js` (player JavaScript mods, run only on
   the host inside a Web Worker; they may act only through the checked `nova` API), `src/06b_pak.js`

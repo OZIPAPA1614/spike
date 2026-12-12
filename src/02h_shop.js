@@ -422,12 +422,24 @@ function previewChar(cv, sk) {
   const c = sk ? { suit: sk.suit, legs: sk.legs, helm: sk.helm, visor: sk.visor, pack: sk.pack } : { suit: '#3a6f8a', legs: '#262b33', helm: '#2c5568', visor: '#3ec1ff', pack: '#20242b' };
   const sc = (H2 - 10) / 96, ox = W2 / 2, oy = H2 - 4;
   const B = (z, y, w, h, col, glow) => { if (glow) { g.shadowColor = col; g.shadowBlur = 12; } g.fillStyle = col; g.fillRect(ox + (z - w / 2) * sc, oy - (y + h / 2) * sc, w * sc, h * sc); g.shadowBlur = 0; };
-  B(-5, 13, 8, 26, c.legs); B(5, 13, 8, 26, c.legs);
-  B(0, 41, 22, 30, c.suit); B(0, 49, 22.6, 4, '#1ee3cf', true);
-  if (sk && sk.glow) B(0, 33, 22.4, 1.6, c.visor, true);
-  B(-13.5, 44, 5, 20, c.suit); B(13.5, 44, 5, 20, c.suit);
-  B(-13.5, 32, 5, 5, '#d9a679'); B(13.5, 32, 5, 5, '#d9a679');
-  B(0, 64, 12, 13, '#d9a679'); B(0, 65, 10, 4, c.visor, true); B(0, 71.5, 13, 3, c.helm);
+  // gövde (02p): 3B ile aynı parçalar, önden; ön yüzü arkada kalan önce çizilir · kıyafet skinin kendi deseniyle
+  const bd = sk && sk.body ? sk.body : CB_DEF, BP = cbStatic(bd, false), T = BP.T;
+  let fill = null;
+  if (sk && sk.pat && typeof patCanvas === 'function') { const pc = patCanvas(sk); if (pc) { try { fill = g.createPattern(pc, 'repeat'); const k = 26 * sc / PAT_S; fill.setTransform(new DOMMatrix([k, 0, 0, k, ox - 13 * sc, oy - 56 * sc])); } catch (e) { fill = null; } } }
+  const rc = r => r === 'suit' ? (fill || c.suit) : r === 'leg' ? c.legs : r === 'leg2' ? _shade(c.legs, 0.7) : r === 'helm' ? c.helm : r === 'pack' ? c.pack : r === 'skin' ? '#d9a679'
+    : r === 'dark' ? '#211e1c' : r === 'gold' ? '#f5c451' : r === 'team' ? '#1ee3cf' : c.visor;
+  const parts = cbLegs(bd, false, 0, []).concat(BP.filter(q => q[7] !== 'glow' || (sk && sk.glow))).sort((a, b) => (a[1] + a[4] / 2) - (b[1] + b[4] / 2));
+  for (const [m, fx, y, z, sx, sy, sz, r] of parts) {
+    const col = rc(r), gl = r === 'vis' || r === 'glow' || r === 'team', X = ox + z * sc, Y = oy - y * sc, w = sz * sc, h = sy * sc;
+    if (gl) { g.shadowColor = typeof col === 'string' ? col : c.visor; g.shadowBlur = 12; }
+    g.fillStyle = col;
+    if (m === 'sphere') { g.beginPath(); g.ellipse(X, Y, w / 2, h / 2, 0, 0, TAU); g.fill(); }
+    else if (m === 'cone') { g.beginPath(); g.moveTo(X - w / 2, Y + h / 2); g.lineTo(X + w / 2, Y + h / 2); g.lineTo(X, Y - h / 2); g.closePath(); g.fill(); }
+    else g.fillRect(X - w / 2, Y - h / 2, w, h);
+    g.shadowBlur = 0;
+  }
+  const az = T.W / 2 + 2.5; B(-az, 44, 5, 20, fill || c.suit); B(az, 44, 5, 20, fill || c.suit); B(-az, 32, 5, 5, '#d9a679'); B(az, 32, 5, 5, '#d9a679');
+  g.save(); g.translate(0, -BP.L * sc); // uzun kafada şapka yukarıda
   const hat = sk && sk.hat, acc = c.visor;
   if (hat === 'cap') { B(0, 74.5, 12, 3, c.helm); B(0, 72.5, 14, 1.5, _shade(c.helm, 0.7)); }
   else if (hat === 'ears') { B(-4.5, 76, 3, 5, c.helm); B(4.5, 76, 3, 5, c.helm); B(-4.5, 75.5, 1.4, 3, acc); B(4.5, 75.5, 1.4, 3, acc); }
@@ -461,6 +473,7 @@ function previewChar(cv, sk) {
       g.fillStyle = 'rgba(255,240,140,0.8)'; g.beginPath(); g.moveTo(ox + (z - 2) * sc, oy - 75 * sc); g.lineTo(ox + (z + 2) * sc, oy - 75 * sc); g.lineTo(ox + z * sc, oy - (75 + fh * 0.6) * sc); g.closePath(); g.fill(); }
     g.restore();
   }
+  g.restore();
 }
 function previewRainbow(cv) {
   const g = cv.getContext('2d'); g.save(); g.globalCompositeOperation = 'source-atop';
@@ -522,7 +535,7 @@ function uiStoreRender() {
     for (const s of K.list) {
       const own = p[tab].includes(s.id), eq = eqId === s.id, R = itemRar(s), anim = kf || (tab === 'ws' && skAnim(s));
       // açıklama (fiyat düğmede yazar): desen / ışık türü ya da efektin ne yaptığı
-      const dsc = kf ? s.ds : s.pat ? PAT_N[s.pat] + (s.flow ? ' · akan' : s.rb ? ' · gökkuşağı' : '') : s.rb ? 'Renk değiştiren' : s.pulse ? 'Nabız ışıklı' : s.glow ? 'Işıklı' : tab === 'ws' ? 'Düz renk' : '';
+      const dsc = kf ? s.ds : s.pat ? PAT_N[s.pat] + (tab === 'cs' && s.body ? ' · ' + CB_N.t[s.body.t] : '') + (s.flow ? ' · akan' : s.rb ? ' · gökkuşağı' : '') : s.rb ? 'Renk değiştiren' : s.pulse ? 'Nabız ışıklı' : s.glow ? 'Işıklı' : tab === 'ws' ? 'Düz renk' : '';
       if (s.bp && !own) { cards.push(card({ k: tab, id: s.id, n: s.n, ds: '🎟 Yalnızca Battle Pass', rc: R.c, rn: 'BATTLE PASS', anim, lock: true, btn: '🎟 BATTLE PASS', dis: true })); continue; }
       if (s.ex && !own) { cards.push(card({ k: tab, id: s.id, n: s.n, ds: dsc || '🎁 Yalnızca kasadan', rc: R.c, rn: R.n, anim, lock: true, btn: '🎁 KASALARDA', dis: true })); continue; }
       cards.push(card({ k: tab, id: s.id, n: s.n, ds: own ? (dsc ? dsc + ' · ✓' : 'Sahipsin') : dsc || '💎 ' + s.price, eq, rc: R.c, rn: R.n, anim,

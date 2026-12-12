@@ -554,22 +554,20 @@ function drawCharacter(p, rel, alpha, xray, t) {
   const visC = cs ? cs.visor : ag, helmC = cs ? cs.helm : ag, helmK = cs ? 1 : 0.55, packC = cs ? cs.pack : COL.dark, packK = cs ? 1 : 1.4;
   const pk = cs ? cs.pk || 1 : 1, glo = (c, k) => xray ? o : { em: [c[0] * k * pk, c[1] * k * pk, c[2] * k * pk] };
   const partM = (mesh, fx, h, sz, sx, sy, szz, col, extra) => { const off = xf(R, fx, h + lift, sz); QR(mesh, p.x + off[0], off[1], p.y + off[2], R, sx, sy, szz, col, extra || o); };
-  // bacaklar (eğilince kısa ve bükük)
+  // karakter skininin gövdesi (02p): her skinin kendi gövde parçaları + kendi desenli kıyafeti; skinsiz ajan = eski düz gövde
   const cr = !!p.crouch, dy = cr ? -21 : 0, hx = cr ? 3 : 0;
-  if (cr) { part(5, 6, -5, 16, 12, 8, C(legC, legK)); part(-4, 7, 5, 10, 14, 8, C(legC, legK)); }
-  else { part(sw, 13, -5, 9, 26, 8, C(legC, legK)); part(-sw, 13, 5, 9, 26, 8, C(legC, legK)); }
-  // gövde + takım şeridi
-  part(cr ? 2 : 0, 41 + dy, 0, 12, 30, 22, C(suitC, suitK));
-  part(cr ? 2.4 : 0.4, 49 + dy, 0, 12.6, 4, 22.6, xray ? C(rc) : [rc[0], rc[1], rc[2], alpha], xray ? o : { em: [rc[0] * 0.5, rc[1] * 0.5, rc[2] * 0.5] });
-  if (cs && cs.glow) part(cr ? 2.4 : 0.4, 33 + dy, 0, 12.4, 1.6, 22.4, xray ? C(visC) : [visC[0], visC[1], visC[2], alpha], glo(visC, 0.8));
-  part(cr ? -4.5 : -6.5, 44 + dy, 0, 3, 22, 16, C(packC, packK));
-  // kafa + vizör
-  part(hx, 64 + dy, 0, 12, 13, 12, C(COL.skin, 0.9));
-  part(cr ? 8.6 : 5.6, 65 + dy, 0, 2, 4, 10, xray ? C(visC) : [visC[0], visC[1], visC[2], alpha], glo(visC, 0.7));
-  part(hx, 71.5 + dy, 0, 13, 3, 13, C(helmC, helmK));
-  // şapka / süs
+  const skd = p.csk ? CSK[p.csk] : null, bd = skd && skd.body ? skd.body : CB_DEF, BP = cbStatic(bd, cr);
+  const ptex = skd && skd.pat && !xray ? patTex(skd) : null;            // desen dokusu (renkler dokuda; gökkuşağı skinlerde renk tonu)
+  const SU = ptex ? (skd.rb ? [suitC[0] * 1.15, suitC[1] * 1.15, suitC[2] * 1.15, alpha] : [1, 1, 1, alpha]) : C(suitC, suitK), suitO = ptex ? { tex: ptex } : o;
+  const VIS = xray ? C(visC) : [visC[0], visC[1], visC[2], alpha], GOLD = xray ? C([0.96, 0.77, 0.32, 1]) : [0.96, 0.77, 0.32, alpha];
+  const rcol = r => r === 'suit' ? SU : r === 'leg' ? C(legC, legK) : r === 'leg2' ? C(legC, legK * 0.7) : r === 'helm' ? C(helmC, helmK) : r === 'pack' ? C(packC, packK)
+    : r === 'skin' ? C(COL.skin, 0.9) : r === 'dark' ? C([0.13, 0.12, 0.11, 1]) : r === 'gold' ? GOLD : r === 'acc' ? C(visC) : r === 'team' ? (xray ? C(rc) : [rc[0], rc[1], rc[2], alpha]) : VIS;
+  const ropt = r => r === 'suit' ? suitO : r === 'vis' ? glo(visC, 0.7) : r === 'glow' ? glo(visC, 0.8) : r === 'team' ? (xray ? o : { em: [rc[0] * 0.5, rc[1] * 0.5, rc[2] * 0.5] }) : r === 'gold' ? (xray ? o : { em: [0.22, 0.17, 0.06] }) : o;
+  for (const q of cbLegs(bd, cr, sw, _CBL)) partM(q[0], q[1], q[2], q[3], q[4], q[5], q[6], rcol(q[7]), ropt(q[7]));
+  for (const q of BP) { if (q[7] === 'glow' && !(cs && cs.glow)) continue; partM(q[0], q[1], q[2], q[3], q[4], q[5], q[6], rcol(q[7]), ropt(q[7])); }
+  // şapka / süs (uzun kafada biraz yukarıda)
   if (cs && cs.hat && !xray) {
-    const hd = cs.helm, ac = cs.visor, H0 = dy;
+    const hd = cs.helm, ac = cs.visor, H0 = dy + BP.L;
     switch (cs.hat) {
       case 'cap': part(hx, 74.5 + H0, 0, 12, 3, 12, C(hd)); part(hx + 6, 72.5 + H0, 0, 8, 1.5, 12, C(hd, 0.7)); break;
       case 'ears': for (const s of [-1, 1]) { part(hx, 76 + H0, 4.5 * s, 3, 5, 3, C(hd)); part(hx + 1.6, 75.5 + H0, 4.5 * s, 0.6, 3, 1.4, [ac[0], ac[1], ac[2], alpha], glo(ac, 0.5)); } break;
@@ -622,16 +620,16 @@ function drawCharacter(p, rel, alpha, xray, t) {
     Q('sphere', p.x + hp[0], hp[1], p.y + hp[2], 0, 0, 12, 12, 12, [1, 0.95, 0.4, 0.8 * alpha], { add: true, lit: 0, em: [1, 0.9, 0.2] });
   } else if (em) {
     // emote kolları (silah gizlenir)
-    const arm = C(suitC, suitK), skin = C(COL.skin, 0.9);
-    if (ek === 'wave') { const w = Math.sin(et * 12) * 3; part(2, 71 + dy, 12 + w, 5, 20, 5, arm); part(2, 83 + dy, 12 + w * 1.4, 5, 5, 5, skin); part(0, 40 + dy, -13, 5, 18, 5, arm); }
-    else if (ek === 'dance') { const s = Math.sin(et * 9) * 9; part(0, 58 + dy + s, 13, 5, 18, 5, arm); part(0, 58 + dy - s, -13, 5, 18, 5, arm); }
-    else if (ek === 'cheer' || ek === 'gg') { part(0, 72 + dy, 12, 5, 20, 5, arm); part(0, 72 + dy, -12, 5, 20, 5, arm); part(0, 84 + dy, 12, 5, 5, 5, skin); part(0, 84 + dy, -12, 5, 5, 5, skin);
+    const arm = SU, skin = C(COL.skin, 0.9);
+    if (ek === 'wave') { const w = Math.sin(et * 12) * 3; part(2, 71 + dy, 12 + w, 5, 20, 5, arm, suitO); part(2, 83 + dy, 12 + w * 1.4, 5, 5, 5, skin); part(0, 40 + dy, -13, 5, 18, 5, arm, suitO); }
+    else if (ek === 'dance') { const s = Math.sin(et * 9) * 9; part(0, 58 + dy + s, 13, 5, 18, 5, arm, suitO); part(0, 58 + dy - s, -13, 5, 18, 5, arm, suitO); }
+    else if (ek === 'cheer' || ek === 'gg') { part(0, 72 + dy, 12, 5, 20, 5, arm, suitO); part(0, 72 + dy, -12, 5, 20, 5, arm, suitO); part(0, 84 + dy, 12, 5, 5, 5, skin); part(0, 84 + dy, -12, 5, 5, 5, skin);
       if (ek === 'gg') { part(0, 92 + dy, 12, 7, 8, 7, [0.96, 0.77, 0.32, alpha], { em: [0.5, 0.38, 0.1] }); } }
-    else if (ek === 'thumb') { part(9, 54 + dy, 10, 16, 5, 5, arm); part(18, 59 + dy, 10, 3, 7, 3, skin); part(0, 40 + dy, -13, 5, 18, 5, arm); }
-    else if (ek === 'laugh') { part(7, 41 + dy, 8, 11, 5, 5, arm); part(7, 41 + dy, -8, 11, 5, 5, arm); }
+    else if (ek === 'thumb') { part(9, 54 + dy, 10, 16, 5, 5, arm, suitO); part(18, 59 + dy, 10, 3, 7, 3, skin); part(0, 40 + dy, -13, 5, 18, 5, arm, suitO); }
+    else if (ek === 'laugh') { part(7, 41 + dy, 8, 11, 5, 5, arm, suitO); part(7, 41 + dy, -8, 11, 5, 5, arm, suitO); }
   } else {
-    part(7, 50 + dy, 9, 16, 5, 5, C(suitC, suitK));
-    part(10, 50 + dy, -7, 18, 5, 5, C(suitC, suitK));
+    part(7, 50 + dy, 9, 16, 5, 5, SU, suitO);
+    part(10, 50 + dy, -7, 18, 5, 5, SU, suitO);
     const wid = curW(p);
     if (p._sw > 0) p._sw -= 1 / 60;
     // kılıç: boşta öne-yukarı eğik; savururken sağ üstten sol alta yatay-çapraz kesik

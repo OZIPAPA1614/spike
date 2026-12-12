@@ -276,6 +276,27 @@ try:
         elif r['pats'] != r['n'] or r['dup'] or r['uniq'] != r['n'] or r['plain'] or r['noname']: fail(f'silah skinlerinin desenleri birbirinden farklı değil / adsız {r}')
         elif len(errs) == before: ok(f"silah desenleri: {r['n']} desenli skin dokusuyla çizildi, her skinin kendi deseni var (aynı desen yok)")
     except Exception as e: fail('silah desenleri: ' + str(e)[:300])
+    # ---------- 3e2) KARAKTER SKİNLERİ (02p): her karakterin kendi deseni + kendi gövdesi (iki karakter en az 4 gövde parçasında farklı),
+    #              3B (ayakta / eğilmiş / emote) ve mağaza önizlemesi hatasız; skinsiz ajan eski gövdede ----------
+    before = len(errs)
+    try:
+        r = M.evaluate("""() => { const me = S.pmap.h, o = S.pmap.x1, out = { n: CSKINS.length, nopat: [], dup: [], uniq: new Set(), noname: [], tex: 0, near: [], prev: 0 };
+            const seen = {}; for (const s of CSKINS) { if (!s.pat || !PATGEN[s.pat] || !s.body) { out.nopat.push(s.id); continue; } (seen[s.pat] = seen[s.pat] || []).push(s.id);
+              if (!PAT_N[s.pat] || (tlEN(PAT_N[s.pat]) === PAT_N[s.pat] && s.pat !== 'deco')) out.noname.push(s.pat);
+              const c = patCanvas(s), d = c.getContext('2d').getImageData(0, 0, PAT_S, PAT_S).data; let h = 0; for (let i = 0; i < d.length; i += 3) h = (Math.imul(h, 31) + d[i]) | 0; out.uniq.add(h); }
+            out.dup = Object.entries(seen).filter(e => e[1].length > 1); out.uniq = out.uniq.size;
+            for (let i = 0; i < CSKINS.length; i++) for (let j = i + 1; j < CSKINS.length; j++) { const d = cbDist(CSKINS[i], CSKINS[j]); if (d < 4) out.near.push([CSKINS[i].id, CSKINS[j].id, d]); }
+            o.alive = true; o.x = me.x + Math.cos(LOOK.yaw) * 80; o.y = me.y + Math.sin(LOOK.yaw) * 80;
+            for (const s of CSKINS) { o.csk = s.id; for (const [cr, em] of [[false, null], [true, null], [false, { e: 1, t: 1 }]]) { o.crouch = cr; o._emo = em; S.time += 0.2; render(1/60); } if (patTex(s)) out.tex++;
+              const cv = document.createElement('canvas'); cv.width = 120; cv.height = 150; previewItem(cv, 'cs', s.id, 0); out.prev++; }
+            o.crouch = false; o._emo = null; o.csk = '';
+            const d0 = cbStatic(CB_DEF, false); out.def = JSON.stringify(d0[0]) + d0.length; out.lost = GLX.gl.isContextLost(); return out; }""")
+        if r['nopat'] or r['dup'] or r['uniq'] != r['n'] or r['noname'] or r['n'] < 60: fail(f'karakter skinlerinin desenleri eksik / aynı / adsız {r}')
+        elif r['near']: fail(f"karakter skinlerinin gövdeleri birbirine fazla benziyor (4 parçadan az fark): {r['near'][:8]}")
+        elif r['tex'] != r['n'] or r['prev'] != r['n'] or r['lost']: fail(f'karakter skinleri 3B / mağazada çizilemedi {r}')
+        elif r['def'] != '["box",0,41,0,12,30,22,"suit"]7': fail(f"skinsiz ajanın gövdesi değişti {r['def']}")
+        elif len(errs) == before: ok(f"karakter skinleri: {r['n']} karakterin her birinin kendi deseni ve gövdesi var (iki karakter en az 4 parçada farklı), ayakta / eğilmiş / emote 3B ve mağaza önizlemesi hatasız")
+    except Exception as e: fail('karakter skinleri: ' + str(e)[:300])
     # ---------- 3f) KAMERA ODASI: her haritada ortak oda (doğuştan ulaşılır) + kameralar · içeride PvP yok · [F] kamera ekranı ----------
     before = len(errs)
     try:

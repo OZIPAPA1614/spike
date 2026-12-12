@@ -4736,12 +4736,24 @@ function previewChar(cv, sk) {
   const c = sk ? { suit: sk.suit, legs: sk.legs, helm: sk.helm, visor: sk.visor, pack: sk.pack } : { suit: '#3a6f8a', legs: '#262b33', helm: '#2c5568', visor: '#3ec1ff', pack: '#20242b' };
   const sc = (H2 - 10) / 96, ox = W2 / 2, oy = H2 - 4;
   const B = (z, y, w, h, col, glow) => { if (glow) { g.shadowColor = col; g.shadowBlur = 12; } g.fillStyle = col; g.fillRect(ox + (z - w / 2) * sc, oy - (y + h / 2) * sc, w * sc, h * sc); g.shadowBlur = 0; };
-  B(-5, 13, 8, 26, c.legs); B(5, 13, 8, 26, c.legs);
-  B(0, 41, 22, 30, c.suit); B(0, 49, 22.6, 4, '#1ee3cf', true);
-  if (sk && sk.glow) B(0, 33, 22.4, 1.6, c.visor, true);
-  B(-13.5, 44, 5, 20, c.suit); B(13.5, 44, 5, 20, c.suit);
-  B(-13.5, 32, 5, 5, '#d9a679'); B(13.5, 32, 5, 5, '#d9a679');
-  B(0, 64, 12, 13, '#d9a679'); B(0, 65, 10, 4, c.visor, true); B(0, 71.5, 13, 3, c.helm);
+  // gövde (02p): 3B ile aynı parçalar, önden; ön yüzü arkada kalan önce çizilir · kıyafet skinin kendi deseniyle
+  const bd = sk && sk.body ? sk.body : CB_DEF, BP = cbStatic(bd, false), T = BP.T;
+  let fill = null;
+  if (sk && sk.pat && typeof patCanvas === 'function') { const pc = patCanvas(sk); if (pc) { try { fill = g.createPattern(pc, 'repeat'); const k = 26 * sc / PAT_S; fill.setTransform(new DOMMatrix([k, 0, 0, k, ox - 13 * sc, oy - 56 * sc])); } catch (e) { fill = null; } } }
+  const rc = r => r === 'suit' ? (fill || c.suit) : r === 'leg' ? c.legs : r === 'leg2' ? _shade(c.legs, 0.7) : r === 'helm' ? c.helm : r === 'pack' ? c.pack : r === 'skin' ? '#d9a679'
+    : r === 'dark' ? '#211e1c' : r === 'gold' ? '#f5c451' : r === 'team' ? '#1ee3cf' : c.visor;
+  const parts = cbLegs(bd, false, 0, []).concat(BP.filter(q => q[7] !== 'glow' || (sk && sk.glow))).sort((a, b) => (a[1] + a[4] / 2) - (b[1] + b[4] / 2));
+  for (const [m, fx, y, z, sx, sy, sz, r] of parts) {
+    const col = rc(r), gl = r === 'vis' || r === 'glow' || r === 'team', X = ox + z * sc, Y = oy - y * sc, w = sz * sc, h = sy * sc;
+    if (gl) { g.shadowColor = typeof col === 'string' ? col : c.visor; g.shadowBlur = 12; }
+    g.fillStyle = col;
+    if (m === 'sphere') { g.beginPath(); g.ellipse(X, Y, w / 2, h / 2, 0, 0, TAU); g.fill(); }
+    else if (m === 'cone') { g.beginPath(); g.moveTo(X - w / 2, Y + h / 2); g.lineTo(X + w / 2, Y + h / 2); g.lineTo(X, Y - h / 2); g.closePath(); g.fill(); }
+    else g.fillRect(X - w / 2, Y - h / 2, w, h);
+    g.shadowBlur = 0;
+  }
+  const az = T.W / 2 + 2.5; B(-az, 44, 5, 20, fill || c.suit); B(az, 44, 5, 20, fill || c.suit); B(-az, 32, 5, 5, '#d9a679'); B(az, 32, 5, 5, '#d9a679');
+  g.save(); g.translate(0, -BP.L * sc); // uzun kafada şapka yukarıda
   const hat = sk && sk.hat, acc = c.visor;
   if (hat === 'cap') { B(0, 74.5, 12, 3, c.helm); B(0, 72.5, 14, 1.5, _shade(c.helm, 0.7)); }
   else if (hat === 'ears') { B(-4.5, 76, 3, 5, c.helm); B(4.5, 76, 3, 5, c.helm); B(-4.5, 75.5, 1.4, 3, acc); B(4.5, 75.5, 1.4, 3, acc); }
@@ -4775,6 +4787,7 @@ function previewChar(cv, sk) {
       g.fillStyle = 'rgba(255,240,140,0.8)'; g.beginPath(); g.moveTo(ox + (z - 2) * sc, oy - 75 * sc); g.lineTo(ox + (z + 2) * sc, oy - 75 * sc); g.lineTo(ox + z * sc, oy - (75 + fh * 0.6) * sc); g.closePath(); g.fill(); }
     g.restore();
   }
+  g.restore();
 }
 function previewRainbow(cv) {
   const g = cv.getContext('2d'); g.save(); g.globalCompositeOperation = 'source-atop';
@@ -4836,7 +4849,7 @@ function uiStoreRender() {
     for (const s of K.list) {
       const own = p[tab].includes(s.id), eq = eqId === s.id, R = itemRar(s), anim = kf || (tab === 'ws' && skAnim(s));
       // açıklama (fiyat düğmede yazar): desen / ışık türü ya da efektin ne yaptığı
-      const dsc = kf ? s.ds : s.pat ? PAT_N[s.pat] + (s.flow ? ' · akan' : s.rb ? ' · gökkuşağı' : '') : s.rb ? 'Renk değiştiren' : s.pulse ? 'Nabız ışıklı' : s.glow ? 'Işıklı' : tab === 'ws' ? 'Düz renk' : '';
+      const dsc = kf ? s.ds : s.pat ? PAT_N[s.pat] + (tab === 'cs' && s.body ? ' · ' + CB_N.t[s.body.t] : '') + (s.flow ? ' · akan' : s.rb ? ' · gökkuşağı' : '') : s.rb ? 'Renk değiştiren' : s.pulse ? 'Nabız ışıklı' : s.glow ? 'Işıklı' : tab === 'ws' ? 'Düz renk' : '';
       if (s.bp && !own) { cards.push(card({ k: tab, id: s.id, n: s.n, ds: '🎟 Yalnızca Battle Pass', rc: R.c, rn: 'BATTLE PASS', anim, lock: true, btn: '🎟 BATTLE PASS', dis: true })); continue; }
       if (s.ex && !own) { cards.push(card({ k: tab, id: s.id, n: s.n, ds: dsc || '🎁 Yalnızca kasadan', rc: R.c, rn: R.n, anim, lock: true, btn: '🎁 KASALARDA', dis: true })); continue; }
       cards.push(card({ k: tab, id: s.id, n: s.n, ds: own ? (dsc ? dsc + ' · ✓' : 'Sahipsin') : dsc || '💎 ' + s.price, eq, rc: R.c, rn: R.n, anim,
@@ -5254,7 +5267,11 @@ const PAT_N = {
   flake: 'Kar tanesi', tiger: 'Kaplan deseni',
   pin: 'İnce çizgili', dune: 'Kum tepesi', splinter: 'Kırık kamuflaj', wind: 'Rüzgâr deseni', shard: 'Cam kırığı', lava: 'Lav kabuğu', ember: 'Kor deseni',
   claw: 'Pençe izi', bubble: 'Kabarcık deseni', glitch: 'Bozulma deseni', deco: 'Art deco', coral: 'Mercan deseni', prism: 'Prizma deseni', step: 'Basamak kesim',
-  rose: 'Gül kesim', geode: 'Jeot deseni', spiral: 'Girdap deseni', constel: 'Takımyıldız', sunburst: 'Güneş ışını'
+  rose: 'Gül kesim', geode: 'Jeot deseni', spiral: 'Girdap deseni', constel: 'Takımyıldız', sunburst: 'Güneş ışını',
+  rugby: 'Rugby şeridi', chevron: 'Zikzak', checker: 'Dama deseni', argyle: 'Baklava deseni', plaid: 'Ekose', polka: 'Puantiye', zebra: 'Zebra deseni',
+  leopard: 'Leopar deseni', herring: 'Balıksırtı', brick: 'Tuğla deseni', weave: 'Sepet örgü', topo: 'Topoğrafya', maze: 'Labirent', kilim: 'Kilim deseni',
+  rings: 'Hedef halkaları', halftone: 'Raster nokta', quilt: 'Kapitone', feather: 'Tüy deseni', skull: 'Kurukafa', runes: 'Rün deseni', marble: 'Mermer',
+  drip: 'Boya damlası'
 };
 function _prng(seed) { let a = seed >>> 0; return () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 function _hashStr(s) { let h = 2166136261; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); return h >>> 0; }
@@ -5757,6 +5774,191 @@ const PATGEN = {
       d[i4 + 3] = 255;
     }
     g.putImageData(id, 0, 0);
+  },
+  /* ---- karakter skinleri için ek desenler (02p: her karakterin kendine ait deseni) ---- */
+  rugby(g, C) { // kalın + ince yatay şeritler, hafif dikey dokuma
+    g.fillStyle = C.m; g.fillRect(0, 0, PAT_S, PAT_S);
+    for (let y = 0; y < PAT_S; y += 32) { g.fillStyle = C.a; g.fillRect(0, y, PAT_S, 13); g.fillStyle = C.x[0] || C.d; g.fillRect(0, y + 19, PAT_S, 3); }
+    g.fillStyle = 'rgba(0,0,0,0.08)'; for (let x = 0; x < PAT_S; x += 2) g.fillRect(x, 0, 1, PAT_S);
+  },
+  chevron(g, C) { // zikzak: V şeklinde, sırayla iki renkli şeritler
+    g.fillStyle = C.m; g.fillRect(0, 0, PAT_S, PAT_S);
+    const zig = x => { const q = ((x % 32) + 32) % 32; return (q < 16 ? q : 32 - q) * 0.75; };
+    for (let y0 = -32; y0 < PAT_S + 32; y0 += 16) {
+      g.fillStyle = ((y0 / 16) & 1) ? C.a : (C.x[0] || C.d); g.beginPath();
+      for (let x = 0; x <= PAT_S; x += 16) g.lineTo(x, y0 + zig(x));
+      for (let x = PAT_S; x >= 0; x -= 16) g.lineTo(x, y0 + zig(x) + 7);
+      g.closePath(); g.fill();
+    }
+  },
+  checker(g, C) { // dama: iki renkli kareler, her karenin içinde ince çerçeve
+    for (let y = 0; y < PAT_S; y += 16) for (let x = 0; x < PAT_S; x += 16) {
+      const on = ((x + y) / 16) & 1; g.fillStyle = on ? C.a : C.m; g.fillRect(x, y, 16, 16);
+      g.strokeStyle = _rgba(on ? C.m : C.a, 0.35); g.lineWidth = 1; g.strokeRect(x + 3.5, y + 3.5, 9, 9);
+    }
+  },
+  argyle(g, C) { // baklava: iki tonlu baklava dilimleri + kesik çapraz dikişler
+    g.fillStyle = C.d; g.fillRect(0, 0, PAT_S, PAT_S);
+    const dia = (x, y, col) => { g.fillStyle = col; g.beginPath(); g.moveTo(x, y - 32); g.lineTo(x + 16, y); g.lineTo(x, y + 32); g.lineTo(x - 16, y); g.closePath(); g.fill(); };
+    for (let y = -64; y <= PAT_S; y += 64) for (let x = -32; x <= PAT_S + 32; x += 32) { dia(x, y, C.m); dia(x + 16, y + 32, _mixH(C.m, C.x[0] || C.a, 0.45)); }
+    const L = Math.hypot(64, PAT_S) / 24; g.strokeStyle = C.a; g.lineWidth = 1; g.setLineDash([L, L]);
+    for (let x = -PAT_S; x <= PAT_S; x += 32) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x + 64, PAT_S); g.stroke(); g.beginPath(); g.moveTo(x + 64, 0); g.lineTo(x, PAT_S); g.stroke(); }
+    g.setLineDash([]);
+  },
+  plaid(g, C) { // ekose: üst üste binen yarı saydam yatay + dikey bantlar, çapraz dokuma
+    g.fillStyle = C.m; g.fillRect(0, 0, PAT_S, PAT_S);
+    const B = [[0, 22, C.d, 0.55], [30, 8, C.a, 0.5], [44, 3, C.x[0] || '#ffffff', 0.6], [52, 10, C.d, 0.35]];
+    for (const off of [0, 64]) for (const [p, w, c, al] of B) { g.fillStyle = _rgba(c, al); g.fillRect(0, off + p, PAT_S, w); g.fillRect(off + p, 0, w, PAT_S); }
+    g.fillStyle = 'rgba(0,0,0,0.08)';
+    for (let k = -PAT_S; k < PAT_S; k += 4) { g.beginPath(); g.moveTo(k, 0); g.lineTo(k + PAT_S, PAT_S); g.lineTo(k + PAT_S + 1.2, PAT_S); g.lineTo(k + 1.2, 0); g.closePath(); g.fill(); }
+  },
+  polka(g, C) { // puantiye: kaydırılmış sıralarda yuvarlak benekler + parlama
+    g.fillStyle = C.m; g.fillRect(0, 0, PAT_S, PAT_S);
+    for (let y = 0; y <= PAT_S; y += 32) for (let x = 0; x <= PAT_S; x += 32) for (const [ox, oy] of [[0, 0], [16, 16]]) {
+      const X = x + ox, Y = y + oy; g.fillStyle = C.a; g.beginPath(); g.arc(X, Y, 6, 0, TAU); g.fill();
+      g.fillStyle = 'rgba(255,255,255,0.35)'; g.beginPath(); g.arc(X - 2, Y - 2, 2, 0, TAU); g.fill();
+    }
+  },
+  zebra(g, C) { // zebra: çapraz, kalınlığı değişen keskin çizgiler (döşenen alan)
+    const id = g.createImageData(PAT_S, PAT_S), d = id.data, m = hexRGB(C.m), a = hexRGB(C.a), w = TAU / PAT_S;
+    for (let y = 0; y < PAT_S; y++) for (let x = 0; x < PAT_S; x++) {
+      const v = Math.sin((x + y) * w * 5 + 1.8 * Math.sin(x * w * 2 + 0.7) + 0.9 * Math.sin(y * w * 3)), e = clamp((v - 0.1) * 6, 0, 1), i4 = (y * PAT_S + x) * 4;
+      for (let q = 0; q < 3; q++) d[i4 + q] = Math.round(255 * clamp(lerp(m[q], a[q], e), 0, 1));
+      d[i4 + 3] = 255;
+    }
+    g.putImageData(id, 0, 0);
+  },
+  leopard(g, C, R) { // leopar: kırık koyu halkalar içinde açık benekler + küçük noktalar
+    g.fillStyle = C.m; g.fillRect(0, 0, PAT_S, PAT_S); g.lineCap = 'round';
+    const inner = _mixH(C.m, C.a, 0.45);
+    for (let i = 0; i < 22; i++) {
+      const x = R() * PAT_S, y = R() * PAT_S, r = 4 + R() * 4, p = _blobPts(R, x, y, r * 0.7, 7), segs = [], lw = 1.6 + R() * 1.2;
+      let a = R() * TAU; for (let k = 0; k < 3; k++) { const L = 1.2 + R() * 0.8; segs.push([a, a + L]); a += L + 0.35 + R() * 0.3; }
+      _wrap((dx, dy) => { g.fillStyle = inner; _smooth(g, p, dx, dy); g.strokeStyle = C.d; g.lineWidth = lw; for (const [a0, a1] of segs) { g.beginPath(); g.arc(x + dx, y + dy, r, a0, a1); g.stroke(); } });
+    }
+    for (let i = 0; i < 30; i++) { const x = R() * PAT_S, y = R() * PAT_S, r = 1 + R() * 1.5; _wrap((dx, dy) => { g.fillStyle = C.d; g.beginPath(); g.arc(x + dx, y + dy, r, 0, TAU); g.fill(); }); }
+  },
+  herring(g, C) { // balıksırtı: sütun sütun ters yöne yatan kısa tahtalar
+    g.fillStyle = C.d; g.fillRect(0, 0, PAT_S, PAT_S);
+    for (let i = 0; i < PAT_S / 16; i++) for (let y = -16; y < PAT_S + 16; y += 8) {
+      const x0 = i * 16, s = i & 1 ? -1 : 1; g.fillStyle = ((y / 8 + i) & 1) ? C.m : _mixH(C.m, C.a, 0.3);
+      g.beginPath(); g.moveTo(x0 + 0.6, y); g.lineTo(x0 + 15.4, y + 8 * s); g.lineTo(x0 + 15.4, y + 8 * s + 6.2); g.lineTo(x0 + 0.6, y + 6.2); g.closePath(); g.fill();
+    }
+  },
+  brick(g, C, R) { // tuğla duvar: kaydırılmış sıralar, tuğla başına ton farkı, derzler
+    g.fillStyle = C.d; g.fillRect(0, 0, PAT_S, PAT_S);
+    const sh = []; for (let k = 0; k < 32; k++) sh.push(0.8 + R() * 0.35);
+    for (let r = 0; r < PAT_S / 16; r++) for (let c = -1; c < PAT_S / 32; c++) {
+      const x = c * 32 + (r & 1 ? 16 : 0), k = sh[r * 4 + ((c % 4) + 4) % 4], col = k > 1 ? _mixH(C.m, '#ffffff', (k - 1) * 0.8) : _shH(C.m, k);
+      g.fillStyle = col; g.fillRect(x + 1, r * 16 + 1, 30, 14);
+      g.fillStyle = _rgba(C.a, 0.25); g.fillRect(x + 1, r * 16 + 1, 30, 2);
+    }
+  },
+  weave(g, C) { // sepet örgüsü: 16 px'lik bloklarda sırayla yatay / dikey üçlü şeritler
+    g.fillStyle = C.d; g.fillRect(0, 0, PAT_S, PAT_S);
+    for (let by = 0; by < PAT_S; by += 16) for (let bx = 0; bx < PAT_S; bx += 16) {
+      const hz = ((bx + by) / 16) & 1;
+      for (let k = 0; k < 3; k++) {
+        const o = 1 + k * 5, gr = hz ? g.createLinearGradient(0, by + o, 0, by + o + 4) : g.createLinearGradient(bx + o, 0, bx + o + 4, 0);
+        gr.addColorStop(0, _shH(C.m, 0.75)); gr.addColorStop(0.5, _mixH(C.m, C.a, 0.3)); gr.addColorStop(1, _shH(C.m, 0.7)); g.fillStyle = gr;
+        if (hz) g.fillRect(bx + 0.5, by + o, 15, 4); else g.fillRect(bx + o, by + 0.5, 4, 15);
+      }
+    }
+  },
+  topo(g, C) { // topoğrafya: eş yükselti çizgileri, her dördüncüsü kalın
+    const id = g.createImageData(PAT_S, PAT_S), d = id.data, m = hexRGB(C.m), a = hexRGB(C.a), w = TAU / PAT_S;
+    for (let y = 0; y < PAT_S; y++) for (let x = 0; x < PAT_S; x++) {
+      const v = Math.sin(x * w + 0.4) + Math.sin(y * w * 2 + 1.1) + 0.8 * Math.sin((x + y) * w + 2.3) + 0.6 * Math.sin((x - 2 * y) * w + 0.2), f = (v + 3) * 2.2;
+      const k = Math.round(f), dd = Math.abs(f - k), thr = k % 4 === 0 ? 0.13 : 0.07, line = clamp((thr - dd) / thr * 2.5, 0, 1), sh = 0.92 + 0.04 * v, i4 = (y * PAT_S + x) * 4;
+      for (let q = 0; q < 3; q++) d[i4 + q] = Math.round(255 * clamp(lerp(m[q] * sh, a[q], line * 0.9), 0, 1));
+      d[i4 + 3] = 255;
+    }
+    g.putImageData(id, 0, 0);
+  },
+  maze(g, C, R) { // labirent: her hücrede / ya da \ (kesintisiz döşenir)
+    g.fillStyle = C.m; g.fillRect(0, 0, PAT_S, PAT_S); g.lineCap = 'square'; g.strokeStyle = C.a; g.lineWidth = 2;
+    const L = []; for (let y = 0; y < PAT_S; y += 8) for (let x = 0; x < PAT_S; x += 8) L.push(R() < 0.5 ? [x, y, x + 8, y + 8] : [x + 8, y, x, y + 8]);
+    _wrap((dx, dy) => { g.beginPath(); for (const [a, b, c, e] of L) { g.moveTo(a + dx, b + dy); g.lineTo(c + dx, e + dy); } g.stroke(); });
+  },
+  kilim(g, C) { // kilim: sıra sıra testere dişi üçgenler, küçük baklavalar, ince şeritler
+    g.fillStyle = C.m; g.fillRect(0, 0, PAT_S, PAT_S);
+    for (let r = 0; r < PAT_S / 32; r++) {
+      const y = r * 32;
+      g.fillStyle = C.a; g.beginPath(); g.moveTo(0, y + 12); for (let x = 0; x < PAT_S; x += 16) { g.lineTo(x + 8, y + 2); g.lineTo(x + 16, y + 12); } g.closePath(); g.fill();
+      g.fillStyle = C.d; g.fillRect(0, y + 12, PAT_S, 2);
+      g.fillStyle = C.x[0] || C.a; for (let x = 0; x < PAT_S; x += 16) { const X = x + 8, Y = y + 21; g.beginPath(); g.moveTo(X, Y - 4.5); g.lineTo(X + 4.5, Y); g.lineTo(X, Y + 4.5); g.lineTo(X - 4.5, Y); g.closePath(); g.fill(); }
+      g.fillStyle = _rgba(C.a, 0.6); g.fillRect(0, y + 28, PAT_S, 1.5);
+    }
+  },
+  rings(g, C) { // hedef halkaları: kaydırılmış ızgarada iç içe daireler
+    g.fillStyle = C.d; g.fillRect(0, 0, PAT_S, PAT_S);
+    for (let y = 0; y <= PAT_S; y += 64) for (let x = 0; x <= PAT_S; x += 64) for (const [ox, oy] of [[0, 0], [32, 32]]) {
+      for (let r = 22, k = 0; r > 2; r -= 5, k++) { g.fillStyle = k % 2 ? C.m : C.a; g.beginPath(); g.arc(x + ox, y + oy, r, 0, TAU); g.fill(); }
+    }
+  },
+  halftone(g, C) { // raster: düzenli ızgarada büyüklüğü dalgalanan noktalar
+    g.fillStyle = C.m; g.fillRect(0, 0, PAT_S, PAT_S); g.fillStyle = C.a; const w = TAU / PAT_S;
+    for (let y = 4; y < PAT_S; y += 8) for (let x = 4; x < PAT_S; x += 8) {
+      const v = (Math.sin(x * w + y * w) + Math.sin(x * w * 2 - y * w + 1)) / 2; g.beginPath(); g.arc(x, y, 0.6 + (v + 1) * 1.7, 0, TAU); g.fill();
+    }
+  },
+  quilt(g, C) { // kapitone: çapraz dikişlerle bölünmüş kabarık baklavalar, köşelerde düğme
+    g.fillStyle = C.m; g.fillRect(0, 0, PAT_S, PAT_S);
+    const lt = _mixH(C.m, '#ffffff', 0.25);
+    for (let j = -1; j <= PAT_S / 16; j++) for (let i = -1; i <= PAT_S / 16; i++) for (const [cx, cy] of [[8 + 16 * i, 16 * j], [16 * i, 8 + 16 * j]]) {
+      const gr = g.createRadialGradient(cx - 1, cy - 2, 0, cx, cy, 8); gr.addColorStop(0, lt); gr.addColorStop(1, _rgba(C.m, 0)); g.fillStyle = gr; g.fillRect(cx - 8, cy - 8, 16, 16);
+    }
+    g.strokeStyle = _shH(C.m, 0.62); g.lineWidth = 1.4;
+    for (let k = -8; k <= 16; k++) { g.beginPath(); g.moveTo(16 * k, 0); g.lineTo(16 * k - PAT_S, PAT_S); g.stroke(); g.beginPath(); g.moveTo(16 * k, 0); g.lineTo(16 * k + PAT_S, PAT_S); g.stroke(); }
+    g.fillStyle = C.a; for (let y = 0; y <= PAT_S; y += 8) for (let x = (y / 8) & 1 ? 8 : 0; x <= PAT_S; x += 16) { g.beginPath(); g.arc(x, y, 1.3, 0, TAU); g.fill(); }
+  },
+  feather(g, C, R) { // tüy: eğri gövde çizgisi, iki yana açılan ince tüy telleri
+    g.fillStyle = C.m; g.fillRect(0, 0, PAT_S, PAT_S); g.lineCap = 'round';
+    for (let i = 0; i < 9; i++) {
+      const x = R() * PAT_S, y = R() * PAT_S, a = R() * TAU, L = 24 + R() * 16, bend = (R() - 0.5) * 0.6, col = i % 3 ? C.a : (C.x[0] || C.d), P = [];
+      for (let k = 0; k <= 20; k++) { const t = k / 20, n = bend * 10 * t * t; P.push([x + Math.cos(a) * L * t - Math.sin(a) * n, y + Math.sin(a) * L * t + Math.cos(a) * n]); }
+      _wrap((dx, dy) => {
+        g.strokeStyle = _rgba(col, 0.5); g.lineWidth = 0.8; g.beginPath();
+        for (let k = 1; k < 20; k++) { const [px, py] = P[k], t = k / 20, wl = Math.sin(t * Math.PI) * 8 + 1.5; for (const s of [-1, 1]) { const ba = a + s * 0.9 + bend * t; g.moveTo(px + dx, py + dy); g.lineTo(px + dx + Math.cos(ba) * wl, py + dy + Math.sin(ba) * wl); } }
+        g.stroke(); g.strokeStyle = col; g.lineWidth = 1.4; _strokeP(g, P, dx, dy);
+      });
+    }
+  },
+  skull(g, C) { // kurukafa: kaydırılmış ızgarada küçük kafatasları
+    g.fillStyle = C.m; g.fillRect(0, 0, PAT_S, PAT_S);
+    const sk = (x, y) => {
+      g.fillStyle = C.a; g.beginPath(); g.arc(x, y - 2, 6, 0, TAU); g.fill(); g.fillRect(x - 3.5, y + 2, 7, 4.5);
+      g.fillStyle = C.m; for (const ex of [-2.4, 2.4]) { g.beginPath(); g.arc(x + ex, y - 2, 1.7, 0, TAU); g.fill(); }
+      g.beginPath(); g.moveTo(x, y + 0.2); g.lineTo(x - 1, y + 2); g.lineTo(x + 1, y + 2); g.closePath(); g.fill();
+      for (const tx of [-1.8, 0, 1.8]) g.fillRect(x + tx - 0.4, y + 4, 0.8, 2.5);
+    };
+    for (let y = 0; y < PAT_S; y += 32) for (let x = 0; x < PAT_S; x += 32) { sk(x + 8, y + 9); sk(x + 24, y + 25); }
+  },
+  runes(g, C, R) { // rünler: ızgarada çerçeveli, parlayan, rastgele çizgili semboller
+    g.fillStyle = C.m; g.fillRect(0, 0, PAT_S, PAT_S); g.lineCap = 'round'; g.lineJoin = 'round';
+    for (let y = 0; y < PAT_S; y += 32) for (let x = 0; x < PAT_S; x += 32) {
+      const P = i => [x + 8 + (i % 3) * 8, y + 6 + Math.floor(i / 3) * 10], segs = []; let cur = Math.floor(R() * 9);
+      for (let k = 0; k < 4; k++) { let nx = Math.floor(R() * 9); if (nx === cur) nx = (nx + 4) % 9; segs.push([cur, nx]); cur = R() < 0.6 ? nx : Math.floor(R() * 9); }
+      for (const [w, col] of [[3.2, _rgba(C.a, 0.3)], [1.3, C.a]]) { g.strokeStyle = col; g.lineWidth = w; for (const [a, b] of segs) { const p = P(a), q = P(b); g.beginPath(); g.moveTo(p[0], p[1]); g.lineTo(q[0], q[1]); g.stroke(); } }
+      g.strokeStyle = _rgba(C.a, 0.25); g.lineWidth = 0.8; g.strokeRect(x + 3.5, y + 2.5, 25, 27);
+    }
+  },
+  marble(g, C) { // mermer: türbülanslı koyu damarlar + ince parlak çizgiler (döşenen alan)
+    const id = g.createImageData(PAT_S, PAT_S), d = id.data, m = hexRGB(C.m), k0 = hexRGB(C.d), a = hexRGB(C.a), w = TAU / PAT_S;
+    for (let y = 0; y < PAT_S; y++) for (let x = 0; x < PAT_S; x++) {
+      const t = Math.sin((x * 2 + y) * w) * 1.1 + Math.sin(y * w * 3 + 0.5) * 0.7 + Math.sin((x * 3 - y * 2) * w + 1.3) * 0.5 + Math.sin((x * 5 + y * 4) * w + 2) * 0.25;
+      const vein = Math.pow(1 - Math.abs(Math.sin((x + y * 2) * w + t * 2.2)), 10), thin = Math.pow(1 - Math.abs(Math.sin((x * 2 - y) * w + t * 3)), 18), soft = 0.5 + 0.5 * Math.sin(t * 1.3), i4 = (y * PAT_S + x) * 4;
+      for (let q = 0; q < 3; q++) { let v = lerp(m[q], k0[q], soft * 0.25); v = lerp(v, k0[q], vein * 0.8); v = lerp(v, a[q], thin * 0.6); d[i4 + q] = Math.round(255 * clamp(v, 0, 1)); }
+      d[i4 + 3] = 255;
+    }
+    g.putImageData(id, 0, 0);
+  },
+  drip(g, C, R) { // boya damlası: üstteki boya şeridinden aşağı akan, uçları yuvarlak damlalar
+    g.fillStyle = C.m; g.fillRect(0, 0, PAT_S, PAT_S);
+    for (const [y0, col] of [[0, C.a], [64, C.x[0] || C.d]]) {
+      g.fillStyle = col; g.fillRect(0, y0, PAT_S, 5);
+      for (let i = 0; i < 9; i++) { const x = 6 + R() * 116, L = 8 + R() * 40, w = 2 + R() * 3; g.fillRect(x - w / 2, y0, w, L); g.beginPath(); g.arc(x, y0 + L, w * 0.8, 0, TAU); g.fill(); }
+    }
   }
 };
 /* skinin desen tuvali (önbellekli) · willReadFrequently: tuval CPU belleğinde kalır, GPU sıfırlanınca boşalmaz */
@@ -5781,7 +5983,11 @@ Object.assign(EN_FRAG, {
   'İnce çizgili': 'Pinstripe', 'Kum tepesi': 'Dune ripples', 'Kırık kamuflaj': 'Splinter camo', 'Rüzgâr deseni': 'Wind streaks', 'Cam kırığı': 'Shattered glass',
   'Lav kabuğu': 'Lava crust', 'Kor deseni': 'Embers', 'Pençe izi': 'Claw marks', 'Kabarcık deseni': 'Bubbles', 'Bozulma deseni': 'Glitch pattern', 'Art deco': 'Art deco',
   'Mercan deseni': 'Coral pattern', 'Prizma deseni': 'Prism pattern', 'Basamak kesim': 'Step cut', 'Gül kesim': 'Rose cut', 'Jeot deseni': 'Geode pattern',
-  'Girdap deseni': 'Vortex pattern', 'Takımyıldız': 'Constellations', 'Güneş ışını': 'Sunburst', ' · akan': ' · flowing', ' · ışıklı': ' · glowing', ' · gökkuşağı': ' · rainbow', 'Düz renk': 'Solid color'
+  'Girdap deseni': 'Vortex pattern', 'Takımyıldız': 'Constellations', 'Güneş ışını': 'Sunburst',
+  'Rugby şeridi': 'Rugby stripes', 'Zikzak': 'Chevron', 'Dama deseni': 'Checkerboard', 'Baklava deseni': 'Argyle', 'Ekose': 'Plaid', 'Puantiye': 'Polka dots',
+  'Zebra deseni': 'Zebra pattern', 'Leopar deseni': 'Leopard pattern', 'Balıksırtı': 'Herringbone', 'Tuğla deseni': 'Brick pattern', 'Sepet örgü': 'Basket weave',
+  'Topoğrafya': 'Topographic', 'Labirent': 'Maze', 'Kilim deseni': 'Kilim pattern', 'Hedef halkaları': 'Target rings', 'Raster nokta': 'Halftone',
+  'Kapitone': 'Quilted', 'Tüy deseni': 'Feathers', 'Kurukafa': 'Skulls', 'Rün deseni': 'Runes', 'Mermer': 'Marble', 'Boya damlası': 'Paint drips', ' · akan': ' · flowing', ' · ışıklı': ' · glowing', ' · gökkuşağı': ' · rainbow', 'Düz renk': 'Solid color'
 });
 try { _EN_RE = null; _EN_CACHE.clear(); } catch (e) { }
 
@@ -6950,6 +7156,135 @@ function pubProbe(codes, ms, hs) { // hs: { kod: host eş kimliği } (göçten s
 Object.assign(EN_FRAG, {
   'Avrupa': 'Europe', 'Orta Doğu': 'Middle East', 'Kuzey Amerika': 'North America', 'Güney Amerika': 'South America',
   'Asya': 'Asia', 'Okyanusya': 'Oceania', 'Afrika': 'Africa', ' · Bölgen: ': ' · Your region: ', 'Odaların gecikmesi ölçülüyor…': 'Measuring room latency…'
+});
+try { _EN_RE = null; _EN_CACHE.clear(); } catch (e) { }
+
+/* =====================================================================
+   02p · KARAKTER SKİNLERİNİN GÖRÜNÜŞÜ: her skinin kendi deseni + kendi gövdesi
+   · CLOOK[id] = [desen, gövde kodu]. Desen (02k) kıyafete (gövde + kollar) doku olarak giydirilir; aynı desen iki karakterde yok.
+   · Gövde kodu 6 hane: t gövde · s omuz · h kafa · l bacak · k sırt · a aksesuar (CB_N adları).
+     Kodlar genişletilmiş Reed-Solomon [6,3,4] kodundan (GF(5)) seçildi → iki karakter gövdenin en az 4 parçasında farklı.
+     Kanatlı skinlerde sırt eşyası yok (kanat sırtta), kabak kafalılarda kafa görünmez: bunlar kanat / kabakla zaten farklı sayılır (cbDist).
+     t = 5 (robot gövde) koda sonradan eklenmiş ayrı bir seçenek: yalnızca robotlara, mesafeyi azaltmaz.
+   · Yalnızca görünüş: isabet kutusu, takım şeridi (her gövdede göğüste, takım renginde) ve hareket değişmez.
+   · Parça: [mesh, fx ileri, y yükseklik, z yan, sx, sy, sz, rol] — 3B (07b drawCharacter) ve mağaza önizlemesi (02h previewChar) aynı listeyi çizer.
+     Roller: suit (desenli kıyafet) leg leg2 helm pack skin dark gold acc (vizör rengi) vis (ışıklı vizör) team (takım şeridi) glow (ışık çizgisi)
+   ===================================================================== */
+const CLOOK = {
+  c01: ['carbon', '401230'], c02: ['dune', '122142'], c03: ['camo', '102204'], c04: ['digi', '133124'], c05: ['leopard', '021201'], c06: ['waves', '031420'],
+  c07: ['petal', '403301'], c08: ['bands', '023322'], c09: ['brushed', '504242'], c10: ['smoke', '202332'], c11: ['scale', '144101'], c12: ['bubble', '324424'],
+  c13: ['crack', '112423'], c14: ['lava', '322303'], c15: ['grid', '222220'], c16: ['bolt', '033041'], c17: ['glitch', '034304'], c18: ['leaf', '111110'],
+  c19: ['damask', '441011'], c20: ['prism', '043210'], c21: ['skull', '410141'], c22: ['plaid', '002121'], c23: ['flake', '323111'], c24: ['polka', '231131'],
+  c25: ['pin', '444440'], c26: ['quilt', '340120'], c27: ['feather', '430034'], c28: ['flame', '240042'], c29: ['facet', '433413'], c30: ['shard', '040331'],
+  c31: ['circuit', '542402'], c32: ['constel', '120021'], c33: ['hazard', '010224'], c34: ['ember', '132311'], c35: ['rose', '114044'], c36: ['stars', '412212'],
+  c37: ['plasma', '101441'], c38: ['sunburst', '001313'], c39: ['claw', '030112'], c40: ['aurora', '032233'], c41: ['spiral', '044023'], c42: ['tiger', '121334'],
+  c43: ['drip', '140414'], c44: ['chevron', '143343'], c65: ['deco', '424002'], c45: ['herring', '113231'], c46: ['weave', '020443'], c47: ['topo', '141222'],
+  c48: ['kilim', '124213'], c49: ['rugby', '104320'], c50: ['coral', '130240'], c51: ['rings', '013103'], c52: ['marble', '024130'], c53: ['splinter', '134432'],
+  c54: ['checker', '041144'], c55: ['halftone', '003434'], c56: ['maze', '142030'], c57: ['rust', '103012'], c58: ['splat', '123400'], c59: ['zebra', '110302'],
+  c60: ['brick', '012340'], c61: ['runes', '014411'], c62: ['geode', '011032'], c63: ['hex', '022014'], c64: ['step', '131003'], c66: ['argyle', '100133']
+};
+const CB_DEF = { t: 0, s: 0, h: 0, l: 0, k: 0, a: 0 }; // skinsiz ajan: eski görünüş
+const CB_N = {
+  t: ['Düz gövde', 'Zırhlı gövde', 'V gövde', 'İri gövde', 'Uzun ceket', 'Robot gövde'],
+  s: ['Omuzluksuz', 'Kare omuzluk', 'Yuvarlak omuzluk', 'Dikenli omuzluk', 'Katmanlı omuzluk'],
+  h: ['Düz kafa', 'Yuvarlak kafa', 'Uzun kafa', 'T vizörlü kask', 'Tek gözlü kafa'],
+  l: ['Düz bacak', 'Bot', 'Dizlik', 'Bol pantolon', 'Zırh eteği'],
+  k: ['Sırt çantası', 'Pelerin', 'Oksijen tüpleri', 'Sırtı boş', 'Telsiz'],
+  a: ['Aksesuarsız', 'Kemer', 'Atkı', 'Amblem', 'Fişeklik']
+};
+/* çok koyu kıyafette desenin "koyu" rengi biraz aydınlatılır, yoksa desen görünmez */
+function _cpLum(h) { const c = hexRGB(h); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; }
+for (const s of CSKINS) {
+  const L = CLOOK[s.id]; if (!L) continue;
+  s.pat = L[0]; s.bcode = L[1];
+  s.body = { t: +L[1][0], s: +L[1][1], h: +L[1][2], l: +L[1][3], k: +L[1][4], a: +L[1][5] };
+  if (s.hat === 'wings') s.body.k = 3; // kanat sırtta: sırt eşyası yok
+  if (!s.pk) s.pk = [s.suit, _cpLum(s.suit) > 0.12 ? _shH(s.suit, 0.55) : _mixH(s.suit, s.visor, 0.28), s.visor];
+  if (!s.pc) s.pc = [s.helm, s.pack];
+}
+/* iki gövde arasındaki GÖRÜNEN fark (parça sayısı): kanat ↔ sırt eşyası, kabak ↔ kafa her zaman farklı sayılır */
+function cbVis(sk, slot) { return !((slot === 'h' && sk.hat === 'pumpkin') || (slot === 'k' && sk.hat === 'wings')); }
+function cbDist(a, b) {
+  let d = 0;
+  for (const k of ['t', 's', 'h', 'l', 'k', 'a']) { const va = cbVis(a, k), vb = cbVis(b, k); d += va && vb ? (a.body[k] !== b.body[k] ? 1 : 0) : va !== vb ? 1 : 0; }
+  return d;
+}
+
+/* ---------- gövde geometrisi (yerel: fx ileri, y yukarı, z yan; eğilmede dy / gövde kayması cx / kafa kayması hx) ---------- */
+// gövde: parçalar + göğüs W (genişlik) D (derinlik), bel Ww Dw, ön yüz F (y≈41)
+const CB_T = [
+  { W: 22, D: 12, Ww: 22, Dw: 12, F: 6, P: [['box', 0, 41, 0, 12, 30, 22, 'suit']] },
+  { W: 22, D: 12, Ww: 22, Dw: 12, F: 6.5, P: [['box', 0, 41, 0, 12, 30, 22, 'suit'], ['box', 0.8, 40, 0, 11.4, 9, 20, 'helm'], ['box', 0.9, 37.2, 0, 11.6, 0.8, 20.4, 'dark'], ['box', 0.9, 42.4, 0, 11.6, 0.8, 20.4, 'dark'], ['box', 0, 56.6, 0, 10, 2.2, 15, 'helm']] },
+  { W: 24, D: 12, Ww: 15, Dw: 10, F: 6, P: [['box', 0, 46, 0, 12, 20, 24, 'suit'], ['box', 0, 31, 0, 10, 10, 15, 'suit']] },
+  { W: 26, D: 14, Ww: 26, Dw: 14, F: 8, P: [['box', 0, 42, 0, 14, 32, 26, 'suit'], ['box', 3, 36, 0, 10, 13, 20, 'suit']] },
+  { W: 22, D: 12, Ww: 22, Dw: 12, F: 6, P: [['box', 0, 41, 0, 12, 30, 22, 'suit'], ['box', -0.5, 21, 0, 12.6, 12, 22.6, 'suit'], ['box', 0.2, 56, 0, 12.4, 3, 16, 'pack']] },
+  { W: 23, D: 13, Ww: 23, Dw: 13, F: 6.5, P: [['box', 0, 41, 0, 13, 30, 23, 'suit'], ['box', 6.6, 40, 0, 0.6, 7, 9, 'vis'], ['box', 0, 37, 11.7, 8, 9, 0.7, 'dark'], ['box', 0, 37, -11.7, 8, 9, 0.7, 'dark'], ['box', 0, 57, 0, 8, 2.5, 10, 'pack']] }
+];
+// kafa: L = şapkanın yükselmesi
+const CB_H = [
+  { L: 0, P: [['box', 0, 64, 0, 12, 13, 12, 'skin'], ['box', 5.6, 65, 0, 2, 4, 10, 'vis'], ['box', 0, 71.5, 0, 13, 3, 13, 'helm']] },
+  { L: 0, P: [['sphere', 0, 64.5, 0, 13.5, 14, 13.5, 'skin'], ['box', 5.9, 65, 0, 1.6, 3.6, 9, 'vis'], ['sphere', 0, 70, 0, 13, 7, 13, 'helm']] },
+  { L: 3, P: [['box', 0, 65.5, 0, 11, 16, 11, 'skin'], ['box', 5.1, 67.5, 0, 2, 3, 9, 'vis'], ['box', 0, 74.5, 0, 12, 3, 12, 'helm']] },
+  { L: 0, P: [['box', 0, 63.5, 0, 12, 11, 12, 'skin'], ['box', -0.8, 66.5, 0, 13, 10, 15.5, 'helm'], ['box', 5.9, 66, 0, 1.4, 2.4, 12, 'vis'], ['box', 5.9, 62.8, 0, 1.4, 4.2, 2.6, 'vis']] },
+  { L: 0, P: [['box', 0, 64, 0, 12, 13, 12, 'helm'], ['box', 6.1, 65.5, 0, 0.8, 6.4, 6.4, 'dark'], ['sphere', 6.3, 65.5, 0, 1.4, 4.2, 4.2, 'vis'], ['box', 0, 71.5, 0, 13, 3, 13, 'pack']] }
+];
+function _cbSides(out, fn) { for (const s of [-1, 1]) fn(s); return out; }
+/* gövdenin bacak dışındaki tüm parçaları (eğilme durumuna göre önbellekli) */
+const _CBP = {};
+function cbStatic(b, cr) {
+  const key = b.t + '' + b.s + b.h + b.l + b.k + b.a + (cr ? 'c' : '');
+  if (_CBP[key]) return _CBP[key];
+  const T = CB_T[b.t] || CB_T[0], H = CB_H[b.h] || CB_H[0], dy = cr ? -21 : 0, cx = cr ? 2 : 0, hx = cr ? 3 : 0, out = [];
+  const add = (m, fx, y, z, sx, sy, sz, r, head) => out.push([m, fx + (head ? hx : cx), y + dy, z, sx, sy, sz, r]);
+  for (const q of T.P) add(...q);
+  add('box', 0.4, 49, 0, T.D + 0.6, 4, T.W + 0.6, 'team');            // takım şeridi her gövdede göğüste
+  add('box', 0.4, 33, 0, T.Dw + 0.4, 1.6, T.Ww + 0.4, 'glow');        // ışıklı skinlerin bel çizgisi
+  const bx = -T.D / 2;
+  switch (b.k) {                                                        // sırt
+    case 0: add('box', bx - 0.5, 44, 0, 3, 22, 16, 'pack'); break;
+    case 1: add('box', bx - 0.9, 36.5, 0, 1.2, 38, T.W - 2, 'pack'); add('box', bx - 0.6, 55, 0, 1.6, 2.4, T.W - 1, 'helm'); break;
+    case 2: _cbSides(out, s => { add('cyl', bx - 3.6, 44, 4.6 * s, 6.6, 22, 6.6, 'pack'); add('cyl', bx - 3.6, 31.6, 4.6 * s, 4.4, 3, 4.4, 'vis'); }); break;
+    case 4: add('box', bx - 2.6, 45, 0, 5.2, 20, 13, 'pack'); add('box', bx - 3, 64, 4.5, 0.8, 18, 0.8, 'dark'); add('sphere', bx - 3, 73.5, 4.5, 2.2, 2.2, 2.2, 'vis'); break;
+  }
+  const z0 = T.W / 2;
+  switch (b.s) {                                                        // omuz
+    case 1: _cbSides(out, s => add('box', 0, 55.5, (z0 + 1) * s, 13, 4, 8, 'helm')); break;
+    case 2: _cbSides(out, s => add('sphere', 0, 54, (z0 + 0.5) * s, 10, 9, 10, 'pack')); break;
+    case 3: _cbSides(out, s => { add('box', 0, 55, (z0 + 0.5) * s, 9, 3, 7, 'helm'); add('cone', 0, 60, (z0 + 1) * s, 3.5, 7, 3.5, 'helm'); add('cone', -3, 59, (z0 + 1) * s, 2.6, 5, 2.6, 'helm'); }); break;
+    case 4: _cbSides(out, s => { add('box', 0, 56, (z0 + 0.8) * s, 12.5, 2.4, 8, 'helm'); add('box', 0, 53.2, (z0 + 1.8) * s, 11.5, 2.4, 6.5, 'pack'); add('box', 0, 50.4, (z0 + 2.6) * s, 10.5, 2.4, 5, 'helm'); }); break;
+  }
+  switch (b.a) {                                                        // aksesuar
+    case 1: add('box', 0, 28.5, 0, T.Dw + 0.8, 2.6, T.Ww + 0.8, 'dark'); add('box', T.Dw / 2 + 0.45, 28.5, 0, 0.6, 2.8, 3.4, 'gold'); break;
+    case 2: add('box', 0, 57.3, 0, T.D + 1, 3, 16, 'acc'); add('box', bx - 0.6, 50.5, 4, 1, 11, 3.5, 'acc'); add('box', T.D / 2 + 0.6, 54, -4, 1, 5, 3.5, 'acc'); break;
+    case 3: add('box', T.F + 0.35, 40.5, 0, 0.6, 7, 2.2, 'vis'); add('box', T.F + 0.35, 41.5, 0, 0.6, 2.2, 7, 'vis'); break;
+    case 4: for (let k = 0; k <= 6; k++) { const z = lerp(-z0 + 3, z0 - 3, k / 6), y = lerp(56, 29, k / 6); if (y > 45.5 && y < 53) continue; add('box', T.F + 0.4, y, z, 0.8, 4.6, 4.2, 'dark'); add('box', T.F + 0.85, y, z, 0.4, 1.6, 1.6, 'gold'); } break;
+  }
+  if (b.l === 4) _cbSides(out, s => { add('box', T.Dw / 2 + 0.4, 23, 5 * s, 1.4, 10, 8.5, 'helm'); add('box', 0, 23, (T.Ww / 2 + 0.4) * s, 9, 10, 1.4, 'helm'); }); // zırh eteği
+  for (const q of H.P) add(...q, true);
+  out.T = T; out.L = H.L;
+  return (_CBP[key] = out);
+}
+/* bacaklar (yürüme salınımı sw ile her karede) */
+function cbLegs(b, cr, sw, out) {
+  out.length = 0;
+  const L = b.l, push = (fx, y, z, sx, sy, sz, r) => out.push(['box', fx, y, z, sx, sy, sz, r]);
+  if (cr) {
+    const wz = L === 3 ? 10 : 8;
+    push(5, 6, -5, 16, 12, wz, 'leg'); push(-4, 7, 5, 10, 14, wz, 'leg');
+    if (L === 1) { push(10.5, 3, -5, 9, 6, 9.6, 'pack'); push(-1, 3, 5, 9, 6, 9.6, 'pack'); }
+    if (L === 2) push(13.2, 9, -5, 1.6, 6, 7, 'helm');
+    return out;
+  }
+  for (const [fx, z] of [[sw, -5], [-sw, 5]]) {
+    if (L === 1) { push(fx, 16, z, 9, 20, 8, 'leg'); push(fx + 1.2, 4, z, 12, 8, 9.6, 'pack'); }
+    else if (L === 3) { push(fx, 15, z, 11, 22, 10, 'leg'); push(fx, 3, z, 9.4, 6, 8.4, 'leg2'); }
+    else { push(fx, 13, z, 9, 26, 8, 'leg'); if (L === 2) push(fx + 4.7, 15, z, 1.6, 6, 7, 'helm'); }
+  }
+  return out;
+}
+const _CBL = [];
+Object.assign(EN_FRAG, {
+  'Düz gövde': 'Plain torso', 'Zırhlı gövde': 'Armored torso', 'V gövde': 'V torso', 'İri gövde': 'Bulky torso', 'Uzun ceket': 'Long coat', 'Robot gövde': 'Robot torso'
 });
 try { _EN_RE = null; _EN_CACHE.clear(); } catch (e) { }
 
@@ -14078,22 +14413,20 @@ function drawCharacter(p, rel, alpha, xray, t) {
   const visC = cs ? cs.visor : ag, helmC = cs ? cs.helm : ag, helmK = cs ? 1 : 0.55, packC = cs ? cs.pack : COL.dark, packK = cs ? 1 : 1.4;
   const pk = cs ? cs.pk || 1 : 1, glo = (c, k) => xray ? o : { em: [c[0] * k * pk, c[1] * k * pk, c[2] * k * pk] };
   const partM = (mesh, fx, h, sz, sx, sy, szz, col, extra) => { const off = xf(R, fx, h + lift, sz); QR(mesh, p.x + off[0], off[1], p.y + off[2], R, sx, sy, szz, col, extra || o); };
-  // bacaklar (eğilince kısa ve bükük)
+  // karakter skininin gövdesi (02p): her skinin kendi gövde parçaları + kendi desenli kıyafeti; skinsiz ajan = eski düz gövde
   const cr = !!p.crouch, dy = cr ? -21 : 0, hx = cr ? 3 : 0;
-  if (cr) { part(5, 6, -5, 16, 12, 8, C(legC, legK)); part(-4, 7, 5, 10, 14, 8, C(legC, legK)); }
-  else { part(sw, 13, -5, 9, 26, 8, C(legC, legK)); part(-sw, 13, 5, 9, 26, 8, C(legC, legK)); }
-  // gövde + takım şeridi
-  part(cr ? 2 : 0, 41 + dy, 0, 12, 30, 22, C(suitC, suitK));
-  part(cr ? 2.4 : 0.4, 49 + dy, 0, 12.6, 4, 22.6, xray ? C(rc) : [rc[0], rc[1], rc[2], alpha], xray ? o : { em: [rc[0] * 0.5, rc[1] * 0.5, rc[2] * 0.5] });
-  if (cs && cs.glow) part(cr ? 2.4 : 0.4, 33 + dy, 0, 12.4, 1.6, 22.4, xray ? C(visC) : [visC[0], visC[1], visC[2], alpha], glo(visC, 0.8));
-  part(cr ? -4.5 : -6.5, 44 + dy, 0, 3, 22, 16, C(packC, packK));
-  // kafa + vizör
-  part(hx, 64 + dy, 0, 12, 13, 12, C(COL.skin, 0.9));
-  part(cr ? 8.6 : 5.6, 65 + dy, 0, 2, 4, 10, xray ? C(visC) : [visC[0], visC[1], visC[2], alpha], glo(visC, 0.7));
-  part(hx, 71.5 + dy, 0, 13, 3, 13, C(helmC, helmK));
-  // şapka / süs
+  const skd = p.csk ? CSK[p.csk] : null, bd = skd && skd.body ? skd.body : CB_DEF, BP = cbStatic(bd, cr);
+  const ptex = skd && skd.pat && !xray ? patTex(skd) : null;            // desen dokusu (renkler dokuda; gökkuşağı skinlerde renk tonu)
+  const SU = ptex ? (skd.rb ? [suitC[0] * 1.15, suitC[1] * 1.15, suitC[2] * 1.15, alpha] : [1, 1, 1, alpha]) : C(suitC, suitK), suitO = ptex ? { tex: ptex } : o;
+  const VIS = xray ? C(visC) : [visC[0], visC[1], visC[2], alpha], GOLD = xray ? C([0.96, 0.77, 0.32, 1]) : [0.96, 0.77, 0.32, alpha];
+  const rcol = r => r === 'suit' ? SU : r === 'leg' ? C(legC, legK) : r === 'leg2' ? C(legC, legK * 0.7) : r === 'helm' ? C(helmC, helmK) : r === 'pack' ? C(packC, packK)
+    : r === 'skin' ? C(COL.skin, 0.9) : r === 'dark' ? C([0.13, 0.12, 0.11, 1]) : r === 'gold' ? GOLD : r === 'acc' ? C(visC) : r === 'team' ? (xray ? C(rc) : [rc[0], rc[1], rc[2], alpha]) : VIS;
+  const ropt = r => r === 'suit' ? suitO : r === 'vis' ? glo(visC, 0.7) : r === 'glow' ? glo(visC, 0.8) : r === 'team' ? (xray ? o : { em: [rc[0] * 0.5, rc[1] * 0.5, rc[2] * 0.5] }) : r === 'gold' ? (xray ? o : { em: [0.22, 0.17, 0.06] }) : o;
+  for (const q of cbLegs(bd, cr, sw, _CBL)) partM(q[0], q[1], q[2], q[3], q[4], q[5], q[6], rcol(q[7]), ropt(q[7]));
+  for (const q of BP) { if (q[7] === 'glow' && !(cs && cs.glow)) continue; partM(q[0], q[1], q[2], q[3], q[4], q[5], q[6], rcol(q[7]), ropt(q[7])); }
+  // şapka / süs (uzun kafada biraz yukarıda)
   if (cs && cs.hat && !xray) {
-    const hd = cs.helm, ac = cs.visor, H0 = dy;
+    const hd = cs.helm, ac = cs.visor, H0 = dy + BP.L;
     switch (cs.hat) {
       case 'cap': part(hx, 74.5 + H0, 0, 12, 3, 12, C(hd)); part(hx + 6, 72.5 + H0, 0, 8, 1.5, 12, C(hd, 0.7)); break;
       case 'ears': for (const s of [-1, 1]) { part(hx, 76 + H0, 4.5 * s, 3, 5, 3, C(hd)); part(hx + 1.6, 75.5 + H0, 4.5 * s, 0.6, 3, 1.4, [ac[0], ac[1], ac[2], alpha], glo(ac, 0.5)); } break;
@@ -14146,16 +14479,16 @@ function drawCharacter(p, rel, alpha, xray, t) {
     Q('sphere', p.x + hp[0], hp[1], p.y + hp[2], 0, 0, 12, 12, 12, [1, 0.95, 0.4, 0.8 * alpha], { add: true, lit: 0, em: [1, 0.9, 0.2] });
   } else if (em) {
     // emote kolları (silah gizlenir)
-    const arm = C(suitC, suitK), skin = C(COL.skin, 0.9);
-    if (ek === 'wave') { const w = Math.sin(et * 12) * 3; part(2, 71 + dy, 12 + w, 5, 20, 5, arm); part(2, 83 + dy, 12 + w * 1.4, 5, 5, 5, skin); part(0, 40 + dy, -13, 5, 18, 5, arm); }
-    else if (ek === 'dance') { const s = Math.sin(et * 9) * 9; part(0, 58 + dy + s, 13, 5, 18, 5, arm); part(0, 58 + dy - s, -13, 5, 18, 5, arm); }
-    else if (ek === 'cheer' || ek === 'gg') { part(0, 72 + dy, 12, 5, 20, 5, arm); part(0, 72 + dy, -12, 5, 20, 5, arm); part(0, 84 + dy, 12, 5, 5, 5, skin); part(0, 84 + dy, -12, 5, 5, 5, skin);
+    const arm = SU, skin = C(COL.skin, 0.9);
+    if (ek === 'wave') { const w = Math.sin(et * 12) * 3; part(2, 71 + dy, 12 + w, 5, 20, 5, arm, suitO); part(2, 83 + dy, 12 + w * 1.4, 5, 5, 5, skin); part(0, 40 + dy, -13, 5, 18, 5, arm, suitO); }
+    else if (ek === 'dance') { const s = Math.sin(et * 9) * 9; part(0, 58 + dy + s, 13, 5, 18, 5, arm, suitO); part(0, 58 + dy - s, -13, 5, 18, 5, arm, suitO); }
+    else if (ek === 'cheer' || ek === 'gg') { part(0, 72 + dy, 12, 5, 20, 5, arm, suitO); part(0, 72 + dy, -12, 5, 20, 5, arm, suitO); part(0, 84 + dy, 12, 5, 5, 5, skin); part(0, 84 + dy, -12, 5, 5, 5, skin);
       if (ek === 'gg') { part(0, 92 + dy, 12, 7, 8, 7, [0.96, 0.77, 0.32, alpha], { em: [0.5, 0.38, 0.1] }); } }
-    else if (ek === 'thumb') { part(9, 54 + dy, 10, 16, 5, 5, arm); part(18, 59 + dy, 10, 3, 7, 3, skin); part(0, 40 + dy, -13, 5, 18, 5, arm); }
-    else if (ek === 'laugh') { part(7, 41 + dy, 8, 11, 5, 5, arm); part(7, 41 + dy, -8, 11, 5, 5, arm); }
+    else if (ek === 'thumb') { part(9, 54 + dy, 10, 16, 5, 5, arm, suitO); part(18, 59 + dy, 10, 3, 7, 3, skin); part(0, 40 + dy, -13, 5, 18, 5, arm, suitO); }
+    else if (ek === 'laugh') { part(7, 41 + dy, 8, 11, 5, 5, arm, suitO); part(7, 41 + dy, -8, 11, 5, 5, arm, suitO); }
   } else {
-    part(7, 50 + dy, 9, 16, 5, 5, C(suitC, suitK));
-    part(10, 50 + dy, -7, 18, 5, 5, C(suitC, suitK));
+    part(7, 50 + dy, 9, 16, 5, 5, SU, suitO);
+    part(10, 50 + dy, -7, 18, 5, 5, SU, suitO);
     const wid = curW(p);
     if (p._sw > 0) p._sw -= 1 / 60;
     // kılıç: boşta öne-yukarı eğik; savururken sağ üstten sol alta yatay-çapraz kesik
