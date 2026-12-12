@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Neon Nav</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Neon Nav">
+<meta name="theme-color" content="#160c2b">
+<link rel="apple-touch-icon" id="touchIcon" href="data:,">
+<link rel="icon" id="favIcon" href="data:,">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.1/dist/maplibre-gl.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&display=swap">
+<style>
+:root{--glass:rgba(30,16,56,.62);--glassB:rgba(255,255,255,.14);--ink:#fff;--sub:rgba(255,255,255,.62);--sheet:rgba(24,12,44,.8);--sep:rgba(255,255,255,.1);--field:rgba(255,255,255,.11);--accent:#ff2d95;--accent2:#ff8a3d;--cyan:#19e6ff;--glow:0 0 14px rgba(255,45,149,.95);--grad:linear-gradient(100deg,#ff2d95,#ff8a3d)}
+body[data-theme=sunset]{--glass:rgba(255,255,255,.74);--glassB:rgba(60,20,80,.08);--ink:#2b1240;--sub:rgba(43,18,64,.58);--sheet:rgba(255,247,250,.88);--sep:rgba(43,18,64,.1);--field:rgba(43,18,64,.07);--glow:none}
+body[data-theme=radar]{--glass:rgba(240,240,240,.8);--glassB:rgba(0,0,0,.1);--ink:#111;--sub:rgba(0,0,0,.55);--sheet:rgba(246,246,246,.9);--sep:rgba(0,0,0,.1);--field:rgba(0,0,0,.07);--glow:none}
+html,body{margin:0;height:100%;overflow:hidden;background:#160c2b;color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",system-ui,sans-serif;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;overscroll-behavior:none}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer}
+a{color:inherit;text-decoration:none}
+.glass{background:var(--glass);-webkit-backdrop-filter:blur(22px) saturate(170%);backdrop-filter:blur(22px) saturate(170%);border:.5px solid var(--glassB);box-shadow:0 6px 24px rgba(0,0,0,.28)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body data-theme="neon">
+
+<style>
+#map{position:fixed;inset:0}
+.maplibregl-ctrl-bottom-right{bottom:calc(var(--sheetH,90px) + 6px)!important}
+.maplibregl-ctrl-attrib.maplibregl-compact{background:var(--glass)!important;color:var(--ink)}
+.maplibregl-ctrl-attrib a{color:inherit}
+</style>
+<div id="map"></div>
+
+<style>
+.hud{position:fixed;left:12px;top:calc(env(safe-area-inset-top) + 12px);z-index:5;border-radius:18px;padding:8px 12px 7px;min-width:70px;text-align:center;transition:top .3s}
+.hud .spd{font-family:Anton,Impact,"Arial Narrow",sans-serif;font-size:36px;line-height:1;font-style:italic;letter-spacing:.5px;color:var(--ink);text-shadow:var(--glow)}
+.hud .unit{font-size:10px;font-weight:800;letter-spacing:.16em;color:var(--sub);margin-top:2px}
+.hud .gps{font-size:10px;font-weight:700;color:var(--sub);margin-top:4px;display:flex;align-items:center;justify-content:center;gap:4px;white-space:nowrap}
+.hud .gps i{width:7px;height:7px;border-radius:50%;background:#888}
+.hud .gps i.ok{background:#3dffa8;box-shadow:0 0 8px #3dffa8}.hud .gps i.mid{background:#ffcc33}.hud .gps i.bad{background:#ff4d4d}
+.fabs{position:fixed;right:12px;top:calc(env(safe-area-inset-top) + 12px);display:flex;flex-direction:column;gap:10px;z-index:5;transition:top .3s}
+.fab{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:15px;letter-spacing:.02em}
+.fab svg{width:21px;height:21px}
+.fab.on{color:var(--accent)}
+.compass{position:fixed;left:12px;bottom:calc(var(--sheetH,90px) + 12px);width:48px;height:48px;border-radius:50%;z-index:5;display:grid;place-items:center}
+.compass svg{width:44px;height:44px;transition:transform .15s linear}
+.toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 70px);transform:translate(-50%,-10px);z-index:20;padding:10px 16px;border-radius:16px;font-size:14px;font-weight:600;max-width:82vw;text-align:center;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.recpill{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--sheetH,90px) + 14px);z-index:5;border-radius:20px;padding:8px 14px;font-size:14px;font-weight:700;display:none;align-items:center;gap:8px;white-space:nowrap;font-variant-numeric:tabular-nums}
+body.recording .recpill{display:flex}
+.recpill i{width:9px;height:9px;border-radius:50%;background:#ff3b3b;box-shadow:0 0 10px #ff3b3b;animation:blink 1.2s infinite}
+@keyframes blink{50%{opacity:.25}}
+</style>
+<div class="hud glass" id="hud"><div class="spd" id="spd">0</div><div class="unit">KM/S</div><div class="gps"><i id="gpsDot"></i><span id="gpsTxt">GPS yok</span></div></div>
+<div class="fabs">
+  <button class="fab glass" id="b3d" aria-label="3D / 2D">3D</button>
+  <button class="fab glass" id="bLoc" aria-label="Konumum"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M3.5 11.2 20 4l-7.2 16.5-2-7.3z"/></svg></button>
+  <button class="fab glass" id="bLayers" aria-label="Harita ayarları"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/></svg></button>
+</div>
+<button class="compass glass" id="bCompass" aria-label="Kuzeyi yukarı al"><svg viewBox="0 0 44 44" id="compassSvg"><circle cx="22" cy="22" r="17" fill="none" stroke="currentColor" stroke-opacity=".35" stroke-width="1.5"/><path d="M22 7 26 22h-8z" fill="#ff2d95"/><path d="M22 37 18 22h8z" fill="currentColor" fill-opacity=".5"/><text x="22" y="17.5" text-anchor="middle" font-size="7.5" font-weight="900" fill="#fff" font-family="-apple-system,sans-serif">K</text></svg></button>
+<div class="toast glass" id="toast"></div>
+<div class="recpill glass" id="recpill"><i></i><span id="recTxt">00:00 · 0 m</span></div>
+
+<style>
+.banner{position:fixed;left:10px;right:10px;top:calc(env(safe-area-inset-top) + 10px);z-index:7;border-radius:24px;padding:14px 16px;display:none;align-items:center;gap:14px;background:var(--grad);color:#fff;box-shadow:0 10px 30px rgba(255,45,149,.45)}
+body.nav .banner{display:flex}
+body.nav .hud{top:calc(env(safe-area-inset-top) + 124px)}
+body.nav .fabs{top:calc(env(safe-area-inset-top) + 124px)}
+.banner .ic{width:54px;height:54px;flex:none}
+.banner .ic svg{width:54px;height:54px}
+.banner .d{font-family:Anton,Impact,sans-serif;font-size:34px;line-height:1;font-style:italic;letter-spacing:.5px}
+.banner .t{font-size:17px;font-weight:700;line-height:1.2;margin-top:3px}
+</style>
+<div class="banner" id="banner"><div class="ic" id="bnIc"></div><div><div class="d" id="bnD">—</div><div class="t" id="bnT">Rota hazırlanıyor</div></div></div>
+
+<style>
+.sheet{position:fixed;left:8px;right:8px;bottom:calc(env(safe-area-inset-bottom) + 8px);z-index:6;border-radius:30px;background:var(--sheet);-webkit-backdrop-filter:blur(26px) saturate(170%);backdrop-filter:blur(26px) saturate(170%);border:.5px solid var(--glassB);box-shadow:0 10px 40px rgba(0,0,0,.4);padding:10px;max-height:min(66vh,620px);display:flex;flex-direction:column}
+.srow{display:flex;gap:8px;align-items:center;flex:none}
+.search{flex:1;min-width:0;display:flex;align-items:center;gap:8px;height:48px;border-radius:24px;background:var(--field);padding:0 14px}
+.search svg{width:18px;height:18px;flex:none;opacity:.6}
+.search input{flex:1;min-width:0;background:none;border:0;outline:0;color:var(--ink);font:inherit;font-size:17px;-webkit-user-select:text;user-select:text}
+.search input::placeholder{color:var(--sub)}
+.rbtn{width:48px;height:48px;border-radius:50%;background:var(--field);display:grid;place-items:center;flex:none;position:relative}
+.rbtn i{width:18px;height:18px;border-radius:50%;background:#ff3b3b;box-shadow:0 0 10px rgba(255,59,59,.8);transition:all .2s}
+body.recording .rbtn i{border-radius:4px;width:16px;height:16px}
+body.recording .rbtn::after{content:"";position:absolute;inset:-2px;border-radius:50%;border:2px solid #ff3b3b;animation:blink 1.2s infinite}
+body.nav .srow{display:none}
+body.nav .panel{margin-top:2px}
+.panel{overflow-y:auto;-webkit-overflow-scrolling:touch;margin-top:8px;display:none;padding:2px 4px 4px}
+.sheet.open .panel{display:block}
+.ph{display:flex;align-items:flex-start;gap:10px;margin:4px 2px 12px}
+.ph .tt{flex:1;min-width:0}
+.ph h2{margin:0;font-size:22px;font-weight:800;line-height:1.2;overflow-wrap:anywhere}
+.ph .st{font-size:14px;color:var(--sub);margin-top:3px;line-height:1.35}
+.x{width:32px;height:32px;border-radius:50%;background:var(--field);display:grid;place-items:center;flex:none;font-size:15px;font-weight:800;color:var(--sub)}
+.item{display:flex;align-items:center;gap:12px;padding:11px 4px;border-bottom:.5px solid var(--sep);width:100%;text-align:left}
+.item:last-child{border-bottom:0}
+.item .ib{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;flex:none;background:var(--grad);color:#fff}
+.item .ib svg{width:18px;height:18px}
+.item .tx{flex:1;min-width:0}
+.item .a{font-size:16px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item .b{font-size:13px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.item .r{font-size:13px;color:var(--sub);flex:none}
+.btns{display:flex;gap:8px;margin-top:8px}
+.btn{flex:1;height:50px;border-radius:15px;font-weight:750;font-size:16px;display:flex;align-items:center;justify-content:center;gap:8px;background:var(--field);color:var(--ink)}
+.btn.pri{background:var(--grad);color:#fff;box-shadow:0 6px 20px rgba(255,45,149,.4)}
+.btn.red{color:#ff3b5c}
+.btn svg{width:18px;height:18px}
+.note{font-size:13px;color:var(--sub);line-height:1.45;margin:12px 4px 4px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:6px}
+.stat{background:var(--field);border-radius:16px;padding:10px 12px}
+.stat .k{font-size:12px;color:var(--sub);font-weight:650}
+.stat .v{font-family:Anton,Impact,sans-serif;font-size:26px;font-style:italic;line-height:1.15;letter-spacing:.3px}
+.lbl{font-size:13px;font-weight:700;color:var(--sub);text-transform:uppercase;letter-spacing:.06em;margin:16px 4px 8px}
+.themes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.th{border-radius:16px;padding:6px;background:var(--field);border:2px solid transparent;text-align:center;font-size:12.5px;font-weight:700}
+.th.sel{border-color:var(--accent)}
+.th .sw{height:62px;border-radius:11px;margin-bottom:6px}
+.tg{display:flex;align-items:center;justify-content:space-between;padding:12px 4px;border-bottom:.5px solid var(--sep);font-size:16px;font-weight:600}
+.tg:last-child{border-bottom:0}
+.sw2{position:relative;width:51px;height:31px;flex:none}
+.sw2 input{position:absolute;opacity:0;inset:0;margin:0}
+.sw2 span{position:absolute;inset:0;border-radius:16px;background:rgba(120,120,128,.32);transition:background .2s;pointer-events:none}
+.sw2 span::after{content:"";position:absolute;left:2px;top:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 2px 4px rgba(0,0,0,.3);transition:transform .2s}
+.sw2 input:checked+span{background:var(--accent)}
+.sw2 input:checked+span::after{transform:translateX(20px)}
+.steps .item .ib{background:var(--field);color:var(--ink)}
+.empty{padding:18px 4px;text-align:center;color:var(--sub);font-size:15px}
+.spin{width:22px;height:22px;border-radius:50%;border:3px solid var(--field);border-top-color:var(--accent);animation:sp 0.8s linear infinite;margin:18px auto}
+@keyframes sp{to{transform:rotate(360deg)}}
+</style>
+<div class="sheet" id="sheet">
+  <div class="srow">
+    <form class="search" id="sForm" autocomplete="off">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg>
+      <input id="q" type="search" enterkeyhint="search" placeholder="Nereye?" autocomplete="off" autocorrect="off" spellcheck="false">
+    </form>
+    <button class="rbtn" id="bRec" aria-label="Sürüş kaydı"><i></i></button>
+  </div>
+  <div class="panel" id="panel"></div>
+</div>
+
+<style>
+.me{width:48px;height:48px;pointer-events:none}
+.me .halo{position:absolute;inset:4px;border-radius:50%;background:radial-gradient(circle,rgba(255,45,149,.55),rgba(255,45,149,0) 68%);animation:pulse 2.2s ease-out infinite}
+.me svg{position:absolute;inset:4px;width:40px;height:40px;filter:drop-shadow(0 0 7px rgba(255,45,149,.95)) drop-shadow(0 2px 3px rgba(0,0,0,.55))}
+.me .dot{position:absolute;left:14px;top:14px;width:20px;height:20px;border-radius:50%;background:#ff2d95;border:3px solid #fff;box-sizing:border-box;box-shadow:0 0 14px #ff2d95;display:none}
+.me.nohead svg{display:none}.me.nohead .dot{display:block}
+@keyframes pulse{0%{transform:scale(.55);opacity:1}100%{transform:scale(1.9);opacity:0}}
+.pin{width:36px;height:48px;pointer-events:none}
+.pin svg{width:36px;height:48px;filter:drop-shadow(0 0 8px rgba(255,45,149,.8)) drop-shadow(0 3px 3px rgba(0,0,0,.4));animation:drop .35s cubic-bezier(.3,1.6,.6,1)}
+@keyframes drop{from{transform:translateY(-24px);opacity:0}}
+</style>
+
+<script src="https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.1/dist/maplibre-gl.js"></script>
+<script>
+"use strict";
+/* ---------- küçük yardımcılar ---------- */
+const $=s=>document.querySelector(s);
+const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+const D2R=Math.PI/180;
+const hav=(a,b)=>{const dLa=(b[1]-a[1])*D2R,dLo=(b[0]-a[0])*D2R;const s=Math.sin(dLa/2)**2+Math.cos(a[1]*D2R)*Math.cos(b[1]*D2R)*Math.sin(dLo/2)**2;return 12742000*Math.asin(Math.min(1,Math.sqrt(s)))};
+const brg=(a,b)=>{const y=Math.sin((b[0]-a[0])*D2R)*Math.cos(b[1]*D2R);const x=Math.cos(a[1]*D2R)*Math.sin(b[1]*D2R)-Math.sin(a[1]*D2R)*Math.cos(b[1]*D2R)*Math.cos((b[0]-a[0])*D2R);return(Math.atan2(y,x)/D2R+360)%360};
+function distToLine(p,c){const kx=Math.cos(p[1]*D2R)*111320,ky=110574;let best=1e9;for(let i=0;i<c.length-1;i++){const ax=(c[i][0]-p[0])*kx,ay=(c[i][1]-p[1])*ky,bx=(c[i+1][0]-p[0])*kx,by=(c[i+1][1]-p[1])*ky,dx=bx-ax,dy=by-ay,L=dx*dx+dy*dy;let t=L?-(ax*dx+ay*dy)/L:0;t=Math.max(0,Math.min(1,t));const d=Math.hypot(ax+t*dx,ay+t*dy);if(d<best)best=d}return best}
+function circle(c,r,n=56){const pts=[],kx=Math.cos(c[1]*D2R)*111320;for(let i=0;i<=n;i++){const a=i/n*2*Math.PI;pts.push([c[0]+Math.cos(a)*r/kx,c[1]+Math.sin(a)*r/110574])}return{type:'Feature',geometry:{type:'Polygon',coordinates:[pts]},properties:{}}}
+const num=(v,d=1)=>v.toLocaleString('tr-TR',{maximumFractionDigits:d,minimumFractionDigits:0});
+const fmtDist=m=>m<950?`${m<100?Math.max(5,Math.round(m/5)*5):Math.round(m/10)*10} m`:`${num(m/1000,m<10000?1:0)} km`;
+const fmtDur=s=>s<3600?`${Math.max(1,Math.round(s/60))} dk`:`${Math.floor(s/3600)} sa ${Math.round(s%3600/60)} dk`;
+const fmtClock=ms=>{const s=Math.floor(ms/1000),h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60,p=n=>String(n).padStart(2,'0');return(h?h+':':'')+p(m)+':'+p(x)};
+const hhmm=t=>new Date(t).toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'});
+const dayTxt=t=>new Date(t).toLocaleDateString('tr-TR',{day:'numeric',month:'short'})+' '+hhmm(t);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let toastT;function toast(t,ms=2600){const el=$('#toast');el.textContent=t;el.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove('show'),ms)}
+
+/* ---------- ayarlar ---------- */
+const settings=Object.assign({theme:'neon',three:true,pois:true,voice:true,awake:true},LS.get('neonnav.settings.v1',{}));
+const saveSettings=()=>LS.set('neonnav.settings.v1',settings);
+
+/* ---------- temalar ---------- */
+const THEMES={
+ neon:{name:'Neon Gece',bg:'#160c2b',res:'#1d1036',ind:'#221236',park:'#0d3a3d',wood:'#0b3436',sand:'#3b2342',water:'#0a3a5e',shore:'#19e6ff',shoreOp:.6,
+  service:'#2d1f4c',minor:'#3d2b66',tert:'#7c3ff0',sec:'#c43dff',prim:'#ff2d95',trunk:'#ff4f6e',mway:'#ffb347',cas:'#12081f',casOn:true,glow:true,wmul:1,rail:'#8a7bff',
+  b1:'#2a1b4f',b2:'#7a2fa0',bOp:.93,lab:'#ffffff',halo:'#ff2d95',haloW:.9,haloB:1.4,road:'#ffe0f1',roadHalo:'#160c2b',water2:'#8ff6ff',place:'#ffffff',placeHalo:'#b31dff',
+  route:'#19e6ff',track:['#19e6ff','#ff2d95','#ffb347'],sky:{'sky-color':'#0b0420','horizon-color':'#ff3d8b','fog-color':'#2a0f45','sky-horizon-blend':.6,'horizon-fog-blend':.5,'fog-ground-blend':.6,'atmosphere-blend':['interpolate',['linear'],['zoom'],0,1,10,1,12,0]},meta:'#160c2b'},
+ sunset:{name:'Gün Batımı',bg:'#f8dfcc',res:'#f5d5c3',ind:'#f0cdc8',park:'#9fdcab',wood:'#8bd29f',sand:'#fbe9bb',water:'#38c6dc',shore:'#ffffff',shoreOp:.55,
+  service:'#fffaf6',minor:'#ffffff',tert:'#fff2c9',sec:'#ffd88f',prim:'#ff9cc8',trunk:'#ff80b8',mway:'#ff7b3f',cas:'#e6a9a6',casOn:true,glow:false,wmul:1,rail:'#b382c0',
+  b1:'#ffeaf1',b2:'#f4b2cf',bOp:.96,lab:'#3b1a5a',halo:'#ffffff',haloW:1.4,haloB:.4,road:'#5a2a6e',roadHalo:'#ffffff',water2:'#ffffff',place:'#3b1a5a',placeHalo:'#ffffff',
+  route:'#8a2be2',track:['#8a2be2','#ff2d95','#ff7b3f'],sky:{'sky-color':'#6fc3e6','horizon-color':'#ffc9a3','fog-color':'#ffd9c2','sky-horizon-blend':.7,'horizon-fog-blend':.6,'fog-ground-blend':.7,'atmosphere-blend':['interpolate',['linear'],['zoom'],0,1,10,1,12,0]},meta:'#f8dfcc'},
+ radar:{name:'Radar',bg:'#9c9c9c',res:'#979797',ind:'#909090',park:'#5f8f3b',wood:'#507f31',sand:'#b6a97f',water:'#4f7ea9',shore:'#6f9ac2',shoreOp:.9,
+  service:'#1a1a1a',minor:'#0e0e0e',tert:'#080808',sec:'#050505',prim:'#000000',trunk:'#000000',mway:'#000000',cas:'#000000',casOn:false,glow:false,wmul:1.55,rail:'#7a2020',
+  b1:'#f2f2f2',b2:'#ffffff',bOp:1,lab:'#ffffff',halo:'#000000',haloW:1.6,haloB:.2,road:'#ffffff',roadHalo:'#000000',water2:'#ffffff',place:'#ffffff',placeHalo:'#000000',
+  route:'#c13dff',track:['#ffcc00','#ff2d95','#c13dff'],sky:{'sky-color':'#bfc8cf','horizon-color':'#ffffff','fog-color':'#d9dde0','sky-horizon-blend':.6,'horizon-fog-blend':.5,'fog-ground-blend':.6,'atmosphere-blend':['interpolate',['linear'],['zoom'],0,1,10,1,12,0]},meta:'#9c9c9c'}
+};
+
+/* ---------- harita stili ---------- */
+const NAME=['coalesce',['get','name:tr'],['get','name:latin'],['get','name']];
+function W(stops,m=1){const a=['interpolate',['exponential',1.5],['zoom']];for(const[z,w]of stops)a.push(z,w*m);return a}
+const BLIP_OF={fast_food:'food',restaurant:'rest',cafe:'cafe',ice_cream:'cafe',bar:'bar',beer:'bar',alcohol_shop:'bar',pub:'bar',shop:'shop',grocery:'shop',supermarket:'shop',convenience:'shop',clothing_store:'cloth',hairdresser:'hair',fuel:'fuel',hospital:'health',pharmacy:'health',doctors:'health',dentist:'health',police:'police',bank:'bank',atm:'bank',lodging:'hotel',hotel:'hotel',park:'park',garden:'park',railway:'train',bus:'bus',attraction:'star',museum:'star',art_gallery:'star',castle:'star',monument:'star',theatre:'star',cinema:'star',stadium:'sport',sports:'sport',fitness:'sport',swimming:'sport',school:'school',college:'school',kindergarten:'school',place_of_worship:'worship',parking:'parking',car:'car'};
+function buildStyle(t){
+ const S='omt',L=[],m=t.wmul;
+ const fill=(id,sl,flt,paint,extra={})=>L.push(Object.assign({id,type:'fill',source:S,'source-layer':sl,filter:flt,paint},extra));
+ L.push({id:'bg',type:'background',paint:{'background-color':t.bg}});
+ fill('lu-res','landuse',['in',['get','class'],['literal',['residential','suburb','neighbourhood','quarter']]],{'fill-color':t.res});
+ fill('lu-ind','landuse',['in',['get','class'],['literal',['commercial','industrial','retail','railway','garages']]],{'fill-color':t.ind});
+ fill('lc-green','landcover',['in',['get','class'],['literal',['grass','wood','farmland','wetland']]],{'fill-color':['match',['get','class'],'wood',t.wood,t.park],'fill-opacity':['interpolate',['linear'],['zoom'],5,.5,10,.85]});
+ fill('lc-sand','landcover',['==',['get','class'],'sand'],{'fill-color':t.sand});
+ fill('park','park',true,{'fill-color':t.park,'fill-opacity':.9});
+ fill('lu-pitch','landuse',['in',['get','class'],['literal',['pitch','stadium','cemetery']]],{'fill-color':t.park,'fill-opacity':.75});
+ fill('water','water',['!=',['get','brunnel'],'tunnel'],{'fill-color':t.water});
+ L.push({id:'water-shore',type:'line',source:S,'source-layer':'water',paint:{'line-color':t.shore,'line-opacity':t.shoreOp,'line-width':['interpolate',['linear'],['zoom'],6,.4,14,1.6,18,3],'line-blur':t.glow?1.2:0}});
+ L.push({id:'waterway',type:'line',source:S,'source-layer':'waterway',paint:{'line-color':t.water,'line-width':W([[8,.5],[13,1.5],[18,8]])}});
+ L.push({id:'aeroway',type:'line',source:S,'source-layer':'aeroway',minzoom:11,filter:['in',['get','class'],['literal',['runway','taxiway']]],paint:{'line-color':t.minor,'line-width':W([[11,1],[14,8],[18,40]])}});
+ const R=[
+  ['service',['service','track'],t.service,[[13,.4],[16,3],[19,10]],13],
+  ['minor',['minor'],t.minor,[[12,.4],[14,1.6],[16,5],[19,18]],11],
+  ['tert',['tertiary'],t.tert,[[10,.5],[13,1.6],[16,7],[19,22]],9],
+  ['sec',['secondary'],t.sec,[[8,.5],[12,1.5],[16,8],[19,26]],8],
+  ['prim',['primary'],t.prim,[[7,.6],[12,2],[16,10],[19,30]],6],
+  ['trunk',['trunk'],t.trunk,[[5,.6],[12,2.4],[16,11],[19,32]],5],
+  ['mway',['motorway'],t.mway,[[4,.6],[10,1.8],[16,12],[19,34]],4]];
+ const op=['case',['==',['get','brunnel'],'tunnel'],.45,1];
+ L.push({id:'path',type:'line',source:S,'source-layer':'transportation',minzoom:15,filter:['in',['get','class'],['literal',['path','pedestrian']]],paint:{'line-color':t.minor,'line-opacity':.75,'line-width':W([[15,.8],[19,3]]),'line-dasharray':[1.5,1.2]}});
+ if(t.casOn)for(const[id,cl,,st,mz]of R)L.push({id:'cas-'+id,type:'line',source:S,'source-layer':'transportation',minzoom:Math.max(mz,11),filter:['in',['get','class'],['literal',cl]],layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':t.cas,'line-opacity':op,'line-width':W(st.map(([z,w])=>[z,w+(z>=14?3:1.2)]),m)}});
+ if(t.glow)for(const[id,cl,c,st,mz]of R.slice(3))L.push({id:'glow-'+id,type:'line',source:S,'source-layer':'transportation',minzoom:mz,filter:['in',['get','class'],['literal',cl]],layout:{'line-join':'round'},paint:{'line-color':c,'line-opacity':.38,'line-width':W(st.map(([z,w])=>[z,w*3+2])),'line-blur':W(st.map(([z,w])=>[z,w*2+2]))}});
+ for(const[id,cl,c,st,mz]of R)L.push({id:'road-'+id,type:'line',source:S,'source-layer':'transportation',minzoom:mz,filter:['in',['get','class'],['literal',cl]],layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':c,'line-opacity':op,'line-width':W(st,m)}});
+ L.push({id:'rail',type:'line',source:S,'source-layer':'transportation',minzoom:11,filter:['in',['get','class'],['literal',['rail','transit']]],paint:{'line-color':t.rail,'line-width':W([[11,.8],[16,2.5],[19,4]]),'line-dasharray':[3,2]}});
+ L.push({id:'building',type:'fill-extrusion',source:S,'source-layer':'building',minzoom:13,paint:{
+  'fill-extrusion-color':['interpolate',['linear'],['coalesce',['get','render_height'],8],0,t.b1,70,t.b2],
+  'fill-extrusion-height':['interpolate',['linear'],['zoom'],13,0,14.5,['coalesce',['get','render_height'],8]],
+  'fill-extrusion-base':['interpolate',['linear'],['zoom'],13,0,14.5,['coalesce',['get','render_min_height'],0]],
+  'fill-extrusion-opacity':t.bOp,'fill-extrusion-vertical-gradient':true}});
+ const txt=(c,h,hw,hb)=>({'text-color':c,'text-halo-color':h,'text-halo-width':hw,'text-halo-blur':hb});
+ L.push({id:'water-name',type:'symbol',source:S,'source-layer':'water_name',layout:{'text-field':NAME,'text-font':['Noto Sans Italic'],'text-size':['interpolate',['linear'],['zoom'],4,10,12,14],'text-letter-spacing':.12,'text-max-width':8},paint:txt(t.water2,t.water,1,.5)});
+ L.push({id:'road-name',type:'symbol',source:S,'source-layer':'transportation_name',minzoom:13,layout:{'symbol-placement':'line','text-field':NAME,'text-font':['Noto Sans Bold'],'text-size':['interpolate',['linear'],['zoom'],13,10,17,14,19,16],'text-letter-spacing':.04,'text-max-angle':30,'symbol-spacing':300,'text-pitch-alignment':'viewport'},paint:txt(t.road,t.roadHalo,1.5,.3)});
+ L.push({id:'poi',type:'symbol',source:S,'source-layer':'poi',minzoom:14.5,filter:['in',['get','class'],['literal',Object.keys(BLIP_OF)]],
+  layout:{visibility:settings.pois?'visible':'none','icon-image':['concat','b-',['match',['get','class'],...Object.entries(BLIP_OF).flat(),'dot']],'icon-size':['interpolate',['linear'],['zoom'],14.5,.75,17,1],
+   'text-field':['step',['zoom'],'',16,NAME],'text-font':['Noto Sans Bold'],'text-size':11,'text-anchor':'top','text-offset':[0,1.25],'text-max-width':8,'text-optional':true,'symbol-sort-key':['coalesce',['get','rank'],99],'icon-padding':4},
+  paint:txt(t.lab,t.halo,t.haloW,t.haloB)});
+ L.push({id:'place-small',type:'symbol',source:S,'source-layer':'place',minzoom:11,filter:['in',['get','class'],['literal',['suburb','neighbourhood','quarter','village','hamlet']]],
+  layout:{'text-field':NAME,'text-font':['Noto Sans Bold'],'text-size':['interpolate',['linear'],['zoom'],11,11,16,15],'text-transform':'uppercase','text-letter-spacing':.14,'text-max-width':7},paint:txt(t.place,t.placeHalo,t.haloW,t.haloB)});
+ L.push({id:'place-city',type:'symbol',source:S,'source-layer':'place',maxzoom:14,filter:['in',['get','class'],['literal',['city','town']]],
+  layout:{'text-field':NAME,'text-font':['Noto Sans Bold'],'text-size':['interpolate',['linear'],['zoom'],4,11,8,15,12,22],'text-transform':'uppercase','text-letter-spacing':.18,'text-max-width':8},paint:txt(t.place,t.placeHalo,t.haloW+.3,t.haloB)});
+ L.push({id:'place-country',type:'symbol',source:S,'source-layer':'place',maxzoom:7,filter:['==',['get','class'],'country'],
+  layout:{'text-field':NAME,'text-font':['Noto Sans Bold'],'text-size':['interpolate',['linear'],['zoom'],2,11,6,17],'text-transform':'uppercase','text-letter-spacing':.25,'text-max-width':7},paint:txt(t.place,t.placeHalo,t.haloW+.3,t.haloB)});
+ return{version:8,name:'Neon Nav '+t.name,projection:{type:'globe'},sky:t.sky,
+  glyphs:'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf',
+  sources:{omt:{type:'vector',url:'https://tiles.openfreemap.org/planet',attribution:'<a href="https://openfreemap.org" target="_blank">OpenFreeMap</a> <a href="https://www.openmaptiles.org/" target="_blank">© OpenMapTiles</a> Veri: <a href="https://www.openstreetmap.org/copyright" target="_blank">© OpenStreetMap</a>'}},
+  layers:L};
+}
+
+/* ---------- özgün mekan ikonları (canvas) ---------- */
+const BLIPS={food:'#ff9f1c',rest:'#ff4d6d',cafe:'#a05cff',bar:'#ffbe0b',shop:'#3a86ff',cloth:'#ff2d95',hair:'#7b2ff7',fuel:'#e63946',health:'#ef233c',police:'#2b59ff',bank:'#06c98f',hotel:'#f72585',park:'#22a884',train:'#4361ee',bus:'#11a5d8',star:'#ffb703',sport:'#fb5607',school:'#8338ec',worship:'#7d8597',parking:'#2f6fed',car:'#5c677d',dot:'#ff2d95'};
+function drawGlyph(c,k){
+ c.fillStyle='#fff';c.strokeStyle='#fff';c.lineWidth=2.4;c.lineCap='round';c.lineJoin='round';
+ const P=f=>{c.beginPath();f();},T=(s,sz=15)=>{c.font=`900 ${sz}px -apple-system,Helvetica,Arial,sans-serif`;c.textAlign='center';c.textBaseline='middle';c.fillText(s,0,1)};
+ switch(k){
+  case'food':P(()=>{c.moveTo(-7,-1);c.quadraticCurveTo(-7,-8,0,-8);c.quadraticCurveTo(7,-8,7,-1);c.closePath()});c.fill();c.fillRect(-7.5,1,15,2.6);c.fillRect(-7,5,14,3);break;
+  case'rest':P(()=>{c.moveTo(-4,-8);c.lineTo(-4,8);c.moveTo(-6.5,-8);c.lineTo(-6.5,-3);c.quadraticCurveTo(-4,-1,-1.5,-3);c.lineTo(-1.5,-8);c.moveTo(4.5,8);c.lineTo(4.5,-8);c.quadraticCurveTo(8,-4,6.5,1);c.lineTo(4.5,1)});c.stroke();break;
+  case'cafe':P(()=>{c.moveTo(-7,-3);c.lineTo(5,-3);c.lineTo(4,6);c.quadraticCurveTo(-1,8,-6,6);c.closePath()});c.fill();P(()=>{c.arc(6,1,3,-Math.PI/2,Math.PI/2)});c.stroke();P(()=>{c.moveTo(-3,-6);c.lineTo(-3,-8);c.moveTo(1,-6);c.lineTo(1,-8)});c.stroke();break;
+  case'bar':P(()=>{c.moveTo(-7,-8);c.lineTo(7,-8);c.lineTo(0,0);c.closePath()});c.fill();P(()=>{c.moveTo(0,0);c.lineTo(0,7);c.moveTo(-4,8);c.lineTo(4,8)});c.stroke();break;
+  case'shop':P(()=>{c.moveTo(-7,-3);c.lineTo(7,-3);c.lineTo(6,8);c.lineTo(-6,8);c.closePath()});c.fill();P(()=>{c.arc(0,-3,4,Math.PI,0)});c.stroke();break;
+  case'cloth':P(()=>{c.moveTo(-3,-8);c.quadraticCurveTo(0,-5,3,-8);c.lineTo(9,-4);c.lineTo(6,0);c.lineTo(5,-1);c.lineTo(5,8);c.lineTo(-5,8);c.lineTo(-5,-1);c.lineTo(-6,0);c.lineTo(-9,-4);c.closePath()});c.fill();break;
+  case'hair':P(()=>{c.arc(-4,5,3,0,7);c.moveTo(7,5);c.arc(4,5,3,0,7)});c.stroke();P(()=>{c.moveTo(-2.5,2.5);c.lineTo(5,-8);c.moveTo(2.5,2.5);c.lineTo(-5,-8)});c.stroke();break;
+  case'fuel':c.fillRect(-7,-8,9,16);c.fillStyle=BLIPS.fuel;c.fillRect(-5,-6,5,4);c.fillStyle='#fff';P(()=>{c.moveTo(2,-3);c.lineTo(6,-3);c.lineTo(6,5);c.quadraticCurveTo(6,7,7.5,6);c.lineTo(7.5,-4);c.lineTo(5,-7)});c.lineWidth=2;c.stroke();break;
+  case'health':c.fillRect(-2.8,-8,5.6,16);c.fillRect(-8,-2.8,16,5.6);break;
+  case'police':P(()=>{c.moveTo(0,-9);c.lineTo(8,-6);c.lineTo(7,2);c.quadraticCurveTo(4,7,0,9);c.quadraticCurveTo(-4,7,-7,2);c.lineTo(-8,-6);c.closePath()});c.fill();c.fillStyle=BLIPS.police;T('★',10);break;
+  case'park':P(()=>{c.moveTo(0,-9);c.lineTo(7,1);c.lineTo(-7,1);c.closePath()});c.fill();P(()=>{c.moveTo(0,-4);c.lineTo(6,5);c.lineTo(-6,5);c.closePath()});c.fill();c.fillRect(-1.5,5,3,4);break;
+  case'sport':c.fillRect(-6,-1.3,12,2.6);c.fillRect(-9,-5,3.2,10);c.fillRect(5.8,-5,3.2,10);break;
+  case'worship':P(()=>{c.arc(-1,3,7,Math.PI,0)});c.fill();c.fillRect(-8,3,14,5);c.fillRect(7,-8,2.6,16);P(()=>{c.arc(-1,-6,1.6,0,7)});c.fill();break;
+  case'car':P(()=>{c.moveTo(-8,3);c.lineTo(-6,-4);c.lineTo(6,-4);c.lineTo(8,3);c.closePath()});c.fill();c.fillRect(-9,2,18,4);break;
+  case'bank':T('₺',16);break;case'hotel':T('H');break;case'train':T('M');break;case'bus':T('B');break;case'star':T('★',16);break;case'school':T('O');break;case'parking':T('P');break;
+  default:P(()=>{c.arc(0,0,3.5,0,7)});c.fill();
+ }}
+function makeBlip(k){
+ const R=2,S=30,cv=document.createElement('canvas');cv.width=cv.height=S*R;const c=cv.getContext('2d');c.scale(R,R);c.translate(S/2,S/2);
+ const col=BLIPS[k]||BLIPS.dot,r=10.5;
+ c.shadowColor=settings.theme==='neon'?col:'rgba(0,0,0,.45)';c.shadowBlur=settings.theme==='neon'?7:3;
+ c.beginPath();c.roundRect?c.roundRect(-r,-r,2*r,2*r,6.5):c.rect(-r,-r,2*r,2*r);c.fillStyle=col;c.fill();c.shadowBlur=0;
+ c.lineWidth=1.6;c.strokeStyle=settings.theme==='neon'?'rgba(255,255,255,.9)':'#111';c.stroke();
+ c.save();c.scale(.82,.82);drawGlyph(c,k);c.restore();
+ return c.getImageData(0,0,S*R,S*R);
+}
+
+/* ---------- harita ---------- */
+const view=LS.get('neonnav.view',{c:[29.06,40.19],z:12.5,p:55,b:0});
+const map=new maplibregl.Map({container:'map',style:buildStyle(THEMES[settings.theme]),center:view.c,zoom:view.z,pitch:settings.three?view.p||55:0,bearing:view.b||0,maxPitch:75,attributionControl:false,fadeDuration:150,dragRotate:true,touchPitch:true});
+map.addControl(new maplibregl.AttributionControl({compact:true}),'bottom-right');
+map.on('styleimagemissing',e=>{const id=e.id;if(id&&id.startsWith('b-')&&!map.hasImage(id))map.addImage(id,makeBlip(id.slice(2)),{pixelRatio:2})});
+map.on('style.load',addOverlays);
+map.once('load',()=>{const a=document.querySelector('.maplibregl-ctrl-attrib');if(a)a.classList.remove('maplibregl-compact-show')});
+let viewT;map.on('moveend',()=>{clearTimeout(viewT);viewT=setTimeout(()=>{const c=map.getCenter();LS.set('neonnav.view',{c:[+c.lng.toFixed(5),+c.lat.toFixed(5)],z:+map.getZoom().toFixed(2),p:map.getPitch(),b:map.getBearing()})},400)});
+map.on('rotate',()=>{$('#compassSvg').style.transform=`rotate(${-map.getBearing()}deg)`});
+map.on('error',e=>{if(e&&e.error&&/Failed to fetch|NetworkError|Load failed/i.test(String(e.error.message)))netWarn()});
+let netWarned=0;function netWarn(){if(Date.now()-netWarned>30000){netWarned=Date.now();toast('Harita verisi yüklenemedi, internet bağlantını kontrol et')}}
+
+const EMPTY={type:'FeatureCollection',features:[]};
+const data={acc:EMPTY,track:EMPTY,view:EMPTY,route:EMPTY};
+const lineFC=coords=>({type:'FeatureCollection',features:coords.length>1?[{type:'Feature',properties:{},geometry:{type:'LineString',coordinates:coords}}]:[]});
+function setData(k,v){data[k]=v;const s=map.getSource('o-'+k);if(s)s.setData(v)}
+function addOverlays(){
+ const t=THEMES[settings.theme];
+ for(const k of Object.keys(data))if(!map.getSource('o-'+k))map.addSource('o-'+k,{type:'geojson',data:data[k],lineMetrics:k==='track'||k==='view'});
+ const before=map.getLayer('water-name')?'water-name':undefined;
+ const add=l=>{if(!map.getLayer(l.id))map.addLayer(l,before)};
+ add({id:'o-acc-f',type:'fill',source:'o-acc',paint:{'fill-color':'#ff2d95','fill-opacity':.12}});
+ add({id:'o-acc-l',type:'line',source:'o-acc',paint:{'line-color':'#ff2d95','line-opacity':.45,'line-width':1}});
+ const grad=c=>['interpolate',['linear'],['line-progress'],0,c[0],.5,c[1],1,c[2]];
+ add({id:'o-route-glow',type:'line',source:'o-route',layout:{'line-join':'round','line-cap':'round'},paint:{'line-color':t.route,'line-opacity':.45,'line-width':W([[10,8],[16,22],[19,40]]),'line-blur':W([[10,5],[16,12],[19,20]])}});
+ add({id:'o-route',type:'line',source:'o-route',layout:{'line-join':'round','line-cap':'round'},paint:{'line-color':t.route,'line-width':W([[10,3.5],[16,8],[19,16]])}});
+ add({id:'o-route-core',type:'line',source:'o-route',layout:{'line-join':'round','line-cap':'round'},paint:{'line-color':'#ffffff','line-opacity':.75,'line-width':W([[10,1],[16,2],[19,4]])}});
+ for(const k of['view','track']){
+  add({id:`o-${k}-glow`,type:'line',source:'o-'+k,layout:{'line-join':'round','line-cap':'round'},paint:{'line-color':t.track[1],'line-opacity':.45,'line-width':W([[10,6],[16,16],[19,28]]),'line-blur':W([[10,4],[16,9],[19,14]])}});
+  add({id:'o-'+k,type:'line',source:'o-'+k,layout:{'line-join':'round','line-cap':'round'},paint:{'line-gradient':grad(t.track),'line-width':W([[10,3],[16,6],[19,11]])}});
+ }
+}
+
+/* ---------- işaretçiler ---------- */
+const meEl=document.createElement('div');meEl.className='me nohead';
+meEl.innerHTML='<div class="halo"></div><div class="dot"></div><svg viewBox="0 0 40 40"><path d="M20 3 34 35 20 27.5 6 35Z" fill="#fff" stroke="#ff2d95" stroke-width="2.6" stroke-linejoin="round"/></svg>';
+const meMk=new maplibregl.Marker({element:meEl,rotationAlignment:'map',pitchAlignment:'map'});
+const pinEl=()=>{const d=document.createElement('div');d.className='pin';d.innerHTML='<svg viewBox="0 0 36 48"><defs><linearGradient id="pg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff2d95"/><stop offset="1" stop-color="#ff8a3d"/></linearGradient></defs><path d="M18 46S32 30.5 32 19a14 14 0 0 0-28 0c0 11.5 14 27 14 27Z" fill="url(#pg)" stroke="#fff" stroke-width="2.5"/><path d="m18 12.5 2 4.2 4.6.5-3.4 3.1 1 4.5-4.2-2.4-4.2 2.4 1-4.5-3.4-3.1 4.6-.5Z" fill="#fff"/></svg>';return d};
+let destMk=null;function setDest(ll){if(destMk)destMk.remove();destMk=ll?new maplibregl.Marker({element:pinEl(),anchor:'bottom'}).setLngLat(ll).addTo(map):null}
+
+/* ---------- GPS ---------- */
+let fix=null,prev=null,moveRef=null,heading=null,compassH=null,speedKmh=0,follow=0,watchId=null,firstFix=true,meAdded=false;
+function startGPS(){
+ if(!window.isSecureContext){toast('GPS için sayfa https adresinden açılmalı',4000);return}
+ if(!('geolocation' in navigator)){toast('Bu cihazda konum servisi yok');return}
+ if(watchId!=null)return;
+ setGpsUI('ara');
+ watchId=navigator.geolocation.watchPosition(onPos,onPosErr,{enableHighAccuracy:true,maximumAge:0,timeout:30000});
+}
+function onPosErr(e){
+ if(e.code===1){watchId!=null&&navigator.geolocation.clearWatch(watchId);watchId=null;setGpsUI('off');toast('Konum izni kapalı. Ayarlar › Gizlilik › Konum Servisleri › Safari Web Siteleri’nden izin ver.',6000)}
+ else setGpsUI('ara');
+}
+function onPos(p){
+ const c=p.coords,t=p.timestamp||Date.now(),pt=[c.longitude,c.latitude];
+ let spd=(c.speed!=null&&c.speed>=0&&!isNaN(c.speed))?c.speed:null,calc=null;
+ if(prev){const dt=(t-prev.t)/1000;if(dt>.4)calc=hav(prev.ll,pt)/dt}
+ if(spd==null||(spd<.5&&calc>3&&c.accuracy<30))spd=calc;
+ if(spd!=null){const k=spd*3.6;speedKmh=k<2?k*.3:speedKmh*.35+k*.65}
+ if(c.heading!=null&&!isNaN(c.heading)&&(spd||0)>1.2)heading=c.heading;
+ else if(moveRef&&hav(moveRef,pt)>6&&(spd||0)>.8)heading=brg(moveRef,pt);
+ else if(compassH!=null&&speedKmh<5)heading=compassH;
+ if(!moveRef||hav(moveRef,pt)>6)moveRef=pt;
+ prev={ll:pt,t};fix={ll:pt,acc:c.accuracy,t,alt:c.altitude};
+ updateMe();setGpsUI();
+ if(rec)recPoint();
+ if(nav)navUpdate();
+ if(firstFix){firstFix=false;if(!LS.get('neonnav.view',null)||follow){follow=1}if(follow)map.jumpTo({center:pt,zoom:Math.max(map.getZoom(),16)});setFollowUI()}
+ else if(follow)followCam();
+}
+function updateMe(){
+ if(!fix)return;
+ meMk.setLngLat(fix.ll);if(!meAdded){meMk.addTo(map);meAdded=true}
+ if(heading!=null){meEl.classList.remove('nohead');meMk.setRotation(heading)}else meEl.classList.add('nohead');
+ setData('acc',fix.acc>8&&fix.acc<2000?{type:'FeatureCollection',features:[circle(fix.ll,fix.acc)]}:EMPTY);
+}
+function setGpsUI(state){
+ const dot=$('#gpsDot'),tx=$('#gpsTxt');dot.className='';
+ if(state==='off'){tx.textContent='GPS kapalı';dot.className='bad';return}
+ if(state==='ara'&&!fix){tx.textContent='GPS aranıyor';dot.className='mid';return}
+ if(!fix)return;
+ const a=Math.round(fix.acc);tx.textContent=a<=999?`GPS ±${a} m`:'GPS zayıf';dot.className=a<=20?'ok':a<=60?'mid':'bad';
+ $('#spd').textContent=Math.round(speedKmh);
+}
+let camBusy=0;
+function followCam(){
+ if(!fix)return;
+ const o={center:fix.ll,duration:900,easing:x=>x,essential:true};
+ if(follow===2&&heading!=null)o.bearing=heading;
+ if(nav){o.zoom=17.4-Math.min(1.8,speedKmh/55);o.pitch=settings.three?62:0;o.padding={top:Math.round(innerHeight*.34),bottom:0,left:0,right:0}}
+ map.easeTo(o);
+}
+function setFollowUI(){
+ const b=$('#bLoc');b.classList.toggle('on',follow>0);
+ b.innerHTML=follow===2?'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2 4.5 20.5 12 16.5l7.5 4z"/></svg>':`<svg viewBox="0 0 24 24" fill="${follow?'currentColor':'none'}" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M3.5 11.2 20 4l-7.2 16.5-2-7.3z"/></svg>`;
+}
+map.on('dragstart',e=>{if(e.originalEvent&&follow&&!nav){follow=0;setFollowUI()}});
+$('#bLoc').onclick=()=>{
+ if(watchId==null)startGPS();
+ if(!fix){follow=1;setFollowUI();toast('Konumun aranıyor…');return}
+ if(follow===0){follow=1;map.easeTo({center:fix.ll,zoom:Math.max(map.getZoom(),16),duration:800})}
+ else if(follow===1){follow=2;enableCompass();if(heading!=null)map.easeTo({bearing:heading,center:fix.ll,duration:600})}
+ else{follow=1;map.easeTo({bearing:0,center:fix.ll,duration:600})}
+ setFollowUI();
+};
+let compassOn=false,compT=0;
+async function enableCompass(){
+ if(compassOn)return;
+ try{if(typeof DeviceOrientationEvent!=='undefined'&&typeof DeviceOrientationEvent.requestPermission==='function'){const r=await DeviceOrientationEvent.requestPermission();if(r!=='granted')return}}catch(e){return}
+ compassOn=true;
+ window.addEventListener('deviceorientation',e=>{
+  let h=e.webkitCompassHeading!=null?e.webkitCompassHeading:(e.absolute&&e.alpha!=null?360-e.alpha:null);if(h==null)return;
+  compassH=h;if(speedKmh<5){heading=h;const n=Date.now();if(n-compT>200){compT=n;updateMe();if(follow===2&&!nav&&!map.isMoving())map.easeTo({bearing:h,duration:200})}}
+ },true);
+}
+
+/* ---------- ekran açık kalsın ---------- */
+let wakeLock=null;
+async function wake(on){try{if(on&&settings.awake&&'wakeLock' in navigator){if(!wakeLock){wakeLock=await navigator.wakeLock.request('screen');wakeLock.addEventListener('release',()=>{wakeLock=null})}}else if(!on&&wakeLock){await wakeLock.release();wakeLock=null}}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&(rec||nav))wake(true)});
+
+/* ---------- iz kaydı ---------- */
+let rec=null,recTimer=null;
+let tracks=LS.get('neonnav.tracks.v1',[]);
+function saveTracks(){while(!LS.set('neonnav.tracks.v1',tracks)&&tracks.length>1)tracks.pop()}
+function startRec(resume){
+ startGPS();
+ rec=resume||{id:'t'+Date.now(),start:Date.now(),pts:[],dist:0,max:0};
+ document.body.classList.add('recording');wake(true);
+ clearInterval(recTimer);recTimer=setInterval(recUI,1000);recUI();
+ setData('view',EMPTY);setData('track',lineFC(rec.pts.map(p=>[p[0],p[1]])));
+ if(!resume)toast('Kayıt başladı. Uygulama açık kalırken izin kaydedilir.');
+}
+function recPoint(){
+ if(!fix||fix.acc>45)return;
+ const pts=rec.pts,last=pts[pts.length-1],pt=fix.ll;
+ if(last){const d=hav(last,pt);if(d<Math.max(3,fix.acc*.35)&&fix.t-last[2]<15000)return;if(d>2000&&fix.t-last[2]<10000)return;rec.dist+=d}
+ pts.push([+pt[0].toFixed(6),+pt[1].toFixed(6),fix.t,Math.round(speedKmh)]);
+ rec.max=Math.max(rec.max,speedKmh);
+ setData('track',lineFC(pts.map(p=>[p[0],p[1]])));
+ if(pts.length%8===0)LS.set('neonnav.live',rec);
+}
+function recUI(){if(!rec)return;$('#recTxt').textContent=`${fmtClock(Date.now()-rec.start)} · ${fmtDist(rec.dist)}`}
+function stopRec(){
+ if(!rec)return;clearInterval(recTimer);document.body.classList.remove('recording');
+ const tr=Object.assign({},rec,{end:Date.now()});rec=null;LS.del('neonnav.live');if(!nav)wake(false);
+ setData('track',EMPTY);
+ if(tr.pts.length<2){toast('İz çok kısa olduğu için kaydedilmedi');return}
+ tracks.unshift(tr);saveTracks();showTrack(tr);
+}
+$('#bRec').onclick=()=>rec?stopRec():startRec();
+function showTrack(tr){
+ const coords=tr.pts.map(p=>[p[0],p[1]]);setData('view',lineFC(coords));
+ const b=coords.reduce((b,c)=>b.extend(c),new maplibregl.LngLatBounds(coords[0],coords[0]));
+ follow=0;setFollowUI();map.fitBounds(b,{padding:{top:120,bottom:Math.min(sheetH()+40,innerHeight*.5),left:50,right:70},maxZoom:17,duration:900});
+ const dur=(tr.end-tr.start)/1000,avg=dur>0?tr.dist/dur*3.6:0;
+ openPanel('summary',`<div class="ph"><div class="tt"><h2>Sürüş kaydı</h2><div class="st">${esc(dayTxt(tr.start))}</div></div><button class="x" data-act="close">✕</button></div>
+ <div class="stats"><div class="stat"><div class="k">Mesafe</div><div class="v">${fmtDist(tr.dist)}</div></div><div class="stat"><div class="k">Süre</div><div class="v">${fmtClock(tr.end-tr.start)}</div></div>
+ <div class="stat"><div class="k">Ortalama</div><div class="v">${Math.round(avg)} km/s</div></div><div class="stat"><div class="k">En yüksek</div><div class="v">${Math.round(tr.max||0)} km/s</div></div></div>
+ <div class="btns"><button class="btn pri" data-act="gpx" data-id="${tr.id}">GPX olarak paylaş</button></div>
+ <div class="btns"><button class="btn" data-act="tracks">Tüm kayıtlar</button><button class="btn red" data-act="deltrack" data-id="${tr.id}">Sil</button></div>`);
+}
+function gpxOf(tr){
+ const pts=tr.pts.map(p=>`<trkpt lat="${p[1]}" lon="${p[0]}"><time>${new Date(p[2]).toISOString()}</time></trkpt>`).join('\n');
+ return`<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="Neon Nav" xmlns="http://www.topografix.com/GPX/1/1">\n<trk><name>Neon Nav ${esc(dayTxt(tr.start))}</name><trkseg>\n${pts}\n</trkseg></trk>\n</gpx>\n`;
+}
+async function shareGPX(tr){
+ const d=new Date(tr.start),p=n=>String(n).padStart(2,'0');
+ const name=`neon-nav-${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}.gpx`;
+ const blob=new Blob([gpxOf(tr)],{type:'application/gpx+xml'});
+ try{const f=new File([blob],name,{type:'application/gpx+xml'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:name});return}}catch(e){if(e&&e.name==='AbortError')return}
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},3000);
+}
+function tracksPanel(){
+ const rows=tracks.map(tr=>`<button class="item" data-act="opentrack" data-id="${tr.id}"><div class="ib">${IC.route}</div><div class="tx"><div class="a">${esc(dayTxt(tr.start))}</div><div class="b">${fmtDist(tr.dist)} · ${fmtClock(tr.end-tr.start)}</div></div><div class="r">›</div></button>`).join('');
+ openPanel('tracks',`<div class="ph"><div class="tt"><h2>Kayıtlı sürüşler</h2><div class="st">Bu telefonda, bu tarayıcıda saklanır.</div></div><button class="x" data-act="close">✕</button></div>${rows||'<div class="empty">Henüz kayıt yok. Kırmızı tuşa basıp sürmeye başla.</div>'}`);
+}
+
+/* ---------- arama ---------- */
+let recents=LS.get('neonnav.recent',[]);
+function distTxt(ll){const ref=fix?fix.ll:null;return ref?fmtDist(hav(ref,ll)):''}
+function placeRow(p,act='place'){const d=distTxt([p.lng,p.lat]);return`<button class="item" data-act="${act}" data-p="${esc(JSON.stringify(p))}"><div class="ib">${IC.pin}</div><div class="tx"><div class="a">${esc(p.name)}</div><div class="b">${esc(p.sub||'')}</div></div><div class="r">${d}</div></button>`}
+$('#q').addEventListener('focus',()=>{if(!$('#q').value&&recents.length&&!nav)openPanel('recent',`<div class="lbl" style="margin-top:4px">Son aramalar</div>${recents.map(p=>placeRow(p)).join('')}`)});
+$('#sForm').addEventListener('submit',e=>{e.preventDefault();const q=$('#q').value.trim();if(q)doSearch(q);$('#q').blur()});
+async function doSearch(q){
+ openPanel('results',`<div class="ph"><div class="tt"><h2>${esc(q)}</h2></div><button class="x" data-act="close">✕</button></div><div class="spin"></div>`);
+ const c=fix?{lng:fix.ll[0],lat:fix.ll[1]}:map.getCenter();
+ const vb=[c.lng-.7,c.lat+.45,c.lng+.7,c.lat-.45].map(v=>v.toFixed(4)).join(',');
+ try{
+  const r=await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&limit=12&accept-language=tr&viewbox=${vb}&q=${encodeURIComponent(q)}`);
+  if(!r.ok)throw new Error(r.status);const js=await r.json();
+  const list=js.map(x=>{const parts=String(x.display_name||'').split(',').map(s=>s.trim());return{name:x.name||parts[0],sub:parts.slice(x.name?1:1,4).join(', '),lng:+x.lon,lat:+x.lat}});
+  list.sort((a,b)=>hav([c.lng,c.lat],[a.lng,a.lat])-hav([c.lng,c.lat],[b.lng,b.lat]));
+  if(curPanel!=='results')return;
+  $('#panel').innerHTML=`<div class="ph"><div class="tt"><h2>${esc(q)}</h2><div class="st">${list.length} sonuç</div></div><button class="x" data-act="close">✕</button></div>${list.map(p=>placeRow(p)).join('')||'<div class="empty">Sonuç bulunamadı</div>'}`;
+ }catch(e){if(curPanel==='results')$('#panel').innerHTML=`<div class="ph"><div class="tt"><h2>${esc(q)}</h2></div><button class="x" data-act="close">✕</button></div><div class="empty">Arama yapılamadı. İnternet bağlantını kontrol et.</div>`}
+}
+let curPlace=null;
+function showPlace(p,fly=true){
+ curPlace=p;setDest([p.lng,p.lat]);
+ recents=[p,...recents.filter(x=>Math.abs(x.lat-p.lat)+Math.abs(x.lng-p.lng)>1e-5)].slice(0,8);LS.set('neonnav.recent',recents);
+ if(fly){follow=0;setFollowUI();map.flyTo({center:[p.lng,p.lat],zoom:Math.max(map.getZoom(),16),padding:{bottom:sheetH()+10,top:0,left:0,right:0},duration:1100})}
+ const d=distTxt([p.lng,p.lat]);
+ openPanel('place',`<div class="ph"><div class="tt"><h2>${esc(p.name)}</h2><div class="st">${esc(p.sub||'')}${d?' · '+d:''}</div></div><button class="x" data-act="close">✕</button></div>
+ <div class="btns"><button class="btn pri" data-act="route">${IC.car} Yol tarifi</button></div>
+ <div class="btns"><a class="btn" href="${appleUrl(p)}" target="_blank" rel="noopener">${IC.apple} Apple Haritalar</a><a class="btn" href="${googleUrl(p)}" target="_blank" rel="noopener">Google Maps</a></div>
+ <div class="note">CarPlay için: “Apple Haritalar”a dokun, rota arabanın ekranında açılır.</div>`);
+}
+const appleUrl=p=>`https://maps.apple.com/?daddr=${p.lat},${p.lng}&dirflg=d&q=${encodeURIComponent(p.name||'Hedef')}`;
+const googleUrl=p=>`https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lng}&travelmode=driving`;
+async function dropPin(ll){
+ const p={name:'İşaretli konum',sub:`${ll.lat.toFixed(5)}, ${ll.lng.toFixed(5)}`,lng:ll.lng,lat:ll.lat};
+ if(navigator.vibrate)navigator.vibrate(15);showPlace(p,false);
+ try{const r=await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=18&accept-language=tr&lat=${ll.lat}&lon=${ll.lng}`);const js=await r.json();
+  if(curPlace!==p||!js||!js.display_name)return;const parts=js.display_name.split(',').map(s=>s.trim());
+  p.name=js.name||parts[0];p.sub=parts.slice(1,4).join(', ');if(curPanel==='place'){const h=$('#panel h2'),s=$('#panel .st');if(h)h.textContent=p.name;if(s)s.textContent=p.sub+(distTxt([p.lng,p.lat])?' · '+distTxt([p.lng,p.lat]):'')}}catch(e){}
+}
+/* uzun basınca iğne bırak */
+let lpT=null,lpP=null;
+map.on('touchstart',e=>{if(!e.originalEvent.touches||e.originalEvent.touches.length!==1)return;lpP=e.point;clearTimeout(lpT);const ll=e.lngLat;lpT=setTimeout(()=>dropPin(ll),600)});
+map.on('touchmove',e=>{if(lpP&&(Math.abs(e.point.x-lpP.x)>9||Math.abs(e.point.y-lpP.y)>9))clearTimeout(lpT)});
+['touchend','touchcancel','dragstart','zoomstart'].forEach(ev=>map.on(ev,()=>clearTimeout(lpT)));
+map.on('contextmenu',e=>{if(!('ontouchstart' in window))dropPin(e.lngLat)});
+map.on('click','poi',e=>{const f=e.features&&e.features[0];if(!f)return;const pr=f.properties,g=f.geometry.coordinates;showPlace({name:pr['name:tr']||pr.name||'Mekan',sub:CLASS_TR[pr.class]||'',lng:g[0],lat:g[1]})});
+map.on('mouseenter','poi',()=>map.getCanvas().style.cursor='pointer');map.on('mouseleave','poi',()=>map.getCanvas().style.cursor='');
+const CLASS_TR={fast_food:'Fast food',restaurant:'Restoran',cafe:'Kafe',ice_cream:'Dondurmacı',bar:'Bar',beer:'Bar',alcohol_shop:'Tekel',shop:'Mağaza',grocery:'Market',supermarket:'Süpermarket',clothing_store:'Giyim',hairdresser:'Kuaför',fuel:'Benzin istasyonu',hospital:'Hastane',pharmacy:'Eczane',police:'Polis',bank:'Banka',atm:'ATM',lodging:'Otel',park:'Park',railway:'İstasyon',bus:'Otobüs durağı',attraction:'Gezilecek yer',museum:'Müze',stadium:'Stadyum',school:'Okul',college:'Üniversite',place_of_worship:'İbadethane',parking:'Otopark',cinema:'Sinema',theatre:'Tiyatro'};
+
+/* ---------- rota ve navigasyon ---------- */
+let route=null,nav=null;
+async function fetchRoute(from,to){
+ const r=await fetch(`https://router.project-osrm.org/route/v1/driving/${from[0]},${from[1]};${to[0]},${to[1]}?overview=full&geometries=geojson&steps=true`);
+ if(!r.ok)throw new Error('http '+r.status);const js=await r.json();if(js.code!=='Ok'||!js.routes||!js.routes.length)throw new Error(js.code||'no route');
+ const rt=js.routes[0];return{coords:rt.geometry.coordinates,dist:rt.distance,dur:rt.duration,steps:rt.legs[0].steps};
+}
+async function planRoute(){
+ const p=curPlace;if(!p)return;
+ if(!fix){startGPS();toast('Önce konumun bulunmalı, GPS aranıyor…');return}
+ openPanel('route',`<div class="ph"><div class="tt"><h2>${esc(p.name)}</h2><div class="st">Rota hesaplanıyor…</div></div><button class="x" data-act="close">✕</button></div><div class="spin"></div>`);
+ try{route=await fetchRoute(fix.ll,[p.lng,p.lat]);route.dest=[p.lng,p.lat];route.name=p.name}catch(e){if(curPanel==='route')$('#panel').innerHTML=`<div class="ph"><div class="tt"><h2>${esc(p.name)}</h2></div><button class="x" data-act="close">✕</button></div><div class="empty">Rota bulunamadı. İnternet bağlantını kontrol et ya da Apple Haritalar’ı dene.</div><div class="btns"><a class="btn" href="${appleUrl(p)}" target="_blank" rel="noopener">${IC.apple} Apple Haritalar</a></div>`;return}
+ setData('route',lineFC(route.coords));
+ const b=route.coords.reduce((b,c)=>b.extend(c),new maplibregl.LngLatBounds(route.coords[0],route.coords[0]));
+ follow=0;setFollowUI();
+ const steps=route.steps.slice(1).map(s=>`<div class="item"><div class="ib">${mIcon(s,18)}</div><div class="tx"><div class="a" style="white-space:normal">${esc(instr(s))}</div></div><div class="r">${s.distance>0?fmtDist(s.distance):''}</div></div>`).join('');
+ openPanel('route',`<div class="ph"><div class="tt"><h2>${fmtDur(route.dur)}</h2><div class="st">${fmtDist(route.dist)} · Varış ${hhmm(Date.now()+route.dur*1000)} · ${esc(p.name)}</div></div><button class="x" data-act="close">✕</button></div>
+ <div class="btns"><button class="btn pri" data-act="go">${IC.car} Başlat</button></div>
+ <div class="btns"><a class="btn" href="${appleUrl(p)}" target="_blank" rel="noopener">${IC.apple} Apple Haritalar’da sür</a></div>
+ <div class="lbl">Adımlar</div><div class="steps">${steps}</div>
+ <div class="note">Rota: OSRM. Trafik bilgisi içermez.</div>`);
+ map.fitBounds(b,{padding:{top:110,bottom:Math.min(sheetH()+30,innerHeight*.5),left:50,right:70},maxZoom:16.5,pitch:0,bearing:0,duration:900});
+}
+const MOD={'uturn':'U dönüşü yap','sharp right':'Keskin sağa dön','right':'Sağa dön','slight right':'Hafif sağa dön','straight':'Düz devam et','slight left':'Hafif sola dön','left':'Sola dön','sharp left':'Keskin sola dön'};
+function instr(s){
+ const m=s.maneuver,mod=m.modifier||'straight',rd=s.name||s.ref||'',on=rd?` · ${rd}`:'',L=mod.includes('left');
+ switch(m.type){
+  case'depart':return rd?`${rd} üzerinde ilerle`:'Rotaya başla';
+  case'arrive':return'Hedefe varıyorsun';
+  case'roundabout':case'rotary':case'roundabout turn':return m.exit?`Döner kavşaktan ${m.exit}. çıkışı al${on}`:`Döner kavşağa gir${on}`;
+  case'exit roundabout':case'exit rotary':return`Döner kavşaktan çık${on}`;
+  case'merge':return`Trafiğe katıl${on}`;
+  case'on ramp':return`${L?'Soldaki':'Sağdaki'} bağlantı yoluna gir${on}`;
+  case'off ramp':return`${L?'Soldan':'Sağdan'} çıkışa sap${on}`;
+  case'fork':return`Çatalda ${L?'soldan':'sağdan'} devam et${on}`;
+  case'end of road':return`Yolun sonunda ${L?'sola':'sağa'} dön${on}`;
+  default:return(MOD[mod]||'Devam et')+on;
+ }}
+function mIcon(s,sz=54){
+ const m=s.maneuver,mod=m.modifier||'straight',ty=m.type;let d,flip=mod.includes('left');
+ if(ty==='arrive')d='M7 21V4M7 4h11l-2.5 4 2.5 4H7';
+ else if(ty.includes('roundabout')||ty.includes('rotary'))d='M12 21v-6.5M12 14.5a4.5 4.5 0 1 1 4.2-6M16.2 4.3v4.2H12';
+ else if(mod==='uturn')d='M15 21V9.5a4 4 0 0 0-8 0V14M4 11l3 3 3-3';
+ else if(mod==='straight'||ty==='depart')d='M12 21V4M6.5 9.5 12 4l5.5 5.5';
+ else if(mod.startsWith('slight'))d='M8 21v-6.5l8.5-8.5M10.5 5.5H17V12';
+ else if(mod.startsWith('sharp'))d='M7 3v10.5l9.5 6M10 20.5h7v-6.5';
+ else d='M7 21v-9a3.5 3.5 0 0 1 3.5-3.5H19M14.5 4 19 8.5 14.5 13';
+ return`<svg viewBox="0 0 24 24" width="${sz}" height="${sz}" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"${flip&&!ty.includes('round')&&ty!=='arrive'?' style="transform:scaleX(-1)"':''}><path d="${d}"/></svg>`;
+}
+function speak(t){if(!settings.voice||!('speechSynthesis' in window))return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t.replace(/ · /g,', '));u.lang='tr-TR';const v=speechSynthesis.getVoices().find(v=>/^tr/i.test(v.lang));if(v)u.voice=v;speechSynthesis.speak(u)}catch(e){}}
+function startNav(){
+ if(!route)return;
+ nav={i:0,spoken:{},off:0,lastRR:Date.now()};
+ document.body.classList.add('nav');follow=2;setFollowUI();wake(true);
+ speak('Rota başladı. '+instr(route.steps[Math.min(1,route.steps.length-1)]));
+ navUpdate();followCam();
+}
+function endNav(arrived){
+ nav=null;route=null;document.body.classList.remove('nav');setData('route',EMPTY);setDest(null);
+ if(!rec)wake(false);follow=1;setFollowUI();
+ map.easeTo({padding:{top:0,bottom:0,left:0,right:0},pitch:settings.three?55:0,bearing:0,zoom:16,duration:800});
+ closePanel();if(arrived)toast('Hedefe vardın 🏁',3500);
+}
+async function reroute(){
+ nav.lastRR=Date.now();toast('Rota yeniden hesaplanıyor…');
+ try{const r=await fetchRoute(fix.ll,route.dest);Object.assign(route,r);nav.i=0;nav.spoken={};nav.off=0;setData('route',lineFC(route.coords))}catch(e){}
+}
+function navUpdate(){
+ if(!nav||!fix||!route)return;
+ const s=route.steps;let i=nav.i;
+ while(i<s.length-1&&hav(fix.ll,s[i+1].maneuver.location)<24)i++;
+ nav.i=i;
+ const nx=s[Math.min(i+1,s.length-1)],dN=hav(fix.ll,nx.maneuver.location);
+ $('#bnIc').innerHTML=mIcon(nx);$('#bnD').textContent=fmtDist(dN);$('#bnT').textContent=instr(nx);
+ let rem=dN;for(let k=i+1;k<s.length;k++)rem+=s[k].distance;
+ const v=route.dist/Math.max(1,route.dur),remT=rem/v;
+ if(curPanel==='nav'){$('#nvA').textContent=hhmm(Date.now()+remT*1000);$('#nvT').textContent=fmtDur(remT);$('#nvD').textContent=fmtDist(rem)}
+ const key=i+1;
+ if(dN<330&&dN>160&&!nav.spoken[key+'a']&&nx.maneuver.type!=='arrive'){nav.spoken[key+'a']=1;speak(`${fmtDist(Math.round(dN/50)*50)} sonra ${instr(nx).toLocaleLowerCase('tr-TR')}`)}
+ if(dN<60&&!nav.spoken[key+'b']){nav.spoken[key+'b']=1;speak(instr(nx))}
+ if(hav(fix.ll,route.dest)<30){speak('Hedefe vardın');endNav(true);return}
+ if(distToLine(fix.ll,route.coords)>Math.max(55,fix.acc*1.5)){if(++nav.off>=3&&Date.now()-nav.lastRR>12000)reroute()}else nav.off=0;
+}
+function navPanel(){
+ openPanel('nav',`<div class="stats" style="grid-template-columns:repeat(3,1fr);margin:2px 0 4px"><div class="stat"><div class="k">Varış</div><div class="v" id="nvA">—</div></div><div class="stat"><div class="k">Kalan süre</div><div class="v" id="nvT">—</div></div><div class="stat"><div class="k">Mesafe</div><div class="v" id="nvD">—</div></div></div>
+ <div class="btns"><button class="btn red" data-act="endnav">Bitir</button><a class="btn" href="${appleUrl({lat:route.dest[1],lng:route.dest[0],name:route.name})}" target="_blank" rel="noopener">${IC.apple} CarPlay’e gönder</a></div>`);
+ navUpdate();
+}
+
+/* ---------- harita ayarları ---------- */
+function layersPanel(){
+ const sw={neon:'linear-gradient(160deg,#160c2b 0 45%,#ff2d95 46% 52%,#2a1b4f 53% 70%,#19e6ff 71%)',sunset:'linear-gradient(160deg,#f8dfcc 0 45%,#ff9cc8 46% 52%,#ffeaf1 53% 70%,#38c6dc 71%)',radar:'linear-gradient(160deg,#9c9c9c 0 45%,#000 46% 54%,#fff 55% 70%,#4f7ea9 71%)'};
+ const tg=(k,l)=>`<label class="tg"><span>${l}</span><span class="sw2"><input type="checkbox" data-set="${k}" ${settings[k]?'checked':''}><span></span></span></label>`;
+ openPanel('layers',`<div class="ph"><div class="tt"><h2>Harita</h2></div><button class="x" data-act="close">✕</button></div>
+ <div class="themes">${Object.entries(THEMES).map(([k,t])=>`<button class="th ${settings.theme===k?'sel':''}" data-act="theme" data-k="${k}"><div class="sw" style="background:${sw[k]}"></div>${t.name}</button>`).join('')}</div>
+ <div class="lbl">Ayarlar</div>${tg('pois','Mekan ikonları')}${tg('voice','Sesli yönlendirme')}${tg('awake','Ekranı açık tut')}
+ <button class="item" data-act="tracks"><div class="ib">${IC.route}</div><div class="tx"><div class="a">Kayıtlı sürüşler</div><div class="b">${tracks.length} kayıt</div></div><div class="r">›</div></button>
+ <div class="note">İpucu: haritaya uzun bas, oraya iğne bırak. Haritayı iki parmakla yukarı kaydırırsan açı değişir.<br>CarPlay: Bir yere “Yol tarifi” aldıktan sonra “Apple Haritalar”a dokun.<br><br>Harita: OpenFreeMap · OpenMapTiles · © OpenStreetMap katkıcıları. Arama: Nominatim. Rota: OSRM.</div>`);
+}
+function applyTheme(k){
+ settings.theme=k;saveSettings();document.body.dataset.theme=k;
+ document.querySelector('meta[name=theme-color]').setAttribute('content',THEMES[k].meta);
+ map.setStyle(buildStyle(THEMES[k]),{diff:false});
+}
+$('#b3d').onclick=()=>{settings.three=!settings.three;saveSettings();$('#b3d').textContent=settings.three?'2D':'3D';map.easeTo({pitch:settings.three?(nav?62:55):0,duration:700})};
+$('#bLayers').onclick=()=>curPanel==='layers'?closePanel():layersPanel();
+$('#bCompass').onclick=()=>{if(follow===2&&!nav){follow=1;setFollowUI()}map.easeTo({bearing:0,duration:500})};
+
+/* ---------- alt panel ---------- */
+let curPanel=null;
+const sheet=$('#sheet'),panelEl=$('#panel');
+function openPanel(name,html){curPanel=name;panelEl.innerHTML=html;sheet.classList.add('open');panelEl.scrollTop=0;sheetResize()}
+function closePanel(){
+ if(nav&&curPanel!=='nav'){navPanel();return}
+ if(nav)return;
+ curPanel=null;sheet.classList.remove('open');panelEl.innerHTML='';sheetResize();
+ if(!route){setDest(null)}
+}
+function sheetH(){return innerHeight-sheet.getBoundingClientRect().top}
+function sheetResize(){document.documentElement.style.setProperty('--sheetH',Math.round(sheetH())+'px')}
+new ResizeObserver(sheetResize).observe(sheet);addEventListener('resize',sheetResize);
+panelEl.addEventListener('change',e=>{const k=e.target.dataset.set;if(!k)return;settings[k]=e.target.checked;saveSettings();
+ if(k==='pois'&&map.getLayer('poi'))map.setLayoutProperty('poi','visibility',settings.pois?'visible':'none');
+ if(k==='awake')wake(settings.awake&&(rec||nav));});
+panelEl.addEventListener('click',e=>{
+ const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;
+ if(a==='close'){if(curPanel==='route'){route=null;setData('route',EMPTY)}if(curPanel==='summary')setData('view',EMPTY);closePanel()}
+ else if(a==='place'){try{showPlace(JSON.parse(b.dataset.p))}catch(x){}}
+ else if(a==='route')planRoute();
+ else if(a==='go'){startNav();navPanel()}
+ else if(a==='endnav')endNav(false);
+ else if(a==='theme'){applyTheme(b.dataset.k);layersPanel()}
+ else if(a==='tracks')tracksPanel();
+ else if(a==='opentrack'){const tr=tracks.find(t=>t.id===b.dataset.id);if(tr)showTrack(tr)}
+ else if(a==='gpx'){const tr=tracks.find(t=>t.id===b.dataset.id);if(tr)shareGPX(tr)}
+ else if(a==='deltrack'){
+  if(b.dataset.confirm!=='1'){b.dataset.confirm='1';b.textContent='Silmek için tekrar dokun';return}
+  tracks=tracks.filter(t=>t.id!==b.dataset.id);saveTracks();setData('view',EMPTY);toast('Kayıt silindi');tracksPanel();
+ }
+});
+
+/* ---------- ikonlar ---------- */
+const IC={
+ pin:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 22s7-7.6 7-13a7 7 0 0 0-14 0c0 5.4 7 13 7 13zm0-10.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z"/></svg>',
+ car:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M5 11l1.6-4.6A2 2 0 0 1 8.5 5h7a2 2 0 0 1 1.9 1.4L19 11a2 2 0 0 1 2 2v4h-2v2h-3v-2H8v2H5v-2H3v-4a2 2 0 0 1 2-2zm2.2 0h9.6l-1.2-3.5H8.4zM6.5 15.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3zm11 0a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3z"/></svg>',
+ route:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="6" r="2.5"/><path d="M8.5 18H15a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h6.5"/></svg>',
+ apple:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M3.5 11.2 20 4l-7.2 16.5-2-7.3z"/></svg>'
+};
+
+/* ---------- ana ekran ikonu ---------- */
+(function(){try{const S=180,cv=document.createElement('canvas');cv.width=cv.height=S;const c=cv.getContext('2d');
+ const g=c.createLinearGradient(0,0,S,S);g.addColorStop(0,'#1a0b33');g.addColorStop(1,'#3b0f4f');c.fillStyle=g;c.fillRect(0,0,S,S);
+ const s=c.createLinearGradient(0,S*.55,0,S);s.addColorStop(0,'#ff2d95');s.addColorStop(1,'#ff8a3d');c.fillStyle=s;c.beginPath();c.arc(S/2,S*.78,S*.34,Math.PI,0);c.fill();
+ c.strokeStyle='#19e6ff';c.lineWidth=5;c.shadowColor='#19e6ff';c.shadowBlur=14;c.beginPath();c.moveTo(S*.1,S*.86);c.lineTo(S*.9,S*.86);c.stroke();
+ c.shadowColor='#ff2d95';c.shadowBlur=18;c.fillStyle='#fff';c.beginPath();c.moveTo(S/2,S*.14);c.lineTo(S*.72,S*.66);c.lineTo(S/2,S*.54);c.lineTo(S*.28,S*.66);c.closePath();c.fill();
+ const u=cv.toDataURL('image/png');$('#touchIcon').href=u;$('#favIcon').href=u}catch(e){}})();
+
+/* ---------- başlangıç ---------- */
+document.body.dataset.theme=settings.theme;$('#b3d').textContent=settings.three?'2D':'3D';
+document.querySelector('meta[name=theme-color]').setAttribute('content',THEMES[settings.theme].meta);
+setFollowUI();sheetResize();
+(function resume(){const live=LS.get('neonnav.live',null);if(!live||!live.pts)return;const last=live.pts.length?live.pts[live.pts.length-1][2]:live.start;
+ if(Date.now()-last<2*3600e3){startRec(live);toast('Yarım kalan kayıt devam ediyor')}else{if(live.pts.length>1){live.end=last;tracks.unshift(live);saveTracks()}LS.del('neonnav.live')}})();
+startGPS();
+</script>
+</body>
+</html>
