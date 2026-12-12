@@ -64,3 +64,19 @@ function camRoomCams(m) {
   }
   CAMR.cams = cams;
 }
+/* KAMERALAR VURULABİLİR: mermi kameraya değerse kamera maç sonuna kadar SİNYAL YOK (S.cb bit maskesi; host karar verir,
+   anlık görüntüde 'cb', olay 'camx' kıvılcım + ses; raunt değişince düzelmez, yeni maçta newState sıfırlar) */
+function camBroken(i) { return !!(S && ((S.cb | 0) & (1 << i))); }
+function camShot(ox, oy, ux, uy, tp, eh, end) {
+  if (!CAMR || !CAMR.cams || !CAMR.cams.length || !S || G.mode === 'client' || PKMAP || tp === null) return;
+  for (let k = 0; k < CAMR.cams.length; k++) {
+    if (camBroken(k)) continue;
+    const c = CAMR.cams[k];
+    if (FLR && flU(c.x) !== flU(ox)) continue; // iki katlı haritada yalnızca aynı kattaki kamera
+    const dx = c.x - ox, dy = c.y - oy, t = dx * ux + dy * uy;
+    if (t <= 0 || t > end + 10) continue;                       // duvarın arkasındaki kamera vurulmaz
+    if (Math.abs(dx * uy - dy * ux) > 12 || Math.abs(eh + tp * t - c.h) > 12) continue;
+    S.cb = (S.cb | 0) | (1 << k);
+    emit({ k: 'camx', i: k, x: r1(c.x), y: r1(c.y), h: c.h });
+  }
+}

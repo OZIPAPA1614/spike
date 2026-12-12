@@ -32,7 +32,7 @@ The owner writes in Turkish: reply to them in Turkish and write commit messages 
   successor → match over, English / phone overlay; host frozen ~6 s → yields and rejoins the new host as a client, short freeze changes nothing) and
   review fixes (phone scoreboards / end button at 844×390, pause-menu TELSİZ / EMOTE with a pad, English lock texts, other-tab rejoin banner,
   casual quick match never ranked, team-only kick vote, ranked result after the match ended while away, profile download only on `pv` change) and
-  KAMERA ODASI (room + cameras on every map, reachable, [F] camera view / switch / ESC, no PvP inside) and İKİ KAT (PLAZA: structure, walking the
+  KAMERA ODASI (room + cameras on every map, reachable, [F] camera view / switch / ESC, no PvP inside, shot camera → NO SIGNAL all match, client sync) and İKİ KAT (PLAZA: structure, walking the
   stairs up / down, cross-floor sight + bullet through the stairs, ceiling blocks sight, meshes, 2 browsers: client climbs, host sees it upstairs) and MAÇTA MÜZİK
   (YouTube mock: link parsing, settings, bottom-right 200×200 player, title / artist, next / skip, pause + hidden tab stop it, phone touch layout, 2 browsers: headphones).
   `--quick` skips the full matches. Needs Playwright + `/usr/bin/google-chrome`; no internet needed
@@ -186,7 +186,9 @@ The owner writes in Turkish: reply to them in Turkish and write commit messages 
   6×4 room with a west and an east door (`CAMR`, `CAMMASK`; bot points / spawns / heal orbs avoid it, A* adds cost); `camRoomCams` mounts ~7 cameras
   (A, B, mid, entries, spawn exits). `camNoPvp(p)`: no damage to / from players inside (`damage`), no firing / sword (`updateCombat`), no abilities
   (`useAbility`). Client-only view `CAMV` (enter with the use key / touch KULLAN / pad ↓ inside the room, switch A/D ←/→ click / joystick / L1 R1,
-  leave use / ESC / ○); `render` swaps the viewer for `camvViewer`, HUD `drawCamHUD`.
+  leave use / ESC / ○); `render` swaps the viewer for `camvViewer`, HUD `drawCamHUD`. Cameras can be SHOT: `camShot` (called from `traceBullet`, host only,
+  same floor, needs a pitched shot) sets bit `S.cb` (snapshot field `cb`, event `camx` → `camBreakFx` sparks + 'zap'); a broken camera shows NO SIGNAL in the
+  camera view (`UIS.camDead`), is marked ✕ SİNYAL YOK in the list, is drawn dark without its red light, stays broken for the rest of the MATCH (`newState` resets).
 - Two-floor map PLAZA (`src/01f_floors.js` logic, `src/07n_floors.js` drawing; map entry has `floors: { vw, vh, fl }`): one floor is generated with
   `genBigMap` (spawn size `gen.spawn`) and copied twice side by side in the grid — left half = UPPER floor (B removed, A stays), right half = LOWER
   floor (A removed) — so the grid stays A↔B mirrored. PLAZA uses `gen.siteMid`: the site replaces the mid room in the CENTRE of each floor (`genBigMap` → half A / half B, `genFloors` makes it all A upstairs, all B downstairs; the 8×8 centre block stays inside the site, the camera room is carved into the lower floor's one, no ORTA label). `FLR` (null on other maps): `split`, `off` / `ox` (upper → lower shift), `fl` floor height

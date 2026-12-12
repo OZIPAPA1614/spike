@@ -322,6 +322,27 @@ try:
         elif pv != [100, 100, False, 0, 90]: fail(f'kamera odasında PvP yasağı bozuk (can, rakip can, yetenek, atılan mermi, dışarıda can) {pv}')
         elif len(errs) == before: ok(f"kamera odası: {len(r)} haritada oda + {min(x[2] for x in r)}–{max(x[2] for x in r)} kamera, doğuştan ulaşılıyor · [F] kamera ekranı, kamera değiştirme, ESC · içeride hasar / ateş / yetenek yok, dışarıda var")
     except Exception as e: fail('kamera odası: ' + str(e)[:300])
+    # ---------- 3g) KAMERAYA ATEŞ: vurulan kamera maç boyunca SİNYAL YOK (NO SIGNAL ekranı, listede işaretli), ıska / diğer kameralar sağlam,
+    #              sonraki raunt da kırık, yeni maçta düzelir ----------
+    before = len(errs)
+    try:
+        r = M.evaluate("""() => { const roster=[{id:'h',name:'Ben',team:0,agent:'vex'},{id:'y0',name:'Bot',team:1,agent:'volt',bot:true}];
+            NET.mode='off'; G.myId='h'; launchGame(roster, {teamSize:1, fill:false, diff:'normal', map:0}); CINE.on=false; G.paused=true; S.phase='live'; S.phaseT=120;
+            const me = S.pmap.h, o = S.pmap.y0; o.x = 1e4; o.y = 1e4; const out = { n: CAMR.cams.length, start: S.cb | 0 };
+            const c = CAMR.cams[0]; me.x = c.x + Math.cos(c.yaw) * 220; me.y = c.y + Math.sin(c.yaw) * 220; me.jz = 0;
+            const a = Math.atan2(c.y - me.y, c.x - me.x), d = Math.hypot(c.x - me.x, c.y - me.y), pt = Math.atan2(c.h - eyeOf(me), d);
+            traceBullet(me.x, me.y, a + 0.25, 3000, me.team, me, 'vandal', WEAPONS.vandal, null, pt, eyeOf(me), false); out.miss = S.cb | 0;
+            traceBullet(me.x, me.y, a, 3000, me.team, me, 'vandal', WEAPONS.vandal, null, pt, eyeOf(me), false);
+            out.hit = [camBroken(0), CAMR.cams.slice(1).some((q, k) => camBroken(k + 1)), S.evq.some(e => e.k === 'camx' && e.i === 0)];
+            LOOK.yaw = a; LOOK.pitch = pt; render(1/60);
+            const cc = tc((CAMR.x0 + CAMR.x1) / 2, CAMR.y1); me.x = cc.x; me.y = cc.y; me.hasBomb = false; render(1/60);
+            camvToggle(true); CAMV.i = 0; CAMV.cut = 0; render(1/60); out.dead = UIS.camDead; camvStep(1); CAMV.cut = 0; render(1/60); out.alive1 = !UIS.camDead; camvToggle(false);
+            startRound(); out.nextRound = camBroken(0); out.newMatch = newState(S.cfg).cb; return out; }""")
+        if r['n'] < 5 or r['start'] or r['miss'] or r['hit'] != [True, False, True]: fail(f'KAMERAYA ATEŞ: kamera vurulamıyor / ıska ya da başka kamera kırılıyor {r}')
+        elif not r['dead'] or not r['alive1']: fail(f'KAMERAYA ATEŞ: vurulan kamerada NO SIGNAL yok ya da sağlam kamerada var {r}')
+        elif not r['nextRound'] or r['newMatch'] != 0: fail(f'KAMERAYA ATEŞ: kırık kamera sonraki rauntta düzeldi ya da yeni maçta kırık kaldı {r}')
+        elif len(errs) == before: ok("KAMERAYA ATEŞ: mermi kameraya değince kamera kırılıyor (ıska ve diğer kameralar sağlam), kamera ekranında NO SIGNAL, sonraki rauntta da kırık, yeni maçta düzeliyor")
+    except Exception as e: fail('kameraya ateş: ' + str(e)[:300])
     report_errs(errs, 'menü + bot maçları')
     ctx.close()
 
@@ -3111,6 +3132,9 @@ try:
         cm = until(C, "() => !!window.__ytP && __ytP.st === 1 && S.pmap[G.myId].mu === 1", 60)
         hm = until(H, f"() => !!S.pmap['{cid}'] && S.pmap['{cid}'].mu === 1", 40)
         hh = H.evaluate(f"() => {{ const me = S.pmap[G.myId], o = S.pmap['{cid}']; o.alive = true; o.x = me.x + Math.cos(LOOK.yaw) * 120; o.y = me.y + Math.sin(LOOK.yaw) * 120; render(1/60); return [!!window.__ytP, YTM.mu, me.mu | 0, $('ytBox').classList.contains('hidden')]; }}")
+        H.evaluate("() => { const me = S.pmap[G.myId], c = CAMR.cams[1]; me.x = c.x + Math.cos(c.yaw) * 220; me.y = c.y + Math.sin(c.yaw) * 220; me.jz = 0; const a = Math.atan2(c.y - me.y, c.x - me.x), pt = Math.atan2(c.h - eyeOf(me), Math.hypot(c.x - me.x, c.y - me.y)); traceBullet(me.x, me.y, a, 3000, me.team, me, 'vandal', WEAPONS.vandal, null, pt, eyeOf(me), false); }")
+        cbk = until(C, "() => camBroken(1) && !camBroken(0)", 40)
+        if not cbk: fail(f"KAMERAYA ATEŞ (çok oyunculu): host'un vurduğu kamera istemcide kırık görünmüyor {C.evaluate('() => S.cb')}")
         if not cm or not hm or hh != [False, 0, 0, True]: fail(f'MÜZİK (çok oyunculu): istemcinin müziği host\'ta görünmüyor ya da host\'ta da çalıyor (istemci çaldı {cm}, host gördü {hm}, host durumu {hh})')
         elif len(errs) == 0: ok("MAÇTA MÜZİK (YouTube): link ayrıştırma + ayarlar, sağ altta görünür 200×200 oynatıcı (mermi kutusunun üstünde), şarkı adı + sanatçı, N sonraki, menüde / sekme gizliyken durur, çalınamayan video atlanır, İngilizce · telefonda sağ altta, dokunmatik düğmeler üstüne binmiyor · 2 tarayıcıda istemci dinlerken host kulaklığı görüyor, müzik host'ta çalmıyor")
         ctxH.close(); ctxC.close()

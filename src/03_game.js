@@ -17,7 +17,7 @@ function setFF(v) {
 function newState(cfg) {
   setMatchRounds(cfg); // host, tek oyunculu ve istemci aynı raunt sayısını kullanır (01_core)
   return {
-    cfg, time: 0, phase: 'buy', phaseT: BUY_TIME, round: 0, score: [0, 0], swapped: false, lossStreak: [0, 0],
+    cfg, time: 0, phase: 'buy', phaseT: BUY_TIME, round: 0, score: [0, 0], swapped: false, lossStreak: [0, 0], cb: 0, // cb: vurulan kameralar (01e)
     players: [], pmap: {}, proj: [], areas: [], deps: [], beams: [], twalls: [], orbs: [], heal: [], corpses: [],
     bomb: { state: 'none', carrier: null, x: 0, y: 0, t: 0, site: null, defuser: null, prog: 0, half: false },
     cards: [], rb: [], sprays: [],
@@ -415,6 +415,7 @@ function traceBullet(ox, oy, a, range, team, att, wid, w, rw, pitch, eyeH, ff) {
     const t = rayCircle(ox, oy, ux, uy, ar.x, ar.y, ar.r);
     if (t !== null && t > 0 && t < end) { end = t; blockedBySphere = true; floorHit = false; }
   }
+  camShot(ox, oy, ux, uy, tp, eh, Math.min(end, cpt)); // güvenlik kamerası vurulursa maç boyunca SİNYAL YOK (01e)
   const h1 = bulletHits(ox, oy, ux, uy, 0, Math.min(end, cpt), team, att, wid, w, rw, tp, eh, ff, 1);
   if (h1 && h1.hit) return h1;
   let pierced = h1 ? h1.n : 0;

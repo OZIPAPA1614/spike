@@ -191,6 +191,7 @@ function handleEvent(ev) {
       AU.play(ev.r ? 'radio' : 'click');
       break;
     case 'ping': case 'spr': commEvent(ev, me); break; // ping / sprey (07j)
+    case 'camx': camBreakFx(ev); break; // güvenlik kamerası vuruldu (07m)
     case 'heal':
       if (ev.id === G.myId) { UIS.healFlash = 0.55; showMsg(null, '+' + ev.a + ' CAN', PAL.green); }
       break;
