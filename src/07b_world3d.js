@@ -613,6 +613,23 @@ function drawCharacter(p, rel, alpha, xray, t) {
       }
     }
   }
+  // maçta müzik dinliyor (08q): kulaklık + başının üstünden yükselip sönen notalar — herkes görür, müziği yalnızca kendisi duyar
+  if (p.mu && !xray && p.alive) {
+    const big = cs && (cs.hat === 'pumpkin' || cs.hat === 'astro'), ez = big ? 13 : 7.4, HY = 65.5 + dy + (BP.L || 0), dk = C([0.09, 0.09, 0.11, 1]), ac = [visC[0], visC[1], visC[2], alpha];
+    for (const s of [-1, 1]) {
+      part(hx, HY, ez * s, 5.2, 6.2, 2.6, dk); part(hx, HY, (ez + 1.4) * s, 3.2, 4, 0.5, ac, glo(visC, 0.9));
+      part(hx - 0.5, HY + 5 + (big ? 6 : 1.5), (ez - 0.3) * s, 1.8, big ? 13 : 6, 1.2, dk);
+    }
+    part(hx - 0.5, HY + 9.4 + (big ? 11 : 0), 0, 1.8, 1.4, ez * 2 - 0.6, dk);
+    const sd = p.id ? p.id.charCodeAt(0) * 0.37 + (p.id.charCodeAt(p.id.length - 1) || 0) * 0.11 : 0;
+    for (let k = 0; k < 3; k++) {
+      const ph = ((t * 0.55 + k / 3 + sd) % 1 + 1) % 1, an = sd * 2.3 + k * 2.1 + t * 0.5, r = 9 + ph * 7, fa = Math.sin(ph * Math.PI);
+      const nx = p.x + Math.cos(an) * r, nz = p.y + Math.sin(an) * r, ny = 80 + dy + lift + (BP.L || 0) + ph * 26 + (big ? 8 : 0), nc = [visC[0], visC[1], visC[2], 0.9 * fa * alpha];
+      Q('sphere', nx, ny, nz, 0, 0, 3, 2.4, 3, nc, { add: true, lit: 0 });
+      Q('box', nx + 1.3, ny + 3, nz, an, 0, 0.6, 6, 0.6, nc, { add: true, lit: 0 });
+      if (k !== 1) Q('box', nx + 2.2, ny + 5.6, nz, an, 0, 2.2, 0.8, 0.6, nc, { add: true, lit: 0 }); // tek nota / bağlı nota bayrağı
+    }
+  }
   // kollar ve silah
   const pt = p.pitch || 0;
   if (p.st.ovl > 0) {

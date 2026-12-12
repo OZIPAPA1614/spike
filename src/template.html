@@ -332,6 +332,18 @@ html[lang=en] #scr-lobby.lbrk h2::after{content:'RANKED'}
 #endMvp .mvpc{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 16px;text-align:left;background:linear-gradient(90deg,rgba(8,12,18,.8),rgba(8,12,18,.35) 65%,rgba(8,12,18,.7)),var(--pc) center/cover;border:1px solid var(--gold)}
 #endMvp .mvpc b{display:block;font-size:20px;letter-spacing:.06em} #endMvp .mvpc i{display:block;font-style:normal;font-size:12px;color:var(--gold);letter-spacing:.12em}
 #endMvp .mvpc span{font-size:12px;color:var(--dim);letter-spacing:.08em;text-align:right} #endMvp .mvpc em{font-style:normal;color:var(--gold);font-weight:900;letter-spacing:.2em;font-size:14px}
+/* MAÇTA MÜZİK (08q): görünür YouTube oynatıcısı (en az 200×200, üstüne hiçbir şey binmez) + üstünde şarkı adı / sanatçı */
+#ytBox{position:fixed;right:18px;bottom:86px;z-index:19;width:200px;display:flex;flex-direction:column;align-items:stretch;gap:4px;pointer-events:none}
+#ytBox.hidden{display:none}
+#ytCap{display:flex;align-items:flex-end;gap:6px;pointer-events:auto;background:rgba(10,16,24,.82);border-left:3px solid var(--teal);padding:4px 6px;min-height:34px}
+#ytTxt{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.2}
+#ytT{font-size:12px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#ytA{font-size:11px;color:var(--dim);font-style:normal;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#ytCap button{pointer-events:auto;min-width:30px;height:26px;padding:0 6px;font-size:13px;line-height:1}
+#ytWrap{width:200px;height:200px;pointer-events:auto;background:#000}
+#ytWrap iframe,#ytWrap>div{width:200px!important;height:200px!important;display:block;border:0}
+.ytin{width:100%;box-sizing:border-box;margin:3px 0;padding:7px 9px;font-size:13px;background:rgba(10,16,24,.8);color:#fff;border:1px solid rgba(236,232,225,.2)}
+.ytin.bad{border-color:var(--red)}
 #chatBox{position:fixed;left:14px;bottom:96px;z-index:40;width:min(460px,60vw);display:flex;gap:8px;align-items:center;background:rgba(11,18,26,.92);border:1px solid rgba(236,232,225,.25);padding:6px 8px}
 #chatBox b{font-size:12px;letter-spacing:.12em;color:var(--gold);white-space:nowrap}
 #chatBox input{flex:1;margin:0;padding:8px 10px;font-size:15px}
@@ -765,6 +777,7 @@ button.mvc.top .mvn{color:var(--teal)}
 <canvas id="gl" tabindex="0"></canvas>
 <canvas id="hud"></canvas>
 
+<div id="ytBox" class="hidden" data-noi18n><div id="ytCap"><div id="ytTxt"><b id="ytT"></b><i id="ytA"></i></div><button id="ytNext" type="button" title="Sonraki şarkı">⏭</button><button id="ytOff" type="button" title="Müziği kapat">✕</button></div><div id="ytWrap"><div id="ytFrame"></div></div></div>
 <div id="touch" class="hidden">
   <div id="tjoy"><div id="tknob"></div></div>
   <div class="tb" id="tbFire" data-act="fire">ATEŞ</div>
@@ -1109,6 +1122,7 @@ button.mvc.top .mvn{color:var(--teal)}
     <div class="quitsub" id="quitSub">Maçı bırakıp ana menüye dönersin</div>
     <button id="btnResume" class="ghost">MAÇA DÖN <span class="kh">ESC</span></button>
     <button id="btnPauseComm" class="hidden">TELSİZ / EMOTE</button>
+    <div id="pmMus" class="pmrow hidden"><button id="btnPauseMus">MÜZİK: AÇ / KAPAT</button><button id="btnPauseMusN">SONRAKİ ŞARKI</button></div>
     <div id="pmRules" class="pmrules hidden" data-noi18n>
       <div id="pmVote" class="pmvote hidden"><div id="pmVoteT"></div><div class="pmrow"><button id="pmYes" class="primary">EVET</button><button id="pmNo">HAYIR</button></div></div>
       <div class="pmrow" id="pmRow"><button id="pmTmo">TAKTİK MOLA</button><button id="pmSur" class="exit">TESLİM OL</button></div>
@@ -1309,6 +1323,12 @@ button.mvc.top .mvn{color:var(--teal)}
       <div class="note">Hareketle açılsın: koşarken, zıplarken ve seri atışta çizgiler açılır; merminin dağılacağı alanı gösterir. Kapalıyken nişangah hep aynı kalır.</div>
       <button id="xhReset" class="ghost wide">NİŞANGAHI VARSAYILANA DÖNDÜR</button>
     </div>
+    <h4>MAÇTA MÜZİK (YOUTUBE)</h4>
+    <div class="setrow"><span>MAÇTA MÜZİK</span><button id="ytOn" class="tog">KAPALI</button></div>
+    <div id="ytLinks" data-noi18n><input id="ytL0" class="ytin" type="url" maxlength="200" autocomplete="off"><input id="ytL1" class="ytin" type="url" maxlength="200" autocomplete="off"><input id="ytL2" class="ytin" type="url" maxlength="200" autocomplete="off"></div>
+    <div class="setrow"><span>MÜZİK SESİ</span><input type="range" id="ytVolR" min="0" max="1" step="0.05" value="0.6"><b id="ytVolV">60%</b></div>
+    <div id="ytMsg" class="note"></div>
+    <div class="note">3 YouTube linki yapıştır: maçta sırayla çalar. Sağ altta küçük YouTube oynatıcısı açılır, üstünde şarkının adı ve sanatçı yazar. Müziği yalnızca sen duyarsın; dinlerken karakterinde kulaklık olur ve etrafından notalar uçar, bunu herkes görür. Menü açıkken ya da oyun arka plandayken müzik durur.</div>
     <h4>DİL / LANGUAGE</h4>
     <div class="setrow"><span>DİL / LANGUAGE</span><div class="seg" id="stLang" data-noi18n><button data-v="tr">TÜRKÇE</button><button data-v="en">ENGLISH</button></div></div>
     <h4>ÇOK OYUNCULU</h4>

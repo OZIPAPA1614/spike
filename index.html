@@ -332,6 +332,18 @@ html[lang=en] #scr-lobby.lbrk h2::after{content:'RANKED'}
 #endMvp .mvpc{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 16px;text-align:left;background:linear-gradient(90deg,rgba(8,12,18,.8),rgba(8,12,18,.35) 65%,rgba(8,12,18,.7)),var(--pc) center/cover;border:1px solid var(--gold)}
 #endMvp .mvpc b{display:block;font-size:20px;letter-spacing:.06em} #endMvp .mvpc i{display:block;font-style:normal;font-size:12px;color:var(--gold);letter-spacing:.12em}
 #endMvp .mvpc span{font-size:12px;color:var(--dim);letter-spacing:.08em;text-align:right} #endMvp .mvpc em{font-style:normal;color:var(--gold);font-weight:900;letter-spacing:.2em;font-size:14px}
+/* MAÇTA MÜZİK (08q): görünür YouTube oynatıcısı (en az 200×200, üstüne hiçbir şey binmez) + üstünde şarkı adı / sanatçı */
+#ytBox{position:fixed;right:18px;bottom:86px;z-index:19;width:200px;display:flex;flex-direction:column;align-items:stretch;gap:4px;pointer-events:none}
+#ytBox.hidden{display:none}
+#ytCap{display:flex;align-items:flex-end;gap:6px;pointer-events:auto;background:rgba(10,16,24,.82);border-left:3px solid var(--teal);padding:4px 6px;min-height:34px}
+#ytTxt{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.2}
+#ytT{font-size:12px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#ytA{font-size:11px;color:var(--dim);font-style:normal;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#ytCap button{pointer-events:auto;min-width:30px;height:26px;padding:0 6px;font-size:13px;line-height:1}
+#ytWrap{width:200px;height:200px;pointer-events:auto;background:#000}
+#ytWrap iframe,#ytWrap>div{width:200px!important;height:200px!important;display:block;border:0}
+.ytin{width:100%;box-sizing:border-box;margin:3px 0;padding:7px 9px;font-size:13px;background:rgba(10,16,24,.8);color:#fff;border:1px solid rgba(236,232,225,.2)}
+.ytin.bad{border-color:var(--red)}
 #chatBox{position:fixed;left:14px;bottom:96px;z-index:40;width:min(460px,60vw);display:flex;gap:8px;align-items:center;background:rgba(11,18,26,.92);border:1px solid rgba(236,232,225,.25);padding:6px 8px}
 #chatBox b{font-size:12px;letter-spacing:.12em;color:var(--gold);white-space:nowrap}
 #chatBox input{flex:1;margin:0;padding:8px 10px;font-size:15px}
@@ -765,6 +777,7 @@ button.mvc.top .mvn{color:var(--teal)}
 <canvas id="gl" tabindex="0"></canvas>
 <canvas id="hud"></canvas>
 
+<div id="ytBox" class="hidden" data-noi18n><div id="ytCap"><div id="ytTxt"><b id="ytT"></b><i id="ytA"></i></div><button id="ytNext" type="button" title="Sonraki şarkı">⏭</button><button id="ytOff" type="button" title="Müziği kapat">✕</button></div><div id="ytWrap"><div id="ytFrame"></div></div></div>
 <div id="touch" class="hidden">
   <div id="tjoy"><div id="tknob"></div></div>
   <div class="tb" id="tbFire" data-act="fire">ATEŞ</div>
@@ -1109,6 +1122,7 @@ button.mvc.top .mvn{color:var(--teal)}
     <div class="quitsub" id="quitSub">Maçı bırakıp ana menüye dönersin</div>
     <button id="btnResume" class="ghost">MAÇA DÖN <span class="kh">ESC</span></button>
     <button id="btnPauseComm" class="hidden">TELSİZ / EMOTE</button>
+    <div id="pmMus" class="pmrow hidden"><button id="btnPauseMus">MÜZİK: AÇ / KAPAT</button><button id="btnPauseMusN">SONRAKİ ŞARKI</button></div>
     <div id="pmRules" class="pmrules hidden" data-noi18n>
       <div id="pmVote" class="pmvote hidden"><div id="pmVoteT"></div><div class="pmrow"><button id="pmYes" class="primary">EVET</button><button id="pmNo">HAYIR</button></div></div>
       <div class="pmrow" id="pmRow"><button id="pmTmo">TAKTİK MOLA</button><button id="pmSur" class="exit">TESLİM OL</button></div>
@@ -1309,6 +1323,12 @@ button.mvc.top .mvn{color:var(--teal)}
       <div class="note">Hareketle açılsın: koşarken, zıplarken ve seri atışta çizgiler açılır; merminin dağılacağı alanı gösterir. Kapalıyken nişangah hep aynı kalır.</div>
       <button id="xhReset" class="ghost wide">NİŞANGAHI VARSAYILANA DÖNDÜR</button>
     </div>
+    <h4>MAÇTA MÜZİK (YOUTUBE)</h4>
+    <div class="setrow"><span>MAÇTA MÜZİK</span><button id="ytOn" class="tog">KAPALI</button></div>
+    <div id="ytLinks" data-noi18n><input id="ytL0" class="ytin" type="url" maxlength="200" autocomplete="off"><input id="ytL1" class="ytin" type="url" maxlength="200" autocomplete="off"><input id="ytL2" class="ytin" type="url" maxlength="200" autocomplete="off"></div>
+    <div class="setrow"><span>MÜZİK SESİ</span><input type="range" id="ytVolR" min="0" max="1" step="0.05" value="0.6"><b id="ytVolV">60%</b></div>
+    <div id="ytMsg" class="note"></div>
+    <div class="note">3 YouTube linki yapıştır: maçta sırayla çalar. Sağ altta küçük YouTube oynatıcısı açılır, üstünde şarkının adı ve sanatçı yazar. Müziği yalnızca sen duyarsın; dinlerken karakterinde kulaklık olur ve etrafından notalar uçar, bunu herkes görür. Menü açıkken ya da oyun arka plandayken müzik durur.</div>
     <h4>DİL / LANGUAGE</h4>
     <div class="setrow"><span>DİL / LANGUAGE</span><div class="seg" id="stLang" data-noi18n><button data-v="tr">TÜRKÇE</button><button data-v="en">ENGLISH</button></div></div>
     <h4>ÇOK OYUNCULU</h4>
@@ -11283,6 +11303,7 @@ function hostRecv(conn, d) {
       break;
     }
     case 'vt': if (conn._pid) vcHostSet(conn._pid, d.vm ? 1 : 0, d.vt ? 1 : 0); break;
+    case 'mu': ytHostMu(conn, d); break; // maçta müzik dinliyor: kulaklık + notalar (08q)
     case 'chat': if (G.running && S && conn._pid) hostChat(conn._pid, d.m); break;
     case 'lchat': if (conn._pid) lobbyChatHost(conn._pid, d.m); break;
     case 'pick': if (NET.sel) { selApplyPick(conn._pid, d.agent); } break;
@@ -11448,7 +11469,7 @@ function snapP(p) {
     hp: Math.ceil(p.hp), armor: Math.ceil(p.armor), alive: p.alive, credits: p.credits, primary: p.primary, secondary: p.secondary, slot: p.slot,
     ammo: p.ammo, ch: p.ch, ult: p.ult, st, slowAmt: p.slowAmt, zoneSlow: r2(p.zoneSlow), zoneFire: r2(p.zoneFire), hasBomb: p.hasBomb, kit: p.kit ? 1 : 0,
     plantT: r2(p.plantT), defT: r2(p.defT), crouch: p.crouch, kills: p.kills, deaths: p.deaths, dmg: Math.round(p.dmg), posVer: p.posVer, reloadT: r2(p.reloadT),
-    switchT: r2(p.switchT), bloom: Math.round(p.bloom * 1000) / 1000, scoped: p.scoped, spd: Math.round(p.spd), shotN: p.shotN, jz: r1(p.jz || 0), rbT: r2(p.rbT || 0), tk: p.tk || 0, vm: p.vm ? 1 : 0, vt: p.vt ? 1 : 0,
+    switchT: r2(p.switchT), bloom: Math.round(p.bloom * 1000) / 1000, scoped: p.scoped, spd: Math.round(p.spd), shotN: p.shotN, jz: r1(p.jz || 0), rbT: r2(p.rbT || 0), tk: p.tk || 0, vm: p.vm ? 1 : 0, vt: p.vt ? 1 : 0, mu: p.mu ? 1 : 0,
     gl: p.ggL | 0, rsp: r1(p.respawnAt || 0), prot: r1(p.prot || 0), pill: p.pill || '', modSpd: p.modSpd || 0,
     pkCp: p.pkCp | 0, pkW: p.pkW | 0, pkP: r2(p.pkP || 0), pkF: p.pkF || 0, pkSum: r2(p.pkSum || 0), pkT: r1(p.pkT || 0)
   };
@@ -14470,6 +14491,23 @@ function drawCharacter(p, rel, alpha, xray, t) {
         }
         break;
       }
+    }
+  }
+  // maçta müzik dinliyor (08q): kulaklık + başının üstünden yükselip sönen notalar — herkes görür, müziği yalnızca kendisi duyar
+  if (p.mu && !xray && p.alive) {
+    const big = cs && (cs.hat === 'pumpkin' || cs.hat === 'astro'), ez = big ? 13 : 7.4, HY = 65.5 + dy + (BP.L || 0), dk = C([0.09, 0.09, 0.11, 1]), ac = [visC[0], visC[1], visC[2], alpha];
+    for (const s of [-1, 1]) {
+      part(hx, HY, ez * s, 5.2, 6.2, 2.6, dk); part(hx, HY, (ez + 1.4) * s, 3.2, 4, 0.5, ac, glo(visC, 0.9));
+      part(hx - 0.5, HY + 5 + (big ? 6 : 1.5), (ez - 0.3) * s, 1.8, big ? 13 : 6, 1.2, dk);
+    }
+    part(hx - 0.5, HY + 9.4 + (big ? 11 : 0), 0, 1.8, 1.4, ez * 2 - 0.6, dk);
+    const sd = p.id ? p.id.charCodeAt(0) * 0.37 + (p.id.charCodeAt(p.id.length - 1) || 0) * 0.11 : 0;
+    for (let k = 0; k < 3; k++) {
+      const ph = ((t * 0.55 + k / 3 + sd) % 1 + 1) % 1, an = sd * 2.3 + k * 2.1 + t * 0.5, r = 9 + ph * 7, fa = Math.sin(ph * Math.PI);
+      const nx = p.x + Math.cos(an) * r, nz = p.y + Math.sin(an) * r, ny = 80 + dy + lift + (BP.L || 0) + ph * 26 + (big ? 8 : 0), nc = [visC[0], visC[1], visC[2], 0.9 * fa * alpha];
+      Q('sphere', nx, ny, nz, 0, 0, 3, 2.4, 3, nc, { add: true, lit: 0 });
+      Q('box', nx + 1.3, ny + 3, nz, an, 0, 0.6, 6, 0.6, nc, { add: true, lit: 0 });
+      if (k !== 1) Q('box', nx + 2.2, ny + 5.6, nz, an, 0, 2.2, 0.8, 0.6, nc, { add: true, lit: 0 }); // tek nota / bağlı nota bayrağı
     }
   }
   // kollar ve silah
@@ -18518,6 +18556,7 @@ function uiInit() {
   trInit(); // atış poligonu menüsü (08k)
   progInit(); // İLERLEME: görevler, battle pass, başarımlar, istatistik (08m)
   rkInit(); // DERECELİ: lobi anahtarı, açık oda filtresi, sıralama sekmesi (08n)
+  ytInit(); // MAÇTA MÜZİK: YouTube linkleri, sağ alttaki oynatıcı (08q)
   rjInit(); // MAÇA GERİ DÖN bandı, yeniden bağlanma ekranı, bölge ayarı, açık oda listesi (08o)
   if (!glok) setTimeout(() => uiToast('WebGL başlatılamadı — tarayıcın 3D grafiği desteklemiyor olabilir.', true), 300);
   try { const n = localStorage.getItem('spk_name'); if (n) $('inName').value = n; } catch (e) { }
@@ -18965,7 +19004,8 @@ function doEmote(i) {
   const me = S && S.pmap[G.myId]; if (!me || !me.alive) return;
   if (G.mode === 'client') netSend(NET.conn, { t: 'act', a: 'emote', e: i }); else hostEmote(me, i);
 }
-function openSettings() { UI.setOpen = true; $('settings').classList.remove('hidden'); $('setMenuOnly').classList.toggle('hidden', !!G.running); UI.overlay = true; MOUSE.down = false; if (window.uiSettingsRefresh) uiSettingsRefresh(); if (G.running) unlockPointer(); }
+function openSettings() { UI.setOpen = true; $('settings').classList.remove('hidden'); if (typeof ytSetUi === 'function') ytSetUi(); // maçta müzik bölümü (08q)
+  $('setMenuOnly').classList.toggle('hidden', !!G.running); UI.overlay = true; MOUSE.down = false; if (window.uiSettingsRefresh) uiSettingsRefresh(); if (G.running) unlockPointer(); }
 function closeSettings() { UI.setOpen = false; $('settings').classList.add('hidden'); UI.overlay = UI.pauseOpen || UI.buyOpen; }
 function togglePause(force, noRelock) {
   const open = force === undefined ? !UI.pauseOpen : force;
@@ -18974,7 +19014,7 @@ function togglePause(force, noRelock) {
   if (open) unlockPointer(); else if (was && !noRelock && G.running) lockPointer();
   MOUSE.down = false;
   if (G.mode === 'sp') G.paused = open;
-  if (open) { uiFFBtn(); pmRefresh(true); camBtnLabel(); commPauseBtn(); RK.qArm = -1e9; rkPauseUi(); } // maç kuralları bölümü (08h) · KAMERA, TELSİZ / EMOTE düğmeleri (08i) · dereceli çıkış uyarısı (08n)
+  if (open) { uiFFBtn(); pmRefresh(true); camBtnLabel(); commPauseBtn(); ytPauseUi(); RK.qArm = -1e9; rkPauseUi(); } // maç kuralları bölümü (08h) · KAMERA, TELSİZ / EMOTE düğmeleri (08i) · dereceli çıkış uyarısı (08n)
   $('pauseNote').textContent = G.mode === 'sp' ? 'Oyun duraklatıldı.' : 'Çok oyunculu modda maç arkada devam ediyor!';
   UI.overlay = UI.pauseOpen || UI.buyOpen || !!UI.setOpen;
   syncCursor();
@@ -19115,6 +19155,8 @@ function onKeyDown(e) {
     case 'req': if (!UI.overlay) doRequest(); break;
     case 'drop': if (!UI.overlay && me && me.hasBomb) { if (G.mode === 'client') netSend(NET.conn, { t: 'act', a: 'drop' }); else dropBomb(me); } break;
     case 'mute': AU.setEnabled(!AU.enabled); showMsg(null, AU.enabled ? 'SES AÇIK' : 'SES KAPALI'); break;
+    case 'mus': ytToggle(); break; // maçta müzik aç / kapat (08q)
+    case 'musN': if (YTM.on && ytIds().length) ytNext(false); break;
     case 'tmo': case 'vsur': case 'vyes': case 'vno': rulesKey(act); break; // taktik mola / teslim / oy (08h)
     case 'ping': if (!UI.overlay) doPing(); break; // iletişim (08i)
     case 'spray': if (!UI.overlay) doSpray(); break;
@@ -19877,6 +19919,7 @@ const KB_ACTS = [
   // iletişim (03f / 08i): ping (orta tık da), hızlı telsiz menüsü, sprey, silah inceleme
   ['ping', 'PİNG / İŞARET (2 KEZ: TEHLİKE)', 'KeyV'], ['radio', 'HIZLI TELSİZ', 'KeyH'], ['spray', 'SPREY', 'KeyJ'], ['inspect', 'SİLAHI İNCELE', 'KeyI'],
   ['board', 'SKOR TABLOSU', 'Tab'], ['cam', 'KAMERA', 'F3'], ['pause', 'DURAKLAT', 'KeyP'], ['mute', 'SESİ AÇ / KAPAT', 'KeyM'],
+  ['mus', 'MÜZİK AÇ / KAPAT (YOUTUBE)', 'KeyO'], ['musN', 'SONRAKİ ŞARKI', 'KeyN'], // maçta müzik (08q)
   // maç kuralları (08h): taktik mola, teslim oylaması (iki kez bas), oy ver
   ['tmo', 'TAKTİK MOLA İSTE', 'KeyY'], ['vsur', 'TESLİM OYLAMASI (2 KEZ BAS)', 'KeyU'], ['vyes', 'OY: EVET', 'KeyK'], ['vno', 'OY: HAYIR', 'KeyL'],
   // izleyici (08j): yalnızca izlerken çalışır, oyun tuşlarıyla aynı tuşu paylaşabilir (fare: tık sonraki, sağ tık önceki)
@@ -22628,6 +22671,217 @@ Object.assign(EN_EXACT, {
   'Host yanıt vermiyor — sıradaki host sensin': 'The host does not answer — you are next in line to host'
 });
 Object.assign(EN_FRAG, { 'Host yanıt vermiyor — yeni host deneniyor: ': 'The host does not answer — trying the new host: ', 'yeni host: ': 'new host: ', ' — bağlanılıyor… (': ' — connecting… (', ' oyundan ayrıldı': ' left the game', 'oyuncular yeniden bağlanıyor… (': 'players reconnecting… (' });
+try { _EN_RE = null; _EN_CACHE.clear(); } catch (e) { }
+
+/* =====================================================================
+   08q · MAÇTA MÜZİK (YouTube)
+   · Ayarlar'da 3 YouTube linki (spk_yt = { on, l: [3 link], v: ses, i: çalan sıra }); maçta sırayla çalar, biten / açılamayan sonrakine geçer.
+   · YouTube kuralları gereği oynatıcı GÖRÜNÜR (#ytBox, 200×200, üstüne hiçbir şey binmez), ses değiştirilmez / ayrılmaz (reverb yok),
+     arka planda çalmaz: menü / ayarlar / maç sonu açıkken ya da sekme gizliyken oynatıcı gizlenir ve durur.
+   · Yer: sağ altta — bilgisayarda mermi kutusunun hemen üstünde (HUD ölçeğine göre), telefonda köşede; telefonda sağ alttaki dokunmatik
+     düğme kümesi oynatıcının soluna kayar (ytShift). Üstünde şarkı adı + altında sanatçı (getVideoData), ⏭ sonraki / ✕ kapat.
+   · Müziği yalnızca oyuncu duyar (oynatıcı onun cihazında). Çalarken p.mu = 1: istemci {t:'mu'} gönderir, host anlık görüntüde 'mu' yollar;
+     karakterde kulaklık + uçuşan notalar (07b drawCharacter) herkese görünür. Çalarken oyunun hoparlör müziği (MUS) yerelde kısılır.
+   · Tuşlar: mus (O) aç / kapat, musN (N) sonraki · duraklatma menüsü #pmMus · testler window.YT taklidiyle (internet yok).
+   ===================================================================== */
+const YTM = { on: false, l: ['', '', ''], v: 0.6, i: 0, player: null, ready: false, api: 0, cbs: [], vis: false, mu: 0, sentT: 0, bad: 0, vid: '', meta: null, shiftSig: '', placeSig: '' };
+/* link → 11 karakterlik video kimliği (watch?v=, youtu.be, shorts, embed, live, music.youtube.com; çıplak kimlik de olur) */
+function ytId(s) {
+  s = String(s || '').trim(); if (!s) return '';
+  const m = /(?:youtu\.be\/|youtube(?:-nocookie)?\.com\/(?:watch\?(?:[^#]*&)?v=|embed\/|shorts\/|live\/|v\/))([A-Za-z0-9_-]{11})(?![A-Za-z0-9_-])/.exec(s);
+  if (m) return m[1];
+  return /^[A-Za-z0-9_-]{11}$/.test(s) ? s : '';
+}
+function ytIds() { return YTM.l.map(ytId).filter(Boolean); }
+function ytLoad() {
+  try {
+    const o = JSON.parse(localStorage.getItem('spk_yt') || 'null');
+    if (o && typeof o === 'object') {
+      YTM.on = !!o.on; YTM.l = [0, 1, 2].map(k => String((o.l || [])[k] || '').slice(0, 200));
+      if (typeof o.v === 'number' && isFinite(o.v)) YTM.v = clamp(o.v, 0, 1);
+      YTM.i = Math.max(0, o.i | 0);
+    }
+  } catch (e) { }
+}
+function ytSave() { try { localStorage.setItem('spk_yt', JSON.stringify({ on: YTM.on ? 1 : 0, l: YTM.l, v: YTM.v, i: YTM.i })); } catch (e) { } }
+/* başlık / kanal → şarkı adı + sanatçı ("Sanatçı - Şarkı (Official Video)" → Şarkı / Sanatçı) */
+function ytMeta(title, author) {
+  let t = String(title || '').replace(/\s*[\(\[][^\)\]]*(official|lyric|audio|video|clip|klip|visuali[sz]er|hd|4k|remaster|söz|resmi)[^\)\]]*[\)\]]/gi, '').replace(/\s+/g, ' ').trim();
+  let a = String(author || '').replace(/\s*-\s*Topic\s*$/i, '').replace(/VEVO\s*$/i, '').trim();
+  const m = /^(.+?)\s+[-–—|]\s+(.+)$/.exec(t); if (m) { a = m[1].trim(); t = m[2].trim(); }
+  return { t: t || String(title || ''), a };
+}
+/* YouTube IFrame API (bir kez yüklenir; testlerde window.YT taklidi hazır) */
+function ytApi(cb) {
+  if (window.YT && window.YT.Player) { cb(); return; }
+  YTM.cbs.push(cb); if (YTM.api) return; YTM.api = 1;
+  const prev = window.onYouTubeIframeAPIReady;
+  window.onYouTubeIframeAPIReady = () => { try { if (prev) prev(); } catch (e) { } const L = YTM.cbs; YTM.cbs = []; for (const f of L) { try { f(); } catch (e) { } } };
+  const sc = document.createElement('script'); sc.src = 'https://www.youtube.com/iframe_api'; sc.async = true;
+  sc.onerror = () => { YTM.api = 0; YTM.cbs = []; ytMsg('YouTube yüklenemedi — internet bağlantını kontrol et', true); };
+  document.head.appendChild(sc);
+}
+function ytMake() {
+  if (YTM.player || YTM.making) return;
+  const ids = ytIds(); if (!ids.length) return;
+  YTM.making = 1;
+  ytApi(() => {
+    YTM.making = 0; if (YTM.player) return;
+    const L = ytIds(); if (!L.length) return;
+    YTM.i %= L.length; YTM.vid = L[YTM.i];
+    try {
+      YTM.player = new window.YT.Player('ytFrame', {
+        width: 200, height: 200, videoId: YTM.vid,
+        playerVars: { autoplay: 0, playsinline: 1, rel: 0, controls: 1, fs: 0 },
+        events: {
+          onReady: () => { YTM.ready = true; ytVol(); if (YTM.vis) ytPlay(); },
+          onStateChange: e => { if (e && e.data === 0) ytNext(true); else if (e && e.data === 1) YTM.bad = 0; YTM.meta = null; },
+          onError: () => { YTM.bad++; if (YTM.bad < ytIds().length + 1) ytNext(true); else ytMsg('Linklerdeki videolar oyunda çalınamıyor (sahibi izin vermiyor ya da link bozuk)', true); }
+        }
+      });
+    } catch (e) { YTM.player = null; }
+  });
+}
+function ytPlay() { const P = YTM.player; if (!P || !YTM.ready) return; try { ytVol(); P.playVideo(); } catch (e) { } }
+function ytPause() { const P = YTM.player; if (!P || !YTM.ready) return; try { P.pauseVideo(); } catch (e) { } }
+function ytVol() { const P = YTM.player; if (!P || !YTM.ready) return; try { P.setVolume(Math.round(100 * YTM.v * (typeof PREF !== 'undefined' ? PREF.vol.m : 1) * (AU.enabled ? 1 : 0))); } catch (e) { } }
+/* sonraki şarkı (auto: bitti / hata) */
+function ytNext(auto) {
+  const L = ytIds(); if (!L.length) return;
+  YTM.i = (YTM.i + 1) % L.length; YTM.vid = L[YTM.i]; YTM.meta = null; ytSave();
+  const P = YTM.player; if (!P || !YTM.ready) return;
+  try { if (YTM.vis) P.loadVideoById(YTM.vid); else P.cueVideoById(YTM.vid); } catch (e) { }
+  if (!auto) AU.play('click');
+}
+function ytToggle() {
+  if (!ytIds().length) { showMsg(null, 'MÜZİK İÇİN AYARLARDAN YOUTUBE LİNKİ EKLE', PAL.dim); return; }
+  YTM.on = !YTM.on; ytSave(); ytSetUi();
+  showMsg(null, YTM.on ? 'MÜZİK AÇIK' : 'MÜZİK KAPALI', YTM.on ? PAL.teal : PAL.dim);
+  ytTick();
+}
+/* oynatıcı şimdi görünmeli mi? (görünmüyorsa çalmaz) */
+function ytWant() {
+  if (!YTM.on || !ytIds().length || !G.running || !S) return false;
+  if (CINE.on || UI.overlay || UI.pauseOpen || UI.setOpen || UI.admOpen || S.phase === 'over') return false;
+  if (document.body.classList.contains('tedit')) return false;
+  if (typeof document.visibilityState === 'string' && document.visibilityState === 'hidden') return false;
+  return true;
+}
+/* yer: bilgisayarda mermi kutusunun üstü, telefonda sağ alt köşe */
+function ytPlace() {
+  const box = $('ytBox'); if (!box) return;
+  const k = typeof hudScale === 'function' ? hudScale() : 1, sig = (IS_TOUCH ? 't' : 'd') + k;
+  if (sig === YTM.placeSig) return; YTM.placeSig = sig;
+  if (IS_TOUCH) { box.style.right = 'max(8px, env(safe-area-inset-right))'; box.style.bottom = '8px'; }
+  else { box.style.right = Math.round(18 * k) + 'px'; box.style.bottom = Math.round(78 * k + 8) + 'px'; }
+}
+/* telefonda: oynatıcının yanındaki / altındaki dokunmatik düğme kümesini oynatıcının soluna kaydır (YouTube: oynatıcının üstüne bir şey binmez) */
+function ytShift(on) {
+  const els = Array.from(document.querySelectorAll('#touch .tb, #tjoy'));
+  for (const el of els) el.style.translate = '';
+  if (!on || !IS_TOUCH) return;
+  const f = $('ytWrap'); if (!f) return;
+  const r = f.getBoundingClientRect(), cap = $('ytCap').getBoundingClientRect(), top = Math.min(r.top, cap.top), dx = window.innerWidth - r.left + 6;
+  for (const el of els) {
+    if (el.classList.contains('hidden') || getComputedStyle(el).display === 'none') continue;
+    const b = el.getBoundingClientRect(); if (!b.width) continue;
+    const cx = (b.left + b.right) / 2, cy = (b.top + b.bottom) / 2;
+    if (cx > window.innerWidth * 0.5 && cy > top - 70) el.style.translate = (-dx) + 'px 0';
+  }
+}
+/* çalma durumu → p.mu (kulaklık + notalar herkese görünür) */
+function ytMuSet(v) {
+  const me = S && S.pmap[G.myId], now = performance.now();
+  if (G.mode === 'client') {
+    if (v !== YTM.mu || (me && (me.mu | 0) !== v && now - YTM.sentT > 1500)) { YTM.sentT = now; netSend(NET.conn, { t: 'mu', v }); }
+    if (me) me.mu = v;
+  } else if (me) me.mu = v;
+  if (v !== YTM.mu) { try { if (MUS.n) MUS.n.out.gain.value = v ? 0 : MUS.vol * 0.7; } catch (e) { } }
+  YTM.mu = v;
+}
+/* host: istemcinin müzik durumu */
+function ytHostMu(conn, d) { const p = S && conn && S.pmap[conn._pid]; if (p) p.mu = d.v ? 1 : 0; }
+function ytTick() {
+  const box = $('ytBox'); if (!box) return;
+  const want = ytWant();
+  if (want !== YTM.vis) {
+    YTM.vis = want; box.classList.toggle('hidden', !want);
+    if (want) { ytPlace(); if (!YTM.player) ytMake(); else ytPlay(); }
+    else ytPause();
+    requestAnimationFrame(() => ytShift(want && IS_TOUCH));
+  } else if (want) { const s0 = YTM.placeSig; ytPlace(); if (s0 !== YTM.placeSig && IS_TOUCH) ytShift(true); }
+  let st = -1; try { st = YTM.player && YTM.ready ? YTM.player.getPlayerState() : -1; } catch (e) { }
+  ytMuSet(want && (st === 1 || st === 3) ? 1 : 0);
+  if (want) { ytVol(); ytCapUi(); }
+  // çalarken oyunun hoparlör müziği bu cihazda kısılır (sonradan kurulan müzik düğümü de)
+  try { if (YTM.mu && MUS.n && MUS.n.out.gain.value > 0.001) MUS.n.out.gain.value = 0; } catch (e) { }
+}
+function ytCapUi() {
+  if (YTM.meta && YTM.meta.vid === YTM.vid) return;
+  let d = null; try { d = YTM.player && YTM.ready && YTM.player.getVideoData ? YTM.player.getVideoData() : null; } catch (e) { }
+  if (!d || !d.title) { $('ytT').textContent = tl('YÜKLENİYOR…'); $('ytA').textContent = ''; return; }
+  const m = ytMeta(d.title, d.author); YTM.meta = { vid: YTM.vid, t: m.t, a: m.a };
+  $('ytT').textContent = m.t; $('ytT').title = m.t; $('ytA').textContent = m.a; $('ytA').title = m.a;
+}
+function ytMsg(t, bad) { const el = $('ytMsg'); if (!el) return; el.textContent = tl(t); el.style.color = bad ? 'var(--red)' : ''; }
+/* ayarlar bölümü */
+function ytSetUi() {
+  const b = $('ytOn'); if (!b) return;
+  b.textContent = tl(YTM.on ? 'AÇIK' : 'KAPALI'); b.classList.toggle('off', !YTM.on);
+  for (let k = 0; k < 3; k++) {
+    const el = $('ytL' + k); if (!el) continue;
+    if (document.activeElement !== el) el.value = YTM.l[k];
+    el.placeholder = tl((k + 1) + '. şarkı — YouTube linki');
+    el.classList.toggle('bad', !!YTM.l[k].trim() && !ytId(YTM.l[k]));
+  }
+  $('ytVolR').value = YTM.v; $('ytVolV').textContent = Math.round(YTM.v * 100) + '%';
+  const n = ytIds().length, badN = YTM.l.filter(s => s.trim() && !ytId(s)).length;
+  ytMsg(badN ? 'Kırmızı kutudaki link bir YouTube videosu linki değil' : n ? n + ' şarkı hazır' + (YTM.on ? '' : ' · maçta çalması için MAÇTA MÜZİK: AÇIK yap') : 'Henüz link yok', !!badN);
+}
+/* duraklatma menüsü (kolda da erişilsin) */
+function ytPauseUi() {
+  const r = $('pmMus'); if (!r) return;
+  const has = !!ytIds().length && G.running; r.classList.toggle('hidden', !has);
+  if (!has) return;
+  const kh = a => IS_TOUCH || padOn() ? '' : ' <span class="kh">' + esc(kbLabel(a)) + '</span>';
+  $('btnPauseMus').innerHTML = esc(tl(YTM.on ? 'MÜZİĞİ KAPAT' : 'MÜZİĞİ AÇ')) + kh('mus');
+  $('btnPauseMusN').innerHTML = esc(tl('SONRAKİ ŞARKI')) + kh('musN');
+  $('btnPauseMusN').disabled = !YTM.on;
+}
+function ytInit() {
+  ytLoad();
+  $('ytOn').onclick = () => { YTM.on = !YTM.on; ytSave(); ytSetUi(); };
+  for (let k = 0; k < 3; k++) {
+    const el = $('ytL' + k);
+    el.oninput = () => {
+      const old = ytIds().join(','); YTM.l[k] = String(el.value || '').slice(0, 200);
+      if (ytIds().join(',') !== old) { YTM.i = 0; YTM.meta = null; if (YTM.player && YTM.ready) { const L = ytIds(); if (L.length) { YTM.vid = L[0]; try { YTM.player.cueVideoById(YTM.vid); } catch (e) { } } } }
+      ytSave(); ytSetUi();
+    };
+    el.onkeydown = e => e.stopPropagation(); // tuş atamaları link yazarken çalışmasın
+  }
+  $('ytVolR').oninput = () => { YTM.v = clamp(+$('ytVolR').value, 0, 1); ytSave(); ytSetUi(); ytVol(); };
+  $('ytNext').onclick = e => { e.preventDefault(); ytNext(false); };
+  $('ytOff').onclick = e => { e.preventDefault(); YTM.on = false; ytSave(); ytSetUi(); ytTick(); showMsg(null, 'MÜZİK KAPALI', PAL.dim); };
+  $('btnPauseMus').onclick = () => { ytToggle(); ytPauseUi(); };
+  $('btnPauseMusN').onclick = () => { ytNext(false); ytPauseUi(); };
+  document.addEventListener('visibilitychange', () => ytTick());
+  window.addEventListener('resize', () => { YTM.placeSig = ''; if (YTM.vis && IS_TOUCH) requestAnimationFrame(() => ytShift(true)); });
+  ytSetUi();
+  setInterval(ytTick, 200);
+}
+Object.assign(EN_EXACT, {
+  'MAÇTA MÜZİK (YOUTUBE)': 'IN-MATCH MUSIC (YOUTUBE)', 'MAÇTA MÜZİK': 'IN-MATCH MUSIC', 'MÜZİK SESİ': 'MUSIC VOLUME', 'MÜZİK: AÇ / KAPAT': 'MUSIC: ON / OFF',
+  'MÜZİĞİ AÇ': 'MUSIC ON', 'MÜZİĞİ KAPAT': 'MUSIC OFF', 'SONRAKİ ŞARKI': 'NEXT SONG', 'MÜZİK AÇIK': 'MUSIC ON', 'MÜZİK KAPALI': 'MUSIC OFF',
+  'MÜZİK AÇ / KAPAT': 'MUSIC ON / OFF', 'MÜZİK AÇ / KAPAT (YOUTUBE)': 'MUSIC ON / OFF (YOUTUBE)', 'YÜKLENİYOR…': 'LOADING…', 'Henüz link yok': 'No links yet',
+  'MÜZİK İÇİN AYARLARDAN YOUTUBE LİNKİ EKLE': 'ADD YOUTUBE LINKS IN SETTINGS FOR MUSIC',
+  'Kırmızı kutudaki link bir YouTube videosu linki değil': 'The link in the red box is not a YouTube video link',
+  'YouTube yüklenemedi — internet bağlantını kontrol et': 'YouTube could not be loaded — check your internet connection',
+  'Linklerdeki videolar oyunda çalınamıyor (sahibi izin vermiyor ya da link bozuk)': 'The linked videos cannot be played in the game (embedding disabled or broken link)',
+  '3 YouTube linki yapıştır: maçta sırayla çalar. Sağ altta küçük YouTube oynatıcısı açılır, üstünde şarkının adı ve sanatçı yazar. Müziği yalnızca sen duyarsın; dinlerken karakterinde kulaklık olur ve etrafından notalar uçar, bunu herkes görür. Menü açıkken ya da oyun arka plandayken müzik durur.':
+    'Paste 3 YouTube links: they play in turn during a match. A small YouTube player opens at the bottom right with the song name and artist above it. Only you hear the music; while you listen your character wears headphones with notes flying around, and everyone sees that. The music stops while a menu is open or the game is in the background.'
+});
+Object.assign(EN_FRAG, { '. şarkı — YouTube linki': '. song — YouTube link', ' şarkı hazır': ' songs ready', ' · maçta çalması için MAÇTA MÜZİK: AÇIK yap': ' · set IN-MATCH MUSIC: ON to play it in matches' });
 try { _EN_RE = null; _EN_CACHE.clear(); } catch (e) { }
 
 </script>

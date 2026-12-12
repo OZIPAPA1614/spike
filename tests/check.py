@@ -3037,6 +3037,86 @@ try:
     except Exception as e: fail('İKİ KAT: ' + str(e)[:300])
     report_errs(errs, 'iki katlı harita')
     ch.close(); cc.close()
+    # ---------- 9) MAÇTA MÜZİK (YouTube, 08q): link ayrıştırma + ayarlar, sağ altta görünür 200×200 oynatıcı (mermi kutusuyla / dokunmatik düğmelerle
+    #             çakışmaz), şarkı adı + sanatçı, menüde / sekme gizliyken durur, sonraki / hata → atla, telefonda düğmeler kayar,
+    #             2 tarayıcı: istemci dinlerken host onun karakterinde kulaklık + notaları çizer (müzik yalnızca dinleyende) ----------
+    errs = []
+    YTF = ("window.YT={Player:function(id,o){var el=document.getElementById(id),f=document.createElement('div');f.id=id;f.style.cssText='width:200px;height:200px';el.replaceWith(f);"
+           "this.o=o;this.vid=o.videoId;this.st=5;this.vol=100;this.calls=[];var me=this;window.__ytP=this;setTimeout(function(){o.events.onReady({target:me});},10);}};"
+           "YT.Player.prototype={getPlayerState:function(){return this.st},playVideo:function(){this.st=1;this.calls.push('play');this.o.events.onStateChange({data:1})},"
+           "pauseVideo:function(){this.st=2;this.calls.push('pause')},loadVideoById:function(v){this.vid=v;this.st=1;this.calls.push('load:'+v)},cueVideoById:function(v){this.vid=v;this.st=5},"
+           "getVideoData:function(){return {title:(this.vid==='ABCDEFGHIJK'?'Blinding Lights':'Duman - Bu Akşam (Official Video)'),author:(this.vid==='ABCDEFGHIJK'?'The Weeknd - Topic':'DumanVEVO'),video_id:this.vid}},setVolume:function(v){this.vol=v}};")
+    YTS = "try{localStorage.setItem('spk_yt',JSON.stringify({on:1,l:['https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=5s','https://youtu.be/ABCDEFGHIJK?si=x',''],v:0.5,i:0}));}catch(e){}"
+    yc = b.new_context(viewport={'width': 1280, 'height': 720})
+    try:
+        Y = page(yc, 'MÜZİK', errs, 'Muzikci', init=YTF)
+        r = Y.evaluate("""() => [ytId('https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=10s'), ytId('https://youtu.be/dQw4w9WgXcQ?si=x'), ytId('https://youtube.com/shorts/abcdefghijk'),
+            ytId('https://music.youtube.com/watch?v=ABCDEFGHIJK&list=1'), ytId('dQw4w9WgXcQ'), ytId('https://example.com/watch?v=dQw4w9WgXcQ'), ytId('merhaba'),
+            ytMeta('Duman - Bu Akşam (Official Video)', 'DumanVEVO'), ytMeta('Blinding Lights', 'The Weeknd - Topic')]""")
+        if r[:7] != ['dQw4w9WgXcQ', 'dQw4w9WgXcQ', 'abcdefghijk', 'ABCDEFGHIJK', 'dQw4w9WgXcQ', '', ''] or r[7] != {'t': 'Bu Akşam', 'a': 'Duman'} or r[8] != {'t': 'Blinding Lights', 'a': 'The Weeknd'}: fail(f'MÜZİK: YouTube linki / şarkı adı ayrıştırma bozuk {r}')
+        Y.evaluate("() => openSettings()"); Y.fill('#ytL0', 'https://www.youtube.com/watch?v=dQw4w9WgXcQ'); Y.fill('#ytL1', 'https://youtu.be/ABCDEFGHIJK'); Y.fill('#ytL2', 'yanlış link'); Y.click('#ytOn')
+        st = Y.evaluate("() => [YTM.on, ytIds(), $('ytL2').classList.contains('bad'), JSON.parse(localStorage.getItem('spk_yt')).on]")
+        if st != [True, ['dQw4w9WgXcQ', 'ABCDEFGHIJK'], True, 1]: fail(f'MÜZİK: ayarlardaki link kutuları / kayıt bozuk {st}')
+        Y.evaluate("() => { $('ytL2').value = ''; $('ytL2').oninput(); closeSettings(); }")
+        Y.evaluate("""() => { const roster=[{id:'h',name:'Ben',team:0,agent:'vex'},{id:'y0',name:'Bot',team:1,agent:'volt',bot:true}];
+            NET.mode='off'; G.myId='h'; launchGame(roster, {teamSize:1, fill:false, diff:'normal', map:0}); CINE.on=false; G.paused=true; S.phase='live'; S.phaseT=120; if (UI.pauseOpen) togglePause(false); }""")
+        play = until(Y, "() => !!window.__ytP && __ytP.st === 1 && S.pmap.h.mu === 1 && !$('ytBox').classList.contains('hidden') && $('ytT').textContent === 'Bu Akşam'", 40)
+        g = Y.evaluate("""() => { const k = hudScale(), f = $('ytWrap').getBoundingClientRect(), c = $('ytCap').getBoundingClientRect();
+            const o = S.pmap.y0; o.alive = true; o.mu = 1; o.x = S.pmap.h.x + Math.cos(LOOK.yaw) * 120; o.y = S.pmap.h.y + Math.sin(LOOK.yaw) * 120; S.time += 0.5; render(1/60);
+            return { w: Math.round(f.width), h: Math.round(f.height), right: Math.round(innerWidth - f.right), clear: f.bottom <= innerHeight - 78 * k + 1, capAbove: c.bottom <= f.top + 1, art: $('ytA').textContent, vol: __ytP.vol }; }""")
+        if not play or g['w'] != 200 or g['h'] != 200 or abs(g['right'] - 18) > 1 or not g['clear'] or not g['capAbove'] or g['art'] != 'Duman' or g['vol'] != 60: fail(f'MÜZİK: maçta oynatıcı / yer / şarkı adı / sanatçı / ses bozuk (çaldı: {play}) {g}')
+        Y.keyboard.press('KeyN'); Y.wait_for_timeout(450)
+        nx = Y.evaluate("() => [YTM.i, __ytP.vid, $('ytT').textContent, $('ytA').textContent]")
+        Y.evaluate("() => togglePause(true)"); Y.wait_for_timeout(450)
+        pz = Y.evaluate("() => [$('ytBox').classList.contains('hidden'), __ytP.st, S.pmap.h.mu, !$('pmMus').classList.contains('hidden')]")
+        Y.click('#btnPauseMus'); off = Y.evaluate("() => YTM.on"); Y.click('#btnPauseMus')
+        Y.evaluate("() => togglePause(false)"); until(Y, "() => __ytP.st === 1 && !$('ytBox').classList.contains('hidden')", 20)
+        Y.evaluate("() => { Object.defineProperty(document, 'visibilityState', { get: () => 'hidden', configurable: true }); document.dispatchEvent(new Event('visibilitychange')); }")
+        hid = Y.evaluate("() => [$('ytBox').classList.contains('hidden'), __ytP.st]")
+        Y.evaluate("() => { delete document.visibilityState; document.dispatchEvent(new Event('visibilitychange')); }")
+        until(Y, "() => __ytP.st === 1", 20)
+        Y.evaluate("() => __ytP.o.events.onError({ data: 150 })"); er = Y.evaluate("() => [YTM.i, __ytP.vid]")
+        en = Y.evaluate("() => { setLang('en'); openSettings(); const t = [$('ytOn').closest('.setrow').querySelector('span').textContent, $('ytL0').placeholder, $('ytMsg').textContent]; closeSettings(); setLang('tr'); return t; }")
+        if nx != [1, 'ABCDEFGHIJK', 'Blinding Lights', 'The Weeknd']: fail(f'MÜZİK: sonraki şarkı (N) bozuk {nx}')
+        elif pz != [True, 2, 0, True] or off is not False: fail(f'MÜZİK: menü açıkken oynatıcı gizlenip durmuyor / menüdeki MÜZİK düğmesi bozuk {pz} {off}')
+        elif hid != [True, 2]: fail(f'MÜZİK: sekme gizliyken müzik durmuyor {hid}')
+        elif er != [0, 'dQw4w9WgXcQ']: fail(f'MÜZİK: çalınamayan video atlanmıyor {er}')
+        elif en[0] != 'IN-MATCH MUSIC' or 'song' not in en[1] or 'songs ready' not in en[2]: fail(f'MÜZİK: İngilizce metinler {en}')
+        # telefon: oynatıcı sağ altta, dokunmatik düğmeler üstüne binmiyor
+        tc_ = b.new_context(viewport={'width': 844, 'height': 390}, has_touch=True, is_mobile=True)
+        T = page(tc_, 'MÜZİK-TEL', errs, 'MuzikTel', init=YTF + YTS)
+        T.evaluate("""() => { const roster=[{id:'h',name:'Ben',team:0,agent:'vex'},{id:'y0',name:'Bot',team:1,agent:'volt',bot:true}];
+            NET.mode='off'; G.myId='h'; launchGame(roster, {teamSize:1, fill:false, diff:'normal', map:0}); CINE.on=false; G.paused=true; S.phase='live'; S.phaseT=120; if (UI.pauseOpen) togglePause(false); }""")
+        tp = until(T, "() => !!window.__ytP && __ytP.st === 1 && !$('ytBox').classList.contains('hidden')", 40); T.wait_for_timeout(300)
+        tl_ = T.evaluate("""() => { const f = $('ytWrap').getBoundingClientRect(), c = $('ytCap').getBoundingClientRect(), vis = e => getComputedStyle(e).display !== 'none' && !e.classList.contains('hidden') && e.getBoundingClientRect().width > 0;
+            const L = Array.from(document.querySelectorAll('#touch .tb, #tjoy')).filter(vis);
+            return { touch: IS_TOUCH, right: Math.round(innerWidth - f.right), bottom: Math.round(innerHeight - f.bottom), n: L.length, shifted: L.filter(e => e.style.translate).length,
+              over: L.filter(e => { const q = e.getBoundingClientRect(); return q.right > f.left && q.left < f.right && q.bottom > c.top && q.top < f.bottom; }).map(e => e.id) }; }""")
+        if not tp or not tl_['touch'] or tl_['right'] > 12 or tl_['bottom'] > 12 or tl_['n'] < 5 or not tl_['shifted'] or tl_['over']: fail(f'MÜZİK (telefon): oynatıcı sağ altta değil / dokunmatik düğmeler üstüne biniyor {tl_}')
+        tc_.close()
+        # iki tarayıcı: istemci müzik dinler → host onun karakterinde kulaklık görür (müzik host'ta çalmaz)
+        ctxH = b.new_context(viewport={'width': 900, 'height': 520}); ctxC = b.new_context(viewport={'width': 900, 'height': 520})
+        H = page(ctxH, 'MÜZİK-HOST', errs, 'MuzHost', init=YTF); C = page(ctxC, 'MÜZİK-İST', errs, 'MuzKonuk', init=YTF + YTS)
+        H.click('#btnPlay'); H.click('#btnHost')
+        if not until(H, "() => UI.screen==='scr-lobby' && (document.getElementById('lbCode').textContent||'').replace(/-/g,'').length>=5", 60): raise Exception('oda açılamadı')
+        code = H.inner_text('#lbCode')
+        C.click('#btnPlay'); C.click('#btnJoin'); C.fill('#inCode', code); C.click('#btnConnect')
+        if not until(C, "() => UI.screen==='scr-lobby'", 80): raise Exception('istemci katılamadı')
+        H.select_option('#lbSize', '1'); H.wait_for_timeout(400)
+        H.click('#btnLobbyStart'); until(H, "() => !!NET.sel", 40)
+        H.evaluate("() => { const s = NET.sel; if (s && s.ph === 'ban') banFinish(); const t = NET.sel, free = AGENT_IDS.filter(a => !(t.bans || []).includes(a)); t.players.forEach((p, i) => { t.picks[p.id] = free[i]; t.locks[p.id] = true; }); selBroadcast(); }")
+        if not until(C, "() => !!(G.running && S)", 80): raise Exception('maç istemcide başlamadı')
+        cid = C.evaluate("() => G.myId")
+        H.evaluate("() => { cineStop(false); S.phase = 'live'; S.phaseT = 150; }"); C.evaluate("() => { cineStop(false); if (UI.pauseOpen) togglePause(false); }")
+        cm = until(C, "() => !!window.__ytP && __ytP.st === 1 && S.pmap[G.myId].mu === 1", 60)
+        hm = until(H, f"() => !!S.pmap['{cid}'] && S.pmap['{cid}'].mu === 1", 40)
+        hh = H.evaluate(f"() => {{ const me = S.pmap[G.myId], o = S.pmap['{cid}']; o.alive = true; o.x = me.x + Math.cos(LOOK.yaw) * 120; o.y = me.y + Math.sin(LOOK.yaw) * 120; render(1/60); return [!!window.__ytP, YTM.mu, me.mu | 0, $('ytBox').classList.contains('hidden')]; }}")
+        if not cm or not hm or hh != [False, 0, 0, True]: fail(f'MÜZİK (çok oyunculu): istemcinin müziği host\'ta görünmüyor ya da host\'ta da çalıyor (istemci çaldı {cm}, host gördü {hm}, host durumu {hh})')
+        elif len(errs) == 0: ok("MAÇTA MÜZİK (YouTube): link ayrıştırma + ayarlar, sağ altta görünür 200×200 oynatıcı (mermi kutusunun üstünde), şarkı adı + sanatçı, N sonraki, menüde / sekme gizliyken durur, çalınamayan video atlanır, İngilizce · telefonda sağ altta, dokunmatik düğmeler üstüne binmiyor · 2 tarayıcıda istemci dinlerken host kulaklığı görüyor, müzik host'ta çalmıyor")
+        ctxH.close(); ctxC.close()
+    except Exception as e: fail('MÜZİK: ' + str(e)[:300])
+    report_errs(errs, 'maçta müzik')
+    yc.close()
     b.close()
 finally:
     sig.kill(); fb.kill(); srv.shutdown()

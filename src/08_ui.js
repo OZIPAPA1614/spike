@@ -264,6 +264,7 @@ function uiInit() {
   trInit(); // atış poligonu menüsü (08k)
   progInit(); // İLERLEME: görevler, battle pass, başarımlar, istatistik (08m)
   rkInit(); // DERECELİ: lobi anahtarı, açık oda filtresi, sıralama sekmesi (08n)
+  ytInit(); // MAÇTA MÜZİK: YouTube linkleri, sağ alttaki oynatıcı (08q)
   rjInit(); // MAÇA GERİ DÖN bandı, yeniden bağlanma ekranı, bölge ayarı, açık oda listesi (08o)
   if (!glok) setTimeout(() => uiToast('WebGL başlatılamadı — tarayıcın 3D grafiği desteklemiyor olabilir.', true), 300);
   try { const n = localStorage.getItem('spk_name'); if (n) $('inName').value = n; } catch (e) { }
@@ -711,7 +712,8 @@ function doEmote(i) {
   const me = S && S.pmap[G.myId]; if (!me || !me.alive) return;
   if (G.mode === 'client') netSend(NET.conn, { t: 'act', a: 'emote', e: i }); else hostEmote(me, i);
 }
-function openSettings() { UI.setOpen = true; $('settings').classList.remove('hidden'); $('setMenuOnly').classList.toggle('hidden', !!G.running); UI.overlay = true; MOUSE.down = false; if (window.uiSettingsRefresh) uiSettingsRefresh(); if (G.running) unlockPointer(); }
+function openSettings() { UI.setOpen = true; $('settings').classList.remove('hidden'); if (typeof ytSetUi === 'function') ytSetUi(); // maçta müzik bölümü (08q)
+  $('setMenuOnly').classList.toggle('hidden', !!G.running); UI.overlay = true; MOUSE.down = false; if (window.uiSettingsRefresh) uiSettingsRefresh(); if (G.running) unlockPointer(); }
 function closeSettings() { UI.setOpen = false; $('settings').classList.add('hidden'); UI.overlay = UI.pauseOpen || UI.buyOpen; }
 function togglePause(force, noRelock) {
   const open = force === undefined ? !UI.pauseOpen : force;
@@ -720,7 +722,7 @@ function togglePause(force, noRelock) {
   if (open) unlockPointer(); else if (was && !noRelock && G.running) lockPointer();
   MOUSE.down = false;
   if (G.mode === 'sp') G.paused = open;
-  if (open) { uiFFBtn(); pmRefresh(true); camBtnLabel(); commPauseBtn(); RK.qArm = -1e9; rkPauseUi(); } // maç kuralları bölümü (08h) · KAMERA, TELSİZ / EMOTE düğmeleri (08i) · dereceli çıkış uyarısı (08n)
+  if (open) { uiFFBtn(); pmRefresh(true); camBtnLabel(); commPauseBtn(); ytPauseUi(); RK.qArm = -1e9; rkPauseUi(); } // maç kuralları bölümü (08h) · KAMERA, TELSİZ / EMOTE düğmeleri (08i) · dereceli çıkış uyarısı (08n)
   $('pauseNote').textContent = G.mode === 'sp' ? 'Oyun duraklatıldı.' : 'Çok oyunculu modda maç arkada devam ediyor!';
   UI.overlay = UI.pauseOpen || UI.buyOpen || !!UI.setOpen;
   syncCursor();
@@ -861,6 +863,8 @@ function onKeyDown(e) {
     case 'req': if (!UI.overlay) doRequest(); break;
     case 'drop': if (!UI.overlay && me && me.hasBomb) { if (G.mode === 'client') netSend(NET.conn, { t: 'act', a: 'drop' }); else dropBomb(me); } break;
     case 'mute': AU.setEnabled(!AU.enabled); showMsg(null, AU.enabled ? 'SES AÇIK' : 'SES KAPALI'); break;
+    case 'mus': ytToggle(); break; // maçta müzik aç / kapat (08q)
+    case 'musN': if (YTM.on && ytIds().length) ytNext(false); break;
     case 'tmo': case 'vsur': case 'vyes': case 'vno': rulesKey(act); break; // taktik mola / teslim / oy (08h)
     case 'ping': if (!UI.overlay) doPing(); break; // iletişim (08i)
     case 'spray': if (!UI.overlay) doSpray(); break;

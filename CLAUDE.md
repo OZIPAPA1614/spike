@@ -33,7 +33,8 @@ The owner writes in Turkish: reply to them in Turkish and write commit messages 
   review fixes (phone scoreboards / end button at 844×390, pause-menu TELSİZ / EMOTE with a pad, English lock texts, other-tab rejoin banner,
   casual quick match never ranked, team-only kick vote, ranked result after the match ended while away, profile download only on `pv` change) and
   KAMERA ODASI (room + cameras on every map, reachable, [F] camera view / switch / ESC, no PvP inside) and İKİ KAT (PLAZA: structure, walking the
-  stairs up / down, cross-floor sight + bullet through the stairs, ceiling blocks sight, meshes, 2 browsers: client climbs, host sees it upstairs).
+  stairs up / down, cross-floor sight + bullet through the stairs, ceiling blocks sight, meshes, 2 browsers: client climbs, host sees it upstairs) and MAÇTA MÜZİK
+  (YouTube mock: link parsing, settings, bottom-right 200×200 player, title / artist, next / skip, pause + hidden tab stop it, phone touch layout, 2 browsers: headphones).
   `--quick` skips the full matches. Needs Playwright + `/usr/bin/google-chrome`; no internet needed
   (local signalling server `tests/sigserver.py` and Firebase mock `tests/fbmock.py`).
 - Exit code 0 and `SONUÇ: SORUN YOK` = healthy. Every problem line starts with `FAIL:`.
@@ -197,6 +198,14 @@ The owner writes in Turkish: reply to them in Turkish and write commit messages 
   camera move upper-floor positions onto the lower floor (`GLX.flx` during `render3D`; static meshes in `FL_MESH` shifted in `mkMesh`), per-tile
   floor, ceiling + lamps, stepped stairs (`flBuildMeshes`), minimap shows the current floor (`flMiniBounds`). Any new code that compares positions
   of two players or casts rays between them must go through these helpers (other maps: all helpers are no-ops).
+- In-match music (`src/08q_ytmusic.js`): Settings → MAÇTA MÜZİK (YOUTUBE): 3 YouTube links (`ytId` parses watch / youtu.be / shorts / embed / live /
+  music links), on/off + volume, saved as `spk_yt` {on, l, v, i}. In a match a VISIBLE 200×200 YouTube IFrame player `#ytBox` sits bottom-right (desktop: just
+  above the ammo panel, `78·hudScale + 8` px; touch: corner, and the lower-right touch button cluster is shifted left with CSS `translate` by `ytShift`);
+  song name + artist above it (`ytMeta` from `getVideoData`), ⏭ / ✕; keys `mus` (O) / `musN` (N), pause-menu `#pmMus`. YouTube rules: the player is never hidden,
+  covered, shrunk or audio-processed (so NO reverb, no speaker routing) and must not play in the background → `ytWant()` hides + pauses it while any overlay /
+  pause / settings / end screen / cinematic is open or the tab is hidden; ended / unplayable videos skip to the next. Only the listener hears it; `p.mu`
+  (client `{t:'mu'}` → host, snapshot field `mu`) draws headphones + rising notes on that character for everyone (`drawCharacter`); while it plays the game's
+  speaker music (`MUS`) is muted locally. Tests mock `window.YT` (section 9: desktop, phone layout, 2-browser sync).
 - Display/audio prefs (`src/08g_prefs.js`): crosshair styles + preview, FOV, HUD scale, colour-blind palettes
   (team colours always come from its palette helpers and CSS vars `--ally` / `--enemy`), per-category volumes
   (`spk_vol`, gain chain in `src/02_audio.js`).
