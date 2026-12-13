@@ -308,9 +308,10 @@ function onMapLoaded() {
   }
   if (typeof buildMinimap === 'function' && typeof ctx !== 'undefined' && ctx) buildMinimap();
 }
-/* Gökyüzü kubbesi: renk geçişi + güneş/ay + bulutlar + yıldızlar tek mesh */
-function buildSkyMesh() {
-  const th = THEME, top = hexRGB(th.sky[0]), hor = hexRGB(th.sky[1]), src = GLX.prim.sphere, g = GB();
+/* Gökyüzü kubbesi: renk geçişi + güneş/ay + bulutlar + yıldızlar tek mesh — gündüz ('sky') ve gece ('skyN') ayrı (07o) */
+function buildSkyMesh() { buildSkyMeshFor(todDayOf(THEME), 'sky'); buildSkyMeshFor(todNightOf(THEME), 'skyN'); }
+function buildSkyMeshFor(th, name) {
+  const top = hexRGB(th.sky[0]), hor = hexRGB(th.sky[1]), src = GLX.prim.sphere, g = GB();
   const R = mulberry(strHash(mapDef().id + 'sky'));
   for (let i = 0; i < src.length; i += 11) {
     const y = src[i + 1] * 2, t = Math.pow(clamp(y, 0, 1), 0.55), k = y < 0 ? 0.85 : 1;
@@ -328,12 +329,13 @@ function buildSkyMesh() {
     for (let k = -2; k <= 2; k++) gAppend(g, 'sphere', x, y + k * s * 0.3, z, 0, s * 1.004 * Math.sqrt(1 - Math.pow(k * 0.3, 2)), s * 0.08, s * 1.004 * Math.sqrt(1 - Math.pow(k * 0.3, 2)), k % 2 ? P.col2 : P.col.map(v => v * 0.92));
     if (P.ring) gAppend(g, 'sphere', x, y, z, 0.4, s * 1.9, s * 0.03, s * 1.9, P.ring);
   }
-  if (th.sun) { const d = th.sun.dir, l = Math.hypot(d[0], d[1], d[2]); gAppend(g, 'sphere', d[0] / l * 0.46, d[1] / l * 0.46, d[2] / l * 0.46, 0, th.sun.size / 900, th.sun.size / 900, th.sun.size / 900, [1.6, 1.5, 1.2]); }
+  if (th.sun) { const d = th.sun.dir, l = Math.hypot(d[0], d[1], d[2]), c = th.sun.col || [1, 0.97, 0.85]; gAppend(g, 'sphere', d[0] / l * 0.46, d[1] / l * 0.46, d[2] / l * 0.46, 0, th.sun.size / 900, th.sun.size / 900, th.sun.size / 900, [1.6 * c[0], 1.55 * c[1], 1.45 * c[2]]); }
+  const cc = th.cloudCol || [1.05, 1.05, 1.08];
   for (let i = 0; i < (th.clouds || 0); i++) {
     const az = R() * TAU, el = 0.12 + R() * 0.35, p = dirPt(az, el, 0.44);
-    for (let k = 0; k < 4; k++) gAppend(g, 'sphMd', p[0] + (R() - 0.5) * 0.06, p[1] + (R() - 0.5) * 0.01, p[2] + (R() - 0.5) * 0.06, az, 0.05 + R() * 0.05, 0.015 + R() * 0.01, 0.05 + R() * 0.04, [1.05, 1.05, 1.08]);
+    for (let k = 0; k < 4; k++) gAppend(g, 'sphMd', p[0] + (R() - 0.5) * 0.06, p[1] + (R() - 0.5) * 0.01, p[2] + (R() - 0.5) * 0.06, az, 0.05 + R() * 0.05, 0.015 + R() * 0.01, 0.05 + R() * 0.04, cc);
   }
-  mkMesh('sky', g);
+  mkMesh(name, g);
 }
 /* Duvar karolarının zemine uzaklığı (dekor yerleşimi için) */
 function wallDepthField() {
@@ -484,6 +486,7 @@ const GUNC = {};
 for (const k in GUNM) GUNC[k] = GUNM[k].map(p => [p[0], p[1], hexRGB(p[2])]);
 /* Silahı dünyada çiz: konum (x,h,z), yön (a,pitch), ölçek */
 function drawGun(wid, x, h, z, a, pitch, sc, o, owner, t) {
+  if (wid === 'nade') { nadeHandDraw(owner, x, h, z, a, o, t); return null; } // elde bomba (07p)
   if (MDL.ready || mdlInit()) { // 3B silah modeli
     const R = rotMat(a, pitch, 0, new Array(9));
     drawGunModel(wid, x, h, z, R, sc, o && o.alpha !== undefined ? null : o, gunColsFor(wid, owner, t), o && o.alpha !== undefined ? o.alpha : 1);
@@ -671,6 +674,7 @@ function drawCharacter(p, rel, alpha, xray, t) {
     if (prog > 0) Q('ring', p.x, 2, p.y, 0, 0, 40 + prog * 30, 1, 40 + prog * 30, [0.96, 0.77, 0.32, 0.9], { add: true, lit: 0 });
     // sırtta taşınan C4
     if (p.hasBomb) { const bo = xf(R, -10.5, 36 + dy + lift, 0); drawC4(p.x + bo[0], bo[1], p.y + bo[2], A, Math.PI / 2, 0.8, 'carried', t, alpha); }
+    if (TOD.night) todLamp(p, A, (cr ? P_TOP_C : P_TOP) + lift, alpha, R); // GECE: kafa lambası + huzme (07o)
   }
 }
 function drawCorpse(c, ally) {
@@ -710,6 +714,7 @@ function drawViewmodel(p, dt, t) {
     return;
   }
   if (wid === 'sword') { drawSwordVM(p, dt, t, gx, gy, gz, ag, vm); return; }
+  if (wid === 'nade') { drawNadeVM(p, dt, t, gx, gy, gz, ag); return; } // elde bomba (07p)
   const a = -Math.PI / 2 - 0.09 + (ins ? ins.ya : 0), pitch = 0.03 + VM.kick * 0.2 - rl * 0.5 + (ins ? ins.pa : 0);
   const R = rotMat(a, pitch, rl * 0.6 + (ins ? ins.ra : 0), new Array(9));
   if (MDL.ready || mdlInit()) { drawViewmodelModel(p, t, wid, R, gx, gy, gz, ag); return; }
@@ -821,6 +826,7 @@ function drawSwordVM(p, dt, t, gx, gy, gz, ag, vm) {
 }
 /* ---------- dinamik dünya nesneleri ---------- */
 function projHeight(pr) {
+  if (pr.type === 'nade') return nadeHeight(pr); // bomba: yay çizerek düşer (07p)
   if (pr.type === 'blade') return 46;
   if (pr.type === 'wolf') return 12;
   if (pr.type === 'wave') return 6;
@@ -948,6 +954,7 @@ function drawWorldDynamic(v, me, t) {
     const a = Math.atan2(pr.vy, pr.vx), h = projHeight(pr);
     const glow = (c, r) => { Q('sphere', pr.x, h, pr.y, 0, 0, r, r, r, c, { lit: 0, em: [c[0] * 0.8, c[1] * 0.8, c[2] * 0.8] }); Q('sphere', pr.x, h, pr.y, 0, 0, r * 2.4, r * 2.4, r * 2.4, [c[0], c[1], c[2], 0.25], { add: true, lit: 0 }); };
     switch (pr.type) {
+      case 'nade': nadeProjDraw(pr, t); break; // bombalar (07p)
       case 'flashball': glow([1, 0.75, 0.4, 1], 10); break;
       case 'smokeorb': glow([0.55, 0.55, 1, 1], 11); break;
       case 'poisonorb': glow([0.45, 0.85, 0.35, 1], 9); break;
@@ -1001,6 +1008,7 @@ function drawWorldDynamic(v, me, t) {
         Q('sphere', a.x, 40, a.y, -t * 0.15, 0, r * 1.07, r * 1.1, r * 1.07, [0.36, 0.38, 0.56, 0.3 * f], { lit: 0 });
         break;
       }
+      case 'molo': nadeMoloDraw(a, t, f); break; // molotof ateşi (07p)
       case 'firewall':
         for (const p of a.pts) {
           const fl = 0.85 + 0.2 * Math.sin(t * 22 + p[0] * 0.1);
@@ -1199,9 +1207,9 @@ function render3D(dt, me, v) {
   GLX.flx = !!FLR;
   // GÖRÜŞ AÇISI (08g); sinematik ve menü varsayılan açıda
   const fovY = cc || !S ? clamp(2 * Math.atan(Math.tan((scoped ? 32 : fovDef()) * Math.PI / 360) / asp), 0.35, 1.45) : camFovY(asp, scoped);
-  // sis: yakın görüş / karanlık örtü
-  const fogK = 1 + 0.8 * (MS - 1);
-  let fogFar = THEME.fog[1] * fogK * (cc ? 1.7 : 1), fogNear = THEME.fog[0] * fogK * (cc ? 1.7 : 1), fc = hexRGB(THEME.fogCol);
+  // sis: yakın görüş / karanlık örtü · gündüz / gece (07o): ışık, sis, gökyüzü bu maçın zamanına göre
+  const TV = todFrame(), fogK = 1 + 0.8 * (MS - 1);
+  let fogFar = TV.fog[1] * fogK * (cc ? 1.7 : 1), fogNear = TV.fog[0] * fogK * (cc ? 1.7 : 1), fc = hexRGB(TV.fogCol);
   if (S && v && v.alive && !cc) {
     if (v.st.near > 0) { fogNear = 30; fogFar = 210; fc = [0.02, 0.02, 0.04]; }
     else if (v.st.shroud > 0) { fogNear = 40; fogFar = 260; fc = [0.01, 0.01, 0.02]; }
@@ -1210,7 +1218,13 @@ function render3D(dt, me, v) {
   glBeginFrame(fc);
   glSetCamera(ex, ey, ez, yaw, pitch, fovY, asp);
   const I3 = [1, 0, 0, 0, 1, 0, 0, 0, 1];
-  if (!(S && v && v.alive && (v.st.near > 0 || v.st.shroud > 0))) { const sr = 7500 * MS * 0.9; QR('sky', ex, ey, ez, I3, sr, sr, sr, COL.white, { lit: 0, sky: true }); } // görüş uzaklığının hemen içinde: her şeyin arkasında kalır
+  if (!(S && v && v.alive && (v.st.near > 0 || v.st.shroud > 0))) { // görüş uzaklığının hemen içinde: her şeyin arkasında kalır
+    const sr = 7500 * MS * 0.9; QR(TOD.night ? 'skyN' : 'sky', ex, ey, ez, I3, sr, sr, sr, COL.white, { lit: 0, sky: true });
+  }
+  if (TOD.night) { // GECE: kafa lambası — izlenen oyuncunun başından baktığı yöne (3. şahısta da), yoksa kameradan
+    if (S && v && v.alive && !cc && !v.fc) { const lh = eyeOf(v), sh = FLR && v.x < FLR.split; todLampSet(v.x + (sh ? FLR.off : 0), lh + (sh ? FLR.fl : 0), v.y, v === me ? LOOK.yaw : v.ang, v === me ? LOOK.pitch : (v.pitch || 0)); }
+    else todLampSet(ex, ey, ez, yaw, pitch);
+  } else if (S && !cc) todSunGlare(TV, v, ex, ey, ez, yaw, pitch, dt); // GÜNDÜZ: güneşe bakınca hafif parlama (HUD)
   QR('floor', 0, 0, 0, I3, 1, 1, 1, COL.floor, { tex: GLX.tex.floor, det: SETTINGS.gfx === 'low' ? null : GLX.tex.det, detS: THEME.pack && THEME.pack.detS || 1 / 160 });
   QR('walls', 0, 0, 0, I3, 1, 1, 1, COL.wall, { tex: GLX.tex.wall });
   if (THEME.trim) { const tr = THEME.trim; QR('trim', 0, 0, 0, I3, 1, 1, 1, [tr[0], tr[1], tr[2], 1], { lit: 0, em: [tr[0] * 0.25, tr[1] * 0.25, tr[2] * 0.25] }); }

@@ -345,6 +345,17 @@ html[lang=en] #scr-lobby.lbrk h2::after{content:'RANKED'}
 #ytWrap iframe,#ytWrap>div{width:200px!important;height:200px!important;display:block;border:0}
 .ytin{width:100%;box-sizing:border-box;margin:3px 0;padding:7px 9px;font-size:13px;background:rgba(10,16,24,.8);color:#fff;border:1px solid rgba(236,232,225,.2)}
 .ytin.bad{border-color:var(--red)}
+/* ana menü ♪ düğmesi (yalnızca ana menüde) + müzik paneli */
+.ytnote{position:absolute;top:max(14px,2.6vh);right:max(16px,2.6vw);width:46px;height:46px;min-width:0;margin:0;padding:0;border-radius:50%;font-size:24px;line-height:1;display:flex;align-items:center;justify-content:center;background:rgba(15,25,35,.78);border:1px solid rgba(240,180,41,.55);color:var(--gold);z-index:5}
+.ytnote:hover,.ytnote.padfoc{background:rgba(240,180,41,.18)}
+.ytnote.on::after{content:'';position:absolute;top:6px;right:6px;width:8px;height:8px;border-radius:50%;background:var(--teal)}
+.ytpanel{width:min(460px,94vw);max-height:92vh;overflow-y:auto;box-sizing:border-box}
+.ytpanel h2{margin:0 0 14px;font-size:22px;letter-spacing:.08em}
+.ytpanel h4{margin:16px 0 6px}
+.ytacc{width:100%;display:flex;align-items:center;justify-content:center;gap:10px;background:#c4302b;border-color:#e0443e;color:#fff;font-weight:700;letter-spacing:.06em}
+.ytacc:hover,.ytacc.padfoc{background:#d93a34}
+.ytst{color:var(--teal);min-height:0}
+.ytacc .ytlogo{display:inline-flex;align-items:center;justify-content:center;width:26px;height:18px;border-radius:5px;background:#fff;color:#c4302b;font-size:11px}
 #chatBox{position:fixed;left:14px;bottom:96px;z-index:40;width:min(460px,60vw);display:flex;gap:8px;align-items:center;background:rgba(11,18,26,.92);border:1px solid rgba(236,232,225,.25);padding:6px 8px}
 #chatBox b{font-size:12px;letter-spacing:.12em;color:var(--gold);white-space:nowrap}
 #chatBox input{flex:1;margin:0;padding:8px 10px;font-size:15px}
@@ -834,6 +845,7 @@ button.mvc.top .mvn{color:var(--teal)}
   </div>
   <div class="brand"><svg class="logoSvg" viewBox="0 0 640 230" role="img" aria-label="NOVA"><use href="#novaLogo" width="640" height="230"/></svg><div class="sub2">3D TAKTİK FPS</div></div>
   <div id="gemBar" title="Maç bittikçe gems kazanırsın"><span class="gi">💎</span> <b id="gemN">0</b> <span>GEMS</span></div>
+  <button id="btnYt" class="ytnote" title="Maçta müzik (YouTube)" aria-label="Maçta müzik (YouTube)">♪</button>
 </div>
 
 <div id="scr-play" class="screen hidden">
@@ -949,38 +961,44 @@ button.mvc.top .mvn{color:var(--teal)}
     <h2>KONTROLLER &amp; KURALLAR</h2>
     <table>
       <tr><td>W A S D</td><td>Hareket</td></tr>
-      <tr><td>SHIFT (basılı)</td><td>Eğil — daha küçük hedef, daha isabetli, sessiz ama yavaş; alçak siperlerin arkasına saklan</td></tr>
-      <tr><td>C (basılı)</td><td>Yürü — sessiz ve daha isabetli</td></tr>
+      <tr><td>SHIFT (basılı)</td><td>Yürü — sessiz ve daha isabetli</td></tr>
+      <tr><td>C (basılı)</td><td>Eğil — daha küçük hedef, daha isabetli, sessiz ama yavaş; alçak siperlerin arkasına saklan</td></tr>
       <tr><td>BOŞLUK</td><td>Zıpla (havadayken isabet çok düşer) · Ölüyken izlenen takım arkadaşını değiştir</td></tr>
       <tr><td>FARE</td><td>Bakış (ekrana tıklayınca fare kilitlenir) · Sol tık: ateş · Sağ tık: Atmaca dürbünü</td></tr>
       <tr><td>Q · E · X</td><td>Yetenekler ve ulti — nişangahın gösterdiği yere/yöne kullanılır</td></tr>
       <tr><td>MOBİL</td><td>Sol yarı: sürükleyerek hareket (az itersen yürür) · Sağ yarı: kaydırarak bakış · ATEŞ'e basılı tutup kaydırınca hem ateş edip hem nişan alırsın · EĞİL düğmesi eğilmeyi açar/kapatır</td></tr>
       <tr><td>F (basılı)</td><td>Bomba kur (saldıran, A/B bölgesinde) · Bomba imha et (savunan) · Reboot istasyonunda takım arkadaşını dirilt</td></tr>
-      <tr><td>G · T</td><td>Bombayı yere bırak · Takım arkadaşından bomba iste (yakındaki bot hemen verir, uzaktaki bırakıp sana ayırır)</td></tr>
+      <tr><td>G · 5</td><td>Bombayı yere bırak · Takım arkadaşından bomba iste (yakındaki bot hemen verir, uzaktaki bırakıp sana ayırır)</td></tr>
       <tr><td>R · 1 · 2 · 3 · Tekerlek</td><td>Şarjör değiştir · Ana silah · Tabanca · <b>Kılıç</b> (elde tutarken %22 daha hızlı koşarsın; sol tık hızlı kesik 50, sağ tık ağır darbe 75, sırttan iki katı) · Silah değiştir</td></tr>
+      <tr><td>4</td><td>Bombalar: eline al · tekrar 4: sonraki tür · sol tık uzağa at · sağ tık yakına at (yukarı bakınca daha uzağa gider)</td></tr>
       <tr><td>B</td><td>Mağaza (yalnızca 20 sn'lik satın alma evresinde)</td></tr>
-      <tr><td>0</td><td>Sesli sohbet: basılı tut = konuş · kısa dokun = mikrofon açık kalsın (tekrar dokununca kapanır)</td></tr>
-      <tr><td>Z · 1–6</td><td>Emote menüsü: el salla, dans, sevin, tamam, gül, GG</td></tr>
-      <tr><td>V · ORTA TIK</td><td>Ping: nişangahın gösterdiği yeri takımına 4 sn işaretler (nişangahın altında görünen rakip varsa DÜŞMAN) · hızlıca iki kez bas: TEHLİKE</td></tr>
-      <tr><td>H · 1–0</td><td>Hızlı telsiz: 10 hazır mesaj takım sohbetine düşer (A / B mesajı o bölgeyi de işaretler)</td></tr>
-      <tr><td>J · I</td><td>Sprey: önündeki duvara spreyini sıkar (PROFİL'den seçilir, klasik modda raunt başına 1) · Silahı incele</td></tr>
-      <tr><td>. (nokta)</td><td>Yazılı sohbet: yaz, ENTER ile gönder — mesaj herkesin ekranında solda adınla görünür</td></tr>
+      <tr><td>V</td><td>Sesli sohbet: basılı tut = konuş · kısa dokun = mikrofon açık kalsın (tekrar dokununca kapanır)</td></tr>
+      <tr><td>, (virgül) · 1–6</td><td>Emote menüsü: el salla, dans, sevin, tamam, gül, GG</td></tr>
+      <tr><td>Z · ORTA TIK</td><td>Ping: nişangahın gösterdiği yeri takımına 4 sn işaretler (nişangahın altında görünen rakip varsa DÜŞMAN) · hızlıca iki kez bas: TEHLİKE</td></tr>
+      <tr><td>. (nokta) · 1–0</td><td>Hızlı telsiz: 10 hazır mesaj takım sohbetine düşer (A / B mesajı o bölgeyi de işaretler)</td></tr>
+      <tr><td>T · Y</td><td>Sprey: önündeki duvara spreyini sıkar (PROFİL'den seçilir, klasik modda raunt başına 1) · Silahı incele</td></tr>
+      <tr><td>ENTER</td><td>Yazılı sohbet: yaz, ENTER ile gönder — mesaj herkesin ekranında solda adınla görünür</td></tr>
+      <tr><td>F1 · F2 · F4 · F6</td><td>Oylamada EVET · HAYIR · Taktik mola iste · Teslim oylaması (iki kez bas)</td></tr>
       <tr><td>ESC</td><td>Menüyü açar: <b>OYUNDAN ÇIK</b> (ya da ENTER) ile ana menüye dönersin, tekrar ESC ile maça dönersin. Mağaza açıksa önce mağazayı kapatır.</td></tr>
       <tr><td>P · TAB · M</td><td>Duraklat / ayarlar · Skor tablosu · Ses aç/kapa</td></tr>
       <tr><td>OYUN KOLU</td><td>PlayStation kolu (DualShock 4 / DualSense) ya da başka bir kol: telefona veya bilgisayara Bluetooth ile bağla, bir tuşa bas. Sol çubuk hareket · sağ çubuk bakış · R2 ateş · L2 nişan · ✕ zıpla · ○ eğil · □ şarjör · △ silah değiştir · L1 / R1 / ↑ yetenekler ve ulti · ↓ kullan · ← mağaza · → bomba · R3 ping · touchpad telsiz / emote / sprey · △ basılı: silahı incele · OPTIONS menü (kamera da burada). Menülerde yön tuşları + ✕ seç, ○ geri. Hassasiyet, titreşim ve nişan yardımı: AYARLAR → OYUN KOLU</td></tr>
     </table>
+    <h3>BOMBALAR</h3>
+    <p>Mağazanın <b>BOMBALAR</b> bölümünden: <b>EL BOMBASI</b> ¤300 (1 tane) 1,6 sn sonra patlar, yakındakilere en çok 98 hasar verir, duvarın arkasına geçmez · <b>FLAŞ</b> ¤200 (2 tane) 1,4 sn sonra patlar, ona bakan <b>herkesi</b> (takım arkadaşını ve atanı da) birkaç saniye kör eder — arkanı dönersen az etkilenirsin · <b>MOLOTOF</b> ¤400 (1 tane) yere düşünce 7 saniye yanar, içinden geçen yanar. <b>4</b> ile eline al (tekrar 4: sonraki tür), sol tıkla uzağa, sağ tıkla yakına at; duvarlardan seker. Telefonda / kolda SİLAH DEĞİŞTİR ile bombaya geç, ATEŞ ile at. Ölünce bombaların gider; sağ kalırsan sonraki raunda taşırsın.</p>
+    <h3>GÜNDÜZ / GECE</h3>
+    <p>Her maç gündüz ya da gece olabilir (NEON ŞEHİR hep gecedir). Gündüz gökyüzünde güneş vardır; güneşe doğru bakınca hafif bir parlama olur. Gece hava hafif kararır ve herkesin kafasında bir <b>kafa lambası</b> yanar: yalnızca önündeki alanı aydınlatır. Diğer oyuncuların lambasını ve ışık huzmesini uzaktan görebilirsin — onlar da seninkini görür.</p>
     <h3>MAÇ</h3>
     <p>İki takım: Saldıranlar ve Savunanlar. Maç <b>20 raunt</b> sürer (lobide ya da tek oyunculu ayarlarda 6–30 arası seçilebilir); <b>10. rauntten sonra</b> taraflar değişir ve ekonomi sıfırlanır. 20 raunt sonunda daha çok raunt kazanan takım maçı alır; 10–10 olursa <b>UZATMA</b> başlar. Saldıranlar bombayı A veya B bölgesine kurar; kurulan bomba (C4) haritaya göre 45–50 saniyede patlar; raunt 100 saniyedir. Savunanlar 7 saniyede imha eder (yarıda bırakılırsa 3.5 sn'den devam eder).</p>
     <h3>UZATMA, TAKTİK MOLA VE OYLAMALAR</h3>
-    <p><b>UZATMA:</b> 10–10'da her uzatma rauntunda herkesin ekonomisi sıfırlanır ve ¤5000 alır, taraflar her raunt değişir; <b>iki farkla</b> öne geçen takım kazanır. 6 uzatma rauntunda kazanan çıkmazsa sonraki raunt <b>ALTIN RAUNT</b>tur: kazanan maçı alır. <b>TAKTİK MOLA (Y):</b> her takımın maç başına 2 hakkı var; sonraki satın alma evresi 30 sn uzar. <b>TESLİM OL (U'ya iki kez bas ya da ESC menüsü):</b> 4. rauntten itibaren, takım başına 3 rauntta bir; takımdaki bütün oyuncular EVET derse maç kaybedilir. <b>OYUNCU ATMA (ESC menüsü):</b> çok oyunculu odada host dışındaki bir oyuncu için; diğer oyuncuların çoğunluğu EVET derse atılır, yerine bot geçer. Oy vermek için <b>K</b> (EVET) / <b>L</b> (HAYIR), telefonda kutudaki düğmeler, kolda OPTIONS menüsü. Lobide harita <b>OYLAMA</b> seçilirse herkes harita kartlarına oy verir; <b>AJAN YASAKLAMA</b> açıksa ajan seçiminden önce her takım bir ajanı yasaklar.</p>
+    <p><b>UZATMA:</b> 10–10'da her uzatma rauntunda herkesin ekonomisi sıfırlanır ve ¤5000 alır, taraflar her raunt değişir; <b>iki farkla</b> öne geçen takım kazanır. 6 uzatma rauntunda kazanan çıkmazsa sonraki raunt <b>ALTIN RAUNT</b>tur: kazanan maçı alır. <b>TAKTİK MOLA (F4):</b> her takımın maç başına 2 hakkı var; sonraki satın alma evresi 30 sn uzar. <b>TESLİM OL (F6'ya iki kez bas ya da ESC menüsü):</b> 4. rauntten itibaren, takım başına 3 rauntta bir; takımdaki bütün oyuncular EVET derse maç kaybedilir. <b>OYUNCU ATMA (ESC menüsü):</b> çok oyunculu odada host dışındaki bir oyuncu için; diğer oyuncuların çoğunluğu EVET derse atılır, yerine bot geçer. Oy vermek için <b>F1</b> (EVET) / <b>F2</b> (HAYIR), telefonda kutudaki düğmeler, kolda OPTIONS menüsü. Lobide harita <b>OYLAMA</b> seçilirse herkes harita kartlarına oy verir; <b>AJAN YASAKLAMA</b> açıksa ajan seçiminden önce her takım bir ajanı yasaklar.</p>
     <h3>TAKIM ATEŞİ</h3>
     <p>Mermiler ve kılıç takım arkadaşlarına da işler. Takım arkadaşını vurursan ekranın altında uyarı çıkar; takım arkadaşını öldürmek ödül vermez. Online odada <b>TAKIM ATEŞİ</b> düğmesine tek tıklayarak kapatabilirsin (lobide ya da maç sırasında ESC menüsünde; yalnızca odayı kuran değiştirir).</p>
     <h3>İMHA KİTİ</h3>
     <p>Savunanlar mağazadan <b>İmha Kiti</b> alabilir (¤600). Kiti olan oyuncu bombayı <b>1 saniyede</b> imha eder. Kit ölünce gider; raundu sağ bitirirsen sende kalır.</p>
     <h3>HOPARLÖR MÜZİĞİ VE EMOTE</h3>
-    <p>Doğuş alanlarındaki hoparlörlerden yankılı bir müzik çalar: satın almada başlar, raunt boyunca sürer, raunt bitince susar. Hoparlörden uzaklaştıkça kısılır, uzakta hiç duyulmaz. <b>F3</b> (Mac'te <b>fn+F3</b>) ile kamerayı değiştir: birinci şahıs → arkadan → önden. <b>Z</b> ile emote menüsünü aç, <b>1–6</b> ile seç (el salla, dans, sevin, tamam, gül, GG): karakterin hareketi yapar ve başının üstünde emoji çıkar. Seviyelerini <b>AYARLAR</b>'dan ayarlayabilir ya da kapatabilirsin.</p>
+    <p>Doğuş alanlarındaki hoparlörlerden yankılı bir müzik çalar: satın almada başlar, raunt boyunca sürer, raunt bitince susar. Hoparlörden uzaklaştıkça kısılır, uzakta hiç duyulmaz. <b>F3</b> (Mac'te <b>fn+F3</b>) ile kamerayı değiştir: birinci şahıs → arkadan → önden. <b>,</b> (virgül) ile emote menüsünü aç, <b>1–6</b> ile seç (el salla, dans, sevin, tamam, gül, GG): karakterin hareketi yapar ve başının üstünde emoji çıkar. Seviyelerini <b>AYARLAR</b>'dan ayarlayabilir ya da kapatabilirsin.</p>
     <h3>SESLİ SOHBET VE YAZILI SOHBET</h3>
-    <p>Çok oyunculu odada <b>0</b>'a basılı tutunca mikrofonun açılır. Sesin mesafeyle azalır, yaklaşık 37 metreden sonra hiç duyulmaz; duvar arkasından boğuk gelir. <b>Doğuş alanındayken</b> seni yalnızca takımın duyar. Ölü oyuncular yalnızca kendi takımıyla konuşur. Konuşanların adı solda mikrofon simgesiyle görünür; TAB tablosunda da mikrofonu olanların yanında simge vardır. Diğer oyuncuları duymak istemezsen <b>AYARLAR → SESLİ SOHBET</b>'ten kapat. Yazılı sohbet için <b>nokta (.)</b> tuşuna bas.</p>
+    <p>Çok oyunculu odada <b>V</b>'ye basılı tutunca mikrofonun açılır. Sesin mesafeyle azalır, yaklaşık 37 metreden sonra hiç duyulmaz; duvar arkasından boğuk gelir. <b>Doğuş alanındayken</b> seni yalnızca takımın duyar. Ölü oyuncular yalnızca kendi takımıyla konuşur. Konuşanların adı solda mikrofon simgesiyle görünür; TAB tablosunda da mikrofonu olanların yanında simge vardır. Diğer oyuncuları duymak istemezsen <b>AYARLAR → SESLİ SOHBET</b>'ten kapat. Yazılı sohbet için <b>nokta (.)</b> tuşuna bas.</p>
     <h3>DUVARDAN VURUŞ, PİNG, TELSİZ, SPREY</h3>
     <p>Mermiler <b>ince (tek karoluk) duvarları</b> delip arkadaki rakibi daha az hasarla vurabilir: tüfekler ve Atmaca daha iyi deler, tabanca ve hafif makineli az, kılıç ve Railgun hiç delmez. Kalın duvarlar, TOPRAK'ın taş siperi ve harita sınırı delinmez; öldürme akışında <b>DUVARDAN</b> yazar. <b>Ping</b> (V, orta tık, telefonda PİNG, kolda R3) yalnızca takımına görünür: dünyada duvarların arkasından da görünen elmas, mesafe ve mini haritada işaret. <b>Telsiz</b> (H, telefonda TELSİZ, kolda touchpad) mesajları yalnızca takım sohbetine gider. <b>Profil</b> ekranında oyuncu kartını, unvanını ve spreyini seçersin; kartın ve unvanın lobide, skor tablosunda, maç sonunda ve öldürdüğün rakibin ekranında görünür.</p>
     <h3>KILLCAM VE İZLEYİCİ</h3>
@@ -1024,36 +1042,42 @@ button.mvc.top .mvn{color:var(--teal)}
     <h2>CONTROLS &amp; RULES</h2>
     <table>
       <tr><td>W A S D</td><td>Move</td></tr>
-      <tr><td>SHIFT (hold)</td><td>Crouch — smaller target, more accurate and quiet but slow; hide behind low cover</td></tr>
-      <tr><td>C (hold)</td><td>Walk — quiet and more accurate</td></tr>
+      <tr><td>SHIFT (hold)</td><td>Walk — quiet and more accurate</td></tr>
+      <tr><td>C (hold)</td><td>Crouch — smaller target, more accurate and quiet but slow; hide behind low cover</td></tr>
       <tr><td>SPACE</td><td>Jump (accuracy drops a lot in the air) · While dead: switch spectated teammate</td></tr>
       <tr><td>MOUSE</td><td>Look (click the screen to lock the mouse) · Left click: fire · Right click: sniper scope</td></tr>
       <tr><td>Q · E · X</td><td>Abilities and ultimate — used where/toward your crosshair points</td></tr>
       <tr><td>MOBILE</td><td>Left half: drag to move · Right half: swipe to look · Hold FIRE and swipe to shoot and aim · CROUCH toggles crouching</td></tr>
       <tr><td>F (hold)</td><td>Plant the bomb (attackers, at site A/B) · Defuse (defenders) · Revive a teammate at a reboot station</td></tr>
-      <tr><td>G · T</td><td>Drop the bomb · Request the bomb from a teammate</td></tr>
+      <tr><td>G · 5</td><td>Drop the bomb · Request the bomb from a teammate</td></tr>
       <tr><td>R · 1 · 2 · 3 · Wheel</td><td>Reload · Primary · Pistol · <b>Sword</b> (22% faster running; left click 50, right click heavy 75, double from behind) · Switch weapon</td></tr>
+      <tr><td>4</td><td>Grenades: take in hand · 4 again: next type · left click throw · right click short toss (look up to throw farther)</td></tr>
       <tr><td>B</td><td>Shop (only during the 20 s buy phase)</td></tr>
-      <tr><td>0</td><td>Voice chat: hold = talk · short tap = keep the mic open (tap again to close)</td></tr>
-      <tr><td>Z · 1–6</td><td>Emote menu: wave, dance, cheer, thumbs up, laugh, GG</td></tr>
-      <tr><td>V · MIDDLE CLICK</td><td>Ping: marks the spot under your crosshair for your team for 4 s (ENEMY if a visible enemy is under it) · press twice quickly: DANGER</td></tr>
-      <tr><td>H · 1–0</td><td>Quick radio: 10 ready messages in team chat (the A / B message also marks that site)</td></tr>
-      <tr><td>J · I</td><td>Spray: sprays your spray on the wall in front of you (chosen in PROFILE, once per round in classic mode) · Inspect weapon</td></tr>
-      <tr><td>. (period)</td><td>Text chat: type, press ENTER — the message appears on the left for everyone with your name</td></tr>
+      <tr><td>V</td><td>Voice chat: hold = talk · short tap = keep the mic open (tap again to close)</td></tr>
+      <tr><td>, (comma) · 1–6</td><td>Emote menu: wave, dance, cheer, thumbs up, laugh, GG</td></tr>
+      <tr><td>Z · MIDDLE CLICK</td><td>Ping: marks the spot under your crosshair for your team for 4 s (ENEMY if a visible enemy is under it) · press twice quickly: DANGER</td></tr>
+      <tr><td>. (period) · 1–0</td><td>Quick radio: 10 ready messages in team chat (the A / B message also marks that site)</td></tr>
+      <tr><td>T · Y</td><td>Spray: sprays your spray on the wall in front of you (chosen in PROFILE, once per round in classic mode) · Inspect weapon</td></tr>
+      <tr><td>ENTER</td><td>Text chat: type, press ENTER — the message appears on the left for everyone with your name</td></tr>
+      <tr><td>F1 · F2 · F4 · F6</td><td>Vote YES · NO · Call a tactical timeout · Surrender vote (press twice)</td></tr>
       <tr><td>ESC</td><td>Opens the menu: <b>QUIT GAME</b> (or ENTER) returns to the main menu, ESC again resumes.</td></tr>
       <tr><td>P · TAB · M</td><td>Pause · Scoreboard · Sound on/off</td></tr>
       <tr><td>CONTROLLER</td><td>PlayStation controller (DualShock 4 / DualSense) or any other gamepad: pair it with your phone or computer via Bluetooth and press a button. Left stick move · right stick look · R2 fire · L2 aim · ✕ jump · ○ crouch · □ reload · △ switch weapon · L1 / R1 / ↑ abilities and ultimate · ↓ use · ← shop · → bomb · R3 ping · touchpad radio / emote / spray · hold △: inspect weapon · OPTIONS menu (camera is there too). In menus: D-pad + ✕ select, ○ back. Sensitivity, vibration and aim assist: SETTINGS → CONTROLLER</td></tr>
     </table>
+    <h3>GRENADES</h3>
+    <p>From the <b>GRENADES</b> section of the shop: <b>HE GRENADE</b> ¤300 (1) explodes after 1.6 s, up to 98 damage nearby, does not go through walls · <b>FLASHBANG</b> ¤200 (2) goes off after 1.4 s and blinds <b>everyone</b> looking at it (teammates and the thrower too) for a few seconds — turn away to take less · <b>MOLOTOV</b> ¤400 (1) burns for 7 seconds where it lands and burns anyone inside. Press <b>4</b> to take it (4 again: next type), left click throws far, right click tosses short; it bounces off walls. On phones / controllers switch to it with SWITCH WEAPON and throw with FIRE. You lose your grenades when you die; survive and you keep them for the next round.</p>
+    <h3>DAY / NIGHT</h3>
+    <p>Every match is either day or night (NEON CITY is always night). By day the sun is in the sky and looking toward it gives a soft glare. At night it gets a little dark and everyone wears a <b>head lamp</b> that lights only the area in front. You can see other players' lamps and light beams from afar — and they can see yours.</p>
     <h3>MATCH</h3>
     <p>Two teams: Attackers and Defenders. A match lasts <b>20 rounds</b> (6–30 can be chosen in the lobby or single-player setup); sides swap <b>after round 10</b> and the economy resets. After 20 rounds the team with more round wins takes the match; at 10–10 <b>OVERTIME</b> starts. Attackers plant the bomb at site A or B; it detonates after 45–50 s depending on the map; a round lasts about 100 s. Defenders defuse in 7 s (resumes from 3.5 s if interrupted halfway).</p>
     <h3>OVERTIME, TACTICAL TIMEOUT AND VOTES</h3>
-    <p><b>OVERTIME:</b> at 10–10 every overtime round resets everyone's economy to ¤5000 and the sides swap every round; the first team to lead by <b>two</b> wins. If 6 overtime rounds produce no winner, the next round is the <b>GOLDEN ROUND</b>: whoever wins it wins the match. <b>TACTICAL TIMEOUT (Y):</b> each team has 2 per match; the next buy phase lasts 30 s longer. <b>SURRENDER (press U twice or use the ESC menu):</b> from round 4, once every 3 rounds per team; if every player on the team votes YES the match is lost. <b>KICK (ESC menu):</b> in an online room, for any player except the host; if a majority of the other players vote YES the player is removed and a bot takes over. Vote with <b>K</b> (YES) / <b>L</b> (NO), the buttons in the box on phones, or the OPTIONS menu on a controller. If the lobby map is set to <b>VOTE</b>, everyone votes on map cards; with <b>AGENT BAN</b> on, each team bans one agent before agent select.</p>
+    <p><b>OVERTIME:</b> at 10–10 every overtime round resets everyone's economy to ¤5000 and the sides swap every round; the first team to lead by <b>two</b> wins. If 6 overtime rounds produce no winner, the next round is the <b>GOLDEN ROUND</b>: whoever wins it wins the match. <b>TACTICAL TIMEOUT (F4):</b> each team has 2 per match; the next buy phase lasts 30 s longer. <b>SURRENDER (press F6 twice or use the ESC menu):</b> from round 4, once every 3 rounds per team; if every player on the team votes YES the match is lost. <b>KICK (ESC menu):</b> in an online room, for any player except the host; if a majority of the other players vote YES the player is removed and a bot takes over. Vote with <b>F1</b> (YES) / <b>F2</b> (NO), the buttons in the box on phones, or the OPTIONS menu on a controller. If the lobby map is set to <b>VOTE</b>, everyone votes on map cards; with <b>AGENT BAN</b> on, each team bans one agent before agent select.</p>
     <h3>FRIENDLY FIRE</h3>
     <p>Bullets and the sword also hurt teammates; a warning appears at the bottom of the screen. In an online room the host can turn it off with one click on the <b>FRIENDLY FIRE</b> button (in the lobby, or in the ESC menu during the match).</p>
     <h3>DEFUSE KIT</h3>
     <p>Defenders can buy a <b>Defuse Kit</b> (¤600). With a kit you defuse the bomb in <b>1 second</b>. You lose it when you die; you keep it if you survive the round.</p>
     <h3>SPEAKER MUSIC, EMOTES, CHAT</h3>
-    <p>Music plays from the loudspeakers in the spawns: it starts in the buy phase, keeps playing through the round and stops when the round ends. It fades as you move away and is silent far from the speaker. Press <b>F3</b> (<b>fn+F3</b> on Mac) to switch the camera: first person → behind → in front. Press <b>Z</b> to open the emote menu and <b>1–6</b> to pick (wave, dance, cheer, thumbs up, laugh, GG): your character performs it with an emoji above the head. In an online room, hold <b>0</b> to talk: your voice fades with distance and is cut off at about 37 m; while in a spawn area only your team hears you. Speakers appear on the left with a microphone icon (also on the TAB board). Turn other players' voices off in <b>SETTINGS → VOICE CHAT</b>. Press <b>period (.)</b> to text chat.</p>
+    <p>Music plays from the loudspeakers in the spawns: it starts in the buy phase, keeps playing through the round and stops when the round ends. It fades as you move away and is silent far from the speaker. Press <b>F3</b> (<b>fn+F3</b> on Mac) to switch the camera: first person → behind → in front. Press <b>,</b> (comma) to open the emote menu and <b>1–6</b> to pick (wave, dance, cheer, thumbs up, laugh, GG): your character performs it with an emoji above the head. In an online room, hold <b>V</b> to talk: your voice fades with distance and is cut off at about 37 m; while in a spawn area only your team hears you. Speakers appear on the left with a microphone icon (also on the TAB board). Turn other players' voices off in <b>SETTINGS → VOICE CHAT</b>. Press <b>period (.)</b> to text chat.</p>
     <h3>WALLBANG, PING, RADIO, SPRAY</h3>
     <p>Bullets can go through <b>thin (one-tile) walls</b> and hit whoever is behind with reduced damage: rifles and the Atmaca penetrate best, pistols and the SMG less, the sword and the Railgun not at all. Thick walls, TERRA's stone wall and the map border stop bullets; the kill feed says <b>WALLBANG</b>. A <b>ping</b> (V, middle click, PING on phones, R3 on a controller) is only shown to your team: a diamond visible through walls with its distance and a minimap marker. <b>Radio</b> messages (H, RADIO on phones, touchpad on a controller) go to team chat only. In the <b>Profile</b> screen you pick your player card, title and spray; your card and title show in the lobby, on the scoreboard, at match end and on the screen of the enemy you kill.</p>
     <h3>KILLCAM AND SPECTATORS</h3>
@@ -1166,7 +1190,7 @@ button.mvc.top .mvn{color:var(--teal)}
 <div id="scr-prof" class="screen hidden">
   <div class="panel prpanel">
     <h2>PROFİL</h2>
-    <div class="sub">Oyuncu kartın ve unvanın lobide, skor tablosunda, maç sonunda ve seni öldürdüğün rakibin ekranında görünür · Sprey: J tuşu ya da TELSİZ / EMOTE menüsü</div>
+    <div class="sub">Oyuncu kartın ve unvanın lobide, skor tablosunda, maç sonunda ve seni öldürdüğün rakibin ekranında görünür · Sprey: T tuşu ya da TELSİZ / EMOTE menüsü</div>
     <div class="prtop"><canvas id="prCard" width="480" height="144"></canvas><div class="prspr"><img id="prSpr" alt=""><small>SPREY</small><b id="prSprN"></b></div></div>
     <div id="prRk" class="prrk" role="button" tabindex="0"></div>
     <div id="prTabs" class="st-tabs"><button data-tab="c" class="on">KART</button><button data-tab="t">UNVAN</button><button data-tab="s">SPREY</button></div>
@@ -1197,6 +1221,22 @@ button.mvc.top .mvn{color:var(--teal)}
     <div id="frList"></div>
     <div class="note">Arkadaş eklemek için çok oyunculu bir odada oyuncunun adının yanındaki <b>+ ARKADAŞ</b> düğmesine bas. Arkadaşın bir odadaysa adına tıklayıp <b>OYUNA KATIL</b> diyebilirsin. Çevrimiçi görünmek için oyunun açık olması gerekir.</div>
     <div class="row-btn"><button data-back class="primary">GERİ</button></div>
+  </div>
+</div>
+
+<div id="ytOv" class="overlay hidden">
+  <div class="panel ytpanel">
+    <h2>♪ MAÇTA MÜZİK (YOUTUBE)</h2>
+    <button id="ytAcc" class="ytacc wide"><span class="ytlogo">▶</span> YOUTUBE HESABINI BAĞLA</button>
+    <div id="ytAccSt" class="note ytst"></div>
+    <div id="ytAccNote" class="note">Bu tarayıcıda YouTube'a giriş yaparsan maçtaki oynatıcı o hesabı kullanır: YouTube Premium'da reklam çıkmaz. (Chrome / Edge'de çalışır; Safari ve Firefox'un gizlilik ayarları engelleyebilir.)</div>
+    <h4>3 ŞARKI LİNKİ</h4>
+    <div id="ytLinks" data-noi18n><input id="ytL0" class="ytin" type="url" maxlength="200" autocomplete="off"><input id="ytL1" class="ytin" type="url" maxlength="200" autocomplete="off"><input id="ytL2" class="ytin" type="url" maxlength="200" autocomplete="off"></div>
+    <div class="setrow"><span>MAÇTA MÜZİK</span><button id="ytOn" class="tog">KAPALI</button></div>
+    <div class="setrow"><span>MÜZİK SESİ</span><input type="range" id="ytVolR" min="0" max="1" step="0.05" value="0.6"><b id="ytVolV">60%</b></div>
+    <div id="ytMsg" class="note"></div>
+    <div class="note">Maçta sırayla çalar. Küçük YouTube oynatıcısı açılır, üstünde şarkının adı ve sanatçı yazar. Müziği yalnızca sen duyarsın; dinlerken karakterinde kulaklık olur ve etrafından notalar uçar, bunu herkes görür. Menü açıkken ya da oyun arka plandayken müzik durur, maç bitince oynatıcı kapanır.</div>
+    <div class="row-btn"><button id="ytClose" class="primary">TAMAM</button></div>
   </div>
 </div>
 
@@ -1300,7 +1340,7 @@ button.mvc.top .mvn{color:var(--teal)}
     <div class="note">Ana ses her şeyi ayarlar (müzik ve sesli sohbet dahil). Oyun sesi kapalıyken efektler ve müzik susar.</div>
     <h4>SESLİ SOHBET</h4>
     <div class="setrow"><span>DİĞER OYUNCULARI DUY</span><button id="stVc" class="tog">AÇIK</button><input type="range" id="vcR" min="0" max="1" step="0.05" value="1"><b id="vcRV">100%</b></div>
-    <div class="note">Konuşmak için 0'a basılı tut; kısa dokunursan mikrofon açık kalır, tekrar dokununca kapanır. Uzaklaştıkça sesin azalır ve belli bir mesafeden sonra duyulmaz. Doğuş alanındayken seni yalnızca takımın duyar. Sohbet için nokta (.) tuşu.</div>
+    <div class="note">Konuşmak için BAS-KONUŞ tuşuna (V) basılı tut; kısa dokunursan mikrofon açık kalır, tekrar dokununca kapanır. Uzaklaştıkça sesin azalır ve belli bir mesafeden sonra duyulmaz. Doğuş alanındayken seni yalnızca takımın duyar. Sohbet için ENTER tuşu.</div>
     <h4>GÖRÜNTÜ</h4>
     <div class="setrow"><span>KALİTE</span><div class="seg" id="stGfx"><button data-v="low">DÜŞÜK</button><button data-v="mid">ORTA</button><button data-v="high">YÜKSEK</button></div></div>
     <div class="note">Düşük: daha akıcı (düşük çözünürlük, dekor yok) · Yüksek: en net görüntü</div>
@@ -1324,12 +1364,6 @@ button.mvc.top .mvn{color:var(--teal)}
       <div class="note">Hareketle açılsın: koşarken, zıplarken ve seri atışta çizgiler açılır; merminin dağılacağı alanı gösterir. Kapalıyken nişangah hep aynı kalır.</div>
       <button id="xhReset" class="ghost wide">NİŞANGAHI VARSAYILANA DÖNDÜR</button>
     </div>
-    <h4>MAÇTA MÜZİK (YOUTUBE)</h4>
-    <div class="setrow"><span>MAÇTA MÜZİK</span><button id="ytOn" class="tog">KAPALI</button></div>
-    <div id="ytLinks" data-noi18n><input id="ytL0" class="ytin" type="url" maxlength="200" autocomplete="off"><input id="ytL1" class="ytin" type="url" maxlength="200" autocomplete="off"><input id="ytL2" class="ytin" type="url" maxlength="200" autocomplete="off"></div>
-    <div class="setrow"><span>MÜZİK SESİ</span><input type="range" id="ytVolR" min="0" max="1" step="0.05" value="0.6"><b id="ytVolV">60%</b></div>
-    <div id="ytMsg" class="note"></div>
-    <div class="note">3 YouTube linki yapıştır: maçta sırayla çalar. Sağ altta küçük YouTube oynatıcısı açılır, üstünde şarkının adı ve sanatçı yazar. Müziği yalnızca sen duyarsın; dinlerken karakterinde kulaklık olur ve etrafından notalar uçar, bunu herkes görür. Menü açıkken ya da oyun arka plandayken müzik durur.</div>
     <h4>DİL / LANGUAGE</h4>
     <div class="setrow"><span>DİL / LANGUAGE</span><div class="seg" id="stLang" data-noi18n><button data-v="tr">TÜRKÇE</button><button data-v="en">ENGLISH</button></div></div>
     <h4>ÇOK OYUNCULU</h4>
@@ -2035,6 +2069,9 @@ WEAPONS.sword = { vk: 0, name: 'Kılıç', type: 'Yakın Dövüş', slot: 3, pri
   auto: true, mag: 1, res: 0, reload: 0, base: 0, move: 0, bloom: 0, bmax: 0, range: 78, fall: [], snd: 'sword', sway: 0, spd: 1.22, trace: '#ffffff', len: 30 };
 /* ADMİN SİLAHI (gizli: mağazada yok, satın alınamaz; yalnızca admin panelinden verilir):
    her isabet öldürür (zırhı yok sayar), oyuncuların içinden geçer, çok hızlı ve bol mermili */
+/* BOMBALAR (4. yuva, 03j): elde tutulan atılabilir — gerçek silah değil (gizli, mağazada BOMBALAR bölümünden alınır) */
+WEAPONS.nade = { vk: 0, name: 'Bomba', type: 'Atılabilir', slot: 4, price: 0, hidden: true, nade: true, dmg: 0, hs: 1, rate: 1.8, auto: false, mag: 1, res: 0, reload: 0,
+  base: 0.02, move: 0.04, bloom: 0, bmax: 0, range: 0, fall: [], snd: 'throw', sway: 0, spd: 1.05, trace: '#ffffff', len: 8 };
 WEAPONS.admin = { vk: 0, name: 'ADMİN', type: 'Admin Silahı', slot: 1, price: 0, hidden: true, mdl: 'railgun', dmg: 999, hs: 1, rate: 12, auto: true, mag: 250, res: 9999,
   reload: 0.6, base: 0, move: 0, bloom: 0, bmax: 0, range: Math.round(3400 * MS * 1.25), fall: [], snd: 'vandal', sway: 0, pierce: true, oneshot: true, trace: '#ffd166' };
 /* DUVARDAN VURUŞ (wallbang): pen = duvarın arkasındaki hasar çarpanı, penD = delinebilen en kalın duvar (ışının duvarın
@@ -2193,7 +2230,7 @@ const THEMES = {
     pack: { wall: 'painted_concrete_02', wallTint: '#8890a8', floor: 'granular_concrete', crate: 'rusty_metal_03', crateTint: '#7a8aa0', crateFrame: 'rgba(30,227,207,0.9)', detS: 1 / 110,
       wallFx(c, w, h) { for (let y = 16; y < h - 30; y += 64) for (let x = 16; x < w; x += 64) { const lit = Math.random(); c.fillStyle = lit < 0.35 ? 'rgba(255,214,140,0.85)' : lit < 0.45 ? 'rgba(120,200,255,0.8)' : 'rgba(30,34,48,0.9)'; c.fillRect(x, y, 36, 40); } } },
     sky: ['#05030f', '#2a0f45'], fogCol: '#1f0f33', fog: [900, 5000], wallH: 190, amb: 0.46, dif: 0.42, lc: [0.86, 0.8, 1.05], light: [0.25, 0.9, 0.3],
-    trim: [1, 0.18, 0.72], stars: true, moon: true,
+    trim: [1, 0.18, 0.72], stars: true, moon: true, alwaysNight: true, // gece şehri: hep gece, kafa lambalı (07o)
     floor: { style: 'asphalt', bg: '#15161b', floor: ['#2c2e36', '#292b32'], site: ['#383444', '#34303f'], atk: ['#3d2c36', '#392832'], def: ['#253a3e', '#22363a'], water: '#1d4a66', low: '#3a3d46', lines: '#f5c451' },
     wall(c, w, h) {
       c.fillStyle = '#1b1d26'; c.fillRect(0, 0, w, h);
@@ -3458,7 +3495,7 @@ const VC = {
     return navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } }).then(s => {
       this.asking = false; this.stream = s; this.track = s.getAudioTracks()[0];
       if (this.track) this.track.enabled = false;
-      showMsg(null, 'MİKROFON HAZIR — konuşmak için 0\'a basılı tut, açık bırakmak için dokun', PAL.teal);
+      showMsg(null, 'MİKROFON HAZIR — konuşmak için [V] basılı tut, açık bırakmak için dokun', PAL.teal);
       this.startCapture(); this.sendState(); return true;
     }).catch(() => { this.asking = false; showMsg(null, 'MİKROFON İZNİ VERİLMEDİ', PAL.red); return false; });
   },
@@ -3479,7 +3516,7 @@ const VC = {
   keyUp() {
     if (this._ignoreUp || !this.stream) { this._ignoreUp = false; return; }
     if (!this.talking) return;
-    if (performance.now() - this.downT < 280) { this.open = true; showMsg(null, 'MİKROFON AÇIK — kapatmak için 0\'a tekrar dokun', PAL.teal); }
+    if (performance.now() - this.downT < 280) { this.open = true; showMsg(null, 'MİKROFON AÇIK — kapatmak için [V] tekrar dokun', PAL.teal); }
     else this.setTalk(false);
   },
   /* konuşma durumu: host'a bildir (host anlık görüntüyle herkese dağıtır) */
@@ -3778,8 +3815,8 @@ const EN_FRAG = {
   // ayarlar
   'OYUN SESİ': 'GAME SOUND', 'KARAKTER SESLERİ': 'CHARACTER VOICES', 'SESLİ SOHBET': 'VOICE CHAT', 'DİĞER OYUNCULARI DUY': 'HEAR OTHER PLAYERS', 'SOHBET SESİ': 'VOICE CHAT VOLUME',
   'GRAFİK': 'GRAPHICS', 'KALİTE': 'QUALITY', 'DİL / LANGUAGE': 'LANGUAGE / DİL', 'KONTROLLER': 'CONTROLS', 'FARE HASSASİYETİ': 'MOUSE SENSITIVITY', 'SES': 'SOUND',
-  "Konuşmak için 0'a basılı tut; kısa dokunursan mikrofon açık kalır, tekrar dokununca kapanır. Uzaklaştıkça sesin azalır ve belli bir mesafeden sonra duyulmaz. Doğuş alanındayken seni yalnızca takımın duyar. Sohbet için nokta (.) tuşu.":
-    'Hold 0 to talk; a short tap keeps the mic open, tap again to close it. Your voice fades with distance and is cut off beyond a certain range. While in a spawn area only your team hears you. Press period (.) to chat.',
+  "Konuşmak için BAS-KONUŞ tuşuna (V) basılı tut; kısa dokunursan mikrofon açık kalır, tekrar dokununca kapanır. Uzaklaştıkça sesin azalır ve belli bir mesafeden sonra duyulmaz. Doğuş alanındayken seni yalnızca takımın duyar. Sohbet için ENTER tuşu.":
+    'Hold the PUSH-TO-TALK key (V) to talk; a short tap keeps the mic open, tap again to close it. Your voice fades with distance and is cut off beyond a certain range. While in a spawn area only your team hears you. Press ENTER to chat.',
   'Düşük: daha akıcı (düşük çözünürlük, dekor yok) · Yüksek: en net görüntü': 'Low: smoother (lower resolution, no decorations) · High: sharpest picture',
   // HUD / mesajlar
   'TAKIM ARKADAŞININ CANINI ALDIN!': 'YOU HURT A TEAMMATE!', ' SENİ VURDU — TAKIM ATEŞİ': ' SHOT YOU — FRIENDLY FIRE', ' SENİ ÖLDÜRDÜ — TAKIM ATEŞİ': ' KILLED YOU — FRIENDLY FIRE',
@@ -3823,9 +3860,9 @@ const EN_FRAG = {
   'Host ile bağlantı koptu.': 'Lost connection to the host.', 'Oyun zaten başladı.': 'The game has already started.', 'Oda dolu (10/10).': 'Room is full (10/10).', 'Host tarafından çıkarıldın.': 'You were kicked by the host.',
   "Oda bulunamadı. Kodu kontrol et; host'un oyunu açık ve lobide olmalı.": "Room not found. Check the code; the host's game must be open and in the lobby.",
   'MİKROFON KULLANILAMIYOR — oyunu https adresinden ya da dosyadan aç': 'MICROPHONE UNAVAILABLE — open the game from an https address or as a file',
-  'MİKROFON İZNİ İSTENİYOR…': 'ASKING FOR MICROPHONE PERMISSION…', "MİKROFON HAZIR — konuşmak için 0'a basılı tut, açık bırakmak için dokun": 'MICROPHONE READY — hold 0 to talk, tap to leave it open',
+  'MİKROFON İZNİ İSTENİYOR…': 'ASKING FOR MICROPHONE PERMISSION…', "MİKROFON HAZIR — konuşmak için [V] basılı tut, açık bırakmak için dokun": 'MICROPHONE READY — hold [V] to talk, tap to leave it open',
   'MİKROFON İZNİ VERİLMEDİ': 'MICROPHONE PERMISSION DENIED', 'SESLİ SOHBET YALNIZCA ÇOK OYUNCULU ODADA ÇALIŞIR': 'VOICE CHAT ONLY WORKS IN A MULTIPLAYER ROOM',
-  "MİKROFON AÇIK — kapatmak için 0'a tekrar dokun": 'MIC OPEN — tap 0 again to close it', 'BOMBA: ': 'BOMB: ', 'RAUNT ': 'ROUND ', 'PING ': 'PING ',
+  "MİKROFON AÇIK — kapatmak için [V] tekrar dokun": 'MIC OPEN — tap [V] again to close it', 'BOMBA: ': 'BOMB: ', 'RAUNT ': 'ROUND ', 'PING ': 'PING ',
   // yetenek adları ve açıklamaları
   'Gölge Atılma': 'Shadow Dash', 'Hayalet Örtüsü': 'Ghost Veil', 'Karanlık Kesik': 'Dark Slash', 'Alev Topu': 'Fireball', 'Ateş Duvarı': 'Fire Wall', 'Küllerden Doğuş': 'Rise From Ashes',
   'Sis Küresi': 'Smoke Orb', 'Zehir Sisi': 'Venom Mist', 'Kabus Alanı': 'Nightmare Zone', 'Tuzak Mayını': 'Trap Mine', 'Mini Taret': 'Mini Turret', 'Mutlak Kilit': 'Absolute Lock',
@@ -3858,7 +3895,7 @@ Object.assign(EN_FRAG, {
   '3–16 karakter olmalı; yalnızca harf, rakam ve _ . - kullanılabilir.': 'Must be 3–16 characters; only letters, digits and _ . - are allowed.', 'Kullanıcı adın: ': 'Your username: ', 'Kullanıcı adı değiştirilemez': "Username can't be changed", 'Çevrimiçisin': 'You are online', 'Sunucuya bağlanılıyor…': 'Connecting to server…',
   ' sana arkadaşlık isteği gönderdi — ana menüdeki ARKADAŞLAR\'dan kabul edebilirsin.': ' sent you a friend request — accept it under FRIENDS in the main menu.', 'sana arkadaşlık isteği gönderdi': 'sent you a friend request', 'istek gönderildi, yanıt bekleniyor': 'request sent, waiting for a reply', 'Henüz arkadaşın yok.': 'No friends yet.',
   'Maçta — maç bitince katılabilirsin': 'In a match — you can join after it ends', 'Bir odada değil': 'Not in a room', ' odana katılmak istiyor': ' wants to join your room', 'Çevrimdışı · son görülme ': 'Offline · last seen ', 'Çevrimiçi · Odada': 'Online · In a room', 'Çevrimiçi · Maçta': 'Online · In a match', 'Çevrimiçi · Menüde': 'Online · In the menu',
-  'az önce': 'just now', ' dk önce': ' min ago', ' saat önce': ' h ago', ' gün önce (': ' days ago (', 'hiç görülmedi': 'never seen', '🎤 BAS-KONUŞ (0)': '🎤 PUSH TO TALK (0)', 'Lobiye mesaj yaz, Enter ile gönder': 'Message the lobby, Enter to send', "Lobi sohbeti — mesaj yaz ya da 0'a basılı tutup konuş.": 'Lobby chat — type a message or hold 0 to talk.',
+  'az önce': 'just now', ' dk önce': ' min ago', ' saat önce': ' h ago', ' gün önce (': ' days ago (', 'hiç görülmedi': 'never seen', '🎤 BAS-KONUŞ (0)': '🎤 PUSH TO TALK (0)', 'Lobiye mesaj yaz, Enter ile gönder': 'Message the lobby, Enter to send', "Lobi sohbeti — mesaj yaz ya da [V] basılı tutup konuş.": 'Lobby chat — type a message or hold [V] to talk.',
   ' arkadaşlık isteğini kabul etti!': ' accepted your friend request!', ' oyuncusuna arkadaşlık isteği gönderildi': ': friend request sent', ' oyuncusuna katılma isteği gönderildi…': ': join request sent…', ' isteğini kabul etti — odaya giriliyor…': ' accepted — joining their room…',
   'Bu oyuncuya şu an ulaşılamadı — oyunu açıkken tekrar dene.': "Couldn't reach this player right now — try again while their game is open.", 'Arkadaşın şu an maçta.': 'Your friend is in a match right now.', 'Arkadaşın bir odada değil.': 'Your friend is not in a room.', 'İstek reddedildi.': 'Request declined.',
   'Arkadaş eklemek için çok oyunculu bir odada oyuncunun adının yanındaki': "To add a friend, in a multiplayer room press the button next to the player's name:", 'düğmesine bas. Arkadaşın bir odadaysa adına tıklayıp': '. If your friend is in a room, click their name and choose', 'diyebilirsin. Çevrimiçi görünmek için oyunun açık olması gerekir.': '. Your game must be open for you to appear online.',
@@ -3887,7 +3924,7 @@ Object.assign(EN_FRAG, {
   'İpucu: Bombayı A ya da B bölgesine kur, savunanlar imha etmeye çalışır': 'Tip: plant the bomb at site A or B; defenders try to defuse it',
   'İpucu: Mavi pedler seni havaya fırlatır': 'Tip: blue pads launch you into the air',
   "İpucu: AYARLAR'dan grafik kalitesini düşürüp oyunu akıcılaştırabilirsin": 'Tip: lower the graphics quality in SETTINGS for smoother play',
-  'İpucu: Z tuşuyla emote yapabilirsin': 'Tip: press Z to emote',
+  'İpucu: Z ile takımına ping at, ENTER ile yaz': 'Tip: Z pings for your team, ENTER opens chat',
   'KLASİK · 5v5 taktik bomba maçı': 'CLASSIC · 5v5 tactical bomb match', 'PARKUR · kılıçla engel yarışı (5 parkur)': 'PARKOUR · sword obstacle race (5 courses)', ' yarışçı': ' racers',
   'Kılıçla engel yarışı · 5 raunt, her raunt farklı uzun parkur · bitişe ilk varan raundu alır': 'Sword obstacle race · 5 rounds, a different long course every round · first to the finish wins the round',
   'Elinde yalnızca kılıç var: rakipleri it, barikatları kır, boşluklardan atla. Düşersen son kontrol noktasından devam edersin.': 'You only have a sword: push rivals, break barricades, jump over gaps. If you fall you continue from the last checkpoint.',
@@ -7356,7 +7393,7 @@ function newState(cfg) {
 const getP = id => (S && id !== null && id !== undefined) ? S.pmap[id] : null;
 function sideOf(team) { return ((team === 0) !== S.swapped) ? 'atk' : 'def'; }
 function teamOfSide(side) { return sideOf(0) === side ? 0 : 1; }
-function curW(p) { return p.slot === 3 ? 'sword' : (p.slot === 1 && p.primary) ? p.primary : (p.secondary || 'classic'); }
+function curW(p) { return p.slot === 3 ? 'sword' : p.slot === 4 ? 'nade' : (p.slot === 1 && p.primary) ? p.primary : (p.secondary || 'classic'); } // 4: elde bomba (03j)
 function blankInput() { return { mvx: 0, mvy: 0, ang: 0, pitch: 0, fire: false, fp: 0, alt: false, walk: false, crouch: false, use: false, mx: 0, my: 0, jc: 0 }; }
 
 function makePlayer(o) {
@@ -7368,7 +7405,7 @@ function makePlayer(o) {
     fireCD: 0, reloadT: 0, switchT: 0, bloom: 0, shotN: 0, lastShot: -9, pend: false, pendT: 0, lastFp: 0, scoped: false,
     ch: { q: 0, e: 0 }, ult: 0, st: {}, slowAmt: 0, zoneSlow: 1, zoneFire: 1, imp: null, posVer: 0,
     plantT: 0, defT: 0, hasBomb: false, kit: false, crouch: false, kills: 0, deaths: 0, dmg: 0, jz: 0, jvz: 0, lastJc: 0, rbT: 0, cards: [], tk: 0, reqT: 0,
-    input: blankInput(), rt: 0, netMv: 0, rebirth: null, ai: null, dotAcc: {}, roundBuys: {}, beamT: 0, hist: []
+    input: blankInput(), rt: 0, netMv: 0, rebirth: null, ai: null, dotAcc: {}, roundBuys: {}, beamT: 0, hist: [], gr: [0, 0, 0], gk: 0 // gr: bombalar (03j)
   };
   { const c = cosClean(o.cos); p.swt = c.sw; p.wsk = c.ws; p.csk = c.cs; p.kfx = c.kf; p.pcd = c.cd; p.ptl = c.tl; p.psp = c.sp; p.plv = c.lv; p.prk = c.rr; p.prq = c.rq; } // + dereceli puanı / kalan yerleştirme (02n) // kozmetik: kılıç seviyesi + skinler + öldürme efekti + kart / unvan / sprey (02l)
   if (p.ctrl === 'bot') p.ai = newAI(p);
@@ -7391,7 +7428,7 @@ function createGame(roster, cfg) {
 }
 function resetEconomy(p) {
   p.credits = 800; p.primary = null; p.secondary = 'classic'; p.armor = 0; p.ch = { q: 0, e: 0 }; p.kit = false;
-  p.ammo = { classic: { mag: 12, res: 36 } };
+  p.ammo = { classic: { mag: 12, res: 36 } }; nadeReset(p);
 }
 function refillAmmo(p) {
   for (const id of [p.primary, p.secondary]) if (id) { const w = WEAPONS[id]; p.ammo[id] = { mag: w.mag, res: w.res }; }
@@ -7417,7 +7454,7 @@ function startRound() {
   const order = { atk: shuffle(MAPDATA.spawns.atk.slice()), def: shuffle(MAPDATA.spawns.def.slice()) }, idx = { atk: 0, def: 0 };
   for (const p of S.players) {
     const side = sideOf(p.team);
-    if (!p.alive) { p.primary = null; p.secondary = 'classic'; p.armor = 0; p.kit = false; }
+    if (!p.alive) { p.primary = null; p.secondary = 'classic'; p.armor = 0; p.kit = false; nadeReset(p); }
     if (side !== 'def') p.kit = false;
     p.alive = true; p.hp = 100; p.st = {}; p.imp = null; p.plantT = 0; p.defT = 0; p.hasBomb = false; p.rebirth = null;
     p.scoped = false; p.reloadT = 0; p.switchT = 0; p.fireCD = 0; p.bloom = 0; p.zoneSlow = 1; p.zoneFire = 1; p.vx = 0; p.vy = 0;
@@ -7655,6 +7692,7 @@ function updateCombat(p, dt) {
   if (p.st.ovl > 0) { if (inp.fire && canAct(p) && !camNoPvp(p)) overloadBeam(p, dt); return; }
   if (CAMR && camNoPvp(p)) return; // kamera odası: ateş / kılıç yok (01e)
   if (inp.use || p.plantT > 0 || p.defT > 0 || p.rbT > 0 || !canAct(p) || S.phase === 'buy' || S.phase === 'over') return;
+  if (w.nade) { nadeCombat(p, inp); return; } // elde bomba: sol tık uzağa, sağ tık yakına (03j)
   if (w.melee) {
     const heavy = !!inp.alt && !inp.fire && !p.pend;
     if ((inp.fire || p.pend || heavy) && p.fireCD <= 0 && p.switchT <= 0) { swingSword(p, heavy); p.pend = false; }
@@ -7875,6 +7913,7 @@ function finishReload(p) {
 function switchSlot(p, s) {
   if (PKMAP) return; // parkur: yalnızca kılıç
   if (arMode() === 'gg' && s !== 3 && !(s === 1 ? p.primary : p.secondary)) return; // silah yarışı: yalnızca seviyedeki silah + kılıç
+  if (s === 4) { if (!arOn()) nadeEquip(p); return; } // bombalar: ele al / sonraki tür (03j)
   if (s === 1 && !p.primary) return;
   if (s !== 1 && s !== 2 && s !== 3) return;
   if (p.slot === s) return;
@@ -7908,7 +7947,7 @@ function damage(t, amt, att, src, hs, quiet, bp) {
   }
 }
 function killPlayer(t, att, src, hs) {
-  t.alive = false; t.hp = 0; t.deaths++; t.st = {}; t.plantT = 0; t.defT = 0; t.scoped = false; t.imp = null; t.vx = 0; t.vy = 0;
+  t.alive = false; t.hp = 0; t.deaths++; t.st = {}; t.plantT = 0; t.defT = 0; t.scoped = false; t.imp = null; t.vx = 0; t.vy = 0; t.gr = [0, 0, 0]; // bombalar gider (03j)
   t.ult = Math.min(AGENTS[t.agent].x.pts, t.ult + 1);
   if (att && att.team !== t.team) {
     att.kills++; att.credits = Math.min(MAX_CREDITS, att.credits + 200);
@@ -7979,6 +8018,8 @@ function buyItem(p, item) {
     if (p.armor >= a.val) return false;
     if (p.credits + refund < a.price) return false;
     p.credits += refund - a.price; p.armor = a.val; rb.armor = { price: a.price };
+  } else if (NADE_IX[item] !== undefined) { // bombalar (03j)
+    if (!nadeBuy(p, item)) return false;
   } else if (item === 'kit') {
     if (sideOf(p.team) !== 'def' || p.kit || p.credits < KIT_PRICE) return false;
     p.credits -= KIT_PRICE; p.kit = true;
@@ -9759,6 +9800,158 @@ function stOver() {
 }
 
 /* =====================================================================
+   03j · BOMBALAR (CS gibi): EL BOMBASI, FLAŞ, MOLOTOF
+   · Mağazadan (yalnızca satın alma evresinde, bomba modunda) alınır: el bombası ¤300 (1), flaş ¤200 (2), molotof ¤400 (1).
+     p.gr = [el bombası, flaş, molotof] adet, p.gk = elde seçili tür. Ölünce gider; sağ kalan sonraki raunda taşır;
+     taraf değişimi / uzatma ekonomisi sıfırlanınca gider.
+   · 4. yuva (tuş 4, kolda / telefonda SİLAH DEĞİŞTİR döngüsü): bombayı eline al, tekrar 4 → sonraki tür.
+     Sol tık / ATEŞ / R2 uzağa fırlatır, sağ tık / NİŞAN / L2 yakına yuvarlar; yukarı bakınca daha uzağa gider.
+   · Mermi 'nade' (04 PROJ): duvarlardan seker, yere düşünce yuvarlanıp yavaşlar, merdiven kapısından öbür kata geçer.
+     EL BOMBASI 1,6 sn sonra patlar (330 birim, en çok 98 hasar, duvar arkasına geçmez) · FLAŞ 1,4 sn sonra: onu gören
+     HERKESİ (takım arkadaşı ve atan da) bakış açısı ve mesafeye göre kör eder · MOLOTOF yere düşünce (en geç 2,2 sn) 7 sn
+     yanan ateş alanı ('molo'): içindekiler saniyede ~40 hasar alır. Takım hasarı oyunun dost ateşi ayarına uyar (ffOn).
+   · Botlar parası artınca ara sıra alır; son görülen rakibe / bölgeye ya da kurulu bombanın üstüne atar (nadeBotUse).
+   ===================================================================== */
+const NADES = [
+  { id: 'he', n: 'El Bombası', price: 300, max: 1, fuse: 1.6, col: [0.3, 0.4, 0.22] },
+  { id: 'fl', n: 'Flaş', price: 200, max: 2, fuse: 1.4, col: [0.78, 0.8, 0.84] },
+  { id: 'mo', n: 'Molotof', price: 400, max: 1, fuse: 2.2, col: [0.55, 0.32, 0.12] }
+];
+const NADE_IX = Object.assign(Object.create(null), { he: 0, fl: 1, mo: 2 });
+const NADE_HE_R = 330, NADE_HE_DMG = 98, NADE_FL_R = 1500, NADE_MO_R = 120, NADE_MO_DUR = 7, NADE_MO_DPS = 40;
+function nadeHas(p) { return !!(p && p.gr && (p.gr[0] > 0 || p.gr[1] > 0 || p.gr[2] > 0)); }
+function nadeCount(p) { return p && p.gr ? (p.gr[0] | 0) + (p.gr[1] | 0) + (p.gr[2] | 0) : 0; }
+/* elde seçili tür (yoksa sahip olunan ilki); hiç yoksa -1 */
+function nadeSel(p) {
+  if (!nadeHas(p)) return -1;
+  const g = p.gk | 0; if (p.gr[g] > 0) return g;
+  for (let i = 0; i < 3; i++) if (p.gr[i] > 0) { p.gk = i; return i; }
+  return -1;
+}
+function nadeReset(p) { p.gr = [0, 0, 0]; if (p.slot === 4) p.slot = p.primary ? 1 : 2; }
+/* satın alma (03 buyItem çağırır) */
+function nadeBuy(p, id) {
+  const k = NADE_IX[id], N = NADES[k];
+  if (!p.gr) p.gr = [0, 0, 0];
+  if (p.gr[k] >= N.max || p.credits < N.price) return false;
+  p.credits -= N.price; p.gr[k]++;
+  if (!(p.gr[p.gk | 0] > 0)) p.gk = k;
+  return true;
+}
+/* 4. yuva: ele al / sonraki tür */
+function nadeEquip(p) {
+  if (!nadeHas(p) || !p.alive) return false;
+  if (p.slot === 4) { for (let j = 1; j <= 3; j++) { const i = ((p.gk | 0) + j) % 3; if (p.gr[i] > 0) { p.gk = i; break; } } return true; }
+  nadeSel(p); p.slot = 4; p.switchT = 0.35; p.reloadT = 0; p.scoped = false; p.pend = false; // önceki atışın tıkı bombayı fırlatmasın
+  return true;
+}
+/* fırlat: strong = uzağa (sol tık), değilse yakına yuvarla (sağ tık) */
+function nadeThrow(p, strong, tgt) {
+  const k = nadeSel(p); if (k < 0) { if (p.slot === 4) p.slot = p.primary ? 1 : 2; return false; }
+  const a = tgt ? Math.atan2(tgt.y - p.y, tgt.x - p.x) : p.ang, pit = clamp(p.pitch || 0, -0.8, 0.9);
+  let fz = tgt ? clamp(dist(p.x, p.y, tgt.x, tgt.y), 120, 1150) : (strong ? 700 : 290) * (1 + 0.85 * clamp(pit + 0.08, -0.55, 0.8));
+  const sp = (strong || (tgt && fz > 380)) ? 820 : 430, ux = Math.cos(a), uy = Math.sin(a);
+  let sx = p.x + ux * (PR + 4), sy = p.y + uy * (PR + 4);
+  if (rayBlockAt(sx, sy)) { sx = p.x; sy = p.y; }
+  p.gr[k]--;
+  S.proj.push({ id: nid(), type: 'nade', owner: p.id, team: p.team, x: sx, y: sy, vx: ux * sp, vy: uy * sp, trav: 0, maxD: 1e9, bounces: 8, ghost: false,
+    life: NADES[k].fuse, r: 4, hit: {}, data: { k, fz: r1(fz), h0: r1(eyeOf(p) - 8) } });
+  p.fireCD = 0.55; p.lastThrow = S.time; p.pend = false;
+  if (p.st.invis) delete p.st.invis;
+  emit({ k: 'nt', id: p.id, g: k }); // fırlatma: el hareketi + ses
+  emitSnd('throw', p.x, p.y);
+  botsHear(p.x, p.y, p.team, 300);
+  if (p.slot === 4) { if (!nadeHas(p)) { p.slot = p.primary ? 1 : 2; p.switchT = 0.4; } else nadeSel(p); }
+  return true;
+}
+/* updateCombat: elde bomba varken (w.nade) */
+function nadeCombat(p, inp) {
+  const alt = !!inp.alt, altDn = alt && !p._nAlt; p._nAlt = alt;
+  if (!nadeHas(p)) { p.slot = p.primary ? 1 : 2; p.switchT = 0.3; return; }
+  if (p.fireCD > 0 || p.switchT > 0) return;
+  if (p.pend) nadeThrow(p, true);
+  else if (altDn) nadeThrow(p, false);
+}
+/* mermi: düşene kadar uçar, sonra yuvarlanıp yavaşlar · molotof yere düşünce tutuşur */
+function nadeSteer(pr, dt) {
+  const D = pr.data; if (!D) return;
+  if (pr.trav >= D.fz) {
+    if (D.k === 2) { pr.life = 0; return; }
+    if (!D.gd) { D.gd = 1; pr.vx *= 0.35; pr.vy *= 0.35; } // yere çarptı: hız düşer, kısa yuvarlanır
+    const f = Math.exp(-dt * 4.5); pr.vx *= f; pr.vy *= f;
+    if (pr.vx * pr.vx + pr.vy * pr.vy < 64) { pr.vx = 0; pr.vy = 0; }
+  }
+}
+function nadeLand(pr) {
+  const D = pr.data || {}, own = getP(pr.owner) || { id: pr.owner, team: pr.team };
+  if (D.k === 0) nadeHE(pr.x, pr.y, getP(pr.owner), pr.team);
+  else if (D.k === 1) nadeFlash(pr.x, pr.y);
+  else nadeFire(pr.x, pr.y, own);
+}
+/* EL BOMBASI: düşman her zaman, takım arkadaşı / atan dost ateşi açıksa */
+function nadeHE(x, y, att, team) {
+  const ff = ffOn();
+  for (const t of S.players) {
+    if (!t.alive || (t.team === team && !ff)) continue;
+    const ax = x + (FLR ? flShift(t.x, x) : 0), d = dist(t.x, t.y, ax, y);
+    if (d > NADE_HE_R || !losClear(x, y, t.x, t.y, true, 20, 40)) continue;
+    damage(t, NADE_HE_DMG * (1 - d / NADE_HE_R), att, 'he');
+  }
+  for (const dp of S.deps) if (dp.team !== team && dp.hp > 0 && inR(dp, x, y, NADE_HE_R)) damageDep(dp, NADE_HE_DMG);
+  emitFx({ t: 'boom', x: r1(x), y: r1(y), r: NADE_HE_R });
+  emitSnd('boom', x, y);
+  botsHear(x, y, team, 1600);
+}
+/* FLAŞ: patlamayı gören herkes (bakış açısı + mesafe), duman ve duvar keser */
+function nadeFlash(x, y) {
+  emitFx({ t: 'flash', x: r1(x), y: r1(y) });
+  emitSnd('flash', x, y);
+  for (const p of S.players) {
+    if (!p.alive) continue;
+    const ax = x + (FLR ? flShift(p.x, x) : 0), d = dist(p.x, p.y, ax, y);
+    if (d > NADE_FL_R || !losClear(p.x, p.y, x, y, false, eyeOf(p), 30)) continue;
+    const off = Math.abs(angDiff(p.ang, Math.atan2(y - p.y, ax - p.x))), far = clamp((d - 220) / (NADE_FL_R - 220), 0, 1);
+    const dur = off < 1.05 ? 3.4 * (1 - 0.72 * far) : off < 1.9 ? 1.6 * (1 - 0.7 * far) : d < 500 ? 0.45 : 0;
+    if (dur > 0.05) p.st.blind = Math.max(p.st.blind || 0, dur);
+  }
+}
+/* MOLOTOF: yere düşünce ateş alanı */
+function nadeFire(x, y, own) {
+  addArea('molo', { x, y }, { r: NADE_MO_R, dur: NADE_MO_DUR }, own);
+  emitSnd('fire', x, y);
+  botsHear(x, y, own ? own.team : -1, 700);
+}
+/* 04 updateZones: ateşin içindekiler (dost ateşi kapalıysa takım arkadaşı yanmaz) */
+function nadeFireTick(a, dt, own) {
+  const ff = ffOn();
+  for (const t of S.players) {
+    if (!t.alive || (t.team === a.team && !ff) || !inR(t, a.x, a.y, a.r + PR * 0.5)) continue;
+    if (FLR && (t.x < FLR.split) !== (a.x < FLR.split)) continue;
+    dot(t, NADE_MO_DPS, dt, own, 'molo'); t.zoneSlow = Math.min(t.zoneSlow, 0.8);
+  }
+}
+/* BOTLAR: satın alma (ekonomi iyiyse) */
+function nadeBotBuy(p) {
+  if (!p.gr) p.gr = [0, 0, 0];
+  const want = shuffle(['fl', 'he', 'mo', 'fl']).slice(0, p.credits >= 2400 ? 2 : 1);
+  for (const id of want) if (p.credits >= NADES[NADE_IX[id]].price + 500 && Math.random() < 0.65) nadeBuy(p, id);
+}
+/* BOTLAR: kullanım — son görülen rakibe molotof / el bombası, bölgeye girerken flaş, kurulu bombaya molotof */
+function nadeBotUse(p, ai, vis, lk, siteC, dSite, side, preplant) {
+  if (!nadeHas(p) || p.fireCD > 0 || S.time - (typeof p.lastThrow === 'number' ? p.lastThrow : -9) < 2.5 || p.slot === 4) return false;
+  const D2 = o => dist(p.x, p.y, o.x, o.y), sp = S.bomb;
+  // takım arkadaşını vurmasın / kör etmesin: hedefin yakınında arkadaş varsa atmaz (flaşta yalnızca insan arkadaşlar, geniş alan)
+  const safe = (k, o) => !S.players.some(q => q.alive && q !== p && q.team === p.team && (k === 1 ? !q.isBot && dist(q.x, q.y, o.x, o.y) < 800 : dist(q.x, q.y, o.x, o.y) < (k === 0 ? NADE_HE_R + 80 : NADE_MO_R + 100)));
+  const at = (k, o) => { if (!(p.gr[k] > 0) || !safe(k, o) || !losClear(p.x, p.y, o.x, o.y, true)) return false; p.gk = k; p.ang = Math.atan2(o.y - p.y, o.x - p.x); return nadeThrow(p, true, o); };
+  if (!vis && side === 'def' && sp.state === 'planted' && sp.defuser === null && S.players.some(e => e.alive && e.team !== p.team && dist(e.x, e.y, sp.x, sp.y) < 300) && D2(sp) > 200 && D2(sp) < 1100) {
+    if (at(2, sp) || at(0, sp)) return true;
+  }
+  if (!vis && lk && D2(lk) > 260 && D2(lk) < 1000 && Math.random() < 0.3) { if (at(2, lk) || at(0, lk) || (Math.random() < 0.5 && at(1, lk))) return true; }
+  if (!vis && side === 'atk' && preplant && siteC && dSite > 320 && dSite < 900 && !ai.used.nade && Math.random() < 0.45) { ai.used.nade = 1; if (at(1, siteC) || at(0, siteC)) return true; }
+  return false;
+}
+
+/* =====================================================================
    04 · AJAN YETENEKLERİ (10 ajan × Q / E / X)
         mermiler (projectile), alanlar (area), cihazlar (deployable),
         huzmeler (beam) ve bunların güncelleme mantığı
@@ -10022,6 +10215,7 @@ function useAbility(p, k, tgt) {
 
 /* ---------------- MERMİ TÜRLERİ ---------------- */
 const PROJ = {
+  nade: { steer: nadeSteer, land: nadeLand, damp: 0.5 }, // bombalar (03j): sekince yavaşlar
   flashball: { land(pr) { flashAt(pr.x, pr.y, pr.team); } },
   smokeorb: { land(pr) { addArea('smoke', pr, { r: 115, dur: 15 }, getP(pr.owner) || { id: pr.owner, team: pr.team }); emitSnd('smoke', pr.x, pr.y); } },
   poisonorb: { land(pr) { addArea('poison', pr, { r: 105, dur: 7 }, getP(pr.owner) || { id: pr.owner, team: pr.team }); emitSnd('poison', pr.x, pr.y); } },
@@ -10128,6 +10322,7 @@ function updateProjectiles(dt) {
           if (hx) pr.vx = -pr.vx;
           if (hy) pr.vy = -pr.vy;
           if (!hx && !hy) { pr.vx = -pr.vx; pr.vy = -pr.vy; }
+          if (PT.damp) { pr.vx *= PT.damp; pr.vy *= PT.damp; }
           continue;
         }
         done = true; break;
@@ -10182,6 +10377,7 @@ function updateZones(dt) {
       case 'deaf':
         for (const t of enemiesIn(a.team, a.x, a.y, a.r)) t.st.deaf = Math.max(t.st.deaf || 0, 2);
         break;
+      case 'molo': nadeFireTick(a, dt, own); break; // molotof ateşi (03j)
       case 'sonar':
         a.data.next -= dt;
         if (a.data.next <= 0 && a.data.pulses > 0) {
@@ -10391,7 +10587,7 @@ function perceive(p, ai, D, dt) {
   for (const e of S.players) {
     if (e.team === p.team || !e.alive) continue;
     const d = dist(p.x, p.y, e.x, e.y);
-    const vis = !blind && canSee(p, e);
+    const vis = !blind && canSee(p, e) && todBotSees(p, e, d); // gece: uzaktakini lamba / namlu ışığıyla görür (07o)
     if (vis) { if (d < bd) { bd = d; best = e; } S.known[p.team][e.id] = { x: e.x, y: e.y, t: S.time }; }
     else if (e.st.reveal > 0) {
       S.known[p.team][e.id] = { x: e.x, y: e.y, t: S.time };
@@ -10415,6 +10611,7 @@ function perceive(p, ai, D, dt) {
 
 function botThink(p, ai, D) {
   const vis = ai.visNow;
+  if (p.slot === 4) { p.slot = p.primary ? 1 : 2; p.switchT = 0.3; } // bot bombayı elde tutmaz (oyuncudan devraldıysa): hızlı atar (03j)
   if (S.time >= ai.nextAbil) { ai.nextAbil = S.time + rand(0.7, 2.2) / D.abil; botAbilities(p, ai, D); }
   const wid = curW(p), w = WEAPONS[wid], am = p.ammo[wid];
   if (!vis && am && am.mag < w.mag * 0.45 && am.res > 0 && p.reloadT <= 0 && !(S.time - ai.lastSeen < 1.2)) startReload(p);
@@ -10748,6 +10945,7 @@ function botBuy(p, dt) {
     let guard = 0;
     while (p.ch[k] < ag[k].max && p.credits >= ag[k].cost && guard++ < 4) { if (!buyItem(p, k)) break; }
   }
+  if (!pistol && p.credits >= 700) nadeBotBuy(p); // bombalar (03j)
 }
 
 /* ---------- AJAN BAZLI YETENEK KULLANIMI ---------- */
@@ -10766,6 +10964,7 @@ function botAbilities(p, ai) {
   const tgt = vis || lk;
   const preplant = sp.state !== 'planted';
   const faceTo = o => { p.ang = Math.atan2(o.y - p.y, o.x - p.x); };
+  if (nadeBotUse(p, ai, vis, lk, siteC, dSite, side, preplant)) return; // bombalar (03j)
   switch (p.agent) {
     case 'vex':
       if (ready && tgt && D2(tgt) < 1700) { U('x', tgt); return; }
@@ -11472,6 +11671,7 @@ function buildRoster(humans, cfg) {
 function launchGame(roster, cfg) {
   G.mode = NET.mode === 'host' ? 'host' : 'sp';
   if (NET.mode === 'host') cfg.mid = rjNewId(10); else delete cfg.mid; // maç kimliği: yeniden katılma anahtarları bu maça bağlı (06f)
+  cfg.tod = todRoll(cfg); // gündüz / gece (07o): start ile herkese gider
   G.cfg = cfg; NET.roster = NET.mode === 'host' ? roster : null; // geç gelen izleyiciye gönderilir (06d)
   createGame(roster, cfg);
   for (const id in (NET.vs || {})) if (S.pmap[id]) { S.pmap[id].vm = NET.vs[id].vm; S.pmap[id].vt = NET.vs[id].vt; }
@@ -11488,7 +11688,7 @@ function snapP(p) {
     ammo: p.ammo, ch: p.ch, ult: p.ult, st, slowAmt: p.slowAmt, zoneSlow: r2(p.zoneSlow), zoneFire: r2(p.zoneFire), hasBomb: p.hasBomb, kit: p.kit ? 1 : 0,
     plantT: r2(p.plantT), defT: r2(p.defT), crouch: p.crouch, kills: p.kills, deaths: p.deaths, dmg: Math.round(p.dmg), posVer: p.posVer, reloadT: r2(p.reloadT),
     switchT: r2(p.switchT), bloom: Math.round(p.bloom * 1000) / 1000, scoped: p.scoped, spd: Math.round(p.spd), shotN: p.shotN, jz: r1(p.jz || 0), rbT: r2(p.rbT || 0), tk: p.tk || 0, vm: p.vm ? 1 : 0, vt: p.vt ? 1 : 0, mu: p.mu ? 1 : 0,
-    gl: p.ggL | 0, rsp: r1(p.respawnAt || 0), prot: r1(p.prot || 0), pill: p.pill || '', modSpd: p.modSpd || 0,
+    gl: p.ggL | 0, rsp: r1(p.respawnAt || 0), prot: r1(p.prot || 0), pill: p.pill || '', modSpd: p.modSpd || 0, gr: p.gr || [0, 0, 0], gk: p.gk | 0, // bombalar (03j)
     pkCp: p.pkCp | 0, pkW: p.pkW | 0, pkP: r2(p.pkP || 0), pkF: p.pkF || 0, pkSum: r2(p.pkSum || 0), pkT: r1(p.pkT || 0)
   };
 }
@@ -11496,7 +11696,8 @@ function makeSnapshot() {
   return {
     tm: r2(S.time), ph: S.phase, pt: r2(S.phaseT), rd: S.round, ff: ffOn() ? 1 : 0, sc: S.score, sw: S.swapped ? 1 : 0, mw: S.matchWinner, res: S.lastResult,
     pl: S.players.map(snapP),
-    pj: S.proj.map(pr => ({ id: pr.id, type: pr.type, x: r1(pr.x), y: r1(pr.y), vx: r1(pr.vx), vy: r1(pr.vy), team: pr.team, r: pr.r, trav: r1(pr.trav), maxD: r1(pr.maxD), gh: pr.ghost ? 1 : 0 })),
+    pj: S.proj.map(pr => { const o = { id: pr.id, type: pr.type, x: r1(pr.x), y: r1(pr.y), vx: r1(pr.vx), vy: r1(pr.vy), team: pr.team, r: pr.r, trav: r1(pr.trav), maxD: r1(pr.maxD), gh: pr.ghost ? 1 : 0 };
+      if (pr.type === 'nade') { o.k = pr.data.k; o.fz = pr.data.fz; o.h0 = pr.data.h0; o.fu = r2(pr.life); o.ow = pr.owner; } return o; }), // bomba: tür, düşme mesafesi, fünye (03j)
     ar: S.areas.map(a => ({ id: a.id, type: a.type, x: r1(a.x), y: r1(a.y), r: a.r, t: r2(a.t), dur: a.dur, team: a.team, owner: a.owner, pts: a.pts, pr: a.pr })),
     dp: S.deps.map(d => ({ id: d.id, type: d.type, x: r1(d.x), y: r1(d.y), team: d.team, owner: d.owner, hp: Math.ceil(d.hp || 0), hr: d.hr, ang: r2(d.ang || 0), aim: r2(d.aim || 0), arm: r2(d.arm || 0), trig: r2(d.trig || 0), wind: r2(d.wind || 0), r: d.r || 0 })),
     bm: S.beams.map(b => ({ id: b.id, type: b.type, x1: b.x1, y1: b.y1, x2: b.x2, y2: b.y2, w: b.w, wind: r2(b.wind), shots: b.shots, team: b.team })),
@@ -13048,7 +13249,8 @@ function mgTakeMatch(M, B) {
   idMax(S.proj); idMax(S.areas); idMax(S.deps); idMax(S.beams); idMax(S.twalls); idMax(S.cards); idMax(S.orbs); idMax(S.npcs);
   S.nid = mx + 1;
   S.proj = (S.proj || []).filter(pr => PROJ[pr.type]);
-  for (const pr of S.proj) { const v = Math.hypot(pr.vx, pr.vy) || 1; pr.ghost = !!pr.gh; pr.owner = pr.owner || null; pr.bounces = pr.bounces | 0; pr.hit = {}; pr.data = pr.data || {}; pr.life = clamp(((pr.maxD || 0) - (pr.trav || 0)) / v + 0.3, 0.2, 6); }
+  for (const pr of S.proj) { const v = Math.hypot(pr.vx, pr.vy) || 1; pr.ghost = !!pr.gh; pr.owner = pr.owner || null; pr.bounces = pr.bounces | 0; pr.hit = {}; pr.data = pr.data || {}; pr.life = clamp(((pr.maxD || 0) - (pr.trav || 0)) / v + 0.3, 0.2, 6);
+    if (pr.type === 'nade') { pr.data = { k: pr.k | 0, fz: pr.fz || 0, h0: pr.h0 || 56 }; pr.life = Math.max(0.05, pr.fu || 0.5); pr.bounces = 8; pr.owner = pr.ow || null; } } // bomba: fünye kaldığı yerden (03j)
   for (const a of S.areas || []) if (!a.data) a.data = a.type === 'sonar' ? { pulses: 0, next: 9 } : {};
   for (const dp of S.deps || []) { if (dp.type === 'turret') { dp.cd = 0; dp.range = dp.range || 660; } }
   for (const bm of S.beams || []) { if (bm.type === 'orbital') { bm.gap = bm.gap || 0.45; bm.next = bm.next || 0; bm.flash = 0; } }
@@ -13293,9 +13495,10 @@ try { _EN_RE = null; _EN_CACHE.clear(); } catch (e) { }
 const GLX = {
   gl: null, cv: null, ok: false, L: {}, meshes: {}, tex: {}, oq: [], tq: [], pool: [], pn: 0,
   vp: new Float32Array(16), proj: new Float32Array(16), view: new Float32Array(16), projVM: new Float32Array(16),
-  cam: [0, 0, 0], fogCol: [0.05, 0.08, 0.12], fog: [900, 3400], light: [0.36, 0.88, 0.3], ad: [0.48, 0.72, 0], lc: [1, 1, 1], dpr: 1, fovY: 1.2, prim: {}
+  cam: [0, 0, 0], fogCol: [0.05, 0.08, 0.12], fog: [900, 3400], light: [0.36, 0.88, 0.3], ad: [0.48, 0.72, 0], lc: [1, 1, 1], dpr: 1, fovY: 1.2, prim: {},
+  hl: [0, 0, 0, 0], hd: [1, 0, 0, 0.88] // kafa lambası (07o): konum + güç (w = 0: kapalı), yön + koni kosinüsü
 };
-const ZERO3 = [0, 0, 0];
+const ZERO3 = [0, 0, 0], ZERO4 = [0, 0, 0, 0];
 const VS_SRC = `attribute vec3 aP; attribute vec3 aN; attribute vec3 aC; attribute vec2 aT;
 uniform mat4 uVP; uniform mat4 uM; uniform mat3 uR; uniform vec3 uCam;
 varying vec3 vN; varying vec3 vC; varying vec2 vT; varying vec3 vP;
@@ -13306,7 +13509,7 @@ precision highp float;
 precision mediump float;
 #endif
 varying vec3 vN; varying vec3 vC; varying vec2 vT; varying vec3 vP;
-uniform vec3 uCam; uniform vec4 uCol; uniform vec3 uEm; uniform float uLit; uniform float uCut; uniform float uTE; uniform vec2 uTO; uniform sampler2D uTex; uniform sampler2D uDet; uniform float uDetS; uniform vec2 uDetO; uniform vec3 uFogC; uniform vec2 uFog; uniform vec3 uL; uniform vec3 uAD; uniform vec3 uLC;
+uniform vec3 uCam; uniform vec4 uCol; uniform vec3 uEm; uniform float uLit; uniform float uCut; uniform float uTE; uniform vec2 uTO; uniform sampler2D uTex; uniform sampler2D uDet; uniform float uDetS; uniform vec2 uDetO; uniform vec3 uFogC; uniform vec2 uFog; uniform vec3 uL; uniform vec3 uAD; uniform vec3 uLC; uniform vec4 uHL; uniform vec4 uHD;
 void main(){
   vec4 tx = texture2D(uTex, vT + uTO); // uTO: akan desen
   if (tx.a < uCut) discard; // saydam resimli NPC'ler (kesme)
@@ -13315,6 +13518,11 @@ void main(){
   vec3 base = vC * uCol.rgb * tx.rgb;
   float d = max(dot(normalize(vN), uL), 0.0);
   vec3 c = mix(base, base * (uAD.x + uAD.y * d) * uLC, uLit) + uEm + base * uTE; // uTE: desenin parlak yerleri ışık verir
+  if (uHL.w > 0.0) { // GECE: kafa lambası (07o) — yalnızca önündeki koni, mesafeyle söner
+    vec3 lv = vP - uHL.xyz; float dl = max(length(lv), 0.001); vec3 ld = lv / dl;
+    float sp = smoothstep(uHD.w, uHD.w + 0.07, dot(ld, uHD.xyz)), at = clamp(1.0 - dl / 980.0, 0.0, 1.0);
+    c += base * (uHL.w * sp * at * at * mix(0.5, 1.0, max(dot(normalize(vN), -ld), 0.0)) * uLit) * vec3(1.0, 0.95, 0.84);
+  }
   float f = clamp((vD - uFog.x) / (uFog.y - uFog.x), 0.0, 1.0);
   gl_FragColor = vec4(mix(c, uFogC, f), uCol.a * tx.a);
 }`;
@@ -13367,10 +13575,10 @@ function glInit(canvas) {
   gl.linkProgram(pr);
   if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(pr));
   gl.useProgram(pr);
-  for (const u of ['uVP', 'uM', 'uR', 'uCam', 'uCol', 'uEm', 'uLit', 'uCut', 'uTE', 'uTO', 'uTex', 'uDet', 'uDetS', 'uDetO', 'uFogC', 'uFog', 'uL', 'uAD', 'uLC']) GLX.L[u] = gl.getUniformLocation(pr, u);
+  for (const u of ['uVP', 'uM', 'uR', 'uCam', 'uCol', 'uEm', 'uLit', 'uCut', 'uTE', 'uTO', 'uTex', 'uDet', 'uDetS', 'uDetO', 'uFogC', 'uFog', 'uL', 'uAD', 'uLC', 'uHL', 'uHD']) GLX.L[u] = gl.getUniformLocation(pr, u);
   for (let i = 0; i < 4; i++) gl.enableVertexAttribArray(i);
   gl.enable(gl.DEPTH_TEST); gl.disable(gl.CULL_FACE);
-  gl.uniform1i(GLX.L.uTex, 0); gl.uniform1i(GLX.L.uDet, 1); gl.uniform1f(GLX.L.uDetS, 0); gl.uniform1f(GLX.L.uCut, 0); gl.uniform1f(GLX.L.uTE, 0); gl.uniform2fv(GLX.L.uTO, [0, 0]);
+  gl.uniform4fv(GLX.L.uHL, [0, 0, 0, 0]); gl.uniform4fv(GLX.L.uHD, [1, 0, 0, 0.88]); gl.uniform1i(GLX.L.uTex, 0); gl.uniform1i(GLX.L.uDet, 1); gl.uniform1f(GLX.L.uDetS, 0); gl.uniform1f(GLX.L.uCut, 0); gl.uniform1f(GLX.L.uTE, 0); gl.uniform2fv(GLX.L.uTO, [0, 0]);
   GLX.aniso = gl.getExtension('EXT_texture_filter_anisotropic') || gl.getExtension('WEBKIT_EXT_texture_filter_anisotropic');
   buildPrimitives();
   loadTexPack();
@@ -13857,6 +14065,7 @@ function glFlush() {
   const gl = GLX.gl, L = GLX.L;
   gl.uniformMatrix4fv(L.uVP, false, GLX.vp); gl.uniform3fv(L.uCam, GLX.cam);
   gl.uniform3fv(L.uFogC, GLX.fogCol); gl.uniform3fv(L.uL, GLX.light); gl.uniform3fv(L.uAD, GLX.ad); gl.uniform3fv(L.uLC, GLX.lc);
+  gl.uniform4fv(L.uHL, GLX.hl); gl.uniform4fv(L.uHD, GLX.hd); // kafa lambası (gece, 07o)
   // önce opak dünya (önden arkaya yakın sıra: duvar/zemin), SONRA gökyüzü yalnızca boş kalan piksellere
   // (derinlik testiyle) — ekranın büyük kısmında gökyüzü boşuna boyanmaz
   gl.uniform2fv(L.uFog, GLX.fog);
@@ -13883,7 +14092,8 @@ function glFlushViewmodel(aspect) {
   gl.clear(gl.DEPTH_BUFFER_BIT);
   m4Persp(GLX.projVM, 1.05, aspect, 0.5, 400);
   gl.uniformMatrix4fv(L.uVP, false, GLX.projVM); gl.uniform3fv(L.uCam, ZERO3); gl.uniform2fv(L.uFog, [5000, 6000]);
-  gl.uniform3fv(L.uL, [0.3, 0.8, 0.5]); gl.uniform3fv(L.uAD, [0.5, 0.7, 0]); gl.uniform3fv(L.uLC, [1, 1, 1]);
+  gl.uniform3fv(L.uL, [0.3, 0.8, 0.5]); gl.uniform3fv(L.uAD, GLX.hl[3] > 0 ? [0.4, 0.5, 0] : [0.5, 0.7, 0]); gl.uniform3fv(L.uLC, GLX.hl[3] > 0 ? [0.86, 0.88, 0.96] : [1, 1, 1]); // gece: elindeki silah biraz loş
+  gl.uniform4fv(L.uHL, ZERO4);
   for (const it of GLX.oq) if (it.vm) glDrawItem(it);
   gl.enable(gl.BLEND); gl.depthMask(false); gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
   for (const it of GLX.tq) if (it.vm) glDrawItem(it);
@@ -14208,9 +14418,10 @@ function onMapLoaded() {
   }
   if (typeof buildMinimap === 'function' && typeof ctx !== 'undefined' && ctx) buildMinimap();
 }
-/* Gökyüzü kubbesi: renk geçişi + güneş/ay + bulutlar + yıldızlar tek mesh */
-function buildSkyMesh() {
-  const th = THEME, top = hexRGB(th.sky[0]), hor = hexRGB(th.sky[1]), src = GLX.prim.sphere, g = GB();
+/* Gökyüzü kubbesi: renk geçişi + güneş/ay + bulutlar + yıldızlar tek mesh — gündüz ('sky') ve gece ('skyN') ayrı (07o) */
+function buildSkyMesh() { buildSkyMeshFor(todDayOf(THEME), 'sky'); buildSkyMeshFor(todNightOf(THEME), 'skyN'); }
+function buildSkyMeshFor(th, name) {
+  const top = hexRGB(th.sky[0]), hor = hexRGB(th.sky[1]), src = GLX.prim.sphere, g = GB();
   const R = mulberry(strHash(mapDef().id + 'sky'));
   for (let i = 0; i < src.length; i += 11) {
     const y = src[i + 1] * 2, t = Math.pow(clamp(y, 0, 1), 0.55), k = y < 0 ? 0.85 : 1;
@@ -14228,12 +14439,13 @@ function buildSkyMesh() {
     for (let k = -2; k <= 2; k++) gAppend(g, 'sphere', x, y + k * s * 0.3, z, 0, s * 1.004 * Math.sqrt(1 - Math.pow(k * 0.3, 2)), s * 0.08, s * 1.004 * Math.sqrt(1 - Math.pow(k * 0.3, 2)), k % 2 ? P.col2 : P.col.map(v => v * 0.92));
     if (P.ring) gAppend(g, 'sphere', x, y, z, 0.4, s * 1.9, s * 0.03, s * 1.9, P.ring);
   }
-  if (th.sun) { const d = th.sun.dir, l = Math.hypot(d[0], d[1], d[2]); gAppend(g, 'sphere', d[0] / l * 0.46, d[1] / l * 0.46, d[2] / l * 0.46, 0, th.sun.size / 900, th.sun.size / 900, th.sun.size / 900, [1.6, 1.5, 1.2]); }
+  if (th.sun) { const d = th.sun.dir, l = Math.hypot(d[0], d[1], d[2]), c = th.sun.col || [1, 0.97, 0.85]; gAppend(g, 'sphere', d[0] / l * 0.46, d[1] / l * 0.46, d[2] / l * 0.46, 0, th.sun.size / 900, th.sun.size / 900, th.sun.size / 900, [1.6 * c[0], 1.55 * c[1], 1.45 * c[2]]); }
+  const cc = th.cloudCol || [1.05, 1.05, 1.08];
   for (let i = 0; i < (th.clouds || 0); i++) {
     const az = R() * TAU, el = 0.12 + R() * 0.35, p = dirPt(az, el, 0.44);
-    for (let k = 0; k < 4; k++) gAppend(g, 'sphMd', p[0] + (R() - 0.5) * 0.06, p[1] + (R() - 0.5) * 0.01, p[2] + (R() - 0.5) * 0.06, az, 0.05 + R() * 0.05, 0.015 + R() * 0.01, 0.05 + R() * 0.04, [1.05, 1.05, 1.08]);
+    for (let k = 0; k < 4; k++) gAppend(g, 'sphMd', p[0] + (R() - 0.5) * 0.06, p[1] + (R() - 0.5) * 0.01, p[2] + (R() - 0.5) * 0.06, az, 0.05 + R() * 0.05, 0.015 + R() * 0.01, 0.05 + R() * 0.04, cc);
   }
-  mkMesh('sky', g);
+  mkMesh(name, g);
 }
 /* Duvar karolarının zemine uzaklığı (dekor yerleşimi için) */
 function wallDepthField() {
@@ -14384,6 +14596,7 @@ const GUNC = {};
 for (const k in GUNM) GUNC[k] = GUNM[k].map(p => [p[0], p[1], hexRGB(p[2])]);
 /* Silahı dünyada çiz: konum (x,h,z), yön (a,pitch), ölçek */
 function drawGun(wid, x, h, z, a, pitch, sc, o, owner, t) {
+  if (wid === 'nade') { nadeHandDraw(owner, x, h, z, a, o, t); return null; } // elde bomba (07p)
   if (MDL.ready || mdlInit()) { // 3B silah modeli
     const R = rotMat(a, pitch, 0, new Array(9));
     drawGunModel(wid, x, h, z, R, sc, o && o.alpha !== undefined ? null : o, gunColsFor(wid, owner, t), o && o.alpha !== undefined ? o.alpha : 1);
@@ -14571,6 +14784,7 @@ function drawCharacter(p, rel, alpha, xray, t) {
     if (prog > 0) Q('ring', p.x, 2, p.y, 0, 0, 40 + prog * 30, 1, 40 + prog * 30, [0.96, 0.77, 0.32, 0.9], { add: true, lit: 0 });
     // sırtta taşınan C4
     if (p.hasBomb) { const bo = xf(R, -10.5, 36 + dy + lift, 0); drawC4(p.x + bo[0], bo[1], p.y + bo[2], A, Math.PI / 2, 0.8, 'carried', t, alpha); }
+    if (TOD.night) todLamp(p, A, (cr ? P_TOP_C : P_TOP) + lift, alpha, R); // GECE: kafa lambası + huzme (07o)
   }
 }
 function drawCorpse(c, ally) {
@@ -14610,6 +14824,7 @@ function drawViewmodel(p, dt, t) {
     return;
   }
   if (wid === 'sword') { drawSwordVM(p, dt, t, gx, gy, gz, ag, vm); return; }
+  if (wid === 'nade') { drawNadeVM(p, dt, t, gx, gy, gz, ag); return; } // elde bomba (07p)
   const a = -Math.PI / 2 - 0.09 + (ins ? ins.ya : 0), pitch = 0.03 + VM.kick * 0.2 - rl * 0.5 + (ins ? ins.pa : 0);
   const R = rotMat(a, pitch, rl * 0.6 + (ins ? ins.ra : 0), new Array(9));
   if (MDL.ready || mdlInit()) { drawViewmodelModel(p, t, wid, R, gx, gy, gz, ag); return; }
@@ -14721,6 +14936,7 @@ function drawSwordVM(p, dt, t, gx, gy, gz, ag, vm) {
 }
 /* ---------- dinamik dünya nesneleri ---------- */
 function projHeight(pr) {
+  if (pr.type === 'nade') return nadeHeight(pr); // bomba: yay çizerek düşer (07p)
   if (pr.type === 'blade') return 46;
   if (pr.type === 'wolf') return 12;
   if (pr.type === 'wave') return 6;
@@ -14848,6 +15064,7 @@ function drawWorldDynamic(v, me, t) {
     const a = Math.atan2(pr.vy, pr.vx), h = projHeight(pr);
     const glow = (c, r) => { Q('sphere', pr.x, h, pr.y, 0, 0, r, r, r, c, { lit: 0, em: [c[0] * 0.8, c[1] * 0.8, c[2] * 0.8] }); Q('sphere', pr.x, h, pr.y, 0, 0, r * 2.4, r * 2.4, r * 2.4, [c[0], c[1], c[2], 0.25], { add: true, lit: 0 }); };
     switch (pr.type) {
+      case 'nade': nadeProjDraw(pr, t); break; // bombalar (07p)
       case 'flashball': glow([1, 0.75, 0.4, 1], 10); break;
       case 'smokeorb': glow([0.55, 0.55, 1, 1], 11); break;
       case 'poisonorb': glow([0.45, 0.85, 0.35, 1], 9); break;
@@ -14901,6 +15118,7 @@ function drawWorldDynamic(v, me, t) {
         Q('sphere', a.x, 40, a.y, -t * 0.15, 0, r * 1.07, r * 1.1, r * 1.07, [0.36, 0.38, 0.56, 0.3 * f], { lit: 0 });
         break;
       }
+      case 'molo': nadeMoloDraw(a, t, f); break; // molotof ateşi (07p)
       case 'firewall':
         for (const p of a.pts) {
           const fl = 0.85 + 0.2 * Math.sin(t * 22 + p[0] * 0.1);
@@ -15099,9 +15317,9 @@ function render3D(dt, me, v) {
   GLX.flx = !!FLR;
   // GÖRÜŞ AÇISI (08g); sinematik ve menü varsayılan açıda
   const fovY = cc || !S ? clamp(2 * Math.atan(Math.tan((scoped ? 32 : fovDef()) * Math.PI / 360) / asp), 0.35, 1.45) : camFovY(asp, scoped);
-  // sis: yakın görüş / karanlık örtü
-  const fogK = 1 + 0.8 * (MS - 1);
-  let fogFar = THEME.fog[1] * fogK * (cc ? 1.7 : 1), fogNear = THEME.fog[0] * fogK * (cc ? 1.7 : 1), fc = hexRGB(THEME.fogCol);
+  // sis: yakın görüş / karanlık örtü · gündüz / gece (07o): ışık, sis, gökyüzü bu maçın zamanına göre
+  const TV = todFrame(), fogK = 1 + 0.8 * (MS - 1);
+  let fogFar = TV.fog[1] * fogK * (cc ? 1.7 : 1), fogNear = TV.fog[0] * fogK * (cc ? 1.7 : 1), fc = hexRGB(TV.fogCol);
   if (S && v && v.alive && !cc) {
     if (v.st.near > 0) { fogNear = 30; fogFar = 210; fc = [0.02, 0.02, 0.04]; }
     else if (v.st.shroud > 0) { fogNear = 40; fogFar = 260; fc = [0.01, 0.01, 0.02]; }
@@ -15110,7 +15328,13 @@ function render3D(dt, me, v) {
   glBeginFrame(fc);
   glSetCamera(ex, ey, ez, yaw, pitch, fovY, asp);
   const I3 = [1, 0, 0, 0, 1, 0, 0, 0, 1];
-  if (!(S && v && v.alive && (v.st.near > 0 || v.st.shroud > 0))) { const sr = 7500 * MS * 0.9; QR('sky', ex, ey, ez, I3, sr, sr, sr, COL.white, { lit: 0, sky: true }); } // görüş uzaklığının hemen içinde: her şeyin arkasında kalır
+  if (!(S && v && v.alive && (v.st.near > 0 || v.st.shroud > 0))) { // görüş uzaklığının hemen içinde: her şeyin arkasında kalır
+    const sr = 7500 * MS * 0.9; QR(TOD.night ? 'skyN' : 'sky', ex, ey, ez, I3, sr, sr, sr, COL.white, { lit: 0, sky: true });
+  }
+  if (TOD.night) { // GECE: kafa lambası — izlenen oyuncunun başından baktığı yöne (3. şahısta da), yoksa kameradan
+    if (S && v && v.alive && !cc && !v.fc) { const lh = eyeOf(v), sh = FLR && v.x < FLR.split; todLampSet(v.x + (sh ? FLR.off : 0), lh + (sh ? FLR.fl : 0), v.y, v === me ? LOOK.yaw : v.ang, v === me ? LOOK.pitch : (v.pitch || 0)); }
+    else todLampSet(ex, ey, ez, yaw, pitch);
+  } else if (S && !cc) todSunGlare(TV, v, ex, ey, ez, yaw, pitch, dt); // GÜNDÜZ: güneşe bakınca hafif parlama (HUD)
   QR('floor', 0, 0, 0, I3, 1, 1, 1, COL.floor, { tex: GLX.tex.floor, det: SETTINGS.gfx === 'low' ? null : GLX.tex.det, detS: THEME.pack && THEME.pack.detS || 1 / 160 });
   QR('walls', 0, 0, 0, I3, 1, 1, 1, COL.wall, { tex: GLX.tex.wall });
   if (THEME.trim) { const tr = THEME.trim; QR('trim', 0, 0, 0, I3, 1, 1, 1, [tr[0], tr[1], tr[2], 1], { lit: 0, em: [tr[0] * 0.25, tr[1] * 0.25, tr[2] * 0.25] }); }
@@ -15166,7 +15390,7 @@ const UI = { overlay: false, buyOpen: false, pauseOpen: false, board: false, scr
 const KEYS = {}, MOUSE = { x: 640, y: 360, down: false, right: false, fp: 0 };
 const LOOK = { yaw: 0, pitch: 0 };
 const FONT = '"Bahnschrift","DIN Alternate","Arial Narrow","Roboto Condensed","Segoe UI",Arial,sans-serif';
-const SRC_NAMES = { npc: 'NPC', pill: 'Pill', mod: 'Mod', sword: 'Kılıç', blade: 'Karanlık Kesik', fire: 'Ateş Duvarı', poison: 'Zehir Sisi', mine: 'Tuzak Mayını', turret: 'Mini Taret', shock: 'Şok Oku', orbital: 'Yörünge Lazeri', quake: 'Sarsıntı Dalgası', rift: 'Tektonik Yarık', chain: 'Zincir Yük', overload: 'Aşırı Yük', wolf: 'Gölge Kurdu', bomb: 'BOMBA', nightmare: 'Kabus Alanı', tcollapse: 'Zaman Çöküşü', railgun: 'Railgun' };
+const SRC_NAMES = { npc: 'NPC', pill: 'Pill', mod: 'Mod', sword: 'Kılıç', blade: 'Karanlık Kesik', fire: 'Ateş Duvarı', poison: 'Zehir Sisi', mine: 'Tuzak Mayını', turret: 'Mini Taret', shock: 'Şok Oku', orbital: 'Yörünge Lazeri', quake: 'Sarsıntı Dalgası', rift: 'Tektonik Yarık', chain: 'Zincir Yük', overload: 'Aşırı Yük', wolf: 'Gölge Kurdu', bomb: 'BOMBA', nightmare: 'Kabus Alanı', tcollapse: 'Zaman Çöküşü', railgun: 'Railgun', he: 'El Bombası', molo: 'Molotof' };
 const REASONS = { elim: 'Rakip takım elendi', time: 'Süre doldu', bomb: 'Bomba patladı', defuse: 'Bomba imha edildi', arena: '' };
 
 function initRender() {
@@ -15282,6 +15506,7 @@ function handleEvent(ev) {
       if (ev.a === G.myId) { UIS.hit = 0.22; UIS.hitHs = false; AU.play('hit'); UIS.dmgNums.push({ x: ev.x, y: ev.y, txt: String(ev.d), c: '#d7b3ff', t: 0.8, ox: rand(-14, 14) }); }
       addFx({ type: 'impact', x: ev.x, y: ev.y, h: 60, t: 0.2, dur: 0.2 });
       break;
+    case 'nt': { const vw = viewer(); if (vw && ev.id === vw.id) VM.nthrow = 1; break; } // bomba fırlatma (07p)
     case 'sw': {
       const sp = S.pmap[ev.id];
       if (sp) sp._sw = 0.32;
@@ -15693,13 +15918,14 @@ function drawBottom(me) {
   // silah
   const wid = curW(me), w = WEAPONS[wid], am = me.ammo[wid] || { mag: 0, res: 0 };
   panel(W - 238, by, 220, 62);
-  txt(w.name.toUpperCase(), W - 30, by + 14, 13, PAL.dim, 'right');
+  txt(w.nade ? nadeHudName(me) : w.name.toUpperCase(), W - 30, by + 14, 13, PAL.dim, 'right');
   if (me.st.ovl > 0) txt('⚡ IŞIN', W - 30, by + 38, 30, '#f7f35a', 'right');
+  else if (w.nade) { txt('×' + (me.gr ? me.gr[nadeSelView(me)] | 0 : 0), W - 30, by + 38, 30, PAL.white, 'right'); if (!IS_TOUCH && !padOn()) { txt('SOL TIK: AT', W - 226, by + 31, 10, PAL.dim); txt('SAĞ TIK: YAKINA AT', W - 226, by + 43, 9, PAL.dim); } }
   else if (w.melee) txt('⚔ HIZLI KOŞU', W - 30, by + 38, 20, PAL.teal, 'right');
   else if (me.reloadT > 0) txt('ŞARJÖR...', W - 30, by + 38, 22, PAL.gold, 'right');
   else { txt(String(am.mag), W - 92, by + 38, 34, am.mag <= Math.ceil(w.mag * 0.25) ? PAL.red : PAL.white, 'right'); txt('/ ' + am.res, W - 30, by + 42, 16, PAL.dim, 'right'); }
   txt('¤ ' + me.credits, W - 226, by + 14, 14, PAL.gold);
-  txt((me.primary ? '1 ' + WEAPONS[me.primary].name + '  ' : '') + (me.secondary ? '2 ' + WEAPONS[me.secondary].name + '  ' : '') + '3 Kılıç', W - 226, by + 52, 11, PAL.dim);
+  txt((me.primary ? '1 ' + WEAPONS[me.primary].name + '  ' : '') + (me.secondary ? '2 ' + WEAPONS[me.secondary].name + '  ' : '') + '3 Kılıç' + (nadeHas(me) ? '  ' + nadeHudInv(me) : ''), W - 226, by + 52, 11, PAL.dim);
 }
 /* ---------- SAVAŞ RAPORU (Valorant tarzı) ----------
    Her isabet kaydedilir: kim kime, hangi bölgeye (kafa / gövde / bacak; yetenek-kılıç-taret "diğer"), ne kadar.
@@ -15991,8 +16217,8 @@ function drawMobileStats(me) {
   txt('¤' + me.credits, x + w - 6, y + 18, 13, PAL.gold, 'right');
   ctx.fillStyle = 'rgba(255,255,255,0.15)'; ctx.fillRect(x + 8, y + 32, w - 16, 4);
   ctx.fillStyle = me.hp < 35 ? PAL.red : PAL.white; ctx.fillRect(x + 8, y + 32, (w - 16) * Math.min(1, me.hp / 100), 4);
-  const ammoTxt = me.st.ovl > 0 ? '⚡ IŞIN' : wpn.melee ? '⚔' : me.reloadT > 0 ? 'ŞARJÖR...' : am.mag + ' / ' + am.res;
-  txt(wpn.name.toUpperCase(), x + 8, y + 50, 11, PAL.dim);
+  const ammoTxt = me.st.ovl > 0 ? '⚡ IŞIN' : wpn.nade ? '×' + (me.gr ? me.gr[nadeSelView(me)] | 0 : 0) : wpn.melee ? '⚔' : me.reloadT > 0 ? 'ŞARJÖR...' : am.mag + ' / ' + am.res;
+  txt(wpn.nade ? nadeHudName(me) : wpn.name.toUpperCase(), x + 8, y + 50, 11, PAL.dim);
   txt(ammoTxt, x + w - 6, y + 50, 15, !wpn.melee && am.mag <= Math.ceil(wpn.mag * 0.25) ? PAL.red : PAL.white, 'right');
   const st = me.st, chips = [];
   if (st.blind > 0) chips.push('KÖR'); if (st.deaf > 0) chips.push('SAĞIR'); if (st.lock > 0) chips.push('KİLİTLİ'); if (st.concuss > 0) chips.push('SARSILMIŞ');
@@ -16058,6 +16284,7 @@ function drawWorldMarkers(dt, me, v) {
   commDrawHud(dt, me, v); // ping yazıları (07j)
 }
 function drawScreenFX(dt, me, v) {
+  todGlare(); // gündüz: güneşe bakınca hafif parlama (07o)
   if (v && v.alive) {
     for (const a of S.areas) {
       if (a.type === 'smoke' && inR(v, a.x, a.y, a.r * smokeScale(a) - 4)) { ctx.fillStyle = 'rgba(88,92,135,0.93)'; ctx.fillRect(0, 0, W, H); }
@@ -16070,6 +16297,9 @@ function drawScreenFX(dt, me, v) {
       if (a.type === 'tcollapse') { ctx.fillStyle = 'rgba(40,140,220,0.14)'; ctx.fillRect(0, 0, W, H); }
       if (a.type === 'poison') { ctx.fillStyle = 'rgba(90,200,80,0.1)'; ctx.fillRect(0, 0, W, H); }
       if (a.type === 'firewall') { ctx.fillStyle = 'rgba(255,120,40,0.12)'; ctx.fillRect(0, 0, W, H); }
+    }
+    for (const a of S.areas) if (a.type === 'molo' && inR(me, a.x, a.y, a.r + PR * 0.5) && (!FLR || (me.x < FLR.split) === (a.x < FLR.split))) { // molotof: herkesi yakar (03j)
+      ctx.fillStyle = 'rgba(255,110,30,' + (0.14 + 0.04 * Math.sin(S.time * 14)) + ')'; ctx.fillRect(0, 0, W, H);
     }
     if (me.st.shroud > 0) vignette('0,0,0', 0.9, 0.15);
     if (me.st.near > 0) vignette('10,12,20', 0.92, 0.1);
@@ -16610,7 +16840,7 @@ const SPLASH_TIPS = [
   'İpucu: Bombayı A ya da B bölgesine kur, savunanlar imha etmeye çalışır',
   'İpucu: Mavi pedler seni havaya fırlatır',
   'İpucu: AYARLAR\'dan grafik kalitesini düşürüp oyunu akıcılaştırabilirsin',
-  'İpucu: Z tuşuyla emote yapabilirsin'
+  'İpucu: Z ile takımına ping at, ENTER ile yaz'
 ];
 function splashStart(initFn) {
   const el = document.getElementById('splash');
@@ -17659,7 +17889,7 @@ function drawKillerBand(x, y, w, h, k, d) {
 const INSP = { on: false, t: 0, dur: 2.5, wid: '', fp: 0 };
 function inspStart() {
   const me = S && S.pmap[G.myId];
-  if (!me || !me.alive || me.scoped || me.reloadT > 0 || me.switchT > 0 || me.pill || (me.st && me.st.ovl > 0) || UI.overlay || CINE.on) return false;
+  if (!me || !me.alive || me.scoped || me.reloadT > 0 || me.switchT > 0 || me.pill || me.slot === 4 || (me.st && me.st.ovl > 0) || UI.overlay || CINE.on) return false; // elde bomba incelenmez
   if (INSP.on && INSP.t < 0.6) return true; // yeni başladı
   INSP.on = true; INSP.t = 0; INSP.wid = curW(me); INSP.fp = MOUSE.fp;
   return true;
@@ -18336,6 +18566,201 @@ function flFloorName(x) { return flU(x) ? 'ÜST KAT · A' : 'ALT KAT · B'; }
 Object.assign(EN_EXACT, { 'ÜST KAT · A': 'UPPER FLOOR · A', 'ALT KAT · B': 'LOWER FLOOR · B', 'ÜST KAT': 'UPPER FLOOR', 'ALT KAT': 'LOWER FLOOR' });
 
 /* =====================================================================
+   07o · GÜNDÜZ / GECE
+   · Maç başına host seçer: cfg.tod 1 = gündüz, 2 = gece (~%35 gece; NEON ŞEHİR hep gece, parkur / poligon hep gündüz).
+     cfg 'start' mesajıyla herkese gider: geç gelen izleyici, geri dönen oyuncu ve yeni host (06g) aynı değeri kullanır.
+   · GÜNDÜZ: gökyüzünde güneş (güneşi olmayan temalara da: MERKEZ gündüz gökyüzü, VOLKAN kızıl güneş, UZAY beyaz yıldız);
+     güneşe bakınca hafif, göz almayan parlama (todGlare, HUD) — duvar / tavan arkasındaysa yok, yumuşak açılıp kapanır.
+   · GECE: hafif karanlık (ay ışığı, yıldızlar, koyu sis). Herkesin kafasında lamba: izlediğin oyuncunun lambası yalnızca
+     önündeki koniyi aydınlatır (~23 m, shader uHL / uHD, 07a); diğer oyuncuların lambası + soluk ışık huzmesi görünür (todLamp).
+     Botlar gece uzağı yalnızca lamba / namlu ışığı görünce fark eder (todBotSees, 05).
+   ===================================================================== */
+const TOD_NIGHT_P = 0.35;
+const TOD = { th: null, day: null, nt: null, night: false, sunVis: 0, glare: null, hd: [1, 0, 0] };
+/* host: maçın zamanı (cfg.tod verilmişse o) */
+function todRoll(cfg) {
+  if (cfg.tod === 1 || cfg.tod === 2) return cfg.tod;
+  if (cfg.mode === 'pk' || cfg.mode === 'tr') return 1;
+  const m = MAPS[cfg.map | 0] || MAPS[0];
+  if (m && m.theme && m.theme.alwaysNight) return 2;
+  return Math.random() < TOD_NIGHT_P ? 2 : 1;
+}
+function nightOn() { return !!(S && !PKMAP && ((S.cfg && S.cfg.tod === 2) || THEME.alwaysNight)); }
+const todMix = (a, b, k) => { const A = hexRGB(a), B = hexRGB(b), h = v => Math.round(clamp(v, 0, 1) * 255).toString(16).padStart(2, '0'); return '#' + h(A[0] + (B[0] - A[0]) * k) + h(A[1] + (B[1] - A[1]) * k) + h(A[2] + (B[2] - A[2]) * k); };
+/* gündüz görünümü: güneşi olmayan temalara güneş eklenir */
+function todDayOf(th) {
+  if (th.sun || th.alwaysNight) return th;
+  const o = Object.assign({}, th);
+  if (th === THEMES.merkez) Object.assign(o, { sky: ['#4a7fae', '#c6d7e4'], fogCol: '#aabdcb', amb: 0.56, dif: 0.66, lc: [1, 0.98, 0.94], light: [0.45, 0.82, 0.36],
+    stars: false, clouds: 7, sun: { dir: [0.45, 0.6, -0.5], col: [1, 0.97, 0.88], size: 26 } });
+  else if (th === THEMES.volkan) o.sun = { dir: [-0.55, 0.32, 0.62], col: [1, 0.55, 0.32], size: 46 }; // dumanlı kızıl güneş
+  else o.sun = { dir: [0.35, 0.42, -0.75], col: [1, 1, 0.96], size: 16 }; // uzay: çıplak yıldız
+  return o;
+}
+/* gece görünümü: koyu gökyüzü + ay + yıldızlar, ay ışığı (hafif karanlık) */
+function todNightOf(th) {
+  if (th.alwaysNight) return th;
+  return Object.assign({}, th, {
+    sky: ['#03060e', todMix(th.fogCol, '#0e1729', 0.84)], fogCol: todMix(th.fogCol, '#090f1b', 0.86), fog: [th.fog[0] * 0.6, th.fog[1] * 0.74],
+    amb: 0.36, dif: 0.2, lc: [0.72, 0.8, 1], light: [-0.5, 0.62, 0.69], // ışık ay yönünden (07b buildSkyMeshFor: az 2.2, yükseklik 0.55)
+    sun: null, stars: true, moon: true, cloudCol: [0.16, 0.18, 0.24], clouds: Math.min(th.clouds || 0, 4)
+  });
+}
+function todCur() {
+  if (TOD.th !== THEME) { TOD.th = THEME; TOD.day = todDayOf(THEME); TOD.nt = todNightOf(THEME); }
+  TOD.night = nightOn();
+  return TOD.night ? TOD.nt : TOD.day;
+}
+/* render3D başında: ışık / sis / gökyüzü bu kareye göre */
+function todFrame() {
+  const V = todCur(), L = V.light, l = Math.hypot(L[0], L[1], L[2]) || 1;
+  GLX.light[0] = L[0] / l; GLX.light[1] = L[1] / l; GLX.light[2] = L[2] / l;
+  GLX.ad = [V.amb, V.dif, 0]; GLX.lc = V.lc;
+  GLX.hl[3] = 0; TOD.glare = null;
+  return V;
+}
+/* kafa lambası: (x, h, z) GL uzayında göz, yaw / pitch bakış */
+function todLampSet(x, h, z, yaw, pitch) {
+  const cp = Math.cos(pitch);
+  GLX.hl[0] = x; GLX.hl[1] = h; GLX.hl[2] = z; GLX.hl[3] = SETTINGS.gfx === 'low' ? 1.05 : 1.15;
+  GLX.hd[0] = Math.cos(yaw) * cp; GLX.hd[1] = Math.sin(pitch); GLX.hd[2] = Math.sin(yaw) * cp; GLX.hd[3] = 0.86;
+}
+/* diğer oyuncuların lambası (kafada parlak nokta) + soluk ışık huzmesi */
+function todLamp(p, A, top, alpha, R) {
+  const pit = p.pitch || 0, cp = Math.cos(pit), fx = Math.cos(A) * cp, fz = Math.sin(A) * cp, fy = Math.sin(pit);
+  const o = xf(R, 8.5, top - 9, 0), x = p.x + o[0], h = o[1], z = p.y + o[2];
+  Q('sphere', x, h, z, 0, 0, 3.4, 3.4, 3.4, [1, 0.97, 0.86, alpha], { lit: 0, em: [1, 0.95, 0.8] });
+  Q('sphere', x + fx * 2, h + fy * 2, z + fz * 2, 0, 0, 9, 9, 9, [1, 0.92, 0.7, 0.2 * alpha], { add: true, lit: 0 });
+  if (SETTINGS.gfx === 'low') return;
+  const L = 400;
+  Q('cone', x + fx * L / 2, h + fy * L / 2, z + fz * L / 2, A, pit + Math.PI / 2, 210, L, 210, [1, 0.94, 0.78, 0.035 * alpha], { add: true, lit: 0 });
+}
+/* gündüz: güneşin ekrandaki yeri ve görünürlüğü (render3D kamerası kurulunca) */
+function todSunGlare(V, v, ex, ey, ez, yaw, pitch, dt) {
+  if (TOD.night || !V.sun || !v || !v.alive || v.fc) { TOD.sunVis = 0; return; }
+  const d = V.sun.dir, l = Math.hypot(d[0], d[1], d[2]), dx = d[0] / l, dy = d[1] / l, dz = d[2] / l;
+  const cp = Math.cos(pitch), al = dx * Math.cos(yaw) * cp + dy * Math.sin(pitch) + dz * Math.sin(yaw) * cp; // bakış ↔ güneş
+  let vis = 0;
+  if (al > 0.15) { // güneş ekranda olabilir: hâle için de görünürlük
+    const hl = Math.hypot(dx, dz) || 1e-6, tanE = dy / hl, eye = eyeOf(v);
+    const covered = FLR && flCeilAt(v.x, v.y) < 1e8; // PLAZA alt kat: tavan
+    if (!covered) {
+      const maxD = tanE > 0.02 ? Math.min(4200, Math.max(0, (WALL_H * 1.05 - eye) / tanE)) : 4200;
+      vis = raycast(v.x, v.y, dx / hl, dz / hl, maxD, eye, tanE).hit ? 0 : 1;
+    }
+  }
+  TOD.sunVis += (vis - TOD.sunVis) * Math.min(1, dt * 7);
+  if (TOD.sunVis < 0.01) return;
+  // ekran konumu (0–1): kamera GL uzayında (iki katta zaten kaydırılmış), HUD ölçeğinden bağımsız
+  const m = GLX.vp, D = 2600, X = ex + dx * D, Y = ey + dy * D, Z = ez + dz * D;
+  const cx = m[0] * X + m[4] * Y + m[8] * Z + m[12], cy = m[1] * X + m[5] * Y + m[9] * Z + m[13], cw = m[3] * X + m[7] * Y + m[11] * Z + m[15];
+  if (cw <= 1) return;
+  const k = clamp((al - 0.7) / 0.29, 0, 1);
+  TOD.glare = { u: cx / cw * 0.5 + 0.5, v: 1 - (cy / cw * 0.5 + 0.5), k: k * k * (3 - 2 * k) * TOD.sunVis, hv: TOD.sunVis, sc: v.scoped ? 1 : 0, c: V.sun.col || [1, 0.97, 0.85] };
+}
+/* HUD: hafif parlama (rahatsız etmesin: en çok ~%40, güneşin çevresi; ekranın geri kalanı yalnızca %6 aydınlanır) */
+function todGlare() {
+  const G0 = TOD.glare; if (!G0 || G0.hv < 0.01) return;
+  const g = { x: G0.u * W, y: G0.v * H }, k = G0.k * (G0.sc ? 1.15 : 1), r = Math.min(W, H) * 0.42, c = G0.c, rgb = Math.round(255 * c[0]) + ',' + Math.round(250 * c[1]) + ',' + Math.round(235 * c[2]);
+  ctx.save(); ctx.globalCompositeOperation = 'lighter';
+  // güneşin yumuşak hâlesi (görünürken hep; duvar arkasındaysa yok)
+  const hr = Math.min(W, H) * 0.16; let gr = ctx.createRadialGradient(g.x, g.y, 0, g.x, g.y, hr);
+  gr.addColorStop(0, 'rgba(' + rgb + ',' + (0.42 * G0.hv).toFixed(3) + ')'); gr.addColorStop(0.3, 'rgba(' + rgb + ',' + (0.2 * G0.hv).toFixed(3) + ')'); gr.addColorStop(1, 'rgba(' + rgb + ',0)');
+  ctx.fillStyle = gr; ctx.fillRect(g.x - hr, g.y - hr, hr * 2, hr * 2);
+  if (k < 0.01) { ctx.restore(); return; }
+  gr = ctx.createRadialGradient(g.x, g.y, 0, g.x, g.y, r);
+  gr.addColorStop(0, 'rgba(255,248,228,' + (0.36 * k).toFixed(3) + ')'); gr.addColorStop(0.2, 'rgba(255,236,196,' + (0.2 * k).toFixed(3) + ')'); gr.addColorStop(1, 'rgba(255,230,190,0)');
+  ctx.fillStyle = gr; ctx.fillRect(g.x - r, g.y - r, r * 2, r * 2);
+  ctx.fillStyle = 'rgba(255,240,215,' + (0.06 * k).toFixed(3) + ')'; ctx.fillRect(0, 0, W, H);
+  // mercek yansımaları: güneşten ekran ortasına doğru birkaç soluk halka
+  const cx = W / 2, cy = H / 2;
+  for (const [f, s, a] of [[0.55, 0.05, 0.08], [1.25, 0.09, 0.05], [1.6, 0.035, 0.09]]) {
+    const x = g.x + (cx - g.x) * f, y = g.y + (cy - g.y) * f, rr = Math.min(W, H) * s;
+    gr = ctx.createRadialGradient(x, y, 0, x, y, rr); gr.addColorStop(0, 'rgba(255,226,170,' + (a * k).toFixed(3) + ')'); gr.addColorStop(1, 'rgba(255,226,170,0)');
+    ctx.fillStyle = gr; ctx.fillRect(x - rr, y - rr, rr * 2, rr * 2);
+  }
+  ctx.restore();
+}
+/* botlar gece: yakını görür; uzaktakini ancak kendi lambasının konisinde, rakibin lambası ona dönükse ya da ateş ediyorsa */
+function todBotSees(p, e, d) {
+  if (d < 720 || !nightOn()) return true;
+  if (S.time - (typeof e.lastShot === 'number' ? e.lastShot : -9) < 0.5) return true; // namlu ışığı
+  const ab = Math.abs(angDiff(p.ang, Math.atan2(e.y - p.y, e.x - p.x))), ae = Math.abs(angDiff(e.ang, Math.atan2(p.y - e.y, p.x - e.x)));
+  return (ab < 0.5 && d < 1000) || (ae < 0.6 && d < 2200);
+}
+
+/* =====================================================================
+   07p · BOMBALAR — ÇİZİM (03j)
+   · uçan / yuvarlanan bomba (yay çizerek düşer), molotof ateşi, elde bomba (birinci şahıs + karakterin elinde),
+     fırlatma hareketi (olay 'nt'), HUD adı / adedi, mağaza kartları.
+   ===================================================================== */
+const NADE_TR = { he: 'EL BOMBASI', fl: 'FLAŞ', mo: 'MOLOTOF' };
+/* bomba modeli: k = 0 el bombası (yeşil, pimli), 1 flaş (gri, beyaz kapak), 2 molotof (şişe + yanan bez) */
+function nadeModel(k, x, h, z, a, pitch, sc, o, t) {
+  const R = rotMat(a, pitch || 0, 0, new Array(9)), N = NADES[k] || NADES[0], c = N.col, al = o && o.alpha !== undefined ? o.alpha : 1;
+  const base = o && o.vm ? { vm: true } : null, P = (dx, dy, dz) => { const q = xf(R, dx * sc, dy * sc, dz * sc); return [x + q[0], h + q[1], z + q[2]]; };
+  const put = (mesh, p, sx, sy, sz, col, ex) => QR(mesh, p[0], p[1], p[2], R, sx * sc, sy * sc, sz * sc, col, Object.assign({}, base, ex || {}));
+  if (k === 2) { // molotof: şişe + boyun + yanan bez
+    put('cyl', P(0, 0, 0), 3.4, 6, 3.4, [c[0], c[1], c[2], 0.92 * al], { em: [0.08, 0.04, 0.01] });
+    put('cyl', P(0, 4.4, 0), 1.4, 3.2, 1.4, [0.5, 0.42, 0.3, al]);
+    put('box', P(0, 6.4, 0), 1.6, 1.4, 1.6, [0.86, 0.8, 0.66, al]);
+    const fl = 0.8 + 0.25 * Math.sin((t || 0) * 30);
+    put('sphere', P(0, 7.6, 0), 2.2 * fl, 3.2 * fl, 2.2 * fl, [1, 0.62, 0.18, 0.9 * al], { add: true, lit: 0 });
+    return;
+  }
+  put('cyl', P(0, 0, 0), 3.6, 5.2, 3.6, [c[0], c[1], c[2], al]);
+  if (k === 0) { put('sphere', P(0, 2.4, 0), 3.4, 2.4, 3.4, [c[0] * 0.9, c[1] * 0.9, c[2] * 0.9, al]); put('box', P(1.6, 3.6, 0), 1, 3.2, 1, [0.62, 0.62, 0.6, al]); }
+  else { put('cyl', P(0, 3, 0), 3.7, 1, 3.7, [0.95, 0.95, 0.92, al]); put('cyl', P(0, -3, 0), 3.7, 1, 3.7, [0.35, 0.37, 0.4, al]); }
+  put('cyl', P(0, 4, 0), 1.3, 2.4, 1.3, [0.45, 0.46, 0.44, al]);
+  put('ring', P(0, 5.4, 1.4), 2.2, 2.2, 2.2, [0.7, 0.7, 0.68, al]);
+}
+/* uçuş yüksekliği: elden düşme noktasına yay, sonra yerde */
+function nadeHeight(pr) {
+  const D = pr.data || pr, fz = Math.max(1, D.fz || 1), s = clamp((pr.trav || 0) / fz, 0, 1), h0 = D.h0 || 56;
+  return s >= 1 ? 4 : lerp(h0, 4, s) + Math.min(260, fz * 0.24) * 4 * s * (1 - s);
+}
+function nadeProjDraw(pr, t) {
+  const D = pr.data || pr, k = D.k | 0, h = nadeHeight(pr), sp = Math.hypot(pr.vx || 0, pr.vy || 0);
+  const spin = (pr.trav || 0) * 0.05;
+  nadeModel(k, pr.x, h, pr.y, Math.atan2(pr.vy || 0, pr.vx || 1) + spin, sp > 5 ? spin * 1.3 : 0, 1.25, null, t);
+  if (k === 2) Q('sphere', pr.x, h + 9, pr.y, 0, 0, 16, 16, 16, [1, 0.55, 0.15, 0.18], { add: true, lit: 0 }); // bezin ışığı
+}
+/* molotof ateşi: titreşen alevler + kor zemin */
+function nadeMoloDraw(a, t, f) {
+  const r = a.r, n = SETTINGS.gfx === 'low' ? 7 : 13;
+  Q('disc', a.x, 1.3, a.y, 0, 0, r * 2, 1, r * 2, [0.25, 0.07, 0.02, 0.75 * f], { lit: 0, em: [0.35, 0.1, 0.02] });
+  for (let i = 0; i < n; i++) {
+    const g = i * 2.399, rr = r * 0.82 * Math.sqrt((i + 0.5) / n), x = a.x + Math.cos(g) * rr, y = a.y + Math.sin(g) * rr, fl = 0.7 + 0.35 * Math.sin(t * (17 + i) + i * 1.7);
+    Q('cone', x, 26 * fl, y, t * 2 + i, 0, 34, 54 * fl, 34, [0.95, 0.33, 0.06, 0.5 * f], { add: true, lit: 0 });
+    Q('cone', x, 15 * fl, y, -t * 3 - i, 0, 20, 30 * fl, 20, [1, 0.7, 0.2, 0.45 * f], { add: true, lit: 0 });
+  }
+  Q('sphere', a.x, 40, a.y, 0, 0, r * 1.7, 70, r * 1.7, [1, 0.45, 0.12, 0.07 * f], { add: true, lit: 0 }); // ateşin ışığı (gece de görünür)
+}
+/* elde bomba (karakter): drawGun yerine */
+function nadeHandDraw(p, x, h, z, a, o, t) { nadeModel(p && p.gr ? nadeSelView(p) : 0, x, h - 2, z, a, 0, 0.9, o, t); }
+function nadeSelView(p) { const g = p.gk | 0; if (p.gr && p.gr[g] > 0) return g; for (let i = 0; i < 3; i++) if (p.gr && p.gr[i] > 0) return i; return g; }
+/* birinci şahıs: sağ elde bomba, fırlatınca kol öne savrulur */
+function drawNadeVM(p, dt, t, gx, gy, gz, ag) {
+  VM.nthrow = Math.max(0, (VM.nthrow || 0) - dt / 0.38);
+  const th = VM.nthrow, ph = th > 0 ? 1 - th : 0, sw = Math.sin(ph * Math.PI); // 0 → 1 → 0
+  const cs = charSkin(p, t), slc = cs ? cs.suit : ag;
+  const hx = gx - 0.6 + sw * -3, hy = gy + 1.2 + sw * 7 - (th > 0 && ph > 0.5 ? (ph - 0.5) * 18 : 0), hz = gz - 1 - sw * 7;
+  if (!(th > 0 && ph > 0.45)) nadeModel(nadeSelView(p), hx + 0.4, hy + 1.6, hz, -Math.PI / 2, 0.25, 0.46, { vm: true }, t);
+  vmArm([hx, hy - 0.4, hz + 0.6], [hx + 3.4, hy - 7, hz + 6.5], slc, 2.1);
+  vmArm([gx - 9.5, gy - 3.5, gz + 2], [gx - 12, gy - 10, gz + 7], slc, 2.0); // sol el aşağıda
+}
+/* HUD: elde bomba varken ad + adet */
+function nadeHudName(me) { const k = nadeSelView(me); return NADE_TR[NADES[k].id]; }
+function nadeHudInv(me) { return nadeHas(me) ? '4 Bomba ×' + nadeCount(me) : ''; }
+Object.assign(EN_EXACT, {
+  'EL BOMBASI': 'HE GRENADE', 'Bomba': 'Grenade', 'FLAŞ': 'FLASHBANG', 'MOLOTOF': 'MOLOTOV', 'El Bombası': 'HE Grenade', 'Flaş': 'Flashbang', 'Molotof': 'Molotov', 'BOMBALAR': 'GRENADES',
+  'BOMBALAR (molotof / flaş / el bombası)': 'GRENADES (molotov / flash / HE)', 'SOL TIK: AT': 'LEFT CLICK: THROW', 'SAĞ TIK: YAKINA AT': 'RIGHT CLICK: SHORT TOSS'
+});
+Object.assign(EN_FRAG, { 'BOMBALAR': 'GRENADES', '4 Bomba ×': '4 Grenade ×', 'Patlar: 330 birim, en çok 98 hasar': 'Explodes: 330 units, up to 98 damage',
+  'Gören herkesi kör eder (takım arkadaşını da)': 'Blinds everyone who sees it (teammates too)', 'Yere düşünce 7 sn yanar · içindekiler yanar': 'Burns for 7 s where it lands · hurts anyone inside' });
+try { _EN_RE = null; _EN_CACHE.clear(); } catch (e) { }
+
+/* =====================================================================
    08 · ARAYÜZ: menüler, lobi, ajan seçimi, mağaza, duraklatma, maç sonu,
         girdi (klavye/fare) ve ana döngü
    ===================================================================== */
@@ -18860,7 +19285,7 @@ function uiLobbyPub() {
 function uiRenderLobbyChat() {
   const log = $('lbChatLog'); if (!log) return;
   const lines = NET.lchat || [];
-  log.innerHTML = lines.length ? lines.map(c => '<div class="ln"><b class="' + (c.sp ? 'tsp">👁 ' : 't' + c.tm + '">') + esc(c.n) + ':</b>' + esc(c.m) + '</div>').join('') : '<div class="ln" style="color:var(--dim)">Lobi sohbeti — mesaj yaz ya da 0\'a basılı tutup konuş.</div>';
+  log.innerHTML = lines.length ? lines.map(c => '<div class="ln"><b class="' + (c.sp ? 'tsp">👁 ' : 't' + c.tm + '">') + esc(c.n) + ':</b>' + esc(c.m) + '</div>').join('') : '<div class="ln" style="color:var(--dim)">' + esc(kbHintFix(tl('Lobi sohbeti — mesaj yaz ya da [V] basılı tutup konuş.'))) + '</div>';
   log.scrollTop = log.scrollHeight;
 }
 /* ---------------- ARKADAŞLAR ---------------- */
@@ -19095,7 +19520,7 @@ function uiRenderBuy() {
   const ag = AGENTS[me.agent];
   $('buyCredits').textContent = '¤ ' + me.credits;
   $('buyTime').textContent = S.phase === 'buy' ? Math.ceil(S.phaseT) + ' sn' : 'KAPALI';
-  const sig = [me.credits, me.primary, me.secondary, me.armor, me.kit, me.ch.q, me.ch.e, S.players.filter(p => p.team === me.team).map(p => p.credits + (p.primary || '')).join(',')].join('|');
+  const sig = [me.credits, me.primary, me.secondary, me.armor, me.kit, me.ch.q, me.ch.e, (me.gr || []).join(''), S.players.filter(p => p.team === me.team).map(p => p.credits + (p.primary || '')).join(',')].join('|');
   if (sig === G._buySig && $('buyBody').children.length) return;
   G._buySig = sig;
   const item = (id, name, sub, price, owned, extra) => {
@@ -19111,6 +19536,10 @@ function uiRenderBuy() {
   html += item('light', 'Hafif Zırh', '+25 zırh', 400, me.armor >= 25);
   html += item('heavy', 'Ağır Zırh', '+50 zırh', 1000, me.armor >= 50);
   if (sideOf(me.team) === 'def') html += item('kit', '✂ İmha Kiti', 'Bombayı 1 saniyede imha et · ölünce gider', KIT_PRICE, !!me.kit);
+  // BOMBALAR (03j): el bombası, flaş, molotof — adet / üst sınır
+  html += '</div></div><div class="cat"><h4>BOMBALAR' + (IS_TOUCH || PAD.on ? '' : ' [' + esc(kbLabel('slot4')) + ']') + '</h4><div class="row">';
+  const gsub = ['Patlar: 330 birim, en çok 98 hasar', 'Gören herkesi kör eder (takım arkadaşını da)', 'Yere düşünce 7 sn yanar · içindekiler yanar'];
+  for (let k = 0; k < 3; k++) { const N = NADES[k], n = me.gr ? me.gr[k] | 0 : 0; html += item(N.id, NADE_TR[N.id], gsub[k] + ' · ' + n + ' / ' + N.max, N.price, n >= N.max); }
   html += '</div></div><div class="cat"><h4>YETENEKLER — ' + ag.name + '</h4><div class="row">';
   for (const k of ['q', 'e']) {
     const ab = ag[k];
@@ -19135,7 +19564,7 @@ function castAbility(k) {
 }
 function doReload() { const me = S && S.pmap[G.myId]; if (!me) return; inspStop(); if (G.mode === 'client') netSend(NET.conn, { t: 'act', a: 'reload' }); else startReload(me); }
 /* 1 → 2 → 3 (kılıç) döngüsü */
-function nextSlot(me, dir) { const order = me.primary ? [1, 2, 3] : [2, 3]; const i = order.indexOf(me.slot); return order[(i + (dir || 1) + order.length) % order.length]; }
+function nextSlot(me, dir) { const order = (me.primary ? [1, 2, 3] : [2, 3]).concat(nadeHas(me) ? [4] : []); const i = order.indexOf(me.slot); return order[(i + (dir || 1) + order.length) % order.length]; } // 4: bombalar (03j)
 function doJump() { const me = S && S.pmap[G.myId]; if (!me || !me.alive) return; G.jc = ((G.jc || 0) + 1) | 0; }
 function doRequest() { const me = S && S.pmap[G.myId]; if (!me || !me.alive) return; if (G.mode === 'client') netSend(NET.conn, { t: 'act', a: 'req' }); else requestBomb(me); }
 function doSlot(s) { const me = S && S.pmap[G.myId]; if (!me) return; inspStop(); if (G.mode === 'client') netSend(NET.conn, { t: 'act', a: 'slot', s }); else switchSlot(me, s); }
@@ -19150,6 +19579,7 @@ function onKeyDown(e) {
   const tag = e.target && e.target.tagName;
   if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return;
   if (e.code === 'Escape' && UI.caseOpen) { caseClose(); return; }
+  if (e.code === 'Escape' && UI.ytOpen) { ytPanel(false); return; } // ♪ müzik paneli (08q)
   if (e.code === 'Escape' && UI.admOpen) { admClose(); return; }
   if (e.code === 'Escape' && UI.frOpen) { frMenuToggle(false); return; }
   if (e.code === 'Escape' && UI.trOpen) { trMenu(false); return; } // poligon menüsü (08k)
@@ -19170,8 +19600,8 @@ function onKeyDown(e) {
   if (K('emote') && !UI.overlay && !e.repeat) { e.preventDefault(); toggleEmote(); return; }
   if (K('radio') && !UI.overlay && !e.repeat) { e.preventDefault(); commToggle(undefined, 'r'); return; } // hızlı telsiz (08i)
   if (UI.emoteOpen && e.code === 'Escape') { toggleEmote(false); return; }
-  // yazılı sohbet (varsayılan: nokta — Türkçe klavyede '.' tuşu)
-  if (K('chat') && !UI.overlay) { e.preventDefault(); KEYS[e.code] = false; chatOpen(); return; }
+  // yazılı sohbet (varsayılan: ENTER; sinematikte ENTER sinematiği geçer, duraklatma menüsünde ENTER oyundan çıkar)
+  if (K('chat') && !UI.overlay && !CINE.on) { e.preventDefault(); KEYS[e.code] = false; chatOpen(); return; }
   const act = kbAct(e);
   if (act || ['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) e.preventDefault();
   if (CINE.on && !e.repeat && (K('jump') || e.code === 'Space' || e.code === 'Escape' || e.code === 'Enter')) { cineStop(true); return; }
@@ -19196,6 +19626,7 @@ function onKeyDown(e) {
     case 'slot1': doSlot(1); break;
     case 'slot2': doSlot(2); break;
     case 'slot3': doSlot(3); break;
+    case 'slot4': doSlot(4); break; // bombalar: ele al / sonraki tür (03j)
     case 'jump': if (me && me.alive) { if (!UI.overlay) doJump(); } else cycleSpec(); break;
     case 'req': if (!UI.overlay) doRequest(); break;
     case 'drop': if (!UI.overlay && me && me.hasBomb) { if (G.mode === 'client') netSend(NET.conn, { t: 'act', a: 'drop' }); else dropBomb(me); } break;
@@ -19952,27 +20383,29 @@ function modMenuBind(body) {
    · MOD BUTONLARI: her oyun modunda yalnızca o modda işe yarayan
      dokunmatik butonlar görünür.
    ===================================================================== */
-/* [eylem, ad, varsayılan tuş] · 'key:.' = karaktere göre (Türkçe klavyede nokta) */
+/* [eylem, ad, varsayılan tuş] · 'key:.' = karaktere göre (Türkçe klavyede nokta)
+   Varsayılanlar rekabetçi FPS düzeninde (Valorant / CS2): Shift yürü, C eğil (Ctrl değil: tarayıcıda Ctrl+W sekmeyi kapatır), Y incele,
+   Z ping, V bas-konuş, T sprey, ENTER sohbet, nokta telsiz, virgül emote, 4 bombalar (CS), 5 bomba iste, F1 / F2 oy, F4 mola, F6 teslim */
 const KB_ACTS = [
   ['fwd', 'İLERİ', 'KeyW'], ['back', 'GERİ', 'KeyS'], ['left', 'SOLA', 'KeyA'], ['right', 'SAĞA', 'KeyD'],
-  ['jump', 'ZIPLA', 'Space'], ['crouch', 'EĞİL', 'ShiftLeft'], ['walk', 'SESSİZ YÜRÜ', 'KeyC'],
+  ['jump', 'ZIPLA', 'Space'], ['crouch', 'EĞİL', 'KeyC'], ['walk', 'SESSİZ YÜRÜ', 'ShiftLeft'],
   ['reload', 'ŞARJÖR DEĞİŞTİR', 'KeyR'], ['use', 'KULLAN (bomba kur / imha et)', 'KeyF'],
-  ['slot1', 'ANA SİLAH', 'Digit1'], ['slot2', 'TABANCA', 'Digit2'], ['slot3', 'KILIÇ', 'Digit3'],
+  ['slot1', 'ANA SİLAH', 'Digit1'], ['slot2', 'TABANCA', 'Digit2'], ['slot3', 'KILIÇ', 'Digit3'], ['slot4', 'BOMBALAR (molotof / flaş / el bombası)', 'Digit4'],
   ['q', '1. YETENEK', 'KeyQ'], ['e', '2. YETENEK', 'KeyE'], ['x', 'ULTİ', 'KeyX'], ['spawn', 'SPAWN MENÜSÜ (SERBEST)', 'KeyQ'],
-  ['buy', 'MAĞAZA / POLİGON MENÜSÜ', 'KeyB'], ['drop', 'BOMBAYI BIRAK', 'KeyG'], ['req', 'BOMBA İSTE', 'KeyT'],
-  ['emote', 'EMOTE MENÜSÜ', 'KeyZ'], ['chat', 'YAZILI SOHBET', 'key:.'], ['voice', 'BAS-KONUŞ', 'Digit0'],
+  ['buy', 'MAĞAZA / POLİGON MENÜSÜ', 'KeyB'], ['drop', 'BOMBAYI BIRAK', 'KeyG'], ['req', 'BOMBA İSTE', 'Digit5'],
+  ['emote', 'EMOTE MENÜSÜ', 'key:,'], ['chat', 'YAZILI SOHBET', 'Enter'], ['voice', 'BAS-KONUŞ', 'KeyV'],
   // iletişim (03f / 08i): ping (orta tık da), hızlı telsiz menüsü, sprey, silah inceleme
-  ['ping', 'PİNG / İŞARET (2 KEZ: TEHLİKE)', 'KeyV'], ['radio', 'HIZLI TELSİZ', 'KeyH'], ['spray', 'SPREY', 'KeyJ'], ['inspect', 'SİLAHI İNCELE', 'KeyI'],
+  ['ping', 'PİNG / İŞARET (2 KEZ: TEHLİKE)', 'KeyZ'], ['radio', 'HIZLI TELSİZ', 'key:.'], ['spray', 'SPREY', 'KeyT'], ['inspect', 'SİLAHI İNCELE', 'KeyY'],
   ['board', 'SKOR TABLOSU', 'Tab'], ['cam', 'KAMERA', 'F3'], ['pause', 'DURAKLAT', 'KeyP'], ['mute', 'SESİ AÇ / KAPAT', 'KeyM'],
   ['mus', 'MÜZİK AÇ / KAPAT (YOUTUBE)', 'KeyO'], ['musN', 'SONRAKİ ŞARKI', 'KeyN'], // maçta müzik (08q)
-  // maç kuralları (08h): taktik mola, teslim oylaması (iki kez bas), oy ver
-  ['tmo', 'TAKTİK MOLA İSTE', 'KeyY'], ['vsur', 'TESLİM OYLAMASI (2 KEZ BAS)', 'KeyU'], ['vyes', 'OY: EVET', 'KeyK'], ['vno', 'OY: HAYIR', 'KeyL'],
+  // maç kuralları (08h): taktik mola, teslim oylaması (iki kez bas), oy ver — F tuşlarında (CS gibi; F5 sayfayı yenilediği için yok)
+  ['tmo', 'TAKTİK MOLA İSTE', 'F4'], ['vsur', 'TESLİM OYLAMASI (2 KEZ BAS)', 'F6'], ['vyes', 'OY: EVET', 'F1'], ['vno', 'OY: HAYIR', 'F2'],
   // izleyici (08j): yalnızca izlerken çalışır, oyun tuşlarıyla aynı tuşu paylaşabilir (fare: tık sonraki, sağ tık önceki)
   ['spNext', 'İZLEYİCİ: SONRAKİ OYUNCU', 'KeyE'], ['spPrev', 'İZLEYİCİ: ÖNCEKİ OYUNCU', 'KeyQ'], ['spFree', 'İZLEYİCİ: SERBEST KAMERA', 'KeyF']
 ];
 const KB_SPEC = { spNext: 1, spPrev: 1, spFree: 1 };
 /* basılınca imleci oyuna kilitleyen (oynanış) eylemleri */
-const KB_LOCK = { fwd: 1, back: 1, left: 1, right: 1, jump: 1, crouch: 1, walk: 1, reload: 1, use: 1, slot1: 1, slot2: 1, slot3: 1, q: 1, e: 1, x: 1, drop: 1, req: 1, ping: 1, spray: 1, inspect: 1 };
+const KB_LOCK = { fwd: 1, back: 1, left: 1, right: 1, jump: 1, crouch: 1, walk: 1, reload: 1, use: 1, slot1: 1, slot2: 1, slot3: 1, slot4: 1, q: 1, e: 1, x: 1, drop: 1, req: 1, ping: 1, spray: 1, inspect: 1 };
 const KB = { b: {}, used: {}, ch: {}, wait: null };
 const KB_NAMES = {
   Space: 'BOŞLUK', ShiftLeft: 'SOL SHIFT', ShiftRight: 'SAĞ SHIFT', ControlLeft: 'SOL CTRL', ControlRight: 'SAĞ CTRL', AltLeft: 'ALT', AltRight: 'ALT GR',
@@ -20027,27 +20460,27 @@ function kbIs(e, a) {
   if (e.code === b.c) return true;
   if (/^F\d{1,2}$/.test(b.c) && e.key === b.c) return true;                  // Mac: fn + F3
   if (b.c === 'Digit0' && a === 'voice' && e.code === 'Numpad0') return true;  // varsayılan yedekler
-  if (b.c === 'ShiftLeft' && a === 'crouch' && e.code === 'ShiftRight') return true;
+  if (b.c === 'ShiftLeft' && (a === 'walk' || a === 'crouch') && e.code === 'ShiftRight') return true;
   return false;
 }
 /* eylemin tuşu şu an basılı mı (hareket, eğilme, yürüme, kullanma) */
 function kbHeld(a) {
   const b = KB.b[a]; if (!b) return false;
   if (b.c.startsWith('key:')) return !!KB.ch[b.c.slice(4)];
-  return !!KEYS[b.c] || (a === 'crouch' && b.c === 'ShiftLeft' && !!KEYS.ShiftRight);
+  return !!KEYS[b.c] || ((a === 'walk' || a === 'crouch') && b.c === 'ShiftLeft' && !!KEYS.ShiftRight);
 }
 /* ok tuşları hareket için yedek — başka bir eyleme atanmadıysa */
 function kbArrow(code) { return !!KEYS[code] && !KB.used[code]; }
 function kbLabel(a) { const b = KB.b[a]; return b ? b.l : '—'; }
 function kbAct(e) { for (const [a] of KB_ACTS) if (!KB_SPEC[a] && kbIs(e, a)) return a; return null; } // izleyici tuşları 08j specKeyDown'da
 function kbLocks(e) { for (const a in KB_LOCK) if (kbIs(e, a)) return true; return false; }
-/* HUD ipuçlarındaki varsayılan tuş harflerini atanan tuşla değiştir ([B] mağaza, [F] kullan, [G] bırak, [T] iste) */
-const KB_HINT = { B: 'buy', F: 'use', G: 'drop', T: 'req' };
+/* HUD ipuçlarındaki varsayılan tuş harflerini atanan tuşla değiştir ([B] mağaza, [F] kullan, [G] bırak, [T] iste, [V] bas-konuş) */
+const KB_HINT = { B: 'buy', F: 'use', G: 'drop', T: 'req', V: 'voice' };
 function kbHintFix(s) {
   if (typeof s !== 'string' || s.indexOf('[') < 0) return s;
   if (padOn()) return padHintFix(s); // oyun kolu: [F] → [↓], [B] → [←], [BOŞLUK] → [✕] (08f)
   if (IS_TOUCH) return s;
-  return s.replace(/\[([BFGT])\]/g, (m, k) => '[' + kbLabel(KB_HINT[k]) + ']');
+  return s.replace(/\[([BFGTV])\]/g, (m, k) => '[' + kbLabel(KB_HINT[k]) + ']');
 }
 /* ayarlar: tuş listesi */
 function kbRender() {
@@ -20257,7 +20690,7 @@ const PAD_FIRST = { pause: ['#btnResume'], 'scr-menu': ['#btnPlay'], 'scr-play':
   emoteBox: ['.eg:not(.hidden) button:not(:disabled)'], 'scr-prof': ['#prTabs button.on'] };
 const PAD_NEW = { pause: 1, caseOv: 1, end: 1, frPop: 1, bye: 1, emoteBox: 1, trOv: 1 }; // her açılışta ilk odaktan başlar (son odak hatırlanmaz)
 /* üstten alta: açık pencereler (ilk görünen menüyü kol yönetir) */
-const PAD_OV = ['bye', 'frPop', 'accOv', 'tedBar', 'settings', 'caseOv', 'admOv', 'frOv', 'trOv', 'end', 'pause', 'buy', 'emoteBox'];
+const PAD_OV = ['bye', 'frPop', 'accOv', 'ytOv', 'tedBar', 'settings', 'caseOv', 'admOv', 'frOv', 'trOv', 'end', 'pause', 'buy', 'emoteBox'];
 const PAD_CHAT = { id: 'chat' };
 
 function padOn() { return PAD.on; }
@@ -20664,6 +21097,7 @@ function padBack(root) {
   switch (root.id) {
     case 'settings': if (KB.wait) { KB.wait = null; kbRender(); } closeSettings(); return;
     case 'caseOv': caseClose(); return;
+    case 'ytOv': ytPanel(false); return; // ana menü ♪ paneli (08q)
     case 'admOv': admClose(); return;
     case 'frOv': frMenuToggle(false); return;
     case 'trOv': trMenu(false); return; // poligon menüsü (08k)
@@ -21384,7 +21818,7 @@ function profRender() {
     return '<button type="button" class="pri' + (sel ? ' sel' : '') + (own ? '' : ' lk') + '" data-id="' + it.id + '">' + vis + '<b>' + esc(it.n) + '</b>' +
       (own ? (sel ? '<small class="ok">SEÇİLİ</small>' : '<small>SEÇ</small>') : '<small>🔒 ' + esc(tl(it.lock)) + '</small>') + '</button>';
   }).join('');
-  $('prNote').textContent = k === 'c' ? 'Kartın lobide, maç sonunda (MVP olursan) ve öldürdüğün rakibin ekranında görünür.' : k === 't' ? 'Unvanın lobide ve skor tablosunda isminin altında görünür.' : 'Sprey: maçta J tuşu (telefonda / kolda TELSİZ / EMOTE menüsü) — önündeki duvara, klasikte raunt başına 1.';
+  $('prNote').textContent = k === 'c' ? 'Kartın lobide, maç sonunda (MVP olursan) ve öldürdüğün rakibin ekranında görünür.' : k === 't' ? 'Unvanın lobide ve skor tablosunda isminin altında görünür.' : 'Sprey: maçta T tuşu (telefonda / kolda TELSİZ / EMOTE menüsü) — önündeki duvara, klasikte raunt başına 1.';
 }
 function profOpen() { uiShow('scr-prof'); profRender(); }
 
@@ -21428,11 +21862,11 @@ Object.assign(EN_EXACT, {
   'PİNG / İŞARET (2 KEZ: TEHLİKE)': 'PING / MARK (TWICE: DANGER)', 'HIZLI TELSİZ': 'QUICK RADIO', 'SPREY': 'SPRAY', 'SİLAHI İNCELE': 'INSPECT WEAPON',
   'PİNG': 'PING', 'TELSİZ': 'RADIO', 'TELSİZ / EMOTE': 'RADIO / EMOTE', 'PROFİL': 'PROFILE', '👤 PROFİL': '👤 PROFILE', 'KART': 'CARD', 'UNVAN': 'TITLE', 'SEÇİLİ': 'SELECTED', 'SEÇ': 'SELECT', 'KİLİTLİ': 'LOCKED',
   'ile seç': 'to pick', 'sekme': 'tab', 'seç': 'pick', 'TELSİZ · dokunarak seç': 'RADIO · tap to pick', 'EMOTE · dokunarak seç': 'EMOTE · tap to pick',
-  'Oyuncu kartın ve unvanın lobide, skor tablosunda, maç sonunda ve seni öldürdüğün rakibin ekranında görünür · Sprey: J tuşu ya da TELSİZ / EMOTE menüsü':
-    'Your player card and title show in the lobby, on the scoreboard, at match end and on the screen of the enemy you kill · Spray: J key or the RADIO / EMOTE menu',
+  'Oyuncu kartın ve unvanın lobide, skor tablosunda, maç sonunda ve seni öldürdüğün rakibin ekranında görünür · Sprey: T tuşu ya da TELSİZ / EMOTE menüsü':
+    'Your player card and title show in the lobby, on the scoreboard, at match end and on the screen of the enemy you kill · Spray: T key or the RADIO / EMOTE menu',
   'Kartın lobide, maç sonunda (MVP olursan) ve öldürdüğün rakibin ekranında görünür.': 'Your card shows in the lobby, at match end (if you are MVP) and on the screen of the enemy you kill.',
   'Unvanın lobide ve skor tablosunda isminin altında görünür.': 'Your title shows under your name in the lobby and on the scoreboard.',
-  'Sprey: maçta J tuşu (telefonda / kolda TELSİZ / EMOTE menüsü) — önündeki duvara, klasikte raunt başına 1.': 'Spray: J in a match (RADIO / EMOTE menu on phones / controllers) — on the wall in front of you, once per round in classic mode.',
+  'Sprey: maçta T tuşu (telefonda / kolda TELSİZ / EMOTE menüsü) — önündeki duvara, klasikte raunt başına 1.': 'Spray: T in a match (RADIO / EMOTE menu on phones / controllers) — on the wall in front of you, once per round in classic mode.',
   'Ping · iki kez: tehlike': 'Ping · twice: danger', 'Hızlı telsiz': 'Quick radio', 'kapat: ': 'close: '
 });
 try { _EN_RE = null; _EN_CACHE.clear(); } catch (e) { } // yeni çeviriler sözlüğe girsin
@@ -22720,7 +23154,10 @@ try { _EN_RE = null; _EN_CACHE.clear(); } catch (e) { }
 
 /* =====================================================================
    08q · MAÇTA MÜZİK (YouTube)
-   · Ayarlar'da 3 YouTube linki (spk_yt = { on, l: [3 link], v: ses, i: çalan sıra }); maçta sırayla çalar, biten / açılamayan sonrakine geçer.
+   · Ana menünün sağ üstündeki ♪ düğmesi (#btnYt, yalnızca ana menüde) müzik panelini (#ytOv) açar: YOUTUBE HESABINI BAĞLA (bu tarayıcıda
+     YouTube girişi → gömülü oynatıcı o hesabı kullanır, Premium'da reklam yok; oyun hesabı göremez) + 3 YouTube linki
+     (spk_yt = { on, l: [3 link], v: ses, i: çalan sıra }); maçta sırayla çalar, biten / açılamayan sonrakine geçer.
+   · Maç bitince (over) ya da maçtan çıkınca oynatıcı KAPANIR (destroy, iframe kaldırılır); sonraki maçta yeniden kurulur.
    · YouTube kuralları gereği oynatıcı GÖRÜNÜR (#ytBox, 200×200, üstüne hiçbir şey binmez), ses değiştirilmez / ayrılmaz (reverb yok),
      arka planda çalmaz: menü / ayarlar / maç sonu açıkken ya da sekme gizliyken oynatıcı gizlenir ve durur.
    · Yer: sağ altta — bilgisayarda mermi kutusunun hemen üstünde (HUD ölçeğine göre), telefonda köşede; telefonda sağ alttaki dokunmatik
@@ -22799,7 +23236,7 @@ function ytNext(auto) {
   if (!auto) AU.play('click');
 }
 function ytToggle() {
-  if (!ytIds().length) { showMsg(null, 'MÜZİK İÇİN AYARLARDAN YOUTUBE LİNKİ EKLE', PAL.dim); return; }
+  if (!ytIds().length) { showMsg(null, 'MÜZİK İÇİN ANA MENÜDEKİ ♪ DÜĞMESİNDEN YOUTUBE LİNKİ EKLE', PAL.dim); return; }
   YTM.on = !YTM.on; ytSave(); ytSetUi();
   showMsg(null, YTM.on ? 'MÜZİK AÇIK' : 'MÜZİK KAPALI', YTM.on ? PAL.teal : PAL.dim);
   ytTick();
@@ -22849,9 +23286,16 @@ function ytMuSet(v) {
 }
 /* host: istemcinin müzik durumu */
 function ytHostMu(conn, d) { const p = S && conn && S.pmap[conn._pid]; if (p) p.mu = d.v ? 1 : 0; }
+/* oynatıcıyı tamamen kapat (maç bitti / maçtan çıkıldı): iframe kaldırılır, sonraki maçta yeniden kurulur */
+function ytKill() {
+  const P = YTM.player; YTM.player = null; YTM.ready = false; YTM.making = 0; YTM.meta = null;
+  if (P) { try { P.stopVideo && P.stopVideo(); } catch (e) { } try { P.destroy && P.destroy(); } catch (e) { } }
+  const w = $('ytWrap'); if (w) w.innerHTML = '<div id="ytFrame"></div>';
+}
 function ytTick() {
   const box = $('ytBox'); if (!box) return;
   const want = ytWant();
+  if (!want && YTM.player && (!G.running || !S || S.phase === 'over')) { ytKill(); YTM.vis = false; box.classList.add('hidden'); requestAnimationFrame(() => ytShift(false)); } // maç bitti: kapat
   if (want !== YTM.vis) {
     YTM.vis = want; box.classList.toggle('hidden', !want);
     if (want) { ytPlace(); if (!YTM.player) ytMake(); else ytPlay(); }
@@ -22872,8 +23316,22 @@ function ytCapUi() {
   $('ytT').textContent = m.t; $('ytT').title = m.t; $('ytA').textContent = m.a; $('ytA').title = m.a;
 }
 function ytMsg(t, bad) { const el = $('ytMsg'); if (!el) return; el.textContent = tl(t); el.style.color = bad ? 'var(--red)' : ''; }
-/* ayarlar bölümü */
+/* ana menüdeki ♪ paneli */
+function ytPanel(on) {
+  const ov = $('ytOv'); if (!ov) return;
+  UI.ytOpen = !!on; ov.classList.toggle('hidden', !on);
+  if (on) ytSetUi(); else { const ae = document.activeElement; if (ae && ov.contains(ae)) ae.blur(); }
+}
+/* YouTube hesabı: gömülü oynatıcıya ayrıca hesap bağlanamaz; bu tarayıcıda YouTube'a giriş yapılınca oynatıcı o hesabı kullanır (Premium → reklamsız) */
+const YT_LOGIN = 'https://accounts.google.com/ServiceLogin?service=youtube&continue=' + encodeURIComponent('https://www.youtube.com/');
+function ytAccount() {
+  let w = null; try { w = window.open(YT_LOGIN, '_blank', 'noopener'); } catch (e) { }
+  const st = $('ytAccSt'); if (st) st.textContent = tl('YouTube giriş sayfası yeni sekmede açıldı: giriş yap, sonra bu sekmeye dön. Maçtaki oynatıcı o hesapla açılır.');
+  return w;
+}
+/* ayarlar bölümü (♪ paneli) */
 function ytSetUi() {
+  const nb = $('btnYt'); if (nb) nb.classList.toggle('on', YTM.on && !!ytIds().length);
   const b = $('ytOn'); if (!b) return;
   b.textContent = tl(YTM.on ? 'AÇIK' : 'KAPALI'); b.classList.toggle('off', !YTM.on);
   for (let k = 0; k < 3; k++) {
@@ -22884,7 +23342,7 @@ function ytSetUi() {
   }
   $('ytVolR').value = YTM.v; $('ytVolV').textContent = Math.round(YTM.v * 100) + '%';
   const n = ytIds().length, badN = YTM.l.filter(s => s.trim() && !ytId(s)).length;
-  ytMsg(badN ? 'Kırmızı kutudaki link bir YouTube videosu linki değil' : n ? n + ' şarkı hazır' + (YTM.on ? '' : ' · maçta çalması için MAÇTA MÜZİK: AÇIK yap') : 'Henüz link yok', !!badN);
+  ytMsg(badN ? 'Kırmızı kutudaki link bir YouTube videosu linki değil' : n ? n + ' şarkı hazır' + (YTM.on ? '' : ' · maçta çalması için MAÇTA MÜZİK: AÇIK yap') : 'Henüz link yok — 3 YouTube linki yapıştır', !!badN);
 }
 /* duraklatma menüsü (kolda da erişilsin) */
 function ytPauseUi() {
@@ -22913,6 +23371,10 @@ function ytInit() {
   $('ytOff').onclick = e => { e.preventDefault(); YTM.on = false; ytSave(); ytSetUi(); ytTick(); showMsg(null, 'MÜZİK KAPALI', PAL.dim); };
   $('btnPauseMus').onclick = () => { ytToggle(); ytPauseUi(); };
   $('btnPauseMusN').onclick = () => { ytNext(false); ytPauseUi(); };
+  $('btnYt').onclick = () => ytPanel(true);
+  $('ytClose').onclick = () => ytPanel(false);
+  $('ytAcc').onclick = () => ytAccount();
+  $('ytOv').onclick = e => { if (e.target === $('ytOv')) ytPanel(false); }; // panelin dışına tıklayınca kapanır
   document.addEventListener('visibilitychange', () => ytTick());
   window.addEventListener('resize', () => { YTM.placeSig = ''; if (YTM.vis && IS_TOUCH) requestAnimationFrame(() => ytShift(true)); });
   ytSetUi();
@@ -22922,7 +23384,14 @@ Object.assign(EN_EXACT, {
   'MAÇTA MÜZİK (YOUTUBE)': 'IN-MATCH MUSIC (YOUTUBE)', 'MAÇTA MÜZİK': 'IN-MATCH MUSIC', 'MÜZİK SESİ': 'MUSIC VOLUME', 'MÜZİK: AÇ / KAPAT': 'MUSIC: ON / OFF',
   'MÜZİĞİ AÇ': 'MUSIC ON', 'MÜZİĞİ KAPAT': 'MUSIC OFF', 'SONRAKİ ŞARKI': 'NEXT SONG', 'MÜZİK AÇIK': 'MUSIC ON', 'MÜZİK KAPALI': 'MUSIC OFF',
   'MÜZİK AÇ / KAPAT': 'MUSIC ON / OFF', 'MÜZİK AÇ / KAPAT (YOUTUBE)': 'MUSIC ON / OFF (YOUTUBE)', 'YÜKLENİYOR…': 'LOADING…', 'Henüz link yok': 'No links yet',
-  'MÜZİK İÇİN AYARLARDAN YOUTUBE LİNKİ EKLE': 'ADD YOUTUBE LINKS IN SETTINGS FOR MUSIC',
+  'MÜZİK İÇİN ANA MENÜDEKİ ♪ DÜĞMESİNDEN YOUTUBE LİNKİ EKLE': 'ADD YOUTUBE LINKS WITH THE ♪ BUTTON IN THE MAIN MENU FOR MUSIC',
+  'Henüz link yok — 3 YouTube linki yapıştır': 'No links yet — paste 3 YouTube links', '♪ MAÇTA MÜZİK (YOUTUBE)': '♪ IN-MATCH MUSIC (YOUTUBE)', '3 ŞARKI LİNKİ': '3 SONG LINKS',
+  'YOUTUBE HESABINI BAĞLA': 'CONNECT YOUTUBE ACCOUNT', 'TAMAM': 'OK', 'Maçta müzik (YouTube)': 'In-match music (YouTube)',
+  "Bu tarayıcıda YouTube'a giriş yaparsan maçtaki oynatıcı o hesabı kullanır: YouTube Premium'da reklam çıkmaz. (Chrome / Edge'de çalışır; Safari ve Firefox'un gizlilik ayarları engelleyebilir.)":
+    "If you sign in to YouTube in this browser, the in-match player uses that account: no ads with YouTube Premium. (Works in Chrome / Edge; Safari and Firefox privacy settings may block it.)",
+  'YouTube giriş sayfası yeni sekmede açıldı: giriş yap, sonra bu sekmeye dön. Maçtaki oynatıcı o hesapla açılır.': 'The YouTube sign-in page opened in a new tab: sign in, then come back to this tab. The in-match player will use that account.',
+  'Maçta sırayla çalar. Küçük YouTube oynatıcısı açılır, üstünde şarkının adı ve sanatçı yazar. Müziği yalnızca sen duyarsın; dinlerken karakterinde kulaklık olur ve etrafından notalar uçar, bunu herkes görür. Menü açıkken ya da oyun arka plandayken müzik durur, maç bitince oynatıcı kapanır.':
+    'They play in turn during a match. A small YouTube player opens with the song name and artist. Only you hear the music; while you listen your character wears headphones with notes flying around, and everyone sees that. The music stops while a menu is open or the game is in the background, and the player closes when the match ends.',
   'Kırmızı kutudaki link bir YouTube videosu linki değil': 'The link in the red box is not a YouTube video link',
   'YouTube yüklenemedi — internet bağlantını kontrol et': 'YouTube could not be loaded — check your internet connection',
   'Linklerdeki videolar oyunda çalınamıyor (sahibi izin vermiyor ya da link bozuk)': 'The linked videos cannot be played in the game (embedding disabled or broken link)',

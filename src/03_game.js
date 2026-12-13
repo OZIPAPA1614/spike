@@ -29,7 +29,7 @@ function newState(cfg) {
 const getP = id => (S && id !== null && id !== undefined) ? S.pmap[id] : null;
 function sideOf(team) { return ((team === 0) !== S.swapped) ? 'atk' : 'def'; }
 function teamOfSide(side) { return sideOf(0) === side ? 0 : 1; }
-function curW(p) { return p.slot === 3 ? 'sword' : (p.slot === 1 && p.primary) ? p.primary : (p.secondary || 'classic'); }
+function curW(p) { return p.slot === 3 ? 'sword' : p.slot === 4 ? 'nade' : (p.slot === 1 && p.primary) ? p.primary : (p.secondary || 'classic'); } // 4: elde bomba (03j)
 function blankInput() { return { mvx: 0, mvy: 0, ang: 0, pitch: 0, fire: false, fp: 0, alt: false, walk: false, crouch: false, use: false, mx: 0, my: 0, jc: 0 }; }
 
 function makePlayer(o) {
@@ -41,7 +41,7 @@ function makePlayer(o) {
     fireCD: 0, reloadT: 0, switchT: 0, bloom: 0, shotN: 0, lastShot: -9, pend: false, pendT: 0, lastFp: 0, scoped: false,
     ch: { q: 0, e: 0 }, ult: 0, st: {}, slowAmt: 0, zoneSlow: 1, zoneFire: 1, imp: null, posVer: 0,
     plantT: 0, defT: 0, hasBomb: false, kit: false, crouch: false, kills: 0, deaths: 0, dmg: 0, jz: 0, jvz: 0, lastJc: 0, rbT: 0, cards: [], tk: 0, reqT: 0,
-    input: blankInput(), rt: 0, netMv: 0, rebirth: null, ai: null, dotAcc: {}, roundBuys: {}, beamT: 0, hist: []
+    input: blankInput(), rt: 0, netMv: 0, rebirth: null, ai: null, dotAcc: {}, roundBuys: {}, beamT: 0, hist: [], gr: [0, 0, 0], gk: 0 // gr: bombalar (03j)
   };
   { const c = cosClean(o.cos); p.swt = c.sw; p.wsk = c.ws; p.csk = c.cs; p.kfx = c.kf; p.pcd = c.cd; p.ptl = c.tl; p.psp = c.sp; p.plv = c.lv; p.prk = c.rr; p.prq = c.rq; } // + dereceli puanı / kalan yerleştirme (02n) // kozmetik: kılıç seviyesi + skinler + öldürme efekti + kart / unvan / sprey (02l)
   if (p.ctrl === 'bot') p.ai = newAI(p);
@@ -64,7 +64,7 @@ function createGame(roster, cfg) {
 }
 function resetEconomy(p) {
   p.credits = 800; p.primary = null; p.secondary = 'classic'; p.armor = 0; p.ch = { q: 0, e: 0 }; p.kit = false;
-  p.ammo = { classic: { mag: 12, res: 36 } };
+  p.ammo = { classic: { mag: 12, res: 36 } }; nadeReset(p);
 }
 function refillAmmo(p) {
   for (const id of [p.primary, p.secondary]) if (id) { const w = WEAPONS[id]; p.ammo[id] = { mag: w.mag, res: w.res }; }
@@ -90,7 +90,7 @@ function startRound() {
   const order = { atk: shuffle(MAPDATA.spawns.atk.slice()), def: shuffle(MAPDATA.spawns.def.slice()) }, idx = { atk: 0, def: 0 };
   for (const p of S.players) {
     const side = sideOf(p.team);
-    if (!p.alive) { p.primary = null; p.secondary = 'classic'; p.armor = 0; p.kit = false; }
+    if (!p.alive) { p.primary = null; p.secondary = 'classic'; p.armor = 0; p.kit = false; nadeReset(p); }
     if (side !== 'def') p.kit = false;
     p.alive = true; p.hp = 100; p.st = {}; p.imp = null; p.plantT = 0; p.defT = 0; p.hasBomb = false; p.rebirth = null;
     p.scoped = false; p.reloadT = 0; p.switchT = 0; p.fireCD = 0; p.bloom = 0; p.zoneSlow = 1; p.zoneFire = 1; p.vx = 0; p.vy = 0;
@@ -328,6 +328,7 @@ function updateCombat(p, dt) {
   if (p.st.ovl > 0) { if (inp.fire && canAct(p) && !camNoPvp(p)) overloadBeam(p, dt); return; }
   if (CAMR && camNoPvp(p)) return; // kamera odası: ateş / kılıç yok (01e)
   if (inp.use || p.plantT > 0 || p.defT > 0 || p.rbT > 0 || !canAct(p) || S.phase === 'buy' || S.phase === 'over') return;
+  if (w.nade) { nadeCombat(p, inp); return; } // elde bomba: sol tık uzağa, sağ tık yakına (03j)
   if (w.melee) {
     const heavy = !!inp.alt && !inp.fire && !p.pend;
     if ((inp.fire || p.pend || heavy) && p.fireCD <= 0 && p.switchT <= 0) { swingSword(p, heavy); p.pend = false; }
@@ -548,6 +549,7 @@ function finishReload(p) {
 function switchSlot(p, s) {
   if (PKMAP) return; // parkur: yalnızca kılıç
   if (arMode() === 'gg' && s !== 3 && !(s === 1 ? p.primary : p.secondary)) return; // silah yarışı: yalnızca seviyedeki silah + kılıç
+  if (s === 4) { if (!arOn()) nadeEquip(p); return; } // bombalar: ele al / sonraki tür (03j)
   if (s === 1 && !p.primary) return;
   if (s !== 1 && s !== 2 && s !== 3) return;
   if (p.slot === s) return;
@@ -581,7 +583,7 @@ function damage(t, amt, att, src, hs, quiet, bp) {
   }
 }
 function killPlayer(t, att, src, hs) {
-  t.alive = false; t.hp = 0; t.deaths++; t.st = {}; t.plantT = 0; t.defT = 0; t.scoped = false; t.imp = null; t.vx = 0; t.vy = 0;
+  t.alive = false; t.hp = 0; t.deaths++; t.st = {}; t.plantT = 0; t.defT = 0; t.scoped = false; t.imp = null; t.vx = 0; t.vy = 0; t.gr = [0, 0, 0]; // bombalar gider (03j)
   t.ult = Math.min(AGENTS[t.agent].x.pts, t.ult + 1);
   if (att && att.team !== t.team) {
     att.kills++; att.credits = Math.min(MAX_CREDITS, att.credits + 200);
@@ -652,6 +654,8 @@ function buyItem(p, item) {
     if (p.armor >= a.val) return false;
     if (p.credits + refund < a.price) return false;
     p.credits += refund - a.price; p.armor = a.val; rb.armor = { price: a.price };
+  } else if (NADE_IX[item] !== undefined) { // bombalar (03j)
+    if (!nadeBuy(p, item)) return false;
   } else if (item === 'kit') {
     if (sideOf(p.team) !== 'def' || p.kit || p.credits < KIT_PRICE) return false;
     p.credits -= KIT_PRICE; p.kit = true;

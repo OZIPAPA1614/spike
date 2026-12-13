@@ -396,6 +396,9 @@ WEAPONS.sword = { vk: 0, name: 'Kılıç', type: 'Yakın Dövüş', slot: 3, pri
   auto: true, mag: 1, res: 0, reload: 0, base: 0, move: 0, bloom: 0, bmax: 0, range: 78, fall: [], snd: 'sword', sway: 0, spd: 1.22, trace: '#ffffff', len: 30 };
 /* ADMİN SİLAHI (gizli: mağazada yok, satın alınamaz; yalnızca admin panelinden verilir):
    her isabet öldürür (zırhı yok sayar), oyuncuların içinden geçer, çok hızlı ve bol mermili */
+/* BOMBALAR (4. yuva, 03j): elde tutulan atılabilir — gerçek silah değil (gizli, mağazada BOMBALAR bölümünden alınır) */
+WEAPONS.nade = { vk: 0, name: 'Bomba', type: 'Atılabilir', slot: 4, price: 0, hidden: true, nade: true, dmg: 0, hs: 1, rate: 1.8, auto: false, mag: 1, res: 0, reload: 0,
+  base: 0.02, move: 0.04, bloom: 0, bmax: 0, range: 0, fall: [], snd: 'throw', sway: 0, spd: 1.05, trace: '#ffffff', len: 8 };
 WEAPONS.admin = { vk: 0, name: 'ADMİN', type: 'Admin Silahı', slot: 1, price: 0, hidden: true, mdl: 'railgun', dmg: 999, hs: 1, rate: 12, auto: true, mag: 250, res: 9999,
   reload: 0.6, base: 0, move: 0, bloom: 0, bmax: 0, range: Math.round(3400 * MS * 1.25), fall: [], snd: 'vandal', sway: 0, pierce: true, oneshot: true, trace: '#ffd166' };
 /* DUVARDAN VURUŞ (wallbang): pen = duvarın arkasındaki hasar çarpanı, penD = delinebilen en kalın duvar (ışının duvarın

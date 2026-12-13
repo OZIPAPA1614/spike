@@ -451,7 +451,8 @@ function mgTakeMatch(M, B) {
   idMax(S.proj); idMax(S.areas); idMax(S.deps); idMax(S.beams); idMax(S.twalls); idMax(S.cards); idMax(S.orbs); idMax(S.npcs);
   S.nid = mx + 1;
   S.proj = (S.proj || []).filter(pr => PROJ[pr.type]);
-  for (const pr of S.proj) { const v = Math.hypot(pr.vx, pr.vy) || 1; pr.ghost = !!pr.gh; pr.owner = pr.owner || null; pr.bounces = pr.bounces | 0; pr.hit = {}; pr.data = pr.data || {}; pr.life = clamp(((pr.maxD || 0) - (pr.trav || 0)) / v + 0.3, 0.2, 6); }
+  for (const pr of S.proj) { const v = Math.hypot(pr.vx, pr.vy) || 1; pr.ghost = !!pr.gh; pr.owner = pr.owner || null; pr.bounces = pr.bounces | 0; pr.hit = {}; pr.data = pr.data || {}; pr.life = clamp(((pr.maxD || 0) - (pr.trav || 0)) / v + 0.3, 0.2, 6);
+    if (pr.type === 'nade') { pr.data = { k: pr.k | 0, fz: pr.fz || 0, h0: pr.h0 || 56 }; pr.life = Math.max(0.05, pr.fu || 0.5); pr.bounces = 8; pr.owner = pr.ow || null; } } // bomba: fünye kaldığı yerden (03j)
   for (const a of S.areas || []) if (!a.data) a.data = a.type === 'sonar' ? { pulses: 0, next: 9 } : {};
   for (const dp of S.deps || []) { if (dp.type === 'turret') { dp.cd = 0; dp.range = dp.range || 660; } }
   for (const bm of S.beams || []) { if (bm.type === 'orbital') { bm.gap = bm.gap || 0.45; bm.next = bm.next || 0; bm.flash = 0; } }

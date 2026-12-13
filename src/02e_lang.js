@@ -53,8 +53,8 @@ const EN_FRAG = {
   // ayarlar
   'OYUN SESİ': 'GAME SOUND', 'KARAKTER SESLERİ': 'CHARACTER VOICES', 'SESLİ SOHBET': 'VOICE CHAT', 'DİĞER OYUNCULARI DUY': 'HEAR OTHER PLAYERS', 'SOHBET SESİ': 'VOICE CHAT VOLUME',
   'GRAFİK': 'GRAPHICS', 'KALİTE': 'QUALITY', 'DİL / LANGUAGE': 'LANGUAGE / DİL', 'KONTROLLER': 'CONTROLS', 'FARE HASSASİYETİ': 'MOUSE SENSITIVITY', 'SES': 'SOUND',
-  "Konuşmak için 0'a basılı tut; kısa dokunursan mikrofon açık kalır, tekrar dokununca kapanır. Uzaklaştıkça sesin azalır ve belli bir mesafeden sonra duyulmaz. Doğuş alanındayken seni yalnızca takımın duyar. Sohbet için nokta (.) tuşu.":
-    'Hold 0 to talk; a short tap keeps the mic open, tap again to close it. Your voice fades with distance and is cut off beyond a certain range. While in a spawn area only your team hears you. Press period (.) to chat.',
+  "Konuşmak için BAS-KONUŞ tuşuna (V) basılı tut; kısa dokunursan mikrofon açık kalır, tekrar dokununca kapanır. Uzaklaştıkça sesin azalır ve belli bir mesafeden sonra duyulmaz. Doğuş alanındayken seni yalnızca takımın duyar. Sohbet için ENTER tuşu.":
+    'Hold the PUSH-TO-TALK key (V) to talk; a short tap keeps the mic open, tap again to close it. Your voice fades with distance and is cut off beyond a certain range. While in a spawn area only your team hears you. Press ENTER to chat.',
   'Düşük: daha akıcı (düşük çözünürlük, dekor yok) · Yüksek: en net görüntü': 'Low: smoother (lower resolution, no decorations) · High: sharpest picture',
   // HUD / mesajlar
   'TAKIM ARKADAŞININ CANINI ALDIN!': 'YOU HURT A TEAMMATE!', ' SENİ VURDU — TAKIM ATEŞİ': ' SHOT YOU — FRIENDLY FIRE', ' SENİ ÖLDÜRDÜ — TAKIM ATEŞİ': ' KILLED YOU — FRIENDLY FIRE',
@@ -98,9 +98,9 @@ const EN_FRAG = {
   'Host ile bağlantı koptu.': 'Lost connection to the host.', 'Oyun zaten başladı.': 'The game has already started.', 'Oda dolu (10/10).': 'Room is full (10/10).', 'Host tarafından çıkarıldın.': 'You were kicked by the host.',
   "Oda bulunamadı. Kodu kontrol et; host'un oyunu açık ve lobide olmalı.": "Room not found. Check the code; the host's game must be open and in the lobby.",
   'MİKROFON KULLANILAMIYOR — oyunu https adresinden ya da dosyadan aç': 'MICROPHONE UNAVAILABLE — open the game from an https address or as a file',
-  'MİKROFON İZNİ İSTENİYOR…': 'ASKING FOR MICROPHONE PERMISSION…', "MİKROFON HAZIR — konuşmak için 0'a basılı tut, açık bırakmak için dokun": 'MICROPHONE READY — hold 0 to talk, tap to leave it open',
+  'MİKROFON İZNİ İSTENİYOR…': 'ASKING FOR MICROPHONE PERMISSION…', "MİKROFON HAZIR — konuşmak için [V] basılı tut, açık bırakmak için dokun": 'MICROPHONE READY — hold [V] to talk, tap to leave it open',
   'MİKROFON İZNİ VERİLMEDİ': 'MICROPHONE PERMISSION DENIED', 'SESLİ SOHBET YALNIZCA ÇOK OYUNCULU ODADA ÇALIŞIR': 'VOICE CHAT ONLY WORKS IN A MULTIPLAYER ROOM',
-  "MİKROFON AÇIK — kapatmak için 0'a tekrar dokun": 'MIC OPEN — tap 0 again to close it', 'BOMBA: ': 'BOMB: ', 'RAUNT ': 'ROUND ', 'PING ': 'PING ',
+  "MİKROFON AÇIK — kapatmak için [V] tekrar dokun": 'MIC OPEN — tap [V] again to close it', 'BOMBA: ': 'BOMB: ', 'RAUNT ': 'ROUND ', 'PING ': 'PING ',
   // yetenek adları ve açıklamaları
   'Gölge Atılma': 'Shadow Dash', 'Hayalet Örtüsü': 'Ghost Veil', 'Karanlık Kesik': 'Dark Slash', 'Alev Topu': 'Fireball', 'Ateş Duvarı': 'Fire Wall', 'Küllerden Doğuş': 'Rise From Ashes',
   'Sis Küresi': 'Smoke Orb', 'Zehir Sisi': 'Venom Mist', 'Kabus Alanı': 'Nightmare Zone', 'Tuzak Mayını': 'Trap Mine', 'Mini Taret': 'Mini Turret', 'Mutlak Kilit': 'Absolute Lock',
@@ -133,7 +133,7 @@ Object.assign(EN_FRAG, {
   '3–16 karakter olmalı; yalnızca harf, rakam ve _ . - kullanılabilir.': 'Must be 3–16 characters; only letters, digits and _ . - are allowed.', 'Kullanıcı adın: ': 'Your username: ', 'Kullanıcı adı değiştirilemez': "Username can't be changed", 'Çevrimiçisin': 'You are online', 'Sunucuya bağlanılıyor…': 'Connecting to server…',
   ' sana arkadaşlık isteği gönderdi — ana menüdeki ARKADAŞLAR\'dan kabul edebilirsin.': ' sent you a friend request — accept it under FRIENDS in the main menu.', 'sana arkadaşlık isteği gönderdi': 'sent you a friend request', 'istek gönderildi, yanıt bekleniyor': 'request sent, waiting for a reply', 'Henüz arkadaşın yok.': 'No friends yet.',
   'Maçta — maç bitince katılabilirsin': 'In a match — you can join after it ends', 'Bir odada değil': 'Not in a room', ' odana katılmak istiyor': ' wants to join your room', 'Çevrimdışı · son görülme ': 'Offline · last seen ', 'Çevrimiçi · Odada': 'Online · In a room', 'Çevrimiçi · Maçta': 'Online · In a match', 'Çevrimiçi · Menüde': 'Online · In the menu',
-  'az önce': 'just now', ' dk önce': ' min ago', ' saat önce': ' h ago', ' gün önce (': ' days ago (', 'hiç görülmedi': 'never seen', '🎤 BAS-KONUŞ (0)': '🎤 PUSH TO TALK (0)', 'Lobiye mesaj yaz, Enter ile gönder': 'Message the lobby, Enter to send', "Lobi sohbeti — mesaj yaz ya da 0'a basılı tutup konuş.": 'Lobby chat — type a message or hold 0 to talk.',
+  'az önce': 'just now', ' dk önce': ' min ago', ' saat önce': ' h ago', ' gün önce (': ' days ago (', 'hiç görülmedi': 'never seen', '🎤 BAS-KONUŞ (0)': '🎤 PUSH TO TALK (0)', 'Lobiye mesaj yaz, Enter ile gönder': 'Message the lobby, Enter to send', "Lobi sohbeti — mesaj yaz ya da [V] basılı tutup konuş.": 'Lobby chat — type a message or hold [V] to talk.',
   ' arkadaşlık isteğini kabul etti!': ' accepted your friend request!', ' oyuncusuna arkadaşlık isteği gönderildi': ': friend request sent', ' oyuncusuna katılma isteği gönderildi…': ': join request sent…', ' isteğini kabul etti — odaya giriliyor…': ' accepted — joining their room…',
   'Bu oyuncuya şu an ulaşılamadı — oyunu açıkken tekrar dene.': "Couldn't reach this player right now — try again while their game is open.", 'Arkadaşın şu an maçta.': 'Your friend is in a match right now.', 'Arkadaşın bir odada değil.': 'Your friend is not in a room.', 'İstek reddedildi.': 'Request declined.',
   'Arkadaş eklemek için çok oyunculu bir odada oyuncunun adının yanındaki': "To add a friend, in a multiplayer room press the button next to the player's name:", 'düğmesine bas. Arkadaşın bir odadaysa adına tıklayıp': '. If your friend is in a room, click their name and choose', 'diyebilirsin. Çevrimiçi görünmek için oyunun açık olması gerekir.': '. Your game must be open for you to appear online.',
@@ -162,7 +162,7 @@ Object.assign(EN_FRAG, {
   'İpucu: Bombayı A ya da B bölgesine kur, savunanlar imha etmeye çalışır': 'Tip: plant the bomb at site A or B; defenders try to defuse it',
   'İpucu: Mavi pedler seni havaya fırlatır': 'Tip: blue pads launch you into the air',
   "İpucu: AYARLAR'dan grafik kalitesini düşürüp oyunu akıcılaştırabilirsin": 'Tip: lower the graphics quality in SETTINGS for smoother play',
-  'İpucu: Z tuşuyla emote yapabilirsin': 'Tip: press Z to emote',
+  'İpucu: Z ile takımına ping at, ENTER ile yaz': 'Tip: Z pings for your team, ENTER opens chat',
   'KLASİK · 5v5 taktik bomba maçı': 'CLASSIC · 5v5 tactical bomb match', 'PARKUR · kılıçla engel yarışı (5 parkur)': 'PARKOUR · sword obstacle race (5 courses)', ' yarışçı': ' racers',
   'Kılıçla engel yarışı · 5 raunt, her raunt farklı uzun parkur · bitişe ilk varan raundu alır': 'Sword obstacle race · 5 rounds, a different long course every round · first to the finish wins the round',
   'Elinde yalnızca kılıç var: rakipleri it, barikatları kır, boşluklardan atla. Düşersen son kontrol noktasından devam edersin.': 'You only have a sword: push rivals, break barricades, jump over gaps. If you fall you continue from the last checkpoint.',

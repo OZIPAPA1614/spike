@@ -6,9 +6,10 @@
 const GLX = {
   gl: null, cv: null, ok: false, L: {}, meshes: {}, tex: {}, oq: [], tq: [], pool: [], pn: 0,
   vp: new Float32Array(16), proj: new Float32Array(16), view: new Float32Array(16), projVM: new Float32Array(16),
-  cam: [0, 0, 0], fogCol: [0.05, 0.08, 0.12], fog: [900, 3400], light: [0.36, 0.88, 0.3], ad: [0.48, 0.72, 0], lc: [1, 1, 1], dpr: 1, fovY: 1.2, prim: {}
+  cam: [0, 0, 0], fogCol: [0.05, 0.08, 0.12], fog: [900, 3400], light: [0.36, 0.88, 0.3], ad: [0.48, 0.72, 0], lc: [1, 1, 1], dpr: 1, fovY: 1.2, prim: {},
+  hl: [0, 0, 0, 0], hd: [1, 0, 0, 0.88] // kafa lambası (07o): konum + güç (w = 0: kapalı), yön + koni kosinüsü
 };
-const ZERO3 = [0, 0, 0];
+const ZERO3 = [0, 0, 0], ZERO4 = [0, 0, 0, 0];
 const VS_SRC = `attribute vec3 aP; attribute vec3 aN; attribute vec3 aC; attribute vec2 aT;
 uniform mat4 uVP; uniform mat4 uM; uniform mat3 uR; uniform vec3 uCam;
 varying vec3 vN; varying vec3 vC; varying vec2 vT; varying vec3 vP;
@@ -19,7 +20,7 @@ precision highp float;
 precision mediump float;
 #endif
 varying vec3 vN; varying vec3 vC; varying vec2 vT; varying vec3 vP;
-uniform vec3 uCam; uniform vec4 uCol; uniform vec3 uEm; uniform float uLit; uniform float uCut; uniform float uTE; uniform vec2 uTO; uniform sampler2D uTex; uniform sampler2D uDet; uniform float uDetS; uniform vec2 uDetO; uniform vec3 uFogC; uniform vec2 uFog; uniform vec3 uL; uniform vec3 uAD; uniform vec3 uLC;
+uniform vec3 uCam; uniform vec4 uCol; uniform vec3 uEm; uniform float uLit; uniform float uCut; uniform float uTE; uniform vec2 uTO; uniform sampler2D uTex; uniform sampler2D uDet; uniform float uDetS; uniform vec2 uDetO; uniform vec3 uFogC; uniform vec2 uFog; uniform vec3 uL; uniform vec3 uAD; uniform vec3 uLC; uniform vec4 uHL; uniform vec4 uHD;
 void main(){
   vec4 tx = texture2D(uTex, vT + uTO); // uTO: akan desen
   if (tx.a < uCut) discard; // saydam resimli NPC'ler (kesme)
@@ -28,6 +29,11 @@ void main(){
   vec3 base = vC * uCol.rgb * tx.rgb;
   float d = max(dot(normalize(vN), uL), 0.0);
   vec3 c = mix(base, base * (uAD.x + uAD.y * d) * uLC, uLit) + uEm + base * uTE; // uTE: desenin parlak yerleri ışık verir
+  if (uHL.w > 0.0) { // GECE: kafa lambası (07o) — yalnızca önündeki koni, mesafeyle söner
+    vec3 lv = vP - uHL.xyz; float dl = max(length(lv), 0.001); vec3 ld = lv / dl;
+    float sp = smoothstep(uHD.w, uHD.w + 0.07, dot(ld, uHD.xyz)), at = clamp(1.0 - dl / 980.0, 0.0, 1.0);
+    c += base * (uHL.w * sp * at * at * mix(0.5, 1.0, max(dot(normalize(vN), -ld), 0.0)) * uLit) * vec3(1.0, 0.95, 0.84);
+  }
   float f = clamp((vD - uFog.x) / (uFog.y - uFog.x), 0.0, 1.0);
   gl_FragColor = vec4(mix(c, uFogC, f), uCol.a * tx.a);
 }`;
@@ -80,10 +86,10 @@ function glInit(canvas) {
   gl.linkProgram(pr);
   if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(pr));
   gl.useProgram(pr);
-  for (const u of ['uVP', 'uM', 'uR', 'uCam', 'uCol', 'uEm', 'uLit', 'uCut', 'uTE', 'uTO', 'uTex', 'uDet', 'uDetS', 'uDetO', 'uFogC', 'uFog', 'uL', 'uAD', 'uLC']) GLX.L[u] = gl.getUniformLocation(pr, u);
+  for (const u of ['uVP', 'uM', 'uR', 'uCam', 'uCol', 'uEm', 'uLit', 'uCut', 'uTE', 'uTO', 'uTex', 'uDet', 'uDetS', 'uDetO', 'uFogC', 'uFog', 'uL', 'uAD', 'uLC', 'uHL', 'uHD']) GLX.L[u] = gl.getUniformLocation(pr, u);
   for (let i = 0; i < 4; i++) gl.enableVertexAttribArray(i);
   gl.enable(gl.DEPTH_TEST); gl.disable(gl.CULL_FACE);
-  gl.uniform1i(GLX.L.uTex, 0); gl.uniform1i(GLX.L.uDet, 1); gl.uniform1f(GLX.L.uDetS, 0); gl.uniform1f(GLX.L.uCut, 0); gl.uniform1f(GLX.L.uTE, 0); gl.uniform2fv(GLX.L.uTO, [0, 0]);
+  gl.uniform4fv(GLX.L.uHL, [0, 0, 0, 0]); gl.uniform4fv(GLX.L.uHD, [1, 0, 0, 0.88]); gl.uniform1i(GLX.L.uTex, 0); gl.uniform1i(GLX.L.uDet, 1); gl.uniform1f(GLX.L.uDetS, 0); gl.uniform1f(GLX.L.uCut, 0); gl.uniform1f(GLX.L.uTE, 0); gl.uniform2fv(GLX.L.uTO, [0, 0]);
   GLX.aniso = gl.getExtension('EXT_texture_filter_anisotropic') || gl.getExtension('WEBKIT_EXT_texture_filter_anisotropic');
   buildPrimitives();
   loadTexPack();
@@ -570,6 +576,7 @@ function glFlush() {
   const gl = GLX.gl, L = GLX.L;
   gl.uniformMatrix4fv(L.uVP, false, GLX.vp); gl.uniform3fv(L.uCam, GLX.cam);
   gl.uniform3fv(L.uFogC, GLX.fogCol); gl.uniform3fv(L.uL, GLX.light); gl.uniform3fv(L.uAD, GLX.ad); gl.uniform3fv(L.uLC, GLX.lc);
+  gl.uniform4fv(L.uHL, GLX.hl); gl.uniform4fv(L.uHD, GLX.hd); // kafa lambası (gece, 07o)
   // önce opak dünya (önden arkaya yakın sıra: duvar/zemin), SONRA gökyüzü yalnızca boş kalan piksellere
   // (derinlik testiyle) — ekranın büyük kısmında gökyüzü boşuna boyanmaz
   gl.uniform2fv(L.uFog, GLX.fog);
@@ -596,7 +603,8 @@ function glFlushViewmodel(aspect) {
   gl.clear(gl.DEPTH_BUFFER_BIT);
   m4Persp(GLX.projVM, 1.05, aspect, 0.5, 400);
   gl.uniformMatrix4fv(L.uVP, false, GLX.projVM); gl.uniform3fv(L.uCam, ZERO3); gl.uniform2fv(L.uFog, [5000, 6000]);
-  gl.uniform3fv(L.uL, [0.3, 0.8, 0.5]); gl.uniform3fv(L.uAD, [0.5, 0.7, 0]); gl.uniform3fv(L.uLC, [1, 1, 1]);
+  gl.uniform3fv(L.uL, [0.3, 0.8, 0.5]); gl.uniform3fv(L.uAD, GLX.hl[3] > 0 ? [0.4, 0.5, 0] : [0.5, 0.7, 0]); gl.uniform3fv(L.uLC, GLX.hl[3] > 0 ? [0.86, 0.88, 0.96] : [1, 1, 1]); // gece: elindeki silah biraz loş
+  gl.uniform4fv(L.uHL, ZERO4);
   for (const it of GLX.oq) if (it.vm) glDrawItem(it);
   gl.enable(gl.BLEND); gl.depthMask(false); gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
   for (const it of GLX.tq) if (it.vm) glDrawItem(it);

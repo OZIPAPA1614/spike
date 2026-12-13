@@ -34,7 +34,9 @@ The owner writes in Turkish: reply to them in Turkish and write commit messages 
   casual quick match never ranked, team-only kick vote, ranked result after the match ended while away, profile download only on `pv` change) and
   KAMERA ODASI (room + cameras on every map, reachable, [F] camera view / switch / ESC, no PvP inside, shot camera → NO SIGNAL all match, client sync) and İKİ KAT (PLAZA: structure, walking the
   stairs up / down, cross-floor sight + bullet through the stairs, ceiling blocks sight, meshes, 2 browsers: client climbs, host sees it upstairs) and MAÇTA MÜZİK
-  (YouTube mock: link parsing, settings, bottom-right 200×200 player, title / artist, next / skip, pause + hidden tab stop it, phone touch layout, 2 browsers: headphones).
+  (YouTube mock: link parsing, main-menu ♪ panel + account button, bottom-right 200×200 player, title / artist, next / skip, pause + hidden tab stop it, closed at match end, phone touch layout, 2 browsers: headphones)
+  and section 10: default key layout, DAY / NIGHT (sun + glare, wall / PLAZA ceiling block it, night head lamp, screen brightness, bot night sight) and
+  GRENADES (shop + limits, slot 4, throw, HE / flash / molotov effects, lost on death, bots; 2 browsers: same time of day, client buys / throws a molotov).
   `--quick` skips the full matches. Needs Playwright + `/usr/bin/google-chrome`; no internet needed
   (local signalling server `tests/sigserver.py` and Firebase mock `tests/fbmock.py`).
 - Exit code 0 and `SONUÇ: SORUN YOK` = healthy. Every problem line starts with `FAIL:`.
@@ -70,7 +72,9 @@ The owner writes in Turkish: reply to them in Turkish and write commit messages 
   (content sharing: custom NPC images + 15 s sounds are sent in 16 KB chunks when joining a room).
 - Multiplayer signalling: public PeerJS server 0.peerjs.com via the embedded MiniPeer (`src/00_peer.js`).
 - Controls (`src/08e_controls.js`): Minecraft-style key rebinding in Settings (`KB`, saved as `spk_keys`; code reads keys
-  through `kbIs` / `kbHeld` / `kbLabel`, never hard-coded codes), Brawl Stars-style touch layout editor (drag + resize
+  through `kbIs` / `kbHeld` / `kbLabel`, never hard-coded codes). Defaults follow competitive FPS (Valorant / CS2): Shift walk, C crouch (NOT Ctrl:
+  Ctrl+W closes the browser tab), Y inspect, Z ping, V push-to-talk, T spray, ENTER chat, '.' radio, ',' emote, 4 grenades, 5 request bomb,
+  F1 / F2 vote yes / no, F4 tactical timeout, F6 surrender (F5 = reload, never use it). A saved `spk_keys` keeps a player's old layout; Brawl Stars-style touch layout editor (drag + resize
   buttons and joystick, saved as `spk_tlay` in screen fractions) and `tbModeHidden` (touch buttons shown only in modes
   where they work).
 - Game controller (`src/08f_pad.js`): Gamepad API (PlayStation / standard mapping) for play and menu navigation
@@ -83,7 +87,7 @@ The owner writes in Turkish: reply to them in Turkish and write commit messages 
   (lobby map vote `cfg.map = -2` = OYLAMA, also the public-room default; agent ban phase `cfg.ban` before agent select),
   `src/08h_rules.js` (vote box on the HUD, ESC-menu section, timeout banner, map vote cards). Number of rounds: `cfg.rounds` (6/10/12/16/20/24/30, lobby `#lbRounds`, single-player `#spRounds`),
   applied by `setMatchRounds` in `newState` (`MATCH_ROUNDS` / `HALF_ROUNDS`, overtime at a tie). Keys `tmo` / `vsur` / `vyes` /
-  `vno` (Y / U twice / K / L).
+  `vno` (F4 / F6 twice / F1 / F2).
 - Communication & gameplay details (phase 3a): `src/03f_comm.js` (host: PİNG — ray like bullets, ENEMY ping on a visible enemy,
   double press = TEHLİKE, one per player, 3 per 4 s; HIZLI TELSİZ — 10 messages into team chat, A/B also pings the site;
   SPREY — on the wall in front ≤ 260, once per round / 20 s in arena modes, synced list `S.sprays` = snapshot field `sy`).
@@ -200,14 +204,31 @@ The owner writes in Turkish: reply to them in Turkish and write commit messages 
   camera move upper-floor positions onto the lower floor (`GLX.flx` during `render3D`; static meshes in `FL_MESH` shifted in `mkMesh`), per-tile
   floor, ceiling + lamps, stepped stairs (`flBuildMeshes`), minimap shows the current floor (`flMiniBounds`). Any new code that compares positions
   of two players or casts rays between them must go through these helpers (other maps: all helpers are no-ops).
-- In-match music (`src/08q_ytmusic.js`): Settings → MAÇTA MÜZİK (YOUTUBE): 3 YouTube links (`ytId` parses watch / youtu.be / shorts / embed / live /
+- In-match music (`src/08q_ytmusic.js`): main menu ONLY, small round ♪ button top-right (`#btnYt`) → panel `#ytOv` (not in Settings any more):
+  YOUTUBE HESABINI BAĞLA (`ytAccount` opens the YouTube sign-in page in a new tab — an embedded player cannot be given an account; it uses the
+  browser's YouTube login, so Premium = no ads where third-party cookies are allowed; the game cannot see the account) + 3 YouTube links (`ytId` parses watch / youtu.be / shorts / embed / live /
   music links), on/off + volume, saved as `spk_yt` {on, l, v, i}. In a match a VISIBLE 200×200 YouTube IFrame player `#ytBox` sits bottom-right (desktop: just
   above the ammo panel, `78·hudScale + 8` px; touch: TOP-right corner with the caption below it (`.yttop`), every right-half touch button at the same height is shifted left together with CSS `translate` by `ytShift`, and the kill feed moves left by `YTM.feedOff`);
   song name + artist above it (`ytMeta` from `getVideoData`), ⏭ / ✕; keys `mus` (O) / `musN` (N), pause-menu `#pmMus`. YouTube rules: the player is never hidden,
   covered, shrunk or audio-processed (so NO reverb, no speaker routing) and must not play in the background → `ytWant()` hides + pauses it while any overlay /
   pause / settings / end screen / cinematic is open or the tab is hidden; ended / unplayable videos skip to the next. Only the listener hears it; `p.mu`
   (client `{t:'mu'}` → host, snapshot field `mu`) draws headphones + rising notes on that character for everyone (`drawCharacter`); while it plays the game's
-  speaker music (`MUS`) is muted locally. Tests mock `window.YT` (section 9: desktop, phone layout, 2-browser sync).
+  speaker music (`MUS`) is muted locally. When the match ends (`over`) or the player leaves the match the player is DESTROYED (`ytKill`, fresh
+  `#ytFrame`), the next match builds a new one. Tests mock `window.YT` (section 9: desktop, phone layout, 2-browser sync).
+- Day / night (`src/07o_tod.js`): host picks per match `cfg.tod` (1 day, 2 night, ~35 % night; `todRoll` in `launchGame`; NEON = `alwaysNight`,
+  parkour / range always day), sent in `start` so clients / spectators / rejoin / new host agree; `nightOn()`. Day: every theme has a sun
+  (`todDayOf` adds one to MERKEZ / VOLKAN / UZAY), soft 2D halo + gentle glare when looking at it (`todSunGlare` in `render3D` → `todGlare` in
+  `drawScreenFX`; blocked by walls via sloped `raycast` and by the PLAZA lower-floor ceiling). Night (`todNightOf`): dark sky mesh `skyN` (stars, moon,
+  dim clouds), amb 0.36 / dif 0.2, darker shorter fog, and a head lamp: world shader uniforms `uHL` (pos + strength) / `uHD` (dir + cone cos) light
+  only a ~980-unit cone in front of the viewed player (`todLampSet`); everyone else's lamp + faint beam drawn in `drawCharacter` (`todLamp`).
+  Bots at night spot far enemies only in their own lamp cone, when the enemy's lamp faces them or right after a shot (`todBotSees` in `perceive`).
+- Grenades (`src/03j_nades.js` logic, `src/07p_nades.js` drawing): shop section BOMBALAR — HE ¤300 (max 1), flash ¤200 (max 2), molotov ¤400 (max 1);
+  `p.gr = [he, fl, mo]`, `p.gk` selected (snapshot fields `gr` / `gk`), lost on death / economy reset. Slot 4 (`curW` → pseudo weapon `WEAPONS.nade`,
+  hidden; `switchSlot(p, 4)` = take / next type; `nextSlot` includes 4 for the touch / pad swap button). Left click throws far, right click short,
+  pitch changes the distance; projectile type `'nade'` (`PROJ.nade`: bounces with damping, lands at `data.fz` then rolls; `pj` carries `k` / `fz` / `h0` /
+  `fu`, host migration restores the fuse). HE: 1.6 s, r 330, ≤ 98 dmg, needs LOS; flash: 1.4 s, blinds EVERYONE looking (teammates / thrower too) by
+  angle + distance, walls / smoke block; molotov: area `'molo'` (r 120, 7 s, 40 dps, `nadeFireTick`). Team damage follows `ffOn()`. Event `'nt'` = throw
+  animation. Bots buy (`nadeBotBuy`) and throw at last-known enemies / the site / a planted bomb (`nadeBotUse`, quick-throw without slot 4).
 - Display/audio prefs (`src/08g_prefs.js`): crosshair styles + preview, FOV, HUD scale, colour-blind palettes
   (team colours always come from its palette helpers and CSS vars `--ally` / `--enemy`), per-category volumes
   (`spk_vol`, gain chain in `src/02_audio.js`).

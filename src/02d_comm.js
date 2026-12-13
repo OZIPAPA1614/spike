@@ -21,7 +21,7 @@ const VC = {
     return navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } }).then(s => {
       this.asking = false; this.stream = s; this.track = s.getAudioTracks()[0];
       if (this.track) this.track.enabled = false;
-      showMsg(null, 'MİKROFON HAZIR — konuşmak için 0\'a basılı tut, açık bırakmak için dokun', PAL.teal);
+      showMsg(null, 'MİKROFON HAZIR — konuşmak için [V] basılı tut, açık bırakmak için dokun', PAL.teal);
       this.startCapture(); this.sendState(); return true;
     }).catch(() => { this.asking = false; showMsg(null, 'MİKROFON İZNİ VERİLMEDİ', PAL.red); return false; });
   },
@@ -42,7 +42,7 @@ const VC = {
   keyUp() {
     if (this._ignoreUp || !this.stream) { this._ignoreUp = false; return; }
     if (!this.talking) return;
-    if (performance.now() - this.downT < 280) { this.open = true; showMsg(null, 'MİKROFON AÇIK — kapatmak için 0\'a tekrar dokun', PAL.teal); }
+    if (performance.now() - this.downT < 280) { this.open = true; showMsg(null, 'MİKROFON AÇIK — kapatmak için [V] tekrar dokun', PAL.teal); }
     else this.setTalk(false);
   },
   /* konuşma durumu: host'a bildir (host anlık görüntüyle herkese dağıtır) */
