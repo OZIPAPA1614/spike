@@ -474,7 +474,7 @@ function drawFeed(dt) {
     ctx.font = 'bold 13px ' + FONT;
     const mid = '  [' + wn + (f.hs ? ' ✦' : '') + (f.wb ? ' · DUVARDAN' : '') + ']  ';
     const w1 = ctx.measureText(an).width, w2 = ctx.measureText(tl(mid)).width, w3 = ctx.measureText(vn).width, tw = w1 + w2 + w3 + 20;
-    const x = W - 14 - tw;
+    const x = W - 14 - tw - (typeof YTM !== 'undefined' && YTM.vis ? (YTM.feedOff || 0) / (HUD_K || 1) : 0); // telefonda sağ üstteki müzik oynatıcısının solunda (08q)
     if (x < UIS.topR + 8 && y < UIS.topB) y = UIS.topB + 4; // üst çubuğun üstüne binmesin
     ctx.save(); ctx.globalAlpha = Math.min(1, f.t);
     const mine = f.a === G.myId || f.v === G.myId;

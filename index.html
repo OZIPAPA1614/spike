@@ -335,6 +335,7 @@ html[lang=en] #scr-lobby.lbrk h2::after{content:'RANKED'}
 /* MAÇTA MÜZİK (08q): görünür YouTube oynatıcısı (en az 200×200, üstüne hiçbir şey binmez) + üstünde şarkı adı / sanatçı */
 #ytBox{position:fixed;right:18px;bottom:86px;z-index:19;width:200px;display:flex;flex-direction:column;align-items:stretch;gap:4px;pointer-events:none}
 #ytBox.hidden{display:none}
+#ytBox.yttop{flex-direction:column-reverse} /* telefonda sağ üstte: şarkı adı oynatıcının altında */
 #ytCap{display:flex;align-items:flex-end;gap:6px;pointer-events:auto;background:rgba(10,16,24,.82);border-left:3px solid var(--teal);padding:4px 6px;min-height:34px}
 #ytTxt{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.2}
 #ytT{font-size:12px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -15629,7 +15630,7 @@ function drawFeed(dt) {
     ctx.font = 'bold 13px ' + FONT;
     const mid = '  [' + wn + (f.hs ? ' ✦' : '') + (f.wb ? ' · DUVARDAN' : '') + ']  ';
     const w1 = ctx.measureText(an).width, w2 = ctx.measureText(tl(mid)).width, w3 = ctx.measureText(vn).width, tw = w1 + w2 + w3 + 20;
-    const x = W - 14 - tw;
+    const x = W - 14 - tw - (typeof YTM !== 'undefined' && YTM.vis ? (YTM.feedOff || 0) / (HUD_K || 1) : 0); // telefonda sağ üstteki müzik oynatıcısının solunda (08q)
     if (x < UIS.topR + 8 && y < UIS.topB) y = UIS.topB + 4; // üst çubuğun üstüne binmesin
     ctx.save(); ctx.globalAlpha = Math.min(1, f.t);
     const mine = f.a === G.myId || f.v === G.myId;
@@ -22816,22 +22817,25 @@ function ytPlace() {
   const box = $('ytBox'); if (!box) return;
   const k = typeof hudScale === 'function' ? hudScale() : 1, sig = (IS_TOUCH ? 't' : 'd') + k;
   if (sig === YTM.placeSig) return; YTM.placeSig = sig;
-  if (IS_TOUCH) { box.style.right = 'max(8px, env(safe-area-inset-right))'; box.style.bottom = '8px'; }
-  else { box.style.right = Math.round(18 * k) + 'px'; box.style.bottom = Math.round(78 * k + 8) + 'px'; }
+  box.classList.toggle('yttop', !!IS_TOUCH);
+  if (IS_TOUCH) { box.style.right = 'max(6px, env(safe-area-inset-right))'; box.style.top = 'max(6px, env(safe-area-inset-top))'; box.style.bottom = 'auto'; } // telefonda sağ üst köşe
+  else { box.style.right = Math.round(18 * k) + 'px'; box.style.bottom = Math.round(78 * k + 8) + 'px'; box.style.top = 'auto'; }
 }
-/* telefonda: oynatıcının yanındaki / altındaki dokunmatik düğme kümesini oynatıcının soluna kaydır (YouTube: oynatıcının üstüne bir şey binmez) */
+/* telefonda (oynatıcı sağ üstte): oynatıcı + şarkı adıyla aynı yükseklikteki sağ taraftaki dokunmatik düğmeler hep birlikte oynatıcının soluna kayar
+   (YouTube: oynatıcının üstüne bir şey binmez); öldürme akışı da oynatıcının soluna çizilir (YTM.feedOff, 07c drawFeed) */
 function ytShift(on) {
   const els = Array.from(document.querySelectorAll('#touch .tb, #tjoy'));
   for (const el of els) el.style.translate = '';
+  YTM.feedOff = 0;
   if (!on || !IS_TOUCH) return;
-  const f = $('ytWrap'); if (!f) return;
-  const r = f.getBoundingClientRect(), cap = $('ytCap').getBoundingClientRect(), top = Math.min(r.top, cap.top), dx = window.innerWidth - r.left + 6;
+  const R = $('ytBox').getBoundingClientRect(); if (!R.width) return;
+  const top = R.top - 6, bot = R.bottom + 6, dx = Math.round(window.innerWidth - R.left + 6);
   for (const el of els) {
     if (el.classList.contains('hidden') || getComputedStyle(el).display === 'none') continue;
     const b = el.getBoundingClientRect(); if (!b.width) continue;
-    const cx = (b.left + b.right) / 2, cy = (b.top + b.bottom) / 2;
-    if (cx > window.innerWidth * 0.5 && cy > top - 70) el.style.translate = (-dx) + 'px 0';
+    if ((b.left + b.right) / 2 > window.innerWidth * 0.5 && b.bottom > top && b.top < bot) el.style.translate = (-dx) + 'px 0';
   }
+  YTM.feedOff = dx;
 }
 /* çalma durumu → p.mu (kulaklık + notalar herkese görünür) */
 function ytMuSet(v) {
@@ -22853,7 +22857,7 @@ function ytTick() {
     if (want) { ytPlace(); if (!YTM.player) ytMake(); else ytPlay(); }
     else ytPause();
     requestAnimationFrame(() => ytShift(want && IS_TOUCH));
-  } else if (want) { const s0 = YTM.placeSig; ytPlace(); if (s0 !== YTM.placeSig && IS_TOUCH) ytShift(true); }
+  } else if (want) { ytPlace(); if (IS_TOUCH) ytShift(true); } // her turda: maç içinde beliren düğmeler (ör. keskin nişancıda NİŞAN) de kayar
   let st = -1; try { st = YTM.player && YTM.ready ? YTM.player.getPlayerState() : -1; } catch (e) { }
   ytMuSet(want && (st === 1 || st === 3) ? 1 : 0);
   if (want) { ytVol(); ytCapUi(); }

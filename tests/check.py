@@ -3103,17 +3103,24 @@ try:
         elif hid != [True, 2]: fail(f'MÜZİK: sekme gizliyken müzik durmuyor {hid}')
         elif er != [0, 'dQw4w9WgXcQ']: fail(f'MÜZİK: çalınamayan video atlanmıyor {er}')
         elif en[0] != 'IN-MATCH MUSIC' or 'song' not in en[1] or 'songs ready' not in en[2]: fail(f'MÜZİK: İngilizce metinler {en}')
-        # telefon: oynatıcı sağ altta, dokunmatik düğmeler üstüne binmiyor
+        # telefon: oynatıcı sağ üstte, dokunmatik düğmeler üstüne binmiyor
         tc_ = b.new_context(viewport={'width': 844, 'height': 390}, has_touch=True, is_mobile=True)
         T = page(tc_, 'MÜZİK-TEL', errs, 'MuzikTel', init=YTF + YTS)
         T.evaluate("""() => { const roster=[{id:'h',name:'Ben',team:0,agent:'vex'},{id:'y0',name:'Bot',team:1,agent:'volt',bot:true}];
             NET.mode='off'; G.myId='h'; launchGame(roster, {teamSize:1, fill:false, diff:'normal', map:0}); CINE.on=false; G.paused=true; S.phase='live'; S.phaseT=120; if (UI.pauseOpen) togglePause(false); }""")
         tp = until(T, "() => !!window.__ytP && __ytP.st === 1 && !$('ytBox').classList.contains('hidden')", 40); T.wait_for_timeout(300)
-        tl_ = T.evaluate("""() => { const f = $('ytWrap').getBoundingClientRect(), c = $('ytCap').getBoundingClientRect(), vis = e => getComputedStyle(e).display !== 'none' && !e.classList.contains('hidden') && e.getBoundingClientRect().width > 0;
+        tl_ = T.evaluate("""() => { const f = $('ytWrap').getBoundingClientRect(), c = $('ytCap').getBoundingClientRect(), B = $('ytBox').getBoundingClientRect(), vis = e => getComputedStyle(e).display !== 'none' && !e.classList.contains('hidden') && e.getBoundingClientRect().width > 0;
             const L = Array.from(document.querySelectorAll('#touch .tb, #tjoy')).filter(vis);
-            return { touch: IS_TOUCH, right: Math.round(innerWidth - f.right), bottom: Math.round(innerHeight - f.bottom), n: L.length, shifted: L.filter(e => e.style.translate).length,
-              over: L.filter(e => { const q = e.getBoundingClientRect(); return q.right > f.left && q.left < f.right && q.bottom > c.top && q.top < f.bottom; }).map(e => e.id) }; }""")
-        if not tp or not tl_['touch'] or tl_['right'] > 12 or tl_['bottom'] > 12 or tl_['n'] < 5 or not tl_['shifted'] or tl_['over']: fail(f'MÜZİK (telefon): oynatıcı sağ altta değil / dokunmatik düğmeler üstüne biniyor {tl_}')
+            UIS.feed.unshift({ a: 'h', v: 'y0', w: 'vandal', hs: 1, t: 5 }); render(1/60);
+            return { touch: IS_TOUCH, right: Math.round(innerWidth - f.right), top: Math.round(f.top), capBelow: c.top >= f.bottom - 1, n: L.length, shifted: L.filter(e => e.style.translate).length, feedOff: YTM.feedOff,
+              over: L.filter(e => { const q = e.getBoundingClientRect(); return q.right > B.left && q.left < B.right && q.bottom > B.top && q.top < B.bottom; }).map(e => e.id),
+              pair: L.filter((a, i) => L.some((b, j) => j > i && (() => { const p = a.getBoundingClientRect(), q = b.getBoundingClientRect(); return p.right > q.left + 2 && p.left < q.right - 2 && p.bottom > q.top + 2 && p.top < q.bottom - 2; })())).map(e => e.id) }; }""")
+        if not tp or not tl_['touch'] or tl_['right'] > 12 or tl_['top'] > 12 or not tl_['capBelow'] or tl_['n'] < 5 or not tl_['shifted'] or tl_['over'] or tl_['pair'] or tl_['feedOff'] < 200: fail(f'MÜZİK (telefon): oynatıcı sağ üstte değil / dokunmatik düğmeler üstüne ya da birbirinin üstüne biniyor / öldürme akışı kaymıyor {tl_}')
+        # maç içinde sonradan beliren düğme (keskin nişancı → NİŞAN) de oynatıcının soluna kayar
+        T.evaluate("() => { const me = S.pmap[G.myId]; me.primary = 'operator'; me.slot = 1; updateTouchButtons(); }"); T.wait_for_timeout(600)
+        sc_ = T.evaluate("""() => { const e = $('tbScope'), q = e.getBoundingClientRect(), B = $('ytBox').getBoundingClientRect();
+            return [getComputedStyle(e).display !== 'none' && !e.classList.contains('hidden'), !!e.style.translate, q.right > B.left && q.left < B.right && q.bottom > B.top && q.top < B.bottom]; }""")
+        if sc_ != [True, True, False]: fail(f'MÜZİK (telefon): sonradan beliren NİŞAN düğmesi oynatıcının üstüne biniyor {sc_}')
         tc_.close()
         # iki tarayıcı: istemci müzik dinler → host onun karakterinde kulaklık görür (müzik host'ta çalmaz)
         ctxH = b.new_context(viewport={'width': 900, 'height': 520}); ctxC = b.new_context(viewport={'width': 900, 'height': 520})
@@ -3136,7 +3143,7 @@ try:
         cbk = until(C, "() => camBroken(1) && !camBroken(0)", 40)
         if not cbk: fail(f"KAMERAYA ATEŞ (çok oyunculu): host'un vurduğu kamera istemcide kırık görünmüyor {C.evaluate('() => S.cb')}")
         if not cm or not hm or hh != [False, 0, 0, True]: fail(f'MÜZİK (çok oyunculu): istemcinin müziği host\'ta görünmüyor ya da host\'ta da çalıyor (istemci çaldı {cm}, host gördü {hm}, host durumu {hh})')
-        elif len(errs) == 0: ok("MAÇTA MÜZİK (YouTube): link ayrıştırma + ayarlar, sağ altta görünür 200×200 oynatıcı (mermi kutusunun üstünde), şarkı adı + sanatçı, N sonraki, menüde / sekme gizliyken durur, çalınamayan video atlanır, İngilizce · telefonda sağ altta, dokunmatik düğmeler üstüne binmiyor · 2 tarayıcıda istemci dinlerken host kulaklığı görüyor, müzik host'ta çalmıyor")
+        elif len(errs) == 0: ok("MAÇTA MÜZİK (YouTube): link ayrıştırma + ayarlar, sağ altta görünür 200×200 oynatıcı (mermi kutusunun üstünde), şarkı adı + sanatçı, N sonraki, menüde / sekme gizliyken durur, çalınamayan video atlanır, İngilizce · telefonda sağ üstte, dokunmatik düğmeler ve öldürme akışı soluna kayıyor · 2 tarayıcıda istemci dinlerken host kulaklığı görüyor, müzik host'ta çalmıyor")
         ctxH.close(); ctxC.close()
     except Exception as e: fail('MÜZİK: ' + str(e)[:300])
     report_errs(errs, 'maçta müzik')

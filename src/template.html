@@ -335,6 +335,7 @@ html[lang=en] #scr-lobby.lbrk h2::after{content:'RANKED'}
 /* MAÇTA MÜZİK (08q): görünür YouTube oynatıcısı (en az 200×200, üstüne hiçbir şey binmez) + üstünde şarkı adı / sanatçı */
 #ytBox{position:fixed;right:18px;bottom:86px;z-index:19;width:200px;display:flex;flex-direction:column;align-items:stretch;gap:4px;pointer-events:none}
 #ytBox.hidden{display:none}
+#ytBox.yttop{flex-direction:column-reverse} /* telefonda sağ üstte: şarkı adı oynatıcının altında */
 #ytCap{display:flex;align-items:flex-end;gap:6px;pointer-events:auto;background:rgba(10,16,24,.82);border-left:3px solid var(--teal);padding:4px 6px;min-height:34px}
 #ytTxt{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.2}
 #ytT{font-size:12px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}

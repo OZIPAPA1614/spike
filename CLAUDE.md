@@ -202,7 +202,7 @@ The owner writes in Turkish: reply to them in Turkish and write commit messages 
   of two players or casts rays between them must go through these helpers (other maps: all helpers are no-ops).
 - In-match music (`src/08q_ytmusic.js`): Settings → MAÇTA MÜZİK (YOUTUBE): 3 YouTube links (`ytId` parses watch / youtu.be / shorts / embed / live /
   music links), on/off + volume, saved as `spk_yt` {on, l, v, i}. In a match a VISIBLE 200×200 YouTube IFrame player `#ytBox` sits bottom-right (desktop: just
-  above the ammo panel, `78·hudScale + 8` px; touch: corner, and the lower-right touch button cluster is shifted left with CSS `translate` by `ytShift`);
+  above the ammo panel, `78·hudScale + 8` px; touch: TOP-right corner with the caption below it (`.yttop`), every right-half touch button at the same height is shifted left together with CSS `translate` by `ytShift`, and the kill feed moves left by `YTM.feedOff`);
   song name + artist above it (`ytMeta` from `getVideoData`), ⏭ / ✕; keys `mus` (O) / `musN` (N), pause-menu `#pmMus`. YouTube rules: the player is never hidden,
   covered, shrunk or audio-processed (so NO reverb, no speaker routing) and must not play in the background → `ytWant()` hides + pauses it while any overlay /
   pause / settings / end screen / cinematic is open or the tab is hidden; ended / unplayable videos skip to the next. Only the listener hears it; `p.mu`
