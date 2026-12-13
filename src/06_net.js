@@ -332,6 +332,7 @@ function buildRoster(humans, cfg) {
 function launchGame(roster, cfg) {
   G.mode = NET.mode === 'host' ? 'host' : 'sp';
   if (NET.mode === 'host') cfg.mid = rjNewId(10); else delete cfg.mid; // maç kimliği: yeniden katılma anahtarları bu maça bağlı (06f)
+  cfg.tod = todRoll(cfg); // gündüz / gece (07o): start ile herkese gider
   G.cfg = cfg; NET.roster = NET.mode === 'host' ? roster : null; // geç gelen izleyiciye gönderilir (06d)
   createGame(roster, cfg);
   for (const id in (NET.vs || {})) if (S.pmap[id]) { S.pmap[id].vm = NET.vs[id].vm; S.pmap[id].vt = NET.vs[id].vt; }
@@ -348,7 +349,7 @@ function snapP(p) {
     ammo: p.ammo, ch: p.ch, ult: p.ult, st, slowAmt: p.slowAmt, zoneSlow: r2(p.zoneSlow), zoneFire: r2(p.zoneFire), hasBomb: p.hasBomb, kit: p.kit ? 1 : 0,
     plantT: r2(p.plantT), defT: r2(p.defT), crouch: p.crouch, kills: p.kills, deaths: p.deaths, dmg: Math.round(p.dmg), posVer: p.posVer, reloadT: r2(p.reloadT),
     switchT: r2(p.switchT), bloom: Math.round(p.bloom * 1000) / 1000, scoped: p.scoped, spd: Math.round(p.spd), shotN: p.shotN, jz: r1(p.jz || 0), rbT: r2(p.rbT || 0), tk: p.tk || 0, vm: p.vm ? 1 : 0, vt: p.vt ? 1 : 0, mu: p.mu ? 1 : 0,
-    gl: p.ggL | 0, rsp: r1(p.respawnAt || 0), prot: r1(p.prot || 0), pill: p.pill || '', modSpd: p.modSpd || 0,
+    gl: p.ggL | 0, rsp: r1(p.respawnAt || 0), prot: r1(p.prot || 0), pill: p.pill || '', modSpd: p.modSpd || 0, gr: p.gr || [0, 0, 0], gk: p.gk | 0, // bombalar (03j)
     pkCp: p.pkCp | 0, pkW: p.pkW | 0, pkP: r2(p.pkP || 0), pkF: p.pkF || 0, pkSum: r2(p.pkSum || 0), pkT: r1(p.pkT || 0)
   };
 }
@@ -356,7 +357,8 @@ function makeSnapshot() {
   return {
     tm: r2(S.time), ph: S.phase, pt: r2(S.phaseT), rd: S.round, ff: ffOn() ? 1 : 0, sc: S.score, sw: S.swapped ? 1 : 0, mw: S.matchWinner, res: S.lastResult,
     pl: S.players.map(snapP),
-    pj: S.proj.map(pr => ({ id: pr.id, type: pr.type, x: r1(pr.x), y: r1(pr.y), vx: r1(pr.vx), vy: r1(pr.vy), team: pr.team, r: pr.r, trav: r1(pr.trav), maxD: r1(pr.maxD), gh: pr.ghost ? 1 : 0 })),
+    pj: S.proj.map(pr => { const o = { id: pr.id, type: pr.type, x: r1(pr.x), y: r1(pr.y), vx: r1(pr.vx), vy: r1(pr.vy), team: pr.team, r: pr.r, trav: r1(pr.trav), maxD: r1(pr.maxD), gh: pr.ghost ? 1 : 0 };
+      if (pr.type === 'nade') { o.k = pr.data.k; o.fz = pr.data.fz; o.h0 = pr.data.h0; o.fu = r2(pr.life); o.ow = pr.owner; } return o; }), // bomba: tür, düşme mesafesi, fünye (03j)
     ar: S.areas.map(a => ({ id: a.id, type: a.type, x: r1(a.x), y: r1(a.y), r: a.r, t: r2(a.t), dur: a.dur, team: a.team, owner: a.owner, pts: a.pts, pr: a.pr })),
     dp: S.deps.map(d => ({ id: d.id, type: d.type, x: r1(d.x), y: r1(d.y), team: d.team, owner: d.owner, hp: Math.ceil(d.hp || 0), hr: d.hr, ang: r2(d.ang || 0), aim: r2(d.aim || 0), arm: r2(d.arm || 0), trig: r2(d.trig || 0), wind: r2(d.wind || 0), r: d.r || 0 })),
     bm: S.beams.map(b => ({ id: b.id, type: b.type, x1: b.x1, y1: b.y1, x2: b.x2, y2: b.y2, w: b.w, wind: r2(b.wind), shots: b.shots, team: b.team })),

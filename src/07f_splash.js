@@ -16,7 +16,7 @@ const SPLASH_TIPS = [
   'İpucu: Bombayı A ya da B bölgesine kur, savunanlar imha etmeye çalışır',
   'İpucu: Mavi pedler seni havaya fırlatır',
   'İpucu: AYARLAR\'dan grafik kalitesini düşürüp oyunu akıcılaştırabilirsin',
-  'İpucu: Z tuşuyla emote yapabilirsin'
+  'İpucu: Z ile takımına ping at, ENTER ile yaz'
 ];
 function splashStart(initFn) {
   const el = document.getElementById('splash');

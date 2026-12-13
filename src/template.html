@@ -345,6 +345,17 @@ html[lang=en] #scr-lobby.lbrk h2::after{content:'RANKED'}
 #ytWrap iframe,#ytWrap>div{width:200px!important;height:200px!important;display:block;border:0}
 .ytin{width:100%;box-sizing:border-box;margin:3px 0;padding:7px 9px;font-size:13px;background:rgba(10,16,24,.8);color:#fff;border:1px solid rgba(236,232,225,.2)}
 .ytin.bad{border-color:var(--red)}
+/* ana menü ♪ düğmesi (yalnızca ana menüde) + müzik paneli */
+.ytnote{position:absolute;top:max(14px,2.6vh);right:max(16px,2.6vw);width:46px;height:46px;min-width:0;margin:0;padding:0;border-radius:50%;font-size:24px;line-height:1;display:flex;align-items:center;justify-content:center;background:rgba(15,25,35,.78);border:1px solid rgba(240,180,41,.55);color:var(--gold);z-index:5}
+.ytnote:hover,.ytnote.padfoc{background:rgba(240,180,41,.18)}
+.ytnote.on::after{content:'';position:absolute;top:6px;right:6px;width:8px;height:8px;border-radius:50%;background:var(--teal)}
+.ytpanel{width:min(460px,94vw);max-height:92vh;overflow-y:auto;box-sizing:border-box}
+.ytpanel h2{margin:0 0 14px;font-size:22px;letter-spacing:.08em}
+.ytpanel h4{margin:16px 0 6px}
+.ytacc{width:100%;display:flex;align-items:center;justify-content:center;gap:10px;background:#c4302b;border-color:#e0443e;color:#fff;font-weight:700;letter-spacing:.06em}
+.ytacc:hover,.ytacc.padfoc{background:#d93a34}
+.ytst{color:var(--teal);min-height:0}
+.ytacc .ytlogo{display:inline-flex;align-items:center;justify-content:center;width:26px;height:18px;border-radius:5px;background:#fff;color:#c4302b;font-size:11px}
 #chatBox{position:fixed;left:14px;bottom:96px;z-index:40;width:min(460px,60vw);display:flex;gap:8px;align-items:center;background:rgba(11,18,26,.92);border:1px solid rgba(236,232,225,.25);padding:6px 8px}
 #chatBox b{font-size:12px;letter-spacing:.12em;color:var(--gold);white-space:nowrap}
 #chatBox input{flex:1;margin:0;padding:8px 10px;font-size:15px}
@@ -834,6 +845,7 @@ button.mvc.top .mvn{color:var(--teal)}
   </div>
   <div class="brand"><svg class="logoSvg" viewBox="0 0 640 230" role="img" aria-label="NOVA"><use href="#novaLogo" width="640" height="230"/></svg><div class="sub2">3D TAKTİK FPS</div></div>
   <div id="gemBar" title="Maç bittikçe gems kazanırsın"><span class="gi">💎</span> <b id="gemN">0</b> <span>GEMS</span></div>
+  <button id="btnYt" class="ytnote" title="Maçta müzik (YouTube)" aria-label="Maçta müzik (YouTube)">♪</button>
 </div>
 
 <div id="scr-play" class="screen hidden">
@@ -949,38 +961,44 @@ button.mvc.top .mvn{color:var(--teal)}
     <h2>KONTROLLER &amp; KURALLAR</h2>
     <table>
       <tr><td>W A S D</td><td>Hareket</td></tr>
-      <tr><td>SHIFT (basılı)</td><td>Eğil — daha küçük hedef, daha isabetli, sessiz ama yavaş; alçak siperlerin arkasına saklan</td></tr>
-      <tr><td>C (basılı)</td><td>Yürü — sessiz ve daha isabetli</td></tr>
+      <tr><td>SHIFT (basılı)</td><td>Yürü — sessiz ve daha isabetli</td></tr>
+      <tr><td>C (basılı)</td><td>Eğil — daha küçük hedef, daha isabetli, sessiz ama yavaş; alçak siperlerin arkasına saklan</td></tr>
       <tr><td>BOŞLUK</td><td>Zıpla (havadayken isabet çok düşer) · Ölüyken izlenen takım arkadaşını değiştir</td></tr>
       <tr><td>FARE</td><td>Bakış (ekrana tıklayınca fare kilitlenir) · Sol tık: ateş · Sağ tık: Atmaca dürbünü</td></tr>
       <tr><td>Q · E · X</td><td>Yetenekler ve ulti — nişangahın gösterdiği yere/yöne kullanılır</td></tr>
       <tr><td>MOBİL</td><td>Sol yarı: sürükleyerek hareket (az itersen yürür) · Sağ yarı: kaydırarak bakış · ATEŞ'e basılı tutup kaydırınca hem ateş edip hem nişan alırsın · EĞİL düğmesi eğilmeyi açar/kapatır</td></tr>
       <tr><td>F (basılı)</td><td>Bomba kur (saldıran, A/B bölgesinde) · Bomba imha et (savunan) · Reboot istasyonunda takım arkadaşını dirilt</td></tr>
-      <tr><td>G · T</td><td>Bombayı yere bırak · Takım arkadaşından bomba iste (yakındaki bot hemen verir, uzaktaki bırakıp sana ayırır)</td></tr>
+      <tr><td>G · 5</td><td>Bombayı yere bırak · Takım arkadaşından bomba iste (yakındaki bot hemen verir, uzaktaki bırakıp sana ayırır)</td></tr>
       <tr><td>R · 1 · 2 · 3 · Tekerlek</td><td>Şarjör değiştir · Ana silah · Tabanca · <b>Kılıç</b> (elde tutarken %22 daha hızlı koşarsın; sol tık hızlı kesik 50, sağ tık ağır darbe 75, sırttan iki katı) · Silah değiştir</td></tr>
+      <tr><td>4</td><td>Bombalar: eline al · tekrar 4: sonraki tür · sol tık uzağa at · sağ tık yakına at (yukarı bakınca daha uzağa gider)</td></tr>
       <tr><td>B</td><td>Mağaza (yalnızca 20 sn'lik satın alma evresinde)</td></tr>
-      <tr><td>0</td><td>Sesli sohbet: basılı tut = konuş · kısa dokun = mikrofon açık kalsın (tekrar dokununca kapanır)</td></tr>
-      <tr><td>Z · 1–6</td><td>Emote menüsü: el salla, dans, sevin, tamam, gül, GG</td></tr>
-      <tr><td>V · ORTA TIK</td><td>Ping: nişangahın gösterdiği yeri takımına 4 sn işaretler (nişangahın altında görünen rakip varsa DÜŞMAN) · hızlıca iki kez bas: TEHLİKE</td></tr>
-      <tr><td>H · 1–0</td><td>Hızlı telsiz: 10 hazır mesaj takım sohbetine düşer (A / B mesajı o bölgeyi de işaretler)</td></tr>
-      <tr><td>J · I</td><td>Sprey: önündeki duvara spreyini sıkar (PROFİL'den seçilir, klasik modda raunt başına 1) · Silahı incele</td></tr>
-      <tr><td>. (nokta)</td><td>Yazılı sohbet: yaz, ENTER ile gönder — mesaj herkesin ekranında solda adınla görünür</td></tr>
+      <tr><td>V</td><td>Sesli sohbet: basılı tut = konuş · kısa dokun = mikrofon açık kalsın (tekrar dokununca kapanır)</td></tr>
+      <tr><td>, (virgül) · 1–6</td><td>Emote menüsü: el salla, dans, sevin, tamam, gül, GG</td></tr>
+      <tr><td>Z · ORTA TIK</td><td>Ping: nişangahın gösterdiği yeri takımına 4 sn işaretler (nişangahın altında görünen rakip varsa DÜŞMAN) · hızlıca iki kez bas: TEHLİKE</td></tr>
+      <tr><td>. (nokta) · 1–0</td><td>Hızlı telsiz: 10 hazır mesaj takım sohbetine düşer (A / B mesajı o bölgeyi de işaretler)</td></tr>
+      <tr><td>T · Y</td><td>Sprey: önündeki duvara spreyini sıkar (PROFİL'den seçilir, klasik modda raunt başına 1) · Silahı incele</td></tr>
+      <tr><td>ENTER</td><td>Yazılı sohbet: yaz, ENTER ile gönder — mesaj herkesin ekranında solda adınla görünür</td></tr>
+      <tr><td>F1 · F2 · F4 · F6</td><td>Oylamada EVET · HAYIR · Taktik mola iste · Teslim oylaması (iki kez bas)</td></tr>
       <tr><td>ESC</td><td>Menüyü açar: <b>OYUNDAN ÇIK</b> (ya da ENTER) ile ana menüye dönersin, tekrar ESC ile maça dönersin. Mağaza açıksa önce mağazayı kapatır.</td></tr>
       <tr><td>P · TAB · M</td><td>Duraklat / ayarlar · Skor tablosu · Ses aç/kapa</td></tr>
       <tr><td>OYUN KOLU</td><td>PlayStation kolu (DualShock 4 / DualSense) ya da başka bir kol: telefona veya bilgisayara Bluetooth ile bağla, bir tuşa bas. Sol çubuk hareket · sağ çubuk bakış · R2 ateş · L2 nişan · ✕ zıpla · ○ eğil · □ şarjör · △ silah değiştir · L1 / R1 / ↑ yetenekler ve ulti · ↓ kullan · ← mağaza · → bomba · R3 ping · touchpad telsiz / emote / sprey · △ basılı: silahı incele · OPTIONS menü (kamera da burada). Menülerde yön tuşları + ✕ seç, ○ geri. Hassasiyet, titreşim ve nişan yardımı: AYARLAR → OYUN KOLU</td></tr>
     </table>
+    <h3>BOMBALAR</h3>
+    <p>Mağazanın <b>BOMBALAR</b> bölümünden: <b>EL BOMBASI</b> ¤300 (1 tane) 1,6 sn sonra patlar, yakındakilere en çok 98 hasar verir, duvarın arkasına geçmez · <b>FLAŞ</b> ¤200 (2 tane) 1,4 sn sonra patlar, ona bakan <b>herkesi</b> (takım arkadaşını ve atanı da) birkaç saniye kör eder — arkanı dönersen az etkilenirsin · <b>MOLOTOF</b> ¤400 (1 tane) yere düşünce 7 saniye yanar, içinden geçen yanar. <b>4</b> ile eline al (tekrar 4: sonraki tür), sol tıkla uzağa, sağ tıkla yakına at; duvarlardan seker. Telefonda / kolda SİLAH DEĞİŞTİR ile bombaya geç, ATEŞ ile at. Ölünce bombaların gider; sağ kalırsan sonraki raunda taşırsın.</p>
+    <h3>GÜNDÜZ / GECE</h3>
+    <p>Her maç gündüz ya da gece olabilir (NEON ŞEHİR hep gecedir). Gündüz gökyüzünde güneş vardır; güneşe doğru bakınca hafif bir parlama olur. Gece hava hafif kararır ve herkesin kafasında bir <b>kafa lambası</b> yanar: yalnızca önündeki alanı aydınlatır. Diğer oyuncuların lambasını ve ışık huzmesini uzaktan görebilirsin — onlar da seninkini görür.</p>
     <h3>MAÇ</h3>
     <p>İki takım: Saldıranlar ve Savunanlar. Maç <b>20 raunt</b> sürer (lobide ya da tek oyunculu ayarlarda 6–30 arası seçilebilir); <b>10. rauntten sonra</b> taraflar değişir ve ekonomi sıfırlanır. 20 raunt sonunda daha çok raunt kazanan takım maçı alır; 10–10 olursa <b>UZATMA</b> başlar. Saldıranlar bombayı A veya B bölgesine kurar; kurulan bomba (C4) haritaya göre 45–50 saniyede patlar; raunt 100 saniyedir. Savunanlar 7 saniyede imha eder (yarıda bırakılırsa 3.5 sn'den devam eder).</p>
     <h3>UZATMA, TAKTİK MOLA VE OYLAMALAR</h3>
-    <p><b>UZATMA:</b> 10–10'da her uzatma rauntunda herkesin ekonomisi sıfırlanır ve ¤5000 alır, taraflar her raunt değişir; <b>iki farkla</b> öne geçen takım kazanır. 6 uzatma rauntunda kazanan çıkmazsa sonraki raunt <b>ALTIN RAUNT</b>tur: kazanan maçı alır. <b>TAKTİK MOLA (Y):</b> her takımın maç başına 2 hakkı var; sonraki satın alma evresi 30 sn uzar. <b>TESLİM OL (U'ya iki kez bas ya da ESC menüsü):</b> 4. rauntten itibaren, takım başına 3 rauntta bir; takımdaki bütün oyuncular EVET derse maç kaybedilir. <b>OYUNCU ATMA (ESC menüsü):</b> çok oyunculu odada host dışındaki bir oyuncu için; diğer oyuncuların çoğunluğu EVET derse atılır, yerine bot geçer. Oy vermek için <b>K</b> (EVET) / <b>L</b> (HAYIR), telefonda kutudaki düğmeler, kolda OPTIONS menüsü. Lobide harita <b>OYLAMA</b> seçilirse herkes harita kartlarına oy verir; <b>AJAN YASAKLAMA</b> açıksa ajan seçiminden önce her takım bir ajanı yasaklar.</p>
+    <p><b>UZATMA:</b> 10–10'da her uzatma rauntunda herkesin ekonomisi sıfırlanır ve ¤5000 alır, taraflar her raunt değişir; <b>iki farkla</b> öne geçen takım kazanır. 6 uzatma rauntunda kazanan çıkmazsa sonraki raunt <b>ALTIN RAUNT</b>tur: kazanan maçı alır. <b>TAKTİK MOLA (F4):</b> her takımın maç başına 2 hakkı var; sonraki satın alma evresi 30 sn uzar. <b>TESLİM OL (F6'ya iki kez bas ya da ESC menüsü):</b> 4. rauntten itibaren, takım başına 3 rauntta bir; takımdaki bütün oyuncular EVET derse maç kaybedilir. <b>OYUNCU ATMA (ESC menüsü):</b> çok oyunculu odada host dışındaki bir oyuncu için; diğer oyuncuların çoğunluğu EVET derse atılır, yerine bot geçer. Oy vermek için <b>F1</b> (EVET) / <b>F2</b> (HAYIR), telefonda kutudaki düğmeler, kolda OPTIONS menüsü. Lobide harita <b>OYLAMA</b> seçilirse herkes harita kartlarına oy verir; <b>AJAN YASAKLAMA</b> açıksa ajan seçiminden önce her takım bir ajanı yasaklar.</p>
     <h3>TAKIM ATEŞİ</h3>
     <p>Mermiler ve kılıç takım arkadaşlarına da işler. Takım arkadaşını vurursan ekranın altında uyarı çıkar; takım arkadaşını öldürmek ödül vermez. Online odada <b>TAKIM ATEŞİ</b> düğmesine tek tıklayarak kapatabilirsin (lobide ya da maç sırasında ESC menüsünde; yalnızca odayı kuran değiştirir).</p>
     <h3>İMHA KİTİ</h3>
     <p>Savunanlar mağazadan <b>İmha Kiti</b> alabilir (¤600). Kiti olan oyuncu bombayı <b>1 saniyede</b> imha eder. Kit ölünce gider; raundu sağ bitirirsen sende kalır.</p>
     <h3>HOPARLÖR MÜZİĞİ VE EMOTE</h3>
-    <p>Doğuş alanlarındaki hoparlörlerden yankılı bir müzik çalar: satın almada başlar, raunt boyunca sürer, raunt bitince susar. Hoparlörden uzaklaştıkça kısılır, uzakta hiç duyulmaz. <b>F3</b> (Mac'te <b>fn+F3</b>) ile kamerayı değiştir: birinci şahıs → arkadan → önden. <b>Z</b> ile emote menüsünü aç, <b>1–6</b> ile seç (el salla, dans, sevin, tamam, gül, GG): karakterin hareketi yapar ve başının üstünde emoji çıkar. Seviyelerini <b>AYARLAR</b>'dan ayarlayabilir ya da kapatabilirsin.</p>
+    <p>Doğuş alanlarındaki hoparlörlerden yankılı bir müzik çalar: satın almada başlar, raunt boyunca sürer, raunt bitince susar. Hoparlörden uzaklaştıkça kısılır, uzakta hiç duyulmaz. <b>F3</b> (Mac'te <b>fn+F3</b>) ile kamerayı değiştir: birinci şahıs → arkadan → önden. <b>,</b> (virgül) ile emote menüsünü aç, <b>1–6</b> ile seç (el salla, dans, sevin, tamam, gül, GG): karakterin hareketi yapar ve başının üstünde emoji çıkar. Seviyelerini <b>AYARLAR</b>'dan ayarlayabilir ya da kapatabilirsin.</p>
     <h3>SESLİ SOHBET VE YAZILI SOHBET</h3>
-    <p>Çok oyunculu odada <b>0</b>'a basılı tutunca mikrofonun açılır. Sesin mesafeyle azalır, yaklaşık 37 metreden sonra hiç duyulmaz; duvar arkasından boğuk gelir. <b>Doğuş alanındayken</b> seni yalnızca takımın duyar. Ölü oyuncular yalnızca kendi takımıyla konuşur. Konuşanların adı solda mikrofon simgesiyle görünür; TAB tablosunda da mikrofonu olanların yanında simge vardır. Diğer oyuncuları duymak istemezsen <b>AYARLAR → SESLİ SOHBET</b>'ten kapat. Yazılı sohbet için <b>nokta (.)</b> tuşuna bas.</p>
+    <p>Çok oyunculu odada <b>V</b>'ye basılı tutunca mikrofonun açılır. Sesin mesafeyle azalır, yaklaşık 37 metreden sonra hiç duyulmaz; duvar arkasından boğuk gelir. <b>Doğuş alanındayken</b> seni yalnızca takımın duyar. Ölü oyuncular yalnızca kendi takımıyla konuşur. Konuşanların adı solda mikrofon simgesiyle görünür; TAB tablosunda da mikrofonu olanların yanında simge vardır. Diğer oyuncuları duymak istemezsen <b>AYARLAR → SESLİ SOHBET</b>'ten kapat. Yazılı sohbet için <b>nokta (.)</b> tuşuna bas.</p>
     <h3>DUVARDAN VURUŞ, PİNG, TELSİZ, SPREY</h3>
     <p>Mermiler <b>ince (tek karoluk) duvarları</b> delip arkadaki rakibi daha az hasarla vurabilir: tüfekler ve Atmaca daha iyi deler, tabanca ve hafif makineli az, kılıç ve Railgun hiç delmez. Kalın duvarlar, TOPRAK'ın taş siperi ve harita sınırı delinmez; öldürme akışında <b>DUVARDAN</b> yazar. <b>Ping</b> (V, orta tık, telefonda PİNG, kolda R3) yalnızca takımına görünür: dünyada duvarların arkasından da görünen elmas, mesafe ve mini haritada işaret. <b>Telsiz</b> (H, telefonda TELSİZ, kolda touchpad) mesajları yalnızca takım sohbetine gider. <b>Profil</b> ekranında oyuncu kartını, unvanını ve spreyini seçersin; kartın ve unvanın lobide, skor tablosunda, maç sonunda ve öldürdüğün rakibin ekranında görünür.</p>
     <h3>KILLCAM VE İZLEYİCİ</h3>
@@ -1024,36 +1042,42 @@ button.mvc.top .mvn{color:var(--teal)}
     <h2>CONTROLS &amp; RULES</h2>
     <table>
       <tr><td>W A S D</td><td>Move</td></tr>
-      <tr><td>SHIFT (hold)</td><td>Crouch — smaller target, more accurate and quiet but slow; hide behind low cover</td></tr>
-      <tr><td>C (hold)</td><td>Walk — quiet and more accurate</td></tr>
+      <tr><td>SHIFT (hold)</td><td>Walk — quiet and more accurate</td></tr>
+      <tr><td>C (hold)</td><td>Crouch — smaller target, more accurate and quiet but slow; hide behind low cover</td></tr>
       <tr><td>SPACE</td><td>Jump (accuracy drops a lot in the air) · While dead: switch spectated teammate</td></tr>
       <tr><td>MOUSE</td><td>Look (click the screen to lock the mouse) · Left click: fire · Right click: sniper scope</td></tr>
       <tr><td>Q · E · X</td><td>Abilities and ultimate — used where/toward your crosshair points</td></tr>
       <tr><td>MOBILE</td><td>Left half: drag to move · Right half: swipe to look · Hold FIRE and swipe to shoot and aim · CROUCH toggles crouching</td></tr>
       <tr><td>F (hold)</td><td>Plant the bomb (attackers, at site A/B) · Defuse (defenders) · Revive a teammate at a reboot station</td></tr>
-      <tr><td>G · T</td><td>Drop the bomb · Request the bomb from a teammate</td></tr>
+      <tr><td>G · 5</td><td>Drop the bomb · Request the bomb from a teammate</td></tr>
       <tr><td>R · 1 · 2 · 3 · Wheel</td><td>Reload · Primary · Pistol · <b>Sword</b> (22% faster running; left click 50, right click heavy 75, double from behind) · Switch weapon</td></tr>
+      <tr><td>4</td><td>Grenades: take in hand · 4 again: next type · left click throw · right click short toss (look up to throw farther)</td></tr>
       <tr><td>B</td><td>Shop (only during the 20 s buy phase)</td></tr>
-      <tr><td>0</td><td>Voice chat: hold = talk · short tap = keep the mic open (tap again to close)</td></tr>
-      <tr><td>Z · 1–6</td><td>Emote menu: wave, dance, cheer, thumbs up, laugh, GG</td></tr>
-      <tr><td>V · MIDDLE CLICK</td><td>Ping: marks the spot under your crosshair for your team for 4 s (ENEMY if a visible enemy is under it) · press twice quickly: DANGER</td></tr>
-      <tr><td>H · 1–0</td><td>Quick radio: 10 ready messages in team chat (the A / B message also marks that site)</td></tr>
-      <tr><td>J · I</td><td>Spray: sprays your spray on the wall in front of you (chosen in PROFILE, once per round in classic mode) · Inspect weapon</td></tr>
-      <tr><td>. (period)</td><td>Text chat: type, press ENTER — the message appears on the left for everyone with your name</td></tr>
+      <tr><td>V</td><td>Voice chat: hold = talk · short tap = keep the mic open (tap again to close)</td></tr>
+      <tr><td>, (comma) · 1–6</td><td>Emote menu: wave, dance, cheer, thumbs up, laugh, GG</td></tr>
+      <tr><td>Z · MIDDLE CLICK</td><td>Ping: marks the spot under your crosshair for your team for 4 s (ENEMY if a visible enemy is under it) · press twice quickly: DANGER</td></tr>
+      <tr><td>. (period) · 1–0</td><td>Quick radio: 10 ready messages in team chat (the A / B message also marks that site)</td></tr>
+      <tr><td>T · Y</td><td>Spray: sprays your spray on the wall in front of you (chosen in PROFILE, once per round in classic mode) · Inspect weapon</td></tr>
+      <tr><td>ENTER</td><td>Text chat: type, press ENTER — the message appears on the left for everyone with your name</td></tr>
+      <tr><td>F1 · F2 · F4 · F6</td><td>Vote YES · NO · Call a tactical timeout · Surrender vote (press twice)</td></tr>
       <tr><td>ESC</td><td>Opens the menu: <b>QUIT GAME</b> (or ENTER) returns to the main menu, ESC again resumes.</td></tr>
       <tr><td>P · TAB · M</td><td>Pause · Scoreboard · Sound on/off</td></tr>
       <tr><td>CONTROLLER</td><td>PlayStation controller (DualShock 4 / DualSense) or any other gamepad: pair it with your phone or computer via Bluetooth and press a button. Left stick move · right stick look · R2 fire · L2 aim · ✕ jump · ○ crouch · □ reload · △ switch weapon · L1 / R1 / ↑ abilities and ultimate · ↓ use · ← shop · → bomb · R3 ping · touchpad radio / emote / spray · hold △: inspect weapon · OPTIONS menu (camera is there too). In menus: D-pad + ✕ select, ○ back. Sensitivity, vibration and aim assist: SETTINGS → CONTROLLER</td></tr>
     </table>
+    <h3>GRENADES</h3>
+    <p>From the <b>GRENADES</b> section of the shop: <b>HE GRENADE</b> ¤300 (1) explodes after 1.6 s, up to 98 damage nearby, does not go through walls · <b>FLASHBANG</b> ¤200 (2) goes off after 1.4 s and blinds <b>everyone</b> looking at it (teammates and the thrower too) for a few seconds — turn away to take less · <b>MOLOTOV</b> ¤400 (1) burns for 7 seconds where it lands and burns anyone inside. Press <b>4</b> to take it (4 again: next type), left click throws far, right click tosses short; it bounces off walls. On phones / controllers switch to it with SWITCH WEAPON and throw with FIRE. You lose your grenades when you die; survive and you keep them for the next round.</p>
+    <h3>DAY / NIGHT</h3>
+    <p>Every match is either day or night (NEON CITY is always night). By day the sun is in the sky and looking toward it gives a soft glare. At night it gets a little dark and everyone wears a <b>head lamp</b> that lights only the area in front. You can see other players' lamps and light beams from afar — and they can see yours.</p>
     <h3>MATCH</h3>
     <p>Two teams: Attackers and Defenders. A match lasts <b>20 rounds</b> (6–30 can be chosen in the lobby or single-player setup); sides swap <b>after round 10</b> and the economy resets. After 20 rounds the team with more round wins takes the match; at 10–10 <b>OVERTIME</b> starts. Attackers plant the bomb at site A or B; it detonates after 45–50 s depending on the map; a round lasts about 100 s. Defenders defuse in 7 s (resumes from 3.5 s if interrupted halfway).</p>
     <h3>OVERTIME, TACTICAL TIMEOUT AND VOTES</h3>
-    <p><b>OVERTIME:</b> at 10–10 every overtime round resets everyone's economy to ¤5000 and the sides swap every round; the first team to lead by <b>two</b> wins. If 6 overtime rounds produce no winner, the next round is the <b>GOLDEN ROUND</b>: whoever wins it wins the match. <b>TACTICAL TIMEOUT (Y):</b> each team has 2 per match; the next buy phase lasts 30 s longer. <b>SURRENDER (press U twice or use the ESC menu):</b> from round 4, once every 3 rounds per team; if every player on the team votes YES the match is lost. <b>KICK (ESC menu):</b> in an online room, for any player except the host; if a majority of the other players vote YES the player is removed and a bot takes over. Vote with <b>K</b> (YES) / <b>L</b> (NO), the buttons in the box on phones, or the OPTIONS menu on a controller. If the lobby map is set to <b>VOTE</b>, everyone votes on map cards; with <b>AGENT BAN</b> on, each team bans one agent before agent select.</p>
+    <p><b>OVERTIME:</b> at 10–10 every overtime round resets everyone's economy to ¤5000 and the sides swap every round; the first team to lead by <b>two</b> wins. If 6 overtime rounds produce no winner, the next round is the <b>GOLDEN ROUND</b>: whoever wins it wins the match. <b>TACTICAL TIMEOUT (F4):</b> each team has 2 per match; the next buy phase lasts 30 s longer. <b>SURRENDER (press F6 twice or use the ESC menu):</b> from round 4, once every 3 rounds per team; if every player on the team votes YES the match is lost. <b>KICK (ESC menu):</b> in an online room, for any player except the host; if a majority of the other players vote YES the player is removed and a bot takes over. Vote with <b>F1</b> (YES) / <b>F2</b> (NO), the buttons in the box on phones, or the OPTIONS menu on a controller. If the lobby map is set to <b>VOTE</b>, everyone votes on map cards; with <b>AGENT BAN</b> on, each team bans one agent before agent select.</p>
     <h3>FRIENDLY FIRE</h3>
     <p>Bullets and the sword also hurt teammates; a warning appears at the bottom of the screen. In an online room the host can turn it off with one click on the <b>FRIENDLY FIRE</b> button (in the lobby, or in the ESC menu during the match).</p>
     <h3>DEFUSE KIT</h3>
     <p>Defenders can buy a <b>Defuse Kit</b> (¤600). With a kit you defuse the bomb in <b>1 second</b>. You lose it when you die; you keep it if you survive the round.</p>
     <h3>SPEAKER MUSIC, EMOTES, CHAT</h3>
-    <p>Music plays from the loudspeakers in the spawns: it starts in the buy phase, keeps playing through the round and stops when the round ends. It fades as you move away and is silent far from the speaker. Press <b>F3</b> (<b>fn+F3</b> on Mac) to switch the camera: first person → behind → in front. Press <b>Z</b> to open the emote menu and <b>1–6</b> to pick (wave, dance, cheer, thumbs up, laugh, GG): your character performs it with an emoji above the head. In an online room, hold <b>0</b> to talk: your voice fades with distance and is cut off at about 37 m; while in a spawn area only your team hears you. Speakers appear on the left with a microphone icon (also on the TAB board). Turn other players' voices off in <b>SETTINGS → VOICE CHAT</b>. Press <b>period (.)</b> to text chat.</p>
+    <p>Music plays from the loudspeakers in the spawns: it starts in the buy phase, keeps playing through the round and stops when the round ends. It fades as you move away and is silent far from the speaker. Press <b>F3</b> (<b>fn+F3</b> on Mac) to switch the camera: first person → behind → in front. Press <b>,</b> (comma) to open the emote menu and <b>1–6</b> to pick (wave, dance, cheer, thumbs up, laugh, GG): your character performs it with an emoji above the head. In an online room, hold <b>V</b> to talk: your voice fades with distance and is cut off at about 37 m; while in a spawn area only your team hears you. Speakers appear on the left with a microphone icon (also on the TAB board). Turn other players' voices off in <b>SETTINGS → VOICE CHAT</b>. Press <b>period (.)</b> to text chat.</p>
     <h3>WALLBANG, PING, RADIO, SPRAY</h3>
     <p>Bullets can go through <b>thin (one-tile) walls</b> and hit whoever is behind with reduced damage: rifles and the Atmaca penetrate best, pistols and the SMG less, the sword and the Railgun not at all. Thick walls, TERRA's stone wall and the map border stop bullets; the kill feed says <b>WALLBANG</b>. A <b>ping</b> (V, middle click, PING on phones, R3 on a controller) is only shown to your team: a diamond visible through walls with its distance and a minimap marker. <b>Radio</b> messages (H, RADIO on phones, touchpad on a controller) go to team chat only. In the <b>Profile</b> screen you pick your player card, title and spray; your card and title show in the lobby, on the scoreboard, at match end and on the screen of the enemy you kill.</p>
     <h3>KILLCAM AND SPECTATORS</h3>
@@ -1166,7 +1190,7 @@ button.mvc.top .mvn{color:var(--teal)}
 <div id="scr-prof" class="screen hidden">
   <div class="panel prpanel">
     <h2>PROFİL</h2>
-    <div class="sub">Oyuncu kartın ve unvanın lobide, skor tablosunda, maç sonunda ve seni öldürdüğün rakibin ekranında görünür · Sprey: J tuşu ya da TELSİZ / EMOTE menüsü</div>
+    <div class="sub">Oyuncu kartın ve unvanın lobide, skor tablosunda, maç sonunda ve seni öldürdüğün rakibin ekranında görünür · Sprey: T tuşu ya da TELSİZ / EMOTE menüsü</div>
     <div class="prtop"><canvas id="prCard" width="480" height="144"></canvas><div class="prspr"><img id="prSpr" alt=""><small>SPREY</small><b id="prSprN"></b></div></div>
     <div id="prRk" class="prrk" role="button" tabindex="0"></div>
     <div id="prTabs" class="st-tabs"><button data-tab="c" class="on">KART</button><button data-tab="t">UNVAN</button><button data-tab="s">SPREY</button></div>
@@ -1197,6 +1221,22 @@ button.mvc.top .mvn{color:var(--teal)}
     <div id="frList"></div>
     <div class="note">Arkadaş eklemek için çok oyunculu bir odada oyuncunun adının yanındaki <b>+ ARKADAŞ</b> düğmesine bas. Arkadaşın bir odadaysa adına tıklayıp <b>OYUNA KATIL</b> diyebilirsin. Çevrimiçi görünmek için oyunun açık olması gerekir.</div>
     <div class="row-btn"><button data-back class="primary">GERİ</button></div>
+  </div>
+</div>
+
+<div id="ytOv" class="overlay hidden">
+  <div class="panel ytpanel">
+    <h2>♪ MAÇTA MÜZİK (YOUTUBE)</h2>
+    <button id="ytAcc" class="ytacc wide"><span class="ytlogo">▶</span> YOUTUBE HESABINI BAĞLA</button>
+    <div id="ytAccSt" class="note ytst"></div>
+    <div id="ytAccNote" class="note">Bu tarayıcıda YouTube'a giriş yaparsan maçtaki oynatıcı o hesabı kullanır: YouTube Premium'da reklam çıkmaz. (Chrome / Edge'de çalışır; Safari ve Firefox'un gizlilik ayarları engelleyebilir.)</div>
+    <h4>3 ŞARKI LİNKİ</h4>
+    <div id="ytLinks" data-noi18n><input id="ytL0" class="ytin" type="url" maxlength="200" autocomplete="off"><input id="ytL1" class="ytin" type="url" maxlength="200" autocomplete="off"><input id="ytL2" class="ytin" type="url" maxlength="200" autocomplete="off"></div>
+    <div class="setrow"><span>MAÇTA MÜZİK</span><button id="ytOn" class="tog">KAPALI</button></div>
+    <div class="setrow"><span>MÜZİK SESİ</span><input type="range" id="ytVolR" min="0" max="1" step="0.05" value="0.6"><b id="ytVolV">60%</b></div>
+    <div id="ytMsg" class="note"></div>
+    <div class="note">Maçta sırayla çalar. Küçük YouTube oynatıcısı açılır, üstünde şarkının adı ve sanatçı yazar. Müziği yalnızca sen duyarsın; dinlerken karakterinde kulaklık olur ve etrafından notalar uçar, bunu herkes görür. Menü açıkken ya da oyun arka plandayken müzik durur, maç bitince oynatıcı kapanır.</div>
+    <div class="row-btn"><button id="ytClose" class="primary">TAMAM</button></div>
   </div>
 </div>
 
@@ -1300,7 +1340,7 @@ button.mvc.top .mvn{color:var(--teal)}
     <div class="note">Ana ses her şeyi ayarlar (müzik ve sesli sohbet dahil). Oyun sesi kapalıyken efektler ve müzik susar.</div>
     <h4>SESLİ SOHBET</h4>
     <div class="setrow"><span>DİĞER OYUNCULARI DUY</span><button id="stVc" class="tog">AÇIK</button><input type="range" id="vcR" min="0" max="1" step="0.05" value="1"><b id="vcRV">100%</b></div>
-    <div class="note">Konuşmak için 0'a basılı tut; kısa dokunursan mikrofon açık kalır, tekrar dokununca kapanır. Uzaklaştıkça sesin azalır ve belli bir mesafeden sonra duyulmaz. Doğuş alanındayken seni yalnızca takımın duyar. Sohbet için nokta (.) tuşu.</div>
+    <div class="note">Konuşmak için BAS-KONUŞ tuşuna (V) basılı tut; kısa dokunursan mikrofon açık kalır, tekrar dokununca kapanır. Uzaklaştıkça sesin azalır ve belli bir mesafeden sonra duyulmaz. Doğuş alanındayken seni yalnızca takımın duyar. Sohbet için ENTER tuşu.</div>
     <h4>GÖRÜNTÜ</h4>
     <div class="setrow"><span>KALİTE</span><div class="seg" id="stGfx"><button data-v="low">DÜŞÜK</button><button data-v="mid">ORTA</button><button data-v="high">YÜKSEK</button></div></div>
     <div class="note">Düşük: daha akıcı (düşük çözünürlük, dekor yok) · Yüksek: en net görüntü</div>
@@ -1324,12 +1364,6 @@ button.mvc.top .mvn{color:var(--teal)}
       <div class="note">Hareketle açılsın: koşarken, zıplarken ve seri atışta çizgiler açılır; merminin dağılacağı alanı gösterir. Kapalıyken nişangah hep aynı kalır.</div>
       <button id="xhReset" class="ghost wide">NİŞANGAHI VARSAYILANA DÖNDÜR</button>
     </div>
-    <h4>MAÇTA MÜZİK (YOUTUBE)</h4>
-    <div class="setrow"><span>MAÇTA MÜZİK</span><button id="ytOn" class="tog">KAPALI</button></div>
-    <div id="ytLinks" data-noi18n><input id="ytL0" class="ytin" type="url" maxlength="200" autocomplete="off"><input id="ytL1" class="ytin" type="url" maxlength="200" autocomplete="off"><input id="ytL2" class="ytin" type="url" maxlength="200" autocomplete="off"></div>
-    <div class="setrow"><span>MÜZİK SESİ</span><input type="range" id="ytVolR" min="0" max="1" step="0.05" value="0.6"><b id="ytVolV">60%</b></div>
-    <div id="ytMsg" class="note"></div>
-    <div class="note">3 YouTube linki yapıştır: maçta sırayla çalar. Sağ altta küçük YouTube oynatıcısı açılır, üstünde şarkının adı ve sanatçı yazar. Müziği yalnızca sen duyarsın; dinlerken karakterinde kulaklık olur ve etrafından notalar uçar, bunu herkes görür. Menü açıkken ya da oyun arka plandayken müzik durur.</div>
     <h4>DİL / LANGUAGE</h4>
     <div class="setrow"><span>DİL / LANGUAGE</span><div class="seg" id="stLang" data-noi18n><button data-v="tr">TÜRKÇE</button><button data-v="en">ENGLISH</button></div></div>
     <h4>ÇOK OYUNCULU</h4>

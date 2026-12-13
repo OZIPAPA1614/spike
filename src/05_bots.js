@@ -78,7 +78,7 @@ function perceive(p, ai, D, dt) {
   for (const e of S.players) {
     if (e.team === p.team || !e.alive) continue;
     const d = dist(p.x, p.y, e.x, e.y);
-    const vis = !blind && canSee(p, e);
+    const vis = !blind && canSee(p, e) && todBotSees(p, e, d); // gece: uzaktakini lamba / namlu ışığıyla görür (07o)
     if (vis) { if (d < bd) { bd = d; best = e; } S.known[p.team][e.id] = { x: e.x, y: e.y, t: S.time }; }
     else if (e.st.reveal > 0) {
       S.known[p.team][e.id] = { x: e.x, y: e.y, t: S.time };
@@ -102,6 +102,7 @@ function perceive(p, ai, D, dt) {
 
 function botThink(p, ai, D) {
   const vis = ai.visNow;
+  if (p.slot === 4) { p.slot = p.primary ? 1 : 2; p.switchT = 0.3; } // bot bombayı elde tutmaz (oyuncudan devraldıysa): hızlı atar (03j)
   if (S.time >= ai.nextAbil) { ai.nextAbil = S.time + rand(0.7, 2.2) / D.abil; botAbilities(p, ai, D); }
   const wid = curW(p), w = WEAPONS[wid], am = p.ammo[wid];
   if (!vis && am && am.mag < w.mag * 0.45 && am.res > 0 && p.reloadT <= 0 && !(S.time - ai.lastSeen < 1.2)) startReload(p);
@@ -435,6 +436,7 @@ function botBuy(p, dt) {
     let guard = 0;
     while (p.ch[k] < ag[k].max && p.credits >= ag[k].cost && guard++ < 4) { if (!buyItem(p, k)) break; }
   }
+  if (!pistol && p.credits >= 700) nadeBotBuy(p); // bombalar (03j)
 }
 
 /* ---------- AJAN BAZLI YETENEK KULLANIMI ---------- */
@@ -453,6 +455,7 @@ function botAbilities(p, ai) {
   const tgt = vis || lk;
   const preplant = sp.state !== 'planted';
   const faceTo = o => { p.ang = Math.atan2(o.y - p.y, o.x - p.x); };
+  if (nadeBotUse(p, ai, vis, lk, siteC, dSite, side, preplant)) return; // bombalar (03j)
   switch (p.agent) {
     case 'vex':
       if (ready && tgt && D2(tgt) < 1700) { U('x', tgt); return; }

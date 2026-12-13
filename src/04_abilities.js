@@ -262,6 +262,7 @@ function useAbility(p, k, tgt) {
 
 /* ---------------- MERMİ TÜRLERİ ---------------- */
 const PROJ = {
+  nade: { steer: nadeSteer, land: nadeLand, damp: 0.5 }, // bombalar (03j): sekince yavaşlar
   flashball: { land(pr) { flashAt(pr.x, pr.y, pr.team); } },
   smokeorb: { land(pr) { addArea('smoke', pr, { r: 115, dur: 15 }, getP(pr.owner) || { id: pr.owner, team: pr.team }); emitSnd('smoke', pr.x, pr.y); } },
   poisonorb: { land(pr) { addArea('poison', pr, { r: 105, dur: 7 }, getP(pr.owner) || { id: pr.owner, team: pr.team }); emitSnd('poison', pr.x, pr.y); } },
@@ -368,6 +369,7 @@ function updateProjectiles(dt) {
           if (hx) pr.vx = -pr.vx;
           if (hy) pr.vy = -pr.vy;
           if (!hx && !hy) { pr.vx = -pr.vx; pr.vy = -pr.vy; }
+          if (PT.damp) { pr.vx *= PT.damp; pr.vy *= PT.damp; }
           continue;
         }
         done = true; break;
@@ -422,6 +424,7 @@ function updateZones(dt) {
       case 'deaf':
         for (const t of enemiesIn(a.team, a.x, a.y, a.r)) t.st.deaf = Math.max(t.st.deaf || 0, 2);
         break;
+      case 'molo': nadeFireTick(a, dt, own); break; // molotof ateşi (03j)
       case 'sonar':
         a.data.next -= dt;
         if (a.data.next <= 0 && a.data.pulses > 0) {

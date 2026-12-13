@@ -523,7 +523,7 @@ function uiLobbyPub() {
 function uiRenderLobbyChat() {
   const log = $('lbChatLog'); if (!log) return;
   const lines = NET.lchat || [];
-  log.innerHTML = lines.length ? lines.map(c => '<div class="ln"><b class="' + (c.sp ? 'tsp">👁 ' : 't' + c.tm + '">') + esc(c.n) + ':</b>' + esc(c.m) + '</div>').join('') : '<div class="ln" style="color:var(--dim)">Lobi sohbeti — mesaj yaz ya da 0\'a basılı tutup konuş.</div>';
+  log.innerHTML = lines.length ? lines.map(c => '<div class="ln"><b class="' + (c.sp ? 'tsp">👁 ' : 't' + c.tm + '">') + esc(c.n) + ':</b>' + esc(c.m) + '</div>').join('') : '<div class="ln" style="color:var(--dim)">' + esc(kbHintFix(tl('Lobi sohbeti — mesaj yaz ya da [V] basılı tutup konuş.'))) + '</div>';
   log.scrollTop = log.scrollHeight;
 }
 /* ---------------- ARKADAŞLAR ---------------- */
@@ -758,7 +758,7 @@ function uiRenderBuy() {
   const ag = AGENTS[me.agent];
   $('buyCredits').textContent = '¤ ' + me.credits;
   $('buyTime').textContent = S.phase === 'buy' ? Math.ceil(S.phaseT) + ' sn' : 'KAPALI';
-  const sig = [me.credits, me.primary, me.secondary, me.armor, me.kit, me.ch.q, me.ch.e, S.players.filter(p => p.team === me.team).map(p => p.credits + (p.primary || '')).join(',')].join('|');
+  const sig = [me.credits, me.primary, me.secondary, me.armor, me.kit, me.ch.q, me.ch.e, (me.gr || []).join(''), S.players.filter(p => p.team === me.team).map(p => p.credits + (p.primary || '')).join(',')].join('|');
   if (sig === G._buySig && $('buyBody').children.length) return;
   G._buySig = sig;
   const item = (id, name, sub, price, owned, extra) => {
@@ -774,6 +774,10 @@ function uiRenderBuy() {
   html += item('light', 'Hafif Zırh', '+25 zırh', 400, me.armor >= 25);
   html += item('heavy', 'Ağır Zırh', '+50 zırh', 1000, me.armor >= 50);
   if (sideOf(me.team) === 'def') html += item('kit', '✂ İmha Kiti', 'Bombayı 1 saniyede imha et · ölünce gider', KIT_PRICE, !!me.kit);
+  // BOMBALAR (03j): el bombası, flaş, molotof — adet / üst sınır
+  html += '</div></div><div class="cat"><h4>BOMBALAR' + (IS_TOUCH || PAD.on ? '' : ' [' + esc(kbLabel('slot4')) + ']') + '</h4><div class="row">';
+  const gsub = ['Patlar: 330 birim, en çok 98 hasar', 'Gören herkesi kör eder (takım arkadaşını da)', 'Yere düşünce 7 sn yanar · içindekiler yanar'];
+  for (let k = 0; k < 3; k++) { const N = NADES[k], n = me.gr ? me.gr[k] | 0 : 0; html += item(N.id, NADE_TR[N.id], gsub[k] + ' · ' + n + ' / ' + N.max, N.price, n >= N.max); }
   html += '</div></div><div class="cat"><h4>YETENEKLER — ' + ag.name + '</h4><div class="row">';
   for (const k of ['q', 'e']) {
     const ab = ag[k];
@@ -798,7 +802,7 @@ function castAbility(k) {
 }
 function doReload() { const me = S && S.pmap[G.myId]; if (!me) return; inspStop(); if (G.mode === 'client') netSend(NET.conn, { t: 'act', a: 'reload' }); else startReload(me); }
 /* 1 → 2 → 3 (kılıç) döngüsü */
-function nextSlot(me, dir) { const order = me.primary ? [1, 2, 3] : [2, 3]; const i = order.indexOf(me.slot); return order[(i + (dir || 1) + order.length) % order.length]; }
+function nextSlot(me, dir) { const order = (me.primary ? [1, 2, 3] : [2, 3]).concat(nadeHas(me) ? [4] : []); const i = order.indexOf(me.slot); return order[(i + (dir || 1) + order.length) % order.length]; } // 4: bombalar (03j)
 function doJump() { const me = S && S.pmap[G.myId]; if (!me || !me.alive) return; G.jc = ((G.jc || 0) + 1) | 0; }
 function doRequest() { const me = S && S.pmap[G.myId]; if (!me || !me.alive) return; if (G.mode === 'client') netSend(NET.conn, { t: 'act', a: 'req' }); else requestBomb(me); }
 function doSlot(s) { const me = S && S.pmap[G.myId]; if (!me) return; inspStop(); if (G.mode === 'client') netSend(NET.conn, { t: 'act', a: 'slot', s }); else switchSlot(me, s); }
@@ -813,6 +817,7 @@ function onKeyDown(e) {
   const tag = e.target && e.target.tagName;
   if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return;
   if (e.code === 'Escape' && UI.caseOpen) { caseClose(); return; }
+  if (e.code === 'Escape' && UI.ytOpen) { ytPanel(false); return; } // ♪ müzik paneli (08q)
   if (e.code === 'Escape' && UI.admOpen) { admClose(); return; }
   if (e.code === 'Escape' && UI.frOpen) { frMenuToggle(false); return; }
   if (e.code === 'Escape' && UI.trOpen) { trMenu(false); return; } // poligon menüsü (08k)
@@ -833,8 +838,8 @@ function onKeyDown(e) {
   if (K('emote') && !UI.overlay && !e.repeat) { e.preventDefault(); toggleEmote(); return; }
   if (K('radio') && !UI.overlay && !e.repeat) { e.preventDefault(); commToggle(undefined, 'r'); return; } // hızlı telsiz (08i)
   if (UI.emoteOpen && e.code === 'Escape') { toggleEmote(false); return; }
-  // yazılı sohbet (varsayılan: nokta — Türkçe klavyede '.' tuşu)
-  if (K('chat') && !UI.overlay) { e.preventDefault(); KEYS[e.code] = false; chatOpen(); return; }
+  // yazılı sohbet (varsayılan: ENTER; sinematikte ENTER sinematiği geçer, duraklatma menüsünde ENTER oyundan çıkar)
+  if (K('chat') && !UI.overlay && !CINE.on) { e.preventDefault(); KEYS[e.code] = false; chatOpen(); return; }
   const act = kbAct(e);
   if (act || ['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) e.preventDefault();
   if (CINE.on && !e.repeat && (K('jump') || e.code === 'Space' || e.code === 'Escape' || e.code === 'Enter')) { cineStop(true); return; }
@@ -859,6 +864,7 @@ function onKeyDown(e) {
     case 'slot1': doSlot(1); break;
     case 'slot2': doSlot(2); break;
     case 'slot3': doSlot(3); break;
+    case 'slot4': doSlot(4); break; // bombalar: ele al / sonraki tür (03j)
     case 'jump': if (me && me.alive) { if (!UI.overlay) doJump(); } else cycleSpec(); break;
     case 'req': if (!UI.overlay) doRequest(); break;
     case 'drop': if (!UI.overlay && me && me.hasBomb) { if (G.mode === 'client') netSend(NET.conn, { t: 'act', a: 'drop' }); else dropBomb(me); } break;

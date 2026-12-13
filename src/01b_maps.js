@@ -103,7 +103,7 @@ const THEMES = {
     pack: { wall: 'painted_concrete_02', wallTint: '#8890a8', floor: 'granular_concrete', crate: 'rusty_metal_03', crateTint: '#7a8aa0', crateFrame: 'rgba(30,227,207,0.9)', detS: 1 / 110,
       wallFx(c, w, h) { for (let y = 16; y < h - 30; y += 64) for (let x = 16; x < w; x += 64) { const lit = Math.random(); c.fillStyle = lit < 0.35 ? 'rgba(255,214,140,0.85)' : lit < 0.45 ? 'rgba(120,200,255,0.8)' : 'rgba(30,34,48,0.9)'; c.fillRect(x, y, 36, 40); } } },
     sky: ['#05030f', '#2a0f45'], fogCol: '#1f0f33', fog: [900, 5000], wallH: 190, amb: 0.46, dif: 0.42, lc: [0.86, 0.8, 1.05], light: [0.25, 0.9, 0.3],
-    trim: [1, 0.18, 0.72], stars: true, moon: true,
+    trim: [1, 0.18, 0.72], stars: true, moon: true, alwaysNight: true, // gece şehri: hep gece, kafa lambalı (07o)
     floor: { style: 'asphalt', bg: '#15161b', floor: ['#2c2e36', '#292b32'], site: ['#383444', '#34303f'], atk: ['#3d2c36', '#392832'], def: ['#253a3e', '#22363a'], water: '#1d4a66', low: '#3a3d46', lines: '#f5c451' },
     wall(c, w, h) {
       c.fillStyle = '#1b1d26'; c.fillRect(0, 0, w, h);

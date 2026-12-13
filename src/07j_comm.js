@@ -145,7 +145,7 @@ function drawKillerBand(x, y, w, h, k, d) {
 const INSP = { on: false, t: 0, dur: 2.5, wid: '', fp: 0 };
 function inspStart() {
   const me = S && S.pmap[G.myId];
-  if (!me || !me.alive || me.scoped || me.reloadT > 0 || me.switchT > 0 || me.pill || (me.st && me.st.ovl > 0) || UI.overlay || CINE.on) return false;
+  if (!me || !me.alive || me.scoped || me.reloadT > 0 || me.switchT > 0 || me.pill || me.slot === 4 || (me.st && me.st.ovl > 0) || UI.overlay || CINE.on) return false; // elde bomba incelenmez
   if (INSP.on && INSP.t < 0.6) return true; // yeni başladı
   INSP.on = true; INSP.t = 0; INSP.wid = curW(me); INSP.fp = MOUSE.fp;
   return true;

@@ -10,7 +10,7 @@ const UI = { overlay: false, buyOpen: false, pauseOpen: false, board: false, scr
 const KEYS = {}, MOUSE = { x: 640, y: 360, down: false, right: false, fp: 0 };
 const LOOK = { yaw: 0, pitch: 0 };
 const FONT = '"Bahnschrift","DIN Alternate","Arial Narrow","Roboto Condensed","Segoe UI",Arial,sans-serif';
-const SRC_NAMES = { npc: 'NPC', pill: 'Pill', mod: 'Mod', sword: 'Kılıç', blade: 'Karanlık Kesik', fire: 'Ateş Duvarı', poison: 'Zehir Sisi', mine: 'Tuzak Mayını', turret: 'Mini Taret', shock: 'Şok Oku', orbital: 'Yörünge Lazeri', quake: 'Sarsıntı Dalgası', rift: 'Tektonik Yarık', chain: 'Zincir Yük', overload: 'Aşırı Yük', wolf: 'Gölge Kurdu', bomb: 'BOMBA', nightmare: 'Kabus Alanı', tcollapse: 'Zaman Çöküşü', railgun: 'Railgun' };
+const SRC_NAMES = { npc: 'NPC', pill: 'Pill', mod: 'Mod', sword: 'Kılıç', blade: 'Karanlık Kesik', fire: 'Ateş Duvarı', poison: 'Zehir Sisi', mine: 'Tuzak Mayını', turret: 'Mini Taret', shock: 'Şok Oku', orbital: 'Yörünge Lazeri', quake: 'Sarsıntı Dalgası', rift: 'Tektonik Yarık', chain: 'Zincir Yük', overload: 'Aşırı Yük', wolf: 'Gölge Kurdu', bomb: 'BOMBA', nightmare: 'Kabus Alanı', tcollapse: 'Zaman Çöküşü', railgun: 'Railgun', he: 'El Bombası', molo: 'Molotof' };
 const REASONS = { elim: 'Rakip takım elendi', time: 'Süre doldu', bomb: 'Bomba patladı', defuse: 'Bomba imha edildi', arena: '' };
 
 function initRender() {
@@ -126,6 +126,7 @@ function handleEvent(ev) {
       if (ev.a === G.myId) { UIS.hit = 0.22; UIS.hitHs = false; AU.play('hit'); UIS.dmgNums.push({ x: ev.x, y: ev.y, txt: String(ev.d), c: '#d7b3ff', t: 0.8, ox: rand(-14, 14) }); }
       addFx({ type: 'impact', x: ev.x, y: ev.y, h: 60, t: 0.2, dur: 0.2 });
       break;
+    case 'nt': { const vw = viewer(); if (vw && ev.id === vw.id) VM.nthrow = 1; break; } // bomba fırlatma (07p)
     case 'sw': {
       const sp = S.pmap[ev.id];
       if (sp) sp._sw = 0.32;
@@ -537,13 +538,14 @@ function drawBottom(me) {
   // silah
   const wid = curW(me), w = WEAPONS[wid], am = me.ammo[wid] || { mag: 0, res: 0 };
   panel(W - 238, by, 220, 62);
-  txt(w.name.toUpperCase(), W - 30, by + 14, 13, PAL.dim, 'right');
+  txt(w.nade ? nadeHudName(me) : w.name.toUpperCase(), W - 30, by + 14, 13, PAL.dim, 'right');
   if (me.st.ovl > 0) txt('⚡ IŞIN', W - 30, by + 38, 30, '#f7f35a', 'right');
+  else if (w.nade) { txt('×' + (me.gr ? me.gr[nadeSelView(me)] | 0 : 0), W - 30, by + 38, 30, PAL.white, 'right'); if (!IS_TOUCH && !padOn()) { txt('SOL TIK: AT', W - 226, by + 31, 10, PAL.dim); txt('SAĞ TIK: YAKINA AT', W - 226, by + 43, 9, PAL.dim); } }
   else if (w.melee) txt('⚔ HIZLI KOŞU', W - 30, by + 38, 20, PAL.teal, 'right');
   else if (me.reloadT > 0) txt('ŞARJÖR...', W - 30, by + 38, 22, PAL.gold, 'right');
   else { txt(String(am.mag), W - 92, by + 38, 34, am.mag <= Math.ceil(w.mag * 0.25) ? PAL.red : PAL.white, 'right'); txt('/ ' + am.res, W - 30, by + 42, 16, PAL.dim, 'right'); }
   txt('¤ ' + me.credits, W - 226, by + 14, 14, PAL.gold);
-  txt((me.primary ? '1 ' + WEAPONS[me.primary].name + '  ' : '') + (me.secondary ? '2 ' + WEAPONS[me.secondary].name + '  ' : '') + '3 Kılıç', W - 226, by + 52, 11, PAL.dim);
+  txt((me.primary ? '1 ' + WEAPONS[me.primary].name + '  ' : '') + (me.secondary ? '2 ' + WEAPONS[me.secondary].name + '  ' : '') + '3 Kılıç' + (nadeHas(me) ? '  ' + nadeHudInv(me) : ''), W - 226, by + 52, 11, PAL.dim);
 }
 /* ---------- SAVAŞ RAPORU (Valorant tarzı) ----------
    Her isabet kaydedilir: kim kime, hangi bölgeye (kafa / gövde / bacak; yetenek-kılıç-taret "diğer"), ne kadar.
@@ -835,8 +837,8 @@ function drawMobileStats(me) {
   txt('¤' + me.credits, x + w - 6, y + 18, 13, PAL.gold, 'right');
   ctx.fillStyle = 'rgba(255,255,255,0.15)'; ctx.fillRect(x + 8, y + 32, w - 16, 4);
   ctx.fillStyle = me.hp < 35 ? PAL.red : PAL.white; ctx.fillRect(x + 8, y + 32, (w - 16) * Math.min(1, me.hp / 100), 4);
-  const ammoTxt = me.st.ovl > 0 ? '⚡ IŞIN' : wpn.melee ? '⚔' : me.reloadT > 0 ? 'ŞARJÖR...' : am.mag + ' / ' + am.res;
-  txt(wpn.name.toUpperCase(), x + 8, y + 50, 11, PAL.dim);
+  const ammoTxt = me.st.ovl > 0 ? '⚡ IŞIN' : wpn.nade ? '×' + (me.gr ? me.gr[nadeSelView(me)] | 0 : 0) : wpn.melee ? '⚔' : me.reloadT > 0 ? 'ŞARJÖR...' : am.mag + ' / ' + am.res;
+  txt(wpn.nade ? nadeHudName(me) : wpn.name.toUpperCase(), x + 8, y + 50, 11, PAL.dim);
   txt(ammoTxt, x + w - 6, y + 50, 15, !wpn.melee && am.mag <= Math.ceil(wpn.mag * 0.25) ? PAL.red : PAL.white, 'right');
   const st = me.st, chips = [];
   if (st.blind > 0) chips.push('KÖR'); if (st.deaf > 0) chips.push('SAĞIR'); if (st.lock > 0) chips.push('KİLİTLİ'); if (st.concuss > 0) chips.push('SARSILMIŞ');
@@ -902,6 +904,7 @@ function drawWorldMarkers(dt, me, v) {
   commDrawHud(dt, me, v); // ping yazıları (07j)
 }
 function drawScreenFX(dt, me, v) {
+  todGlare(); // gündüz: güneşe bakınca hafif parlama (07o)
   if (v && v.alive) {
     for (const a of S.areas) {
       if (a.type === 'smoke' && inR(v, a.x, a.y, a.r * smokeScale(a) - 4)) { ctx.fillStyle = 'rgba(88,92,135,0.93)'; ctx.fillRect(0, 0, W, H); }
@@ -914,6 +917,9 @@ function drawScreenFX(dt, me, v) {
       if (a.type === 'tcollapse') { ctx.fillStyle = 'rgba(40,140,220,0.14)'; ctx.fillRect(0, 0, W, H); }
       if (a.type === 'poison') { ctx.fillStyle = 'rgba(90,200,80,0.1)'; ctx.fillRect(0, 0, W, H); }
       if (a.type === 'firewall') { ctx.fillStyle = 'rgba(255,120,40,0.12)'; ctx.fillRect(0, 0, W, H); }
+    }
+    for (const a of S.areas) if (a.type === 'molo' && inR(me, a.x, a.y, a.r + PR * 0.5) && (!FLR || (me.x < FLR.split) === (a.x < FLR.split))) { // molotof: herkesi yakar (03j)
+      ctx.fillStyle = 'rgba(255,110,30,' + (0.14 + 0.04 * Math.sin(S.time * 14)) + ')'; ctx.fillRect(0, 0, W, H);
     }
     if (me.st.shroud > 0) vignette('0,0,0', 0.9, 0.15);
     if (me.st.near > 0) vignette('10,12,20', 0.92, 0.1);

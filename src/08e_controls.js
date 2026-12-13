@@ -9,27 +9,29 @@
    · MOD BUTONLARI: her oyun modunda yalnızca o modda işe yarayan
      dokunmatik butonlar görünür.
    ===================================================================== */
-/* [eylem, ad, varsayılan tuş] · 'key:.' = karaktere göre (Türkçe klavyede nokta) */
+/* [eylem, ad, varsayılan tuş] · 'key:.' = karaktere göre (Türkçe klavyede nokta)
+   Varsayılanlar rekabetçi FPS düzeninde (Valorant / CS2): Shift yürü, C eğil (Ctrl değil: tarayıcıda Ctrl+W sekmeyi kapatır), Y incele,
+   Z ping, V bas-konuş, T sprey, ENTER sohbet, nokta telsiz, virgül emote, 4 bombalar (CS), 5 bomba iste, F1 / F2 oy, F4 mola, F6 teslim */
 const KB_ACTS = [
   ['fwd', 'İLERİ', 'KeyW'], ['back', 'GERİ', 'KeyS'], ['left', 'SOLA', 'KeyA'], ['right', 'SAĞA', 'KeyD'],
-  ['jump', 'ZIPLA', 'Space'], ['crouch', 'EĞİL', 'ShiftLeft'], ['walk', 'SESSİZ YÜRÜ', 'KeyC'],
+  ['jump', 'ZIPLA', 'Space'], ['crouch', 'EĞİL', 'KeyC'], ['walk', 'SESSİZ YÜRÜ', 'ShiftLeft'],
   ['reload', 'ŞARJÖR DEĞİŞTİR', 'KeyR'], ['use', 'KULLAN (bomba kur / imha et)', 'KeyF'],
-  ['slot1', 'ANA SİLAH', 'Digit1'], ['slot2', 'TABANCA', 'Digit2'], ['slot3', 'KILIÇ', 'Digit3'],
+  ['slot1', 'ANA SİLAH', 'Digit1'], ['slot2', 'TABANCA', 'Digit2'], ['slot3', 'KILIÇ', 'Digit3'], ['slot4', 'BOMBALAR (molotof / flaş / el bombası)', 'Digit4'],
   ['q', '1. YETENEK', 'KeyQ'], ['e', '2. YETENEK', 'KeyE'], ['x', 'ULTİ', 'KeyX'], ['spawn', 'SPAWN MENÜSÜ (SERBEST)', 'KeyQ'],
-  ['buy', 'MAĞAZA / POLİGON MENÜSÜ', 'KeyB'], ['drop', 'BOMBAYI BIRAK', 'KeyG'], ['req', 'BOMBA İSTE', 'KeyT'],
-  ['emote', 'EMOTE MENÜSÜ', 'KeyZ'], ['chat', 'YAZILI SOHBET', 'key:.'], ['voice', 'BAS-KONUŞ', 'Digit0'],
+  ['buy', 'MAĞAZA / POLİGON MENÜSÜ', 'KeyB'], ['drop', 'BOMBAYI BIRAK', 'KeyG'], ['req', 'BOMBA İSTE', 'Digit5'],
+  ['emote', 'EMOTE MENÜSÜ', 'key:,'], ['chat', 'YAZILI SOHBET', 'Enter'], ['voice', 'BAS-KONUŞ', 'KeyV'],
   // iletişim (03f / 08i): ping (orta tık da), hızlı telsiz menüsü, sprey, silah inceleme
-  ['ping', 'PİNG / İŞARET (2 KEZ: TEHLİKE)', 'KeyV'], ['radio', 'HIZLI TELSİZ', 'KeyH'], ['spray', 'SPREY', 'KeyJ'], ['inspect', 'SİLAHI İNCELE', 'KeyI'],
+  ['ping', 'PİNG / İŞARET (2 KEZ: TEHLİKE)', 'KeyZ'], ['radio', 'HIZLI TELSİZ', 'key:.'], ['spray', 'SPREY', 'KeyT'], ['inspect', 'SİLAHI İNCELE', 'KeyY'],
   ['board', 'SKOR TABLOSU', 'Tab'], ['cam', 'KAMERA', 'F3'], ['pause', 'DURAKLAT', 'KeyP'], ['mute', 'SESİ AÇ / KAPAT', 'KeyM'],
   ['mus', 'MÜZİK AÇ / KAPAT (YOUTUBE)', 'KeyO'], ['musN', 'SONRAKİ ŞARKI', 'KeyN'], // maçta müzik (08q)
-  // maç kuralları (08h): taktik mola, teslim oylaması (iki kez bas), oy ver
-  ['tmo', 'TAKTİK MOLA İSTE', 'KeyY'], ['vsur', 'TESLİM OYLAMASI (2 KEZ BAS)', 'KeyU'], ['vyes', 'OY: EVET', 'KeyK'], ['vno', 'OY: HAYIR', 'KeyL'],
+  // maç kuralları (08h): taktik mola, teslim oylaması (iki kez bas), oy ver — F tuşlarında (CS gibi; F5 sayfayı yenilediği için yok)
+  ['tmo', 'TAKTİK MOLA İSTE', 'F4'], ['vsur', 'TESLİM OYLAMASI (2 KEZ BAS)', 'F6'], ['vyes', 'OY: EVET', 'F1'], ['vno', 'OY: HAYIR', 'F2'],
   // izleyici (08j): yalnızca izlerken çalışır, oyun tuşlarıyla aynı tuşu paylaşabilir (fare: tık sonraki, sağ tık önceki)
   ['spNext', 'İZLEYİCİ: SONRAKİ OYUNCU', 'KeyE'], ['spPrev', 'İZLEYİCİ: ÖNCEKİ OYUNCU', 'KeyQ'], ['spFree', 'İZLEYİCİ: SERBEST KAMERA', 'KeyF']
 ];
 const KB_SPEC = { spNext: 1, spPrev: 1, spFree: 1 };
 /* basılınca imleci oyuna kilitleyen (oynanış) eylemleri */
-const KB_LOCK = { fwd: 1, back: 1, left: 1, right: 1, jump: 1, crouch: 1, walk: 1, reload: 1, use: 1, slot1: 1, slot2: 1, slot3: 1, q: 1, e: 1, x: 1, drop: 1, req: 1, ping: 1, spray: 1, inspect: 1 };
+const KB_LOCK = { fwd: 1, back: 1, left: 1, right: 1, jump: 1, crouch: 1, walk: 1, reload: 1, use: 1, slot1: 1, slot2: 1, slot3: 1, slot4: 1, q: 1, e: 1, x: 1, drop: 1, req: 1, ping: 1, spray: 1, inspect: 1 };
 const KB = { b: {}, used: {}, ch: {}, wait: null };
 const KB_NAMES = {
   Space: 'BOŞLUK', ShiftLeft: 'SOL SHIFT', ShiftRight: 'SAĞ SHIFT', ControlLeft: 'SOL CTRL', ControlRight: 'SAĞ CTRL', AltLeft: 'ALT', AltRight: 'ALT GR',
@@ -84,27 +86,27 @@ function kbIs(e, a) {
   if (e.code === b.c) return true;
   if (/^F\d{1,2}$/.test(b.c) && e.key === b.c) return true;                  // Mac: fn + F3
   if (b.c === 'Digit0' && a === 'voice' && e.code === 'Numpad0') return true;  // varsayılan yedekler
-  if (b.c === 'ShiftLeft' && a === 'crouch' && e.code === 'ShiftRight') return true;
+  if (b.c === 'ShiftLeft' && (a === 'walk' || a === 'crouch') && e.code === 'ShiftRight') return true;
   return false;
 }
 /* eylemin tuşu şu an basılı mı (hareket, eğilme, yürüme, kullanma) */
 function kbHeld(a) {
   const b = KB.b[a]; if (!b) return false;
   if (b.c.startsWith('key:')) return !!KB.ch[b.c.slice(4)];
-  return !!KEYS[b.c] || (a === 'crouch' && b.c === 'ShiftLeft' && !!KEYS.ShiftRight);
+  return !!KEYS[b.c] || ((a === 'walk' || a === 'crouch') && b.c === 'ShiftLeft' && !!KEYS.ShiftRight);
 }
 /* ok tuşları hareket için yedek — başka bir eyleme atanmadıysa */
 function kbArrow(code) { return !!KEYS[code] && !KB.used[code]; }
 function kbLabel(a) { const b = KB.b[a]; return b ? b.l : '—'; }
 function kbAct(e) { for (const [a] of KB_ACTS) if (!KB_SPEC[a] && kbIs(e, a)) return a; return null; } // izleyici tuşları 08j specKeyDown'da
 function kbLocks(e) { for (const a in KB_LOCK) if (kbIs(e, a)) return true; return false; }
-/* HUD ipuçlarındaki varsayılan tuş harflerini atanan tuşla değiştir ([B] mağaza, [F] kullan, [G] bırak, [T] iste) */
-const KB_HINT = { B: 'buy', F: 'use', G: 'drop', T: 'req' };
+/* HUD ipuçlarındaki varsayılan tuş harflerini atanan tuşla değiştir ([B] mağaza, [F] kullan, [G] bırak, [T] iste, [V] bas-konuş) */
+const KB_HINT = { B: 'buy', F: 'use', G: 'drop', T: 'req', V: 'voice' };
 function kbHintFix(s) {
   if (typeof s !== 'string' || s.indexOf('[') < 0) return s;
   if (padOn()) return padHintFix(s); // oyun kolu: [F] → [↓], [B] → [←], [BOŞLUK] → [✕] (08f)
   if (IS_TOUCH) return s;
-  return s.replace(/\[([BFGT])\]/g, (m, k) => '[' + kbLabel(KB_HINT[k]) + ']');
+  return s.replace(/\[([BFGTV])\]/g, (m, k) => '[' + kbLabel(KB_HINT[k]) + ']');
 }
 /* ayarlar: tuş listesi */
 function kbRender() {

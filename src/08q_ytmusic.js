@@ -1,6 +1,9 @@
 /* =====================================================================
    08q · MAÇTA MÜZİK (YouTube)
-   · Ayarlar'da 3 YouTube linki (spk_yt = { on, l: [3 link], v: ses, i: çalan sıra }); maçta sırayla çalar, biten / açılamayan sonrakine geçer.
+   · Ana menünün sağ üstündeki ♪ düğmesi (#btnYt, yalnızca ana menüde) müzik panelini (#ytOv) açar: YOUTUBE HESABINI BAĞLA (bu tarayıcıda
+     YouTube girişi → gömülü oynatıcı o hesabı kullanır, Premium'da reklam yok; oyun hesabı göremez) + 3 YouTube linki
+     (spk_yt = { on, l: [3 link], v: ses, i: çalan sıra }); maçta sırayla çalar, biten / açılamayan sonrakine geçer.
+   · Maç bitince (over) ya da maçtan çıkınca oynatıcı KAPANIR (destroy, iframe kaldırılır); sonraki maçta yeniden kurulur.
    · YouTube kuralları gereği oynatıcı GÖRÜNÜR (#ytBox, 200×200, üstüne hiçbir şey binmez), ses değiştirilmez / ayrılmaz (reverb yok),
      arka planda çalmaz: menü / ayarlar / maç sonu açıkken ya da sekme gizliyken oynatıcı gizlenir ve durur.
    · Yer: sağ altta — bilgisayarda mermi kutusunun hemen üstünde (HUD ölçeğine göre), telefonda köşede; telefonda sağ alttaki dokunmatik
@@ -79,7 +82,7 @@ function ytNext(auto) {
   if (!auto) AU.play('click');
 }
 function ytToggle() {
-  if (!ytIds().length) { showMsg(null, 'MÜZİK İÇİN AYARLARDAN YOUTUBE LİNKİ EKLE', PAL.dim); return; }
+  if (!ytIds().length) { showMsg(null, 'MÜZİK İÇİN ANA MENÜDEKİ ♪ DÜĞMESİNDEN YOUTUBE LİNKİ EKLE', PAL.dim); return; }
   YTM.on = !YTM.on; ytSave(); ytSetUi();
   showMsg(null, YTM.on ? 'MÜZİK AÇIK' : 'MÜZİK KAPALI', YTM.on ? PAL.teal : PAL.dim);
   ytTick();
@@ -129,9 +132,16 @@ function ytMuSet(v) {
 }
 /* host: istemcinin müzik durumu */
 function ytHostMu(conn, d) { const p = S && conn && S.pmap[conn._pid]; if (p) p.mu = d.v ? 1 : 0; }
+/* oynatıcıyı tamamen kapat (maç bitti / maçtan çıkıldı): iframe kaldırılır, sonraki maçta yeniden kurulur */
+function ytKill() {
+  const P = YTM.player; YTM.player = null; YTM.ready = false; YTM.making = 0; YTM.meta = null;
+  if (P) { try { P.stopVideo && P.stopVideo(); } catch (e) { } try { P.destroy && P.destroy(); } catch (e) { } }
+  const w = $('ytWrap'); if (w) w.innerHTML = '<div id="ytFrame"></div>';
+}
 function ytTick() {
   const box = $('ytBox'); if (!box) return;
   const want = ytWant();
+  if (!want && YTM.player && (!G.running || !S || S.phase === 'over')) { ytKill(); YTM.vis = false; box.classList.add('hidden'); requestAnimationFrame(() => ytShift(false)); } // maç bitti: kapat
   if (want !== YTM.vis) {
     YTM.vis = want; box.classList.toggle('hidden', !want);
     if (want) { ytPlace(); if (!YTM.player) ytMake(); else ytPlay(); }
@@ -152,8 +162,22 @@ function ytCapUi() {
   $('ytT').textContent = m.t; $('ytT').title = m.t; $('ytA').textContent = m.a; $('ytA').title = m.a;
 }
 function ytMsg(t, bad) { const el = $('ytMsg'); if (!el) return; el.textContent = tl(t); el.style.color = bad ? 'var(--red)' : ''; }
-/* ayarlar bölümü */
+/* ana menüdeki ♪ paneli */
+function ytPanel(on) {
+  const ov = $('ytOv'); if (!ov) return;
+  UI.ytOpen = !!on; ov.classList.toggle('hidden', !on);
+  if (on) ytSetUi(); else { const ae = document.activeElement; if (ae && ov.contains(ae)) ae.blur(); }
+}
+/* YouTube hesabı: gömülü oynatıcıya ayrıca hesap bağlanamaz; bu tarayıcıda YouTube'a giriş yapılınca oynatıcı o hesabı kullanır (Premium → reklamsız) */
+const YT_LOGIN = 'https://accounts.google.com/ServiceLogin?service=youtube&continue=' + encodeURIComponent('https://www.youtube.com/');
+function ytAccount() {
+  let w = null; try { w = window.open(YT_LOGIN, '_blank', 'noopener'); } catch (e) { }
+  const st = $('ytAccSt'); if (st) st.textContent = tl('YouTube giriş sayfası yeni sekmede açıldı: giriş yap, sonra bu sekmeye dön. Maçtaki oynatıcı o hesapla açılır.');
+  return w;
+}
+/* ayarlar bölümü (♪ paneli) */
 function ytSetUi() {
+  const nb = $('btnYt'); if (nb) nb.classList.toggle('on', YTM.on && !!ytIds().length);
   const b = $('ytOn'); if (!b) return;
   b.textContent = tl(YTM.on ? 'AÇIK' : 'KAPALI'); b.classList.toggle('off', !YTM.on);
   for (let k = 0; k < 3; k++) {
@@ -164,7 +188,7 @@ function ytSetUi() {
   }
   $('ytVolR').value = YTM.v; $('ytVolV').textContent = Math.round(YTM.v * 100) + '%';
   const n = ytIds().length, badN = YTM.l.filter(s => s.trim() && !ytId(s)).length;
-  ytMsg(badN ? 'Kırmızı kutudaki link bir YouTube videosu linki değil' : n ? n + ' şarkı hazır' + (YTM.on ? '' : ' · maçta çalması için MAÇTA MÜZİK: AÇIK yap') : 'Henüz link yok', !!badN);
+  ytMsg(badN ? 'Kırmızı kutudaki link bir YouTube videosu linki değil' : n ? n + ' şarkı hazır' + (YTM.on ? '' : ' · maçta çalması için MAÇTA MÜZİK: AÇIK yap') : 'Henüz link yok — 3 YouTube linki yapıştır', !!badN);
 }
 /* duraklatma menüsü (kolda da erişilsin) */
 function ytPauseUi() {
@@ -193,6 +217,10 @@ function ytInit() {
   $('ytOff').onclick = e => { e.preventDefault(); YTM.on = false; ytSave(); ytSetUi(); ytTick(); showMsg(null, 'MÜZİK KAPALI', PAL.dim); };
   $('btnPauseMus').onclick = () => { ytToggle(); ytPauseUi(); };
   $('btnPauseMusN').onclick = () => { ytNext(false); ytPauseUi(); };
+  $('btnYt').onclick = () => ytPanel(true);
+  $('ytClose').onclick = () => ytPanel(false);
+  $('ytAcc').onclick = () => ytAccount();
+  $('ytOv').onclick = e => { if (e.target === $('ytOv')) ytPanel(false); }; // panelin dışına tıklayınca kapanır
   document.addEventListener('visibilitychange', () => ytTick());
   window.addEventListener('resize', () => { YTM.placeSig = ''; if (YTM.vis && IS_TOUCH) requestAnimationFrame(() => ytShift(true)); });
   ytSetUi();
@@ -202,7 +230,14 @@ Object.assign(EN_EXACT, {
   'MAÇTA MÜZİK (YOUTUBE)': 'IN-MATCH MUSIC (YOUTUBE)', 'MAÇTA MÜZİK': 'IN-MATCH MUSIC', 'MÜZİK SESİ': 'MUSIC VOLUME', 'MÜZİK: AÇ / KAPAT': 'MUSIC: ON / OFF',
   'MÜZİĞİ AÇ': 'MUSIC ON', 'MÜZİĞİ KAPAT': 'MUSIC OFF', 'SONRAKİ ŞARKI': 'NEXT SONG', 'MÜZİK AÇIK': 'MUSIC ON', 'MÜZİK KAPALI': 'MUSIC OFF',
   'MÜZİK AÇ / KAPAT': 'MUSIC ON / OFF', 'MÜZİK AÇ / KAPAT (YOUTUBE)': 'MUSIC ON / OFF (YOUTUBE)', 'YÜKLENİYOR…': 'LOADING…', 'Henüz link yok': 'No links yet',
-  'MÜZİK İÇİN AYARLARDAN YOUTUBE LİNKİ EKLE': 'ADD YOUTUBE LINKS IN SETTINGS FOR MUSIC',
+  'MÜZİK İÇİN ANA MENÜDEKİ ♪ DÜĞMESİNDEN YOUTUBE LİNKİ EKLE': 'ADD YOUTUBE LINKS WITH THE ♪ BUTTON IN THE MAIN MENU FOR MUSIC',
+  'Henüz link yok — 3 YouTube linki yapıştır': 'No links yet — paste 3 YouTube links', '♪ MAÇTA MÜZİK (YOUTUBE)': '♪ IN-MATCH MUSIC (YOUTUBE)', '3 ŞARKI LİNKİ': '3 SONG LINKS',
+  'YOUTUBE HESABINI BAĞLA': 'CONNECT YOUTUBE ACCOUNT', 'TAMAM': 'OK', 'Maçta müzik (YouTube)': 'In-match music (YouTube)',
+  "Bu tarayıcıda YouTube'a giriş yaparsan maçtaki oynatıcı o hesabı kullanır: YouTube Premium'da reklam çıkmaz. (Chrome / Edge'de çalışır; Safari ve Firefox'un gizlilik ayarları engelleyebilir.)":
+    "If you sign in to YouTube in this browser, the in-match player uses that account: no ads with YouTube Premium. (Works in Chrome / Edge; Safari and Firefox privacy settings may block it.)",
+  'YouTube giriş sayfası yeni sekmede açıldı: giriş yap, sonra bu sekmeye dön. Maçtaki oynatıcı o hesapla açılır.': 'The YouTube sign-in page opened in a new tab: sign in, then come back to this tab. The in-match player will use that account.',
+  'Maçta sırayla çalar. Küçük YouTube oynatıcısı açılır, üstünde şarkının adı ve sanatçı yazar. Müziği yalnızca sen duyarsın; dinlerken karakterinde kulaklık olur ve etrafından notalar uçar, bunu herkes görür. Menü açıkken ya da oyun arka plandayken müzik durur, maç bitince oynatıcı kapanır.':
+    'They play in turn during a match. A small YouTube player opens with the song name and artist. Only you hear the music; while you listen your character wears headphones with notes flying around, and everyone sees that. The music stops while a menu is open or the game is in the background, and the player closes when the match ends.',
   'Kırmızı kutudaki link bir YouTube videosu linki değil': 'The link in the red box is not a YouTube video link',
   'YouTube yüklenemedi — internet bağlantını kontrol et': 'YouTube could not be loaded — check your internet connection',
   'Linklerdeki videolar oyunda çalınamıyor (sahibi izin vermiyor ya da link bozuk)': 'The linked videos cannot be played in the game (embedding disabled or broken link)',

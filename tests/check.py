@@ -27,6 +27,8 @@ Kullanım (depo kökünden):  python3 tests/check.py [--quick]
   5n) HOST ARKA PLANDA: donan (CDP Debugger.pause) host kısa donmada host kalır, uzun donmada yeni host'u bulup (duyuru / dedektör) ona istemci olarak döner
   6f) İnceleme düzeltmeleri: telefonda skor tabloları / maç sonu düğmesi sığar, duraklatma menüsünde TELSİZ / EMOTE (kol), PROFİL İngilizce kilit
       yazıları, başka sekmede süren maç için bant gizli, normal arama dereceli odaya girmez (atma oylaması 5c / 5g, dereceli sonuç 5i, profil indirme 7b)
+  10) TUŞ DÜZENİ (Shift yürü, C eğil, ENTER sohbet, F1/F2 oy…) · GÜNDÜZ (güneş + hafif parlama) / GECE (kafa lambası) · BOMBALAR (el bombası,
+      flaş, molotof: mağaza, 4. yuva, fırlatma, etkiler, botlar) + 2 tarayıcıda zaman ve bomba eşitlemesi
 Çıkış kodu 0 = sorun yok. Her bulgu "FAIL:" ile başlar.
 """
 import functools, http.server, json, os, re, socketserver, subprocess, sys, tempfile, threading, time, urllib.request
@@ -426,7 +428,7 @@ try:
         K1.click('#keyList button[data-k=jump]'); K1.keyboard.press('KeyR')
         K1.click('#keyList button[data-k=chat]'); K1.keyboard.press('Escape'); K1.wait_for_timeout(100)
         kb = K1.evaluate("() => [KB.b.fwd.c, KB.b.jump.c, KB.b.reload.c, KB.b.chat.c, UI.setOpen, !!localStorage.getItem('spk_keys')]")
-        if kb != ['KeyI', 'KeyR', 'Space', 'key:.', True, True]: fail(f'tuş atama: atama / yer değiştirme / ESC iptal bozuk {kb}')
+        if kb != ['KeyI', 'KeyR', 'Space', 'Enter', True, True]: fail(f'tuş atama: atama / yer değiştirme / ESC iptal bozuk {kb}')
         K1.click('#btnSetBack'); K1.wait_for_timeout(200)
         sp_go(K1, 'bomb')
         K1.evaluate("() => { for (const p of S.players) if (p.isBot) { p.ctrl = 'remote'; p.ai = null; } }") # botlar yanından geçip itmesin (yalnızca tuşlar ölçülür)
@@ -714,7 +716,7 @@ try:
         if bt['ph'] not in ('live', 'planted', 'end') or bt['buy'] < 6 or bt['moved'] < 6: bad.append(f'botlar uzatma rauntunda satın almıyor / oynamıyor {bt}')
         # TAKTİK MOLA: Y ile istek → sonraki satın alma +30 sn, bant, sayaç düşer · menü düğmesi · en fazla 2 · botlar istemez
         R1.evaluate(SP_GO)
-        R1.keyboard.press('KeyY'); R1.wait_for_timeout(80); R1.keyboard.press('KeyY'); R1.wait_for_timeout(80)
+        R1.keyboard.press('F4'); R1.wait_for_timeout(80); R1.keyboard.press('F4'); R1.wait_for_timeout(80)
         t0 = R1.evaluate("() => [S.tmoQ.slice(), S.tmo.slice(), S.phaseT > 150]")
         R1.evaluate("() => { endRound(1, 'elim'); S.phaseT = 0; hostTick(SIM_DT); UIS.banner = null; UIS.tmoDrawn = 0; }")
         tb = R1.evaluate(TXTS)
@@ -727,7 +729,7 @@ try:
         R1.click('#pmTmo'); R1.wait_for_timeout(150)
         R1.evaluate("() => { togglePause(false); G.paused = true; endRound(1, 'elim'); S.phaseT = 0; hostTick(SIM_DT); }")
         t2 = R1.evaluate("() => [Math.round(S.phaseT), S.tmo.slice()]")
-        R1.keyboard.press('KeyY'); R1.wait_for_timeout(80)
+        R1.keyboard.press('F4'); R1.wait_for_timeout(80)
         R1.evaluate("() => { togglePause(true); }"); R1.wait_for_timeout(150)
         t3 = R1.evaluate("() => [S.tmoQ.slice(), $('pmTmo').disabled, $('pmNote').textContent]")
         R1.evaluate("() => { togglePause(false); G.paused = true; }")
@@ -735,14 +737,14 @@ try:
         # TESLİM OYLAMASI: 4. rauntten önce açılmaz · iki kez U · ikinci insan HAYIR → red · 3 rauntta bir · süre dolar → red · tek insan tek başına teslim olur
         R1.evaluate(SP_GO)
         R1.evaluate("() => { S.round = 3; const q = S.pmap.x1; q.ctrl = 'remote'; q.isBot = false; q.ai = null; }")
-        R1.keyboard.press('KeyU'); R1.keyboard.press('KeyU'); R1.wait_for_timeout(100)
+        R1.keyboard.press('F6'); R1.keyboard.press('F6'); R1.wait_for_timeout(100)
         s0 = R1.evaluate("() => !!S.vote")
         R1.evaluate("() => { S.round = 4; }")
-        R1.keyboard.press('KeyU'); R1.wait_for_timeout(80); s1a = R1.evaluate("() => !!S.vote"); R1.keyboard.press('KeyU'); R1.wait_for_timeout(300)
+        R1.keyboard.press('F6'); R1.wait_for_timeout(80); s1a = R1.evaluate("() => !!S.vote"); R1.keyboard.press('F6'); R1.wait_for_timeout(300)
         s1 = R1.evaluate("() => [S.vote && S.vote.k, S.vote && S.vote.el, S.vote && S.vote.y, !$('voteBox').classList.contains('hidden'), $('voteT').textContent, $('voteS').textContent]")
         R1.evaluate("() => hostVote(S.pmap.x1, false)")
         s2 = R1.evaluate("() => [S.vote, S.phase, S.surLast[0]]")
-        R1.keyboard.press('KeyU'); R1.keyboard.press('KeyU'); R1.wait_for_timeout(100)
+        R1.keyboard.press('F6'); R1.keyboard.press('F6'); R1.wait_for_timeout(100)
         s3 = R1.evaluate("() => !!S.vote")
         R1.evaluate("() => { S.surLast = [-99, -99]; togglePause(true); }"); R1.wait_for_timeout(150)
         R1.click('#pmSur'); R1.wait_for_timeout(100); s4a = R1.evaluate("() => [!!S.vote, $('pmSur').textContent]"); R1.click('#pmSur'); R1.wait_for_timeout(150)
@@ -753,7 +755,7 @@ try:
         if s2 != [None, 'live', 4] or s3: bad.append(f'teslim: HAYIR ile red / 3 rauntta bir kuralı {s2} {s3}')
         if s4a[0] or 'EMİN' not in s4a[1] or s4 != ['sur', True, True] or s5 != [None, 'live']: bad.append(f'teslim: menüden (iki kez) / süre dolunca red {s4a} {s4} {s5}')
         R1.evaluate("() => { const q = S.pmap.x1; q.ctrl = 'bot'; q.isBot = true; q.ai = newAI(q); S.surLast = [-99, -99]; window.__g0 = SHOP.prof.gems; G.paused = false; }")
-        R1.keyboard.press('KeyU'); R1.keyboard.press('KeyU')
+        R1.keyboard.press('F6'); R1.keyboard.press('F6')
         until(R1, "() => !$('end').classList.contains('hidden')", 30)
         s6 = R1.evaluate("() => [S.phase, S.matchWinner, S.surr, $('endTitle').textContent, $('endNote').textContent, SHOP.prof.gems > window.__g0]")
         if s6 != ['over', 1, 0, 'BOZGUN', 'TAKIMIN TESLİM OLDU', True]: bad.append(f'tek başına teslim olunmadı / maç sonu {s6}')
@@ -788,7 +790,7 @@ try:
         if tp != [True, True, True] or not vb or tv != ['over', 0, None]: bad.append(f'telefonda menü / oylama kutusu düğmesi {tp} {vb} {tv}')
         ctx2.close()
         if bad: fail('maç kuralları: ' + ' · '.join(bad))
-        else: ok('maç kuralları: 10–10 → uzatma (¤5000, her raunt taraf değişir, 2 fark, 6 rauntta sonra ALTIN RAUNT, botlar oynuyor, üst çubuk) · taktik mola (Y / menü, +30 sn, bant, sayaç, en fazla 2) · teslim oylaması (4. raunt, iki kez bas, HAYIR / süre → red, 3 rauntta bir, tek başına teslim + maç sonu) · ajan yasaklama · telefonda ❚❚ menüsü ve dokunulan EVET · oyun kolu menüden ulaşır · İngilizce')
+        else: ok('maç kuralları: 10–10 → uzatma (¤5000, her raunt taraf değişir, 2 fark, 6 rauntta sonra ALTIN RAUNT, botlar oynuyor, üst çubuk) · taktik mola (F4 / menü, +30 sn, bant, sayaç, en fazla 2) · teslim oylaması (4. raunt, iki kez bas, HAYIR / süre → red, 3 rauntta bir, tek başına teslim + maç sonu) · ajan yasaklama · telefonda ❚❚ menüsü ve dokunulan EVET · oyun kolu menüden ulaşır · İngilizce')
     except Exception as e: fail('maç kuralları: ' + str(e)[:300])
     report_errs(errs, 'maç kuralları')
     ctx.close()
@@ -817,7 +819,7 @@ try:
         if pr != ['c3', 'gece', 'fire', 'gece', 'c3', True, True] or pu != ['ok', 'owned', 'ok', 'bad'] or pr2 != ['c10', 'gece', 'fire', ['c10']]: bad.append(f'profil seçimi / kilit / kalıcılık {pr} {pu} {pr2}')
         # PİNG: klavye (V) → takım işareti + akış satırı · kol (R3) · görünen rakip → DÜŞMAN · iki kez → TEHLİKE · 4 sn'de en fazla 3
         I1.evaluate(CM_GO, 0)
-        I1.keyboard.press('KeyV'); I1.wait_for_timeout(80)
+        I1.keyboard.press('KeyZ'); I1.wait_for_timeout(80)
         p1 = I1.evaluate("() => { const g = COMM.pings.get('h'); return g ? [g.ty, UIS.feed.length ? UIS.feed[0].tx : ''] : null; }")
         I1.evaluate(PCON); until(I1, "() => PAD.idx === 0", 20)
         I1.evaluate("() => { COMM.pings.clear(); S.pmap.h._pq = []; CUI.pingT = 0; }")
@@ -826,9 +828,9 @@ try:
         ok_e = I1.evaluate("""() => { const me = S.pmap.h, e = S.pmap.y0; e.alive = true; e.st = {}; e.hp = 100; let ok = false;
             for (let k = 0; k < 16 && !ok; k++) { const a = k * Math.PI / 8, x = me.x + Math.cos(a) * 320, y = me.y + Math.sin(a) * 320; if (!rayBlockAt(x, y) && losClear(me.x, me.y, x, y)) { setPos(e, x, y); LOOK.yaw = a; LOOK.pitch = 0; ok = true; } }
             COMM.pings.clear(); me._pq = []; me._ping = null; CUI.pingT = 0; return ok; }""")
-        I1.keyboard.press('KeyV'); I1.wait_for_timeout(60)
+        I1.keyboard.press('KeyZ'); I1.wait_for_timeout(60)
         en = I1.evaluate("() => { const g = COMM.pings.get('h'); return g ? [g.ty, g.e] : null; }")
-        I1.keyboard.press('KeyV'); I1.wait_for_timeout(60)
+        I1.keyboard.press('KeyZ'); I1.wait_for_timeout(60)
         dg = I1.evaluate("() => { const g = COMM.pings.get('h'); return g ? g.ty : null; }")
         rl = I1.evaluate("""() => { const me = S.pmap.h; me._pq = []; me._ping = null; delete me._cmp; UIS.msgs.length = 0; let n = 0; const oh = handleEvent;
             window.handleEvent = ev => { if (ev.k === 'ping') n++; return oh(ev); };
@@ -837,11 +839,11 @@ try:
         if p1 != [0, 'burayı işaretledi'] or p2 != 0 or not ok_e or en != [1, 'y0'] or dg != 2 or rl != [3, 1, 1]: bad.append(f'ping: klavye {p1}, kol {p2}, düşman {ok_e} {en}, tehlike {dg}, sınır {rl}')
         # TELSİZ: H → TELSİZ sekmesi, 1 → takım sohbetine "Saldıralım!" · Z → EMOTE sekmesi · kolda touchpad + → + ✕ → "A'ya gidiyorum" + A'ya işaret
         I1.evaluate("() => { S.pmap.h._rq = []; UIS.chat.length = 0; }")
-        I1.keyboard.press('KeyH'); I1.wait_for_timeout(100)
+        I1.keyboard.press('Period'); I1.wait_for_timeout(100)
         rb = I1.evaluate("() => [UI.emoteOpen, CUI.tab, !$('cbR').classList.contains('hidden'), $('cbR').children.length, $('cbR').querySelector('[data-r=\"8\"]').disabled === !S.pmap.h.hasBomb]")
         I1.keyboard.press('Digit1'); I1.wait_for_timeout(100)
         rc = I1.evaluate("() => [UI.emoteOpen, UIS.chat.map(c => [c.m, c.r])]")
-        I1.keyboard.press('KeyH'); I1.wait_for_timeout(60); I1.keyboard.press('KeyZ'); I1.wait_for_timeout(60)
+        I1.keyboard.press('Period'); I1.wait_for_timeout(60); I1.keyboard.press('Comma'); I1.wait_for_timeout(60)
         rt = I1.evaluate("() => { const r = [UI.emoteOpen, CUI.tab, $('cbE').children.length]; toggleEmote(false); S.time += 3; COMM.pings.clear(); return r; }")
         # kol: touchpad son sekmeyle (EMOTE) açar · L1 → TELSİZ sekmesi · → ikinci mesaj · ✕ gönderir
         ptap(I1, 17); I1.wait_for_timeout(100); ptap(I1, 4); I1.wait_for_timeout(60); ptap(I1, 15); ptap(I1, 0); I1.wait_for_timeout(100)
@@ -869,7 +871,7 @@ try:
             bad.append(f'duvardan vuruş {wb}')
         # SİLAH İNCELEME: I başlatır, ateş (R2) iptal eder · △ basılı (0,5 sn) inceler, silah değişmez · △ dokunuş silah değiştirir
         I1.evaluate(CM_GO, 0)
-        I1.keyboard.press('KeyI'); I1.wait_for_timeout(200)
+        I1.keyboard.press('KeyY'); I1.wait_for_timeout(200)
         i1 = I1.evaluate("() => [INSP.on, INSP.t > 0.05]")
         ptap(I1, 7); I1.wait_for_timeout(60)
         i2 = I1.evaluate("() => INSP.on")
@@ -884,7 +886,7 @@ try:
             for (let i = 0; i < 500 && !ok; i++) { if (i) { const x = me.x + rand(-900, 900), y = me.y + rand(-900, 900); if (circleHits(x, y, PR)) continue; setPos(me, x, y); }
               for (let k = 0; k < 16 && !ok; k++) { const a = k * Math.PI / 8; if (sprayAim(me, a, 0)) { LOOK.yaw = a; LOOK.pitch = 0; ok = true; } } }
             UIS.msgs.length = 0; return ok; }""")
-        I1.keyboard.press('KeyJ'); I1.wait_for_timeout(60); I1.keyboard.press('KeyJ'); I1.wait_for_timeout(60)
+        I1.keyboard.press('KeyT'); I1.wait_for_timeout(60); I1.keyboard.press('KeyT'); I1.wait_for_timeout(60)
         sp1 = I1.evaluate("() => [S.sprays.length, S.sprays[0] && S.sprays[0].s, UIS.msgs.some(m => m.text.includes('BU RAUNT')), (render(1/60), GLX.gl.isContextLost())]")
         sp2 = I1.evaluate("() => { endRound(0, 'elim'); S.phaseT = 0; hostTick(SIM_DT); S.phase = 'live'; return [S.round, S.sprays.length, S.pmap.h._sprR !== S.round]; }")
         if not sp0 or sp1 != [1, 'fire', True, False] or sp2 != [2, 0, True]: bad.append(f'sprey: duvar {sp0}, yerleşti / tek {sp1}, yeni raunt {sp2}')
@@ -917,7 +919,7 @@ try:
         if tv != [True, True] or not tp or tr0 != [True, 'r'] or tr != [False, 'Anlaşıldı'] or ins != [True, r0[2]] or sw == r0[2] or pkh != [True, True]:
             bad.append(f'telefonda: düğmeler {tv}, ping {tp}, telsiz {tr0} {tr}, ⇄ basılı {ins} (önce {r0[2]}), dokun {sw}, parkurda gizli {pkh}')
         if bad: fail('iletişim: ' + ' · '.join(bad))
-        else: ok('iletişim: PROFİL (kart / unvan / sprey, kilit, profUnlock, kalıcı, kol erişimi) · ping (V, R3, düşman, iki kez tehlike, 4 sn\'de 3) · telsiz (H + 1, Z sekme, kol touchpad) · duvardan vuruş (ince duvar ×0,55 + DUVARDAN, kalın / sınır / taş siper geçirmez) · silah inceleme (I, △ basılı, ateşle iptal) · sprey (J, raunt başına 1, yeni rauntta silinir) · seni öldüren kartı · skor tablosunda unvan · telefonda PİNG / TELSİZ / ⇄ basılı · İngilizce')
+        else: ok('iletişim: PROFİL (kart / unvan / sprey, kilit, profUnlock, kalıcı, kol erişimi) · ping (Z, R3, düşman, iki kez tehlike, 4 sn\'de 3) · telsiz (nokta + 1, virgül sekme, kol touchpad) · duvardan vuruş (ince duvar ×0,55 + DUVARDAN, kalın / sınır / taş siper geçirmez) · silah inceleme (Y, △ basılı, ateşle iptal) · sprey (T, raunt başına 1, yeni rauntta silinir) · seni öldüren kartı · skor tablosunda unvan · telefonda PİNG / TELSİZ / ⇄ basılı · İngilizce')
     except Exception as e: fail('iletişim: ' + str(e)[:300])
     report_errs(errs, 'iletişim')
     ctx.close()
@@ -1436,11 +1438,11 @@ try:
         bid = 'h'
         H.evaluate("(id) => { const q=S.pmap[id]; q.hp=37; q.credits=1234; }", bid); H.wait_for_timeout(700)
         if C.evaluate("(id) => [S.pmap[id].hp, S.pmap[id].credits]", bid) != [37, 1234]: fail('istemci host\'taki değişikliği almadı (snapshot)')
-        C.keyboard.press('Period'); C.wait_for_timeout(250); C.keyboard.type('selam'); C.keyboard.press('Enter'); C.wait_for_timeout(900)
+        C.keyboard.press('Enter'); C.wait_for_timeout(250); C.keyboard.type('selam'); C.keyboard.press('Enter'); C.wait_for_timeout(900)
         if 'selam' not in H.evaluate("() => JSON.stringify(UIS.chat)"): fail('sohbet mesajı host\'a gitmedi')
         C.evaluate("async () => { try { AU.ctx && AU.ctx.resume(); } catch(e){} return await VC.ensureMic(); }")
         H.evaluate("() => { window.__vp=0; const o=VC.play.bind(VC); VC.play=(id,d)=>{ window.__vp++; o(id,d); }; const h=S.pmap.h, c=S.pmap.p1; setPos(c, h.x+40, h.y); }")
-        C.keyboard.down('Digit0'); C.wait_for_timeout(1800); C.keyboard.up('Digit0')
+        C.keyboard.down('KeyV'); C.wait_for_timeout(1800); C.keyboard.up('KeyV')
         if not H.evaluate("() => window.__vp > 0"): fail('sesli sohbet paketi host\'a ulaşmadı')
         cz = [H.evaluate("() => [S.pmap.p1.kfx, S.pmap.p1.wsk, S.pmap.p1.csk]"), C.evaluate("() => [S.pmap.h.kfx, S.pmap.h.csk]")]
         if cz != [['k11', 'w37', 'c27'], ['k04', 'c26']]: fail(f'kozmetikler (skin / öldürme efekti) odada eşitlenmedi {cz}')
@@ -1549,7 +1551,7 @@ try:
         kv = until(H, "() => S.vote && S.vote.k === 'kick' && !$('voteBox').classList.contains('hidden') && $('voteS').textContent.includes('1/2')", 20)
         kd = H.evaluate("() => [S.vote && S.vote.tgt, S.vote && S.vote.el, $('voteT').textContent]")
         ke = until(E, "() => !!S.vote && myVote() && !myVote().el && S.vote.tgt === G.myId", 20) and D.evaluate("() => !!S.vote && myVote() && !myVote().el") # hedef oy veremez · rakip de
-        H.keyboard.press('KeyK')
+        H.keyboard.press('F1')
         kp = until(H, "() => !S.vote && S.pmap.p3.isBot && S.pmap.p3.ctrl === 'bot' && !NET.conns.p3", 30)
         kc = until(E, "() => UI.screen === 'scr-menu' && NET.mode === 'off' && [...document.querySelectorAll('#toasts .toast')].some(t => t.textContent.includes('oylamasıyla'))", 30)
         C.evaluate("() => togglePause(false)")
@@ -1559,10 +1561,10 @@ try:
             bad.append(f'oyuncu atma oylaması: host / rakip oylanmamalı {hk} {dk}, liste {kl}, oylama {kv} {kd} hedef/rakip oy veremez {ke}, atıldı {kp}, istemci menüde {kc}, tek seçmenli takımda atma yok {k1}')
         # TESLİM (aynı takımda 2 insan): HAYIR → red · süre dolar → red · EVET → maç biter, iki tarafta da doğru maç sonu
         H.bring_to_front() # oylama kutusu çizim döngüsünde güncellenir (arka plandaki sekmede rAF durur)
-        C.keyboard.press('KeyU'); C.wait_for_timeout(60); C.keyboard.press('KeyU')
+        C.keyboard.press('F6'); C.wait_for_timeout(60); C.keyboard.press('F6')
         s1 = until(H, "() => S.vote && S.vote.k === 'sur' && !$('voteBox').classList.contains('hidden')", 20)
         until(C, "() => !!S.vote", 20); s1c = C.evaluate("() => [S.vote && S.vote.el, S.vote && S.vote.y]")
-        H.keyboard.press('KeyL')
+        H.keyboard.press('F2')
         s2 = until(H, "() => !S.vote && S.phase === 'live'", 20) and until(C, "() => !S.vote && S.phase === 'live'", 20)
         H.evaluate("() => { S.surLast = [-99, -99]; }"); C.wait_for_timeout(300)
         C.evaluate("() => togglePause(true)"); C.wait_for_timeout(300); C.click('#pmSur'); C.wait_for_timeout(100); C.click('#pmSur')
@@ -1570,8 +1572,8 @@ try:
         s3 = until(H, "() => !S.vote && S.phase === 'live'", 20) and until(C, "() => !S.vote && S.phase === 'live'", 20)
         C.evaluate("() => togglePause(false)")
         H.evaluate("() => { S.surLast = [-99, -99]; }"); C.wait_for_timeout(300)
-        C.keyboard.press('KeyU'); C.wait_for_timeout(60); C.keyboard.press('KeyU')
-        until(H, "() => !!S.vote", 20); H.keyboard.press('KeyK')
+        C.keyboard.press('F6'); C.wait_for_timeout(60); C.keyboard.press('F6')
+        until(H, "() => !!S.vote", 20); H.keyboard.press('F1')
         C.bring_to_front() # maç sonu ekranı çizim döngüsünde açılır
         s4 = until(C, "() => !$('end').classList.contains('hidden')", 40)
         s4r = [H.evaluate("() => [S.phase, S.matchWinner, S.surr]"), C.evaluate("() => [S.phase, S.matchWinner, S.surr, $('endTitle').textContent, $('endNote').textContent]")]
@@ -1598,7 +1600,7 @@ try:
         H.click('.agent[data-id="mist"]'); H.wait_for_timeout(200); H.click('#btnLock')
         if not until(C, "() => !!(G.running && S && S.pmap.h)", 80): raise Exception('maç istemcide başlamadı')
         H.evaluate("() => { cineStop(false); S.round = 20; S.score = [10, 9]; S.phase = 'live'; S.phaseT = 100; }"); C.evaluate("() => { cineStop(false); if (UI.pauseOpen) togglePause(false); }")
-        C.keyboard.press('KeyY'); C.wait_for_timeout(500)
+        C.keyboard.press('F4'); C.wait_for_timeout(500)
         H.evaluate("() => { endRound(1, 'elim'); S.phaseT = 0.05; }")
         until(H, "() => S.round === 21", 20)
         sy = until(C, "() => S.round === 21 && S.ot === 1 && S.phase === 'buy' && S.tmoOn && S.tmoOn[0] === 1 && S.tmo[1] === 1 && S.pmap[G.myId].credits === 5000", 40)
@@ -1640,9 +1642,9 @@ try:
         if not lb or not lbc or cz != [['c4', 'kaptan', 'heart'], ['kaptan', 'yeni']] or not sb: bad.append(f'kart / unvan eşitlemesi: lobi {lb} {lbc}, maçta {cz}, skor tablosu {sb}')
         # aynı takım: istemcinin pingini host görür, host'unkini istemci görür; istemcinin telsizi host'un takım sohbetinde
         C.evaluate("() => { COMM.pings.clear(); LOOK.pitch = -0.25; }"); H.evaluate("() => { COMM.pings.clear(); LOOK.pitch = -0.25; }")
-        C.keyboard.press('KeyV')
+        C.keyboard.press('KeyZ')
         pa = until(H, "() => COMM.pings.has('p1')", 20) and until(C, "() => COMM.pings.has('p1')", 20)
-        H.keyboard.press('KeyV')
+        H.keyboard.press('KeyZ')
         pb = until(C, "() => COMM.pings.has('h') && COMM.pings.get('h').n === 'IltHost'", 20)
         C.evaluate("() => doRadio(4)")
         ra = until(H, "() => UIS.chat.some(c => c.id === 'p1' && c.r === 5 && c.m === 'Düşman görüldü!')", 20)
@@ -1660,11 +1662,11 @@ try:
             for (let i = 0; i < 500 && !ok; i++) { if (i) { const x = me.x + rand(-700, 700), y = me.y + rand(-700, 700); if (circleHits(x, y, PR + 2)) continue; me.x = x; me.y = y; me.vx = me.vy = 0; }
               for (let k = 0; k < 16 && !ok; k++) { const a = k * Math.PI / 8; if (sprayAim(me, a, 0)) { LOOK.yaw = a; LOOK.pitch = 0; ok = true; } } }
             return ok; }"""
-        f1 = H.evaluate(FIND); H.keyboard.press('KeyJ')
+        f1 = H.evaluate(FIND); H.keyboard.press('KeyT')
         s1 = until(C, "() => (S.sprays || []).some(s => s.id === 'h' && s.s === 'gg')", 20)
-        f2 = C.evaluate(FIND); C.wait_for_timeout(500); C.keyboard.press('KeyJ')
+        f2 = C.evaluate(FIND); C.wait_for_timeout(500); C.keyboard.press('KeyT')
         s2 = until(H, "() => (S.sprays || []).some(s => s.id === 'p1' && s.s === 'heart')", 20) and until(C, "() => (S.sprays || []).length === 2", 20)
-        H.keyboard.press('KeyJ'); H.wait_for_timeout(300)
+        H.keyboard.press('KeyT'); H.wait_for_timeout(300)
         s3 = H.evaluate("() => S.sprays.filter(s => s.id === 'h').length")
         H.evaluate("() => { endRound(0, 'elim'); S.phaseT = 0.05; }")
         s4 = until(C, "() => S.round >= 2 && !(S.sprays || []).length", 40)
@@ -3071,7 +3073,7 @@ try:
     YTF = ("window.YT={Player:function(id,o){var el=document.getElementById(id),f=document.createElement('div');f.id=id;f.style.cssText='width:200px;height:200px';el.replaceWith(f);"
            "this.o=o;this.vid=o.videoId;this.st=5;this.vol=100;this.calls=[];var me=this;window.__ytP=this;setTimeout(function(){o.events.onReady({target:me});},10);}};"
            "YT.Player.prototype={getPlayerState:function(){return this.st},playVideo:function(){this.st=1;this.calls.push('play');this.o.events.onStateChange({data:1})},"
-           "pauseVideo:function(){this.st=2;this.calls.push('pause')},loadVideoById:function(v){this.vid=v;this.st=1;this.calls.push('load:'+v)},cueVideoById:function(v){this.vid=v;this.st=5},"
+           "pauseVideo:function(){this.st=2;this.calls.push('pause')},stopVideo:function(){this.st=0;this.calls.push('stop')},destroy:function(){this.calls.push('destroy')},loadVideoById:function(v){this.vid=v;this.st=1;this.calls.push('load:'+v)},cueVideoById:function(v){this.vid=v;this.st=5},"
            "getVideoData:function(){return {title:(this.vid==='ABCDEFGHIJK'?'Blinding Lights':'Duman - Bu Akşam (Official Video)'),author:(this.vid==='ABCDEFGHIJK'?'The Weeknd - Topic':'DumanVEVO'),video_id:this.vid}},setVolume:function(v){this.vol=v}};")
     YTS = "try{localStorage.setItem('spk_yt',JSON.stringify({on:1,l:['https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=5s','https://youtu.be/ABCDEFGHIJK?si=x',''],v:0.5,i:0}));}catch(e){}"
     yc = b.new_context(viewport={'width': 1280, 'height': 720})
@@ -3081,10 +3083,18 @@ try:
             ytId('https://music.youtube.com/watch?v=ABCDEFGHIJK&list=1'), ytId('dQw4w9WgXcQ'), ytId('https://example.com/watch?v=dQw4w9WgXcQ'), ytId('merhaba'),
             ytMeta('Duman - Bu Akşam (Official Video)', 'DumanVEVO'), ytMeta('Blinding Lights', 'The Weeknd - Topic')]""")
         if r[:7] != ['dQw4w9WgXcQ', 'dQw4w9WgXcQ', 'abcdefghijk', 'ABCDEFGHIJK', 'dQw4w9WgXcQ', '', ''] or r[7] != {'t': 'Bu Akşam', 'a': 'Duman'} or r[8] != {'t': 'Blinding Lights', 'a': 'The Weeknd'}: fail(f'MÜZİK: YouTube linki / şarkı adı ayrıştırma bozuk {r}')
-        Y.evaluate("() => openSettings()"); Y.fill('#ytL0', 'https://www.youtube.com/watch?v=dQw4w9WgXcQ'); Y.fill('#ytL1', 'https://youtu.be/ABCDEFGHIJK'); Y.fill('#ytL2', 'yanlış link'); Y.click('#ytOn')
-        st = Y.evaluate("() => [YTM.on, ytIds(), $('ytL2').classList.contains('bad'), JSON.parse(localStorage.getItem('spk_yt')).on]")
-        if st != [True, ['dQw4w9WgXcQ', 'ABCDEFGHIJK'], True, 1]: fail(f'MÜZİK: ayarlardaki link kutuları / kayıt bozuk {st}')
-        Y.evaluate("() => { $('ytL2').value = ''; $('ytL2').oninput(); closeSettings(); }")
+        # ana menünün sağ üstündeki ♪ düğmesi (yalnızca ana menüde) → müzik paneli; Ayarlar'da artık müzik yok
+        nb = Y.evaluate("() => { const b = $('btnYt').getBoundingClientRect(); return [UI.screen, b.width > 0 && b.right > innerWidth - 120 && b.top < 120, !$('settings').querySelector('#ytOn')]; }")
+        Y.click('#btnYt'); Y.fill('#ytL0', 'https://www.youtube.com/watch?v=dQw4w9WgXcQ'); Y.fill('#ytL1', 'https://youtu.be/ABCDEFGHIJK'); Y.fill('#ytL2', 'yanlış link'); Y.click('#ytOn')
+        st = Y.evaluate("() => [YTM.on, ytIds(), $('ytL2').classList.contains('bad'), JSON.parse(localStorage.getItem('spk_yt')).on, !$('ytOv').classList.contains('hidden')]")
+        # YOUTUBE HESABINI BAĞLA: YouTube giriş sayfası yeni sekmede (gömülü oynatıcı o tarayıcıdaki hesabı kullanır)
+        acc = Y.evaluate("() => { const o = window.open; let u = ''; window.open = (x) => { u = String(x); return null; }; $('ytAcc').click(); window.open = o; return [u.startsWith('https://accounts.google.com/') && u.includes('youtube'), $('ytAccSt').textContent.length > 20]; }")
+        Y.keyboard.press('Escape'); Y.wait_for_timeout(100)
+        cls = Y.evaluate("() => [$('ytOv').classList.contains('hidden'), $('btnYt').classList.contains('on')]")
+        Y.click('#btnPlay'); Y.wait_for_timeout(150); hid_ = Y.evaluate("() => $('btnYt').getBoundingClientRect().width === 0"); Y.evaluate("() => uiShow('scr-menu')")
+        if nb != ['scr-menu', True, True] or st != [True, ['dQw4w9WgXcQ', 'ABCDEFGHIJK'], True, 1, True] or acc != [True, True] or cls != [True, True] or not hid_:
+            fail(f'MÜZİK: ♪ paneli (ana menü sağ üst, link kutuları / kayıt / hesap bağlama / kapanma / başka ekranda gizli) bozuk {nb} {st} {acc} {cls} {hid_}')
+        Y.evaluate("() => { $('ytL2').value = ''; $('ytL2').oninput(); ytPanel(false); }")
         Y.evaluate("""() => { const roster=[{id:'h',name:'Ben',team:0,agent:'vex'},{id:'y0',name:'Bot',team:1,agent:'volt',bot:true}];
             NET.mode='off'; G.myId='h'; launchGame(roster, {teamSize:1, fill:false, diff:'normal', map:0}); CINE.on=false; G.paused=true; S.phase='live'; S.phaseT=120; if (UI.pauseOpen) togglePause(false); }""")
         play = until(Y, "() => !!window.__ytP && __ytP.st === 1 && S.pmap.h.mu === 1 && !$('ytBox').classList.contains('hidden') && $('ytT').textContent === 'Bu Akşam'", 40)
@@ -3103,12 +3113,19 @@ try:
         Y.evaluate("() => { delete document.visibilityState; document.dispatchEvent(new Event('visibilitychange')); }")
         until(Y, "() => __ytP.st === 1", 20)
         Y.evaluate("() => __ytP.o.events.onError({ data: 150 })"); er = Y.evaluate("() => [YTM.i, __ytP.vid]")
-        en = Y.evaluate("() => { setLang('en'); openSettings(); const t = [$('ytOn').closest('.setrow').querySelector('span').textContent, $('ytL0').placeholder, $('ytMsg').textContent]; closeSettings(); setLang('tr'); return t; }")
+        en = Y.evaluate("() => { setLang('en'); ytPanel(true); const t = [$('ytOn').closest('.setrow').querySelector('span').textContent, $('ytL0').placeholder, $('ytMsg').textContent, $('ytAcc').textContent.includes('CONNECT YOUTUBE')]; ytPanel(false); setLang('tr'); return t; }")
         if nx != [1, 'ABCDEFGHIJK', 'Blinding Lights', 'The Weeknd']: fail(f'MÜZİK: sonraki şarkı (N) bozuk {nx}')
         elif pz != [True, 2, 0, True] or off is not False: fail(f'MÜZİK: menü açıkken oynatıcı gizlenip durmuyor / menüdeki MÜZİK düğmesi bozuk {pz} {off}')
         elif hid != [True, 2]: fail(f'MÜZİK: sekme gizliyken müzik durmuyor {hid}')
         elif er != [0, 'dQw4w9WgXcQ']: fail(f'MÜZİK: çalınamayan video atlanmıyor {er}')
-        elif en[0] != 'IN-MATCH MUSIC' or 'song' not in en[1] or 'songs ready' not in en[2]: fail(f'MÜZİK: İngilizce metinler {en}')
+        elif en[0] != 'IN-MATCH MUSIC' or 'song' not in en[1] or 'songs ready' not in en[2] or not en[3]: fail(f'MÜZİK: İngilizce metinler {en}')
+        # MAÇ BİTİNCE oynatıcı kapanır (iframe kaldırılır), sonraki maçta yeniden kurulur
+        until(Y, "() => __ytP.st === 1 && !$('ytBox').classList.contains('hidden')", 20)
+        Y.evaluate("() => { window.__ytOld = __ytP; S.phase = 'over'; }"); Y.wait_for_timeout(500)
+        ov_ = Y.evaluate("() => [YTM.player === null, $('ytBox').classList.contains('hidden'), __ytOld.calls.includes('destroy'), !!$('ytFrame') && $('ytFrame').tagName === 'DIV' && !$('ytFrame').children.length, S.pmap.h.mu | 0]")
+        Y.evaluate("() => { S.phase = 'live'; }")
+        rb_ = until(Y, "() => !!window.__ytP && __ytP !== __ytOld && __ytP.st === 1 && !$('ytBox').classList.contains('hidden')", 30)
+        if ov_ != [True, True, True, True, 0] or not rb_: fail(f'MÜZİK: maç bitince oynatıcı kapanmıyor / sonraki maçta yeniden kurulmuyor {ov_} {rb_}')
         # telefon: oynatıcı sağ üstte, dokunmatik düğmeler üstüne binmiyor
         tc_ = b.new_context(viewport={'width': 844, 'height': 390}, has_touch=True, is_mobile=True)
         T = page(tc_, 'MÜZİK-TEL', errs, 'MuzikTel', init=YTF + YTS)
@@ -3149,11 +3166,149 @@ try:
         cbk = until(C, "() => camBroken(1) && !camBroken(0)", 40)
         if not cbk: fail(f"KAMERAYA ATEŞ (çok oyunculu): host'un vurduğu kamera istemcide kırık görünmüyor {C.evaluate('() => S.cb')}")
         if not cm or not hm or hh != [False, 0, 0, True]: fail(f'MÜZİK (çok oyunculu): istemcinin müziği host\'ta görünmüyor ya da host\'ta da çalıyor (istemci çaldı {cm}, host gördü {hm}, host durumu {hh})')
-        elif len(errs) == 0: ok("MAÇTA MÜZİK (YouTube): link ayrıştırma + ayarlar, sağ altta görünür 200×200 oynatıcı (mermi kutusunun üstünde), şarkı adı + sanatçı, N sonraki, menüde / sekme gizliyken durur, çalınamayan video atlanır, İngilizce · telefonda sağ üstte, dokunmatik düğmeler ve öldürme akışı soluna kayıyor · 2 tarayıcıda istemci dinlerken host kulaklığı görüyor, müzik host'ta çalmıyor")
+        elif len(errs) == 0: ok("MAÇTA MÜZİK (YouTube): link ayrıştırma + ana menü sağ üstte ♪ paneli (3 link, YouTube hesabı bağla, yalnızca ana menüde), maç bitince oynatıcı kapanır, sağ altta görünür 200×200 oynatıcı (mermi kutusunun üstünde), şarkı adı + sanatçı, N sonraki, menüde / sekme gizliyken durur, çalınamayan video atlanır, İngilizce · telefonda sağ üstte, dokunmatik düğmeler ve öldürme akışı soluna kayıyor · 2 tarayıcıda istemci dinlerken host kulaklığı görüyor, müzik host'ta çalmıyor")
         ctxH.close(); ctxC.close()
     except Exception as e: fail('MÜZİK: ' + str(e)[:300])
     report_errs(errs, 'maçta müzik')
     yc.close()
+    # ---------- 10) TUŞ DÜZENİ (rekabetçi FPS) · GÜNDÜZ / GECE (güneş + hafif parlama, gece kafa lambası) · BOMBALAR (el bombası, flaş, molotof) ----------
+    errs = []
+    nc = b.new_context(viewport={'width': 1100, 'height': 640})
+    try:
+        N = page(nc, 'GECE-BOMBA', errs, 'Bombaci')
+        bad = []
+        # 10a) varsayılan tuşlar: Valorant / CS2 düzeni (Ctrl yok: tarayıcıda Ctrl+W sekmeyi kapatır)
+        kd = N.evaluate("() => ['walk','crouch','inspect','ping','voice','spray','chat','radio','emote','slot4','req','vyes','vno','tmo','vsur'].map(a => KB.b[a].c + '=' + kbLabel(a)).join(' ')")
+        if kd != 'ShiftLeft=SOL SHIFT KeyC=C KeyY=Y KeyZ=Z KeyV=V KeyT=T Enter=ENTER key:.=. key:,=, Digit4=4 Digit5=5 F1=F1 F2=F2 F4=F4 F6=F6': bad.append(f'varsayılan tuşlar {kd}')
+        NGO = """([mi, tod]) => { const roster=[{id:'h',name:'Ben',team:0,agent:'vex'},{id:'x1',name:'Dost',team:0,agent:'mist',bot:true},{id:'y0',name:'Rakip',team:1,agent:'volt',bot:true},{id:'y1',name:'Rakip2',team:1,agent:'pulse',bot:true}];
+            NET.mode='off'; G.myId='h'; launchGame(roster, {teamSize:2, fill:false, diff:'normal', map:mi, tod}); cineStop(false); S.phase='live'; S.phaseT=200; G.paused=true; if (UI.pauseOpen) togglePause(false);
+            for (const p of S.players) if (p.ai) { p.ctrl='remote'; p.ai=null; }
+            let spot=null; for (let i=0;i<4000&&!spot;i++){ const x=rand(TILE*3,WW-TILE*3), y=rand(TILE*3,WH-TILE*3); if (circleHits(x,y,PR+4) || CAMMASK[Math.floor(y/TILE)*MW+Math.floor(x/TILE)]) continue; if (FLR && x < FLR.split) continue; let ok=true; for (let k=0;k<8&&ok;k++){ const a=k*Math.PI/4; if (!losClear(x,y,x+Math.cos(a)*560,y+Math.sin(a)*560)) ok=false; } if (ok) spot=[x,y]; }
+            window.__sp = spot; const me=S.pmap.h; if (spot) setPos(me, spot[0], spot[1]); return [S.cfg.tod, nightOn(), !!spot]; }"""
+        g0 = N.evaluate(NGO, [0, 1])
+        N.keyboard.down('ShiftLeft'); N.wait_for_timeout(120); wk = N.evaluate("() => [S.pmap.h.input.walk, S.pmap.h.input.crouch]"); N.keyboard.up('ShiftLeft')
+        N.keyboard.down('KeyC'); N.wait_for_timeout(120); cr = N.evaluate("() => [S.pmap.h.input.walk, S.pmap.h.input.crouch]"); N.keyboard.up('KeyC')
+        N.keyboard.press('Enter'); N.wait_for_timeout(150); ch = N.evaluate("() => { const o = !!CHAT.open; chatClose(false); return o; }")
+        if g0 != [1, False, True] or wk != [True, False] or cr != [False, True] or not ch: bad.append(f'tuşlar maçta: Shift yürü {wk}, C eğil {cr}, ENTER sohbet {ch} {g0}')
+        # 10b) GÜNDÜZ: güneş (MERKEZ'e de), güneşe bakınca hafif parlama, sırtını dönünce / duvar arkasında yok
+        SUNLOOK = """() => { const V = todCur(), d = V.sun.dir, l = Math.hypot(d[0], d[1], d[2]); LOOK.yaw = Math.atan2(d[2], d[0]); LOOK.pitch = Math.min(1.3, Math.atan2(d[1], Math.hypot(d[0], d[2]))); return [!!V.sun, !!GLX.meshes.sky, !!GLX.meshes.skyN]; }"""
+        sd = N.evaluate(SUNLOOK); N.wait_for_timeout(700)
+        gl1 = N.evaluate("() => [TOD.glare ? +TOD.glare.k.toFixed(2) : 0, +TOD.sunVis.toFixed(2), GLX.hl[3]]")
+        N.evaluate("() => { LOOK.yaw += Math.PI; LOOK.pitch = 0; }"); N.wait_for_timeout(400)
+        gl2 = N.evaluate("() => TOD.glare ? +TOD.glare.k.toFixed(2) : 0")
+        wb = N.evaluate("""() => { const V = todCur(), d = V.sun.dir, hl = Math.hypot(d[0], d[2]), ux = d[0] / hl, uy = d[2] / hl, me = S.pmap.h; // güneş yönünde hemen önü duvar olan yer
+            for (let i = 0; i < 6000; i++) { const x = rand(TILE * 2, WW - TILE * 2), y = rand(TILE * 2, WH - TILE * 2); if (circleHits(x, y, PR + 2) || (FLR && x < FLR.split)) continue;
+              if (raycast(x, y, ux, uy, 60).hit && !RC.low) { setPos(me, x, y); return true; } } return false; }""")
+        N.evaluate(SUNLOOK); N.wait_for_timeout(700)
+        gl3 = N.evaluate("() => [TOD.glare ? +TOD.glare.k.toFixed(2) : 0, +TOD.sunVis.toFixed(2)]")
+        if sd != [True, True, True] or gl1[0] < 0.3 or gl1[1] < 0.9 or gl1[2] != 0 or gl2 > 0.01 or not wb or gl3[1] > 0.1 or gl3[0] > 0.05: bad.append(f'gündüz güneş / parlama {sd} {gl1} {gl2} {wb} {gl3}')
+        # ekran parlaklığı: gündüz / gece (gece daha karanlık, lambanın aydınlattığı orta kenarlardan parlak)
+        LUM = """() => { const me = S.pmap.h; setPos(me, __sp[0], __sp[1]); LOOK.yaw = 0.3; LOOK.pitch = -0.32; render(1 / 60); const gl = GLX.gl, w = gl.drawingBufferWidth, h = gl.drawingBufferHeight, px = new Uint8Array(4);
+            const L = (fx, fy) => { gl.readPixels(Math.floor(w * fx), Math.floor(h * fy), 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); return 0.3 * px[0] + 0.59 * px[1] + 0.11 * px[2]; };
+            let c = 0, e = 0; for (let i = 0; i < 5; i++) for (let j = 0; j < 5; j++) { c += L(0.42 + i * 0.04, 0.22 + j * 0.035); e += L(0.03 + i * 0.03, 0.05 + j * 0.03); } // sol alt köşe (sağ altta silah var)
+            return [Math.round(c / 25), Math.round(e / 25)]; }"""
+        N.evaluate("() => { LOOK.pitch = -0.32; }"); N.wait_for_timeout(300); dayL = N.evaluate(LUM)
+        # 10c) GECE: hafif karanlık + kafa lambası; diğer oyuncunun lambası çizilir; botlar uzağı geç görür
+        g1 = N.evaluate(NGO, [0, 2]); N.wait_for_timeout(400)
+        nl = N.evaluate("() => [nightOn(), GLX.hl[3] > 0.9, GLX.ad[0] < 0.45, GLX.ad[1] < 0.3, !TOD.glare]")
+        nightL = N.evaluate(LUM)
+        lmp = N.evaluate("""() => { const me = S.pmap.h, o = S.pmap.x1; o.alive = true; setPos(o, me.x + Math.cos(LOOK.yaw) * 220, me.y + Math.sin(LOOK.yaw) * 220); LOOK.pitch = 0;
+            let n = 0; const f = todLamp; window.todLamp = function () { n++; return f.apply(this, arguments); }; render(1 / 60); window.todLamp = f; return n; }""")
+        bs = N.evaluate("""() => { const p = S.pmap.y0, e = S.pmap.h; setPos(p, 1000, 1000); setPos(e, 2500, 1000); p.ang = Math.PI; e.ang = 0; e.lastShot = -9; const far = todBotSees(p, e, 1500);
+            e.ang = Math.PI; const lampAtMe = todBotSees(p, e, 1500); e.ang = 0; const near = todBotSees(p, e, 600); e.lastShot = S.time; const shot = todBotSees(p, e, 1500); return [far, lampAtMe, near, shot]; }""")
+        tr_ = N.evaluate("""() => { const ni = MAPS.findIndex(m => m.id === 'neon'); let n2 = 0; for (let i = 0; i < 400; i++) if (todRoll({ map: 0 }) === 2) n2++;
+            return [todRoll({ map: ni }), todRoll({ map: 0, mode: 'pk' }), todRoll({ map: 0, mode: 'tr' }), todRoll({ map: 0, tod: 2 }), todRoll({ map: 0, tod: 1 }), n2 > 80 && n2 < 200]; }""")
+        if g1 != [2, True, True] or nl != [True, True, True, True, True] or not (nightL[1] < dayL[1] * 0.7 and nightL[0] > nightL[1] * 1.25) or lmp < 1 or bs != [False, True, True, True] or tr_ != [2, 1, 1, 2, 1, True]:
+            bad.append(f'gece: ışık {nl}, parlaklık gündüz {dayL} gece {nightL}, lamba {lmp}, bot görüşü {bs}, zaman seçimi {tr_} {g1}')
+        # PLAZA alt kat (tavan): güneş görünmez · gece lamba alt katta da
+        pz = N.evaluate("""() => { const mi = MAPS.findIndex(m => m.id === 'plaza'); const roster=[{id:'h',name:'Ben',team:0,agent:'vex'},{id:'y0',name:'Rakip',team:1,agent:'volt',bot:true}];
+            NET.mode='off'; G.myId='h'; launchGame(roster, {teamSize:1, fill:false, diff:'normal', map:mi, tod:1}); cineStop(false); S.phase='live'; S.phaseT=200; G.paused=true; if (UI.pauseOpen) togglePause(false);
+            const me = S.pmap.h; for (let i = 0; i < 4000; i++) { const x = rand(FLR.split + TILE * 3, WW - TILE * 3), y = rand(TILE * 3, WH - TILE * 3); if (!circleHits(x, y, PR + 2) && flCeilAt(x, y) < 1e8) { setPos(me, x, y); break; } }
+            return flCeilAt(me.x, me.y) < 1e8; }""")
+        N.evaluate(SUNLOOK); N.wait_for_timeout(600)
+        pz2 = N.evaluate("() => [+TOD.sunVis.toFixed(2), TOD.glare ? TOD.glare.k : 0]")
+        if not pz or pz2[0] > 0.05 or pz2[1] > 0.01: bad.append(f'PLAZA alt kat: tavan altında güneş parlıyor {pz} {pz2}')
+        # 10d) BOMBALAR: mağaza, 4. yuva, fırlatma, el bombası / flaş / molotof etkileri, ölünce gider, botlar
+        N.evaluate(NGO, [0, 1])
+        by_ = N.evaluate("""() => { const me = S.pmap.h; S.phase = 'buy'; S.phaseT = 30; me.credits = 5000; for (const it of ['he', 'fl', 'fl', 'fl', 'mo']) requestBuy(it);
+            toggleBuy(); const B = $('buyBody'), r = [me.gr.slice(), me.credits, !!B.querySelector('.item[data-it=he]') && !!B.querySelector('.item[data-it=fl]') && !!B.querySelector('.item[data-it=mo]'), B.textContent.includes('BOMBALAR'),
+              B.querySelector('.item[data-it=fl]').classList.contains('owned')]; closeBuy(); S.phase = 'live'; S.phaseT = 200; return r; }""")
+        N.wait_for_timeout(200)
+        N.keyboard.press('Digit4'); N.wait_for_timeout(150); k4 = N.evaluate("() => [S.pmap.h.slot, curW(S.pmap.h), S.pmap.h.gk]")
+        N.keyboard.press('Digit4'); N.wait_for_timeout(150); k4b = N.evaluate("() => S.pmap.h.gk")
+        # fırlatma (sol tık): mermi 'nade', türü elde seçili olan; son bomba atılınca eline silahı alır
+        th = N.evaluate("""() => { const me = S.pmap.h; me.gr = [0, 1, 0]; me.gk = 1; me.switchT = 0; me.fireCD = 0; S.proj.length = 0; LOOK.yaw = 0; LOOK.pitch = 0; MOUSE.fp = (MOUSE.fp + 1) | 0; return 1; }""")
+        N.wait_for_timeout(120)
+        th2 = N.evaluate("() => { for (let i = 0; i < 3; i++) hostTick(SIM_DT); const pr = S.proj.find(q => q.type === 'nade'); const me = S.pmap.h; return [!!pr, pr ? pr.data.k : -1, me.gr.slice(), me.slot !== 4]; }")
+        # etkiler (doğrudan): el bombası düşmanı yaralar, duvar arkasına geçmez · flaş bakanı kör eder, arkası dönüğü az, duvar arkasını hiç · molotof yakar
+        fx = N.evaluate("""() => { const me = S.pmap.h, e = S.pmap.y0, e2 = S.pmap.y1, f = S.pmap.x1, [x, y] = __sp; S.proj.length = 0; S.areas.length = 0;
+            for (const p of S.players) { p.alive = true; p.hp = 100; p.armor = 0; p.st = {}; }
+            setPos(me, x, y); setPos(e, x + 200, y); setPos(e2, x + 200, y + 220); setPos(f, x - 150, y);
+            nadeHE(x + 260, y, me, me.team); const he = [Math.round(e.hp), Math.round(e2.hp), Math.round(me.hp) === 100 || me.hp < 100];
+            // duvarın arkası: ince duvarın iki yanı
+            let thin = null; for (let ty = 2; ty < MH - 2 && !thin; ty++) for (let tx = 2; tx < MW - 3 && !thin; tx++) { const i = ty * MW + tx; if (grid[i] === T_WALL && !solidT(tx - 1, ty) && !solidT(tx + 1, ty) && !solidT(tx - 2, ty) && !solidT(tx + 2, ty) && !CAMMASK[i - 1] && !CAMMASK[i + 1]) thin = [tx, ty]; }
+            for (const p of S.players) { p.alive = true; p.hp = 100; p.st = {}; }
+            const wx = thin[0] * TILE, wy = (thin[1] + 0.5) * TILE; setPos(e, wx + TILE + 40, wy); setPos(e2, 100, 100); setPos(f, 140, 140); setPos(me, 180, 180);
+            nadeHE(wx - 40, wy, me, me.team); const wall = Math.round(e.hp);
+            // flaş
+            for (const p of S.players) { p.alive = true; p.hp = 100; p.st = {}; }
+            setPos(me, x - 250, y); me.ang = 0; setPos(e, x + 250, y); e.ang = Math.PI; setPos(e2, x + 200, y + 100); e2.ang = 0.2; setPos(f, x - 200, y + 80); f.ang = 0;
+            nadeFlash(x, y); const fl = [+(e.st.blind || 0).toFixed(1), +(e2.st.blind || 0).toFixed(1), +(f.st.blind || 0).toFixed(1), +(me.st.blind || 0).toFixed(1)];
+            for (const p of S.players) p.st = {}; setPos(e, wx + TILE + 40, wy); e.ang = Math.PI; nadeFlash(wx - 60, wy); const flw = +(e.st.blind || 0).toFixed(1);
+            // molotof
+            for (const p of S.players) { p.alive = true; p.hp = 100; p.st = {}; p.armor = 0; p.input = blankInput(); p.input.ang = p.ang; }
+            setPos(me, x - 300, y); setPos(e, x + 30, y); setPos(e2, x + 400, y + 400); setPos(f, x - 30, y + 20);
+            nadeFire(x, y, me); const ar = S.areas.find(a => a.type === 'molo'); for (let i = 0; i < 60; i++) hostTick(SIM_DT);
+            const mo = [!!ar, Math.round(e.hp), Math.round(e2.hp), ffOn() ? f.hp < 100 : f.hp === 100, Math.round(me.hp)];
+            for (let i = 0; i < 400; i++) hostTick(SIM_DT); const gone = !S.areas.some(a => a.type === 'molo');
+            return { he, wall, fl, flw, mo, gone }; }""")
+        dz = N.evaluate("""() => { const me = S.pmap.h, e = S.pmap.y0; me.alive = true; me.hp = 100; me.gr = [1, 1, 1]; killPlayer(me, e, 'vandal'); const a = me.gr.slice(); me.alive = true; me.gr = [1, 2, 1]; resetEconomy(me); return [a, me.gr.slice()]; }""")
+        bt = N.evaluate("""() => { const b = S.pmap.y0, me = S.pmap.h, [x, y] = __sp; b.alive = true; b.hp = 100; b.ai = newAI(b); b.ctrl = 'bot'; b.gr = [0, 0, 1]; b.fireCD = 0; b.lastThrow = -9; S.proj.length = 0;
+            setPos(b, x, y); const lk = { x: x + 500, y, t: S.time }; const o = Math.random; Math.random = () => 0.1; let used = false, bought = 0;
+            try { used = nadeBotUse(b, b.ai, null, lk, null, 1e9, 'def', true); b.gr = [0, 0, 0]; b.credits = 6000; nadeBotBuy(b); bought = nadeCount(b); } finally { Math.random = o; }
+            b.ctrl = 'remote'; b.ai = null; return [used, S.proj.some(q => q.type === 'nade' && q.owner === b.id && q.data.k === 2), bought > 0]; }""")
+        en_ = N.evaluate("async () => { setLang('en'); S.phase = 'buy'; toggleBuy(); await new Promise(r => setTimeout(r, 80)); const t = $('buyBody').textContent; closeBuy(); setLang('tr'); S.phase = 'live'; return [t.includes('GRENADES'), t.includes('HE GRENADE'), t.includes('MOLOTOV'), t.includes('FLASHBANG')]; }")
+        if by_ != [[1, 2, 1], 3900, True, True, True] or k4 != [4, 'nade', 0] or k4b != 1: bad.append(f'bomba: mağaza / 4. yuva {by_} {k4} {k4b}')
+        if th2 != [True, 1, [0, 0, 0], True]: bad.append(f'bomba: sol tıkla fırlatma {th2}')
+        if not (fx['he'][0] < 60 and 60 < fx['he'][1] < 100) or fx['wall'] != 100: bad.append(f"el bombası: hasar / duvar {fx['he']} {fx['wall']}")
+        if not (fx['fl'][0] > 2.5 and fx['fl'][1] < 2.5 and fx['fl'][2] > 1 and fx['fl'][3] > 1) or fx['flw'] != 0: bad.append(f"flaş: kör etme {fx['fl']} duvar {fx['flw']}")
+        if not (fx['mo'][0] and fx['mo'][1] < 75 and fx['mo'][2] == 100 and fx['mo'][3] and fx['mo'][4] == 100) or not fx['gone']: bad.append(f"molotof: {fx['mo']} söndü {fx['gone']}")
+        if dz != [[0, 0, 0], [0, 0, 0]] or bt != [True, True, True] or en_ != [True, True, True, True]: bad.append(f'bomba: ölünce / ekonomi sıfırlanınca {dz}, botlar {bt}, İngilizce {en_}')
+        if bad: fail('GECE / GÜNDÜZ · BOMBALAR · TUŞLAR: ' + ' · '.join(bad))
+        else: ok(f"TUŞ DÜZENİ (Shift yürü, C eğil, ENTER sohbet, Z ping, V bas-konuş, T sprey, Y incele, 4 bombalar, 5 bomba iste, F1/F2 oy, F4 mola, F6 teslim) · GÜNDÜZ: güneş (MERKEZ'e de) + bakınca hafif parlama {gl1[0]}, sırtını dönünce / duvar arkasında / PLAZA tavanı altında yok · GECE: ışık azalır, ekran gündüz {dayL} → gece {nightL} (lamba ortayı aydınlatır), diğer oyuncunun lambası, botlar uzağı lamba / namlu ışığıyla görür, NEON hep gece, parkur / poligon gündüz · BOMBALAR: mağaza (adet sınırı), 4 ile ele al / tür değiştir, sol tıkla fırlat, el bombası {fx['he'][0]} can bıraktı (duvar arkası korunur), flaş bakanı {fx['fl'][0]} sn kör eder, molotof yakar ve söner, ölünce / ekonomi sıfırlanınca gider, botlar alır ve atar, İngilizce")
+        # 10e) iki tarayıcı: zaman herkeste aynı · istemci bomba alır, 4 ile eline alır, fırlatır → host'ta ve istemcide mermi + molotof ateşi
+        ctxH = b.new_context(viewport={'width': 900, 'height': 520}); ctxC = b.new_context(viewport={'width': 900, 'height': 520})
+        H = page(ctxH, 'BOMBA-HOST', errs, 'BombaHost'); C = page(ctxC, 'BOMBA-İST', errs, 'BombaKonuk')
+        H.click('#btnPlay'); H.click('#btnHost')
+        if not until(H, "() => UI.screen==='scr-lobby' && (document.getElementById('lbCode').textContent||'').replace(/-/g,'').length>=5", 60): raise Exception('oda açılamadı')
+        code = H.inner_text('#lbCode')
+        C.click('#btnPlay'); C.click('#btnJoin'); C.fill('#inCode', code); C.click('#btnConnect')
+        if not until(C, "() => UI.screen==='scr-lobby'", 80): raise Exception('istemci katılamadı')
+        H.select_option('#lbSize', '1'); H.wait_for_timeout(400)
+        H.click('#btnLobbyStart'); until(H, "() => !!NET.sel", 40)
+        H.evaluate("() => { const s = NET.sel; if (s && s.ph === 'ban') banFinish(); const t = NET.sel, free = AGENT_IDS.filter(a => !(t.bans || []).includes(a)); t.players.forEach((p, i) => { t.picks[p.id] = free[i]; t.locks[p.id] = true; }); selBroadcast(); }")
+        if not until(C, "() => !!(G.running && S)", 80): raise Exception('maç istemcide başlamadı')
+        cid = C.evaluate("() => G.myId")
+        tdy = [H.evaluate("() => [S.cfg.tod, nightOn()]"), C.evaluate("() => [S.cfg.tod, nightOn()]")]
+        H.evaluate(f"() => {{ cineStop(false); S.phase = 'buy'; S.phaseT = 60; for (const p of S.players) if (p.ai) {{ p.ctrl = 'remote'; p.ai = null; }} S.pmap['{cid}'].credits = 5000; }}")
+        C.evaluate("() => { cineStop(false); if (UI.pauseOpen) togglePause(false); }")
+        until(C, "() => S.phase === 'buy' && S.pmap[G.myId].credits === 5000", 30)
+        C.evaluate("() => requestBuy('mo')")
+        cb_ = until(H, f"() => S.pmap['{cid}'].gr[2] === 1", 30) and until(C, "() => S.pmap[G.myId].gr[2] === 1", 30)
+        H.evaluate("() => { S.phase = 'live'; S.phaseT = 150; }"); until(C, "() => S.phase === 'live'", 30)
+        C.keyboard.press('Digit4')
+        cs_ = until(H, f"() => S.pmap['{cid}'].slot === 4", 30) and until(C, "() => curW(S.pmap[G.myId]) === 'nade'", 30)
+        C.wait_for_timeout(500); C.evaluate("() => { MOUSE.fp = (MOUSE.fp + 1) | 0; }")
+        cp_ = until(C, "() => S.proj.some(q => q.type === 'nade' && q.k === 2)", 30)
+        ca_ = until(H, f"() => S.areas.some(a => a.type === 'molo' && a.owner === '{cid}')", 40) and until(C, "() => S.areas.some(a => a.type === 'molo')", 40)
+        cg_ = C.evaluate("() => [S.pmap[G.myId].gr.slice(), S.pmap[G.myId].slot !== 4]")
+        if tdy[0] != tdy[1] or not cb_ or not cs_ or not cp_ or not ca_ or cg_ != [[0, 0, 0], True]:
+            fail(f'BOMBA (çok oyunculu): zaman {tdy}, satın alma {cb_}, 4. yuva {cs_}, istemcide mermi {cp_}, molotof ateşi {ca_}, envanter {cg_}')
+        else: ok(f'BOMBALAR + GÜNDÜZ / GECE (çok oyunculu): maçın zamanı herkeste aynı {tdy[0]}, istemci molotof aldı, 4 ile eline aldı, fırlattı → mermi istemcide görünür, ateş host\'ta ve istemcide')
+        ctxH.close(); ctxC.close()
+    except Exception as e: fail('GECE / BOMBALAR: ' + str(e)[:300])
+    report_errs(errs, 'gece / bombalar')
+    nc.close()
     b.close()
 finally:
     sig.kill(); fb.kill(); srv.shutdown()
