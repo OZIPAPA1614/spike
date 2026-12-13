@@ -873,7 +873,10 @@ try:
         i1 = I1.evaluate("() => [INSP.on, INSP.t > 0.05]")
         ptap(I1, 7); I1.wait_for_timeout(60)
         i2 = I1.evaluate("() => INSP.on")
-        i3 = I1.evaluate("""async () => { const me = S.pmap.h, s0 = me.slot, b = __pad.buttons[3]; me.switchT = 0; b.pressed = true; b.value = 1; await __frames(36); const on = INSP.on; b.pressed = false; b.value = 0; await __frames(4);
+        # △ basılı: 0,5 sn dolana (PAD.triT = -1) kadar bekle, sonra hemen bak — sabit 36 kare yavaş (yazılım) çizimde ~3 sn sürüyor,
+        # 0,5 sn + 2,5 sn'lik inceleme bitmiş oluyordu (rastgele hata)
+        i3 = I1.evaluate("""async () => { const me = S.pmap.h, s0 = me.slot, b = __pad.buttons[3]; me.switchT = 0; b.pressed = true; b.value = 1; await __frames(2);
+            for (let n = 0; n < 240 && PAD.triT >= 0; n++) await __frames(1); const on = INSP.on; b.pressed = false; b.value = 0; await __frames(4);
             const s1 = me.slot; me.switchT = 0; await __tap(3); return [on, s1 === s0, me.slot !== s1]; }""")
         if i1 != [True, True] or i2 or i3 != [True, True, True]: bad.append(f'silah inceleme: başla {i1}, ateşle iptal {not i2}, kol △ {i3}')
         # SPREY: J ile duvara (profilde seçilen sprey), raunt başına 1, sonraki rauntta silinir
@@ -2568,6 +2571,9 @@ try:
         until(J, f"async () => {{ const L = await PUB.list(); return L.length >= 4 && L.every(r => r.rg); }}", 20)
         lr = J.evaluate("async () => (await PUB.list()).map(r => r.rg).sort().join(',')")
         J.evaluate("() => { window.__pl = []; const o = pubListRender; window.pubListRender = (L, c) => { window.__pl.push(L.map(r => [r.code, r.rg, r.ping])); o(L, c); }; }")
+        # yoklama süresi testte 2,5 → 6 sn: yavaş makinede (5 tarayıcı, yazılım çizimi) A'nın bağlantısı geç açılınca 600 ms gecikmeli yanıtı
+        # 2,5 sn'ye yetişmiyor, A "yanıtsız" sayılıyordu (rastgele hata); seçim mantığı aynı, hayalet oda yine hiç yanıt vermez
+        J.evaluate("() => { const o = pubProbe; window.pubProbe = (c, ms, hs) => o(c, Math.max(ms, 6000), hs); }")
         J.click('#btnPlay'); J.click('#btnPub')
         jn = until(J, "() => UI.screen==='scr-lobby' && NET.mode==='client'", 80)
         pl = J.evaluate("() => window.__pl")
