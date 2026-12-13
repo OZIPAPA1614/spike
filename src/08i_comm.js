@@ -15,9 +15,9 @@ const PRUI = { tab: 'c' };
 function commBuild() {
   const box = $('emoteBox');
   box.innerHTML = '<div class="eh" id="cbH" data-noi18n></div><div class="st-tabs cbtabs"><button type="button" data-ct="r">TELSİZ</button><button type="button" data-ct="e">EMOTE</button></div>' +
-    '<div class="eg cbr" id="cbR">' + RADIO.map((r, i) => '<button type="button" data-r="' + i + '"><b>' + ((i + 1) % 10) + '</b><span>' + esc(r.m) + '</span></button>').join('') + '</div>' +
-    '<div class="eg" id="cbE">' + EMOTES.map((m, i) => '<button type="button" data-e="' + i + '"><i>' + m.e + '</i><b>' + (i + 1) + '</b><span>' + m.n + '</span></button>').join('') +
-    '<button type="button" data-c="spray" class="cbspr"><img id="cbSprI" alt=""><b>7</b><span>SPREY</span></button></div>';
+    '<div class="eg cbr" id="cbR">' + RADIO.map((r, i) => '<button type="button" data-r="' + i + '"><b data-noi18n></b><span>' + esc(r.m) + '</span></button>').join('') + '</div>' +
+    '<div class="eg" id="cbE">' + EMOTES.map((m, i) => '<button type="button" data-e="' + i + '"><i>' + m.e + '</i><b data-noi18n></b><span>' + m.n + '</span></button>').join('') +
+    '<button type="button" data-c="spray" class="cbspr"><img id="cbSprI" alt=""><b data-noi18n></b><span>SPREY</span></button></div>';
   for (const bt of box.querySelectorAll('[data-ct]')) bt.onclick = e => { e.preventDefault(); commTab(bt.dataset.ct); };
   for (const bt of box.querySelectorAll('[data-r],[data-e],[data-c]')) bt.addEventListener('pointerdown', ev => { ev.preventDefault(); ev.stopPropagation(); commPick(bt); });
 }
@@ -35,7 +35,11 @@ function commRefresh() {
   if (sig === CUI.sig) return; CUI.sig = sig;
   const name = r ? 'TELSİZ' : 'EMOTE';
   $('cbH').textContent = key === 'p' ? tl(name) + ' · ' + padGlyph('jump') + ' ' + tl('ile seç') + ' · ' + padGlyph('q') + ' / ' + padGlyph('e') + ' ' + tl('sekme') + ' · ' + tl('kapat: ') + padGlyph('crouch')
-    : key === 't' ? tl(name + ' · dokunarak seç') : tl(name) + ' · ' + (r ? '1–0' : '1–7') + ' ' + tl('seç') + ' · ' + tl('kapat: ') + kbLabel(r ? 'radio' : 'emote');
+    : key === 't' ? tl(name + ' · dokunarak seç') : tl(name) + ' · ' + tl('rakamla seç') + ' · ' + tl('kapat: ') + kbLabel(r ? 'radio' : 'emote');
+  // seçim tuşları: sayı sırası, menüyü açan tuşlar (6 telsiz / 7 emote) atlanır → 1–5, 8, 9, 0, -, = (sayısal tuş takımı 1–0 da olur)
+  const SC = commSelCodes(), lb = c => c ? kbLayKey(c) : '';
+  $('cbR').querySelectorAll('button').forEach((b, i) => { const x = b.querySelector('b'); if (x) x.textContent = key === 'k' ? lb(SC[i]) : String((i + 1) % 10); });
+  $('cbE').querySelectorAll('button').forEach((b, i) => { const x = b.querySelector('b'); if (x) x.textContent = key === 'k' ? lb(SC[i]) : String(i + 1); });
   const rb = $('cbR').querySelector('[data-r="8"]'); if (rb) rb.disabled = !bomb;
   const sb = $('emoteBox').querySelector('[data-c="spray"]'); if (sb) sb.disabled = !sp;
   const im = $('cbSprI'); if (im) { const u = sprayUrl(profData().s); if (im.getAttribute('src') !== u) im.src = u; }
@@ -57,13 +61,18 @@ function commPick(el) {
   else if (el.dataset.e !== undefined) doEmote(+el.dataset.e);
   else if (el.dataset.c === 'spray') { commToggle(false); doSpray(); }
 }
-/* kutu açıkken 1–9, 0 seçer (0 bas-konuş değildir: bırakılınca da yok sayılır) */
+/* kutu açıkken sayı sırası seçer — menüyü açan tuşlar hariç (aynı sekmenin tuşu kapatır, öbürü sekme değiştirir: onKeyDown) ·
+   sayısal tuş takımı 1–0 her zaman sırayla seçer */
+const COMM_SEL = ['Digit1', 'Digit2', 'Digit3', 'Digit4', 'Digit5', 'Digit6', 'Digit7', 'Digit8', 'Digit9', 'Digit0', 'Minus', 'Equal'];
+function commSelCodes() { const sk = new Set([KB.b.radio && KB.b.radio.c, KB.b.emote && KB.b.emote.c]); return COMM_SEL.filter(c => !sk.has(c)); }
 function commKey(e) {
   if (!UI.emoteOpen) return false;
-  const m = /^(?:Digit|Numpad)(\d)$/.exec(e.code || ''); if (!m) return false;
+  if (kbIs(e, 'radio') || kbIs(e, 'emote')) return false; // menü tuşu
+  let i = commSelCodes().indexOf(e.code);
+  if (i < 0) { const m = /^Numpad(\d)$/.exec(e.code || ''); if (m) i = +m[1] === 0 ? 9 : +m[1] - 1; }
+  if (i < 0) return false;
   e.preventDefault(); CUI.eat[e.code] = 1;
   if (e.repeat) return true;
-  const n = +m[1], i = n === 0 ? 9 : n - 1;
   commPick($(CUI.tab === 'r' ? 'cbR' : 'cbE').children[i]);
   return true;
 }
@@ -173,7 +182,7 @@ function commInit() {
 Object.assign(EN_EXACT, {
   'PİNG / İŞARET (2 KEZ: TEHLİKE)': 'PING / MARK (TWICE: DANGER)', 'HIZLI TELSİZ': 'QUICK RADIO', 'SPREY': 'SPRAY', 'SİLAHI İNCELE': 'INSPECT WEAPON',
   'PİNG': 'PING', 'TELSİZ': 'RADIO', 'TELSİZ / EMOTE': 'RADIO / EMOTE', 'PROFİL': 'PROFILE', '👤 PROFİL': '👤 PROFILE', 'KART': 'CARD', 'UNVAN': 'TITLE', 'SEÇİLİ': 'SELECTED', 'SEÇ': 'SELECT', 'KİLİTLİ': 'LOCKED',
-  'ile seç': 'to pick', 'sekme': 'tab', 'seç': 'pick', 'TELSİZ · dokunarak seç': 'RADIO · tap to pick', 'EMOTE · dokunarak seç': 'EMOTE · tap to pick',
+  'ile seç': 'to pick', 'sekme': 'tab', 'seç': 'pick', 'rakamla seç': 'pick with the number keys', 'TELSİZ · dokunarak seç': 'RADIO · tap to pick', 'EMOTE · dokunarak seç': 'EMOTE · tap to pick',
   'Oyuncu kartın ve unvanın lobide, skor tablosunda, maç sonunda ve seni öldürdüğün rakibin ekranında görünür · Sprey: T tuşu ya da TELSİZ / EMOTE menüsü':
     'Your player card and title show in the lobby, on the scoreboard, at match end and on the screen of the enemy you kill · Spray: T key or the RADIO / EMOTE menu',
   'Kartın lobide, maç sonunda (MVP olursan) ve öldürdüğün rakibin ekranında görünür.': 'Your card shows in the lobby, at match end (if you are MVP) and on the screen of the enemy you kill.',

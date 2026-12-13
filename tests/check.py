@@ -837,13 +837,13 @@ try:
             try { for (let i = 0; i < 6; i++) { CUI.pingT = 0; doPing(); } } finally { window.handleEvent = oh; }
             render(1/60); S.time += PING_WIN + 0.1; CUI.pingT = 0; doPing(); return [n, UIS.msgs.filter(m => m.text.includes('ÇOK HIZLI')).length, me._pq.length]; }""")
         if p1 != [0, 'burayı işaretledi'] or p2 != 0 or not ok_e or en != [1, 'y0'] or dg != 2 or rl != [3, 1, 1]: bad.append(f'ping: klavye {p1}, kol {p2}, düşman {ok_e} {en}, tehlike {dg}, sınır {rl}')
-        # TELSİZ: H → TELSİZ sekmesi, 1 → takım sohbetine "Saldıralım!" · Z → EMOTE sekmesi · kolda touchpad + → + ✕ → "A'ya gidiyorum" + A'ya işaret
+        # TELSİZ: 6 → TELSİZ sekmesi, 1 → takım sohbetine "Saldıralım!" · 7 → EMOTE sekmesi · kolda touchpad + → + ✕ → "A'ya gidiyorum" + A'ya işaret
         I1.evaluate("() => { S.pmap.h._rq = []; UIS.chat.length = 0; }")
-        I1.keyboard.press('Period'); I1.wait_for_timeout(100)
+        I1.keyboard.press('Digit6'); I1.wait_for_timeout(100)
         rb = I1.evaluate("() => [UI.emoteOpen, CUI.tab, !$('cbR').classList.contains('hidden'), $('cbR').children.length, $('cbR').querySelector('[data-r=\"8\"]').disabled === !S.pmap.h.hasBomb]")
         I1.keyboard.press('Digit1'); I1.wait_for_timeout(100)
         rc = I1.evaluate("() => [UI.emoteOpen, UIS.chat.map(c => [c.m, c.r])]")
-        I1.keyboard.press('Period'); I1.wait_for_timeout(60); I1.keyboard.press('Comma'); I1.wait_for_timeout(60)
+        I1.keyboard.press('Digit6'); I1.wait_for_timeout(60); I1.keyboard.press('Digit7'); I1.wait_for_timeout(60)
         rt = I1.evaluate("() => { const r = [UI.emoteOpen, CUI.tab, $('cbE').children.length]; toggleEmote(false); S.time += 3; COMM.pings.clear(); return r; }")
         # kol: touchpad son sekmeyle (EMOTE) açar · L1 → TELSİZ sekmesi · → ikinci mesaj · ✕ gönderir
         ptap(I1, 17); I1.wait_for_timeout(100); ptap(I1, 4); I1.wait_for_timeout(60); ptap(I1, 15); ptap(I1, 0); I1.wait_for_timeout(100)
@@ -919,7 +919,7 @@ try:
         if tv != [True, True] or not tp or tr0 != [True, 'r'] or tr != [False, 'Anlaşıldı'] or ins != [True, r0[2]] or sw == r0[2] or pkh != [True, True]:
             bad.append(f'telefonda: düğmeler {tv}, ping {tp}, telsiz {tr0} {tr}, ⇄ basılı {ins} (önce {r0[2]}), dokun {sw}, parkurda gizli {pkh}')
         if bad: fail('iletişim: ' + ' · '.join(bad))
-        else: ok('iletişim: PROFİL (kart / unvan / sprey, kilit, profUnlock, kalıcı, kol erişimi) · ping (Z, R3, düşman, iki kez tehlike, 4 sn\'de 3) · telsiz (nokta + 1, virgül sekme, kol touchpad) · duvardan vuruş (ince duvar ×0,55 + DUVARDAN, kalın / sınır / taş siper geçirmez) · silah inceleme (Y, △ basılı, ateşle iptal) · sprey (T, raunt başına 1, yeni rauntta silinir) · seni öldüren kartı · skor tablosunda unvan · telefonda PİNG / TELSİZ / ⇄ basılı · İngilizce')
+        else: ok('iletişim: PROFİL (kart / unvan / sprey, kilit, profUnlock, kalıcı, kol erişimi) · ping (Z, R3, düşman, iki kez tehlike, 4 sn\'de 3) · telsiz (6 + 1, 7 sekme, kol touchpad) · duvardan vuruş (ince duvar ×0,55 + DUVARDAN, kalın / sınır / taş siper geçirmez) · silah inceleme (Y, △ basılı, ateşle iptal) · sprey (T, raunt başına 1, yeni rauntta silinir) · seni öldüren kartı · skor tablosunda unvan · telefonda PİNG / TELSİZ / ⇄ basılı · İngilizce')
     except Exception as e: fail('iletişim: ' + str(e)[:300])
     report_errs(errs, 'iletişim')
     ctx.close()
@@ -3102,7 +3102,7 @@ try:
             const o = S.pmap.y0; o.alive = true; o.mu = 1; o.x = S.pmap.h.x + Math.cos(LOOK.yaw) * 120; o.y = S.pmap.h.y + Math.sin(LOOK.yaw) * 120; S.time += 0.5; render(1/60);
             return { w: Math.round(f.width), h: Math.round(f.height), right: Math.round(innerWidth - f.right), clear: f.bottom <= innerHeight - 78 * k + 1, capAbove: c.bottom <= f.top + 1, art: $('ytA').textContent, vol: __ytP.vol }; }""")
         if not play or g['w'] != 200 or g['h'] != 200 or abs(g['right'] - 18) > 1 or not g['clear'] or not g['capAbove'] or g['art'] != 'Duman' or g['vol'] != 60: fail(f'MÜZİK: maçta oynatıcı / yer / şarkı adı / sanatçı / ses bozuk (çaldı: {play}) {g}')
-        Y.keyboard.press('KeyN'); Y.wait_for_timeout(450)
+        Y.keyboard.press('Digit9'); Y.wait_for_timeout(450)
         nx = Y.evaluate("() => [YTM.i, __ytP.vid, $('ytT').textContent, $('ytA').textContent]")
         Y.evaluate("() => togglePause(true)"); Y.wait_for_timeout(450)
         pz = Y.evaluate("() => [$('ytBox').classList.contains('hidden'), __ytP.st, S.pmap.h.mu, !$('pmMus').classList.contains('hidden')]")
@@ -3166,7 +3166,7 @@ try:
         cbk = until(C, "() => camBroken(1) && !camBroken(0)", 40)
         if not cbk: fail(f"KAMERAYA ATEŞ (çok oyunculu): host'un vurduğu kamera istemcide kırık görünmüyor {C.evaluate('() => S.cb')}")
         if not cm or not hm or hh != [False, 0, 0, True]: fail(f'MÜZİK (çok oyunculu): istemcinin müziği host\'ta görünmüyor ya da host\'ta da çalıyor (istemci çaldı {cm}, host gördü {hm}, host durumu {hh})')
-        elif len(errs) == 0: ok("MAÇTA MÜZİK (YouTube): link ayrıştırma + ana menü sağ üstte ♪ paneli (3 link, YouTube hesabı bağla, yalnızca ana menüde), maç bitince oynatıcı kapanır, sağ altta görünür 200×200 oynatıcı (mermi kutusunun üstünde), şarkı adı + sanatçı, N sonraki, menüde / sekme gizliyken durur, çalınamayan video atlanır, İngilizce · telefonda sağ üstte, dokunmatik düğmeler ve öldürme akışı soluna kayıyor · 2 tarayıcıda istemci dinlerken host kulaklığı görüyor, müzik host'ta çalmıyor")
+        elif len(errs) == 0: ok("MAÇTA MÜZİK (YouTube): link ayrıştırma + ana menü sağ üstte ♪ paneli (3 link, YouTube hesabı bağla, yalnızca ana menüde), maç bitince oynatıcı kapanır, sağ altta görünür 200×200 oynatıcı (mermi kutusunun üstünde), şarkı adı + sanatçı, 9 sonraki, menüde / sekme gizliyken durur, çalınamayan video atlanır, İngilizce · telefonda sağ üstte, dokunmatik düğmeler ve öldürme akışı soluna kayıyor · 2 tarayıcıda istemci dinlerken host kulaklığı görüyor, müzik host'ta çalmıyor")
         ctxH.close(); ctxC.close()
     except Exception as e: fail('MÜZİK: ' + str(e)[:300])
     report_errs(errs, 'maçta müzik')
@@ -3178,8 +3178,8 @@ try:
         N = page(nc, 'GECE-BOMBA', errs, 'Bombaci')
         bad = []
         # 10a) varsayılan tuşlar: Valorant / CS2 düzeni (Ctrl yok: tarayıcıda Ctrl+W sekmeyi kapatır)
-        kd = N.evaluate("() => ['walk','crouch','inspect','ping','voice','spray','chat','radio','emote','slot4','req','vyes','vno','tmo','vsur'].map(a => KB.b[a].c + '=' + kbLabel(a)).join(' ')")
-        if kd != 'ShiftLeft=SOL SHIFT KeyC=C KeyY=Y KeyZ=Z KeyV=V KeyT=T Enter=ENTER key:.=. key:,=, Digit4=4 Digit5=5 F1=F1 F2=F2 F4=F4 F6=F6': bad.append(f'varsayılan tuşlar {kd}')
+        kd = N.evaluate("() => ['walk','crouch','inspect','ping','voice','spray','chat','radio','emote','slot4','req','mus','musN','vyes','vno','tmo','vsur'].map(a => KB.b[a].c + '=' + kbLabel(a)).join(' ')")
+        if kd != 'ShiftLeft=SOL SHIFT KeyC=C KeyY=Y KeyZ=Z KeyV=V KeyT=T Enter=ENTER Digit6=6 Digit7=7 Digit4=4 Digit5=5 Digit8=8 Digit9=9 F1=F1 F2=F2 F4=F4 F6=F6': bad.append(f'varsayılan tuşlar {kd}')
         NGO = """([mi, tod]) => { const roster=[{id:'h',name:'Ben',team:0,agent:'vex'},{id:'x1',name:'Dost',team:0,agent:'mist',bot:true},{id:'y0',name:'Rakip',team:1,agent:'volt',bot:true},{id:'y1',name:'Rakip2',team:1,agent:'pulse',bot:true}];
             NET.mode='off'; G.myId='h'; launchGame(roster, {teamSize:2, fill:false, diff:'normal', map:mi, tod}); cineStop(false); S.phase='live'; S.phaseT=200; G.paused=true; if (UI.pauseOpen) togglePause(false);
             for (const p of S.players) if (p.ai) { p.ctrl='remote'; p.ai=null; }
@@ -3190,6 +3190,14 @@ try:
         N.keyboard.down('KeyC'); N.wait_for_timeout(120); cr = N.evaluate("() => [S.pmap.h.input.walk, S.pmap.h.input.crouch]"); N.keyboard.up('KeyC')
         N.keyboard.press('Enter'); N.wait_for_timeout(150); ch = N.evaluate("() => { const o = !!CHAT.open; chatClose(false); return o; }")
         if g0 != [1, False, True] or wk != [True, False] or cr != [False, True] or not ch: bad.append(f'tuşlar maçta: Shift yürü {wk}, C eğil {cr}, ENTER sohbet {ch} {g0}')
+        # 6 telsiz / 7 emote: aynı tuş kapatır, öbürü sekme değiştirir; kutuda seçim 1–5, 8, 9, 0, -, = (6 ve 7 atlanır), yazılar kutuda
+        N.evaluate("() => { UIS.chat.length = 0; S.pmap.h._rq = []; }")
+        N.keyboard.press('Digit6'); N.wait_for_timeout(80); r6 = N.evaluate("() => [UI.emoteOpen, CUI.tab, [...$('cbR').querySelectorAll('button b')].map(b => b.textContent).join(' ')]")
+        N.keyboard.press('Digit6'); N.wait_for_timeout(80); r66 = N.evaluate("() => UI.emoteOpen")
+        N.keyboard.press('Digit6'); N.wait_for_timeout(60); N.keyboard.press('Digit7'); N.wait_for_timeout(80); r67 = N.evaluate("() => [UI.emoteOpen, CUI.tab, [...$('cbE').querySelectorAll('button b')].map(b => b.textContent).join(' ')]")
+        N.keyboard.press('Digit7'); N.wait_for_timeout(80); r77 = N.evaluate("() => UI.emoteOpen")
+        N.keyboard.press('Digit6'); N.wait_for_timeout(60); N.keyboard.press('Digit8'); N.wait_for_timeout(120); r68 = N.evaluate("() => [UI.emoteOpen, UIS.chat.length ? UIS.chat[UIS.chat.length - 1].m === RADIO[5].m : false]")
+        if r6 != [True, 'r', '1 2 3 4 5 8 9 0 - ='] or r66 or r67 != [True, 'e', '1 2 3 4 5 8 9'] or r77 or r68 != [False, True]: bad.append(f'6 telsiz / 7 emote kutusu {r6} {r66} {r67} {r77} {r68}')
         # 10b) GÜNDÜZ: güneş (MERKEZ'e de), güneşe bakınca hafif parlama, sırtını dönünce / duvar arkasında yok
         SUNLOOK = """() => { const V = todCur(), d = V.sun.dir, l = Math.hypot(d[0], d[1], d[2]); LOOK.yaw = Math.atan2(d[2], d[0]); LOOK.pitch = Math.min(1.3, Math.atan2(d[1], Math.hypot(d[0], d[2]))); return [!!V.sun, !!GLX.meshes.sky, !!GLX.meshes.skyN]; }"""
         sd = N.evaluate(SUNLOOK); N.wait_for_timeout(700)
@@ -3243,7 +3251,8 @@ try:
         # etkiler (doğrudan): el bombası düşmanı yaralar, duvar arkasına geçmez · flaş bakanı kör eder, arkası dönüğü az, duvar arkasını hiç · molotof yakar
         fx = N.evaluate("""() => { const me = S.pmap.h, e = S.pmap.y0, e2 = S.pmap.y1, f = S.pmap.x1, [x, y] = __sp; S.proj.length = 0; S.areas.length = 0;
             for (const p of S.players) { p.alive = true; p.hp = 100; p.armor = 0; p.st = {}; }
-            setPos(me, x, y); setPos(e, x + 200, y); setPos(e2, x + 200, y + 220); setPos(f, x - 150, y);
+            setPos(me, x, y); setPos(e, x + 200, y); setPos(f, x - 150, y);
+            for (let k = 0; k < 24; k++) { const a = Math.PI / 2 + (k % 2 ? 1 : -1) * Math.floor(k / 2) * 0.13, px = x + 260 + Math.cos(a) * 228, py = y + Math.sin(a) * 228; if (!circleHits(px, py, PR) && losClear(x + 260, y, px, py, true, 20, 40)) { setPos(e2, px, py); break; } } // patlamayı açıkça gören, 228 birim uzakta
             nadeHE(x + 260, y, me, me.team); const he = [Math.round(e.hp), Math.round(e2.hp), Math.round(me.hp) === 100 || me.hp < 100];
             // duvarın arkası: ince duvarın iki yanı
             let thin = null; for (let ty = 2; ty < MH - 2 && !thin; ty++) for (let tx = 2; tx < MW - 3 && !thin; tx++) { const i = ty * MW + tx; if (grid[i] === T_WALL && !solidT(tx - 1, ty) && !solidT(tx + 1, ty) && !solidT(tx - 2, ty) && !solidT(tx + 2, ty) && !CAMMASK[i - 1] && !CAMMASK[i + 1]) thin = [tx, ty]; }
@@ -3275,7 +3284,7 @@ try:
         if not (fx['mo'][0] and fx['mo'][1] < 75 and fx['mo'][2] == 100 and fx['mo'][3] and fx['mo'][4] == 100) or not fx['gone']: bad.append(f"molotof: {fx['mo']} söndü {fx['gone']}")
         if dz != [[0, 0, 0], [0, 0, 0]] or bt != [True, True, True] or en_ != [True, True, True, True]: bad.append(f'bomba: ölünce / ekonomi sıfırlanınca {dz}, botlar {bt}, İngilizce {en_}')
         if bad: fail('GECE / GÜNDÜZ · BOMBALAR · TUŞLAR: ' + ' · '.join(bad))
-        else: ok(f"TUŞ DÜZENİ (Shift yürü, C eğil, ENTER sohbet, Z ping, V bas-konuş, T sprey, Y incele, 4 bombalar, 5 bomba iste, F1/F2 oy, F4 mola, F6 teslim) · GÜNDÜZ: güneş (MERKEZ'e de) + bakınca hafif parlama {gl1[0]}, sırtını dönünce / duvar arkasında / PLAZA tavanı altında yok · GECE: ışık azalır, ekran gündüz {dayL} → gece {nightL} (lamba ortayı aydınlatır), diğer oyuncunun lambası, botlar uzağı lamba / namlu ışığıyla görür, NEON hep gece, parkur / poligon gündüz · BOMBALAR: mağaza (adet sınırı), 4 ile ele al / tür değiştir, sol tıkla fırlat, el bombası {fx['he'][0]} can bıraktı (duvar arkası korunur), flaş bakanı {fx['fl'][0]} sn kör eder, molotof yakar ve söner, ölünce / ekonomi sıfırlanınca gider, botlar alır ve atar, İngilizce")
+        else: ok(f"TUŞ DÜZENİ (Shift yürü, C eğil, ENTER sohbet, Z ping, V bas-konuş, T sprey, Y incele, 4 bombalar, 5 bomba iste, 6 telsiz, 7 emote, 8 müzik, 9 sonraki şarkı — aynı tuş kapatır, kutuda 1–5 8 9 0 - =, F1/F2 oy, F4 mola, F6 teslim) · GÜNDÜZ: güneş (MERKEZ'e de) + bakınca hafif parlama {gl1[0]}, sırtını dönünce / duvar arkasında / PLAZA tavanı altında yok · GECE: ışık azalır, ekran gündüz {dayL} → gece {nightL} (lamba ortayı aydınlatır), diğer oyuncunun lambası, botlar uzağı lamba / namlu ışığıyla görür, NEON hep gece, parkur / poligon gündüz · BOMBALAR: mağaza (adet sınırı), 4 ile ele al / tür değiştir, sol tıkla fırlat, el bombası {fx['he'][0]} can bıraktı (duvar arkası korunur), flaş bakanı {fx['fl'][0]} sn kör eder, molotof yakar ve söner, ölünce / ekonomi sıfırlanınca gider, botlar alır ve atar, İngilizce")
         # 10e) iki tarayıcı: zaman herkeste aynı · istemci bomba alır, 4 ile eline alır, fırlatır → host'ta ve istemcide mermi + molotof ateşi
         ctxH = b.new_context(viewport={'width': 900, 'height': 520}); ctxC = b.new_context(viewport={'width': 900, 'height': 520})
         H = page(ctxH, 'BOMBA-HOST', errs, 'BombaHost'); C = page(ctxC, 'BOMBA-İST', errs, 'BombaKonuk')

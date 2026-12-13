@@ -10,7 +10,7 @@
      düğme kümesi oynatıcının soluna kayar (ytShift). Üstünde şarkı adı + altında sanatçı (getVideoData), ⏭ sonraki / ✕ kapat.
    · Müziği yalnızca oyuncu duyar (oynatıcı onun cihazında). Çalarken p.mu = 1: istemci {t:'mu'} gönderir, host anlık görüntüde 'mu' yollar;
      karakterde kulaklık + uçuşan notalar (07b drawCharacter) herkese görünür. Çalarken oyunun hoparlör müziği (MUS) yerelde kısılır.
-   · Tuşlar: mus (O) aç / kapat, musN (N) sonraki · duraklatma menüsü #pmMus · testler window.YT taklidiyle (internet yok).
+   · Tuşlar: mus (8) aç / kapat, musN (9) sonraki · duraklatma menüsü #pmMus · testler window.YT taklidiyle (internet yok).
    ===================================================================== */
 const YTM = { on: false, l: ['', '', ''], v: 0.6, i: 0, player: null, ready: false, api: 0, cbs: [], vis: false, mu: 0, sentT: 0, bad: 0, vid: '', meta: null, shiftSig: '', placeSig: '' };
 /* link → 11 karakterlik video kimliği (watch?v=, youtu.be, shorts, embed, live, music.youtube.com; çıplak kimlik de olur) */

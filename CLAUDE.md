@@ -73,8 +73,9 @@ The owner writes in Turkish: reply to them in Turkish and write commit messages 
 - Multiplayer signalling: public PeerJS server 0.peerjs.com via the embedded MiniPeer (`src/00_peer.js`).
 - Controls (`src/08e_controls.js`): Minecraft-style key rebinding in Settings (`KB`, saved as `spk_keys`; code reads keys
   through `kbIs` / `kbHeld` / `kbLabel`, never hard-coded codes). Defaults follow competitive FPS (Valorant / CS2): Shift walk, C crouch (NOT Ctrl:
-  Ctrl+W closes the browser tab), Y inspect, Z ping, V push-to-talk, T spray, ENTER chat, '.' radio, ',' emote, 4 grenades, 5 request bomb,
-  F1 / F2 vote yes / no, F4 tactical timeout, F6 surrender (F5 = reload, never use it). A saved `spk_keys` keeps a player's old layout; Brawl Stars-style touch layout editor (drag + resize
+  Ctrl+W closes the browser tab), Y inspect, Z ping, V push-to-talk, T spray, ENTER chat, 4 grenades, 5 request bomb; the non-CS extras sit together
+  on the number row: 6 radio, 7 emote (same key closes the box, the other switches tab; inside the box items are picked with 1–5, 8, 9, 0, -, =
+  = `commSelCodes`, labels via `kbLayKey` / keyboard layout map), 8 music on/off, 9 next song; F1 / F2 vote yes / no, F4 tactical timeout, F6 surrender (F5 = reload, never use it). A saved `spk_keys` keeps a player's old layout; Brawl Stars-style touch layout editor (drag + resize
   buttons and joystick, saved as `spk_tlay` in screen fractions) and `tbModeHidden` (touch buttons shown only in modes
   where they work).
 - Game controller (`src/08f_pad.js`): Gamepad API (PlayStation / standard mapping) for play and menu navigation
@@ -209,7 +210,7 @@ The owner writes in Turkish: reply to them in Turkish and write commit messages 
   browser's YouTube login, so Premium = no ads where third-party cookies are allowed; the game cannot see the account) + 3 YouTube links (`ytId` parses watch / youtu.be / shorts / embed / live /
   music links), on/off + volume, saved as `spk_yt` {on, l, v, i}. In a match a VISIBLE 200×200 YouTube IFrame player `#ytBox` sits bottom-right (desktop: just
   above the ammo panel, `78·hudScale + 8` px; touch: TOP-right corner with the caption below it (`.yttop`), every right-half touch button at the same height is shifted left together with CSS `translate` by `ytShift`, and the kill feed moves left by `YTM.feedOff`);
-  song name + artist above it (`ytMeta` from `getVideoData`), ⏭ / ✕; keys `mus` (O) / `musN` (N), pause-menu `#pmMus`. YouTube rules: the player is never hidden,
+  song name + artist above it (`ytMeta` from `getVideoData`), ⏭ / ✕; keys `mus` (8) / `musN` (9), pause-menu `#pmMus`. YouTube rules: the player is never hidden,
   covered, shrunk or audio-processed (so NO reverb, no speaker routing) and must not play in the background → `ytWant()` hides + pauses it while any overlay /
   pause / settings / end screen / cinematic is open or the tab is hidden; ended / unplayable videos skip to the next. Only the listener hears it; `p.mu`
   (client `{t:'mu'}` → host, snapshot field `mu`) draws headphones + rising notes on that character for everyone (`drawCharacter`); while it plays the game's

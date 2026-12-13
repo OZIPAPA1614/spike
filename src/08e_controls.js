@@ -11,7 +11,8 @@
    ===================================================================== */
 /* [eylem, ad, varsayılan tuş] · 'key:.' = karaktere göre (Türkçe klavyede nokta)
    Varsayılanlar rekabetçi FPS düzeninde (Valorant / CS2): Shift yürü, C eğil (Ctrl değil: tarayıcıda Ctrl+W sekmeyi kapatır), Y incele,
-   Z ping, V bas-konuş, T sprey, ENTER sohbet, nokta telsiz, virgül emote, 4 bombalar (CS), 5 bomba iste, F1 / F2 oy, F4 mola, F6 teslim */
+   Z ping, V bas-konuş, T sprey, ENTER sohbet, 4 bombalar (CS), 5 bomba iste · CS'de olmayanlar sayı sırasında toplu: 6 telsiz, 7 emote,
+   8 müzik aç / kapa, 9 sonraki şarkı (telsiz / emote kutusu açıkken seçim 1–5, 8, 9, 0, -, = ile: 08i) · F1 / F2 oy, F4 mola, F6 teslim */
 const KB_ACTS = [
   ['fwd', 'İLERİ', 'KeyW'], ['back', 'GERİ', 'KeyS'], ['left', 'SOLA', 'KeyA'], ['right', 'SAĞA', 'KeyD'],
   ['jump', 'ZIPLA', 'Space'], ['crouch', 'EĞİL', 'KeyC'], ['walk', 'SESSİZ YÜRÜ', 'ShiftLeft'],
@@ -19,11 +20,11 @@ const KB_ACTS = [
   ['slot1', 'ANA SİLAH', 'Digit1'], ['slot2', 'TABANCA', 'Digit2'], ['slot3', 'KILIÇ', 'Digit3'], ['slot4', 'BOMBALAR (molotof / flaş / el bombası)', 'Digit4'],
   ['q', '1. YETENEK', 'KeyQ'], ['e', '2. YETENEK', 'KeyE'], ['x', 'ULTİ', 'KeyX'], ['spawn', 'SPAWN MENÜSÜ (SERBEST)', 'KeyQ'],
   ['buy', 'MAĞAZA / POLİGON MENÜSÜ', 'KeyB'], ['drop', 'BOMBAYI BIRAK', 'KeyG'], ['req', 'BOMBA İSTE', 'Digit5'],
-  ['emote', 'EMOTE MENÜSÜ', 'key:,'], ['chat', 'YAZILI SOHBET', 'Enter'], ['voice', 'BAS-KONUŞ', 'KeyV'],
+  ['emote', 'EMOTE MENÜSÜ', 'Digit7'], ['chat', 'YAZILI SOHBET', 'Enter'], ['voice', 'BAS-KONUŞ', 'KeyV'],
   // iletişim (03f / 08i): ping (orta tık da), hızlı telsiz menüsü, sprey, silah inceleme
-  ['ping', 'PİNG / İŞARET (2 KEZ: TEHLİKE)', 'KeyZ'], ['radio', 'HIZLI TELSİZ', 'key:.'], ['spray', 'SPREY', 'KeyT'], ['inspect', 'SİLAHI İNCELE', 'KeyY'],
+  ['ping', 'PİNG / İŞARET (2 KEZ: TEHLİKE)', 'KeyZ'], ['radio', 'HIZLI TELSİZ', 'Digit6'], ['spray', 'SPREY', 'KeyT'], ['inspect', 'SİLAHI İNCELE', 'KeyY'],
   ['board', 'SKOR TABLOSU', 'Tab'], ['cam', 'KAMERA', 'F3'], ['pause', 'DURAKLAT', 'KeyP'], ['mute', 'SESİ AÇ / KAPAT', 'KeyM'],
-  ['mus', 'MÜZİK AÇ / KAPAT (YOUTUBE)', 'KeyO'], ['musN', 'SONRAKİ ŞARKI', 'KeyN'], // maçta müzik (08q)
+  ['mus', 'MÜZİK AÇ / KAPAT (YOUTUBE)', 'Digit8'], ['musN', 'SONRAKİ ŞARKI', 'Digit9'], // maçta müzik (08q)
   // maç kuralları (08h): taktik mola, teslim oylaması (iki kez bas), oy ver — F tuşlarında (CS gibi; F5 sayfayı yenilediği için yok)
   ['tmo', 'TAKTİK MOLA İSTE', 'F4'], ['vsur', 'TESLİM OYLAMASI (2 KEZ BAS)', 'F6'], ['vyes', 'OY: EVET', 'F1'], ['vno', 'OY: HAYIR', 'F2'],
   // izleyici (08j): yalnızca izlerken çalışır, oyun tuşlarıyla aynı tuşu paylaşabilir (fare: tık sonraki, sağ tık önceki)
@@ -37,8 +38,12 @@ const KB_NAMES = {
   Space: 'BOŞLUK', ShiftLeft: 'SOL SHIFT', ShiftRight: 'SAĞ SHIFT', ControlLeft: 'SOL CTRL', ControlRight: 'SAĞ CTRL', AltLeft: 'ALT', AltRight: 'ALT GR',
   Tab: 'TAB', CapsLock: 'CAPS LOCK', Enter: 'ENTER', Backspace: 'GERİ SİL', ArrowUp: '↑', ArrowDown: '↓', ArrowLeft: '←', ArrowRight: '→', MetaLeft: 'WIN', MetaRight: 'WIN',
   ContextMenu: 'MENÜ', Insert: 'INSERT', Delete: 'DELETE', Home: 'HOME', End: 'END', PageUp: 'PAGE UP', PageDown: 'PAGE DOWN', NumpadEnter: 'NUM ENTER',
-  NumpadAdd: 'NUM +', NumpadSubtract: 'NUM −', NumpadMultiply: 'NUM *', NumpadDivide: 'NUM /', NumpadDecimal: 'NUM ,'
+  Minus: '-', Equal: '=', NumpadAdd: 'NUM +', NumpadSubtract: 'NUM −', NumpadMultiply: 'NUM *', NumpadDivide: 'NUM /', NumpadDecimal: 'NUM ,'
 };
+/* fiziksel tuşun bu klavye düzenindeki yazısı (Türkçe Q'da Minus = *, Equal = -) — destekleyen tarayıcıda (Chrome / Edge) */
+const KB_LAY = { m: null };
+try { if (navigator.keyboard && navigator.keyboard.getLayoutMap) navigator.keyboard.getLayoutMap().then(m => { KB_LAY.m = m; if (typeof CUI !== 'undefined') CUI.sig = ''; }).catch(() => { }); } catch (e) { }
+function kbLayKey(code) { const k = KB_LAY.m && KB_LAY.m.get ? KB_LAY.m.get(code) : null; return k && k.length === 1 && k !== ' ' ? kbUp(k) : kbName(code); }
 /* tuşun ekranda görünen adı (klavye düzenine göre: Türkçe klavyede gerçek harf) */
 function kbUp(k) { return LANG === 'en' ? k.toUpperCase() : k.toLocaleUpperCase('tr-TR'); }
 function kbName(code, key) {
