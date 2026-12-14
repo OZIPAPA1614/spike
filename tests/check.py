@@ -546,7 +546,8 @@ try:
         G1.evaluate("() => { for (const i of [1, 6, 13]) { __pad.buttons[i].pressed = false; __pad.buttons[i].value = 0; } }"); G1.evaluate("() => __frames(3)")
         r['hold'] += G1.evaluate("() => { const q = buildLocalInput(S.pmap.h); return [q.crouch, q.alt, q.use]; }")
         r['labels'] = G1.evaluate("() => [ctlKey('q'), ctlKey('x'), kbHintFix('[F] BASILI TUT: BOMBA KUR'), $('lockHint').classList.contains('hidden')]")
-        r['assist'] = G1.evaluate("""() => { const me = S.pmap.h, e = S.players.find(p => p.team !== me.team); e.alive = true; e.st = {}; let ok = false;
+        # benzetim, rakip önümüze konmadan durur (kilitlenme ölçümü bitince açılır): yoksa bot arada bizi vurup öldürebiliyor → nişan yardımı hedef bulamıyor
+        r['assist'] = G1.evaluate("""() => { const me = S.pmap.h, e = S.players.find(p => p.team !== me.team); G.paused = true; e.alive = true; e.st = {}; let ok = false;
             for (let k = 0; k < 16 && !ok; k++) { const a = k * Math.PI / 8, x = me.x + Math.cos(a) * 160, y = me.y + Math.sin(a) * 160; if (!rayBlockAt(x, y) && losClear(me.x, me.y, x, y)) { setPos(e, x, y); LOOK.yaw = a; ok = true; } }
             const a1 = padAssist(me); PAD.cfg.aim = false; const a2 = padAssist(me); PAD.cfg.aim = true; return [ok, a1, a2]; }""")
         # Fortnite gibi: L2'ye basınca yakındaki rakibe kilitlenir (yardım kapalıyken kilitlenmez) · R2 basılıyken takip
