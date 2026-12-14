@@ -352,10 +352,6 @@ html[lang=en] #scr-lobby.lbrk h2::after{content:'RANKED'}
 .ytpanel{width:min(460px,94vw);max-height:92vh;overflow-y:auto;box-sizing:border-box}
 .ytpanel h2{margin:0 0 14px;font-size:22px;letter-spacing:.08em}
 .ytpanel h4{margin:16px 0 6px}
-.ytacc{width:100%;display:flex;align-items:center;justify-content:center;gap:10px;background:#c4302b;border-color:#e0443e;color:#fff;font-weight:700;letter-spacing:.06em}
-.ytacc:hover,.ytacc.padfoc{background:#d93a34}
-.ytst{color:var(--teal);min-height:0}
-.ytacc .ytlogo{display:inline-flex;align-items:center;justify-content:center;width:26px;height:18px;border-radius:5px;background:#fff;color:#c4302b;font-size:11px}
 #chatBox{position:fixed;left:14px;bottom:96px;z-index:40;width:min(460px,60vw);display:flex;gap:8px;align-items:center;background:rgba(11,18,26,.92);border:1px solid rgba(236,232,225,.25);padding:6px 8px}
 #chatBox b{font-size:12px;letter-spacing:.12em;color:var(--gold);white-space:nowrap}
 #chatBox input{flex:1;margin:0;padding:8px 10px;font-size:15px}
@@ -1227,8 +1223,6 @@ button.mvc.top .mvn{color:var(--teal)}
 <div id="ytOv" class="overlay hidden">
   <div class="panel ytpanel">
     <h2>♪ MAÇTA MÜZİK (YOUTUBE)</h2>
-    <button id="ytAcc" class="ytacc wide"><span class="ytlogo">▶</span> YOUTUBE HESABINI BAĞLA</button>
-    <div id="ytAccSt" class="note ytst"></div>
     <div id="ytAccNote" class="note">Bu tarayıcıda YouTube'a giriş yaparsan maçtaki oynatıcı o hesabı kullanır: YouTube Premium'da reklam çıkmaz. (Chrome / Edge'de çalışır; Safari ve Firefox'un gizlilik ayarları engelleyebilir.)</div>
     <h4>3 ŞARKI LİNKİ</h4>
     <div id="ytLinks" data-noi18n><input id="ytL0" class="ytin" type="url" maxlength="200" autocomplete="off"><input id="ytL1" class="ytin" type="url" maxlength="200" autocomplete="off"><input id="ytL2" class="ytin" type="url" maxlength="200" autocomplete="off"></div>
@@ -23168,8 +23162,8 @@ try { _EN_RE = null; _EN_CACHE.clear(); } catch (e) { }
 
 /* =====================================================================
    08q · MAÇTA MÜZİK (YouTube)
-   · Ana menünün sağ üstündeki ♪ düğmesi (#btnYt, yalnızca ana menüde) müzik panelini (#ytOv) açar: YOUTUBE HESABINI BAĞLA (bu tarayıcıda
-     YouTube girişi → gömülü oynatıcı o hesabı kullanır, Premium'da reklam yok; oyun hesabı göremez) + 3 YouTube linki
+   · Ana menünün sağ üstündeki ♪ düğmesi (#btnYt, yalnızca ana menüde) müzik panelini (#ytOv) açar: hesap notu (bu tarayıcıda
+     YouTube girişi → gömülü oynatıcı o hesabı kullanır, Premium'da reklam yok; oyun hesabı göremez, bu yüzden "hesap bağla" düğmesi yok) + 3 YouTube linki
      (spk_yt = { on, l: [3 link], v: ses, i: çalan sıra }); maçta sırayla çalar, biten / açılamayan sonrakine geçer.
    · Maç bitince (over) ya da maçtan çıkınca oynatıcı KAPANIR (destroy, iframe kaldırılır); sonraki maçta yeniden kurulur.
    · YouTube kuralları gereği oynatıcı GÖRÜNÜR (#ytBox, 200×200, üstüne hiçbir şey binmez), ses değiştirilmez / ayrılmaz (reverb yok),
@@ -23336,13 +23330,6 @@ function ytPanel(on) {
   UI.ytOpen = !!on; ov.classList.toggle('hidden', !on);
   if (on) ytSetUi(); else { const ae = document.activeElement; if (ae && ov.contains(ae)) ae.blur(); }
 }
-/* YouTube hesabı: gömülü oynatıcıya ayrıca hesap bağlanamaz; bu tarayıcıda YouTube'a giriş yapılınca oynatıcı o hesabı kullanır (Premium → reklamsız) */
-const YT_LOGIN = 'https://accounts.google.com/ServiceLogin?service=youtube&continue=' + encodeURIComponent('https://www.youtube.com/');
-function ytAccount() {
-  let w = null; try { w = window.open(YT_LOGIN, '_blank', 'noopener'); } catch (e) { }
-  const st = $('ytAccSt'); if (st) st.textContent = tl('YouTube giriş sayfası yeni sekmede açıldı: giriş yap, sonra bu sekmeye dön. Maçtaki oynatıcı o hesapla açılır.');
-  return w;
-}
 /* ayarlar bölümü (♪ paneli) */
 function ytSetUi() {
   const nb = $('btnYt'); if (nb) nb.classList.toggle('on', YTM.on && !!ytIds().length);
@@ -23387,7 +23374,6 @@ function ytInit() {
   $('btnPauseMusN').onclick = () => { ytNext(false); ytPauseUi(); };
   $('btnYt').onclick = () => ytPanel(true);
   $('ytClose').onclick = () => ytPanel(false);
-  $('ytAcc').onclick = () => ytAccount();
   $('ytOv').onclick = e => { if (e.target === $('ytOv')) ytPanel(false); }; // panelin dışına tıklayınca kapanır
   document.addEventListener('visibilitychange', () => ytTick());
   window.addEventListener('resize', () => { YTM.placeSig = ''; if (YTM.vis && IS_TOUCH) requestAnimationFrame(() => ytShift(true)); });
@@ -23400,10 +23386,9 @@ Object.assign(EN_EXACT, {
   'MÜZİK AÇ / KAPAT': 'MUSIC ON / OFF', 'MÜZİK AÇ / KAPAT (YOUTUBE)': 'MUSIC ON / OFF (YOUTUBE)', 'YÜKLENİYOR…': 'LOADING…', 'Henüz link yok': 'No links yet',
   'MÜZİK İÇİN ANA MENÜDEKİ ♪ DÜĞMESİNDEN YOUTUBE LİNKİ EKLE': 'ADD YOUTUBE LINKS WITH THE ♪ BUTTON IN THE MAIN MENU FOR MUSIC',
   'Henüz link yok — 3 YouTube linki yapıştır': 'No links yet — paste 3 YouTube links', '♪ MAÇTA MÜZİK (YOUTUBE)': '♪ IN-MATCH MUSIC (YOUTUBE)', '3 ŞARKI LİNKİ': '3 SONG LINKS',
-  'YOUTUBE HESABINI BAĞLA': 'CONNECT YOUTUBE ACCOUNT', 'TAMAM': 'OK', 'Maçta müzik (YouTube)': 'In-match music (YouTube)',
+  'TAMAM': 'OK', 'Maçta müzik (YouTube)': 'In-match music (YouTube)',
   "Bu tarayıcıda YouTube'a giriş yaparsan maçtaki oynatıcı o hesabı kullanır: YouTube Premium'da reklam çıkmaz. (Chrome / Edge'de çalışır; Safari ve Firefox'un gizlilik ayarları engelleyebilir.)":
     "If you sign in to YouTube in this browser, the in-match player uses that account: no ads with YouTube Premium. (Works in Chrome / Edge; Safari and Firefox privacy settings may block it.)",
-  'YouTube giriş sayfası yeni sekmede açıldı: giriş yap, sonra bu sekmeye dön. Maçtaki oynatıcı o hesapla açılır.': 'The YouTube sign-in page opened in a new tab: sign in, then come back to this tab. The in-match player will use that account.',
   'Maçta sırayla çalar. Küçük YouTube oynatıcısı açılır, üstünde şarkının adı ve sanatçı yazar. Müziği yalnızca sen duyarsın; dinlerken karakterinde kulaklık olur ve etrafından notalar uçar, bunu herkes görür. Menü açıkken ya da oyun arka plandayken müzik durur, maç bitince oynatıcı kapanır.':
     'They play in turn during a match. A small YouTube player opens with the song name and artist. Only you hear the music; while you listen your character wears headphones with notes flying around, and everyone sees that. The music stops while a menu is open or the game is in the background, and the player closes when the match ends.',
   'Kırmızı kutudaki link bir YouTube videosu linki değil': 'The link in the red box is not a YouTube video link',

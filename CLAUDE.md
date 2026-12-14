@@ -34,7 +34,7 @@ The owner writes in Turkish: reply to them in Turkish and write commit messages 
   casual quick match never ranked, team-only kick vote, ranked result after the match ended while away, profile download only on `pv` change) and
   KAMERA ODASI (room + cameras on every map, reachable, [F] camera view / switch / ESC, no PvP inside, shot camera → NO SIGNAL all match, client sync) and İKİ KAT (PLAZA: structure, walking the
   stairs up / down, cross-floor sight + bullet through the stairs, ceiling blocks sight, meshes, 2 browsers: client climbs, host sees it upstairs) and MAÇTA MÜZİK
-  (YouTube mock: link parsing, main-menu ♪ panel + account button, bottom-right 200×200 player, title / artist, next / skip, pause + hidden tab stop it, closed at match end, phone touch layout, 2 browsers: headphones)
+  (YouTube mock: link parsing, main-menu ♪ panel (account note, no connect button), bottom-right 200×200 player, title / artist, next / skip, pause + hidden tab stop it, closed at match end, phone touch layout, 2 browsers: headphones)
   and section 10: default key layout, DAY / NIGHT (sun + glare, wall / PLAZA ceiling block it, night head lamp, screen brightness, bot night sight) and
   GRENADES (shop + limits, slot 4, throw, HE / flash / molotov effects, lost on death, bots; 2 browsers: same time of day, client buys / throws a molotov).
   `--quick` skips the full matches. Needs Playwright + `/usr/bin/google-chrome`; no internet needed
@@ -206,8 +206,9 @@ The owner writes in Turkish: reply to them in Turkish and write commit messages 
   floor, ceiling + lamps, stepped stairs (`flBuildMeshes`), minimap shows the current floor (`flMiniBounds`). Any new code that compares positions
   of two players or casts rays between them must go through these helpers (other maps: all helpers are no-ops).
 - In-match music (`src/08q_ytmusic.js`): main menu ONLY, small round ♪ button top-right (`#btnYt`) → panel `#ytOv` (not in Settings any more):
-  YOUTUBE HESABINI BAĞLA (`ytAccount` opens the YouTube sign-in page in a new tab — an embedded player cannot be given an account; it uses the
-  browser's YouTube login, so Premium = no ads where third-party cookies are allowed; the game cannot see the account) + 3 YouTube links (`ytId` parses watch / youtu.be / shorts / embed / live /
+  account note `#ytAccNote` only (an embedded player cannot be given an account; it uses the browser's YouTube login, so Premium = no ads where
+  third-party cookies are allowed — Chrome / Edge, not Safari; the game cannot see the account, its name or Premium status — the YouTube API has no
+  Premium field — so the old "YOUTUBE HESABINI BAĞLA" button that only opened youtube.com was removed at the owner's request) + 3 YouTube links (`ytId` parses watch / youtu.be / shorts / embed / live /
   music links), on/off + volume, saved as `spk_yt` {on, l, v, i}. In a match a VISIBLE 200×200 YouTube IFrame player `#ytBox` sits bottom-right (desktop: just
   above the ammo panel, `78·hudScale + 8` px; touch: TOP-right corner with the caption below it (`.yttop`), every right-half touch button at the same height is shifted left together with CSS `translate` by `ytShift`, and the kill feed moves left by `YTM.feedOff`);
   song name + artist above it (`ytMeta` from `getVideoData`), ⏭ / ✕; keys `mus` (8) / `musN` (9), pause-menu `#pmMus`. YouTube rules: the player is never hidden,
