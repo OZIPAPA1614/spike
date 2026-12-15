@@ -42,6 +42,7 @@ The owner writes in Turkish: reply to them in Turkish and write commit messages 
   12 YENİ SİLAHLAR (buy, shotgun near / far damage + one hit per shot, auto / semi-auto, scope, penetration, models + skins, bots buy and kill, phone / English store, client shotgun).
   13 YENİ MODLAR (team deathmatch, 2v2 with one site, spike sprint: full bot matches, menu, pad, end screen, stats, English, phone buttons, 2 browsers, public room record).
   14 EĞİTİM (all 9 steps with real keys, first-visit banner, skip with a pad, phone, English).
+  15 MAÇ TEKRARI (recording = reality at many moments, speed / pause / seek, events, keyboard, pad, last 3 in IndexedDB, open from history after reload, phone bar, English, 2 browsers).
   `--quick` skips the full matches. Needs Playwright + `/usr/bin/google-chrome`; no internet needed
   (local signalling server `tests/sigserver.py` and Firebase mock `tests/fbmock.py`).
 - Exit code 0 and `SONUÇ: SORUN YOK` = healthy. Every problem line starts with `FAIL:`.
@@ -261,6 +262,12 @@ The owner writes in Turkish: reply to them in Turkish and write commit messages 
 - Interactive training (phase 8.5): mode `tu` (single-player only, own tick `tuHostTick` when `S.tu` exists, `endRound` returns at once, not in `PG_MODES` → no XP / gems). `src/03m_tutor.js`: `TU_STEPS` (9 steps: `n` / `d()` texts `[tr, en]`
   with the key of the current input device, `st` setup, `ck` → progress 0..1, optional `en` on leave), target dummies `p.tud`; `src/08s_tutor.js`: menu button `#btnTut`, first-visit banner `#tuBan` (`tuSuggest`: no `spk_tut` and never
   played), top panel, world marker + arrow + minimap dot, pause-menu `#btnTuSkip`, end overlay `#tuOv`. Saved in `spk_tut` (`done` / `skip`).
+
+- Match replay (phase 8.6): `src/07r_replay.js`. Recorder `RR.r` (started in `uiStartGame`, `rrTick` from `kcRecord` at 10 Hz on host AND clients / spectators, `rrEvent` at the top of `handleEvent`): per player 8 × Int16 (`RR_F`), world
+  changes `W` (phase, score, bomb, areas, deps, temp walls, corpses, arena, K/D), events `E` (`RR_EV`), shots `sV`; not in pk / fr / tr / tu, ≤ 45 min. `rrFinish` (after `uiShowEnd`) → memory `RR.last` + gzip into IndexedDB `nova_rp` (last 3;
+  id = match-history entry id `RR.hid`). Player `RP`: builds its own `S` (`G.mode = 'rp'`, `G.myId = '__rp'` → `specOn()` true, spectator camera / HUD), `rpSeek` / `rpAdvance` / `rpRate`, bar `#rpBar`, buttons `#btnEndRp` and İLERLEME → İSTATİSTİK
+  history detail. Opened from the end screen the live match keeps running: `RP.live`, `rpSwap` / `rpLive(fn)` put the live `S` back for the network step; `relobby` / `start` / `bye` / lost connection close the replay. New world state that should
+  appear in replays must be added to `rrWorld` + `rpWorld`.
 
 ## Daily health check (scheduled task, 12:00 Europe/Istanbul)
 1. Run `python3 tests/check.py`.

@@ -89,7 +89,7 @@ function ytToggle() {
 }
 /* oynatıcı şimdi görünmeli mi? (görünmüyorsa çalmaz) */
 function ytWant() {
-  if (!YTM.on || !ytIds().length || !G.running || !S) return false;
+  if (!YTM.on || !ytIds().length || !G.running || !S || RP.on || RP.sw) return false;
   if (CINE.on || UI.overlay || UI.pauseOpen || UI.setOpen || UI.admOpen || S.phase === 'over') return false;
   if (document.body.classList.contains('tedit')) return false;
   if (typeof document.visibilityState === 'string' && document.visibilityState === 'hidden') return false;

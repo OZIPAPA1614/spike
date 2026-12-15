@@ -76,7 +76,7 @@ function aimPoint(me) {
 /* Oyun içi fare imleci: oyun sırasında gizli, menü/mağaza/maç sonu açıkken görünür */
 function syncCursor() {
   const endOpen = !$('end').classList.contains('hidden');
-  document.body.classList.toggle('ovl', !!(UI.pauseOpen || UI.buyOpen || UI.frOpen || UI.trOpen || UI.admOpen || UI.setOpen || UI.rjOpen || endOpen)); // + yeniden bağlanma ekranı (08o) // spawn menüsü / admin paneli açıkken de imleç görünür
+  document.body.classList.toggle('ovl', !!(UI.pauseOpen || UI.buyOpen || UI.frOpen || UI.trOpen || UI.admOpen || UI.setOpen || UI.rjOpen || UI.tuOpen || RP.on || endOpen)); // + yeniden bağlanma ekranı (08o) // spawn menüsü / admin paneli açıkken de imleç görünür
 }
 /* Bağlantı durumu (lobi) */
 function uiNetStatus() {
@@ -269,6 +269,7 @@ function uiInit() {
   ytInit(); // MAÇTA MÜZİK: YouTube linkleri, sağ alttaki oynatıcı (08q)
   sfInit(); // OYUNCU GÜVENLİĞİ: ⋯ penceresi, engellenenler, küfür filtresi ayarı (08r)
   tuInit(); // EĞİTİM (08s)
+  rpInit(); // MAÇ TEKRARI (07r)
   rjInit(); // MAÇA GERİ DÖN bandı, yeniden bağlanma ekranı, bölge ayarı, açık oda listesi (08o)
   if (!glok) setTimeout(() => uiToast('WebGL başlatılamadı — tarayıcın 3D grafiği desteklemiyor olabilir.', true), 300);
   try { const n = localStorage.getItem('spk_name'); if (n) $('inName').value = n; } catch (e) { }
@@ -423,6 +424,7 @@ function uiInit() {
     if (!G.running || !S || IS_TOUCH) return;
     if (CINE.on && e.button === 0) { cineStop(true); if (!isLocked()) lockPointer(true); return; } // tıklama sinematiği atlar
     if (KC.on) { kcSkip(); if (!isLocked()) lockPointer(true); return; } // tıklama killcam'i atlar (07k)
+    if (RP.on) { if (SPEC.free) lockPointer(true); else if (e.button === 0) specCycle(1); else if (e.button === 2) specCycle(-1); return; } // maç tekrarı (07r)
     if (!isLocked()) {
       lockPointer(true);                 // her tıklamada kilidi (yeniden) iste — doğrudan kullanıcı eylemi içinde
       if (!G.freeMouse) return;          // kilit bekleniyorsa bu tıklama sadece kilitler
@@ -448,7 +450,7 @@ function uiInit() {
     MOUSE.down = false; MOUSE.right = false;
     if (document.pointerLockElement === glcv) { G.freeMouse = false; return; }
     G._unlockT = performance.now();
-    if (!G.running || UI.buyOpen || UI.pauseOpen || UI.setOpen || G._noPauseOnUnlock || (S && S.phase === 'over')) return;
+    if (RP.on || !G.running || UI.buyOpen || UI.pauseOpen || UI.setOpen || G._noPauseOnUnlock || (S && S.phase === 'over')) return;
     // Kilit beklenmedik şekilde açıldı (ESC ya da pencere değişimi) → çıkış menüsü
     G._escMenuT = performance.now();
     togglePause(true);
@@ -684,6 +686,7 @@ function uiStartGame() {
   if (G.mode !== 'client' && S && S.round === 1 && S.phase === 'buy') { if (S.cfg && S.cfg.mode === 'pk') { if (PKMAP) cineStart('pk', pkCineShots()); } else cineStart('match'); }
   document.body.classList.toggle('pk', !!(S && S.cfg && S.cfg.mode === 'pk'));
   kcReset(); specStart(); // killcam tamponu sıfırlanır (07k) · izleyici kamerası (08j)
+  rrStart(); // maç tekrarı kaydı (07r)
   progStart(); // maç istatistikleri / canlı başarımlar sıfırlanır (08m)
   rjStarted(); // yeniden katılma: bekleme ekranı kapanır, başka maçsa eski kayıt silinir (06f)
   rkStart(); // dereceli: bekleyen maç profile yazılır (06e)
@@ -725,6 +728,7 @@ function openSettings() { UI.setOpen = true; $('settings').classList.remove('hid
   $('setMenuOnly').classList.toggle('hidden', !!G.running); UI.overlay = true; MOUSE.down = false; if (window.uiSettingsRefresh) uiSettingsRefresh(); if (G.running) unlockPointer(); }
 function closeSettings() { if (UI.sfOpen) sfClose(); UI.setOpen = false; $('settings').classList.add('hidden'); UI.overlay = UI.pauseOpen || UI.buyOpen; }
 function togglePause(force, noRelock) {
+  if (RP.on) return; // maç tekrarında duraklatma menüsü yok (07r)
   const open = force === undefined ? !UI.pauseOpen : force;
   const was = UI.pauseOpen;
   UI.pauseOpen = open; $('pause').classList.toggle('hidden', !open);
@@ -834,6 +838,7 @@ function onKeyDown(e) {
   if (e.code === 'Escape' && UI.trOpen) { trMenu(false); return; } // poligon menüsü (08k)
   if (e.code === 'Escape' && UI.setOpen) { closeSettings(); return; }
   KEYS[e.code] = true;
+  if (RP.on) { if (kbIs(e, 'board')) { e.preventDefault(); UI.board = true; } else rpKey(e); return; } // maç tekrarı tuşları (07r)
   if (G.running && S && commKey(e)) return; // telsiz / emote kutusu açıkken 1–0 seçer (08i)
   // tuşlar AYARLAR → TUŞ ATAMALARI'ndan değiştirilebilir (08e); ESC (menü) ve fare sabittir
   const K = a => kbIs(e, a);
@@ -1020,6 +1025,7 @@ function updateTouchButtons() {
   use.classList.toggle('ready', !!canUse || camvCan(me) || CAMV.on); // kamera odası (07m)
 }
 function uiGameTick(dt) {
+  if (RP.on) { rpUiTick(); return; } // maç tekrarı (07r)
   G._tbT = (G._tbT || 0) - dt;
   if (G._tbT <= 0) { G._tbT = 0.2; updateTouchButtons(); rulesUiTick(); if (UI.emoteOpen) commRefresh(); specUiTick(); } // + izleyici düğmeleri (08j) // oylama kutusu + menüdeki kurallar (08h) · telsiz kutusu (08i)
   inspTick(dt); // silah inceleme: ateş / şarjör / silah değiştirme / nişan iptal eder (07j)
@@ -1029,7 +1035,7 @@ function uiGameTick(dt) {
   }
   if (S.phase === 'over' && !G.overShown) {
     G._overT = (G._overT || 0) + dt;
-    if (G._overT > 2) { G._overT = 0; G.overShown = true; uiShowEnd(); }
+    if (G._overT > 2) { G._overT = 0; G.overShown = true; uiShowEnd(); rrFinish(); }
   }
 }
 function modeOf(v) { return MODE_IDS.includes(v) ? v : 'bomb'; } // 03l
@@ -1084,6 +1090,10 @@ function simAdvance() {
   let dt = simLast ? (now - simLast) / 1000 : 0; simLast = now;
   if (dt > 0.25) dt = 0.25;
   if (dt <= 0 || !G.running || !S) return;
+  if (RP.on) { rpAdvance(dt); if (RP.live) rpLive(() => simStep(dt)); return; } // maç tekrarı: canlı maçın ağı arkada sürer (07r)
+  simStep(dt);
+}
+function simStep(dt) {
   if (G.mode === 'client') { clientUpdate(dt); return; }
   const me = S.pmap[G.myId];
   if (me && me.ctrl === 'local') me.input = buildLocalInput(me);

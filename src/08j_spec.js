@@ -13,7 +13,7 @@
    · Maç sonu: tarafsız sonuç (gems yok), host LOBİYE DÖN deyince lobiye dönülür (06d).
    ===================================================================== */
 const SPEC = { free: false, h: 160, deadT: 0, cam: { id: '__fc', fc: true, name: '', team: -1, x: 0, y: 0, jz: 0, ang: 0, pitch: 0, alive: true, crouch: false, st: {}, spd: 0 } };
-function specOn() { return NET.mode === 'client' && !!NET.spec; }
+function specOn() { return RP.on || (NET.mode === 'client' && !!NET.spec); } // + maç tekrarı (07r)
 function specInGame() { return specOn() && G.running && !!S && !S.pmap[G.myId]; }
 /* çizim / HUD için "bakış takımı": oyuncunun kendi takımı · izleyicide takip edilenin takımı · serbest kamerada 1. takım */
 function perspTeam(me, v) { if (me) return me.team; if (dmOn()) return v && !v.fc ? v.team : -1; return v && !v.fc && (v.team === 0 || v.team === 1) ? v.team : 0; } // deathmatch: takip edilen dışında herkes rakip
@@ -153,6 +153,7 @@ function specMarkers(v) {
   }
 }
 function specHint(free) {
+  if (RP.on && !IS_TOUCH && !padOn()) return free ? 'WASD + ' + tl('FARE') + ': ' + tl('UÇ') + ' · [' + kbLabel('spFree') + '] ' + tl('TAKİBE DÖN') + ' · K ⏯ · ← → 5 sn' : '[' + kbLabel('spNext') + '] / [' + kbLabel('spPrev') + '] ' + tl('OYUNCU DEĞİŞTİR') + ' · [' + kbLabel('spFree') + '] ' + tl('SERBEST KAMERA') + ' · ' + tl('BOŞLUK') + ' ⏯ · ← → 5 sn · ↑ ↓ ×';
   if (padOn()) return free ? tl('SOL ÇUBUK') + ': ' + tl('UÇ') + ' · ' + padGlyph('spUd') + ': ' + tl('YUKARI / AŞAĞI') + ' · ' + padGlyph('spFree') + ': ' + tl('TAKİBE DÖN')
     : padGlyph('spNext') + ' / ' + padGlyph('spPrev') + ': ' + tl('OYUNCU DEĞİŞTİR') + ' · ' + padGlyph('spFree') + ': ' + tl('SERBEST KAMERA');
   if (IS_TOUCH) return free ? tl('JOYSTICK: UÇ · ▲ ▼: YUKARI / AŞAĞI') : tl('◀ ▶ İLE OYUNCU DEĞİŞTİR · DOKUN: SONRAKİ');
@@ -163,7 +164,7 @@ function specHint(free) {
 function specPanel(v, lift) {
   const free = !v || v.fc, w = Math.min(IS_TOUCH ? 380 : 470, W - 24), h = free ? 50 : 72, x = W / 2 - w / 2, y = H - h - (IS_TOUCH ? tT(14) : 18) - (lift || 0);
   panel(x, y, w, h, 0.88); ctx.fillStyle = '#b9c3cf'; ctx.fillRect(x, y, w, 2);
-  txt('👁 İZLEYİCİ', x + 12, y + 14, 11, '#b9c3cf');
+  txt(RP.on ? '▶ TEKRAR' : '👁 İZLEYİCİ', x + 12, y + 14, 11, '#b9c3cf');
   const n = specCount(); if (n > 1) txt(n + ' İZLEYİCİ', x + w - 12, y + 14, 10, PAL.dim, 'right', 'normal');
   if (free) txt('SERBEST KAMERA', W / 2, y + 16, 15, PAL.gold, 'center');
   else {
@@ -190,7 +191,7 @@ function drawSpecHUD(dt, v) {
   drawMinimap(null, v);
   if (IS_TOUCH && !padOn()) { UIS.topR = W; UIS.topB = tT(146); } // telefonda öldürme akışı sağ üstteki izleyici düğmelerinin altından başlar
   drawFeed(dt);
-  specPanel(v);
+  specPanel(v, RP.on ? (IS_TOUCH ? tT(58) : 74) / HUD_K : 0); // tekrarda oynatma çubuğunun üstünde (07r)
   drawCenterMsgs(dt);
   drawChat(dt, null);
   drawEmotes(dt, null, v);

@@ -33,6 +33,7 @@ Kullanım (depo kökünden):  python3 tests/check.py [--quick] [--only=11,12]  (
   12) YENİ SİLAHLAR: makineli tabanca, pompalı, ağır makineli, yarı otomatik nişancı
   13) YENİ MODLAR: TAKIM DEATHMATCH, 2'YE 2 (tek bölge), KISA BOMBA
   14) ETKİLEŞİMLİ EĞİTİM: 9 adım gerçek tuşlarla, öneri bandı, kol, telefon, İngilizce
+  15) MAÇ TEKRARI: kayıt = gerçek, oynatma, saklama, kol, telefon, 2 tarayıcı
 Çıkış kodu 0 = sorun yok. Her bulgu "FAIL:" ile başlar.
 """
 import functools, http.server, json, os, re, socketserver, subprocess, sys, tempfile, threading, time, urllib.request

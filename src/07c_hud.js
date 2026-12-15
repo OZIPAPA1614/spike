@@ -75,6 +75,7 @@ function traceCol(w) { return w && w.trace && w.trace[0] === '#' ? hexRGB(w.trac
 /* ---------------- OLAYLAR (host anında, istemci snapshot ile) ---------------- */
 function handleEvent(ev) {
   if (!S) return;
+  if (!RP.on) rrEvent(ev); // maç tekrarı kaydı (07r)
   const me = S.pmap[G.myId];
   if (PKMAP && pkOn() && pkEvent(ev, me)) return; // parkur olayları (07e)
   switch (ev.k) {

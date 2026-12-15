@@ -547,6 +547,7 @@ function netDiag(done) {
 }
 function clientLost() {
   if (NET.mode !== 'client') return;
+  if (RP.on) rpStop(); // maç tekrarı izlenirken bağlantı koptu (07r)
   if (mgLost()) return; // HOST GÖÇÜ: ardıla bağlan / yeni host ol (06g)
   const why = NET.denyWhy; NET.denyWhy = null; // host çıkardıysa (ör. atma oylaması) sebebi
   if (!why && rjCanAuto()) { rjAutoStart(); return; } // maç sürerken bağlantı koptu: oyun donar, yeniden bağlanmayı dener (06f)
@@ -558,6 +559,7 @@ function clientLost() {
 function clientRecv(d) {
   if (!d || typeof d !== 'object') return;
   if (d instanceof ArrayBuffer) { const pk = vxParse(d); if (pk) VC.play(pk.id, pk.data); return; } // sesli sohbet paketi
+  if (RP.on && (d.t === 'relobby' || d.t === 'start' || d.t === 'bye' || d.t === 'sel')) rpStop(); // host lobiye döndü / ayrıldı: tekrar kapanır (07r)
   switch (d.t) {
     case 'lobby': NET.lobby = d.lobby; NET.lobby._at = performance.now(); NET.spec = specIsId(G.myId); NET.selOn = !!NET.lobby.sel; if (typeof uiRenderLobby === 'function') uiRenderLobby(); break;
     case 'sel': if (NET.spec) { if (!NET.selOn) { NET.selOn = true; uiRenderLobby(); } break; } NET.sel = d.sel; uiRenderSelect(d.sel); break; // izleyici ajan seçmez: lobide bekler
@@ -581,7 +583,7 @@ function clientRecv(d) {
       { const me = S.pmap[G.myId]; if (me) { LOOK.yaw = d.cfg.mode === 'pk' ? 0 : sideOf(me.team) === 'atk' ? -Math.PI / 2 : Math.PI / 2; LOOK.pitch = 0; } }
       uiStartGame();
       break;
-    case 's': clientApplySnap(d.s); break;
+    case 's': if (RP.on) rpLive(() => clientApplySnap(d.s)); else clientApplySnap(d.s); break; // maç tekrarı izlenirken canlı maç arkada (07r)
     case 'pk0': case 'pk1': pakRecv(NET.conn, d); break; // odanın içeriği (06b)
     case 'vdir': VC.setDir(d.d); break;
     case 'lchat': lobbyChatAdd(d); break;

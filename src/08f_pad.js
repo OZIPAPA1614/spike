@@ -186,6 +186,7 @@ function padGame(dt) {
   const me = S.pmap[G.myId], alive = !!(me && me.alive);
   if (CINE.on) { padHold(false); if (padDn(0) || padDn(1) || padDn(2) || padDn(3) || padDn(9)) cineStop(true); return; } // yüz tuşu sinematiği atlar
   if (KC.on && (padDn(0) || padDn(1))) { padHold(false); kcSkip(); return; } // ✕ / ○ killcam'i atlar (07k)
+  if (RP.on) { rpPad(dt); return; } // maç tekrarı (07r)
   if (!me && specOn()) { padSpec(dt); return; } // izleyici: oyuncu değiştir, serbest kamera (08j)
   if (CAMV.on) { // kamera ekranı (07m): L1 / R1 / sol çubuk değiştirir, ○ / ↓ çıkar
     padHold(false);

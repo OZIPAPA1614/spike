@@ -214,6 +214,7 @@ function tbModeHidden() {
   if (specInGame()) { // İZLEYİCİ (08j): oynanış butonları yok · ◀ ▶ SERBEST (+ serbest kamerada ▲ ▼), duraklat, skor, sohbet, tam ekran
     for (const el of document.querySelectorAll('#touch .tb')) if (!/^tb(Sp|Pause|Board|Chat|Full)/.test(el.id)) h[el.id] = 1;
     if (!SPEC.free) h.tbSpUp = h.tbSpDn = 1;
+    if (RP.on) h.tbPause = h.tbChat = h.tbBoard = 1; // maç tekrarı: kendi çubuğu var (07r)
     return h;
   }
   for (const id of TB_SPEC) h[id] = 1;

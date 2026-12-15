@@ -389,4 +389,83 @@ def s14(b, T):
     except Exception as e: T.fail('EĞİTİM (telefon): ' + str(e)[:300])
     T.report_errs(errs, 'eğitim (telefon)'); c.close()
 
-SECTIONS = {'11': s11, '12': s12, '13': s13, '14': s14}
+# ---------- 15) MAÇ TEKRARI: kayıt = gerçek (aynı anda konum, can, skor, bomba, duman), oynat / duraklat / hız / git, oyuncu takibi + serbest kamera,
+#      maç sonu ekranına dönüş, geçmişten (sayfa yenilenince) açma, son 3 maç, gems / XP değişmez, kol, telefon, İngilizce · 2 tarayıcı: tekrar sırasında
+#      host'un yayını sürer, host lobiye dönünce istemcinin tekrarı kapanır ----------
+def s15(b, T):
+    errs = []; bad = []
+    SIM = """([n, each]) => { const me = S.pmap.h; me.ctrl = 'bot'; me.ai = newAI(me); const TR = []; let nx = each; for (let i = 0; i < 60 * n && S.phase !== 'over'; i++) { hostTick(SIM_DT); S.evq.length = 0;
+        if (S.time >= nx && RR.r && Math.abs(RR.r.last - S.time) < 1e-6) { nx = S.time + each; TR.push({ t: S.time, pl: S.players.map(p => [p.id, p.x, p.y, p.alive, Math.ceil(p.hp), p.primary, p.kills, p.deaths]), sc: S.score.slice(), ph: S.phase, rd: S.round, bo: S.bomb.state, ar: S.areas.map(a => a.id).sort().join() }); } } me.ctrl = 'local'; me.ai = null; window.__tr = TR; return [S.phase, S.time, TR.length]; }"""
+    END = "() => { const a = 1 - 0; S.matchWinner = S.score[0] >= S.score[1] ? 0 : 1; S.phase = 'over'; S.phaseT = 0; handleEvent({ k: 'over', w: S.matchWinner }); }"
+    CMP = """() => { let n = 0, pe = 0, st = 0, w = 0, A = 0; for (const q of __tr) { rpSeek(q.t); n++; if (q.ar) A++; for (const [id, x, y, al, hp, pr, k, d] of q.pl) { const p = S.pmap[id]; if (al && (Math.abs(p.x - x) > 3 || Math.abs(p.y - y) > 3)) pe++; if (p.alive !== al || (al && p.hp !== Math.min(127, hp)) || p.primary !== pr || p.kills !== k || p.deaths !== d) st++; }
+        if (S.score.join() !== q.sc.join() || S.phase !== q.ph || S.round !== q.rd || S.bomb.state !== q.bo || S.areas.map(a => a.id).sort().join() !== q.ar) w++; } return [n, pe, st, w, A]; }"""
+    c = b.new_context(viewport={'width': 1000, 'height': 640})
+    try:
+        P = T.page(c, 'TEKRAR', errs, 'Tekrarci', init=PAD)
+        P.evaluate(SOLO, {'mode': 'kb', 'map': 4}); r0 = P.evaluate(SIM, [110 if T.QUICK else 230, 3.1]); P.evaluate(END)
+        e0 = T.until(P, "() => RR.last && !$('end').classList.contains('hidden') && !$('btnEndRp').classList.contains('hidden')", 120)
+        if not e0: raise Exception(f'kayıt bitmedi {r0}')
+        g0 = P.evaluate("() => [SHOP.prof.gems, SHOP.prof.pg.x, SHOP.prof.pg.h.length, RR.last.id === SHOP.prof.pg.h[0].i]"); P.evaluate("() => { window.__live = S; }")
+        P.click('#btnEndRp'); P.wait_for_timeout(700)
+        s1 = P.evaluate("() => [RP.on, RP.play, RP.t > 0, specInGame(), G.spec, $('end').classList.contains('hidden'), S !== __live, !$('rpBar').classList.contains('hidden'), $('rpMk').children.length > 0]")
+        if s1 != [True, True, True, True, 'h', True, True, True, True]: bad.append(f'tekrar açıldı {s1}')
+        cm = P.evaluate(CMP)
+        if cm[0] < 20 or cm[1] or cm[2] or cm[3] or not cm[4]: bad.append(f'kayıt ≠ gerçek (kare, konum, oyuncu, dünya, dumanlı kare) {cm}')
+        # oynatma: hız, duraklat, git, olaylar (atış izleri + öldürme akışı), sonda durur
+        pl = P.evaluate("""async () => { const W = ms => new Promise(r => setTimeout(r, ms)), o = {}; rpSeek(20); RP.play = true; rpRate(4); const t0 = RP.t, n0 = performance.now(); await W(1500); o.sp = (RP.t - t0) / ((performance.now() - n0) / 1000); rpToggle(); const a = RP.t; await W(300); o.pa = RP.t === a; rpRate(1);
+            const K = RP.R.E.find(e => e[1].k === 'kill')[0] / 1000; rpSeek(K - 0.3); RP.play = true; rpAdvance(0.1); rpAdvance(0.1); let tr = 0; const of = addFx; window.addFx = f => { if (f.type === 'tracer') tr++; return of(f); }; for (let i = 0; i < 40; i++) rpAdvance(0.1); window.addFx = of; o.fe = UIS.feed.length > 0; o.tr = tr > 0;
+            rpSeek(RP.R.dur - 0.2); RP.play = true; rpAdvance(0.5); o.end = [RP.play, Math.abs(RP.t - RP.R.dur) < 1e-6]; const L = __tr[__tr.length - 1]; o.fin = S.players.reduce((s, p) => s + p.kills, 0) >= L.pl.reduce((s, p) => s + p[6], 0); return o; }""")
+        if not 2.2 < pl['sp'] < 4.6 or not pl['pa'] or not pl['fe'] or not pl['tr'] or pl['end'] != [False, True] or not pl['fin']: bad.append(f'oynatma {pl}')
+        # klavye: BOŞLUK, ←, ↑, E, F; ESC maç sonu ekranına döner (canlı S aynı)
+        P.evaluate("() => { rpSeek(40); RP.play = false; rpRate(1); SPEC.free = false; G.spec = 'h'; }")
+        P.keyboard.press('Space'); k1 = P.evaluate("() => RP.play"); P.keyboard.press('Space'); t1 = P.evaluate("() => RP.t"); P.keyboard.press('ArrowLeft'); t2 = P.evaluate("() => RP.t"); P.keyboard.press('ArrowUp'); P.keyboard.press('KeyE'); P.keyboard.press('KeyF')
+        k2 = P.evaluate("() => [RP.rate, G.spec !== 'h', SPEC.free]"); P.evaluate("() => render(1 / 60)")
+        if T.SHOTS: P.screenshot(path=T.SHOTS + '/15_serbest.png')
+        P.keyboard.press('Escape'); P.wait_for_timeout(200)
+        if P.evaluate("() => RP.on"): P.keyboard.press('Escape'); P.wait_for_timeout(200)
+        k3 = P.evaluate("() => [RP.on, S === __live, G.myId, G.mode, !$('end').classList.contains('hidden'), $('rpBar').classList.contains('hidden')]")
+        if not k1 or abs(t1 - t2 - 5) > 0.2 or k2 != [2, True, True] or k3 != [False, True, 'h', 'sp', True, True]: bad.append(f'klavye / dönüş {k1} {t1} {t2} {k2} {k3}')
+        # kol: ✕ duraklat, R2 +10, OPTIONS çık
+        P.evaluate(PCON); P.click('#btnEndRp'); P.wait_for_timeout(200)
+        kp = P.evaluate("async () => { await __tap(3); if (SPEC.free) await __tap(3); rpSeek(10); RP.play = true; await __tap(0); const a = RP.play, t = RP.t; await __tap(7); const d = RP.t - t, g = G.spec; await __tap(5); const n = G.spec !== g; await __tap(9); return [a, Math.round(d), n, RP.on]; }"); P.evaluate("() => { __pad.connected = false; PAD.on = false; }")
+        if kp != [False, 10, True, False]: bad.append(f'kol {kp}')
+        P.click('#btnEndMenu'); P.wait_for_timeout(200)
+        # 3 kısa maç daha → en yeni 3 tekrar kalır; sayfa yenilenince geçmişten açılır
+        for i in range(3):
+            P.evaluate(SOLO, {'mode': 'td', 'map': i}); P.evaluate(SIM, [8, 3]); P.evaluate(END); T.until(P, f"() => RR.last && SHOP.prof.pg.h.length === {i + 2} && RR.last.id === SHOP.prof.pg.h[0].i && RP.idx.has(RR.last.id)", 120); P.click('#btnEndMenu')
+        ix = P.evaluate("() => [RP.idx.size, SHOP.prof.pg.h.map(e => rpHas(e.i) ? 1 : 0).join('')]")
+        P.reload(); P.wait_for_timeout(900); T.until(P, "() => RP.idx.size === 3", 20)
+        P.click('#btnProg'); P.evaluate("() => { [...document.querySelectorAll('#pgTabs button')].find(x => /İSTAT/.test(x.textContent)).click(); document.querySelector('[data-h=\"1\"]').click(); }"); P.click('#pgBody [data-rp]')
+        h1 = T.until(P, "() => RP.on && RP.t > 0.2 && !RP.live", 40); P.keyboard.press('Escape'); P.wait_for_timeout(150); h2 = P.evaluate("() => [RP.on, UI.screen, G.running, S === null, SHOP.prof.pg.h.length]")
+        if ix != [3, '1110'] or not h1 or h2 != [False, 'scr-prog', False, True, 4]: bad.append(f'saklama / geçmişten açma {ix} {h1} {h2}')
+        g1 = P.evaluate("() => [SHOP.prof.pg.h[3].x === " + str(g0[1]) + ", SHOP.prof.pg.h.length]")
+        if not g0[3]: bad.append('kayıt kimliği geçmişle aynı değil')
+        if bad: T.fail('MAÇ TEKRARI: ' + ' · '.join(bad))
+        else: T.ok(f"MAÇ TEKRARI: kayıt gerçekle aynı ({cm[0]} anda konum ±3, can, silah, skor, evre, bomba, dumanlar), 4× / duraklat / git, atış izleri + öldürme akışı, klavye, kol, oyuncu takibi + serbest kamera, çıkınca maç sonu ekranı · son 3 maç IndexedDB'de, sayfa yenilenince geçmişten açılır")
+    except Exception as e: T.fail('MAÇ TEKRARI: ' + ' · '.join(bad + [str(e)[:500]]))
+    T.report_errs(errs, 'maç tekrarı'); c.close()
+    errs = []; bad = []
+    cp = b.new_context(**TOUCH); c1 = b.new_context(viewport={'width': 900, 'height': 520}); c2 = b.new_context(viewport={'width': 900, 'height': 520})
+    try:
+        F = T.page(cp, 'TEKRAR-TELEFON', errs, 'Telefoncu'); F.evaluate(SOLO, {'mode': 'kb', 'map': 0}); F.evaluate(SIM, [25, 3]); F.evaluate(END); T.until(F, "() => !!RR.last && !$('btnEndRp').classList.contains('hidden')", 120)
+        f0 = F.evaluate("() => { const r = $('btnEndMenu').getBoundingClientRect(), q = $('btnEndRp').getBoundingClientRect(); return [r.bottom <= innerHeight, q.bottom <= innerHeight, q.height >= 30]; }")
+        F.evaluate("() => rpStart(RR.last)"); F.wait_for_timeout(500)
+        f1 = F.evaluate("() => { const B = $('rpBar').getBoundingClientRect(), bs = [...$('rpBar').querySelectorAll('button')].filter(x => x.offsetParent), v = i => !$(i).classList.contains('mh'); const j = $('tjoy') ? $('tjoy').getBoundingClientRect() : { right: 0 }; return [B.bottom <= innerHeight && B.left > 0 && B.right < innerWidth, bs.every(x => { const r = x.getBoundingClientRect(); return r.right <= B.right && r.height >= 28; }), v('tbSpNext'), v('tbPause'), v('tbFire'), j.right <= B.left]; }")
+        en = F.evaluate("() => { setLang('en'); const o = ctx.fillText, L = []; ctx.fillText = function (t) { L.push(String(t)); return o.apply(this, arguments); }; rpSeek(12); render(1 / 60); SPEC.free = true; render(1 / 60); ctx.fillText = o; return L.filter(x => /[ğışĞİŞ]/.test(x)).filter(x => !AGENT_IDS.some(a => x.includes(AGENTS[a].name)) && !Object.values(WEAPONS).some(w => x.includes(w.name))); }")
+        if T.SHOTS: F.evaluate("() => { setLang('tr'); SPEC.free = false; }"); F.wait_for_timeout(300); F.screenshot(path=T.SHOTS + '/15_telefon.png')
+        if f0 != [True, True, True] or f1 != [True, True, True, False, False, True] or en: bad.append(f'telefon / İngilizce {f0} {f1} {en[:4]}')
+        H = T.page(c1, 'TEKRAR-HOST', errs, 'TekrarHost'); C = T.page(c2, 'TEKRAR-İST', errs, 'TekrarKonuk')
+        room(T, H, C); H.select_option('#lbMode', 'td'); H.select_option('#lbSize', '2'); H.wait_for_timeout(300); H.click('#btnLobbyStart'); T.until(C, "() => G.running && S && S.phase === 'live'", 120)
+        H.wait_for_timeout(5000); H.evaluate("() => { S.arena.kl = 1; S.arena.sc = [1, 0]; arFinish(0, ''); S.phaseT = 0.1; }")
+        o1 = all(T.until(x, "() => !!RR.last && !$('btnEndRp').classList.contains('hidden')", 120) for x in (H, C))
+        cr = C.evaluate("() => [RR.last.n > 20, RR.last.ro.length]"); C.evaluate("() => rpStart(RR.last)"); H.evaluate("() => rpStart(RR.last)"); H.wait_for_timeout(3000 if T.QUICK else 12000) # host 12 sn tekrar izler: istemci kopmaz
+        o2 = C.evaluate("() => [RP.on, G.running, NET.mode, performance.now() - NET.lastSnap < 1500, RP.live.S.phase]"); o3 = H.evaluate("() => [RP.on, Object.keys(NET.conns).length, RP.live.S.phase]")
+        H.evaluate("() => rpStop()"); H.evaluate("() => hostBackToLobby()"); o4 = T.until(C, "() => UI.screen === 'scr-lobby' && !RP.on && $('rpBar').classList.contains('hidden') && !G.running", 60)
+        if not o1 or cr != [True, 4] or o2 != [True, True, 'client', True, 'over'] or o3 != [True, 1, 'over'] or not o4: bad.append(f'2 tarayıcı {o1} {cr} {o2} {o3} {o4}')
+        if bad: T.fail('MAÇ TEKRARI (telefon / çok oyunculu): ' + ' · '.join(bad))
+        else: T.ok('MAÇ TEKRARI: telefonda çubuk sığar (joystick ile çakışmaz), İngilizce · istemci kendi kaydını izler, host tekrar izlerken yayın sürer (istemci kopmadı), host lobiye dönünce tekrar kapanır')
+    except Exception as e: T.fail('MAÇ TEKRARI (telefon / çok oyunculu): ' + ' · '.join(bad + [str(e)[:400]]))
+    T.report_errs(errs, 'maç tekrarı (telefon / çok oyunculu)')
+    for x in (cp, c1, c2): x.close()
+
+SECTIONS = {'11': s11, '12': s12, '13': s13, '14': s14, '15': s15}
