@@ -7,6 +7,7 @@ from urllib.parse import urlparse, parse_qs
 USERS = {}; TOK = {}; REF = {}; DB = {}; EM = {}
 ADMIN = 'nn55g4@spike-oyun.app'  # OZN
 LB = {'on': False}
+REP = {'on': False}  # rep/<kimlik>: oyuncu şikayetleri — kural yayınlanana kadar kapalı; test /repmode?on=1 ile açar (tools/firebase_rules.json ile aynı)
 def rid(n): return ''.join(random.choice(string.ascii_letters + string.digits) for _ in range(n))
 def sv(v):
     if isinstance(v, dict):
@@ -86,6 +87,24 @@ class H(BaseHTTPRequestHandler):
                or v['u'] != {'.sv': 'timestamp'} or v['n'] != (get(['users', auth, 'p', 'nick']) or ''):
                 return self.out(401, {'error': 'Permission denied'})
             put(path, sv(v)); return self.out(200, sv(v))
+        if path and path[0] == 'rep':  # yalnızca OZN okur / siler · herkes yalnızca YENİ kayıt ekler (by = kendisi)
+            if not REP['on']: return self.out(401, {'error': 'Permission denied'})
+            adm = EM.get(auth, '') == ADMIN
+            if method == 'GET':
+                if not adm: return self.out(401, {'error': 'Permission denied'})
+                d = get(path)
+                if len(path) == 1 and isinstance(d, dict) and q.get('limitToLast'): d = dict(sorted(d.items())[-int(q['limitToLast'][0]):])
+                return self.out(200, d)
+            if len(path) != 2: return self.out(401, {'error': 'Permission denied'})
+            if method == 'DELETE':
+                if not adm: return self.out(401, {'error': 'Permission denied'})
+                put(path, None); return self.out(200, None)
+            b = self.body(); v = json.loads(b) if b else None
+            S = lambda k, a, z: isinstance(v.get(k), str) and a <= len(v[k]) <= z
+            if method != 'PUT' or get(path) is not None or not isinstance(v, dict) or set(v) != {'by', 'u', 'n', 'r', 'm', 'c', 't'} or v['by'] != auth or not S('u', 0, 40) or not S('n', 1, 16) \
+               or v['r'] not in ('hile', 'kufur', 'bozma', 'ad') or not S('m', 0, 40) or not S('c', 0, 1000) or v['t'] != {'.sv': 'timestamp'}:
+                return self.out(401, {'error': 'Permission denied'})
+            put(path, sv(v)); return self.out(200, sv(v))
         if path and path[0] == 'gk':  # admin hediyeleri: gerçek kurallarla aynı
             em = EM.get(auth, '')
             if len(path) < 2 or not (em == 'n' + path[1] + '@spike-oyun.app' or em == ADMIN): return self.out(401, {'error': 'Permission denied'})
@@ -106,6 +125,7 @@ class H(BaseHTTPRequestHandler):
     def do_GET(self):
         if self.path.startswith('/dump'): return self.out(200, {'users': len(USERS), 'db': DB})
         if self.path.startswith('/lbmode'): LB['on'] = 'on=1' in self.path; return self.out(200, LB)
+        if self.path.startswith('/repmode'): REP['on'] = 'on=1' in self.path; return self.out(200, REP)
         self.dbreq('GET')
     def do_PUT(self): self.dbreq('PUT')
     def do_PATCH(self): self.dbreq('PATCH')

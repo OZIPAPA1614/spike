@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """NOVA günlük sağlık kontrolü.
 
-Kullanım (depo kökünden):  python3 tests/check.py [--quick]
+Kullanım (depo kökünden):  python3 tests/check.py [--quick] [--only=11,12]  (--only: yalnızca tests/sections.py bölümleri)
   1) src/ derlenir ve yayındaki index.html ile karşılaştırılır (biri index.html'i elle değiştirdiyse yakalar)
   2) index.html tarayıcıda açılır: menüler, mağaza (desenli skinler, öldürme efektleri, kasa açma), ayarlar, dil
   3) Her haritada botlarla maç oynatılır (--quick değilse 2 haritada TAM maç)
@@ -29,6 +29,10 @@ Kullanım (depo kökünden):  python3 tests/check.py [--quick]
       yazıları, başka sekmede süren maç için bant gizli, normal arama dereceli odaya girmez (atma oylaması 5c / 5g, dereceli sonuç 5i, profil indirme 7b)
   10) TUŞ DÜZENİ (Shift yürü, C eğil, ENTER sohbet, F1/F2 oy…) · GÜNDÜZ (güneş + hafif parlama) / GECE (kafa lambası) · BOMBALAR (el bombası,
       flaş, molotof: mağaza, 4. yuva, fırlatma, etkiler, botlar) + 2 tarayıcıda zaman ve bomba eşitlemesi
+  11) OYUNCU GÜVENLİĞİ (tests/sections.py): küfür filtresi, sessize al / yazılarını gizle, engelle (bulut), şikayet + admin listesi
+  12) YENİ SİLAHLAR: makineli tabanca, pompalı, ağır makineli, yarı otomatik nişancı
+  13) YENİ MODLAR: TAKIM DEATHMATCH, 2'YE 2 (tek bölge), KISA BOMBA
+  14) ETKİLEŞİMLİ EĞİTİM: 9 adım gerçek tuşlarla, öneri bandı, kol, telefon, İngilizce
 Çıkış kodu 0 = sorun yok. Her bulgu "FAIL:" ile başlar.
 """
 import functools, http.server, json, os, re, socketserver, subprocess, sys, tempfile, threading, time, urllib.request
@@ -36,6 +40,7 @@ from playwright.sync_api import sync_playwright
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 QUICK = '--quick' in sys.argv
+ONLY = next((a[7:].split(',') for a in sys.argv if a.startswith('--only=')), None)  # --only=11,12: yalnızca tests/sections.py bölümleri (geliştirirken)
 SHOTS = os.environ.get('NOVA_SHOTS', '')  # ekran görüntüleri klasörü (isteğe bağlı)
 CHROME = os.environ.get('CHROME', '/usr/bin/google-chrome')
 ARGS = ['--no-sandbox', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist',
@@ -99,9 +104,18 @@ def report_errs(errs, where):
         for e in uniq[1:5]: print('      ', e)
     else: ok(f'{where}: tarayıcı hatası yok')
 
+class OnlyDone(Exception): pass
+class T:  # tests/sections.py bölümlerinin kullandığı ortak yardımcılar
+    pass
+for _k in ('page', 'until', 'fail', 'ok', 'report_errs', 'QUICK', 'SHOTS', 'FBP', 'SIG', 'URL', 'PORT', 'ROOT'): setattr(T, _k, staticmethod(globals()[_k]) if callable(globals()[_k]) else globals()[_k])
+sys.path.insert(0, os.path.join(ROOT, 'tests'))
+import sections
 try:
   with sync_playwright() as p:
     b = p.chromium.launch(executable_path=CHROME, args=ARGS)
+    if ONLY:
+        for s in ONLY: sections.SECTIONS[s](b, T)
+        b.close(); raise OnlyDone
 
     # ---------- 1b) açılış ekranı (OZN studios → NOVA yükleme) ----------
     errs = []
@@ -1085,7 +1099,7 @@ try:
         w1.append(TR.evaluate("() => curW(S.pmap.h)"))
         TR.keyboard.press('KeyB'); TR.wait_for_timeout(150); TR.keyboard.press('Escape'); TR.wait_for_timeout(150)
         w1.append(TR.evaluate("() => [UI.trOpen, UI.pauseOpen]"))
-        if w1 != [True, True, 8, 'free', 'run', [False, False, 'operator', 999], 'sword', [False, False]]: bad.append(f'poligon menüsü / silah seçimi {w1}')
+        if w1 != [True, True, 12, 'free', 'run', [False, False, 'operator', 999], 'sword', [False, False]]: bad.append(f'poligon menüsü / silah seçimi {w1}')
         # yetenekler kısa sürede dolar
         ab = TR.evaluate("() => { const me = S.pmap.h, A = AGENTS[me.agent]; me.ch.q = 0; me.ult = 0; for (let i = 0; i < 60 * (TR_ULT + 0.5); i++) hostTick(SIM_DT); return [me.ch.q === A.q.max, me.ult === A.x.pts]; }")
         if ab != [True, True]: bad.append(f'yetenek dolumu {ab}')
@@ -2838,7 +2852,7 @@ try:
         if m2b != [290, 240, 3, 2]: bad.append(f'tekrar eşitleme bir şey değiştirmemeli {m2b}')
         if m1 != [290, 240, 3, '1,2', True]: bad.append(f'1. cihaz birleşen ilerlemeyi almadı {m1}')
         # Firebase trafiği: 15 sn'lik eşitleme profili (birkaç KB) yalnızca başka cihaz yazınca indirir (users/<uid>/pv damgası); arkadaş / gelen kutusu her seferinde
-        LOG = "() => { window.__dbl = []; if (!ACC._db0) { ACC._db0 = ACC.db; ACC.db = function (m, p, b, q) { window.__dbl.push(m + ' ' + String(p).split('/').slice(2).join('/')); return ACC._db0.call(this, m, p, b, q); }; } }"
+        LOG = "() => { FR.tick = () => { }; window.__dbl = []; if (!ACC._db0) { ACC._db0 = ACC.db; ACC.db = function (m, p, b, q) { window.__dbl.push(m + ' ' + String(p).split('/').slice(2).join('/')); return ACC._db0.call(this, m, p, b, q); }; } }"
         GETS = "async () => { window.__dbl.length = 0; await ACC.sync('menu', ''); const L = window.__dbl; return [L.filter(x => x === 'GET prof').length, L.includes('GET friends'), L.includes('GET inbox'), L.includes('GET pv')]; }"
         D1.evaluate(LOG); D2.evaluate(LOG); D1.wait_for_timeout(1500) # (1. cihazın bekleyen yazması bitsin)
         g1 = D1.evaluate(GETS) # son eşitlemeden beri kimse yazmadı: profil inmez
@@ -3319,7 +3333,11 @@ try:
     except Exception as e: fail('GECE / BOMBALAR: ' + str(e)[:300])
     report_errs(errs, 'gece / bombalar')
     nc.close()
+
+    # ---------- 11+) sonraki bölümler: tests/sections.py (oyuncu güvenliği, yeni silahlar, yeni modlar, eğitim, maç tekrarı, klan, turnuva, takas) ----------
+    for s in sections.SECTIONS.values(): s(b, T)
     b.close()
+except OnlyDone: pass
 finally:
     sig.kill(); fb.kill(); srv.shutdown()
 

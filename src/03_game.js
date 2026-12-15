@@ -44,6 +44,7 @@ function makePlayer(o) {
     input: blankInput(), rt: 0, netMv: 0, rebirth: null, ai: null, dotAcc: {}, roundBuys: {}, beamT: 0, hist: [], gr: [0, 0, 0], gk: 0 // gr: bombalar (03j)
   };
   { const c = cosClean(o.cos); p.swt = c.sw; p.wsk = c.ws; p.csk = c.cs; p.kfx = c.kf; p.pcd = c.cd; p.ptl = c.tl; p.psp = c.sp; p.plv = c.lv; p.prk = c.rr; p.prq = c.rq; } // + dereceli puanı / kalan yerleştirme (02n) // kozmetik: kılıç seviyesi + skinler + öldürme efekti + kart / unvan / sprey (02l)
+  if (o.uid) p.uid = String(o.uid).replace(/[^A-Za-z0-9]/g, '').slice(0, 40); // hesap kimliği: engelle / şikayet (02q)
   if (p.ctrl === 'bot') p.ai = newAI(p);
   p.ms = msNew(); p.dby = {}; // maç istatistikleri (03i) · plv: seviye (02m)
   return p;
@@ -56,6 +57,7 @@ function emitFx(o) { o.k = 'fx'; emit(o); }
 function createGame(roster, cfg) {
   if (cfg.mode === 'pk') { pkCreate(roster, cfg); return; } // PARKUR modu (03b)
   if (cfg.mode === 'tr') { trCreate(roster, cfg); return; } // ATIŞ POLİGONU (03g)
+  if (cfg.mode === 'tu') { tuCreate(roster, cfg); return; } // EĞİTİM (03m)
   loadMap(cfg.map || 0);
   S = newState(cfg);
   for (const r of roster) { const p = makePlayer(r); S.players.push(p); S.pmap[p.id] = p; }
@@ -79,7 +81,7 @@ function startRound() {
   }
   const bm = bombOn();
   if (bm) otRoundStart(); // uzatma: her raunt taraf değişir, herkese sabit kredi (03e)
-  S.phase = 'buy'; S.phaseT = BUY_TIME + (S.round === 1 ? INTRO_TIME : 0); S.planted = false; S.lastResult = null; // 1. raunt: sinematik giriş süresi eklenir
+  S.phase = 'buy'; S.phaseT = (kbOn() ? KB_BUY : BUY_TIME) + (S.round === 1 ? INTRO_TIME : 0); S.planted = false; S.lastResult = null; // 1. raunt: sinematik giriş süresi eklenir
   if (bm) tmoRoundStart(); else S.tmoOn = null; // bekleyen taktik mola: satın alma +30 sn (03e)
   S.proj.length = 0; S.areas.length = 0; S.deps.length = 0; S.beams.length = 0; S.corpses.length = 0;
   S.cards = []; S.rb = (MAPDATA.reboot || []).map(() => ({ cd: 0 })); S.sprays = []; // spreyler her rauntta silinir (03f)
@@ -111,11 +113,13 @@ function startRound() {
     const c = pick(atks); c.hasBomb = true;
     S.bomb.state = 'carried'; S.bomb.carrier = c.id; S.bomb.x = c.x; S.bomb.y = c.y;
   }
+  if (kbOn()) kbRound(); // KISA BOMBA: herkese aynı silah (03l)
   if (arOn()) arSetup(); // SİLAH YARIŞI / SÜPERNOVA (03c): bombasız, yeniden doğmalı tek raunt
   S.plan = makeRoundPlan();
-  emit({ k: 'round', n: S.round, ot: S.ot | 0, gd: S.gold ? 1 : 0 });
+  emit({ k: 'round', n: S.round, ot: S.ot | 0, gd: S.gold ? 1 : 0, kw: S.kw || undefined });
 }
 function endRound(win, reason) {
+  if (S.tu) return; // eğitimde raunt bitmez (03m)
   if (S.phase === 'end' || S.phase === 'over') return;
   S.phase = 'end'; S.phaseT = END_TIME;
   S.score[win]++;
@@ -139,6 +143,7 @@ function hostTick(dt) {
   if (S.vote) voteTick(); // oylama süresi (03e) — her modda
   if (PKMAP && pkOn()) { pkHostTick(dt); return; }
   if (S.tr) { trHostTick(dt); return; } // atış poligonu (03g)
+  if (S.tu) { tuHostTick(dt); return; } // eğitim (03m)
   if (arOn()) { arHostTick(dt); return; } // arena modları (03c)
   S.time += dt;
   for (const p of S.players) if (p.ctrl === 'bot') botUpdate(p, dt);
@@ -355,6 +360,7 @@ function calcSpread(p, w) {
   if (p.st.concuss > 0) s += 0.26;
   return s;
 }
+let PEL = null; // pompalı atışı sürerken: hedef → { d hasar, n saçma, h kafaya gelen, b bölge sayıları }
 function fireWeapon(p, wid, w) {
   const am = p.ammo[wid]; am.mag--;
   p.fireCD = 1 / w.rate; p.lastShot = S.time; p.shotN++;
@@ -365,11 +371,21 @@ function fireWeapon(p, wid, w) {
   if (w.sway && p.shotN > 4) a += w.sway * Math.sin(p.shotN * 0.55) * Math.min(1, (p.shotN - 4) / 6);
   p.bloom = Math.min(w.bmax, p.bloom + w.bloom);
   if (p.st.invis) delete p.st.invis;
-  const eye = eyeOf(p), hn0 = p.ms ? p.ms.hn : 0;
-  const res = traceBullet(p.x, p.y, a, w.range, p.team, p, wid, w, p.ctrl === 'remote' ? rewindMap(p.rt) : null, pt, eye, ffOn());
+  const eye = eyeOf(p), hn0 = p.ms ? p.ms.hn : 0, rw = p.ctrl === 'remote' ? rewindMap(p.rt) : null;
+  let res, pl = null;
+  if (w.pel) { // POMPALI: her saçma ayrı ışın, hasar hedef başına toplanıp tek seferde verilir
+    PEL = new Map(); pl = [];
+    try {
+      for (let i = 0; i < w.pel; i++) {
+        const r = traceBullet(p.x, p.y, i ? p.ang + gauss() * spr : a, w.range, p.team, p, wid, w, rw, i ? (p.pitch || 0) + gauss() * spr * 0.85 : pt, eye, ffOn());
+        if (i) pl.push(r1(r.x), r1(r.y), r1(r.z)); else res = r;
+      }
+    } finally { const M = PEL; PEL = null; for (const [t, e] of M) damage(t, e.d, p, wid, e.h * 2 >= e.n, false, e.b.indexOf(Math.max(...e.b))); }
+  } else res = traceBullet(p.x, p.y, a, w.range, p.team, p, wid, w, rw, pt, eye, ffOn());
   stShot(p, hn0); // atış / isabet (03i)
   const sev = { k: 'sh', id: p.id, x: r1(p.x + Math.cos(a) * 18), y: r1(p.y + Math.sin(a) * 18), z: r1(eye - 8), x2: r1(res.x), y2: r1(res.y), z2: r1(res.z), w: wid };
   if (res.pen) sev.pn = res.pen; // duvardan geçti: giriş / çıkış delikleri
+  if (pl) sev.pl = pl; // pompalı: öbür saçmaların vurduğu noktalar [x, y, z, …]
   emit(sev);
   botsHear(p.x, p.y, p.team, w.silenced ? 320 : 1350);
   if (am.mag <= 0 && am.res > 0) startReload(p);
@@ -503,7 +519,8 @@ function bulletHits(ox, oy, ux, uy, d0, d1, team, att, wid, w, rw, tp, eh, ff, k
         else bp = 1;
       }
       if (w && w.oneshot) dmg = Math.max(1, Math.ceil(c.p.hp)); // RAILGUN (damage() 'railgun' kaynağında zırhı yok sayıp öldürür): nereye isabet ederse etsin tek atar
-      damage(c.p, dmg, att, wid, hs, false, bp);
+      if (PEL) { const e = PEL.get(c.p) || { d: 0, n: 0, h: 0, b: [0, 0, 0] }; e.d += dmg; e.n++; if (hs) e.h++; e.b[bp === undefined ? 1 : bp]++; PEL.set(c.p, e); } // pompalı: topla (fireWeapon)
+      else damage(c.p, dmg, att, wid, hs, false, bp);
       if (w && w.pierce) { pierced++; continue; } // RAILGUN: ışın oyuncuların içinden geçer
       return { x: ox + ux * c.d, y: oy + uy * c.d, z: hz, hit: true };
     }
@@ -637,7 +654,7 @@ function explode(x, y, r, dmg, att, team, src) {
 
 /* ---------- SATIN ALMA ---------- */
 function buyItem(p, item) {
-  if (!S || S.phase !== 'buy' || !p || !p.alive || PKMAP || arOn()) return false;
+  if (!S || S.phase !== 'buy' || !p || !p.alive || PKMAP || arOn() || kbOn()) return false;
   const rb = p.roundBuys;
   if (WEAPONS[item]) {
     const w = WEAPONS[item];

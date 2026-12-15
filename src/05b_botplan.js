@@ -85,6 +85,7 @@ function makeRoundPlan() {
   const sw = { A: 1, B: 1 };
   if (last) { sw[last.s] *= last.w ? 1.15 : 0.55; if (H.length >= 2 && H[H.length - 2].s === last.s) sw[last.s] *= 0.55; }
   if (!N.sites.A) sw.A = 0; if (!N.sites.B) sw.B = 0;
+  const os = S.cfg.os; if (os) { sw[os] = 1; sw[os === 'A' ? 'B' : 'A'] = 0; } // 2'ye 2: tek bölge (03l)
   const site = (sw.A + sw.B) > 0 ? wPick(sw) : (Math.random() < 0.5 ? 'A' : 'B');
   // ---- taktik ----
   const pistol = S.round === 1 || S.round === HALF_ROUNDS + 1;
@@ -92,6 +93,7 @@ function makeRoundPlan() {
   const eco = !pistol && avgC < 2200 && !atk.some(p => p.primary);
   const TW = { rush: 0.16, exec: 0.3, split: 0.2, slow: 0.2, fake: 0.14 };
   if (atk.length < 3) { TW.split = 0.04; TW.fake = 0.04; }
+  if (os) TW.fake = 0;
   if (eco) TW.rush += 0.3;
   if (last && TW[last.st] !== undefined) TW[last.st] *= 0.3;
   const strat = wPick(TW);
@@ -112,7 +114,7 @@ function makeRoundPlan() {
   plan.fakeT = strat === 'fake' ? Math.max(0, plan.execT - rand(9, 13)) : 0;
   plan.lurkT = Math.min(latest + 10, plan.execT + rand(6, 16));
   // ---- saldıranlara kişisel rota ----
-  const other = site === 'A' ? 'B' : 'A', S0 = N.sites[site], S1 = N.sites[other];
+  const other = site === 'A' ? 'B' : 'A', S0 = N.sites[site], S1 = os ? null : N.sites[other];
   const ids = shuffle(atk.map(p => p.id)), car = S.bomb && S.bomb.carrier;
   const lurk = (atk.length >= 4 && strat !== 'rush' && S1 && S1.stage.length && Math.random() < 0.35) ? ids.find(id => id !== car) : null;
   const stg = S0 ? S0.stage : [];
@@ -162,6 +164,7 @@ function makeRoundPlan() {
   else if (n === 2) setups = [[['A', 'B'], 0.7], [['A', 'M'], 0.15], [['M', 'B'], 0.15]];
   else setups = [[[Math.random() < 0.5 ? 'A' : 'B'], 1]];
   if (hot && n >= 3) { const st = Array(n).fill(hot); st[n - 1] = cold; if (n >= 5) st[n - 2] = 'M'; setups.push([st, n >= 5 ? 0.22 : 0.18]); }
+  if (os) setups = [[Array(n).fill(os), 0.7], [Array(n).fill(os).map((s, i) => i === 1 ? 'M' : s), 0.3]];
   const SW2 = {}; setups.forEach((s, k) => { SW2[k] = s[1]; });
   const roles = shuffle(setups[+wPick(SW2)][0].slice()).map(r => (r === 'A' || r === 'B') && !N.sites[r] && !(MAPDATA.sites[r]) ? 'M' : r);
   def.forEach((p, i) => { plan.roles[p.id] = roles[i % roles.length]; });

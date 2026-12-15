@@ -9,7 +9,7 @@
 const RUL = { surK: 0, surB: 0, vsig: '', psig: '', ksig: '' };
 /* ---------- durumlar (istemci de anlık görüntüden hesaplar) ---------- */
 function tmoState(me) {
-  if (!bombOn() || !isHuman(me)) return null;
+  if (!bombOn() || kbOn() || !isHuman(me)) return null;
   const t = me.team, n = S.tmo[t] | 0;
   if (S.phase === 'over' || S.matchWinner !== null) return { ok: false, n, why: 'MAÇ BİTTİ' };
   if (S.tmoQ[t]) return { ok: false, n, why: 'MOLA İSTENDİ — SONRAKİ SATIN ALMA EVRESİNDE BAŞLAR' };
@@ -17,7 +17,7 @@ function tmoState(me) {
   return { ok: true, n, why: '' };
 }
 function surState(me) {
-  if (!bombOn() || !isHuman(me)) return null;
+  if (!bombOn() || kbOn() || !isHuman(me)) return null;
   if (S.phase === 'over' || S.matchWinner !== null) return { ok: false, why: 'MAÇ BİTTİ' };
   if (S.vote) return { ok: false, why: 'BAŞKA BİR OYLAMA SÜRÜYOR' };
   if (S.round < SUR_FROM) return { ok: false, why: 'TESLİM: ' + SUR_FROM + '. RAUNTTEN İTİBAREN' };
@@ -151,6 +151,7 @@ function vbUpdate() {
   else { box.style.top = ''; UIS.voteOff = 0; }
 }
 function pmRefresh(force) {
+  sfPauseUi(force); // OYUNCULAR: sessize al / engelle / şikayet (08r)
   const box = $('pmRules'); if (!box) return;
   const me = S && G.running ? S.pmap[G.myId] : null;
   const ts = me ? tmoState(me) : null, ss = me ? surState(me) : null, kt = me ? kickTargets(me) : [], mv = me ? myVote() : null;

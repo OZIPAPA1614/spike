@@ -7,16 +7,17 @@
           yer değiştirir; bölgede tek başına bulunan takım puan toplar,
           100 puana ilk ulaşan kazanır. Bölge çekişmeliyse kimse puan almaz.
         SERBEST ('fr', 03d): görev ve süre yok; spawn menüsü, NPC'ler, pill.
+        TAKIM DEATHMATCH ('td', 03l): iki takım, takımın öldürme sınırı.
         DEATHMATCH ('dm', 03h): herkes herkese karşı, 30 öldürmeye ilk ulaşan kazanır.
         Ortak: bomba / mağaza / yetenek yok, ölünce birkaç saniyede yeniden
         doğulur (kısa doğuş koruması), süre dolarsa önde olan kazanır.
    ===================================================================== */
-const GG_ORDER = ['spectre', 'vandal', 'phantom', 'operator', 'railgun', 'sheriff', 'classic', 'sword'];
+const GG_ORDER = ['spectre', 'vandal', 'phantom', 'lmg', 'pump', 'dmr', 'operator', 'railgun', 'sheriff', 'mpist', 'classic', 'sword'];
 const AR_TIME = 480, AR_COUNT = 5, SN_WIN = 100, SN_RATE = 0.65, SN_MOVE = 40, SN_R = 3.4 * TILE, AR_PROT = 1.8;
-const AR_RESPAWN = { gg: 2.5, sn: 4, fr: 3, dm: 2.2 };
-function arMode() { return S && S.cfg && (S.cfg.mode === 'gg' || S.cfg.mode === 'sn' || S.cfg.mode === 'fr' || S.cfg.mode === 'dm') ? S.cfg.mode : null; }
+const AR_RESPAWN = { gg: 2.5, sn: 4, fr: 3, dm: 2.2, td: 3 };
+function arMode() { return S && S.cfg && (S.cfg.mode === 'gg' || S.cfg.mode === 'sn' || S.cfg.mode === 'fr' || S.cfg.mode === 'dm' || S.cfg.mode === 'td') ? S.cfg.mode : null; }
 function arOn() { return !!arMode(); }
-const AR_NAMES = { gg: 'SİLAH YARIŞI', sn: 'SÜPERNOVA', fr: 'SERBEST', dm: 'DEATHMATCH' };
+const AR_NAMES = { gg: 'SİLAH YARIŞI', sn: 'SÜPERNOVA', fr: 'SERBEST', dm: 'DEATHMATCH', td: 'TAKIM DEATHMATCH' };
 /* SÜPERNOVA bölge adayları: iki bölge merkezi, harita ortası ve aralarındaki noktalar */
 function snSpots() {
   if (MAPDATA._snSpots) return MAPDATA._snSpots;
@@ -56,6 +57,7 @@ function arSetup() {
   }
   if (m === 'sn') snMoveZone(true);
   if (m === 'fr') frSetup();
+  if (m === 'td') tdSetup(); // öldürme sınırı takım boyutuna göre (03l)
   if (m === 'dm') dmSetup(); // herkes kendi takımı, dağınık başlangıç (03h)
 }
 function snMoveZone(first) {
@@ -92,6 +94,7 @@ function arOnKill(t, att, src) {
   t.respawnAt = S.time + AR_RESPAWN[m];
   if (m === 'fr') { t.pill = ''; modEvent({ e: 'kill', a: att ? att.id : null, v: t.id }); }
   if (m === 'dm') { dmOnKill(t, att); return; } // öldürme sınırı (03h)
+  if (m === 'td') { tdOnKill(t, att); return; } // takım puanı (03l)
   if (m !== 'gg' || S.phase !== 'live') return;
   if (src === 'sword' && t.ggL > 0 && att && att.team !== t.team) { t.ggL--; emit({ k: 'msg', small: t.name + ' kılıçla bir seviye geri düştü' }); }
   if (!att || att === t || att.team === t.team) return;
@@ -115,7 +118,7 @@ function arFinish(team, why) {
 /* skor tablosu: sn = puanlar; gg = takımın en yüksek silah seviyesi (1..8) */
 function arScores() {
   const A = S.arena;
-  if (A.m === 'sn') return [Math.floor(A.sc[0]), Math.floor(A.sc[1])];
+  if (A.m === 'sn' || A.m === 'td') return [Math.floor(A.sc[0]), Math.floor(A.sc[1])];
   if (A.m === 'dm') { const r = dmRank(); return [r[0] ? r[0].kills : 0, r[1] ? r[1].kills : 0]; } // lider ve ikinci
   if (A.m === 'fr') return [0, 1].map(t => S.players.filter(p => p.team === t).reduce((a, p) => a + p.kills, 0));
   const best = t => Math.max(0, ...S.players.filter(p => p.team === t).map(p => ggLv(p) + 1));
@@ -217,7 +220,7 @@ function arTopBar(me) {
     UIS.topR = cx + Math.max(90, tw / 2); UIS.topB = y + 72; // öldürme akışı bunun altına iner (07c)
     return;
   }
-  const sc = A.m === 'sn' ? [Math.floor(A.sc[0]), Math.floor(A.sc[1])] : arScores();
+  const sc = arScores(), bar = A.m === 'sn' ? SN_WIN : A.m === 'td' ? A.kl || 60 : 0;
   panel(cx - 70, y, 140, 48, 0.9);
   txt(S.phase === 'end' || S.phase === 'over' ? '—' : fmtTime(S.phaseT), cx, y + 21, 26, PAL.white, 'center');
   txt(S.phase === 'buy' ? 'HAZIRLAN' : AR_NAMES[A.m], cx, y + 40, 11, S.phase === 'buy' ? PAL.gold : PAL.dim, 'center');
@@ -225,8 +228,8 @@ function arTopBar(me) {
   for (const [team, dir, col] of [[mt, -1, TC.a], [et, 1, TC.e]]) {
     const x0 = dir < 0 ? cx - 76 - bw : cx + 76;
     ctx.fillStyle = 'rgba(10,14,20,0.8)'; ctx.fillRect(x0, y, bw, 48);
-    if (A.m === 'sn') {
-      const f = clamp(sc[team] / SN_WIN, 0, 1); ctx.fillStyle = col; ctx.globalAlpha = 0.85;
+    if (bar) {
+      const f = clamp(sc[team] / bar, 0, 1); ctx.fillStyle = col; ctx.globalAlpha = 0.85;
       if (dir < 0) ctx.fillRect(x0 + bw * (1 - f), y + 40, bw * f, 8); else ctx.fillRect(x0, y + 40, bw * f, 8);
       ctx.globalAlpha = 1;
       txt(String(sc[team]), dir < 0 ? x0 + bw - 12 : x0 + 12, y + 20, 26, col, dir < 0 ? 'right' : 'left');
@@ -241,6 +244,7 @@ function arTopBar(me) {
   let info = '';
   if (A.m === 'sn' && A.z) info = (A.own === -1 ? 'BÖLGE BOŞ' : A.own === 2 ? 'BÖLGE ÇEKİŞMELİ' : A.own === mt ? 'BÖLGE SİZDE' : 'BÖLGE RAKİPTE') + ' · yer değişimine ' + Math.max(0, Math.ceil(A.zt)) + ' sn';
   else if (A.m === 'gg' && me) { const l = ggLv(me), w = GG_ORDER[l], nx = GG_ORDER[l + 1]; info = 'SİLAH ' + (l + 1) + '/' + GG_ORDER.length + ': ' + WEAPONS[w].name + (nx ? '  →  ' + WEAPONS[nx].name : '  ·  KILIÇLA ÖLDÜR VE KAZAN'); }
+  else if (A.m === 'td') info = 'İLK ' + (A.kl || 60) + ' ÖLDÜRME KAZANIR';
   UIS.topR = cx + 76 + bw; UIS.topB = info ? y + 76 : y + 50; // öldürme akışı bunun altına iner (07c)
   if (info) { ctx.font = 'bold 12px ' + FONT; const tw = ctx.measureText(tl(info)).width + 24; panel(cx - tw / 2, y + 54, tw, 20, 0.8); txt(info, cx, y + 64, 12, A.m === 'sn' ? snColCss(me) : PAL.gold, 'center'); }
 }

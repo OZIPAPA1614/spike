@@ -50,7 +50,7 @@ function hostSpecSet(id, on) {
     c._spec = true;
   } else {
     const s = L.specs.find(q => q.id === id); if (!s) return;
-    if (L.players.length >= 10) { netSend(c, { t: 'lnote', m: 'Oda dolu (10/10).' }); return; }
+    if (L.players.length >= lobbyMax()) { netSend(c, { t: 'lnote', m: 'Oda dolu (' + lobbyMax() + '/' + lobbyMax() + ').' }); return; }
     L.specs = L.specs.filter(q => q !== s);
     const t0 = L.players.filter(p => p.team === 0).length, t1 = L.players.filter(p => p.team === 1).length;
     L.players.push({ id, name: s.name, team: t0 < t1 ? 0 : 1, bot: false, uid: s.uid, cos: s.cos });

@@ -407,6 +407,9 @@ button.pub:hover:not(:disabled){background:rgba(30,227,207,.12);border-color:var
 .rjinf button.rjx.warn{border-color:var(--enemy);color:#fff;background:var(--enemy)}
 .rjrk{font-size:11px;letter-spacing:.05em;color:#ffe27a;line-height:1.35}
 body.rjon #scr-menu .tagline{display:none}
+.tuban{display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid rgba(245,196,81,.6);background:linear-gradient(90deg,rgba(245,196,81,.2),rgba(245,196,81,.05));font-size:13px;letter-spacing:.03em;line-height:1.3} .tuban.hidden{display:none} .tuban span{flex:1}
+.menu-col .tuban button{width:auto;margin:0;padding:9px 14px;font-size:12px;letter-spacing:.12em} .menu-col .tuban #tuNo{padding:9px 11px}
+#tuOv{z-index:23} #tuOv .panel{width:min(440px,94vw);text-align:center} #tuOv .panel:before{background:var(--gold)} #tuOv button{margin-top:8px}
 #rjOv{background:rgba(4,7,11,.72)} /* duraklatma menüsü (DOM'da sonra) üstte kalır */
 .rjpanel{width:min(460px,92vw);text-align:center}
 .rjpanel h2{color:var(--enemy2);margin-bottom:4px}
@@ -424,6 +427,7 @@ body.rjon #scr-menu .tagline{display:none}
 #rjOv .row-btn button{flex:0 1 220px}
 @media (max-height:500px){.rjpanel{padding:12px 18px}.rjpanel h2{font-size:20px}.rjspin{margin:0 0 6px}.rjst{font-size:14px;margin-bottom:6px}.rjpanel .note{margin-top:4px;font-size:11px}
  .menu-col .rjban{padding:6px 10px;gap:4px}.menu-col .rjban button.rjgo{padding:8px 14px;font-size:15px}.rjrk{font-size:10px}
+ body.tuon #gemBar,body.tuon #scr-menu .tagline{display:none} .tuban{padding:4px 8px;font-size:12px} .menu-col .tuban button{padding:8px 12px}
  body.rjon #gemBar{display:none} body.rjon .menu-col button.big:not(.rjgo){padding-top:9px;padding-bottom:9px}} /* bant varken menü sığsın: gems sayacı gizli (mağazada görünür) */
 @media (pointer:coarse){.menu-col .rjinf button.rjx{min-height:36px;padding:6px 12px} /* ✕ VAZGEÇ: parmakla rahat basılsın */
  .pgpanel .st-tabs button,.chip,.msb button,#emoteBox .cbtabs button{min-height:38px}} /* dokunmatik: İLERLEME sekmeleri, süzgeçler, görev düğmeleri, TELSİZ / EMOTE sekmeleri */
@@ -645,6 +649,15 @@ body.pk #tbQ,body.pk #tbE,body.pk #tbX,body.pk #tbBuy,body.pk #tbScope,body.pk #
   #admOv h4{margin:6px 0 5px} .admrow{margin:4px 0} .admrow input{padding:7px 10px;font-size:14px} .admrow button,.admgrid button{padding:8px 6px;font-size:12px}
   .admgrid{gap:6px} #admOv .note{min-height:14px;margin-top:2px;font-size:11px} #admOv .row-btn{margin-top:8px} #admOv .row-btn button{padding:9px}}
 #admOv{z-index:24}
+#sfOv{z-index:47} #sfOv .panel{width:min(420px,94vw);max-height:94vh;overflow:auto} #sfT{overflow-wrap:anywhere}
+#sfB button{margin-top:8px;padding:12px;font-size:14px} #sfB button.on{border-color:var(--gold);color:var(--gold)} #sfB button.bad{border-color:rgba(255,70,85,.6);color:#ff8a94}
+#sfB .sfrow{display:flex;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid rgba(236,232,225,.08);font-size:15px} #sfB .sfrow span{flex:1;overflow-wrap:anywhere} #sfB .sfrow button{width:auto;margin:0;padding:8px 12px;font-size:12px}
+.slot .sfdot{width:auto;margin:0;padding:0 9px 3px;font-size:16px;line-height:20px;letter-spacing:.08em;background:none;border:1px solid rgba(236,232,225,.25);color:var(--dim);cursor:pointer;flex:none} .slot .sfdot:hover{color:var(--teal);border-color:var(--teal)} .slot .sfdot.on{color:var(--gold);border-color:var(--gold)}
+body.touch .slot .sfdot{padding:4px 13px 7px}
+#pause .pmpl button{border-color:rgba(236,232,225,.25);color:var(--white);overflow:hidden;text-overflow:ellipsis;white-space:nowrap} #pause .pmpl button.on{border-color:var(--gold);color:var(--gold)}
+.setrow button.sfblk{width:auto;margin:0;padding:8px 14px;font-size:12px}
+.admrep .ar{border-left:3px solid var(--red);background:rgba(255,255,255,.04);padding:8px 10px;margin-top:6px;font-size:13px;display:flex;gap:10px;align-items:flex-start} .admrep .ar>div{flex:1;overflow-wrap:anywhere} .admrep .ar small{display:block;color:var(--dim);margin-top:2px} .admrep .ar pre{white-space:pre-wrap;margin:4px 0 0;font:12px/1.4 inherit;color:#ffe7a3} .admrep .ar button{width:auto;margin:0;padding:6px 10px;font-size:11px}
+@media (max-height:440px){#sfOv .panel{padding:12px 18px} #sfOv h2{font-size:18px;margin-bottom:0} #sfOv .sub{font-size:11px;margin-bottom:2px} #sfB.two{display:grid;grid-template-columns:1fr 1fr;gap:0 8px} #sfB button{padding:10px 6px;font-size:12px;margin-top:7px} #sfOv .row-btn{margin-top:8px}}
 #frOv{z-index:22}
 #frOv .panel{width:min(860px,96vw);max-height:92vh;overflow:auto}
 #frOv .panel:before{background:var(--gold)}
@@ -719,7 +732,7 @@ button.adm{border-color:var(--gold)!important;color:var(--gold)!important}
 .help td:first-child{color:var(--gold);font-weight:800;width:170px;letter-spacing:.08em}
 .help h3{letter-spacing:.2em;font-size:14px;color:var(--teal);margin-top:6px}
 .help p{color:#c9c5bd;font-size:14px;line-height:1.5;margin:6px 0}
-@media (max-width:1100px){.selbody{grid-template-columns:1fr;overflow:auto}#selGrid{grid-template-columns:repeat(5,1fr)}.cat .row{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:1100px){.selbody{grid-template-columns:1fr;overflow:auto}#selGrid{grid-template-columns:repeat(5,1fr)}.cat .row{grid-template-columns:repeat(3,1fr)}}
 @media (max-height:560px){
  .screen{align-items:flex-start;overflow-y:auto;padding-top:12px;padding-bottom:12px}
  #scr-menu,#scr-play{padding-left:5vw}.menu-col{gap:7px}.menu-col button{padding:10px 16px}
@@ -833,10 +846,11 @@ button.mvc.top .mvn{color:var(--teal)}
       <div class="rjinf"><span id="rjInfo" data-noi18n></span><button id="rjForget" class="ghost rjx">✕ VAZGEÇ</button></div>
       <div id="rjRk" class="rjrk hidden">🏆 Dereceli maç devam ediyor olabilir: GERİ DÖN — dönmezsen yenilgi sayılır</div>
     </div>
+    <div id="tuBan" class="tuban hidden"><span>İlk kez mi oynuyorsun? 3 dakikalık eğitimle başla.</span><button id="tuGo" class="primary">BAŞLA</button><button id="tuNo" class="ghost" aria-label="Kapat">✕</button></div>
     <button id="btnPlay" class="primary big">OYNA</button>
     <div class="mrow"><button id="btnStore" class="store big">💎 MAĞAZA</button><button id="btnProf" class="big prof">👤 PROFİL</button></div>
     <button id="btnProg" class="big prog" title="Seviye, görevler, battle pass, başarımlar, istatistik"><span class="lvb" id="pgMLv">1</span><span class="pgt">⭐ İLERLEME</span><i id="pgMN" class="pgn hidden">0</i></button>
-    <button id="btnSettings" class="big">AYARLAR</button>
+    <div class="mrow"><button id="btnTut" class="big tut">🎓 EĞİTİM</button><button id="btnSettings" class="big">AYARLAR</button></div>
     <button id="btnAdmin" class="big adm hidden">🛡 ADMİN</button>
   </div>
   <div class="brand"><svg class="logoSvg" viewBox="0 0 640 230" role="img" aria-label="NOVA"><use href="#novaLogo" width="640" height="230"/></svg><div class="sub2">3D TAKTİK FPS</div></div>
@@ -864,7 +878,7 @@ button.mvc.top .mvn{color:var(--teal)}
     <h2>TEK OYUNCULU</h2>
     <div class="sub" id="spSub">Botlara karşı tam maç · 20 raunt · 10. rauntten sonra taraf değişir</div>
     <div class="grid2">
-      <div style="grid-column:1/3"><label>OYUN MODU</label><select id="spMode"><option value="bomb">KLASİK · 5v5 taktik bomba maçı</option><option value="gg">SİLAH YARIŞI · her öldürmede yeni silah</option><option value="sn">SÜPERNOVA · bölgeyi tut, puan topla</option><option value="dm">DEATHMATCH · herkes herkese karşı, 30 öldürme</option><option value="fr">SERBEST · görev yok: dolaş, NPC çıkar, pill kullan</option><option value="pk">PARKUR · kılıçla engel yarışı (5 parkur)</option><option value="tr">ATIŞ POLİGONU · hedeflere ateş et, antrenman</option></select></div>
+      <div style="grid-column:1/3"><label>OYUN MODU</label><select id="spMode"><option value="bomb">KLASİK · 5v5 taktik bomba maçı</option><option value="w2">2'YE 2 · tek bölge, 12 raunt</option><option value="kb">KISA BOMBA · 4 raunt kazanan, herkese aynı silah</option><option value="td">TAKIM DEATHMATCH · iki takım, yeniden doğmalı</option><option value="gg">SİLAH YARIŞI · her öldürmede yeni silah</option><option value="sn">SÜPERNOVA · bölgeyi tut, puan topla</option><option value="dm">DEATHMATCH · herkes herkese karşı, 30 öldürme</option><option value="fr">SERBEST · görev yok: dolaş, NPC çıkar, pill kullan</option><option value="pk">PARKUR · kılıçla engel yarışı (5 parkur)</option><option value="tr">ATIŞ POLİGONU · hedeflere ateş et, antrenman</option></select></div>
       <div><label id="spSizeL">TAKIM BOYUTU</label><select id="spSize"><option value="1">1v1</option><option value="2">2v2</option><option value="3">3v3</option><option value="4">4v4</option><option value="5" selected>5v5</option></select></div>
       <div><label>BOT ZORLUĞU</label><select id="spDiff"><option value="kolay">Kolay</option><option value="normal" selected>Normal</option><option value="zor">Zor</option></select></div>
       <div id="spSideRow"><label>İLK YARI TARAFI</label><select id="spSide"><option value="atk">Saldıran (Bomba sende)</option><option value="def">Savunan</option></select></div>
@@ -904,7 +918,7 @@ button.mvc.top .mvn{color:var(--teal)}
     <div class="grid2">
       <div><label>TAKIM BOYUTU</label><select id="lbSize"><option value="1">1v1</option><option value="2">2v2</option><option value="3">3v3</option><option value="4">4v4</option><option value="5" selected>5v5</option></select></div>
       <div><label>BOT ZORLUĞU</label><select id="lbDiff"><option value="kolay">Kolay</option><option value="normal" selected>Normal</option><option value="zor">Zor</option></select></div>
-      <div style="grid-column:1/3"><label>OYUN MODU</label><select id="lbMode"><option value="bomb">KLASİK · 5v5 taktik bomba maçı</option><option value="gg">SİLAH YARIŞI · her öldürmede yeni silah</option><option value="sn">SÜPERNOVA · bölgeyi tut, puan topla</option><option value="dm">DEATHMATCH · herkes herkese karşı, 30 öldürme</option><option value="fr">SERBEST · görev yok: dolaş, NPC çıkar, pill kullan</option><option value="pk">PARKUR · kılıçla engel yarışı (5 parkur)</option></select></div>
+      <div style="grid-column:1/3"><label>OYUN MODU</label><select id="lbMode"><option value="bomb">KLASİK · 5v5 taktik bomba maçı</option><option value="w2">2'YE 2 · tek bölge, 12 raunt</option><option value="kb">KISA BOMBA · 4 raunt kazanan, herkese aynı silah</option><option value="td">TAKIM DEATHMATCH · iki takım, yeniden doğmalı</option><option value="gg">SİLAH YARIŞI · her öldürmede yeni silah</option><option value="sn">SÜPERNOVA · bölgeyi tut, puan topla</option><option value="dm">DEATHMATCH · herkes herkese karşı, 30 öldürme</option><option value="fr">SERBEST · görev yok: dolaş, NPC çıkar, pill kullan</option><option value="pk">PARKUR · kılıçla engel yarışı (5 parkur)</option></select></div>
       <div style="grid-column:1/3" id="lbMapRow"><label>HARİTA</label><select id="lbMap"></select></div>
       <div style="grid-column:1/3" id="lbRoundsRow"><label>RAUNT SAYISI</label><select id="lbRounds"><option value="6">6 raunt (3 + 3)</option><option value="10">10 raunt (5 + 5)</option><option value="12">12 raunt (6 + 6)</option><option value="16">16 raunt (8 + 8)</option><option value="20" selected>20 raunt (10 + 10)</option><option value="24">24 raunt (12 + 12)</option><option value="30">30 raunt (15 + 15)</option></select></div>
       <div style="grid-column:1/3" id="lbVote" class="hidden"><div class="mvh">HARİTA OYLAMASI · bir karta dokunarak oy ver — en çok oy alan harita oynanır</div><div id="lbVoteG" class="mvg"></div></div>
@@ -960,7 +974,7 @@ button.mvc.top .mvn{color:var(--teal)}
       <tr><td>SHIFT (basılı)</td><td>Yürü — sessiz ve daha isabetli</td></tr>
       <tr><td>C (basılı)</td><td>Eğil — daha küçük hedef, daha isabetli, sessiz ama yavaş; alçak siperlerin arkasına saklan</td></tr>
       <tr><td>BOŞLUK</td><td>Zıpla (havadayken isabet çok düşer) · Ölüyken izlenen takım arkadaşını değiştir</td></tr>
-      <tr><td>FARE</td><td>Bakış (ekrana tıklayınca fare kilitlenir) · Sol tık: ateş · Sağ tık: Atmaca dürbünü</td></tr>
+      <tr><td>FARE</td><td>Bakış (ekrana tıklayınca fare kilitlenir) · Sol tık: ateş · Sağ tık: Atmaca / Şahin dürbünü</td></tr>
       <tr><td>Q · E · X</td><td>Yetenekler ve ulti — nişangahın gösterdiği yere/yöne kullanılır</td></tr>
       <tr><td>MOBİL</td><td>Sol yarı: sürükleyerek hareket (az itersen yürür) · Sağ yarı: kaydırarak bakış · ATEŞ'e basılı tutup kaydırınca hem ateş edip hem nişan alırsın · EĞİL düğmesi eğilmeyi açar/kapatır</td></tr>
       <tr><td>F (basılı)</td><td>Bomba kur (saldıran, A/B bölgesinde) · Bomba imha et (savunan) · Reboot istasyonunda takım arkadaşını dirilt</td></tr>
@@ -996,7 +1010,9 @@ button.mvc.top .mvn{color:var(--teal)}
     <h3>SESLİ SOHBET VE YAZILI SOHBET</h3>
     <p>Çok oyunculu odada <b>V</b>'ye basılı tutunca mikrofonun açılır. Sesin mesafeyle azalır, yaklaşık 37 metreden sonra hiç duyulmaz; duvar arkasından boğuk gelir. <b>Doğuş alanındayken</b> seni yalnızca takımın duyar. Ölü oyuncular yalnızca kendi takımıyla konuşur. Konuşanların adı solda mikrofon simgesiyle görünür; TAB tablosunda da mikrofonu olanların yanında simge vardır. Diğer oyuncuları duymak istemezsen <b>AYARLAR → SESLİ SOHBET</b>'ten kapat. Yazılı sohbet için <b>nokta (.)</b> tuşuna bas.</p>
     <h3>DUVARDAN VURUŞ, PİNG, TELSİZ, SPREY</h3>
-    <p>Mermiler <b>ince (tek karoluk) duvarları</b> delip arkadaki rakibi daha az hasarla vurabilir: tüfekler ve Atmaca daha iyi deler, tabanca ve hafif makineli az, kılıç ve Railgun hiç delmez. Kalın duvarlar, TOPRAK'ın taş siperi ve harita sınırı delinmez; öldürme akışında <b>DUVARDAN</b> yazar. <b>Ping</b> (V, orta tık, telefonda PİNG, kolda R3) yalnızca takımına görünür: dünyada duvarların arkasından da görünen elmas, mesafe ve mini haritada işaret. <b>Telsiz</b> (H, telefonda TELSİZ, kolda touchpad) mesajları yalnızca takım sohbetine gider. <b>Profil</b> ekranında oyuncu kartını, unvanını ve spreyini seçersin; kartın ve unvanın lobide, skor tablosunda, maç sonunda ve öldürdüğün rakibin ekranında görünür.</p>
+    <p>Mermiler <b>ince (tek karoluk) duvarları</b> delip arkadaki rakibi daha az hasarla vurabilir: ağır makineli, tüfekler ve nişancı tüfekleri daha iyi deler, tabanca ve hafif makineli az; kılıç, pompalı ve Railgun hiç delmez. Kalın duvarlar, TOPRAK'ın taş siperi ve harita sınırı delinmez; öldürme akışında <b>DUVARDAN</b> yazar. <b>Ping</b> (V, orta tık, telefonda PİNG, kolda R3) yalnızca takımına görünür: dünyada duvarların arkasından da görünen elmas, mesafe ve mini haritada işaret. <b>Telsiz</b> (H, telefonda TELSİZ, kolda touchpad) mesajları yalnızca takım sohbetine gider. <b>Profil</b> ekranında oyuncu kartını, unvanını ve spreyini seçersin; kartın ve unvanın lobide, skor tablosunda, maç sonunda ve öldürdüğün rakibin ekranında görünür.</p>
+    <h3>OYUNCU GÜVENLİĞİ</h3>
+    <p>Lobide bir oyuncunun yanındaki <b>⋯</b> ya da maçta duraklatma menüsündeki <b>OYUNCULAR</b> bölümünden o oyuncunun <b>sesini kapatabilir</b>, <b>yazılarını gizleyebilir</b> (bu oturum için), onu <b>engelleyebilir</b> (kalıcı: sesi, yazısı ve istekleri sana ulaşmaz) ya da <b>şikayet edebilirsin</b> (hile, küfür, oyunu bozma, uygunsuz ad). Sohbetteki küfürler *** olarak görünür; AYARLAR → SOHBET VE GÜVENLİK'ten kapatabilir, engellediklerini oradan görebilirsin.</p>
     <h3>KILLCAM VE İZLEYİCİ</h3>
     <p><b>KILLCAM:</b> ölünce kısa bir süre sonra seni öldürenin <b>gözünden</b> son saniyelerin tekrarı oynar (öldüren atışta ağır çekim, öldürenin kartı ve kalan canı). Herhangi bir tuş, tık, dokunuş ya da kolda ✕ / ○ atlar; AYARLAR → KILLCAM ile kapatılabilir. Parkurda yoktur; yeniden doğmalı modlarda doğuş beklemesine sığacak kadar kısadır. <b>İZLEYİCİ:</b> ODAYA KATIL ekranında <b>İZLEYİCİ OLARAK KATIL</b> ile oyuncu yuvası almadan odaya girilir (en fazla 6, maç başladıktan sonra da). İzleyici oynamaz; iki takımı da izler: <b>E</b> / tık sonraki oyuncu, <b>Q</b> / sağ tık önceki, <b>F</b> serbest kamera (WASD + fare ile uç, BOŞLUK yukarı, SHIFT aşağı). Lobide <b>İZLEYİCİ OL / OYUNCU OL</b> ile geçilir. Maç bitince host <b>LOBİYE DÖN</b> derse herkes aynı odanın lobisine döner.</p>
     <h3>KAMERA ODASI</h3>
@@ -1007,6 +1023,8 @@ button.mvc.top .mvn{color:var(--teal)}
     <p>Ölen oyuncunun <b>reboot kartı</b> yere düşer. Bir takım arkadaşı kartın üstünden geçerek alır ve A ya da B bölgesindeki <b>reboot istasyonuna</b> götürüp <b>F</b>'yi 4 saniye basılı tutar; kartın sahibi istasyonun yanında 100 canla, sadece tabanca ve kılıçla yeniden doğar. Her istasyon kullanıldıktan sonra 15 saniye bekler. Kart taşıyan ölürse kartlar yere düşer.</p>
     <h3>EKONOMİ</h3>
     <p>Başlangıç ¤800 · Öldürme ¤200 · Raunt galibiyeti ¤3000 · Mağlubiyet ¤1900/2400/2900 (seri) · Bomba kurulursa saldıranlara ¤300. Hayatta kalırsan silah ve zırhını korursun.</p>
+    <h3>SİLAHLAR</h3>
+    <p><b>Tabancalar:</b> Serçe (ücretsiz) · Çakal ¤500 (makineli tabanca: çok hızlı, yakın mesafe) · Akrep ¤800 (ağır). <b>Ana silahlar:</b> Arı ¤1600 (hafif makineli) · Boğa ¤1800 (pompalı: 12 saçma, dibindeki rakibi tek atışta indirir, uzakta işe yaramaz) · Kartal ve Baykuş ¤2900 (tüfek / susturuculu) · Ayı ¤3200 (ağır makineli: 100 mermi, duvarları en iyi delen, taşırken yavaşsın) · Şahin ¤3600 (dürbünlü yarı otomatik: gövdeye 2 atış) · Railgun ¤3900 · Atmaca ¤4700 (tek atış keskin nişancı).</p>
     <h3>SAVAŞ</h3>
     <h3>FARKLI AĞLARDAN OYNAMAK</h3>
     <p>Oda kodu PeerJS eşleştirme sunucusu üzerinden bulunur, sonra oyun verisi doğrudan cihazlar arasında akar. Farklı ağlarda (mobil veri, başka ev, okul/iş ağı) doğrudan yol kurulamazsa <b>BAĞLANTI AYARLARI</b>'ndan ücretsiz bir TURN sunucusu ekle (ExpressTURN veya Metered'da ücretsiz hesap açıp verilen adres, kullanıcı adı ve şifreyi gir) ve <b>BAĞLANTIYI TEST ET</b> ile "Aktarma (TURN) ✓" gördüğünden emin ol. Host telefondaysa kodu paylaşırken oyunu arka planda uzun süre bırakmasın.</p>
@@ -1018,7 +1036,8 @@ button.mvc.top .mvn{color:var(--teal)}
     <h3>PARKUR MODU</h3>
     <p>OYNA → TEK OYUNCULU (ya da oda kurarken) <b>OYUN MODU: PARKUR</b>. 5 raunt; her raunt farklı, çok uzun ve ince bir pist. Bitişe ilk varan raundu alır, 5 raunt sonunda en çok raunt alan şampiyon olur. Elinde yalnızca <b>kılıç</b> var: <b>sol tık</b> hızlı darbe, <b>sağ tık</b> güçlü darbe. Kılıç rakibi öldürmez, <b>iter ve yavaşlatır</b> (boşluğa düşürebilirsin) ve <b>barikatları kırar</b>. <b>BOŞLUK</b> ile boşlukların ve blokların üstünden zıpla; mavi <b>pedler</b> seni havaya fırlatır, turuncu oklu <b>şeritler</b> hızlandırır, kırmızı-beyaz <b>dönen çubukların</b> üstünden zıpla. Düşersen son <b>kontrol noktasından</b> devam edersin. Her raunt öncesi pistin üstünden kısa bir kamera uçuşu ve 3-2-1 geri sayım var.</p>
     <h3>SİLAH YARIŞI</h3>
-    <p>OYNA → TEK OYUNCULU (ya da oda kurarken) <b>OYUN MODU: SİLAH YARIŞI</b>. Takımlar tek uzun rauntta savaşır, ölen birkaç saniyede yeniden doğar. Herkes hafif makineliyle başlar; her öldürmede sıradaki silaha geçersin: Arı → Kartal → Baykuş → Atmaca → Railgun → Akrep → Serçe → <b>Kılıç</b>. Kılıçla ilk öldüren oyuncunun takımı kazanır. Kılıçla öldürülen bir seviye geri düşer. Mağaza ve yetenek yoktur; süre dolarsa en yüksek seviyedeki takım kazanır.</p>
+    <p><b>2'YE 2:</b> klasik bomba maçının kısası — takımda 2 kişi, 12 raunt (6 + 6), yalnızca <b>tek bomba bölgesi</b> açık (kapalı olan mini haritada ✕). <b>KISA BOMBA:</b> ilk 4 raunt kazanan takım maçı alır; her raunt <b>herkese aynı rastgele silah</b>, 50 zırh ve dolu yetenekler verilir, mağaza ve ekonomi yoktur, 3. rauntten sonra taraf değişir. <b>TAKIM DEATHMATCH:</b> iki takım, yeniden doğmalı; takımca öldürme sınırına (5'e 5'te 60) ilk ulaşan ya da 8 dakika sonunda önde olan kazanır.</p>
+    <p>OYNA → TEK OYUNCULU (ya da oda kurarken) <b>OYUN MODU: SİLAH YARIŞI</b>. Takımlar tek uzun rauntta savaşır, ölen birkaç saniyede yeniden doğar. Herkes hafif makineliyle başlar; her öldürmede sıradaki silaha geçersin: Arı → Kartal → Baykuş → Ayı → Boğa → Şahin → Atmaca → Railgun → Akrep → Çakal → Serçe → <b>Kılıç</b>. Kılıçla ilk öldüren oyuncunun takımı kazanır. Kılıçla öldürülen bir seviye geri düşer. Mağaza ve yetenek yoktur; süre dolarsa en yüksek seviyedeki takım kazanır.</p>
     <h3>SÜPERNOVA</h3>
     <p><b>OYUN MODU: SÜPERNOVA</b>. Haritada parlayan bir enerji bölgesi vardır ve belirli aralıklarla yer değiştirir (mini haritada ve gökyüzüne uzanan ışık sütununda görünür). Bölgede yalnızca senin takımın varsa saniye başına puan toplarsınız; iki takım da içerdeyse bölge çekişmelidir ve kimse puan almaz. <b>100 puana</b> ilk ulaşan takım kazanır. Herkes Kartal ve Serçe ile doğar, ölünce birkaç saniyede yeniden doğar; mağaza ve yetenek yoktur.</p>
     <h3>DEATHMATCH</h3>
@@ -1075,7 +1094,9 @@ button.mvc.top .mvn{color:var(--teal)}
     <h3>SPEAKER MUSIC, EMOTES, CHAT</h3>
     <p>Music plays from the loudspeakers in the spawns: it starts in the buy phase, keeps playing through the round and stops when the round ends. It fades as you move away and is silent far from the speaker. Press <b>F3</b> (<b>fn+F3</b> on Mac) to switch the camera: first person → behind → in front. Press <b>7</b> to open the emote menu and the number keys shown in it (<b>1–5, 8</b>) to pick (wave, dance, cheer, thumbs up, laugh, GG): your character performs it with an emoji above the head. In an online room, hold <b>V</b> to talk: your voice fades with distance and is cut off at about 37 m; while in a spawn area only your team hears you. Speakers appear on the left with a microphone icon (also on the TAB board). Turn other players' voices off in <b>SETTINGS → VOICE CHAT</b>. Press <b>period (.)</b> to text chat.</p>
     <h3>WALLBANG, PING, RADIO, SPRAY</h3>
-    <p>Bullets can go through <b>thin (one-tile) walls</b> and hit whoever is behind with reduced damage: rifles and the Atmaca penetrate best, pistols and the SMG less, the sword and the Railgun not at all. Thick walls, TERRA's stone wall and the map border stop bullets; the kill feed says <b>WALLBANG</b>. A <b>ping</b> (V, middle click, PING on phones, R3 on a controller) is only shown to your team: a diamond visible through walls with its distance and a minimap marker. <b>Radio</b> messages (H, RADIO on phones, touchpad on a controller) go to team chat only. In the <b>Profile</b> screen you pick your player card, title and spray; your card and title show in the lobby, on the scoreboard, at match end and on the screen of the enemy you kill.</p>
+    <p>Bullets can go through <b>thin (one-tile) walls</b> and hit whoever is behind with reduced damage: the machine gun, rifles and snipers penetrate best, pistols and the SMG less; the sword, the shotgun and the Railgun not at all. Thick walls, TERRA's stone wall and the map border stop bullets; the kill feed says <b>WALLBANG</b>. A <b>ping</b> (V, middle click, PING on phones, R3 on a controller) is only shown to your team: a diamond visible through walls with its distance and a minimap marker. <b>Radio</b> messages (H, RADIO on phones, touchpad on a controller) go to team chat only. In the <b>Profile</b> screen you pick your player card, title and spray; your card and title show in the lobby, on the scoreboard, at match end and on the screen of the enemy you kill.</p>
+    <h3>PLAYER SAFETY</h3>
+    <p>With the <b>⋯</b> next to a player in the lobby or the <b>PLAYERS</b> section of the in-match menu you can <b>mute</b> a player's voice, <b>hide</b> their messages (for this session), <b>block</b> them (permanent: their voice, messages and requests never reach you) or <b>report</b> them (cheating, abuse, griefing, inappropriate name). Swear words in chat are shown as ***; you can turn this off and see your blocked players in SETTINGS → CHAT &amp; SAFETY.</p>
     <h3>KILLCAM AND SPECTATORS</h3>
     <p><b>KILLCAM:</b> shortly after you die, a replay of the last seconds plays from your <b>killer's view</b> (slow motion on the killing shot, the killer's card and remaining HP). Any key, click, tap or ✕ / ○ on a controller skips it; turn it off in SETTINGS → KILLCAM. Not in parkour; in respawn modes it is short enough to fit the respawn wait. <b>SPECTATOR:</b> on the JOIN ROOM screen, <b>JOIN AS SPECTATOR</b> enters the room without taking a player slot (up to 6, even after the match has started). Spectators do not play; they watch both teams: <b>E</b> / click next player, <b>Q</b> / right click previous, <b>F</b> free camera (fly with WASD + mouse, SPACE up, SHIFT down). In the lobby switch with <b>BECOME A SPECTATOR / BECOME A PLAYER</b>. When the match ends and the host picks <b>BACK TO LOBBY</b>, everyone returns to the same room's lobby.</p>
     <h3>CAMERA ROOM</h3>
@@ -1086,10 +1107,13 @@ button.mvc.top .mvn{color:var(--teal)}
     <p>A dead player's <b>reboot card</b> drops. A teammate picks it up, carries it to the <b>reboot station</b> at A or B and holds <b>F</b> for 4 s; the owner respawns next to it with 100 HP, a pistol and the sword. Each station then cools down for 15 s.</p>
     <h3>ECONOMY</h3>
     <p>Start ¤800 · Kill ¤200 · Round win ¤3000 · Loss ¤1900/2400/2900 (streak) · Attackers get ¤300 if the bomb was planted. Survive to keep your weapon and armor.</p>
+    <h3>WEAPONS</h3>
+    <p><b>Pistols:</b> Serçe (free) · Çakal ¤500 (machine pistol: very fast, close range) · Akrep ¤800 (heavy). <b>Primaries:</b> Arı ¤1600 (SMG) · Boğa ¤1800 (shotgun: 12 pellets, one shot up close, useless at range) · Kartal and Baykuş ¤2900 (rifle / silenced) · Ayı ¤3200 (machine gun: 100 rounds, best wall penetration, slows you down) · Şahin ¤3600 (scoped semi-auto: 2 body shots) · Railgun ¤3900 · Atmaca ¤4700 (one-shot sniper).</p>
     <h3>PARKOUR MODE</h3>
     <p>PLAY → SINGLE PLAYER (or when hosting a room) <b>GAME MODE: PARKOUR</b>. 5 rounds; each round is a different, very long and narrow course. First to the finish wins the round; whoever wins the most rounds after 5 is the champion. You only have a <b>sword</b>: <b>left click</b> quick hit, <b>right click</b> heavy hit. The sword doesn't kill — it <b>pushes and slows</b> rivals (you can knock them into the void) and <b>breaks barricades</b>. <b>SPACE</b> jumps over gaps and blocks; blue <b>pads</b> launch you, orange arrow <b>strips</b> speed you up, jump over the red-white <b>sweepers</b>. If you fall you continue from the last <b>checkpoint</b>. Before each round there is a short fly-over of the course and a 3-2-1 countdown.</p>
     <h3>GUN GAME</h3>
-    <p>PLAY → SINGLE PLAYER (or when hosting a room) <b>GAME MODE: GUN GAME</b>. Teams fight in one long round and players respawn after a few seconds. Everyone starts with the SMG and moves to the next weapon with every kill: Arı → Kartal → Baykuş → Atmaca → Railgun → Akrep → Serçe → <b>Sword</b>. The first player to get a sword kill wins for their team. Getting killed by a sword drops you a level. No store and no abilities; if time runs out, the team with the highest level wins.</p>
+    <p><b>2V2:</b> a short classic bomb match — 2 players per team, 12 rounds (6 + 6), only <b>one bomb site</b> is open (the closed one is marked ✕ on the minimap). <b>SPIKE SPRINT:</b> the first team to win 4 rounds takes the match; every round <b>everyone gets the same random weapon</b>, 50 armor and full abilities, there is no store or economy, sides swap after round 3. <b>TEAM DEATHMATCH:</b> two teams with respawns; the first team to the kill limit (60 in 5v5), or the leader after 8 minutes, wins.</p>
+    <p>PLAY → SINGLE PLAYER (or when hosting a room) <b>GAME MODE: GUN GAME</b>. Teams fight in one long round and players respawn after a few seconds. Everyone starts with the SMG and moves to the next weapon with every kill: Arı → Kartal → Baykuş → Ayı → Boğa → Şahin → Atmaca → Railgun → Akrep → Çakal → Serçe → <b>Sword</b>. The first player to get a sword kill wins for their team. Getting killed by a sword drops you a level. No store and no abilities; if time runs out, the team with the highest level wins.</p>
     <h3>SUPERNOVA</h3>
     <p><b>GAME MODE: SUPERNOVA</b>. A glowing energy zone sits somewhere on the map and moves every so often (shown on the minimap and by a beam of light into the sky). If only your team is inside, you score points every second; if both teams are inside, the zone is contested and nobody scores. The first team to <b>100 points</b> wins. Everyone spawns with Kartal and Serçe and respawns after a few seconds; no store and no abilities.</p>
     <h3>DEATHMATCH</h3>
@@ -1150,7 +1174,9 @@ button.mvc.top .mvn{color:var(--teal)}
       <div id="pmNote" class="quitsub"></div>
       <div id="pmKick" class="hidden"><div class="pmlbl">OYUNCU ATMA OYLAMASI</div><div id="pmKickL" class="pmkick"></div></div>
     </div>
+    <div id="pmPl" class="pmrules hidden"><div class="pmlbl">OYUNCULAR</div><div id="pmPlL" class="pmkick pmpl" data-noi18n></div></div>
     <div class="sens">HASSASİYET <input type="range" id="sensR" min="0.2" max="3" step="0.05" value="1"><span id="sensV">1.00</span></div>
+    <button id="btnTuSkip" class="hidden">BU ADIMI ATLA</button>
     <button id="btnPauseSet">AYARLAR</button>
     <button id="btnPauseCam">KAMERA</button>
     <button id="btnPauseAdm" class="adm hidden">🛡 ADMİN PANELİ</button>
@@ -1295,7 +1321,33 @@ button.mvc.top .mvn{color:var(--teal)}
     </div>
     <div id="admGameMsg" class="note"></div>
     </div>
+    <div id="admRepSec">
+    <h4>ŞİKAYETLER</h4>
+    <div class="admrow"><button id="admRepGo">LİSTELE</button></div>
+    <div id="admRepMsg" class="note"></div>
+    <div id="admRepL" class="admrep" data-noi18n></div>
+    </div>
     <div class="row-btn"><button id="admClose" class="primary">KAPAT <span class="kh">ESC</span></button></div>
+  </div>
+</div>
+
+<div id="tuOv" class="overlay hidden">
+  <div class="panel">
+    <h2>🎓 EĞİTİM TAMAMLANDI</h2>
+    <div class="sub">Hareket, ateş, satın alma, yetenek ve bomba: hepsini öğrendin. Sırada ne var?</div>
+    <button id="tuGoSp" class="primary">BOTLARA KARŞI OYNA</button>
+    <button id="tuGoTr">ATIŞ POLİGONU</button>
+    <button id="tuGoMenu" class="ghost">ANA MENÜ</button>
+    <div class="note">Daha fazlası: AYARLAR → KONTROLLER &amp; KURALLAR</div>
+  </div>
+</div>
+
+<div id="sfOv" class="overlay hidden">
+  <div class="panel">
+    <h2 id="sfT">OYUNCU</h2>
+    <div class="sub" id="sfS"></div>
+    <div id="sfB"></div>
+    <div class="row-btn"><button id="sfX" class="ghost">KAPAT</button></div>
   </div>
 </div>
 
@@ -1335,6 +1387,10 @@ button.mvc.top .mvn{color:var(--teal)}
     <h4>SESLİ SOHBET</h4>
     <div class="setrow"><span>DİĞER OYUNCULARI DUY</span><button id="stVc" class="tog">AÇIK</button><input type="range" id="vcR" min="0" max="1" step="0.05" value="1"><b id="vcRV">100%</b></div>
     <div class="note">Konuşmak için BAS-KONUŞ tuşuna (V) basılı tut; kısa dokunursan mikrofon açık kalır, tekrar dokununca kapanır. Uzaklaştıkça sesin azalır ve belli bir mesafeden sonra duyulmaz. Doğuş alanındayken seni yalnızca takımın duyar. Sohbet için ENTER tuşu.</div>
+    <h4>SOHBET VE GÜVENLİK</h4>
+    <div class="setrow"><span>KÜFÜR FİLTRESİ</span><button id="stPf" class="tog">AÇIK</button></div>
+    <div class="setrow"><span>ENGELLENEN OYUNCULAR</span><button id="stBlk" class="ghost sfblk">LİSTE</button></div>
+    <div class="note">Küfür filtresi sohbetteki küfürleri *** olarak gösterir. Oyuncuları lobide adının yanındaki ⋯ ile ya da maçta menüdeki OYUNCULAR bölümünden sessize alabilir, engelleyebilir ve şikayet edebilirsin.</div>
     <h4>GÖRÜNTÜ</h4>
     <div class="setrow"><span>KALİTE</span><div class="seg" id="stGfx"><button data-v="low">DÜŞÜK</button><button data-v="mid">ORTA</button><button data-v="high">YÜKSEK</button></div></div>
     <div class="note">Düşük: daha akıcı (düşük çözünürlük, dekor yok) · Yüksek: en net görüntü</div>

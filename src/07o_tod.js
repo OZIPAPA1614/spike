@@ -13,7 +13,7 @@ const TOD = { th: null, day: null, nt: null, night: false, sunVis: 0, glare: nul
 /* host: maçın zamanı (cfg.tod verilmişse o) */
 function todRoll(cfg) {
   if (cfg.tod === 1 || cfg.tod === 2) return cfg.tod;
-  if (cfg.mode === 'pk' || cfg.mode === 'tr') return 1;
+  if (cfg.mode === 'pk' || cfg.mode === 'tr' || cfg.mode === 'tu') return 1;
   const m = MAPS[cfg.map | 0] || MAPS[0];
   if (m && m.theme && m.theme.alwaysNight) return 2;
   return Math.random() < TOD_NIGHT_P ? 2 : 1;

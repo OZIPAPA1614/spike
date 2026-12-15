@@ -13,7 +13,7 @@
    · BÖLGE (6a, 02o): kayıtta rg (host'un bölgesi). Hızlı katılma önce kendi / komşu bölgedeki odaları sıralar, en iyi 3 adayın
      gecikmesini ölçer (pubProbe) ve en düşük gecikmeli odaya girer (eşit sayılırsa kalabalık olan); ölçülemeyenler sonra denenir.
    ===================================================================== */
-const GAME_VER = 16; // 15: yeniden katılma + bölge / gecikme (6a) · 16: host göçü (6b)
+const GAME_VER = 17; // 15: yeniden katılma + bölge / gecikme (6a) · 16: host göçü (6b) · 17: yeni silahlar
 const PUB = {
   on: false, code: null, timer: null, autoTimer: null, skew: 0, skewOk: false, searching: false, cancelled: false, rk: false,
   async req(method, path, body, keep) {
@@ -50,7 +50,7 @@ const PUB = {
     if (!this.on || NET.mode !== 'host' || !NET.code || !NET.lobby) return;
     if (this.code !== NET.code) { if (this.code) this.req('DELETE', 'pub/' + this.code).catch(() => { }); this.code = NET.code; }
     const L = NET.lobby, hostP = L.players.find(p => p.id === hostId());
-    this.req('PUT', 'pub/' + NET.code, { n: String(hostP ? hostP.name : 'Oda').slice(0, 16), p: this.humans(), mx: 10, g: L.inGame || NET.sel ? 1 : 0, m: L.cfg.map, rk: L.cfg.rk && modeOf(L.cfg.mode) === 'bomb' ? 1 : 0, rg: rgMine(), h: NET.peer && NET.peer.id ? String(NET.peer.id) : '', ts: { '.sv': 'timestamp' }, v: GAME_VER }).catch(() => { }); // h: host'un eş kimliği (göçten sonra oda kodundan farklı, 06g)
+    this.req('PUT', 'pub/' + NET.code, { n: String(hostP ? hostP.name : 'Oda').slice(0, 16), p: this.humans(), mx: lobbyMax(), mo: modeOf(L.cfg.mode), g: L.inGame || NET.sel ? 1 : 0, m: L.cfg.map, rk: L.cfg.rk && modeOf(L.cfg.mode) === 'bomb' ? 1 : 0, rg: rgMine(), h: NET.peer && NET.peer.id ? String(NET.peer.id) : '', ts: { '.sv': 'timestamp' }, v: GAME_VER }).catch(() => { }); // h: host'un eş kimliği (göçten sonra oda kodundan farklı, 06g)
   },
   /* lobide yeterli kişi olunca maçı kendiliğinden başlat */
   autoTick() {
@@ -58,7 +58,7 @@ const PUB = {
     if (!this.on || NET.mode !== 'host' || !L || L.inGame || NET.sel) return;
     const n = this.humans();
     if (n < 2) { if (L.autoAt) { L.autoAt = 0; broadcastLobby(); } return; }
-    const want = n >= 10 ? 3000 : 25000, now = Date.now();
+    const want = n >= lobbyMax() ? 3000 : 25000, now = Date.now();
     if (!L.autoAt || L.autoAt - now > want) { L.autoAt = now + want; broadcastLobby(); }
     if (now >= L.autoAt) { L.autoAt = 0; this.beat(); selStart(L.players.filter(p => !p.bot), L.cfg); }
   },
@@ -71,7 +71,7 @@ const PUB = {
       const age = now - (r.ts || 0);
       if (age > 120000) { this.req('DELETE', 'pub/' + code).catch(() => { }); continue; }  // terk edilmiş kaydı temizle
       if (age > 30000 || r.v !== GAME_VER) continue;
-      out.push({ code, n: String(r.n || 'Oda'), p: r.p | 0, mx: r.mx | 0 || 10, g: !!r.g, m: r.m, rk: !!r.rk, rg: RG_NAME[r.rg] ? r.rg : '', h: typeof r.h === 'string' ? r.h.slice(0, 64) : '' });
+      out.push({ code, n: String(r.n || 'Oda'), p: r.p | 0, mx: r.mx | 0 || 10, g: !!r.g, m: r.m, rk: !!r.rk, mo: MODE_NAMES[r.mo] ? r.mo : 'bomb', rg: RG_NAME[r.rg] ? r.rg : '', h: typeof r.h === 'string' ? r.h.slice(0, 64) : '' });
     }
     return out;
   },

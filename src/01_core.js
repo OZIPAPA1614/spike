@@ -19,7 +19,10 @@ const PLANT_TIME = 4, DEFUSE_TIME = 7, MAX_CREDITS = 9000;
 let MATCH_ROUNDS = 20, HALF_ROUNDS = 10; // maç 20 raunt sürer, 10. rauntten sonra taraflar değişir
 /* raunt sayısı lobiden / tek oyunculu ayardan seçilir (klasik mod): yarıda taraf değişir, beraberlikte uzatma */
 const ROUND_OPTS = [6, 10, 12, 16, 20, 24, 30];
-function setMatchRounds(cfg) { const r = +(cfg && cfg.rounds); MATCH_ROUNDS = ROUND_OPTS.includes(r) ? r : 20; HALF_ROUNDS = MATCH_ROUNDS / 2; }
+function setMatchRounds(cfg) {
+  const r = +(cfg && cfg.rounds), m = cfg && cfg.mode;
+  MATCH_ROUNDS = m === 'kb' ? KB_ROUNDS : m === 'w2' ? W2_ROUNDS : ROUND_OPTS.includes(r) ? r : 20; HALF_ROUNDS = Math.floor(MATCH_ROUNDS / 2); // kısa bomba 7 (3. rauntten sonra taraf değişir), 2'ye 2 12 (03l)
+}
 const KIT_PRICE = 600, KIT_TIME = 1;
 /* EMOTE'lar: Z menüsü, 1–6 */
 const EMOTES = [{ k: 'wave', e: '👋', n: 'EL SALLA' }, { k: 'dance', e: '💃', n: 'DANS' }, { k: 'cheer', e: '🙌', n: 'SEVİN' }, { k: 'thumb', e: '👍', n: 'TAMAM' }, { k: 'laugh', e: '😂', n: 'GÜL' }, { k: 'gg', e: '🏆', n: 'GG' }];
@@ -116,7 +119,7 @@ function rayKind(tx, ty) {
 function solidAt(x, y) { return solidT(Math.floor(x / TILE), Math.floor(y / TILE)); }
 function rayBlockAt(x, y) { return rayKind(Math.floor(x / TILE), Math.floor(y / TILE)) === 1; }
 function tileTypeAt(x, y) { return tileAt(Math.floor(x / TILE), Math.floor(y / TILE)); }
-function siteAt(x, y) { const t = tileTypeAt(x, y); return t === T_A ? 'A' : t === T_B ? 'B' : null; }
+function siteAt(x, y) { const t = tileTypeAt(x, y), s = t === T_A ? 'A' : t === T_B ? 'B' : null; return s && S && S.cfg && S.cfg.os && S.cfg.os !== s ? null : s; } // 2'ye 2: kapalı bölge bölge sayılmaz (03l)
 
 /* Orijinal harita (MERKEZ) için elle hazırlanmış bot noktaları */
 function mirrorPts(pts) { return pts.map(p => [MW - 1 - p[0], p[1], p[2] !== undefined ? MW - 1 - p[2] : undefined, p[3]]); }
@@ -385,9 +388,14 @@ const WEAPONS = {
   vandal: { vk: 0.009, name: 'Kartal', type: 'Tüfek', slot: 1, price: 2900, dmg: 40, hs: 4, rate: 9.75, auto: true, mag: 25, res: 50, reload: 2.5, base: 0.003, move: 0.14, bloom: 0.011, bmax: 0.1, range: 2600, fall: [], snd: 'vandal', sway: 0.05, trace: '#ffb36b', len: 27 },
   phantom: { vk: 0.007, name: 'Baykuş', type: 'Susturuculu Tüfek', slot: 1, price: 2900, dmg: 39, hs: 4, rate: 11, auto: true, mag: 30, res: 60, reload: 2.5, base: 0.003, move: 0.12, bloom: 0.008, bmax: 0.085, range: 2600, fall: [[600, 35], [1000, 31]], snd: 'phantom', sway: 0.04, silenced: true, trace: 'rgba(200,230,255,0.55)', len: 28 },
   railgun: { vk: 0, name: 'Railgun', type: 'Raylı Top', slot: 1, price: 3900, dmg: 999, hs: 1, rate: 0.85, auto: false, mag: 2, res: 4, reload: 3.2, base: 0.0035, move: 0.16, bloom: 0, bmax: 0, range: 3400, fall: [], snd: 'railgun', sway: 0, pierce: true, oneshot: true, spd: 0.88, trace: '#7cf3ff', len: 36 },
+  // sonradan eklenenler: makineli tabanca, pompalı (pel: saçma sayısı, dmg saçma başına), ağır makineli (lmg: uzun seri), yarı otomatik nişancı
+  mpist: { vk: 0.006, name: 'Çakal', type: 'Makineli Tabanca', slot: 2, price: 500, dmg: 24, hs: 3, rate: 11.5, auto: true, mag: 15, res: 45, reload: 1.7, base: 0.016, move: 0.045, bloom: 0.011, bmax: 0.1, range: 1600, fall: [[450, 19]], snd: 'mpist', sway: 0.03, trace: '#ffe7a3', len: 17 },
+  pump: { vk: 0.02, name: 'Boğa', type: 'Pompalı Tüfek', slot: 1, price: 1800, dmg: 16, pel: 12, hs: 1.5, rate: 1.15, auto: false, mag: 6, res: 24, reload: 3, base: 0.1, move: 0.03, bloom: 0, bmax: 0, range: 650, fall: [[120, 11], [240, 7], [400, 4]], snd: 'pump', sway: 0, spd: 0.96, trace: '#ffd27a', len: 30 },
+  lmg: { vk: 0.006, name: 'Ayı', type: 'Ağır Makineli', slot: 1, price: 3200, dmg: 36, hs: 2.5, rate: 12, auto: true, lmg: true, mag: 100, res: 200, reload: 5, base: 0.016, move: 0.2, bloom: 0.004, bmax: 0.06, range: 2600, fall: [[750, 31]], snd: 'lmg', sway: 0.035, spd: 0.84, trace: '#ffb36b', len: 34 },
+  dmr: { vk: 0.018, name: 'Şahin', type: 'Yarı Otomatik Nişancı', slot: 1, price: 3600, dmg: 78, hs: 2.5, rate: 3.2, auto: false, mag: 10, res: 30, reload: 2.9, base: 0.06, scopedBase: 0.0018, move: 0.26, bloom: 0.018, bmax: 0.06, range: 3000, fall: [], snd: 'dmr', sway: 0, scope: true, spd: 0.88, trace: '#ff9a81', len: 36 },
   operator: { vk: 0, name: 'Atmaca', type: 'Keskin Nişancı', slot: 1, price: 4700, dmg: 150, hs: 1.7, rate: 0.75, auto: false, mag: 5, res: 10, reload: 3.7, base: 0.11, scopedBase: 0.0012, move: 0.3, bloom: 0, bmax: 0, range: 3200, fall: [], snd: 'operator', sway: 0, scope: true, spd: 0.82, trace: '#ff6b81', len: 34 }
 };
-const WEAPON_ORDER = ['classic', 'sheriff', 'spectre', 'vandal', 'phantom', 'railgun', 'operator'];
+const WEAPON_ORDER = ['classic', 'mpist', 'sheriff', 'spectre', 'pump', 'vandal', 'phantom', 'lmg', 'dmr', 'railgun', 'operator'];
 /* büyük haritalar: menzil ve hasar düşüş mesafeleri ölçekle büyür */
 for (const k in WEAPONS) { const w = WEAPONS[k]; w.range = Math.round(w.range * MS * 1.25); w.fall = w.fall.map(f => [f[0] * MS, f[1]]); }
 /* KILIÇ (3. yuva): her zaman elde, mermisiz yakın dövüş. Elde tutarken daha hızlı koşulur.
@@ -403,8 +411,9 @@ WEAPONS.admin = { vk: 0, name: 'ADMİN', type: 'Admin Silahı', slot: 1, price: 
   reload: 0.6, base: 0, move: 0, bloom: 0, bmax: 0, range: Math.round(3400 * MS * 1.25), fall: [], snd: 'vandal', sway: 0, pierce: true, oneshot: true, trace: '#ffd166' };
 /* DUVARDAN VURUŞ (wallbang): pen = duvarın arkasındaki hasar çarpanı, penD = delinebilen en kalın duvar (ışının duvarın
    içinde aldığı yol, birim; 1 karo = 80). Dik açıyla her silah tek karoluk duvarı deler, eğik açıda yalnızca tüfekler ve
-   keskin nişancı. Kılıç ve railgun delmez. Harita sınırı, TOPRAK'ın taş siperi ve 2 karoluk duvarlar hiç delinmez (03 wallPen). */
-for (const [k, pen, penD] of [['classic', 0.35, 90], ['sheriff', 0.45, 96], ['spectre', 0.35, 90], ['vandal', 0.55, 106], ['phantom', 0.5, 106], ['operator', 0.6, 114], ['admin', 0.6, 114]]) { WEAPONS[k].pen = pen; WEAPONS[k].penD = penD; }
+   keskin nişancı. Ağır makineli en iyi deler. Kılıç, pompalı (saçma) ve railgun delmez. Harita sınırı, TOPRAK'ın taş siperi ve 2 karoluk duvarlar hiç delinmez (03 wallPen). */
+for (const [k, pen, penD] of [['mpist', 0.35, 90], ['lmg', 0.65, 116], ['dmr', 0.55, 110], ['classic', 0.35, 90], ['sheriff', 0.45, 96], ['spectre', 0.35, 90], ['vandal', 0.55, 106], ['phantom', 0.5, 106], ['operator', 0.6, 114], ['admin', 0.6, 114]]) { WEAPONS[k].pen = pen; WEAPONS[k].penD = penD; }
+function gunHeavy(w) { return !!w && w.dmg * (w.pel || 1) > 100; } // güçlü geri tepme (keskin nişancı, pompalı)
 const ARMOR = { light: { name: 'Hafif Zırh', price: 400, val: 25 }, heavy: { name: 'Ağır Zırh', price: 1000, val: 50 } };
 
 /* ---------- AJANLAR ---------- */

@@ -4,7 +4,7 @@
 /* ses kategorileri (08g ayarları): w silah · s ayak · f yetenek ve efektler (varsayılan) · u arayüz
    zincir: ses → kategori → master (OYUN SESİ aç/kapa) → kompresör → root (ANA SES; müzik ve sesli sohbet de buradan geçer) */
 const SND_CAT = {};
-for (const n of ['classic', 'sheriff', 'spectre', 'vandal', 'phantom', 'railgun', 'operator', 'reload', 'empty', 'hit', 'hs', 'kill', 'sword', 'swordhit']) SND_CAT[n] = 'w';
+for (const n of ['classic', 'sheriff', 'spectre', 'vandal', 'phantom', 'railgun', 'operator', 'mpist', 'pump', 'lmg', 'dmr', 'reload', 'empty', 'hit', 'hs', 'kill', 'sword', 'swordhit']) SND_CAT[n] = 'w';
 for (const n of ['step', 'jump', 'land']) SND_CAT[n] = 's';
 for (const n of ['click', 'buy', 'win', 'lose', 'round', 'tick', 'request', 'lockbeep', 'emote', 'ctick', 'copen', 'creveal', 'crare', 'cgold']) SND_CAT[n] = 'u';
 /* KOL HOPARLÖRÜ (08f): oyuncunun kendi şarjör / kılıç sesleri ve kendi öldürme efektinin sesleri
@@ -120,6 +120,10 @@ const SFX = {
   phantom(o, t) { AU.noise(o, t, 0.07, 'bandpass', 4200, 2000, 0.42, 1.5); AU.tone(o, t, 0.03, 'triangle', 900, 300, 0.12); },
   railgun(o, t) { AU.tone(o, t, 0.5, 'sawtooth', 1400, 3200, 0.3); AU.noise(o, t, 0.5, 'bandpass', 4200, 900, 1.3, 0.8); AU.tone(o, t, 0.6, 'sine', 90, 30, 1); AU.tone(o, t + 0.02, 0.35, 'square', 2400, 600, 0.12); },
   operator(o, t) { AU.noise(o, t, 0.6, 'lowpass', 2600, 180, 1.4, 0.7); AU.tone(o, t, 0.5, 'sine', 110, 28, 0.95); AU.noise(o, t, 0.05, 'highpass', 3000, 0, 0.8, 1); },
+  mpist(o, t) { AU.noise(o, t, 0.06, 'bandpass', 3000, 1100, 0.8, 0.8); AU.tone(o, t, 0.045, 'square', 380, 120, 0.2); },
+  pump(o, t) { AU.noise(o, t, 0.36, 'lowpass', 2600, 240, 1.5, 0.7); AU.tone(o, t, 0.28, 'sine', 120, 34, 1); AU.noise(o, t, 0.04, 'highpass', 2600, 0, 0.7, 1); AU.noise(o, t + 0.42, 0.05, 'bandpass', 1500, 0, 0.3, 3); AU.noise(o, t + 0.56, 0.06, 'bandpass', 1900, 0, 0.34, 3); }, // atış + pompa
+  lmg(o, t) { AU.noise(o, t, 0.12, 'bandpass', 1300, 360, 1.2, 0.9); AU.tone(o, t, 0.11, 'sawtooth', 150, 52, 0.42); AU.tone(o, t, 0.02, 'square', 2600, 1800, 0.06); },
+  dmr(o, t) { AU.noise(o, t, 0.34, 'lowpass', 3200, 300, 1.25, 0.8); AU.tone(o, t, 0.26, 'sine', 140, 38, 0.8); AU.noise(o, t, 0.04, 'highpass', 3400, 0, 0.6, 1); },
   turret(o, t) { AU.tone(o, t, 0.06, 'square', 900, 480, 0.18); AU.noise(o, t, 0.04, 'highpass', 3000, 0, 0.3, 1); },
   reload(o, t) { AU.tone(o, t, 0.03, 'square', 1500, 1200, 0.14); AU.tone(o, t + 0.2, 0.04, 'square', 900, 800, 0.14); AU.noise(o, t + 0.34, 0.05, 'bandpass', 2000, 0, 0.3, 3); },
   empty(o, t) { AU.tone(o, t, 0.03, 'square', 2200, 1800, 0.12); },

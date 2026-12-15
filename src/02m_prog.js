@@ -10,8 +10,8 @@
    izleyici hiçbir şey kazanmaz. Battle pass ücretsiz: aynı XP kademe ilerletir (1000 XP / kademe, 40 kademe).
    ===================================================================== */
 const PG_H = 30, PG_CL = 40; // son 30 maç · son 40 görev ödülü anahtarı (bulutta küçük kalsın)
-const PG_MODES = ['bomb', 'gg', 'sn', 'dm', 'pk'];
-const PG_MODE_N = { bomb: 'KLASİK', gg: 'SİLAH YARIŞI', sn: 'SÜPERNOVA', dm: 'DEATHMATCH', pk: 'PARKUR' };
+const PG_MODES = ['bomb', 'gg', 'sn', 'dm', 'pk', 'w2', 'kb', 'td']; // 'all' başarımı ilk beşini sayar
+const PG_MODE_N = { bomb: 'KLASİK', gg: 'SİLAH YARIŞI', sn: 'SÜPERNOVA', dm: 'DEATHMATCH', pk: 'PARKUR', w2: "2'YE 2", kb: 'KISA BOMBA', td: 'TAKIM DEATHMATCH' };
 const T_KEYS = ['m', 'w', 'l', 'k', 'd', 'a', 'hk', 'hh', 'sh', 'hi', 'dm', 'pl', 'df', 'mvp', 'ace', 'cl', 'bs', 'wb', 'sw', 'rw', 'tm', 'pkr', 'otw', 'ws', 'wsb', 'mhh', 'k30', 'msn'];
 const MD_KEYS = ['m', 'w', 'k', 'd', 'hk', 'dm', 'tm'];
 const H_NUM = ['d', 'k', 'de', 'a', 'dm', 'hk', 'sh', 'hi', 'mv', 'x', 'g', 'b', 'pl', 'tm'];
@@ -31,7 +31,10 @@ const XP_MODE = {
   gg: { base: 80, win: 100, draw: 40, kill: 10, hs: 5, a: 3, mvp: 30 },
   sn: { base: 80, win: 100, draw: 40, kill: 10, hs: 5, a: 3, mvp: 30 },
   dm: { base: 80, p1: 120, p2: 70, p3: 40, kill: 10, hs: 5, mvp: 0 },
-  pk: { base: 80, win: 120, pkr: 30 }
+  pk: { base: 80, win: 120, pkr: 30 },
+  w2: { base: 80, win: 120, draw: 50, kill: 15, hs: 5, a: 5, rw: 10, pln: 25, df: 25, mvp: 40, cl: 40 },
+  kb: { base: 60, win: 90, kill: 12, hs: 5, a: 4, rw: 10, pln: 20, df: 20, mvp: 30, ace: 80, cl: 30 },
+  td: { base: 80, win: 100, draw: 40, kill: 7, hs: 3, a: 2, mvp: 30 }
 };
 const XP_CAP = 1500;
 const XP_LBL = { base: 'Maç', win: 'Galibiyet', draw: 'Beraberlik', place: 'Sıralama', kill: 'Öldürme', hs: 'Kafadan', a: 'Asist', rw: 'Raunt', pln: 'Bomba', df: 'İmha', mvp: 'MVP', ace: 'ACE', cl: 'Clutch', pkr: 'Parkur raundu' };
@@ -145,7 +148,7 @@ function achView(Q, L) {
   const P = Q.pg, md = m => (P.md[m] && P.md[m].w) | 0, V = Object.assign({}, P.t);
   for (const k of T_KEYS) V[k] = V[k] | 0;
   V.op = P.wk.operator | 0; V.lv = lvInfo(P.x).lv; V.co = Q.co | 0; V.own = Q.ws.length + Q.cs.length + Q.kf.length;
-  V.modes = PG_MODES.filter(m => P.md[m] && P.md[m].m).length; V.dmw = md('dm'); V.ggw = md('gg'); V.pkw = md('pk'); V.bomb = V.pl + V.df;
+  V.modes = PG_MODES.slice(0, 5).filter(m => P.md[m] && P.md[m].m).length; V.dmw = md('dm'); V.ggw = md('gg'); V.pkw = md('pk'); V.bomb = V.pl + V.df;
   V.rkw = Q.rk ? Q.rk.tw | 0 : 0; V.rkd = Q.rk ? Q.rk.bd | 0 : 0; // dereceli (02n)
   if (L) { V.k += L.k; V.hk += L.hk; V.sw += L.sw; V.wb += L.wb; V.op += L.op; V.bs = Math.max(V.bs, L.bs); }
   return V;

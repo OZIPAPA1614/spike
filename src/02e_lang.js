@@ -15,7 +15,7 @@ const EN_EXACT = {
   'BAĞLAN': 'CONNECT', 'TURN': 'TURN', 'veya': 'or', 'götürüp': 'carries it to', 'Kılıç': 'Sword', 'SEN': 'YOU', 'B': 'B', 'ESC': 'ESC',
   'TEK OYUNCULU': 'SINGLE PLAYER', 'ODAYA KATIL': 'JOIN ROOM', 'ODA KODU': 'ROOM CODE', 'OYUNCU ADI': 'PLAYER NAME', 'Adını yaz': 'Enter your name',
   'ÖRN: K7M2Q': 'E.G. K7M2Q', 'AJAN SEÇİMİ': 'AGENT SELECT', 'AJANINI SEÇ': 'PICK YOUR AGENT', 'KULLANICI ADI': 'USERNAME', 'TURN ADRES(LER)İ': 'TURN ADDRESS(ES)',
-  'Tabanca': 'Pistol', 'Ağır Tabanca': 'Heavy Pistol', 'Hafif Makineli': 'SMG', 'Tüfek': 'Rifle', 'Susturuculu Tüfek': 'Silenced Rifle', 'Keskin Nişancı': 'Sniper', 'Raylı Top': 'Railgun', 'Yakın Dövüş': 'Melee',
+  'Tabanca': 'Pistol', 'Ağır Tabanca': 'Heavy Pistol', 'Hafif Makineli': 'SMG', 'Tüfek': 'Rifle', 'Susturuculu Tüfek': 'Silenced Rifle', 'Keskin Nişancı': 'Sniper', 'Raylı Top': 'Railgun', 'Yakın Dövüş': 'Melee', 'Makineli Tabanca': 'Machine Pistol', 'Pompalı Tüfek': 'Shotgun', 'Ağır Makineli': 'Machine Gun', 'Yarı Otomatik Nişancı': 'Auto Sniper',
   'Akıncı': 'Raider', 'Stratejist': 'Strategist', 'Bekçi': 'Warden', 'İzci': 'Scout',
   'Hafif Zırh': 'Light Armor', 'Ağır Zırh': 'Heavy Armor', '+25 zırh': '+25 armor', '+50 zırh': '+50 armor', '✂ İmha Kiti': '✂ Defuse Kit', 'İmha Kiti': 'Defuse Kit',
   'SES AÇIK': 'SOUND ON', 'SES KAPALI': 'SOUND OFF', 'SESİ KAPAT': 'MUTE SOUND', 'SESİ AÇ': 'UNMUTE SOUND', 'seçiyor…': 'picking…', 'Maç sona erdi.': 'Match over.',

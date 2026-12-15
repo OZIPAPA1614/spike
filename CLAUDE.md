@@ -37,6 +37,11 @@ The owner writes in Turkish: reply to them in Turkish and write commit messages 
   (YouTube mock: link parsing, main-menu ♪ panel (account note, no connect button), bottom-right 200×200 player, title / artist, next / skip, pause + hidden tab stop it, closed at match end, phone touch layout, 2 browsers: headphones)
   and section 10: default key layout, DAY / NIGHT (sun + glare, wall / PLAZA ceiling block it, night head lamp, screen brightness, bot night sight) and
   GRENADES (shop + limits, slot 4, throw, HE / flash / molotov effects, lost on death, bots; 2 browsers: same time of day, client buys / throws a molotov).
+  and sections 11+ in `tests/sections.py` (called at the end of `check.py`; run only those while developing: `python3 tests/check.py --only=11,12`):
+  11 OYUNCU GÜVENLİĞİ (profanity filter hits / false alarms, ⋯ popup, mute, hide, block + cloud merge on 2 devices, report queue / limits / `rep` rule, admin list, pad, phone, English),
+  12 YENİ SİLAHLAR (buy, shotgun near / far damage + one hit per shot, auto / semi-auto, scope, penetration, models + skins, bots buy and kill, phone / English store, client shotgun).
+  13 YENİ MODLAR (team deathmatch, 2v2 with one site, spike sprint: full bot matches, menu, pad, end screen, stats, English, phone buttons, 2 browsers, public room record).
+  14 EĞİTİM (all 9 steps with real keys, first-visit banner, skip with a pad, phone, English).
   `--quick` skips the full matches. Needs Playwright + `/usr/bin/google-chrome`; no internet needed
   (local signalling server `tests/sigserver.py` and Firebase mock `tests/fbmock.py`).
 - Exit code 0 and `SONUÇ: SORUN YOK` = healthy. Every problem line starts with `FAIL:`.
@@ -234,6 +239,28 @@ The owner writes in Turkish: reply to them in Turkish and write commit messages 
 - Display/audio prefs (`src/08g_prefs.js`): crosshair styles + preview, FOV, HUD scale, colour-blind palettes
   (team colours always come from its palette helpers and CSS vars `--ally` / `--enemy`), per-category volumes
   (`spk_vol`, gain chain in `src/02_audio.js`).
+
+- Player safety (phase 8.1): `src/02q_safety.js` (logic) + `src/08r_safety.js` (UI, overlay `#sfOv` in `PAD_OV`). Session mute `SF.m[key] = {v voice, c chat}` (key = `u:<uid>` or
+  `n:<name>` for guests; `sfVoiceOff` in `VC.play` / `gainFor`, `sfChatOff` in the HUD 'chat' event and `lobbyChatAdd`; radio lines are hidden only when BLOCKED). Permanent block list `spk_block` + profile
+  field `bl` = `[{u, n, t, x?}]` (`x: 1` = unblocked tombstone, newest `t` per player wins, merged by `sfMerge` in `SHOP.cloud`); blocked players' friend / join requests are dropped in `02f`. Match players carry
+  `p.uid` (roster field `uid`), lobby `specs` too. Reports: `rep/<id>` = `{by, u, n, r: hile|kufur|bozma|ad, m, c, t}` — queue + limits (1 per player per match, 5 / hour) in `spk_rep`, retried every 2 min; OZN reads / deletes
+  them in the admin panel (`sfAdmLoad`). Profanity filter: `SF_WORDS` patterns (`=` whole word, `^` word start, `*` anywhere, `i` = i / ı, `İ` = only i) on a same-length normalised copy (`sfPlain`), `sfShow(text)` at display time
+  (setting `PREF.pf` / `spk_pf`), `FR.validNick(n, true)` / `sfBadNick` for NEW names only (old accounts can still log in).
+- Firebase rules that the owner still has to add are kept in `tools/firebase_rules.json` (new paths only: `lb`, `rep`, …; merge them into the existing rules, never replace the whole file); `tests/fbmock.py` implements the
+  same rules, switched off until `/lbmode?on=1` / `/repmode?on=1`. Until a rule is live the UI says so (leaderboard "yakında", reports wait in the queue).
+- New weapons (phase 8.3): `mpist` Çakal (machine pistol), `pump` Boğa (shotgun: `pel` pellets, `dmg` per pellet; `fireWeapon` traces each pellet, `PEL` collects damage per target → ONE `damage()` call, event `sh` carries the other
+  impact points in `pl`; no wallbang), `lmg` Ayı, `dmr` Şahin (scoped semi-auto). Adding a weapon: `WEAPONS` + `WEAPON_ORDER` + pen list (`01_core`), `SFX` + `SND_CAT` (`02_audio`), `GUNM` box preview (`07b`), `GUN_STYLE` (`07g`) and a model —
+  `src/07q_guns.js` builds models in code (`GUN_SHAPES`: `'p'` bevelled side polygon, `'x'` / `'z'` cylinders, roles main / dark / acc so every skin works) —, bot buying (`05_bots` `botBuy` / `botAct`), `GG_ORDER` (gun game), `EN_EXACT` type
+  name, help text (TR + EN), bump `GAME_VER`.
+
+- New modes (phase 8.4): `src/03l_modes2.js` — `MODE_IDS` / `MODE_NAMES` (single source of mode ids; `modeOf` uses it), `bombMode(m)` = classic-type modes (`bomb`, `w2`, `kb`; `bombOn()` is true for all three, ranked only for `bomb`).
+  TAKIM DEATHMATCH `td` (arena mode: team kills `S.arena.sc`, limit `kl` = 12 × team size, no agent select), 2'YE 2 `w2` (team size 2, 12 rounds, ONE open site `cfg.os` — `siteAt` returns null on the closed one, bots plan only for it;
+  `w2Fit` balances humans 2 + 2, extra humans become spectators; `lobbyMax()` = 4), KISA BOMBA `kb` (7 rounds max, first to 4, sides swap after round 3, `kbRound` gives everybody the same random weapon `S.kw` + 50 armor + full abilities;
+  no store / timeout / surrender). A new mode needs: `MODE_IDS`, `#spMode` + `#lbMode` options, `XP_MODE` + `PG_MODES` + `PG_MODE_N`, `rjLeftMs`, `tbModeHidden`, help (TR + EN).
+
+- Interactive training (phase 8.5): mode `tu` (single-player only, own tick `tuHostTick` when `S.tu` exists, `endRound` returns at once, not in `PG_MODES` → no XP / gems). `src/03m_tutor.js`: `TU_STEPS` (9 steps: `n` / `d()` texts `[tr, en]`
+  with the key of the current input device, `st` setup, `ck` → progress 0..1, optional `en` on leave), target dummies `p.tud`; `src/08s_tutor.js`: menu button `#btnTut`, first-visit banner `#tuBan` (`tuSuggest`: no `spk_tut` and never
+  played), top panel, world marker + arrow + minimap dot, pause-menu `#btnTuSkip`, end overlay `#tuOv`. Saved in `spk_tut` (`done` / `skip`).
 
 ## Daily health check (scheduled task, 12:00 Europe/Istanbul)
 1. Run `python3 tests/check.py`.

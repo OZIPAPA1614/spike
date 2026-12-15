@@ -1,0 +1,33 @@
+{
+  "rules": {
+    "lb": {
+      ".read": "auth != null",
+      ".indexOn": ["r"],
+      "$uid": {
+        ".write": "auth != null && auth.uid === $uid",
+        ".validate": "newData.hasChildren(['n', 'r', 'lv', 't', 'u'])",
+        "n": { ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 16 && newData.val() === root.child('users').child($uid).child('p').child('nick').val()" },
+        "r": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 5000" },
+        "lv": { ".validate": "newData.isNumber()" },
+        "t": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 21" },
+        "u": { ".validate": "newData.val() === now" },
+        "$other": { ".validate": false }
+      }
+    },
+    "rep": {
+      ".read": "auth != null && auth.token.email === 'nn55g4@spike-oyun.app'",
+      "$id": {
+        ".write": "auth != null && ((!data.exists() && newData.exists()) || (!newData.exists() && auth.token.email === 'nn55g4@spike-oyun.app'))",
+        ".validate": "newData.hasChildren(['by', 'u', 'n', 'r', 'm', 'c', 't'])",
+        "by": { ".validate": "newData.val() === auth.uid" },
+        "u": { ".validate": "newData.isString() && newData.val().length <= 40" },
+        "n": { ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 16" },
+        "r": { ".validate": "newData.val() === 'hile' || newData.val() === 'kufur' || newData.val() === 'bozma' || newData.val() === 'ad'" },
+        "m": { ".validate": "newData.isString() && newData.val().length <= 40" },
+        "c": { ".validate": "newData.isString() && newData.val().length <= 1000" },
+        "t": { ".validate": "newData.val() === now" },
+        "$other": { ".validate": false }
+      }
+    }
+  }
+}

@@ -13,7 +13,7 @@ function rjAgo(ms) {
   return LANG === 'en' ? 'disconnected ' + v + (s < 90 ? ' s' : ' min') + ' ago' : 'bağlantı ' + v + (s < 90 ? ' sn' : ' dk') + ' önce koptu';
 }
 function rjRoom(r) { return (LANG === 'en' ? 'Room ' : 'Oda ') + r.c + ' · ' + tl(RJ_MODE[r.mo] || ''); }
-const RJ_MODE = { bomb: 'KLASİK', gg: 'SİLAH YARIŞI', sn: 'SÜPERNOVA', dm: 'DEATHMATCH', fr: 'SERBEST', pk: 'PARKUR' };
+const RJ_MODE = MODE_NAMES; // 03l
 /* ana menü bandı */
 function rjMenu() {
   const ban = $('rjBan'); if (!ban) return;

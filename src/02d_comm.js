@@ -101,7 +101,7 @@ const VC = {
   },
   /* gelen sesi çal (küçük bir titreşim tamponu ile) */
   play(id, data) {
-    const c = AU.ctx; if (!c || !this.hear || id === G.myId) return;
+    const c = AU.ctx; if (!c || !this.hear || id === G.myId || sfVoiceOff(id)) return; // sessize alınan / engellenen (02q)
     let r = this.in[id]; if (!r) r = this.addRemote(id);
     r.last = performance.now();
     if (!r.gain || c.state !== 'running') return;
@@ -138,7 +138,7 @@ const VC = {
   setVol(v) { this.vol = v; if (this.master) this.master.gain.value = v; },
   /* ---- duyulabilirlik: [ses, stereo] ---- */
   gainFor(id) {
-    if (!this.hear || this.vol <= 0.001) return [0, 0];
+    if (!this.hear || this.vol <= 0.001 || sfVoiceOff(id)) return [0, 0]; // + sessize alınan / engellenen (02q)
     if (!G.running || !S) return [1, 0];                                   // lobi / ajan seçimi: herkes herkesi duyar
     const p = S.pmap[id], me = S.pmap[G.myId]; if (!p || !me) return [0, 0];
     const ally = p.team === me.team;
@@ -166,7 +166,7 @@ const VC = {
     const me = S.pmap[G.myId], out = [];
     for (const p of S.players) {
       if (p.id === G.myId) { if (this.talking) out.push(p); continue; }
-      if (!p.vt) continue;
+      if (!p.vt || sfVoiceOff(p.id)) continue;
       if ((me && p.team === me.team) || (this.in[p.id] && this.in[p.id].g > 0.03)) out.push(p);
     }
     return out;
@@ -280,6 +280,8 @@ function lobbyChatHost(id, text) {
 }
 function lobbyChatAdd(m) {
   NET.lchat = NET.lchat || [];
+  sfLog(m.id, chatClean(m.m)); // şikayete eklenecek son satırlar (02q)
+  if (sfChatOff(m.id)) return; // yazıları gizlenen / engellenen
   NET.lchat.push({ id: m.id, n: String(m.n || '').slice(0, 16), tm: m.tm ? 1 : 0, sp: m.sp ? 1 : 0, m: chatClean(m.m) });
   if (NET.lchat.length > 60) NET.lchat.shift();
   if (typeof uiRenderLobbyChat === 'function') uiRenderLobbyChat();
