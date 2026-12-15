@@ -3262,7 +3262,7 @@ try:
             nadeHE(wx - 40, wy, me, me.team); const wall = Math.round(e.hp);
             // flaş
             for (const p of S.players) { p.alive = true; p.hp = 100; p.st = {}; }
-            setPos(me, x - 250, y); me.ang = 0; setPos(e, x + 250, y); e.ang = Math.PI; setPos(e2, x + 200, y + 100); e2.ang = 0.2; setPos(f, x - 200, y + 80); f.ang = 0;
+            setPos(me, x - 250, y); me.ang = 0; setPos(e, x + 250, y); e.ang = Math.PI; setPos(e2, x + 200, y + 100); e2.ang = 0.2; setPos(f, x - 150, y + 150); f.ang = 0; // 135°: açık olduğu NGO'da doğrulanan yön (eski yer -200, +80 bazen duvarın içine düşüyordu)
             nadeFlash(x, y); const fl = [+(e.st.blind || 0).toFixed(1), +(e2.st.blind || 0).toFixed(1), +(f.st.blind || 0).toFixed(1), +(me.st.blind || 0).toFixed(1)];
             for (const p of S.players) p.st = {}; setPos(e, wx + TILE + 40, wy); e.ang = Math.PI; nadeFlash(wx - 60, wy); const flw = +(e.st.blind || 0).toFixed(1);
             // molotof
