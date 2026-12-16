@@ -824,6 +824,7 @@ def s19(b, T):
     T.report_errs(errs, '3B oda (tek oyunculu)')
     c0.close()
     # 3 tarayıcı: host + kollu istemci odada, üçüncüsünde 3B oda kapalı
+    FIRST = 'OdaKapali'
     errs = []; bad = []; ctx = [b.new_context(viewport={'width': 900, 'height': 560}) for _ in range(4)]
     try:
         H = T.page(ctx[0], 'ODA-H', errs, 'OdaAdmin', init=ON); C = T.page(ctx[1], 'ODA-C', errs, 'OdaKol', init=ON + PAD); D = T.page(ctx[2], 'ODA-D', errs, 'OdaKapali')
@@ -856,7 +857,7 @@ def s19(b, T):
         zr = H.evaluate("() => { const L = rmFixRoster([{ id: hostId(), bot: false }, { id: Object.keys(NET.conns)[0], bot: false }, { id: 'p99', name: 'Gitti', bot: false, uid: 'x' }]); return [L.map(r => r.bot).join(), RM.best[2] && RM.best[2].s]; }")
         if zr != ['false,false,true', 777]: bad.append(f'sürüklenirken ayrılan → bot / rekor kalır {zr}')
         H.evaluate("() => { const o = PUB.on, h = PUB.humans, b = PUB.beat; PUB.on = true; PUB.humans = () => 3; PUB.beat = () => { }; NET.lobby.autoAt = Date.now() - 1; PUB.autoTick(); PUB.on = o; PUB.humans = h; PUB.beat = b; }"); z2 = T.until(C, "() => RM.seq.ph === 'board'", 30, 100)
-        H.evaluate(AT, [1260, 380, 0]); C.evaluate(AT, [1300, 440, 0]); z3 = T.until(C, "() => RM.seq.ph === 'drift' && UI.screen === 'scr-select'", 80, 100); C.wait_for_timeout(1500); H.close()
+        H.evaluate(AT, [1260, 380, 0]); C.evaluate(AT, [1300, 440, 0]); z3 = T.until(C, "() => RM.seq.ph === 'drift' && UI.screen === 'scr-select'", 80, 100); H.evaluate("n => { mgOrder = c => c.sort((a, b) => (b.name === n) - (a.name === n)); mgSendList(true); }", FIRST); C.wait_for_timeout(1500); H.close()  # yeni host: 3B odası kapalı oyuncu (kalkışı bilmez) — odadaki uzayda kalmamalı
         z4 = T.until(C, "() => (NET.mode === 'host' || NET.mode === 'client') && !MG.cl && NET.lobby && !NET.lobby.players.some(p => p.name === 'OdaAdmin') && RM.on && rmPh() === 'idle' && UI.screen === 'scr-lobby'", 120); z5 = T.until(D, "() => UI.screen === 'scr-lobby' && !NET.sel", 60)
         if z1 != [True] * 3 or not z2 or not z3 or not z4 or not z5: bad.append(f'maç sonu / açık sunucu / göç {z1} {z2} {z3} {z4} {z5}')
         if bad: T.fail('3B ODA (çok oyunculu): ' + ' · '.join(bad))

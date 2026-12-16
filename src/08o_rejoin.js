@@ -10,9 +10,9 @@ const RJUI = { forgetT: 0, ovMode: '', ovT: 0 };
 /* "Oda K7M2Q · KLASİK · bağlantı 42 sn önce koptu" (dile göre burada kurulur: #rjInfo çeviri gözlemcisine kapalı, her saniye yenilenir) */
 function rjAgo(ms) {
   const s = Math.max(0, Math.round(ms / 1000)), v = s < 90 ? s : Math.round(s / 60);
-  return LANG === 'en' ? 'disconnected ' + v + (s < 90 ? ' s' : ' min') + ' ago' : 'bağlantı ' + v + (s < 90 ? ' sn' : ' dk') + ' önce koptu';
+  return s < 90 ? L2('bağlantı {0} sn önce koptu', 'disconnected {0} s ago', [v]) : L2('bağlantı {0} dk önce koptu', 'disconnected {0} min ago', [v]);
 }
-function rjRoom(r) { return (LANG === 'en' ? 'Room ' : 'Oda ') + r.c + ' · ' + tl(RJ_MODE[r.mo] || ''); }
+function rjRoom(r) { return L2('Oda', 'Room') + ' ' + r.c + ' · ' + tl(RJ_MODE[r.mo] || ''); }
 const RJ_MODE = MODE_NAMES; // 03l
 /* ana menü bandı */
 function rjMenu() {

@@ -3,7 +3,7 @@
         Harita / S gerekmez: kendi meshleri (rmB… ilk girişte bir kez), iki geçişte çizilir — önce uzay (sert güneş ışığı), sonra iç mekân.
         Kapsül sabittir; sürüklenirken uzay onun çevresinde kayar ve döner (rmSpace).
    ===================================================================== */
-const RMV = { built: false, tex: {}, bSig: '', bT: 0, t: 0, arcS: [], camK: 1, shake: 0, hum: null };
+const RMV = { built: false, tex: {}, bSig: '', bT: 0, t: 0, arcS: [], camK: 1, shake: 0, hum: null, dk: -1 };
 const RM_I3 = [1, 0, 0, 0, 1, 0, 0, 0, 1];
 
 /* ---------- meshler ---------- */
@@ -12,7 +12,7 @@ function rmWall(g, ax, pos, a0, a1, h0, h1, n, holes, col, uvk) {
   const A = [a0, a1], Hs = [h0, h1]; for (const q of holes) { A.push(q[0], q[1]); Hs.push(q[2], q[3]); }
   for (let a = a0; a < a1; a += 140) A.push(a); Hs.push(h0 + (h1 - h0) * 0.5);
   const u = L => [...new Set(L)].filter(v => v >= L[0] && v <= L[1]).sort((p, q) => p - q), as = u(A), hs = u(Hs), K = uvk || 1 / 170;
-  const shade = h => { const f = (h - h0) / (h1 - h0), k = 0.72 + 0.34 * Math.sin(Math.min(1, f * 1.15) * Math.PI * 0.62); return [col[0] * k, col[1] * k, col[2] * k]; };
+  const shade = h => { const f = (h - h0) / (h1 - h0), k = 0.88 + 0.13 * Math.sin(Math.min(1, f * 1.15) * Math.PI * 0.62); return [col[0] * k, col[1] * k, col[2] * k]; };
   for (let i = 0; i + 1 < as.length; i++) for (let j = 0; j + 1 < hs.length; j++) {
     const p = as[i], q = as[i + 1], r = hs[j], s = hs[j + 1], mx = (p + q) / 2, my = (r + s) / 2;
     if (holes.some(o => mx > o[0] && mx < o[1] && my > o[2] && my < o[3])) continue;
@@ -29,69 +29,108 @@ function rmFrame4(g, ax, pos, a0, a1, h0, h1, w, d, c) {
 }
 const RM_WIN_S = [[210, 490, 62, 178], [520, 800, 62, 178], [830, 950, 62, 178]]; // güney duvarı: büyük pencereler
 const RM_CWE = [250, 510, 58, 152], RM_CWN = [1250, 1490, 62, 148]; // kapsül: ön cam, yan camlar
+const RM_NL = [[170, 60, 'y'], [870, 60, 'y'], [300, RMG.D - 60, 'y'], [815, RMG.D - 60, 'y'], [RMG.W - 60, 150, 'x'], [RMG.W - 60, 620, 'x'], [60, 62, 'x'], [60, 690, 'x']]; // gece lambaları (x, y, duvar ekseni)
+/* duvar tabelaları: a bakış yönü (rmQ +X'e bakar), w × h boyut, f çerçeve; yazılar rmSigns() */
+const RM_SIGNS = [
+  { x: 2.4, y: 190, z: 342, a: 0, w: 190, h: 30, n: 'ARCADE', c: '#2f9fe0' },
+  { x: RMG.W - 14.6, y: RMG.dh + 48, z: 380, a: Math.PI, w: 150, h: 26, n: 'KAPSÜL', c: '#e7a92c', i: '▲' },
+  { x: 150, y: 128, z: 2.6, a: Math.PI / 2, w: 96, h: 120, f: 1, p: 0 }, { x: RMG.W - 2.6, y: 128, z: 225, a: Math.PI, w: 96, h: 120, f: 1, p: 1 }, { x: RMG.W - 2.6, y: 128, z: 680, a: Math.PI, w: 96, h: 120, f: 1, p: 2 }
+];
 function rmBuild() {
   if (RMV.built || !GLX.ok) return; RMV.built = true;
-  const M = RMG, st = [0.5, 0.56, 0.64], dk = [0.17, 0.2, 0.25], teal = [0.12, 0.89, 0.81], gold = [0.96, 0.77, 0.32], red = [1, 0.27, 0.33], mid = [0.32, 0.37, 0.44];
-  let W = GB(), F = GB(), P = GB(), E = GB();
+  /* beyaz, ferah istasyon (hastane paleti: beyaz, açık gri, nane, gök mavisi); koridor değil, geniş salon */
+  const M = RMG, st = [0.99, 1, 1.01], wh = [0.95, 0.97, 0.985], dk = [0.2, 0.25, 0.31], gr = [0.62, 0.68, 0.73], lg = [0.82, 0.87, 0.9], mint = [0.5, 0.84, 0.77], sky = [0.42, 0.7, 0.9], teal = [0.12, 0.89, 0.81], gold = [0.96, 0.77, 0.32], red = [1, 0.27, 0.33], mid = [0.7, 0.76, 0.81];
+  let W = GB(), F = GB(), P = GB(), E = GB(), L = GB();
   // ---- ODA kabuğu ----
   rmWall(W, 'y', 0, 0, M.W, 0, M.H, 1, [], st);
-  rmWall(W, 'y', M.D, 0, M.W, 0, M.H, -1, RM_WIN_S, st);
-  rmWall(W, 'x', 0, 0, M.D, 0, M.H, 1, [], [0.46, 0.5, 0.62]);
-  rmWall(W, 'x', M.W, 0, M.D, 0, M.H, -1, [[M.dy0, M.dy1, 0, M.dh]], st);
-  rmFlat(F, 0, 0, M.W, M.D, 0, 1, [0.62, 0.66, 0.72]); rmFlat(W, 0, 0, M.W, M.D, M.H, -1, [0.28, 0.32, 0.38]);
-  for (const w of RM_WIN_S) rmFrame4(P, 'y', M.D, w[0], w[1], w[2], w[3], 9, 8, dk);
-  // süpürgelik, tavan kirişleri, ışık şeritleri
-  rmBx(P, 0, 0, 0, M.W, 12, 5, dk); rmBx(P, 0, 0, M.D - 5, M.W, 12, M.D, dk); rmBx(P, 0, 0, 0, 5, 12, M.D, dk); rmBx(P, M.W - 5, 0, 0, M.W, 12, M.dy0 - 14, dk); rmBx(P, M.W - 5, 0, M.dy1 + 14, M.W, 12, M.D, dk);
-  rmBx(E, 0, 13, 0, M.W, 15, 2, teal); rmBx(E, 0, 13, 0, 2, 15, M.D, teal); rmBx(E, 0, 13, M.D - 2, M.W, 15, M.D, teal);
-  for (const x of [190, 375, 560, 745, 930]) { rmBx(P, x - 14, M.H - 18, 0, x + 14, M.H, M.D, mid); rmBx(P, x - 10, 12, 0, x + 10, M.H, 8, mid); }
-  for (const y of [190, 380, 570]) for (const x of [282, 468, 652, 838]) { rmBx(E, x - 62, M.H - 6, y - 7, x + 62, M.H - 2, y + 7, [0.86, 0.95, 1]); rmBx(P, x - 68, M.H - 4, y - 12, x + 68, M.H, y + 12, dk); }
-  // borular
-  for (const [y, r, c] of [[20, 9, mid], [38, 6, [0.5, 0.36, 0.2]]]) gAppend(P, 'cylLo', M.W / 2, M.H - 2 - r, y, 0, r * 2, M.W, r * 2, c, Math.PI / 2);
-  // zemin işaretleri: kapsüle giden sarı yol + ışıklı oklar
-  rmBx(F, 700, 0, 352, 1100, 0.6, 358, [0.95, 0.75, 0.25]); rmBx(F, 700, 0, 402, 1100, 0.6, 408, [0.95, 0.75, 0.25]);
+  rmWall(W, 'y', M.D, 0, M.W, 0, M.H, -1, RM_WIN_S, [1.12, 1.13, 1.14]);
+  rmWall(W, 'x', 0, 0, M.D, 0, M.H, 1, [], st);
+  rmWall(W, 'x', M.W, 0, M.D, 0, M.H, -1, [[M.dy0, M.dy1, 0, M.dh]], [1.12, 1.13, 1.14]);
+  rmFlat(F, 0, 0, M.W, M.D, 0, 1, [0.93, 0.95, 0.96]); rmFlat(W, 0, 0, M.W, M.D, M.H, -1, [1.2, 1.22, 1.24]);
+  for (const w of RM_WIN_S) { rmFrame4(P, 'y', M.D, w[0], w[1], w[2], w[3], 9, 8, lg); rmBx(P, w[0] - 14, w[2] - 14, M.D - 22, w[1] + 14, w[2] - 9, M.D, wh); } // pencere + denizlik
+  // süpürgelik, tutunma korkuluğu, nane + mavi duvar bandı (kapı, terminal ve makineler dışında)
+  rmBx(P, 0, 0, 0, M.W, 13, 4, gr); rmBx(P, 0, 0, M.D - 4, M.W, 13, M.D, gr); rmBx(P, 0, 0, 0, 4, 13, M.D, gr); rmBx(P, M.W - 4, 0, 0, M.W, 13, M.dy0 - 14, gr); rmBx(P, M.W - 4, 0, M.dy1 + 14, M.W, 13, M.D, gr);
+  const band = (h0, h1, c, d, G) => { rmBx(G, 0, h0, 0, 300, h1, d, c); rmBx(G, 820, h0, 0, M.W, h1, d, c); rmBx(G, 0, h0, M.D - d, M.W, h1, M.D, c); rmBx(G, 0, h0, 0, d, h1, M.D, c); rmBx(G, M.W - d, h0, 0, M.W, h1, M.dy0 - 16, c); rmBx(G, M.W - d, h0, M.dy1 + 16, M.W, h1, M.D, c); };
+  band(30, 45, mint, 0.8, P); band(47, 50, sky, 0.8, P);
+  const rail = (x0, y0, x1, y1) => { const X = x1 > x0; rmBx(P, x0, 36, y0, x1, 41, y1, wh); for (let i = 0; i <= 4; i++) { const q = i / 4; X && y1 - y0 < 8 ? rmBx(P, lerp(x0 + 6, x1 - 8, q), 35, Math.min(y0, y0 < 100 ? 0 : y0), lerp(x0 + 6, x1 - 8, q) + 3, 38, Math.max(y1, y0 < 100 ? y1 : M.D), gr) : rmBx(P, Math.min(x0, x0 < 100 ? 0 : x0), 35, lerp(y0 + 6, y1 - 8, q), Math.max(x1, x0 < 100 ? x1 : M.W), 38, lerp(y0 + 6, y1 - 8, q) + 3, gr); } };
+  rail(40, 7, 290, 10); rail(M.W - 10, 40, M.W - 7, M.dy0 - 40); rail(M.W - 10, M.dy1 + 40, M.W - 7, 690); // korkuluk: kuzey-batı ve doğu duvarı
+  // tavan: ince kasetler, büyük ışık panelleri, hava ızgaraları
+  for (const x of [190, 375, 560, 745, 930]) rmBx(P, x - 5, M.H - 7, 0, x + 5, M.H, M.D, lg);
+  for (const y of [285, 475]) rmBx(P, 0, M.H - 6, y - 4, M.W, M.H, y + 4, lg);
+  for (const y of [190, 380, 570]) for (const x of [97, 282, 468, 652, 838, 1025]) { rmBx(L, x - 64, M.H - 6, y - 26, x + 64, M.H - 3, y + 26, [1, 1, 1]); rmBx(P, x - 69, M.H - 4, y - 31, x + 69, M.H - 0.5, y + 31, lg); for (const k of [-21, 21]) rmBx(P, x + k - 0.7, M.H - 6.6, y - 26, x + k + 0.7, M.H - 5, y + 26, lg); }
+  for (const [x, y] of [[282, 60], [838, 60], [282, 700], [838, 700]]) { rmBx(P, x - 26, M.H - 4, y - 26, x + 26, M.H, y + 26, lg); for (let i = 0; i < 6; i++) rmBx(P, x - 22, M.H - 5.4, y - 21 + i * 8, x + 22, M.H - 4, y - 18 + i * 8, gr); }
+  for (const [x, y] of [[190, 285], [560, 285], [930, 285], [190, 475], [930, 475]]) { gAppend(P, 'cylLo', x, M.H - 9, y, 0, 16, 5, 16, wh); gAppend(E, 'sphLo', x, M.H - 12, y, 0, 3.4, 3.4, 3.4, red); } // duman dedektörleri
+  // köşe sütunları (yuvarlatılmış) + yatay ışık şeridi
+  for (const [x, y] of [[0, 0], [M.W, 0], [0, M.D], [M.W, M.D]]) gAppend(P, 'cyl', x, M.H / 2, y, 0, 44, M.H, 44, wh);
+  rmBx(E, 0, M.H - 22, 0, M.W, M.H - 19, 2, [0.62, 0.95, 0.92]); rmBx(E, 0, M.H - 22, 0, 2, M.H - 19, M.D, [0.62, 0.95, 0.92]); rmBx(E, 0, M.H - 22, M.D - 2, M.W, M.H - 19, M.D, [0.62, 0.95, 0.92]); rmBx(E, M.W - 2, M.H - 22, 0, M.W, M.H - 19, M.D, [0.62, 0.95, 0.92]);
+  // zemin: hastane yönlendirme çizgileri — nane: kurallar ekranı, mavi: arcade, sarı: kapsül (ortada birleşir)
+  const ln = (x0, y0, x1, y1, c) => rmBx(F, Math.min(x0, x1) - 3, 0, Math.min(y0, y1) - 3, Math.max(x0, x1) + 3, 0.5, Math.max(y0, y1) + 3, c), LM = [0.3, 0.78, 0.68], LB = [0.3, 0.6, 0.9], LG = [0.98, 0.78, 0.3];
+  ln(560, 92, 560, 300, LM); ln(150, 342, 440, 342, LB); ln(150, 342, 150, 132, LB); ln(150, 342, 150, 552, LB); for (let i = 0; i < 4; i++) ln(96, 132 + i * 140, 150, 132 + i * 140, LB);
+  ln(680, 352, 1100, 352, LG); ln(680, 408, 1100, 408, LG);
+  gAppend(F, 'cyl', 560, 0.4, 150, 0, 30, 0.8, 30, LM);
   for (let i = 0; i < 5; i++) for (const s of [-1, 1]) gAppend(E, 'box', 760 + i * 70, 0.7, 380 + s * 8, s * -0.7, 26, 0.8, 5, gold);
+  gAppend(F, 'cyl', 560, 0.35, 392, 0, 236, 0.7, 236, [0.8, 0.92, 0.9]); gAppend(F, 'cyl', 560, 0.5, 392, 0, 222, 0.7, 222, [0.95, 0.97, 0.98]);
   // ---- kurallar terminali + büyük ekran çerçevesi ----
-  rmBx(P, 310, 82, 0, 810, 218, 10, dk); rmBx(E, 312, 80, 10, 808, 82, 12, teal);
-  rmBx(P, 498, 0, 26, 622, 42, 66, mid); rmBx(P, 490, 42, 20, 630, 48, 74, dk); gAppend(P, 'box', 560, 56, 40, Math.PI / 2, 8, 40, 104, dk, -0.5);
+  rmBx(P, 302, 74, 0, 818, 226, 6, wh); rmBx(P, 310, 82, 0, 810, 218, 10, dk); rmBx(E, 312, 80, 10, 808, 82, 12, teal);
+  rmBx(P, 498, 0, 26, 622, 42, 66, wh); rmBx(P, 490, 42, 20, 630, 48, 74, gr); rmBx(P, 498, 12, 66, 622, 15, 67, mint); gAppend(P, 'box', 560, 56, 40, Math.PI / 2, 8, 40, 104, dk, -0.5);
   rmBx(E, 500, 4, 66, 620, 7, 68, teal);
-  // ---- arcade makineleri (batı duvarı, doğuya bakar) ----
-  [[0.55, 0.16, 0.5], [0.14, 0.38, 0.62], [0.6, 0.28, 0.1], [0.16, 0.45, 0.28]].forEach((c, i) => {
+  // ---- arcade makineleri (batı duvarı, doğuya bakar): beyaz gövde, renkli kenar ----
+  [[0.95, 0.35, 0.72], [0.25, 0.62, 0.98], [1, 0.56, 0.2], [0.28, 0.8, 0.45]].forEach((c, i) => {
     const y = 132 + i * 140, a = 30;
-    rmBx(P, 12, 0, y - a, 70, 58, y + a, c); rmBx(P, 12, 58, y - a, 52, 128, y + a, [c[0] * 0.8, c[1] * 0.8, c[2] * 0.8]); rmBx(P, 12, 128, y - a, 66, 150, y + a, c);
-    for (const s of [-1, 1]) { rmBx(P, 10, 0, y + s * a - 2, 72, 152, y + s * a + 2, dk); rmBx(E, 70, 2, y + s * a - 1, 73, 150, y + s * a + 1, [c[0] * 1.7, c[1] * 1.7, c[2] * 1.7]); }
+    rmBx(P, 12, 0, y - a, 70, 58, y + a, wh); rmBx(P, 12, 58, y - a, 52, 128, y + a, [0.16, 0.2, 0.26]); rmBx(P, 12, 128, y - a, 66, 150, y + a, wh); rmBx(P, 70, 8, y - a + 2, 70.8, 14, y + a - 2, c);
+    for (const s of [-1, 1]) { rmBx(P, 10, 0, y + s * a - 2, 72, 152, y + s * a + 2, c.map(v => v * 0.8 + 0.12)); rmBx(E, 70, 2, y + s * a - 1, 73, 150, y + s * a + 1, c); }
     gAppend(P, 'box', 66, 62, y, 0, 26, 4, 56, dk, 0.25); gAppend(P, 'cylLo', 64, 70, y - 14, 0, 2.5, 12, 2.5, [0.8, 0.8, 0.85]); gAppend(E, 'sphLo', 64, 77, y - 14, 0, 7, 7, 7, red);
     for (let k = 0; k < 3; k++) gAppend(E, 'cylLo', 66, 66.5, y + 2 + k * 9, 0, 5.5, 3, 5.5, [gold, teal, red][k]);
-    rmBx(P, 70, 18, y - 8, 71.5, 34, y + 8, dk); rmBx(E, 71.5, 24, y - 1, 72, 30, y + 1, gold);
+    rmBx(P, 70, 18, y - 8, 71.5, 34, y + 8, gr); rmBx(E, 71.5, 24, y - 1, 72, 30, y + 1, gold);
+    gAppend(F, 'cylLo', 96, 0.4, y, 0, 46, 0.8, 46, [0.86, 0.93, 0.97]);
   });
   // ---- holo masa ----
-  gAppend(P, 'cyl', 560, 14, 392, 0, 84, 28, 84, dk); gAppend(P, 'cyl', 560, 34, 392, 0, 130, 12, 130, mid); gAppend(E, 'cyl', 560, 40.5, 392, 0, 108, 1.4, 108, [0.08, 0.42, 0.42]);
-  // ---- güney banklar, köşe eşyaları ----
-  rmBx(P, 362, 0, 712, 758, 22, 746, dk); rmBx(P, 360, 22, 708, 760, 30, 748, [0.16, 0.42, 0.44]); for (const x of [458, 560, 662]) rmBx(P, x - 1, 22, 707, x + 1, 30.5, 748, dk);
-  for (const [x, y] of [[64, 696], [1058, 700]]) { gAppend(P, 'cylLo', x, 14, y, 0, 44, 28, 44, [0.75, 0.78, 0.82]); for (let i = 0; i < 9; i++) { const a = i * 0.7; gAppend(P, 'cone', x + Math.cos(a) * 11, 50 + (i % 3) * 9, y + Math.sin(a) * 11, a, 11, 60, 4, [0.14, 0.46 + (i % 3) * 0.08, 0.22], -0.35); } }
-  rmBx(P, 1006, 0, 30, 1094, 60, 116, [0.5, 0.38, 0.2]); rmBx(P, 1016, 60, 40, 1066, 96, 92, [0.28, 0.36, 0.42]); rmBx(E, 1066, 74, 52, 1067, 80, 80, gold);
-  gAppend(P, 'cylLo', 960, 34, 60, 0, 44, 68, 44, [0.62, 0.2, 0.2]); gAppend(E, 'cylLo', 960, 50, 60, 0, 45, 4, 45, gold);
+  gAppend(P, 'cyl', 560, 14, 392, 0, 84, 28, 84, lg); gAppend(P, 'cyl', 560, 34, 392, 0, 130, 12, 130, wh); gAppend(P, 'cyl', 560, 30, 392, 0, 132, 2.4, 132, mint); gAppend(E, 'cyl', 560, 40.5, 392, 0, 108, 1.4, 108, [0.08, 0.5, 0.5]);
+  // ---- güney banklar: beyaz ayak, nane minder, sırt, aralarında sehpa ----
+  rmBx(P, 362, 0, 712, 758, 22, 746, lg); rmBx(P, 360, 22, 708, 760, 30, 748, mint); for (const x of [458, 560, 662]) rmBx(P, x - 1.5, 22, 707, x + 1.5, 31, 748, wh); for (const x of [372, 748]) rmBx(P, x - 3, 0, 709, x + 3, 22, 747, gr);
+  // ---- bitkiler, acil durum dolabı, su sebili, ilk yardım sedyesi değil: tekerlekli malzeme arabası ----
+  for (const [x, y] of [[64, 696], [1058, 700]]) { gAppend(P, 'cylLo', x, 14, y, 0, 44, 28, 44, wh); gAppend(P, 'cylLo', x, 24, y, 0, 45, 4, 45, mint); gAppend(P, 'cylLo', x, 28, y, 0, 38, 1, 38, [0.35, 0.26, 0.2]); for (let i = 0; i < 12; i++) { const a = i * 0.7; gAppend(P, 'cone', x + Math.cos(a) * 11, 50 + (i % 3) * 9, y + Math.sin(a) * 11, a, 11, 60, 4, [0.2, 0.58 + (i % 3) * 0.08, 0.3], -0.35); } }
+  rmBx(P, 1006, 0, 30, 1094, 60, 116, wh); rmBx(P, 1005, 18, 116, 1095, 20, 116.8, gr); rmBx(P, 1005, 38, 116, 1095, 40, 116.8, gr); for (const h of [10, 29, 50]) rmBx(P, 1042, h - 1, 116, 1058, h + 1.5, 118, gr); rmBx(P, 1016, 60, 40, 1066, 96, 92, lg); rmBx(P, 1018, 62, 92, 1064, 94, 92.8, sky); rmBx(E, 1066, 74, 52, 1067, 80, 80, teal);
+  rmBx(P, 1072, 60, 44, 1088, 74, 60, mint); rmBx(P, 1074, 60, 68, 1088, 68, 82, [0.98, 0.72, 0.4]); // dolabın üstündeki kutular
+  gAppend(P, 'cylLo', 960, 34, 60, 0, 44, 68, 44, wh); gAppend(P, 'cylLo', 960, 84, 60, 0, 34, 34, 34, [0.55, 0.8, 0.95]); gAppend(P, 'cylLo', 960, 69, 60, 0, 46, 3, 46, gr); rmBx(P, 954, 50, 81, 966, 54, 86, sky); gAppend(E, 'cylLo', 960, 26, 60, 0, 45, 3, 45, teal); // su sebili
+  // duvar ayrıntıları: yeşil-beyaz ilk yardım dolabı, yangın tüpü, dezenfektan, priz kutuları, interkom
+  rmBx(P, 880, 96, 0, 924, 140, 9, wh); rmBx(P, 898, 104, 9, 906, 132, 9.8, [0.2, 0.7, 0.45]); rmBx(P, 888, 114, 9, 916, 122, 9.8, [0.2, 0.7, 0.45]);
+  rmBx(P, 226, 92, 0, 248, 122, 12, wh); rmBx(E, 232, 112, 12, 242, 116, 12.6, sky); rmBx(P, 232, 86, 3, 242, 92, 11, gr);
+  gAppend(P, 'cylLo', 1104, 64, 610, 0, 17, 46, 17, [0.86, 0.2, 0.22]); gAppend(P, 'cylLo', 1104, 90, 610, 0, 7, 8, 7, dk); rmBx(P, 1112, 40, 596, M.W, 98, 624, wh);
+  for (const [x, y, z] of [[M.W - 5, 170, 1], [M.W - 5, 560, 1], [0, 62, 0], [0, 622, 0]]) { rmBx(P, x, 78, y - 9, x + 5, 104, y + 9, wh); rmBx(E, z ? x - 0.6 : x + 5, 94, y - 5, z ? x : x + 5.6, 99, y + 5, teal); for (let i = 0; i < 3; i++) rmBx(P, z ? x - 0.5 : x + 5, 82 + i * 3, y - 5, z ? x : x + 5.5, 83.4 + i * 3, y + 5, gr); }
+  // duvar saati (ibreler rmDrawInside'da) + tabela / afiş çerçeveleri
+  gAppend(P, 'cyl', 950, 178, 2, Math.PI / 2, 46, 5, 46, gr, Math.PI / 2); gAppend(P, 'cyl', 950, 178, 3, Math.PI / 2, 41, 5, 41, [1, 1, 1], Math.PI / 2);
+  for (const s of RM_SIGNS) if (s.f) { const w = s.w / 2 + 3, h = s.h / 2 + 3; s.a === 0 ? rmBx(P, 0, s.y - h, s.z - w, 2, s.y + h, s.z + w, gr) : s.a === Math.PI ? rmBx(P, M.W - 2, s.y - h, s.z - w, M.W, s.y + h, s.z + w, gr) : rmBx(P, s.x - w, s.y - h, s.z < 100 ? 0 : M.D - 2, s.x + w, s.y + h, s.z < 100 ? 2 : M.D, gr); }
   // ---- kapı çerçevesi, koridor ----
-  for (const x of [M.W - 12, M.cx0 - 6]) { rmBx(P, x, 0, M.dy0 - 16, x + 18, M.dh + 18, M.dy0, gold.map(v => v * 0.75)); rmBx(P, x, 0, M.dy1, x + 18, M.dh + 18, M.dy1 + 16, gold.map(v => v * 0.75)); rmBx(P, x, M.dh, M.dy0, x + 18, M.dh + 18, M.dy1, gold.map(v => v * 0.75)); }
-  mkMesh('rmWalls', W); mkMesh('rmFloor', F); mkMesh('rmProps', P); mkMesh('rmEm', E);
+  for (const x of [M.W - 12, M.cx0 - 6]) { rmBx(P, x, 0, M.dy0 - 16, x + 18, M.dh + 18, M.dy0, mint); rmBx(P, x, 0, M.dy1, x + 18, M.dh + 18, M.dy1 + 16, mint); rmBx(P, x, M.dh, M.dy0, x + 18, M.dh + 18, M.dy1, mint); }
+  rmBx(P, M.W - 14, 0, M.dy0 - 20, M.W, M.dh + 26, M.dy0 - 16, wh); rmBx(P, M.W - 14, 0, M.dy1 + 16, M.W, M.dh + 26, M.dy1 + 20, wh); rmBx(P, M.W - 14, M.dh + 18, M.dy0 - 20, M.W, M.dh + 26, M.dy1 + 20, wh);
+  mkMesh('rmWalls', W); mkMesh('rmFloor', F); mkMesh('rmProps', P); mkMesh('rmEm', E); mkMesh('rmLamp', L);
+  // cilalı zeminde tavan ışıklarının yansıması + pencere önü aydınlığı (toplamalı)
+  { const g = GB(), fl = (x, y, a, b, k) => gquad(g, [x - a, 0.95, y - b], [x + a, 0.95, y - b], [x + a, 0.95, y + b], [x - a, 0.95, y + b], [0, 1, 0], [k, k, k], null, [0, 0, 1, 0, 1, 1, 0, 1]); for (const y of [190, 380, 570]) for (const x of [97, 282, 468, 652, 838, 1025]) fl(x, y, 84, 46, 1); mkMesh('rmGloss', g); }
+  // akşam modu: duvar dibi gece lambaları (ışık havuzu + ampul)
+  { const g = GB(), e = GB(); for (const [x, y, n] of RM_NL) { const c = [1, 0.82, 0.55]; gquad(g, [x - 95, 1.1, y - 95], [x + 95, 1.1, y - 95], [x + 95, 1.1, y + 95], [x - 95, 1.1, y + 95], [0, 1, 0], c, null, [0, 0, 1, 0, 1, 1, 0, 1]);
+      const V = n === 'y' ? (a, h) => [x + a, h, y < 100 ? 1.4 : M.D - 1.4] : (a, h) => [x < 100 ? 1.4 : M.W - 1.4, h, y + a]; gquad(g, V(-80, -10), V(80, -10), V(80, 130), V(-80, 130), n === 'y' ? [0, 0, y < 100 ? 1 : -1] : [x < 100 ? 1 : -1, 0, 0], c, null, [0, 1, 1, 1, 1, 0, 0, 0]);
+      n === 'y' ? rmBx(e, x - 14, 18, y < 100 ? 0 : M.D - 4, x + 14, 23, y < 100 ? 4 : M.D, [1, 0.86, 0.6]) : rmBx(e, x < 100 ? 0 : M.W - 4, 18, y - 14, x < 100 ? 4 : M.W, 23, y + 14, [1, 0.86, 0.6]); }
+    mkMesh('rmNl', g); mkMesh('rmNlE', e); }
   // ---- KAPSÜL (+ koridor) ----
   W = GB(); F = GB(); P = GB(); E = GB();
-  const cw = [0.66, 0.7, 0.76];
-  rmWall(W, 'y', M.dy0, M.W, M.cx0, 0, M.dh, 1, [], cw); rmWall(W, 'y', M.dy1, M.W, M.cx0, 0, M.dh, -1, [], cw); rmFlat(F, M.W, M.dy0, M.cx0, M.dy1, 0.1, 1, [0.5, 0.52, 0.56]); rmFlat(W, M.W, M.dy0, M.cx0, M.dy1, M.dh, -1, [0.4, 0.42, 0.46]);
+  const cw = [0.99, 1, 1.01];
+  rmWall(W, 'y', M.dy0, M.W, M.cx0, 0, M.dh, 1, [], cw); rmWall(W, 'y', M.dy1, M.W, M.cx0, 0, M.dh, -1, [], cw); rmFlat(F, M.W, M.dy0, M.cx0, M.dy1, 0.1, 1, [0.9, 0.93, 0.95]); rmFlat(W, M.W, M.dy0, M.cx0, M.dy1, M.dh, -1, [1.15, 1.17, 1.2]);
   mkMesh('rcHallW', W); mkMesh('rcHallF', F); W = GB(); F = GB();
   rmWall(W, 'x', M.cx0, M.cy0, M.cy1, 0, M.ch, 1, [[M.dy0, M.dy1, 0, M.dh]], cw);
   rmWall(W, 'x', M.cx1, M.cy0, M.cy1, 0, M.ch, -1, [RM_CWE], cw);
   rmWall(W, 'y', M.cy0, M.cx0, M.cx1, 0, M.ch, 1, [RM_CWN], cw); rmWall(W, 'y', M.cy1, M.cx0, M.cx1, 0, M.ch, -1, [RM_CWN], cw);
-  rmFlat(F, M.cx0, M.cy0, M.cx1, M.cy1, 0, 1, [0.5, 0.52, 0.56]); rmFlat(W, M.cx0, M.cy0, M.cx1, M.cy1, M.ch, -1, [0.42, 0.46, 0.52]);
-  rmFrame4(P, 'x', M.cx1, ...RM_CWE, 10, 10, dk); for (const y of [M.cy0, M.cy1]) rmFrame4(P, 'y', y, ...RM_CWN, 9, 9, dk);
-  for (const a of [337, 423]) rmBx(P, M.cx1 - 5, RM_CWE[2], a - 4, M.cx1 + 5, RM_CWE[3], a + 4, dk);
-  rmBx(P, 1512, 0, 302, 1558, 36, 458, mid); gAppend(P, 'box', 1526, 42, 380, 0, 40, 5, 152, dk, -0.35);
+  rmFlat(F, M.cx0, M.cy0, M.cx1, M.cy1, 0, 1, [0.9, 0.93, 0.95]); rmFlat(W, M.cx0, M.cy0, M.cx1, M.cy1, M.ch, -1, [1.15, 1.17, 1.2]);
+  rmFrame4(P, 'x', M.cx1, ...RM_CWE, 10, 10, lg); for (const y of [M.cy0, M.cy1]) { rmFrame4(P, 'y', y, ...RM_CWN, 9, 9, lg); const q = y === M.cy0 ? 1 : -1; rmBx(P, M.cx0, 30, Math.min(y, y + q * 0.8), M.cx1, 42, Math.max(y, y + q * 0.8), mint); rmBx(P, M.cx0, 44, Math.min(y, y + q * 0.8), M.cx1, 47, Math.max(y, y + q * 0.8), sky); rmBx(P, M.cx0, 0, Math.min(y, y + q * 4), M.cx1, 10, Math.max(y, y + q * 4), gr); }
+  for (const a of [337, 423]) rmBx(P, M.cx1 - 5, RM_CWE[2], a - 4, M.cx1 + 5, RM_CWE[3], a + 4, lg);
+  rmBx(P, 1512, 0, 302, 1558, 36, 458, wh); gAppend(P, 'box', 1526, 42, 380, 0, 40, 5, 152, dk, -0.35);
   for (let i = 0; i < 9; i++) gAppend(E, 'box', 1520 + (i % 3) * 8, 43.5 + (i % 3) * 3, 322 + i * 14.5, 0, 4, 2, 8, [teal, gold, red][i % 3], -0.35);
-  for (const y of [M.cy0 + 18, M.cy1 - 18]) { rmBx(P, 1200, 0, y - 16, 1500, 20, y + 16, dk); rmBx(P, 1200, 20, y - 17, 1500, 27, y + 17, [0.5, 0.16, 0.2]); } // yan koltuklar (üstünde durulabilir: yalnızca süs, çarpışma yok)
-  for (const y of [M.cy0 + 70, M.cy1 - 70]) { rmBx(E, 1210, M.ch - 5, y - 4, 1530, M.ch - 2, y + 4, [0.95, 0.9, 0.78]); gAppend(P, 'cylLo', 1370, M.ch - 22, y, 0, 4, 330, 4, [0.85, 0.7, 0.25], Math.PI / 2); for (let i = 0; i < 5; i++) gAppend(P, 'box', 1240 + i * 65, M.ch - 32, y, 0, 3, 18, 8, [0.2, 0.2, 0.22]); }
+  for (const y of [M.cy0 + 18, M.cy1 - 18]) { rmBx(P, 1200, 0, y - 16, 1500, 20, y + 16, lg); rmBx(P, 1200, 20, y - 17, 1500, 27, y + 17, mint); for (let i = 1; i < 5; i++) rmBx(P, 1200 + i * 60 - 1.5, 20, y - 17.5, 1200 + i * 60 + 1.5, 28, y + 17.5, wh); } // yan koltuklar (üstünde durulabilir: yalnızca süs, çarpışma yok)
+  for (const y of [M.cy0 + 70, M.cy1 - 70]) { rmBx(E, 1210, M.ch - 5, y - 7, 1530, M.ch - 2, y + 7, [1, 1, 1]); gAppend(P, 'cylLo', 1370, M.ch - 22, y, 0, 4, 330, 4, gr, Math.PI / 2); for (let i = 0; i < 5; i++) gAppend(P, 'box', 1240 + i * 65, M.ch - 32, y, 0, 3, 18, 8, mint); }
   rmBx(E, M.cx0 + 1, M.dh + 6, M.dy0 + 20, M.cx0 + 2, M.dh + 14, M.dy1 - 20, red);
   mkMesh('rcWalls', W); mkMesh('rcFloor', F); mkMesh('rcProps', P); mkMesh('rcEm', E);
   // kapı kanadı (yarım): x ekseni kalınlık, z genişlik; küçük camlı
-  P = GB(); { const hw = (M.dy1 - M.dy0) / 2; rmBx(P, -5, 0, 0, 5, M.dh, hw, [0.44, 0.48, 0.54]); rmBx(P, -6, 8, 8, 6, 14, hw - 8, gold.map(v => v * 0.8)); rmBx(P, -6, M.dh - 20, 8, 6, M.dh - 14, hw - 8, gold.map(v => v * 0.8)); rmBx(P, -6.5, 64, hw - 30, 6.5, 100, hw - 8, [0.06, 0.08, 0.11]); }
+  P = GB(); { const hw = (M.dy1 - M.dy0) / 2; rmBx(P, -5, 0, 0, 5, M.dh, hw, wh); rmBx(P, -6, 8, 8, 6, 14, hw - 8, mint); rmBx(P, -6, 30, 4, 6, 42, hw - 2, mint); rmBx(P, -6, M.dh - 20, 8, 6, M.dh - 14, hw - 8, sky); rmBx(P, -7, 48, 6, 7, 78, 9, gr); rmBx(P, -6.5, 64, hw - 30, 6.5, 100, hw - 8, [0.06, 0.08, 0.11]); }
   mkMesh('rcDoor', P);
   // ---- İSTASYONUN DIŞI (uzaklaşırken) ----
   P = GB(); E = GB(); const hl = [0.5, 0.53, 0.58];
@@ -125,16 +164,15 @@ function _rnd(x) { const s = Math.sin(x * 127.1 + 311.7) * 43758.5453; return s 
 /* ---------- dokular ---------- */
 function rmTextures() {
   const X = RMV.tex, R = _prng(5);
-  X.wall = mkTex(canvasOf(256, 256, (c, w, h) => {
-    c.fillStyle = '#c9ced6'; c.fillRect(0, 0, w, h); noiseFill(c, w, h, 900, 0.05);
-    for (const [x, y, a, b] of [[0, 0, 128, 170], [128, 0, 128, 86], [128, 86, 128, 84], [0, 170, 256, 86]]) { const g = c.createLinearGradient(0, y, 0, y + b); g.addColorStop(0, 'rgba(255,255,255,0.20)'); g.addColorStop(1, 'rgba(0,0,0,0.16)'); c.fillStyle = g; c.fillRect(x + 3, y + 3, a - 6, b - 6); c.strokeStyle = 'rgba(10,16,24,0.75)'; c.lineWidth = 3; c.strokeRect(x + 1.5, y + 1.5, a - 3, b - 3); c.fillStyle = 'rgba(30,38,48,0.7)'; for (const px of [x + 11, x + a - 11]) for (const py of [y + 11, y + b - 11]) { c.beginPath(); c.arc(px, py, 2.6, 0, TAU); c.fill(); } }
-    c.fillStyle = 'rgba(20,28,38,0.65)'; for (let i = 0; i < 6; i++) c.fillRect(148, 106 + i * 9, 88, 4);
-    c.fillStyle = 'rgba(240,190,60,0.75)'; for (let i = 0; i < 8; i++) { c.beginPath(); c.moveTo(20 + i * 12, 236); c.lineTo(28 + i * 12, 236); c.lineTo(22 + i * 12, 246); c.lineTo(14 + i * 12, 246); c.fill(); }
+  X.wall = mkTex(canvasOf(256, 256, (c, w, h) => { // beyaz duvar panelleri: ince derzler, hafif kabartma
+    c.fillStyle = '#f3f6f8'; c.fillRect(0, 0, w, h); noiseFill(c, w, h, 500, 0.016);
+    for (const [x, y, a, b] of [[0, 0, 128, 170], [128, 0, 128, 170], [0, 170, 256, 86]]) { const g = c.createLinearGradient(0, y, 0, y + b); g.addColorStop(0, 'rgba(255,255,255,0.75)'); g.addColorStop(1, 'rgba(120,150,170,0.10)'); c.fillStyle = g; c.fillRect(x + 2, y + 2, a - 4, b - 4); c.strokeStyle = 'rgba(120,140,155,0.55)'; c.lineWidth = 1.6; c.strokeRect(x + 1, y + 1, a - 2, b - 2); c.strokeStyle = 'rgba(255,255,255,0.9)'; c.lineWidth = 1; c.strokeRect(x + 2.6, y + 2.6, a - 5, b - 5); c.fillStyle = 'rgba(140,158,172,0.55)'; for (const px of [x + 9, x + a - 9]) for (const py of [y + 9, y + b - 9]) { c.beginPath(); c.arc(px, py, 1.5, 0, TAU); c.fill(); } }
   }), true);
-  X.floor = mkTex(canvasOf(256, 256, (c, w, h) => {
-    c.fillStyle = '#8d95a1'; c.fillRect(0, 0, w, h); noiseFill(c, w, h, 1400, 0.07);
-    for (let i = 0; i < 2; i++) for (let j = 0; j < 2; j++) { const x = i * 128, y = j * 128, g = c.createLinearGradient(x, y, x + 128, y + 128); g.addColorStop(0, 'rgba(255,255,255,0.13)'); g.addColorStop(1, 'rgba(0,0,0,0.15)'); c.fillStyle = g; c.fillRect(x + 3, y + 3, 122, 122); c.strokeStyle = 'rgba(16,22,32,0.8)'; c.lineWidth = 3; c.strokeRect(x + 1.5, y + 1.5, 125, 125);
-      c.strokeStyle = 'rgba(255,255,255,0.14)'; c.lineWidth = 2; for (let k = 0; k < 5; k++) for (let m = 0; m < 5; m++) { const s = (k + m) & 1 ? 1 : -1; c.beginPath(); c.moveTo(x + 18 + k * 23 - 5, y + 18 + m * 23 - 5 * s); c.lineTo(x + 18 + k * 23 + 5, y + 18 + m * 23 + 5 * s); c.stroke(); } }
+  X.floor = mkTex(canvasOf(256, 256, (c, w, h) => { // açık renk, cilalı karo
+    c.fillStyle = '#e9eef0'; c.fillRect(0, 0, w, h);
+    for (let i = 0; i < 2; i++) for (let j = 0; j < 2; j++) { const x = i * 128, y = j * 128, g = c.createLinearGradient(x, y, x + 128, y + 128); g.addColorStop(0, (i + j) & 1 ? '#e3ebed' : '#f4f7f8'); g.addColorStop(1, (i + j) & 1 ? '#d6e1e3' : '#e6edef'); c.fillStyle = g; c.fillRect(x, y, 128, 128); }
+    for (let i = 0; i < 620; i++) { c.fillStyle = ['rgba(120,145,155,0.20)', 'rgba(110,190,175,0.22)', 'rgba(255,255,255,0.6)', 'rgba(95,120,135,0.16)'][i % 4]; const z = 0.7 + R() * 1.7; c.beginPath(); c.ellipse(R() * w, R() * h, z, z * 0.6, R() * 3, 0, TAU); c.fill(); }
+    c.strokeStyle = 'rgba(135,155,168,0.75)'; c.lineWidth = 2; for (let i = 0; i < 2; i++) for (let j = 0; j < 2; j++) c.strokeRect(i * 128, j * 128, 128, 128);
   }), true);
   X.planet = mkTex(canvasOf(512, 256, (c, w, h) => {
     const g = c.createLinearGradient(0, 0, 0, h); [['#e8f1f5', 0], ['#2f6f9f', 0.14], ['#1d5b8c', 0.5], ['#2c6d97', 0.86], ['#eef5f7', 1]].forEach(([a, b]) => g.addColorStop(b, a)); c.fillStyle = g; c.fillRect(0, 0, w, h);
@@ -144,6 +182,7 @@ function rmTextures() {
   }));
   X.glow = mkTex(canvasOf(128, 128, (c, w) => { const g = c.createRadialGradient(64, 64, 2, 64, 64, 64); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(0.18, 'rgba(255,255,255,0.55)'); g.addColorStop(0.5, 'rgba(255,255,255,0.14)'); g.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = g; c.fillRect(0, 0, w, w); }));
   RMV.bCv = canvasOf(1024, 280, () => { }); X.board = mkTex(RMV.bCv);
+  RMV.sg = RM_SIGNS.map(q => { const cv = canvasOf(q.f ? 256 : 512, q.f ? 320 : 64, () => { }); return { cv, tex: mkTex(cv) }; });
   RMV.arcS = [0, 1, 2, 3].map(i => { const cv = canvasOf(128, 128, () => { }), mc = canvasOf(256, 64, () => { }); return { cv, tex: mkTex(cv), mc, mt: mkTex(mc), sig: '' }; });
 }
 function rmTexUp(tex, cv) { const gl = GLX.gl; gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, cv); if ((cv.width & (cv.width - 1)) === 0 && (cv.height & (cv.height - 1)) === 0) gl.generateMipmap(gl.TEXTURE_2D); _boundTex = null; }
@@ -151,21 +190,33 @@ function rmTexUp(tex, cv) { const gl = GLX.gl; gl.activeTexture(gl.TEXTURE0); gl
 /* duvardaki ODA KURALLARI ekranı */
 function rmRules() {
   const o = id => { const s = $(id), p = s && s.options[s.selectedIndex]; return p ? p.textContent : ''; };
-  if (RM.sp) { const m = modeOf($('spMode').value), solo = m === 'tr'; return { t: 'TEK OYUNCULU', r: [['MOD', MODE_NAMES[m]], ['HARİTA', m === 'pk' ? '5 PARKUR' : mapLabel(+$('spMap').value)], solo ? null : [$('spSizeL').textContent, m === 'w2' ? '2v2' : o('spSize')], solo ? null : ['BOT ZORLUĞU', o('spDiff')], m === 'bomb' ? ['RAUNT', $('spRounds').value] : null].filter(Boolean), p: [RM.me ? { n: RM.me.name, a: 1 } : null].filter(Boolean) }; }
+  if (RM.sp) { const m = modeOf($('spMode').value), solo = m === 'tr'; return { t: 'TEK OYUNCULU', r: [['MOD', MODE_NAMES[m]], ['HARİTA', m === 'pk' ? '5 PARKUR' : mapLabel(+$('spMap').value)], solo ? null : [$('spSizeL').textContent, m === 'w2' ? '2v2' : o('spSize')], solo ? null : ['BOT ZORLUĞU', o('spDiff')], m === 'bomb' ? ['RAUNT', $('spRounds').value] : null, ['AKŞAM MODU', evPref() ? 'AÇIK' : 'KAPALI']].filter(Boolean), p: [RM.me ? { n: RM.me.name, a: 1 } : null].filter(Boolean) }; }
   const L = NET.lobby; if (!L) return { t: '', r: [], p: [] }; const c = L.cfg, m = modeOf(c.mode), tn = TN_KINDS[c.tn];
-  return { t: 'ODA KODU  ' + (L.code || NET.code || ''), r: [['MOD', tn ? 'TURNUVA' : c.rk && m === 'bomb' ? 'DERECELİ' : MODE_NAMES[m]], ['HARİTA', m === 'pk' ? '5 PARKUR' : mapLabel(c.map === undefined ? 0 : c.map)], ['TAKIM BOYUTU', m === 'dm' || m === 'pk' ? c.teamSize * 2 + ' kişi' : c.teamSize + 'v' + c.teamSize], ['BOT ZORLUĞU', c.diff], ['BOT DOLDURMA', c.fill ? 'AÇIK' : 'KAPALI'], ['TAKIM ATEŞİ', c.ff !== false ? 'AÇIK' : 'KAPALI']],
+  return { t: 'ODA KODU  ' + (L.code || NET.code || ''), r: [['MOD', tn ? 'TURNUVA' : c.rk && m === 'bomb' ? 'DERECELİ' : MODE_NAMES[m]], ['HARİTA', m === 'pk' ? '5 PARKUR' : mapLabel(c.map === undefined ? 0 : c.map)], ['TAKIM BOYUTU', m === 'dm' || m === 'pk' ? c.teamSize * 2 + ' kişi' : c.teamSize + 'v' + c.teamSize], ['BOT ZORLUĞU', c.diff], ['BOT DOLDURMA', c.fill ? 'AÇIK' : 'KAPALI'], ['TAKIM ATEŞİ', c.ff !== false ? 'AÇIK' : 'KAPALI'], ['AKŞAM MODU', c.ev ? 'AÇIK' : 'KAPALI'], m === 'bomb' && !tn ? ['RAUNT', c.rounds || 20] : null].filter(Boolean),
     p: L.players.map(q => ({ n: nmT(q), a: q.id === hostId(), m: q.team })) };
 }
 function rmBoard() {
   const now = performance.now(); if (now - RMV.bT < 250) return; RMV.bT = now;
   const d = rmRules(), sig = JSON.stringify(d) + LANG; if (sig === RMV.bSig) return; RMV.bSig = sig;
-  const cv = RMV.bCv, c = cv.getContext('2d'), w = cv.width, h = cv.height, T = (s, x, y, z, col, al) => { c.font = 'bold ' + z + 'px ' + FONT; c.textAlign = al || 'left'; c.textBaseline = 'middle'; c.fillStyle = col; c.fillText(tl(String(s)).toLocaleUpperCase(LANG === 'en' ? 'en' : 'tr-TR'), x, y); };
+  const cv = RMV.bCv, c = cv.getContext('2d'), w = cv.width, h = cv.height, T = (s, x, y, z, col, al) => { c.font = 'bold ' + z + 'px ' + FONT; c.textAlign = al || 'left'; c.textBaseline = 'middle'; c.fillStyle = col; c.fillText(tl(String(s)).toLocaleUpperCase(langLoc()), x, y); };
   c.fillStyle = '#071019'; c.fillRect(0, 0, w, h); c.fillStyle = 'rgba(30,227,207,0.10)'; for (let y = 0; y < h; y += 6) c.fillRect(0, y, w, 1);
   c.fillStyle = 'rgba(30,227,207,0.16)'; c.fillRect(0, 0, w, 50); T('ODA KURALLARI', 22, 27, 28, '#1ee3cf'); T(d.t, w - 22, 27, 24, '#f5c451', 'right');
-  const r = d.r; r.forEach((q, i) => { const x = 22 + Math.floor(i / 3) * 330, y = 88 + (i % 3) * 64; T(q[0], x, y - 12, 15, '#7f93a6'); T(q[1], x, y + 13, 25, '#eef4f8'); });
+  const r = d.r; r.forEach((q, i) => { const x = 22 + Math.floor(i / 4) * 330, y = 82 + (i % 4) * 52; T(q[0], x, y - 11, 14, '#7f93a6'); T(q[1], x, y + 11, 23, '#eef4f8'); });
   c.fillStyle = 'rgba(255,255,255,0.12)'; c.fillRect(686, 66, 2, h - 84); T('OYUNCULAR', 706, 76, 15, '#7f93a6');
   d.p.slice(0, 10).forEach((q, i) => { const x = 706 + Math.floor(i / 5) * 160, y = 106 + (i % 5) * 34; c.font = 'bold 20px ' + FONT; c.textAlign = 'left'; c.fillStyle = q.a ? '#f5c451' : '#dfe8ef'; let n = q.n; while (n.length > 3 && c.measureText(n).width > (q.a ? 118 : 146)) n = n.slice(0, -1); c.fillText((q.a ? '★ ' : '') + n, x, y); });
   rmTexUp(RMV.tex.board, cv);
+}
+/* duvar tabelaları ve afişler (dile göre bir kez çizilir) */
+const RM_POST = [['🧑‍🚀', 'KALKIŞTAN ÖNCE', 'SIKI TUTUN', '#2f9fe0'], ['🤝', 'TAKIMINA', 'SELAM VER', '#25b39a'], ['🚀', 'SIRADAKİ DURAK', 'SAVAŞ ALANI', '#e7a92c']];
+function rmSigns() {
+  if (RMV.sgL === LANG) return; RMV.sgL = LANG;
+  RM_SIGNS.forEach((q, i) => {
+    const { cv, tex } = RMV.sg[i], c = cv.getContext('2d'), w = cv.width, h = cv.height, T = (s, x, y, z, col, mw) => { c.font = 'bold ' + z + 'px ' + FONT; c.fillStyle = col; c.fillText(s, x, y, mw); }, U = s => tl(s).toLocaleUpperCase(langLoc());
+    c.clearRect(0, 0, w, h); c.textAlign = 'center'; c.textBaseline = 'middle';
+    if (!q.f) { c.fillStyle = '#ffffff'; c.fillRect(0, 0, w, h); c.fillStyle = q.c; c.fillRect(0, 0, w, 7); c.fillRect(0, h - 7, w, 7); T((q.i ? q.i + '  ' : '◀  ') + U(q.n) + (q.i ? '  ' + q.i : '  ▶'), w / 2, h / 2 + 1, 38, '#24435a', w - 40); rmTexUp(tex, cv); return; }
+    const [e, a, b, col] = RM_POST[q.p]; c.fillStyle = '#fbfdfe'; c.fillRect(0, 0, w, h); c.fillStyle = col; c.fillRect(0, 0, w, 186); c.fillStyle = 'rgba(255,255,255,0.16)'; for (let k = 0; k < 4; k++) { c.beginPath(); c.arc(128, 96, 30 + k * 26, 0, TAU); c.fill(); }
+    T(e, 128, 100, 92, '#fff'); T(U(a), 128, 220, 23, '#5b7284', 232); T(U(b), 128, 256, 32, '#1d3446', 232); c.fillStyle = col; c.fillRect(88, 288, 80, 6); rmTexUp(tex, cv);
+  });
 }
 /* makinelerin ekranları: oyunun adı, küçük resim, rekor */
 function rmArcScreens() {
@@ -221,9 +272,16 @@ function rmDrawSpace(cam) {
 /* ---------- iç mekân ---------- */
 function rmDrawInside(cam, dt) {
   const t = RMV.t, X = RMV.tex, M = RMG, W1 = COL.white, ph = rmPh(), fly = ph === 'drift' || ph === 'load';
-  GLX.ad = [0.8, 0.5, 0]; GLX.lc = [1, 1, 1]; { const n = Math.hypot(0.35, 0.86, 0.36); GLX.light[0] = 0.35 / n; GLX.light[1] = 0.86 / n; GLX.light[2] = 0.36 / n; }
+  const dk = RMV.dk, li = 1 - dk, LC = [1 - 0.28 * dk, 1 - 0.18 * dk, 1]; // dk: akşam modu 0 → 1
+  GLX.ad = [0.9 - 0.67 * dk, 0.2 - 0.06 * dk, 0]; GLX.lc = LC; { const n = Math.hypot(0.35, 0.86, 0.36); GLX.light[0] = 0.35 / n; GLX.light[1] = 0.86 / n; GLX.light[2] = 0.36 / n; }
   const st = (m, tex, lit) => QR(m, 0, 0, 0, RM_I3, 1, 1, 1, W1, tex ? { tex } : lit === 0 ? { lit: 0 } : null);
-  if (!fly) { st('rmWalls', X.wall); st('rmFloor', X.floor); st('rmProps'); st('rmEm', null, 0); }
+  if (!fly) {
+    st('rmWalls', X.wall); st('rmFloor', X.floor); st('rmProps'); st('rmEm', null, 0); const lp = 0.16 + 0.84 * li; QR('rmLamp', 0, 0, 0, RM_I3, 1, 1, 1, [lp, lp, lp + 0.06 * dk, 1], { lit: 0 });
+    QR('rmGloss', 0, 0, 0, RM_I3, 1, 1, 1, [1, 1, 1, 0.30 * li + 0.03], { tex: X.glow, add: true, lit: 0 });
+    if (dk > 0.02) { QR('rmNl', 0, 0, 0, RM_I3, 1, 1, 1, [1, 1, 1, 0.62 * dk], { tex: X.glow, add: true, lit: 0 }); QR('rmNlE', 0, 0, 0, RM_I3, 1, 1, 1, [1, 1, 1, 1], { lit: 0 }); }
+    RM_SIGNS.forEach((q, i) => { const k = q.f ? 0.28 + 0.72 * li : 1 - 0.25 * dk; QR('rmQ', q.x, q.y, q.z, rotMat(q.a, 0, 0, new Array(9)), 1, q.h, q.w, [k, k, k, 1], { tex: RMV.sg[i].tex, lit: 0 }); });
+    { const d = new Date(), s = d.getSeconds(), mn = d.getMinutes() + s / 60, hr = d.getHours() % 12 + mn / 60, hand = (a, L, w, c, z) => { const u = a * TAU; QR('box', 950 + Math.sin(u) * L / 2, 178 + Math.cos(u) * L / 2, z, rmRz(u), w, L, 0.6, c, { lit: 0 }); }, k = 0.12 + 0.1 * li; hand(hr / 12, 11, 1.8, [k, k, k + 0.05, 1], 6.2); hand(mn / 60, 16, 1.2, [k, k, k + 0.05, 1], 6.6); hand(s / 60, 17, 0.5, [0.9, 0.2, 0.25, 1], 7); for (let i = 0; i < 12; i++) { const u = i / 12 * TAU; QR('box', 950 + Math.sin(u) * 17.6, 178 + Math.cos(u) * 17.6, 5.9, rmRz(u), i % 3 ? 0.7 : 1.4, 3, 0.4, [k, k + 0.04, k + 0.08, 1], { lit: 0 }); } }
+  }
   st('rcHallW', X.wall); st('rcHallF', X.floor);
   st('rcWalls', X.wall); st('rcFloor', X.floor); st('rcProps'); st('rcEm', null, 0);
   // kapı kanatları
@@ -236,8 +294,8 @@ function rmDrawInside(cam, dt) {
     Q('rmQ', 560, 60, 45, Math.PI / 2, 0.5, 1, 32, 96, [0.5, 1, 0.95, 0.9], { tex: X.board, lit: 0 });
     for (let i = 0; i < 4; i++) { const fl = 0.92 + 0.08 * Math.sin(t * 9 + i * 2); Q('rmQ', 58, 95, 132 + i * 140, 0, 0.14, 1, 56, 56, [fl, fl, fl, 1], { tex: RMV.arcS[i].tex, lit: 0 }); const mg = 0.85 + 0.15 * Math.sin(t * 3 + i); Q('rmQ', 67, 139, 132 + i * 140, 0, 0, 1, 18, 56, [mg, mg, mg, 1], { tex: RMV.arcS[i].mt, lit: 0 }); }
     // holo masa: dönen gezegen + halkalar
-    Q('cone', 560, 84, 392, 0, Math.PI, 104, 88, 104, [0.1, 0.9, 0.85, 0.07], { add: true, lit: 0 }); QR('rsPlanet', 560, 92 + Math.sin(t * 1.2) * 2, 392, rotMat(t * 0.5, 0.2, 0, new Array(9)), 50, 50, 50, [0.4, 1, 0.95, 0.55], { tex: X.planet, add: true, lit: 0 });
-    for (let i = 0; i < 2; i++) Q('ring', 560, 92, 392, t * (0.8 - i * 1.7), 0.35 - i * 0.9, 76 + i * 14, 1, 76 + i * 14, [0.3, 1, 0.9, 0.7], { add: true, lit: 0 });
+    Q('cone', 560, 84, 392, 0, Math.PI, 104, 88, 104, dk > 0.5 ? [0.1, 0.9, 0.85, 0.07] : [0.1, 0.75, 0.75, 0.13], { add: dk > 0.5, lit: 0 }); QR('rsPlanet', 560, 92 + Math.sin(t * 1.2) * 2, 392, rotMat(t * 0.5, 0.2, 0, new Array(9)), 50, 50, 50, dk > 0.5 ? [0.4, 1, 0.95, 0.55] : [0.7, 1.15, 1.15, 0.86], { tex: X.planet, add: dk > 0.5, lit: 0 }); // aydınlıkta toplamalı ışık beyazda kaybolur
+    for (let i = 0; i < 2; i++) Q('ring', 560, 92, 392, t * (0.8 - i * 1.7), 0.35 - i * 0.9, 76 + i * 14, 1, 76 + i * 14, dk > 0.5 ? [0.3, 1, 0.9, 0.7] : [0.08, 0.62, 0.62, 0.85], { add: dk > 0.5, lit: 0 });
     // kapsül kapısının üstündeki lamba: kapalı kırmızı, açık yeşil
     const op = ph === 'board', k = op ? 0.6 + 0.4 * Math.sin(t * 8) : 0.7; Q('box', M.W - 14, M.dh + 34, 380, 0, 0, 8, 12, 90, op ? [0.2, k, 0.35, 1] : [k, 0.14, 0.18, 1], { lit: 0 });
     if (op) for (let i = 0; i < 5; i++) { const q = ((t * 1.6 - i * 0.2) % 1 + 1) % 1; Q('box', 760 + i * 70, 1.4, 380, 0, 0, 30, 0.8, 40, [1, 0.8, 0.3, 0.55 * q], { add: true, lit: 0 }); }
@@ -252,9 +310,14 @@ function rmDrawInside(cam, dt) {
     if (!p.jz) Q('disc', p.x, 0.9, p.y, 0, 0, 34, 1, 34, [0, 0, 0, 0.3], { lit: 0 });
   }
 }
+/* z ekseni çevresinde dönüş (saat ibreleri; QR satır düzeni rotMat ile aynı) */
+function rmRz(a) { const c = Math.cos(a), s = Math.sin(a); return [c, -s, 0, s, c, 0, 0, 0, 1]; }
+/* AKŞAM MODU açık mı: odada admin kuralı (cfg.ev), tek oyunculuda kendi ayarın */
+function rmDark() { return RM.sp ? evPref() : !!(NET.lobby && NET.lobby.cfg.ev); }
 function rmRender(dt) {
   if (!GLX.ok || !RM.me) return;
-  rmBuild(); RMV.t += dt; rmBoard(); rmArcScreens();
+  rmBuild(); RMV.t += dt; rmBoard(); rmArcScreens(); rmSigns();
+  { const g = rmDark() ? 1 : 0; RMV.dk = RMV.dk === undefined || RMV.dk < 0 ? g : RMV.dk + clamp(g - RMV.dk, -dt * 1.1, dt * 1.1); }
   const cam = rmCamera(dt), asp = W / H, nt = TOD.night, ad = GLX.ad, lc = GLX.lc; TOD.night = false; GLX.hl[3] = 0;
   GLX.fog[0] = 1e5; GLX.fog[1] = 2e5; GLX.fogCol[0] = 0.01; GLX.fogCol[1] = 0.015; GLX.fogCol[2] = 0.03;
   try {
@@ -278,8 +341,8 @@ function rmTag(p, name) {
   const s = rmW2S(p.x, P_TOP + 16 + (p.jz || 0), p.y); if (!s) return;
   const x = s[0], y = s[1], d = s[2], z = Math.round(clamp(15 - d / 110, 9, 14)), ad = rmIsAdmin(p.id), tk = rmTalk(p.id);
   ctx.font = 'bold ' + z + 'px ' + FONT; const w = ctx.measureText(name).width + (tk ? z + 8 : 0) + 14;
-  panel(x - w / 2, y - z * 0.8, w, z * 1.6, 0.66); if (tk) { ctx.fillStyle = '#3ef17a'; ctx.fillRect(x - w / 2, y + z * 0.8 - 2, w, 2); }
-  ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = ad ? PAL.gold : p.rb ? PAL.dim : PAL.white; ctx.fillText((tk ? '🎤 ' : '') + name, x, y);
+  panel(x - w / 2, y - z * 0.8, w, z * 1.6, 0.76); if (tk) { ctx.fillStyle = '#3ef17a'; ctx.fillRect(x - w / 2, y + z * 0.8 - 2, w, 2); }
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = ad ? PAL.gold : p.rb ? '#c3ced8' : PAL.white; ctx.fillText((tk ? '🎤 ' : '') + name, x, y);
   if (ad) txt(RM.sp ? '★ SEN' : '★ ODA ADMİNİ', x, y - z * 1.5, Math.max(8, z - 4), PAL.gold, 'center');
   if (p._emo) txt(EMOTES[p._emo.e].e, x, y - z * (ad ? 3 : 2), 20, PAL.white, 'center');
 }
@@ -297,7 +360,7 @@ function rmHudIn(dt) {
   else if (RM.sp) { a = 'TEK OYUNCULU ODA'; b = 'Kuralları terminalden ayarla, hazır olunca başlat'; }
   else { const L = NET.lobby || { players: [] }; a = tl('ODA KODU') + ': ' + (L.code || NET.code || ''); const h = L.players.find(q => q.id === hostId()); b = L.players.length + ' ' + tl('oyuncu') + ' · ' + tl('Oda admini') + ': ' + (h ? h.name : '') + (L.pub ? ' · 🌐' : ''); }
   ctx.font = 'bold 17px ' + FONT; const wa = ctx.measureText(tl(a)).width; ctx.font = 'normal 12px ' + FONT; const w = Math.max(wa, ctx.measureText(tl(b)).width) + 36;
-  panel(cx - w / 2, top, w, 46, 0.78); ctx.fillStyle = col; ctx.fillRect(cx - w / 2, top, w, 2); txt(a, cx, top + 17, 17, col, 'center'); txt(b, cx, top + 35, 12, PAL.dim, 'center', 'normal');
+  panel(cx - w / 2, top, w, 46, 0.86); ctx.fillStyle = col; ctx.fillRect(cx - w / 2, top, w, 2); txt(a, cx, top + 17, 17, col, 'center'); txt(b, cx, top + 35, 12, '#c3ced8', 'center', 'normal');
   if (NET.lobby && NET.lobby.pub && ph === 'idle') { const e = $('lbPub').textContent; if (e) txt(e, cx, top + 60, 12, PAL.teal, 'center', 'normal'); }
   drawCenterMsgs(dt);
   // kapsül yön oku
@@ -311,11 +374,11 @@ function rmHudIn(dt) {
     ctx.font = 'bold 15px ' + FONT; const q = ctx.measureText(kbHintFix(tl(s))).width + 34, y = H * (IS_TOUCH ? 0.6 : 0.68); panel(cx - q / 2, y, q, 34, 0.86); ctx.fillStyle = PAL.teal; ctx.fillRect(cx - q / 2, y, 3, 34); txt(s, cx, y + 17, 15, PAL.white, 'center');
   }
   // sohbetin son satırları
-  if (!RM.sp) { const L = (NET.lchat || []).slice(-5), y0 = H - (IS_TOUCH ? 190 : 96) - L.length * 17; L.forEach((m, i) => { ctx.font = 'normal 12px ' + FONT; const n = m.n + ': ', s = sfShow(m.m); const nw = ctx.measureText(n).width, ww = nw + ctx.measureText(s).width; panel(12, y0 + i * 17 - 8, Math.min(ww, 420) + 12, 17, 0.45); ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillStyle = PAL.teal; ctx.fillText(n, 18, y0 + i * 17, 420); ctx.fillStyle = PAL.white; ctx.fillText(s, 18 + nw, y0 + i * 17, Math.max(40, 420 - nw)); }); }
+  if (!RM.sp) { const L = (NET.lchat || []).slice(-5), y0 = H - (IS_TOUCH ? 190 : 96) - L.length * 17; L.forEach((m, i) => { ctx.font = 'normal 12px ' + FONT; const n = m.n + ': ', s = sfShow(m.m); const nw = ctx.measureText(n).width, ww = nw + ctx.measureText(s).width; panel(12, y0 + i * 17 - 8, Math.min(ww, 420) + 12, 17, 0.72); ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillStyle = PAL.teal; ctx.fillText(n, 18, y0 + i * 17, 420); ctx.fillStyle = PAL.white; ctx.fillText(s, 18 + nw, y0 + i * 17, Math.max(40, 420 - nw)); }); }
   if (!IS_TOUCH || padOn()) {
     const h = padOn() ? tl('SOL ÇUBUK') + ': ' + tl('YÜRÜ') + ' · ↓: ' + tl('KULLAN') + ' · ✕: ' + tl('ZIPLA') + ' · △: ' + tl('KAMERA') + ' · □: EMOTE · OPTIONS: ' + tl('ODA KURALLARI')
       : 'WASD: ' + tl('YÜRÜ') + ' · [' + kbLabel('use') + '] ' + tl('KULLAN') + ' · [ESC] ' + tl('ODA KURALLARI') + ' · [' + kbLabel('cam') + '] ' + tl('KAMERA') + ' · [1–6] EMOTE' + (RM.sp ? '' : ' · [' + kbLabel('voice') + '] ' + tl('BAS-KONUŞ') + ' · [' + kbLabel('chat') + '] ' + tl('SOHBET'));
-    ctx.font = 'normal 12px ' + FONT; const q = ctx.measureText(h).width + 24; panel(cx - q / 2, H - 34, q, 24, 0.6); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = PAL.dim; ctx.fillText(h, cx, H - 22);
+    ctx.font = 'normal 12px ' + FONT; const q = ctx.measureText(h).width + 24; panel(cx - q / 2, H - 34, q, 24, 0.84); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#c3ced8'; ctx.fillText(h, cx, H - 22);
     if (!isLocked() && !padOn() && !G.freeMouse) txt('Bakmak için ekrana tıkla', cx, H - 50, 12, PAL.gold, 'center', 'normal');
   }
   if (VC.talking) txt('🎤 KONUŞUYORSUN', 18, H - 22, 13, '#3ef17a');
@@ -330,3 +393,4 @@ function rmHum() {
   if (on && !RMV.hum) { try { const s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(); s.buffer = AU.noiseBuf; s.loop = true; f.type = 'lowpass'; f.frequency.value = 130; g.gain.value = 0.0001; s.connect(f); f.connect(g); g.connect(AU.bus('f')); s.start(); g.gain.setTargetAtTime(0.5, c.currentTime, 0.6); g.gain.setTargetAtTime(0.16, c.currentTime + 3, 1.2); RMV.hum = { s, g }; } catch (e) { } }
   else if (!on && RMV.hum) { const h = RMV.hum; RMV.hum = null; try { h.g.gain.setTargetAtTime(0.0001, c.currentTime, 0.2); h.s.stop(c.currentTime + 1); } catch (e) { } }
 }
+Object.assign(EN_EXACT, { 'KALKIŞTAN ÖNCE': 'BEFORE TAKE-OFF', 'SIKI TUTUN': 'HOLD ON TIGHT', 'TAKIMINA': 'SAY HELLO TO', 'SELAM VER': 'YOUR TEAM', 'SIRADAKİ DURAK': 'NEXT STOP', 'SAVAŞ ALANI': 'THE BATTLEFIELD' });

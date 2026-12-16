@@ -1,6 +1,7 @@
 /* =====================================================================
    07o · GÜNDÜZ / GECE
-   · Maç başına host seçer: cfg.tod 1 = gündüz, 2 = gece (~%35 gece; NEON ŞEHİR hep gece, parkur / poligon hep gündüz).
+   · Maç başına host seçer: cfg.tod 1 = gündüz, 2 = gece. AKŞAM MODU (cfg.ev: oda admini odada / tek oyunculu ekranında açıp kapatır) açıksa gece, kapalıysa
+     gündüz; kural verilmemişse ~%35 gece. NEON ŞEHİR hep gece, parkur / poligon hep gündüz. Akşam modunda 3B lobi odası da kararır (07s rmDark).
      cfg 'start' mesajıyla herkese gider: geç gelen izleyici, geri dönen oyuncu ve yeni host (06g) aynı değeri kullanır.
    · GÜNDÜZ: gökyüzünde güneş (güneşi olmayan temalara da: MERKEZ gündüz gökyüzü, VOLKAN kızıl güneş, UZAY beyaz yıldız);
      güneşe bakınca hafif, göz almayan parlama (todGlare, HUD) — duvar / tavan arkasındaysa yok, yumuşak açılıp kapanır.
@@ -16,7 +17,20 @@ function todRoll(cfg) {
   if (cfg.mode === 'pk' || cfg.mode === 'tr' || cfg.mode === 'tu') return 1;
   const m = MAPS[cfg.map | 0] || MAPS[0];
   if (m && m.theme && m.theme.alwaysNight) return 2;
+  if (cfg.ev !== undefined) return cfg.ev ? 2 : 1; // AKŞAM MODU
   return Math.random() < TOD_NIGHT_P ? 2 : 1;
+}
+/* AKŞAM MODU: tek oyunculu ayarı (spk_ev) + lobide admin düğmesi */
+function evPref() { try { return localStorage.getItem('spk_ev') === '1'; } catch (e) { return false; } }
+const evText = on => 'AKŞAM MODU (KARANLIK): ' + (on ? 'AÇIK' : 'KAPALI');
+function evUi() {
+  const b = $('spEv'), l = $('lbEv'), c = NET.lobby && NET.lobby.cfg; if (b) { b.textContent = evText(evPref()); b.classList.toggle('on', evPref()); }
+  if (l && c) { const t = evText(c.ev) + (NET.mode === 'host' ? '' : ' (oda sahibi değiştirir)'); if (l.dataset.t !== t) { l.dataset.t = t; l.textContent = t; } l.classList.toggle('on', !!c.ev); l.disabled = NET.mode !== 'host'; }
+}
+function evInit() {
+  $('spEv').onclick = () => { try { localStorage.setItem('spk_ev', evPref() ? '0' : '1'); } catch (e) { } evUi(); };
+  $('lbEv').onclick = () => { if (NET.mode !== 'host' || !NET.lobby) return; NET.lobby.cfg.ev = NET.lobby.cfg.ev ? 0 : 1; broadcastLobby(); uiRenderLobby(); };
+  evUi();
 }
 function nightOn() { return !!(S && !PKMAP && ((S.cfg && S.cfg.tod === 2) || THEME.alwaysNight)); }
 const todMix = (a, b, k) => { const A = hexRGB(a), B = hexRGB(b), h = v => Math.round(clamp(v, 0, 1) * 255).toString(16).padStart(2, '0'); return '#' + h(A[0] + (B[0] - A[0]) * k) + h(A[1] + (B[1] - A[1]) * k) + h(A[2] + (B[2] - A[2]) * k); };
@@ -121,3 +135,7 @@ function todBotSees(p, e, d) {
   const ab = Math.abs(angDiff(p.ang, Math.atan2(e.y - p.y, e.x - p.x))), ae = Math.abs(angDiff(e.ang, Math.atan2(p.y - e.y, p.x - e.x)));
   return (ab < 0.5 && d < 1000) || (ae < 0.6 && d < 2200);
 }
+Object.assign(EN_EXACT, {
+  'AKŞAM MODU (KARANLIK): AÇIK': 'EVENING MODE (DARK): ON', 'AKŞAM MODU (KARANLIK): KAPALI': 'EVENING MODE (DARK): OFF', 'AKŞAM MODU': 'EVENING MODE',
+  'AKŞAM MODU (KARANLIK): AÇIK (oda sahibi değiştirir)': 'EVENING MODE (DARK): ON (room owner decides)', 'AKŞAM MODU (KARANLIK): KAPALI (oda sahibi değiştirir)': 'EVENING MODE (DARK): OFF (room owner decides)'
+});

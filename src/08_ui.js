@@ -195,6 +195,7 @@ function uiInit() {
       try { localStorage.removeItem('spk_guest'); } catch (e) { }
       FR.onLogin(); SHOP.load(); lockNick(); $('accOv').classList.add('hidden'); uiFriendsChanged();
       uiToast((accMode === 'up' ? 'Hesap oluşturuldu — hoş geldin, ' : 'Hoş geldin, ') + ACC.nick + '!');
+      if (accMode === 'up') langAsk(); // yeni hesap → hangi dil? (08y)
     } catch (e) { $('accErr').textContent = ACC.errText(e && e.message); }
     ACC.busy = false; $('accGo').disabled = false; $('accGo').textContent = accMode === 'up' ? 'KAYIT OL' : 'GİRİŞ YAP';
   };
@@ -234,7 +235,7 @@ function uiInit() {
     tog('stSound', AU.enabled);
     tog('stMus', MUS.vol > 0.001); $('musR').value = MUS.vol; $('musRV').textContent = pct(MUS.vol);
     tog('stVc', VC.hear); $('vcR').value = VC.vol; $('vcRV').textContent = pct(VC.vol);
-    seg('stGfx', SETTINGS.gfx); seg('stLang', LANG);
+    seg('stGfx', SETTINGS.gfx); langUi();
     $('sensR2').value = SETTINGS.sens; $('sensV2').textContent = SETTINGS.sens.toFixed(2);
     $('btnMute').textContent = AU.enabled ? 'SESİ KAPAT' : 'SESİ AÇ';
     padUiRefresh(); // oyun kolu (08f)
@@ -247,7 +248,7 @@ function uiInit() {
   $('stVc').onclick = () => { VC.hear = !VC.hear; LS('spk_vch', VC.hear ? '1' : '0'); uiSettingsRefresh(); };
   $('vcR').oninput = () => { VC.setVol(+$('vcR').value); LS('spk_vcv', VC.vol); uiSettingsRefresh(); };
   for (const b of $('stGfx').querySelectorAll('button')) b.onclick = () => { SETTINGS.gfx = b.dataset.v; LS('spk_gfx', SETTINGS.gfx); resize(); uiSettingsRefresh(); };
-  for (const b of $('stLang').querySelectorAll('button')) b.onclick = () => { setLang(b.dataset.v); uiSettingsRefresh(); G._buySig = null; if (UI.buyOpen) uiRenderBuy(); };
+  langInit(); // DİL düğmeleri: ayarlar, hesap ekranı, kayıt sonrası soru (08y)
   $('sensR2').oninput = () => { SETTINGS.sens = +$('sensR2').value; $('sensR').value = SETTINGS.sens; $('sensV').textContent = SETTINGS.sens.toFixed(2); LS('spk_sens', SETTINGS.sens); uiSettingsRefresh(); };
   $('btnSettings').onclick = () => openSettings();
   $('btnPauseSet').onclick = () => openSettings();
@@ -365,7 +366,7 @@ function uiInit() {
   $('btnSpGo').onclick = () => {
     if (rmStartBtn()) return; // kalkış sürüyor: iptal (08w)
     NET.mode = 'off'; G.myId = 'h';
-    const cfg = { teamSize: +$('spSize').value, fill: true, diff: $('spDiff').value, map: +$('spMap').value, mode: modeOf($('spMode').value), ban: $('spBan').value === '1', rounds: +$('spRounds').value || 20 };
+    const cfg = { teamSize: +$('spSize').value, fill: true, diff: $('spDiff').value, map: +$('spMap').value, mode: modeOf($('spMode').value), ban: $('spBan').value === '1', rounds: +$('spRounds').value || 20, ev: evPref() ? 1 : 0 };
     if (cfg.mode === 'fr') cfg.fill = false; // serbest: tek başına dolaş (NPC'leri spawn menüsünden çıkar)
     const team = $('spSide').value === 'atk' ? 0 : 1;
     rmStart([{ id: 'h', name: playerName(), team, cos: SHOP.cos() }], cfg); // 3B odada önce kapsül (03o)
@@ -391,7 +392,7 @@ function uiInit() {
   $('btnLobbyLeave').onclick = () => { netShutdown(); uiShow('scr-play'); };
   for (const id of ['lbSize', 'lbFill', 'lbDiff', 'lbMap', 'lbMode', 'lbBan', 'lbRounds', 'lbTn']) $(id).onchange = () => {
     if (NET.mode !== 'host') return; const tnWas = !!NET.lobby.cfg.tn;
-    NET.lobby.cfg = { teamSize: +$('lbSize').value, fill: $('lbFill').checked, diff: $('lbDiff').value, map: +$('lbMap').value, ff: NET.lobby.cfg.ff !== false, mode: modeOf($('lbMode').value), ban: $('lbBan').checked , rounds: +$('lbRounds').value || 20, rk: NET.lobby.cfg.rk ? 1 : 0, tn: $('lbTn').value };
+    NET.lobby.cfg = { teamSize: +$('lbSize').value, fill: $('lbFill').checked, diff: $('lbDiff').value, map: +$('lbMap').value, ff: NET.lobby.cfg.ff !== false, mode: modeOf($('lbMode').value), ban: $('lbBan').checked , rounds: +$('lbRounds').value || 20, rk: NET.lobby.cfg.rk ? 1 : 0, tn: $('lbTn').value, ev: NET.lobby.cfg.ev ? 1 : 0 };
     tnCfgFix(NET.lobby.cfg, tnWas); if (NET.lobby.cfg.tn && NET.lobby.pub) PUB.stop(); // turnuva: kurallar sabit, oda herkese açık olmaz (03n)
     modeCfgFix(NET.lobby.cfg); // 2'ye 2: takım boyutu 2 (03l)
     rkCfgFix(NET.lobby.cfg); // dereceli kurallar sabit (06e)
@@ -399,6 +400,7 @@ function uiInit() {
   };
   // TAKIM ATEŞİ: tek tıkla aç/kapa (lobide host, maçta host veya tek oyunculu)
   $('lbFF').onclick = () => { if (NET.mode !== 'host' || !NET.lobby) return; NET.lobby.cfg.ff = NET.lobby.cfg.ff === false; broadcastLobby(); uiRenderLobby(); };
+  evInit(); // AKŞAM MODU düğmeleri (07o)
   $('btnFF').onclick = () => { if (!S || G.mode === 'client') return; setFF(!ffOn()); uiFFBtn(); };
   $('btnLock').onclick = () => {
     if (NET.sel && NET.sel.ph === 'ban') { banLock(); return; } // yasaklama evresi: YASAKLA (06c)
@@ -492,6 +494,7 @@ function uiRenderLobby() {
   $('lbMapRow').style.display = $('lbFF').parentNode.style.display = $('lbBanRow').style.display = pkm ? 'none' : '';
   $('lbSize').parentNode.style.display = L.cfg.mode === 'w2' ? 'none' : ''; if (L.cfg.mode === 'td') $('lbFF').parentNode.style.display = $('lbBanRow').style.display = 'none'; // 2'ye 2: boyut sabit · takım dm: yetenek yok (03l)
   const dmm = L.cfg.mode === 'dm'; const tnk = TN_KINDS[L.cfg.tn], one = dmm || !!(tnk && tnk.ts === 1); dmLobbyUi(L, dmm ? true : one ? 'tn' : false); // deathmatch / 1'e 1 turnuva: tek oyuncu listesi, oyuncu sayısı (08l)
+  evUi(); // AKŞAM MODU (07o)
   const ffv = L.cfg.ff !== false; $('lbFF').textContent = 'TAKIM ATEŞİ: ' + (ffv ? 'AÇIK' : 'KAPALI') + (host ? '  ·  tıkla' : ''); $('lbFF').classList.toggle('off', !ffv);
   if (dmm) $('lbCfgText').textContent = 'Mod: DEATHMATCH · herkes herkese karşı · Harita: ' + mapLabel(mv) + ' · Oyuncu: ' + (L.cfg.fill ? Math.min(DM_MAX, L.cfg.teamSize * 2) + ' (botlarla)' : L.players.length) + ' · Zorluk: ' + L.cfg.diff;
   else if (pkm) $('lbCfgText').textContent = 'Mod: PARKUR · 5 parkur · takım yok, herkes kendi için yarışır · Yarışçı: ' + L.cfg.teamSize * 2 + (L.cfg.fill ? ' (botlarla)' : '') + ' · Zorluk: ' + L.cfg.diff;

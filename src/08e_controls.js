@@ -45,7 +45,7 @@ const KB_LAY = { m: null };
 try { if (navigator.keyboard && navigator.keyboard.getLayoutMap) navigator.keyboard.getLayoutMap().then(m => { KB_LAY.m = m; if (typeof CUI !== 'undefined') CUI.sig = ''; }).catch(() => { }); } catch (e) { }
 function kbLayKey(code) { const k = KB_LAY.m && KB_LAY.m.get ? KB_LAY.m.get(code) : null; return k && k.length === 1 && k !== ' ' ? kbUp(k) : kbName(code); }
 /* tuşun ekranda görünen adı (klavye düzenine göre: Türkçe klavyede gerçek harf) */
-function kbUp(k) { return LANG === 'en' ? k.toUpperCase() : k.toLocaleUpperCase('tr-TR'); }
+function kbUp(k) { return k.toLocaleUpperCase(langLoc()); }
 function kbName(code, key) {
   code = String(code || '');
   if (code.startsWith('key:')) return code.slice(4);

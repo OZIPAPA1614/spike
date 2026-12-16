@@ -123,6 +123,8 @@ function rmCancel() {
   if (!rmHostSide() || RM.seq.ph !== 'board') return;
   RM.go = null; rmPhase('idle'); if (NET.mode === 'host') { broadcastLobby(); try { PUB.beat(); } catch (e) { } }
 }
+/* kalkış yarıda kaldı (host değişti): yalnızca bu cihazda sıfırla */
+function rmReset() { if (RM.seq.ph !== 'idle') { RM.seq = { ph: 'idle', t0: performance.now() }; rmOnPhase('idle'); } }
 function rmPhase(ph) { RM.seq = { ph, t0: performance.now() }; rmOnPhase(ph); rmCastSeq(); }
 function rmCastSeq() { if (NET.mode === 'host') broadcast({ t: 'rm', k: 'q', ph: RM.seq.ph, el: r2(rmT()), n: RM.n, s: RM.pend ? 1 : 0 }); RM.castT = performance.now(); }
 /* kapsülde kaç kişi var: [içeride, toplam] (konum göndermeyen beklenmez) */

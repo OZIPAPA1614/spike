@@ -9,8 +9,8 @@
    · Başarım bildirimi (maç içinde de), seviye rozeti: lobi, skor tabloları, profil kartı, MVP / "seni öldüren" kartı.
    ===================================================================== */
 const PGUI = { tab: 'ms', cat: '', hsel: -1, anim: [], done: true };
-const fmtN = n => Math.round(+n || 0).toLocaleString(LANG === 'en' ? 'en-US' : 'tr-TR');
-const pgPct = v => LANG === 'en' ? v + '%' : '%' + v;
+const fmtN = n => Math.round(+n || 0).toLocaleString(langLoc());
+const pgPct = v => LANG === 'tr' ? '%' + v : v + '%';
 const KIND_LBL = { c: 'KART', t: 'UNVAN', s: 'SPREY', ws: 'SİLAH SKİNİ', cs: 'KARAKTER SKİNİ', kf: 'ÖLDÜRME EFEKTİ' };
 const KIND_ICO = { c: '🃏', t: '🏷', s: '🎨', ws: '🔫', cs: '🧍', kf: '✨' };
 function itName(it) { if (!it) return ''; const K = SHOP_KIND[it[0]]; if (K) return K.map[it[1]] ? K.map[it[1]].n : ''; const k = PKIND_AL[it[0]], m = k && PKIND[k].M[it[1]]; return m ? m.n : ''; }
