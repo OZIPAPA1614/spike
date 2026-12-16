@@ -29,6 +29,7 @@ function kcCol(id) { let c = KC.col.get(id); if (c === undefined) { c = KC.col.s
 function kcOldest() { return KC.n ? KC.T[(KC.head - KC.n + KC_N) % KC_N] : 0; }
 /* bir kare (host: recordHistory her adımda çağırır, 20 Hz'e seyreltilir · istemci: her anlık görüntüde) */
 function kcRecord() {
+  rrTick(); // maç tekrarı kaydı (07r)
   if (!S || pkOn()) return;
   if (S.time < KC.last - 1) { KC.n = 0; KC.head = 0; } // zaman geri gitti: yeni maç
   if (S.time - KC.last < KC_HZ - 1e-4) return;

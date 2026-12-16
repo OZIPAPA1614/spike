@@ -21,7 +21,7 @@ const VOL_DEMO = { m: 'click', w: 'classic', s: 'step', f: 'orb', u: 'click' }; 
 /* takım (ally) / rakip (enemy) renkleri; üçüncüsü koyu zeminde okunan açık rakip rengi.
    Kırmızı-yeşil körlüğünde mavi ↔ turuncu / sarı (Okabe-Ito), mavi-sarıda camgöbeği ↔ kırmızı-pembe */
 const CB_PAL = { '': ['#1ee3cf', '#ff4655', '#ff6b78'], d: ['#3d9bff', '#ff6a00', '#ff9346'], p: ['#3d8bff', '#ffe14a', '#ffea80'], t: ['#3ee0ff', '#ff3060', '#ff6c8e'] };
-const PREF = { xh: Object.assign({}, XH_DEF), fov: 0, hud: 1, cb: '', vol: { m: 1, w: 1, s: 1, f: 1, u: 1 } };
+const PREF = { xh: Object.assign({}, XH_DEF), fov: 0, hud: 1, cb: '', pf: true, vol: { m: 1, w: 1, s: 1, f: 1, u: 1 } };
 const TC = {}; // HUD takım renkleri (cbApply doldurur): a / e css, aC / eC "r,g,b", aF / eF dolgu, aT / eT hafif, aD / eD koyu yazı
 const XHP = { raf: 0 };
 
@@ -50,6 +50,7 @@ function prefLoad() {
   const h = +J('spk_hud'); if (h >= HUD_MIN && h <= HUD_MAX) PREF.hud = h;
   let c = null; try { c = localStorage.getItem('spk_cb'); } catch (e) { }
   if (c && CB_PAL[c]) PREF.cb = c;
+  try { if (localStorage.getItem('spk_pf') === '0') PREF.pf = false; } catch (e) { } // küfür filtresi (02q)
   const v = J('spk_vol');
   if (v && typeof v === 'object') for (const k in PREF.vol) if (typeof v[k] === 'number' && isFinite(v[k])) PREF.vol[k] = clamp(v[k], 0, 1);
   for (const k in PREF.vol) AU.setVol(k, PREF.vol[k]);
@@ -60,6 +61,7 @@ function prefSave() {
     if (PREF.fov) localStorage.setItem('spk_fov', String(PREF.fov));
     localStorage.setItem('spk_hud', String(PREF.hud));
     localStorage.setItem('spk_cb', PREF.cb);
+    localStorage.setItem('spk_pf', PREF.pf ? '1' : '0');
     localStorage.setItem('spk_vol', JSON.stringify(PREF.vol));
   } catch (e) { }
 }
@@ -139,6 +141,7 @@ function prefUiRefresh() {
   $('xhSz').value = X.sz; $('xhSzV').textContent = X.sz;
   $('xhTh').value = X.th; $('xhThV').textContent = X.th;
   $('xhGp').value = X.gp; $('xhGpV').textContent = X.gp;
+  tog('stPf', PREF.pf); if (typeof sfSetUi === 'function') sfSetUi(); // engellenenler (08r)
   tog('xhOl', X.ol); tog('xhDt', X.dt); tog('xhDy', X.dy);
   // seçilen stilde işe yaramayan satırlar soluk (yine de değiştirilebilir)
   row('xhTh', X.st !== 'dt'); row('xhGp', X.st !== 'dt'); row('xhDy', X.st !== 'dt'); row('xhDt', X.st === 'cr' || X.st === 'ci');
@@ -166,6 +169,7 @@ function prefInit() {
   }
   const tg = (id, k) => { $(id).onclick = () => { PREF.xh[k] = !PREF.xh[k]; done(); }; };
   tg('xhOl', 'ol'); tg('xhDt', 'dt'); tg('xhDy', 'dy');
+  $('stPf').onclick = () => { PREF.pf = !PREF.pf; done(); if (NET.lobby) uiRenderLobbyChat(); };
   $('xhReset').onclick = () => { PREF.xh = Object.assign({}, XH_DEF); done(); uiToast('Nişangah varsayılana döndü'); };
   window.addEventListener('resize', () => { if (UI.setOpen) xhPrevDraw(performance.now() / 1000); });
   prefUiRefresh();

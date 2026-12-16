@@ -37,6 +37,15 @@ The owner writes in Turkish: reply to them in Turkish and write commit messages 
   (YouTube mock: link parsing, main-menu ♪ panel (account note, no connect button), bottom-right 200×200 player, title / artist, next / skip, pause + hidden tab stop it, closed at match end, phone touch layout, 2 browsers: headphones)
   and section 10: default key layout, DAY / NIGHT (sun + glare, wall / PLAZA ceiling block it, night head lamp, screen brightness, bot night sight) and
   GRENADES (shop + limits, slot 4, throw, HE / flash / molotov effects, lost on death, bots; 2 browsers: same time of day, client buys / throws a molotov).
+  and sections 11+ in `tests/sections.py` (called at the end of `check.py`; run only those while developing: `python3 tests/check.py --only=11,12`):
+  11 OYUNCU GÜVENLİĞİ (profanity filter hits / false alarms, ⋯ popup, mute, hide, block + cloud merge on 2 devices, report queue / limits / `rep` rule, admin list, pad, phone, English),
+  12 YENİ SİLAHLAR (buy, shotgun near / far damage + one hit per shot, auto / semi-auto, scope, penetration, models + skins, bots buy and kill, phone / English store, client shotgun).
+  13 YENİ MODLAR (team deathmatch, 2v2 with one site, spike sprint: full bot matches, menu, pad, end screen, stats, English, phone buttons, 2 browsers, public room record).
+  14 EĞİTİM (all 9 steps with real keys, first-visit banner, skip with a pad, phone, English).
+  15 MAÇ TEKRARI (recording = reality at many moments, speed / pause / seek, events, keyboard, pad, last 3 in IndexedDB, open from history after reload, phone bar, English, 2 browsers).
+  16 KLAN (rule off = soon, create, request + accept, invite, kick, leave, disband, `cl` rules, tag in lobby / scoreboard / kill feed / friends, pad, phone, English).
+  17 TURNUVA (draw, bracket screen, lobby settings, start with a pad, short match rules, no gems / XP, 3 browsers with watching host, champion reward, host migration mid-tournament, walkover, phone, English).
+  18 TAKAS (request / accept with a pad, offers, confirm reset, swap + cloud, stale device profile, lost message → inbox, give back, block / decline / match start, phone, English).
   `--quick` skips the full matches. Needs Playwright + `/usr/bin/google-chrome`; no internet needed
   (local signalling server `tests/sigserver.py` and Firebase mock `tests/fbmock.py`).
 - Exit code 0 and `SONUÇ: SORUN YOK` = healthy. Every problem line starts with `FAIL:`.
@@ -234,6 +243,48 @@ The owner writes in Turkish: reply to them in Turkish and write commit messages 
 - Display/audio prefs (`src/08g_prefs.js`): crosshair styles + preview, FOV, HUD scale, colour-blind palettes
   (team colours always come from its palette helpers and CSS vars `--ally` / `--enemy`), per-category volumes
   (`spk_vol`, gain chain in `src/02_audio.js`).
+
+- Player safety (phase 8.1): `src/02q_safety.js` (logic) + `src/08r_safety.js` (UI, overlay `#sfOv` in `PAD_OV`). Session mute `SF.m[key] = {v voice, c chat}` (key = `u:<uid>` or
+  `n:<name>` for guests; `sfVoiceOff` in `VC.play` / `gainFor`, `sfChatOff` in the HUD 'chat' event and `lobbyChatAdd`; radio lines are hidden only when BLOCKED). Permanent block list `spk_block` + profile
+  field `bl` = `[{u, n, t, x?}]` (`x: 1` = unblocked tombstone, newest `t` per player wins, merged by `sfMerge` in `SHOP.cloud`); blocked players' friend / join requests are dropped in `02f`. Match players carry
+  `p.uid` (roster field `uid`), lobby `specs` too. Reports: `rep/<id>` = `{by, u, n, r: hile|kufur|bozma|ad, m, c, t}` — queue + limits (1 per player per match, 5 / hour) in `spk_rep`, retried every 2 min; OZN reads / deletes
+  them in the admin panel (`sfAdmLoad`). Profanity filter: `SF_WORDS` patterns (`=` whole word, `^` word start, `*` anywhere, `i` = i / ı, `İ` = only i) on a same-length normalised copy (`sfPlain`), `sfShow(text)` at display time
+  (setting `PREF.pf` / `spk_pf`), `FR.validNick(n, true)` / `sfBadNick` for NEW names only (old accounts can still log in).
+- Firebase rules that the owner still has to add are kept in `tools/firebase_rules.json` (new paths only: `lb`, `rep`, …; merge them into the existing rules, never replace the whole file); `tests/fbmock.py` implements the
+  same rules, switched off until `/lbmode?on=1` / `/repmode?on=1`. Until a rule is live the UI says so (leaderboard "yakında", reports wait in the queue).
+- New weapons (phase 8.3): `mpist` Çakal (machine pistol), `pump` Boğa (shotgun: `pel` pellets, `dmg` per pellet; `fireWeapon` traces each pellet, `PEL` collects damage per target → ONE `damage()` call, event `sh` carries the other
+  impact points in `pl`; no wallbang), `lmg` Ayı, `dmr` Şahin (scoped semi-auto). Adding a weapon: `WEAPONS` + `WEAPON_ORDER` + pen list (`01_core`), `SFX` + `SND_CAT` (`02_audio`), `GUNM` box preview (`07b`), `GUN_STYLE` (`07g`) and a model —
+  `src/07q_guns.js` builds models in code (`GUN_SHAPES`: `'p'` bevelled side polygon, `'x'` / `'z'` cylinders, roles main / dark / acc so every skin works) —, bot buying (`05_bots` `botBuy` / `botAct`), `GG_ORDER` (gun game), `EN_EXACT` type
+  name, help text (TR + EN), bump `GAME_VER`.
+
+- New modes (phase 8.4): `src/03l_modes2.js` — `MODE_IDS` / `MODE_NAMES` (single source of mode ids; `modeOf` uses it), `bombMode(m)` = classic-type modes (`bomb`, `w2`, `kb`; `bombOn()` is true for all three, ranked only for `bomb`).
+  TAKIM DEATHMATCH `td` (arena mode: team kills `S.arena.sc`, limit `kl` = 12 × team size, no agent select), 2'YE 2 `w2` (team size 2, 12 rounds, ONE open site `cfg.os` — `siteAt` returns null on the closed one, bots plan only for it;
+  `w2Fit` balances humans 2 + 2, extra humans become spectators; `lobbyMax()` = 4), KISA BOMBA `kb` (7 rounds max, first to 4, sides swap after round 3, `kbRound` gives everybody the same random weapon `S.kw` + 50 armor + full abilities;
+  no store / timeout / surrender). A new mode needs: `MODE_IDS`, `#spMode` + `#lbMode` options, `XP_MODE` + `PG_MODES` + `PG_MODE_N`, `rjLeftMs`, `tbModeHidden`, help (TR + EN).
+
+- Interactive training (phase 8.5): mode `tu` (single-player only, own tick `tuHostTick` when `S.tu` exists, `endRound` returns at once, not in `PG_MODES` → no XP / gems). `src/03m_tutor.js`: `TU_STEPS` (9 steps: `n` / `d()` texts `[tr, en]`
+  with the key of the current input device, `st` setup, `ck` → progress 0..1, optional `en` on leave), target dummies `p.tud`; `src/08s_tutor.js`: menu button `#btnTut`, first-visit banner `#tuBan` (`tuSuggest`: no `spk_tut` and never
+  played), top panel, world marker + arrow + minimap dot, pause-menu `#btnTuSkip`, end overlay `#tuOv`. Saved in `spk_tut` (`done` / `skip`).
+
+- Match replay (phase 8.6): `src/07r_replay.js`. Recorder `RR.r` (started in `uiStartGame`, `rrTick` from `kcRecord` at 10 Hz on host AND clients / spectators, `rrEvent` at the top of `handleEvent`): per player 8 × Int16 (`RR_F`), world
+  changes `W` (phase, score, bomb, areas, deps, temp walls, corpses, arena, K/D), events `E` (`RR_EV`), shots `sV`; not in pk / fr / tr / tu, ≤ 45 min. `rrFinish` (after `uiShowEnd`) → memory `RR.last` + gzip into IndexedDB `nova_rp` (last 3;
+  id = match-history entry id `RR.hid`). Player `RP`: builds its own `S` (`G.mode = 'rp'`, `G.myId = '__rp'` → `specOn()` true, spectator camera / HUD), `rpSeek` / `rpAdvance` / `rpRate`, bar `#rpBar`, buttons `#btnEndRp` and İLERLEME → İSTATİSTİK
+  history detail. Opened from the end screen the live match keeps running: `RP.live`, `rpSwap` / `rpLive(fn)` put the live `S` back for the network step; `relobby` / `start` / `bye` / lost connection close the replay. New world state that should
+  appear in replays must be added to `rrWorld` + `rpWorld`.
+
+- Clans (phase 8.7): `src/02r_clan.js` (logic `CL`, actions return `'ok'` or an error text) + `src/08t_clan.js` (PROFİL → KLAN tab). Firebase `cl/<TAG>` = `{n, o founder, m {uid: nick}, q join requests, i invites}`, own tag `users/<uid>/p/cl`
+  (separate PATCH, synced in `clSync` every 15 s, clan data every 2 min); invites / acceptance also go through the inbox (`t: 'cli' / 'clo'`). Tag = 2–5 × A–Z 0–9 (`clTagClean`). **The `cl` rule is not live yet** → reads denied → `CL.gs = 'off'` → "yakında"
+  (mock: `/clmode?on=1`). The tag travels as cosmetic `ct` → `p.ct`; always draw player names with `nmT(p)` where the tag should show. Founder: accept / reject / kick / disband, any member can invite (also from the lobby ⋯ popup).
+
+- Tournament (phase 8.8): `src/03n_tourney.js` (host logic, state `NET.lobby.tn` = `{on, id, k kind '14' / '18' / '24', ts, n, hn humans, T entrants, B matches (n − 1, first round … final), cur, ph show|play|done, at, ch}`, sent in the lobby view as
+  `tnView` with `left` seconds) + `src/08u_tourney.js` (lobby select `#lbTn` → `cfg.tn`, bracket screen `#scr-tn`, HUD tag, winner banner). `tnStart` draws, `tnTick` (250 ms, host) starts the next match after the countdown and 4.5 s after a match's `over` calls
+  `tnOver` → `hostBackToLobby`. Match = `launchGame` without agent select, mode `kb` with `cfg.tn: 1`, `cfg.tw` rounds to win (2, final 3), one site `cfg.os`, `cfg.tni` [stage, name, name]. Lobby players not in the roster watch (clients: `NET.spec`; the host
+  itself: `tnWatch()` inside `specOn()`). Bot–bot = draw, left = walkover (`tnResolve`). `tnLive()` = skip the normal end screen; no gems / XP / stats / replay. Champion: title `sampiyon` + card `c16` (`tnReward`, ≥ 2 humans). Host migration keeps it going (`tnTake`, `tnHello`).
+  A tournament room is never public.
+
+- Trading (phase 8.9): `src/02s_trade.js` (logic `TK`, messages `{t:'tr'}` relayed by the host between two logged-in lobby players: ask / yes / no / of / cx / ok / x / out / in) + `src/08v_trade.js` (overlay `#tkOv`, opened from the lobby ⋯ popup). Item keys `'ws:w1'`; Battle Pass items
+  (`bp`) and items the other side owns are refused; both sides ≥ 1 item, level ≥ 3. Both confirm the same hash → each side first REMOVES its items (ledger entry `p: 1` in `SHOP.prof.td`), sends `out`, and adds the received items only after the partner's `out` (`p: 0`); missing `in` → Firebase
+  inbox `t: 'tro'`; nothing for 2 min → items given back (`p: 2`, a late `out` still completes). `tkMerge` (in `SHOP.cloud`) applies ledger entries so an old device profile cannot bring traded items back — any new code that removes owned items needs the same care.
 
 ## Daily health check (scheduled task, 12:00 Europe/Istanbul)
 1. Run `python3 tests/check.py`.

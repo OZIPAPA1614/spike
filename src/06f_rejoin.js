@@ -131,9 +131,9 @@ function rjLeftMs() {
   if (!S || !S.cfg) return RJ_MAX;
   const mo = modeOf(S.cfg.mode), m = 60e3;
   let v = RJ_MAX;
-  if (mo === 'bomb') v = (Math.max(1, MATCH_ROUNDS - S.round + 1) + (S.ot || S.round >= MATCH_ROUNDS - 2 ? 7 : 0)) * 2.6 * m;
+  if (bombMode(mo)) v = (Math.max(1, MATCH_ROUNDS - S.round + 1) + (S.ot || S.round >= MATCH_ROUNDS - 2 ? 7 : 0)) * 2.6 * m;
   else if (mo === 'pk') v = Math.max(1, PK_ROUNDS - S.round + 1) * 4 * m;
-  else if (mo === 'gg' || mo === 'sn' || mo === 'dm') v = (S.phase === 'live' ? S.phaseT : AR_TIME + 30) * 1000;
+  else if (mo === 'gg' || mo === 'sn' || mo === 'dm' || mo === 'td') v = (S.phase === 'live' ? S.phaseT : AR_TIME + 30) * 1000;
   return clamp(v + 3 * m, 5 * m, RJ_MAX);
 }
 function rjSave() {

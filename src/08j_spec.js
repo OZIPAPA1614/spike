@@ -13,7 +13,7 @@
    · Maç sonu: tarafsız sonuç (gems yok), host LOBİYE DÖN deyince lobiye dönülür (06d).
    ===================================================================== */
 const SPEC = { free: false, h: 160, deadT: 0, cam: { id: '__fc', fc: true, name: '', team: -1, x: 0, y: 0, jz: 0, ang: 0, pitch: 0, alive: true, crouch: false, st: {}, spd: 0 } };
-function specOn() { return NET.mode === 'client' && !!NET.spec; }
+function specOn() { return RP.on || (NET.mode === 'client' && !!NET.spec) || tnWatch(); } // + maç tekrarı (07r) · + turnuvada sırası olmayan host (03n)
 function specInGame() { return specOn() && G.running && !!S && !S.pmap[G.myId]; }
 /* çizim / HUD için "bakış takımı": oyuncunun kendi takımı · izleyicide takip edilenin takımı · serbest kamerada 1. takım */
 function perspTeam(me, v) { if (me) return me.team; if (dmOn()) return v && !v.fc ? v.team : -1; return v && !v.fc && (v.team === 0 || v.team === 1) ? v.team : 0; } // deathmatch: takip edilen dışında herkes rakip
@@ -126,7 +126,7 @@ function specUiTick() {
 }
 
 /* ---------- HUD ---------- */
-function specTeamName(t) { if (dmOn()) { const p = S.players.find(q => q.team === t); return p ? p.name : '—'; } return t === 0 ? 'TAKIM 1' : 'TAKIM 2'; } // deathmatch: oyuncunun adı
+function specTeamName(t) { if (dmOn()) { const p = S.players.find(q => q.team === t); return p ? p.name : '—'; } if (tnMatch() && S.cfg.tni) return S.cfg.tni[t + 1]; return t === 0 ? 'TAKIM 1' : 'TAKIM 2'; } // deathmatch: oyuncunun adı
 function specRoundEnd(ev) {
   if (ev.r === 'arena') { const dr = ev.w === -1; showMsg(dr ? 'BERABERE' : specTeamName(ev.w) + ' KAZANDI', ev.why || '', PAL.gold, 4); return; }
   showMsg(specTeamName(ev.w) + ' RAUNDU KAZANDI', REASONS[ev.r] || '', PAL.gold, 4);
@@ -141,7 +141,7 @@ function specMarkers(v) {
     const s = worldToScreen(p.x, topOf(p) + 14, p.y); if (!s) continue;
     const d = dist(v.x, v.y, p.x, p.y), sc = clamp(1.3 - d / 1600, 0.6, 1.1), col = p.team === mt ? TC.a : TC.e;
     ctx.font = 'bold ' + Math.round(12 * sc) + 'px ' + FONT;
-    ctx.fillStyle = 'rgba(0,0,0,0.6)'; ctx.fillText(p.name, s[0] + 1, s[1] + 1); ctx.fillStyle = col; ctx.fillText(p.name, s[0], s[1]);
+    ctx.fillStyle = 'rgba(0,0,0,0.6)'; ctx.fillText(nmT(p), s[0] + 1, s[1] + 1); ctx.fillStyle = col; ctx.fillText(nmT(p), s[0], s[1]);
     ctx.fillStyle = 'rgba(0,0,0,0.5)'; ctx.fillRect(s[0] - 16 * sc, s[1] + 4, 32 * sc, 4);
     ctx.fillStyle = col; ctx.fillRect(s[0] - 16 * sc, s[1] + 4, 32 * sc * clamp(p.hp / 100, 0, 1), 4);
     if (p.hasBomb) drawBombIcon(s[0] + 26 * sc, s[1] - 4, 6, true);
@@ -153,6 +153,7 @@ function specMarkers(v) {
   }
 }
 function specHint(free) {
+  if (RP.on && !IS_TOUCH && !padOn()) return free ? 'WASD + ' + tl('FARE') + ': ' + tl('UÇ') + ' · [' + kbLabel('spFree') + '] ' + tl('TAKİBE DÖN') + ' · K ⏯ · ← → 5 sn' : '[' + kbLabel('spNext') + '] / [' + kbLabel('spPrev') + '] ' + tl('OYUNCU DEĞİŞTİR') + ' · [' + kbLabel('spFree') + '] ' + tl('SERBEST KAMERA') + ' · ' + tl('BOŞLUK') + ' ⏯ · ← → 5 sn · ↑ ↓ ×';
   if (padOn()) return free ? tl('SOL ÇUBUK') + ': ' + tl('UÇ') + ' · ' + padGlyph('spUd') + ': ' + tl('YUKARI / AŞAĞI') + ' · ' + padGlyph('spFree') + ': ' + tl('TAKİBE DÖN')
     : padGlyph('spNext') + ' / ' + padGlyph('spPrev') + ': ' + tl('OYUNCU DEĞİŞTİR') + ' · ' + padGlyph('spFree') + ': ' + tl('SERBEST KAMERA');
   if (IS_TOUCH) return free ? tl('JOYSTICK: UÇ · ▲ ▼: YUKARI / AŞAĞI') : tl('◀ ▶ İLE OYUNCU DEĞİŞTİR · DOKUN: SONRAKİ');
@@ -163,12 +164,12 @@ function specHint(free) {
 function specPanel(v, lift) {
   const free = !v || v.fc, w = Math.min(IS_TOUCH ? 380 : 470, W - 24), h = free ? 50 : 72, x = W / 2 - w / 2, y = H - h - (IS_TOUCH ? tT(14) : 18) - (lift || 0);
   panel(x, y, w, h, 0.88); ctx.fillStyle = '#b9c3cf'; ctx.fillRect(x, y, w, 2);
-  txt('👁 İZLEYİCİ', x + 12, y + 14, 11, '#b9c3cf');
+  txt(RP.on ? '▶ TEKRAR' : '👁 İZLEYİCİ', x + 12, y + 14, 11, '#b9c3cf');
   const n = specCount(); if (n > 1) txt(n + ' İZLEYİCİ', x + w - 12, y + 14, 10, PAL.dim, 'right', 'normal');
   if (free) txt('SERBEST KAMERA', W / 2, y + 16, 15, PAL.gold, 'center');
   else {
     const ag = AGENTS[v.agent] || { name: '', color: PAL.white }, col = TC.a, wid = curW(v), wn = WEAPONS[wid] ? WEAPONS[wid].name : '';
-    txt(v.name, W / 2, y + 16, 16, col, 'center');
+    txt(nmT(v), W / 2, y + 16, 16, col, 'center');
     const sub = pkOn() ? tl('İLERLEME') + ' ' + Math.round((v.pkP || 0) * 100) + '% · 🏆 ' + (v.pkW | 0) : ag.name + ' · ' + (dmOn() ? tl('SIRA') + ' ' + dmPlace(v) : tl(specTeamName(v.team))) + ' · ' + v.kills + ' / ' + v.deaths; // parkurda takım / ajan yok · deathmatch: sırası
     txt(sub, W / 2, y + 33, 11, PAL.dim, 'center', 'normal');
     const bx = x + 14, bw = Math.min(150, w * 0.32);
@@ -190,7 +191,7 @@ function drawSpecHUD(dt, v) {
   drawMinimap(null, v);
   if (IS_TOUCH && !padOn()) { UIS.topR = W; UIS.topB = tT(146); } // telefonda öldürme akışı sağ üstteki izleyici düğmelerinin altından başlar
   drawFeed(dt);
-  specPanel(v);
+  specPanel(v, RP.on ? (IS_TOUCH ? tT(58) : 74) / HUD_K : 0); // tekrarda oynatma çubuğunun üstünde (07r)
   drawCenterMsgs(dt);
   drawChat(dt, null);
   drawEmotes(dt, null, v);
@@ -213,7 +214,7 @@ function specShowEnd() {
     const mvp = S.players.slice().sort((a, b) => b.kills - a.kills || (b.dmg || 0) - (a.dmg || 0))[0];
     profMvp(mvp);
     $('endTable').innerHTML = '<tr><th>OYUNCU</th><th>AJAN</th><th>K</th><th>Ö</th><th>HASAR</th></tr>' + rows.map(p =>
-      '<tr class="' + (p.team === 0 ? 'al' : 'en') + '"><td>' + esc(p.name) + (p === mvp ? ' <b class="mvp">MVP</b>' : '') + '</td><td>' + AGENTS[p.agent].name + '</td><td>' + p.kills + '</td><td>' + p.deaths + '</td><td>' + Math.round(p.dmg || 0) + '</td></tr>').join('');
+      '<tr class="' + (p.team === 0 ? 'al' : 'en') + '"><td>' + esc(nmT(p)) + (p === mvp ? ' <b class="mvp">MVP</b>' : '') + '</td><td>' + AGENTS[p.agent].name + '</td><td>' + p.kills + '</td><td>' + p.deaths + '</td><td>' + Math.round(p.dmg || 0) + '</td></tr>').join('');
   }
   endLobbyUi();
   $('end').classList.remove('hidden'); unlockPointer(); syncCursor(); AU.play('win');

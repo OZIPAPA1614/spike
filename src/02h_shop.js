@@ -244,6 +244,7 @@ const SHOP = {
       p[k] = Array.isArray(p[k]) ? p[k].filter((id, i, a) => K.map[id] && a.indexOf(id) === i) : [];
       if (p[K.eq] && !p[k].includes(p[K.eq])) p[K.eq] = '';
     }
+    p.bl = sfListClean(p.bl); tkFix(p); // engellenenler (02q) · takas kayıtları (02s)
     return rkFix(progFix(profFix(p))); // kart / unvan / sprey (02l) · ilerleme (02m) · dereceli (02n)
   },
   owns(kind, id) { const p = this.prof || this.load(); return !!(p[kind] && p[kind].includes(id)); },
@@ -281,6 +282,8 @@ const SHOP = {
     const cw = cp.v > this.prof.v, W = cw ? cp : this.prof, L = cw ? this.prof : cp;
     let ch = false; try { ch = progMerge(W, L); } catch (e) { }
     try { if (rkMerge(W, L)) ch = true; } catch (e) { } // dereceli: çok maç oynamış taraf (02n)
+    try { if (sfMerge(W, L, cp)) ch = true; } catch (e) { } // engellenenler: iki liste birleşir (02q)
+    try { if (tkMerge(W, L)) ch = true; } catch (e) { } // takaslar: verilen eşya eski profilden geri gelmez (02s)
     if (cw) this.prof = W;
     if (ch) { W.v = Math.max(cp.v, L.v) + 1; this.save(); } // birleşen hâl buluta da yazılır
     else if (cw) this.save(false);

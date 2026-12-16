@@ -30,6 +30,7 @@ function mdlInit() {
     const G = MODELDATA.guns[wid];
     MDL.guns[wid] = { len: G.len, box: G.box, parts: G.parts.map((p, i) => { _mdlMesh('mg_' + wid + '_' + i, p); return { mesh: 'mg_' + wid + '_' + i, r: p.r, c: p.c }; }) };
   }
+  for (const wid in GUN_SHAPES) MDL.guns[wid] = gunBuild(wid, GUN_SHAPES[wid]); // kodla çizilen yeni silahlar (07q)
   MDL.ready = true;
   return true;
 }
@@ -39,6 +40,10 @@ function mdlGun(wid) { const w = WEAPONS[wid]; return MDL.guns[wid] || (w && w.m
 const GUN_STYLE = {
   railgun: { main: hexRGB('#1d2733'), dark: hexRGB('#2e3d4d'), acc: hexRGB('#7cf3ff'), glow: 0.9 },
   phantom: { main: hexRGB('#c3cad1'), dark: hexRGB('#2b3138'), acc: hexRGB('#5d6670'), glow: 0 },
+  mpist: { main: hexRGB('#4a5563'), dark: hexRGB('#1d2126'), acc: hexRGB('#c08a3e'), glow: 0 },
+  pump: { main: hexRGB('#5b3f28'), dark: hexRGB('#24282d'), acc: hexRGB('#c23b32'), glow: 0 },
+  lmg: { main: hexRGB('#4b5541'), dark: hexRGB('#1d2023'), acc: hexRGB('#8a9460'), glow: 0 },
+  dmr: { main: hexRGB('#9c8a67'), dark: hexRGB('#22262b'), acc: hexRGB('#3f464f'), glow: 0 },
   operator: { main: hexRGB('#3e4a3b'), dark: hexRGB('#1c1f22'), acc: hexRGB('#2b3138'), glow: 0 },
   admin: { main: hexRGB('#d9a92e'), dark: hexRGB('#2a2012'), acc: hexRGB('#fff0a0'), glow: 1, glowMain: 0.25 }
 };

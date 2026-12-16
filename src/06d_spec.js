@@ -15,7 +15,7 @@ function specList() { return (NET.lobby && NET.lobby.specs) || []; }
 function specIsId(id) { return specList().some(s => s.id === id); }
 /* izleyici sayısı: host lobiden, istemci maçta anlık görüntüden (sv) */
 function specCount() {
-  if (NET.mode === 'host') return specList().length;
+  if (NET.mode === 'host') return specList().length + (G.running && tnMatch() ? NET.lobby.players.filter(p => !S.pmap[p.id]).length : 0); // + sırası olmayan turnuva oyuncuları (03n)
   if (NET.mode === 'client') return G.running && S ? S.specN | 0 : specList().length;
   return 0;
 }
@@ -39,7 +39,7 @@ function hostSpecJoin(conn, d) {
 /* host: lobide oyuncu ↔ izleyici */
 function hostSpecSet(id, on) {
   const L = NET.lobby, c = NET.conns[id];
-  if (!L || !c || L.inGame || NET.sel || id === hostId()) return;
+  if (!L || !c || L.inGame || NET.sel || id === hostId() || tnCur()) return; // turnuva sürerken geçiş yok (03n)
   if (!L.specs) L.specs = [];
   if (on) {
     const p = L.players.find(q => q.id === id); if (!p) return;
@@ -50,7 +50,7 @@ function hostSpecSet(id, on) {
     c._spec = true;
   } else {
     const s = L.specs.find(q => q.id === id); if (!s) return;
-    if (L.players.length >= 10) { netSend(c, { t: 'lnote', m: 'Oda dolu (10/10).' }); return; }
+    if (L.players.length >= lobbyMax()) { netSend(c, { t: 'lnote', m: 'Oda dolu (' + lobbyMax() + '/' + lobbyMax() + ').' }); return; }
     L.specs = L.specs.filter(q => q !== s);
     const t0 = L.players.filter(p => p.team === 0).length, t1 = L.players.filter(p => p.team === 1).length;
     L.players.push({ id, name: s.name, team: t0 < t1 ? 0 : 1, bot: false, uid: s.uid, cos: s.cos });
@@ -86,7 +86,7 @@ function hostBackToLobby() {
   broadcastLobby();
   try { PUB.beat(); } catch (e) { } // açık sunucu listesinde yeniden "lobide"
   uiShow('scr-lobby'); uiRenderLobby();
-  uiToast('Herkes lobiye döndü');
+  if (!tnCur()) uiToast('Herkes lobiye döndü');
 }
 function clientBackToLobby() {
   if (NET.mode !== 'client') return;
@@ -94,7 +94,7 @@ function clientBackToLobby() {
   NET.sel = null; NET.selOn = false; NET.full = {}; NET.npl = {};
   netSend(NET.conn, { t: 'cos', cos: SHOP.cos() }); // yeni seviye / kozmetik lobiye (host doğrular)
   uiShow('scr-lobby'); if (NET.lobby) uiRenderLobby();
-  uiToast('Lobiye dönüldü — host yeni maçı başlatabilir');
+  if (!tnCur()) uiToast('Lobiye dönüldü — host yeni maçı başlatabilir');
 }
 
 Object.assign(EN_EXACT, {

@@ -143,6 +143,7 @@ function threatSite(team) {
       for (const s of ['A', 'B']) { const c = tc(...MAPDATA.sites[s].center); if (dist(sp.x, sp.y, c.x, c.y) < 900 * MS) cnt[s] += 2; }
     }
   }
+  if (S.cfg.os) return cnt[S.cfg.os] >= 1 ? S.cfg.os : null; // 2'ye 2: tek bölge (03l)
   if (cnt.A >= 2 && cnt.A > cnt.B) return 'A';
   if (cnt.B >= 2 && cnt.B > cnt.A) return 'B';
   return null;
@@ -350,7 +351,8 @@ function botAct(p, ai, D, dt) {
     }
     if (ai.reactT <= 0 && aimed && !p.st.lock && !blocked) {
       if (ai.pauseT > 0) ai.pauseT -= dt;
-      else if (w.auto) { inp.fire = true; if (d > 420 && p.shotN >= D.burst) ai.pauseT = 0.26; }
+      else if (w.pel && d > 640) { } // pompalı: uzaktan boşa atmaz, yaklaşır
+      else if (w.auto) { inp.fire = true; if (d > 420 && p.shotN >= D.burst * (w.lmg ? 2.5 : 1)) ai.pauseT = 0.26; } // ağır makineli: uzun seri
       else if (p.fireCD <= 0 && !p.pend) inp.fp = (inp.fp + 1) | 0;
     }
     if (w.scope) inp.alt = d > 260;
@@ -364,7 +366,8 @@ function botAct(p, ai, D, dt) {
       }
       // çok uzaktaki hedef için olduğu yerde dikilme: hedefine doğru yürümeye devam et (keskin nişancı hariç)
       if (d > 1300 && !w.scope && !(gg && gg.hold)) { followPath(p, ai, inp); if (S.cfg.diff !== 'kolay') inp.walk = true; }
-      if (d < 420 && !w.scope) {
+      if (w.pel && d > 300 && !blocked && !(gg && gg.hold && d > 640)) moveToward(p, inp, t.x, t.y); // pompalı: mesafeyi kapat
+      if (d < (w.pel ? 300 : 420) && !w.scope) {
         ai.strafeT -= dt;
         if (ai.strafeT <= 0) { ai.strafe *= -1; ai.strafeT = rand(0.22, 0.6); }
         const pa = base + Math.PI / 2 * ai.strafe;
@@ -412,18 +415,18 @@ function moveToward(p, inp, x, y) {
 /* ---------- SATIN ALMA ---------- */
 function botBuy(p, dt) {
   const ai = p.ai; if (ai.buyDone) return;
-  if (arOn()) { ai.buyDone = true; return; }
+  if (arOn() || kbOn()) { ai.buyDone = true; return; }
   ai.buyT -= dt; if (ai.buyT > 0) return;
   ai.buyDone = true;
   const pistol = S.round === 1 || S.round === HALF_ROUNDS + 1;
   if (pistol) {
     const r = Math.random();
-    if (r < 0.5) buyItem(p, 'light'); else if (r < 0.75) buyItem(p, 'sheriff');
+    if (r < 0.45) buyItem(p, 'light'); else if (r < 0.68) buyItem(p, 'sheriff'); else if (r < 0.86) buyItem(p, 'mpist');
   } else if (!p.primary) {
     const c = p.credits;
-    if (c >= 3300) buyItem(p, (c >= 5800 && Math.random() < 0.2) ? 'operator' : (c >= 4900 && Math.random() < 0.18) ? 'railgun' : pick(['vandal', 'phantom']));
-    else if (c >= 2100) buyItem(p, 'spectre');
-    else if (c >= 800 && p.secondary === 'classic' && Math.random() < 0.55) buyItem(p, 'sheriff');
+    if (c >= 3300) buyItem(p, (c >= 5800 && Math.random() < 0.2) ? 'operator' : (c >= 4900 && Math.random() < 0.18) ? 'railgun' : (c >= 4400 && Math.random() < 0.14) ? 'dmr' : (c >= 3700 && Math.random() < 0.12) ? 'lmg' : pick(['vandal', 'phantom']));
+    else if (c >= 2100) buyItem(p, Math.random() < 0.3 ? 'pump' : 'spectre');
+    else if (c >= 500 && p.secondary === 'classic' && Math.random() < 0.55) buyItem(p, c >= 800 && Math.random() < 0.6 ? 'sheriff' : 'mpist');
   }
   if (!pistol) {
     if (p.credits >= 1000 && p.armor < 50) buyItem(p, 'heavy');

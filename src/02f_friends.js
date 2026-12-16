@@ -24,22 +24,25 @@ const FR = {
   onLogin() { this.acc = true; this.uid = ACC.uid; this.nick = ACC.nick; this.loadCache(); this.start(); this.doSync(); },
   /* misafir: arkadaş sistemi yok, ad yalnızca bu cihazda */
   guest(nick) { this.acc = false; this.uid = null; this.nick = nick; this.ls('spk_nick', nick); },
-  validNick(n) { n = String(n || '').trim(); return n.length >= 3 && n.length <= 16 && /^[A-Za-z0-9_ÇĞİÖŞÜçğıöşü.\-]+$/.test(n); },
+  /* fresh: yeni ad (kayıt / misafir) — küfür içeren ad reddedilir; eski hesaplar yine giriş yapabilir (02q) */
+  validNick(n, fresh) { n = String(n || '').trim(); return n.length >= 3 && n.length <= 16 && /^[A-Za-z0-9_ÇĞİÖŞÜçğıöşü.\-]+$/.test(n) && !(fresh && sfBadNick(n)); },
   /* sunucudan arkadaşlar, istekler ve son görülme */
   async doSync() {
     if (!this.acc || this._syncing) return; this._syncing = true;
     try {
       const st = this.myState(), res = await ACC.sync(st.s, st.code);
-      this.online = true;
+      this.online = true; try { clSync(res.me); } catch (e) { } // klan (02r)
       const old = new Map(this.list.map(f => [f.uid, f]));
+      for (const u of Object.keys(res.friends)) if (sfUidBlocked(u)) { delete res.friends[u]; ACC.friendDel(u).catch(() => { }); } // engellenen arkadaş listesinde kalmaz (02q)
       this.list = Object.keys(res.friends).map(u => {
         const f = old.get(u) || { uid: u, since: Date.now() }; f.nick = res.friends[u] || f.nick;
         const p = res.pres[u], live = !!(this.conns[u] && this.conns[u].open);
-        if (p) { f.nick = p.nick || f.nick; if (p.lastSeen) f.lastSeen = Math.max(f.lastSeen || 0, p.lastSeen); f.dbOnline = ACC.now() - (p.lastSeen || 0) < 75000; if (!live) { f.st = p.st; f.code = p.code || null; } if (p.sm) f.sm = rkSmClean(p.sm); } // sm: seviye / derece özeti (02n)
+        if (p) { f.nick = p.nick || f.nick; if (p.lastSeen) f.lastSeen = Math.max(f.lastSeen || 0, p.lastSeen); f.dbOnline = ACC.now() - (p.lastSeen || 0) < 75000; if (!live) { f.st = p.st; f.code = p.code || null; } if (p.sm) f.sm = rkSmClean(p.sm); f.ct = clTagOk(clTagClean(p.cl)) ? clTagClean(p.cl) : ''; } // sm: seviye / derece özeti (02n)
         f.online = live || !!f.dbOnline; return f;
       });
       for (const from in res.inbox) {
         const m = res.inbox[from] || {}, nick = String(m.nick || 'Oyuncu').slice(0, 16);
+        if (sfUidBlocked(from) && m.t !== 'unf' && m.t !== 'tro') { ACC.inboxDel(from).catch(() => { }); delete res.inbox[from]; continue; } // ENGELLENEN: isteği sessizce silinir (02q)
         if (m.t === 'req') {
           if (this.isFriend(from)) { ACC.inboxDel(from).catch(() => { }); continue; }
           if (this.reqOut.some(r => r.uid === from)) { this.reqIn.push({ uid: from, nick, t: m.ts }); this.accept(from); continue; }
@@ -48,10 +51,14 @@ const FR = {
           this.reqOut = this.reqOut.filter(r => r.uid !== from);
           if (!this.isFriend(from)) { this.list.push({ uid: from, nick, since: Date.now(), lastSeen: m.ts || Date.now(), online: false }); ACC.friendAdd(from, nick).catch(() => { }); uiToast(nick + ' arkadaşlık isteğini kabul etti!'); }
           ACC.inboxDel(from).catch(() => { });
+        } else if (m.t === 'cli' || m.t === 'clo') { // klan daveti / isteğin kabulü (02r)
+          clInbox(from, m, nick); ACC.inboxDel(from).catch(() => { });
+        } else if (m.t === 'tro') { tkInbox(from, m); ACC.inboxDel(from).catch(() => { }); // takas: karşı taraf eşyalarını düştü (02s)
         } else if (m.t === 'unf') {
           this.list = this.list.filter(f => f.uid !== from); ACC.friendDel(from).catch(() => { }); ACC.inboxDel(from).catch(() => { });
         }
       }
+      TK.sy = Date.now();
       this.reqIn = this.reqIn.filter(r => res.inbox[r.uid] && res.inbox[r.uid].t === 'req');
       this.save(); uiFriendsChanged();
     } catch (e) { this.online = false; if (/NO_SESSION|TOKEN_EXPIRED|INVALID_REFRESH_TOKEN|USER_NOT_FOUND/.test(String(e && e.message))) { uiToast('Oturum süresi doldu — tekrar giriş yap.', true); } }
@@ -119,7 +126,7 @@ const FR = {
       const q = this.q[uid]; if (q) { delete this.q[uid]; for (const m of q) this.raw(c, m); }
       return;
     }
-    if (!c._uid) return;
+    if (!c._uid || (sfUidBlocked(c._uid) && d.t !== 'unf')) return; // engellenenin arkadaşlık / katılma istekleri yok sayılır (02q)
     const f = this.friend(c._uid), nick = c._nick || (f && f.nick) || 'Oyuncu';
     switch (d.t) {
       case 'st?': if (f) this.raw(c, { t: 'st', st: this.st.s, code: this.st.code }); break;
@@ -199,7 +206,7 @@ const FR = {
         const m = inbox[from] || {}, nick = String(m.nick || 'Oyuncu').slice(0, 16);
         if (m.t !== 'join' && m.t !== 'joinok' && m.t !== 'joinno') continue;
         ACC.inboxDel(from).catch(() => { });
-        if (now - (m.ts || 0) > 90000 || !this.isFriend(from)) continue; // eski ya da arkadaş olmayan
+        if (now - (m.ts || 0) > 90000 || !this.isFriend(from) || sfUidBlocked(from)) continue; // eski ya da arkadaş olmayan
         if (m.t === 'join') {
           if (G.running || !(st.s === 'lobby' && st.code)) { this.inboxPut(from, { t: 'joinno', why: G.running ? 'Arkadaşın şu an maçta.' : 'Arkadaşın bir odada değil.' }); continue; }
           if (!this.pops.some(p => p.kind === 'join' && p.uid === from)) uiFriendPopup('join', from, nick);
@@ -212,7 +219,7 @@ const FR = {
   /* ---- kendi durumum ---- */
   myState() {
     if (G.running && S) return { s: 'game', code: NET.mode !== 'off' ? (NET.code || (NET.lobby && NET.lobby.code) || null) : null };
-    if (NET.mode !== 'off' && NET.lobby && (UI.screen === 'scr-lobby' || UI.screen === 'scr-select')) return { s: UI.screen === 'scr-select' ? 'game' : 'lobby', code: NET.code || NET.lobby.code || null };
+    if (NET.mode !== 'off' && NET.lobby && (UI.screen === 'scr-lobby' || UI.screen === 'scr-select' || UI.screen === 'scr-tn')) return { s: UI.screen !== 'scr-lobby' ? 'game' : 'lobby', code: NET.code || NET.lobby.code || null };
     return { s: 'menu', code: null };
   },
   tick() {

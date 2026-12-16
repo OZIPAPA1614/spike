@@ -160,14 +160,14 @@ function pgSt() {
   h += '<div class="hlist">' + P.h.map((e, i) => {
     const res = e.mo === 'dm' || e.mo === 'pk' ? '#' + (e.pl || '?') : e.r === 'w' ? 'ZAFER' : e.r === 'l' ? 'BOZGUN' : 'BERABERE';
     return '<button type="button" class="hr ' + e.r + (i === PGUI.hsel ? ' sel' : '') + '" data-h="' + i + '"><span class="hres">' + res + '</span><span class="hmo">' + PG_MODE_N[e.mo] + '</span><span class="hmp">' + esc(e.mp || '') + '</span>' +
-      '<span class="hsc">' + esc(e.sc || '') + '</span><span class="hkd">' + (e.k | 0) + ' / ' + (e.de | 0) + '</span><span class="hxp">+' + (e.x | 0) + ' XP</span><span class="hdt">' + pgDate(e.d) + '</span></button>' + (i === PGUI.hsel ? pgHist(e) : '');
+      '<span class="hsc">' + esc(e.sc || '') + '</span><span class="hkd">' + (e.k | 0) + ' / ' + (e.de | 0) + '</span><span class="hxp">+' + (e.x | 0) + ' XP</span><span class="hdt">' + (rpHas(e.i) ? '▶ ' : '') + pgDate(e.d) + '</span></button>' + (i === PGUI.hsel ? pgHist(e) : '');
   }).join('') + '</div>';
   return h;
 }
 function pgHist(e) {
   const r = (l, v) => '<div><small>' + l + '</small><b>' + v + '</b></div>';
   return '<div class="hdet">' + r('ÖLDÜRME', e.k | 0) + r('ÖLÜM', e.de | 0) + r('ASİST', e.a | 0) + r('HASAR', fmtN(e.dm)) + r('KAFADAN', pgPct(e.k ? Math.round((e.hk | 0) / e.k * 100) : 0)) +
-    r('DOĞRULUK', pgPct(e.sh ? Math.round((e.hi | 0) / e.sh * 100) : 0)) + r('MVP', e.mv ? '★' : '—') + r('SÜRE', pgTime(e.tm)) + r('XP', '+' + (e.x | 0)) + r('GEMS', '+' + (e.g | 0) + (e.b ? ' (+' + e.b + ')' : '')) + '</div>';
+    r('DOĞRULUK', pgPct(e.sh ? Math.round((e.hi | 0) / e.sh * 100) : 0)) + r('MVP', e.mv ? '★' : '—') + r('SÜRE', pgTime(e.tm)) + r('XP', '+' + (e.x | 0)) + r('GEMS', '+' + (e.g | 0) + (e.b ? ' (+' + e.b + ')' : '')) + (rpHas(e.i) ? '<button type="button" class="primary hrp" data-rp="' + esc(e.i) + '">▶ TEKRARI İZLE</button>' : '') + '</div>';
 }
 function pgToast(msg, bad) { uiToast(msg, bad); }
 function pgClick(e) {
@@ -187,6 +187,7 @@ function pgClick(e) {
   }
   if (t.id === 'bpAll') { const L = progClaimAllTiers(); if (L.length) { try { AU.play('buy'); } catch (x) { } pgToast(L.length + ' ' + tl('kademe ödülü alındı')); } progRender(); return; }
   if (t.dataset.cat !== undefined) { PGUI.cat = t.dataset.cat; progRender(); return; }
+  if (t.dataset.rp) { rpOpen(t.dataset.rp, 'scr-prog'); return; } // maç tekrarı (07r)
   if (t.dataset.h !== undefined) { // maç ayrıntısı aç / kapa
     const i = +t.dataset.h; PGUI.hsel = PGUI.hsel === i ? -1 : i; progRender();
     const el = $('pgBody').querySelector('[data-h="' + i + '"]'), det = $('pgBody').querySelector('.hdet');
@@ -221,7 +222,7 @@ function progEnd(me, o) {
     a: ms.a | 0, hk: ms.hk | 0, hh: ms.hh | 0, sh: ms.sh | 0, hi: ms.hi | 0, pln: ms.pl | 0, df: ms.df | 0, ace: ms.ace | 0, cl: ms.cl | 0, bs: ms.bs | 0, wb: ms.wb | 0, sw: ms.sw | 0, rw: ms.rw | 0,
     wk: ms.wk || {}, mvp: o.mvp ? 1 : 0, pkr: mo === 'pk' ? me.pkW | 0 : 0, tm: Math.round(S.time || 0), ot: S.ot ? 1 : 0, g: o.g | 0 };
   const res = progMatchEnd(info);
-  progEndRender(res);
+  progEndRender(res); RR.hid = res.e.i; // maç tekrarı aynı kimlikle saklanır (07r)
   return res;
 }
 function progEndRender(R) {

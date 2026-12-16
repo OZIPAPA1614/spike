@@ -13,7 +13,7 @@
    İstemciler {t:'act', a:'tmo' | 'vsur' | 'vkick' | 'vote'} gönderir, host doğrular.
    ===================================================================== */
 const OT_CREDITS = 5000, OT_GOLD = 6, TMO_MAX = 2, TMO_TIME = 30, VOTE_TIME = 20, SUR_FROM = 4, SUR_EVERY = 3, KICK_CD = 45, KICK_MIN = 2;
-function bombOn() { return !!(S && S.cfg) && modeOf(S.cfg.mode) === 'bomb'; }
+function bombOn() { return !!(S && S.cfg) && bombMode(modeOf(S.cfg.mode)); } // klasik, 2'ye 2, kısa bomba (03l)
 function isHuman(p) { return !!p && !p.isBot && p.ctrl !== 'bot'; }
 function voteHumans(team) { return S ? S.players.filter(p => isHuman(p) && (team === undefined || p.team === team)) : []; }
 function msgTo(p, small) { if (p) emit({ k: 'msg', to: p.id, small }); }
@@ -29,6 +29,7 @@ function otRoundStart() {
 }
 /* endRound içinde: maçın kazananı (null = devam) */
 function otMatchEnd(win) {
+  if (kbOn()) return S.score[win] >= (S.cfg.tw || KB_WIN) ? win : null; // kısa bomba: ilk 4 raunt · turnuva: 2, finalde 3 (03n)
   if (S.round < MATCH_ROUNDS) return null;
   const d = S.score[0] - S.score[1];
   if (!S.ot) {
@@ -43,7 +44,7 @@ function otMatchEnd(win) {
 
 /* ---------- TAKTİK MOLA ---------- */
 function hostTimeout(p) {
-  if (!bombOn() || !isHuman(p) || S.phase === 'over' || S.matchWinner !== null) return;
+  if (!bombOn() || kbOn() || !isHuman(p) || S.phase === 'over' || S.matchWinner !== null) return;
   const t = p.team;
   if (S.tmo[t] <= 0) { msgTo(p, 'TAKIMININ TAKTİK MOLA HAKKI KALMADI'); return; }
   if (S.tmoQ[t]) { msgTo(p, 'TAKTİK MOLA ZATEN İSTENDİ — SONRAKİ SATIN ALMA EVRESİNDE'); return; }
@@ -62,7 +63,7 @@ function tmoRoundStart() {
 /* ---------- OYLAMALAR (teslim / oyuncu atma) ---------- */
 function voteOk(p) { return !!S && isHuman(p) && S.phase !== 'over' && S.matchWinner === null; }
 function hostSurrender(p) {
-  if (!bombOn() || !voteOk(p)) return;
+  if (!bombOn() || kbOn() || !voteOk(p)) return;
   if (S.vote) { msgTo(p, 'BAŞKA BİR OYLAMA SÜRÜYOR'); return; }
   if (S.round < SUR_FROM) { msgTo(p, 'TESLİM OYLAMASI ' + SUR_FROM + '. RAUNTTEN İTİBAREN AÇILABİLİR'); return; }
   const left = S.surLast[p.team] + SUR_EVERY - S.round;

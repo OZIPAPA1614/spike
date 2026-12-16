@@ -97,7 +97,7 @@ const ACC = {
     const g = k => this.db('GET', u + '/' + k);
     const [p, fr, ib, pv] = await Promise.all([g('p'), g('friends'), g('inbox'), g('pv').catch(() => undefined)]); // (eskiden tek istek: users/<uid> — profil dahil)
     if (p && p.lastSeen) this.skew = p.lastSeen - Math.round((t0 + Date.now()) / 2);
-    const out = { friends: fr || {}, inbox: ib || {}, pres: {} };
+    const out = { friends: fr || {}, inbox: ib || {}, pres: {}, me: p || {} };
     // profil yalnızca başka bir cihaz yazdıysa (damga değişti) ya da girişte / sekmeye dönünce / 2 dakikada bir indirilir
     const full = !this.pvT || Date.now() - this.pvT > 120e3 || pv !== this.pv;
     let prof; if (full) { prof = await this.db('GET', u + '/prof'); this.pv = pv; this.pvT = Date.now(); }
