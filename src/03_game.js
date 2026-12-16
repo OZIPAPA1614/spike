@@ -58,6 +58,7 @@ function createGame(roster, cfg) {
   if (cfg.mode === 'pk') { pkCreate(roster, cfg); return; } // PARKUR modu (03b)
   if (cfg.mode === 'tr') { trCreate(roster, cfg); return; } // ATIŞ POLİGONU (03g)
   if (cfg.mode === 'tu') { tuCreate(roster, cfg); return; } // EĞİTİM (03m)
+  if (cfg.mode === 'gv') { gvCreate(roster, cfg); return; } // GÖREV: NOVA-0 (03p)
   loadMap(cfg.map || 0);
   S = newState(cfg);
   for (const r of roster) { const p = makePlayer(r); S.players.push(p); S.pmap[p.id] = p; }
@@ -119,7 +120,7 @@ function startRound() {
   emit({ k: 'round', n: S.round, ot: S.ot | 0, gd: S.gold ? 1 : 0, kw: S.kw || undefined });
 }
 function endRound(win, reason) {
-  if (S.tu) return; // eğitimde raunt bitmez (03m)
+  if (S.tu || S.gv) return; // eğitimde ve görevde raunt bitmez (03m, 03p)
   if (S.phase === 'end' || S.phase === 'over') return;
   S.phase = 'end'; S.phaseT = END_TIME;
   S.score[win]++;
@@ -144,6 +145,7 @@ function hostTick(dt) {
   if (PKMAP && pkOn()) { pkHostTick(dt); return; }
   if (S.tr) { trHostTick(dt); return; } // atış poligonu (03g)
   if (S.tu) { tuHostTick(dt); return; } // eğitim (03m)
+  if (S.gv) { gvTick(dt); return; } // görev (03p)
   if (arOn()) { arHostTick(dt); return; } // arena modları (03c)
   S.time += dt;
   for (const p of S.players) if (p.ctrl === 'bot') botUpdate(p, dt);
@@ -404,6 +406,7 @@ function swingSword(p, heavy) {
     if (d > w.reach + PR || Math.abs(angDiff(p.ang, Math.atan2(t.y - p.y, t.x - p.x))) > 0.8 || !losClear(p.x, p.y, t.x, t.y, true)) continue;
     if (d < bd) { bd = d; best = t; }
   }
+  if (!best && S.gv && S.gv.boss && !p.isBot) bsSword(p, heavy ? w.heavy : w.dmg, w.reach);
   emit({ k: 'sw', id: p.id, h: heavy ? 1 : 0, hit: best ? 1 : 0, x: r1(p.x), y: r1(p.y) });
   botsHear(p.x, p.y, p.team, 320);
   if (!best) {
@@ -494,6 +497,7 @@ function bulletHits(ox, oy, ux, uy, d0, d1, team, att, wid, w, rw, tp, eh, ff, k
     const d = rayCircle(ox, oy, ux, uy, n.x, n.y, PR + 6);
     if (d !== null && d >= d0 && d < d1) cands.push({ d, npc: n });
   }
+  if (S.gv && S.gv.boss && att && !att.isBot) { const d = rayCircle(ox, oy, ux, uy, S.gv.boss.x, S.gv.boss.y, BS_R); if (d !== null && d >= d0 && d < d1) cands.push({ d, boss: 1 }); } // BAŞHEKİM (03q)
   if (!cands.length) return null;
   cands.sort((A, B) => A.d - B.d);
   let pierced = 0;
@@ -508,6 +512,7 @@ function bulletHits(ox, oy, ux, uy, d0, d1, team, att, wid, w, rw, tp, eh, ff, k
         if (w && w.pierce) { pierced++; continue; }
         return { x: ox + ux * c.d, y: oy + uy * c.d, z: hz, hit: true };
       }
+      if (c.boss) { const q = bsHit(ox, oy, ux, uy, tp, eh, (w ? falloff(w, c.d) : 8) * k, w); if (!q) continue; return { x: ox + ux * c.d, y: oy + uy * c.d, z: hz, hit: true }; }
       if (c.dep) {
         if (tp !== null && (hz > 40 || hz < 0)) continue;
         damageDep(c.dep, (w ? falloff(w, c.d) : 8) * k);

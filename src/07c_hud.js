@@ -10,7 +10,7 @@ const UI = { overlay: false, buyOpen: false, pauseOpen: false, board: false, scr
 const KEYS = {}, MOUSE = { x: 640, y: 360, down: false, right: false, fp: 0 };
 const LOOK = { yaw: 0, pitch: 0 };
 const FONT = '"Bahnschrift","DIN Alternate","Arial Narrow","Roboto Condensed","Segoe UI",Arial,sans-serif';
-const SRC_NAMES = { npc: 'NPC', pill: 'Pill', mod: 'Mod', sword: 'Kılıç', blade: 'Karanlık Kesik', fire: 'Ateş Duvarı', poison: 'Zehir Sisi', mine: 'Tuzak Mayını', turret: 'Mini Taret', shock: 'Şok Oku', orbital: 'Yörünge Lazeri', quake: 'Sarsıntı Dalgası', rift: 'Tektonik Yarık', chain: 'Zincir Yük', overload: 'Aşırı Yük', wolf: 'Gölge Kurdu', bomb: 'BOMBA', nightmare: 'Kabus Alanı', tcollapse: 'Zaman Çöküşü', railgun: 'Railgun', he: 'El Bombası', molo: 'Molotof' };
+const SRC_NAMES = { hekim: 'Başhekim', npc: 'NPC', pill: 'Pill', mod: 'Mod', sword: 'Kılıç', blade: 'Karanlık Kesik', fire: 'Ateş Duvarı', poison: 'Zehir Sisi', mine: 'Tuzak Mayını', turret: 'Mini Taret', shock: 'Şok Oku', orbital: 'Yörünge Lazeri', quake: 'Sarsıntı Dalgası', rift: 'Tektonik Yarık', chain: 'Zincir Yük', overload: 'Aşırı Yük', wolf: 'Gölge Kurdu', bomb: 'BOMBA', nightmare: 'Kabus Alanı', tcollapse: 'Zaman Çöküşü', railgun: 'Railgun', he: 'El Bombası', molo: 'Molotof' };
 const REASONS = { elim: 'Rakip takım elendi', time: 'Süre doldu', bomb: 'Bomba patladı', defuse: 'Bomba imha edildi', arena: '' };
 
 function initRender() {
@@ -342,6 +342,7 @@ function txt(s, x, y, size, col, align, weight) {
 function drawTopBar(me) {
   if (arOn() && S.arena) { arTopBar(me); return; }
   if (S.tu) { tuTopBar(me); return; } // eğitim adımı (08s)
+  if (S.gv) { gvTopBar(me); return; } // görev (08za)
   if (S.tr) { trTopBar(me); return; } // atış poligonu: antrenman, süre, isabet istatistikleri (08k)
   const mt = me ? me.team : 0, et = 1 - mt, cx = W / 2, y = IS_TOUCH ? tT(46) : 10; // dokunmatikte üstteki düğme sırasının altında
   const myScore = S.score[mt], enScore = S.score[et];
@@ -442,6 +443,7 @@ function drawMinimap(me, v) {
   }
   if (arOn()) arDrawMinimap(P, s, me);
   if (S.tu) tuDrawMinimap(P);
+  if (S.gv) gvDrawMinimap(P);
   if (frOn()) frDrawMinimap(P);
   const spc = !me && specOn(), mt = spc ? perspTeam(null, v) : me ? me.team : 0; // izleyici: iki takım da, takip edilen beyaz
   for (const p of S.players) {
@@ -726,7 +728,7 @@ function drawCenterMsgs(dt) {
     }
   }
   let y = (IS_TOUCH ? tT(46) + 82 : 96) + (UIS.voteOff || 0); // dokunmatikte üst panel aşağıda olduğundan mesajlar da aşağıda · oylama kutusu açıksa onun altında
-  if (S && (S.tr || S.tu)) y = Math.max(y, UIS.topB + 6); // atış poligonu: üst panel daha uzun (08k)
+  if (S && (S.tr || S.tu || S.gv)) y = Math.max(y, UIS.topB + 6); // atış poligonu: üst panel daha uzun (08k)
   for (let i = UIS.msgs.length - 1; i >= 0; i--) { UIS.msgs[i].t -= dt; if (UIS.msgs[i].t <= 0) UIS.msgs.splice(i, 1); }
   for (const m of UIS.msgs) {
     ctx.save(); ctx.globalAlpha = Math.min(1, m.t);

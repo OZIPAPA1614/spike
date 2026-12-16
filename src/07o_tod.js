@@ -14,7 +14,7 @@ const TOD = { th: null, day: null, nt: null, night: false, sunVis: 0, glare: nul
 /* host: maçın zamanı (cfg.tod verilmişse o) */
 function todRoll(cfg) {
   if (cfg.tod === 1 || cfg.tod === 2) return cfg.tod;
-  if (cfg.mode === 'pk' || cfg.mode === 'tr' || cfg.mode === 'tu') return 1;
+  if (cfg.mode === 'pk' || cfg.mode === 'tr' || cfg.mode === 'tu') return 1; if (cfg.mode === 'gv') return 2; // görev hep karanlık (03p)
   const m = MAPS[cfg.map | 0] || MAPS[0];
   if (m && m.theme && m.theme.alwaysNight) return 2;
   if (cfg.ev !== undefined) return cfg.ev ? 2 : 1; // AKŞAM MODU
@@ -28,7 +28,7 @@ function evUi() {
   if (l && c) { const t = evText(c.ev) + (NET.mode === 'host' ? '' : ' (oda sahibi değiştirir)'); if (l.dataset.t !== t) { l.dataset.t = t; l.textContent = t; } l.classList.toggle('on', !!c.ev); l.disabled = NET.mode !== 'host'; }
 }
 /* maç içinde: ESC menüsündeki düğme — oda admini (tek oyunculuda sen) gündüz ↔ gece; herkese anlık görüntüyle gider ('td') */
-function evFixed() { return !S || !S.cfg || !!PKMAP || THEME.alwaysNight || trOn() || tuOn() || rkOn(); } // NEON hep gece, parkur / poligon / eğitim hep gündüz, dereceli maçta kural değişmez
+function evFixed() { return !S || !S.cfg || !!PKMAP || THEME.alwaysNight || trOn() || tuOn() || gvOn() || rkOn(); } // NEON hep gece, parkur / poligon / eğitim hep gündüz, dereceli maçta kural değişmez
 function setEvening(on) {
   if (evFixed() || G.mode === 'client') return; S.cfg.tod = on ? 2 : 1;
   if (NET.mode === 'host' && NET.lobby) NET.lobby.cfg.ev = on ? 1 : 0; else try { localStorage.setItem('spk_ev', on ? '1' : '0'); } catch (e) { }
@@ -76,6 +76,7 @@ function todFrame() {
   GLX.light[0] = L[0] / l; GLX.light[1] = L[1] / l; GLX.light[2] = L[2] / l;
   GLX.ad = [V.amb, V.dif, 0]; GLX.lc = V.lc;
   GLX.hl[3] = 0; TOD.glare = null;
+  if (gvOn()) { const k = S.gv.lit, f = 0.45 + 0.55 * Math.min(1, k); GLX.ad = [V.amb * k, V.dif * k, 0]; return Object.assign({}, V, { fog: [V.fog[0] * f, V.fog[1] * f], fogCol: todMix(V.fogCol, '#020308', 1 - Math.min(1, k)) }); } // görev: jeneratör çalışana kadar çok karanlık (03p)
   return V;
 }
 /* kafa lambası: (x, h, z) GL uzayında göz, yaw / pitch bakış */

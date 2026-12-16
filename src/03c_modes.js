@@ -14,10 +14,10 @@
    ===================================================================== */
 const GG_ORDER = ['spectre', 'vandal', 'phantom', 'lmg', 'pump', 'dmr', 'operator', 'railgun', 'sheriff', 'mpist', 'classic', 'sword'];
 const AR_TIME = 480, AR_COUNT = 5, SN_WIN = 100, SN_RATE = 0.65, SN_MOVE = 40, SN_R = 3.4 * TILE, AR_PROT = 1.8;
-const AR_RESPAWN = { gg: 2.5, sn: 4, fr: 3, dm: 2.2, td: 3 };
-function arMode() { return S && S.cfg && (S.cfg.mode === 'gg' || S.cfg.mode === 'sn' || S.cfg.mode === 'fr' || S.cfg.mode === 'dm' || S.cfg.mode === 'td') ? S.cfg.mode : null; }
+const AR_RESPAWN = { gg: 2.5, sn: 4, fr: 3, dm: 2.2, td: 3, gv: 3 };
+function arMode() { return S && S.cfg && (S.cfg.mode === 'gg' || S.cfg.mode === 'sn' || S.cfg.mode === 'fr' || S.cfg.mode === 'dm' || S.cfg.mode === 'td' || S.cfg.mode === 'gv') ? S.cfg.mode : null; } // gv: GÖREV (03p) kendi adımında çalışır, mağaza / yetenek kuralları aynı
 function arOn() { return !!arMode(); }
-const AR_NAMES = { gg: 'SİLAH YARIŞI', sn: 'SÜPERNOVA', fr: 'SERBEST', dm: 'DEATHMATCH', td: 'TAKIM DEATHMATCH' };
+const AR_NAMES = { gg: 'SİLAH YARIŞI', sn: 'SÜPERNOVA', fr: 'SERBEST', dm: 'DEATHMATCH', td: 'TAKIM DEATHMATCH', gv: 'GÖREV' };
 /* SÜPERNOVA bölge adayları: iki bölge merkezi, harita ortası ve aralarındaki noktalar */
 function snSpots() {
   if (MAPDATA._snSpots) return MAPDATA._snSpots;
@@ -90,7 +90,7 @@ function arRespawn(p) {
 }
 /* killPlayer sonunda */
 function arOnKill(t, att, src) {
-  const m = arMode();
+  const m = arMode(); if (m === 'gv') { gvOnKill(t, att); return; } // GÖREV (03p)
   t.respawnAt = S.time + AR_RESPAWN[m];
   if (m === 'fr') { t.pill = ''; modEvent({ e: 'kill', a: att ? att.id : null, v: t.id }); }
   if (m === 'dm') { dmOnKill(t, att); return; } // öldürme sınırı (03h)
@@ -172,7 +172,7 @@ function arHostTick(dt) {
 }
 /* ---------- botlar: arena hedefi ---------- */
 function arGoal(p, ai) {
-  const m = arMode(), A = S.arena;
+  const m = arMode(), A = S.arena; if (m === 'gv') return gvGoal(p, ai); // GÖREV (03p)
   if (m === 'sn' && A && A.z) {
     if (!ai.zSpot || ai.zKey !== A.zi) { const a = Math.random() * TAU, r = Math.random() * A.z.r * 0.6; const f = findFree(A.z.x + Math.cos(a) * r, A.z.y + Math.sin(a) * r, PR); ai.zSpot = { x: f.x, y: f.y }; ai.zKey = A.zi; }
     const at = dist(p.x, p.y, ai.zSpot.x, ai.zSpot.y) < 40;

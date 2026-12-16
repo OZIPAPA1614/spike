@@ -23,17 +23,17 @@ function rmScreen(id) {
 }
 function rmEnter(id) {
   Object.assign(RM, { on: true, sp: id === 'scr-sp', scr: id, panel: false, me: null, P: {}, seq: { ph: 'idle', t0: performance.now() }, go: null, pend: null, skip: false, door: 0, best: RM.bestK === (NET.code || '') && id !== 'scr-sp' ? RM.best : {}, bestK: id === 'scr-sp' ? '-' : NET.code || '', sent: '', lastS: {}, full: 0, arc: -1, n: [0, 0], bots: null });
-  if (RM.sp) rmMkBots(); LOOK.yaw = -Math.PI / 2; LOOK.pitch = 0; G.freeMouse = false; UIS.msgs.length = 0; UIS.banner = null;
+  stReset(); if (RM.sp) rmMkBots(); LOOK.yaw = -Math.PI / 2; LOOK.pitch = 0; G.freeMouse = false; UIS.msgs.length = 0; UIS.banner = null;
   RM.bT = 0; RMV.bSig = ''; rmSyncRoster(); rmBody(); rmBtns(); AU.resume(); rmSnd('tp'); RMV.tp = performance.now();
 }
 function rmExit() {
-  if (ARC.on) arcClose(); if (RMI.chat) rmChat(false); if (!G.running) unlockPointer();
+  if (ARC.on) arcClose(); if (RMI.chat) rmChat(false); if (!G.running) unlockPointer(); stReset();
   RM.on = false; RM.go = null; RM.pend = null; RM.me = null; RM.P = {}; RM.seq = { ph: 'idle', t0: 0 }; RM.panel = false; rmBody(); rmBtns(); rmHum(); if (UI.screen !== 'game') rmLoad(false); // maça geçerken perdeyi rmLaunched kaldırır
   if ($('spRounds').onchange) $('spRounds').onchange(); // başlat düğmesinin eski yazısı
 }
 /* kurallar ekranı */
 function rmPanel(on) {
-  if (!RM.on || RM.panel === !!on || (on && rmPh() !== 'idle' && !(rmPh() === 'board' && rmHostSide()))) return;
+  if (!RM.on || (on && stBusy()) || RM.panel === !!on || (on && rmPh() !== 'idle' && !(rmPh() === 'board' && rmHostSide()))) return;
   RM.panel = !!on; if (on) { RM.seen = 1; if (RMI.chat) rmChat(false); unlockPointer(); for (const k in KEYS) KEYS[k] = false; } rmBody(); rmBtns();
   if (!on && !IS_TOUCH && !padOn()) lockPointer(true); AU.play('click');
   const s = $(RM.scr); if (on && s) s.scrollTop = 0;
@@ -63,16 +63,16 @@ function rmOnPhase(ph) {
 function rmSelDone() { NET.sel = null; if (RM.on && UI.screen === 'scr-select') uiShow(RM.scr); }
 
 /* ---------- YÜKLENİYOR ekranı ---------- */
-function rmLoad(on) {
+function rmLoad(on, text) {
   const e = $('rmLoad'); clearTimeout(RMI.ldT); if (!e) return;
-  if (on) { const c = RM.pend && RM.pend.cfg || NET.lobby && NET.lobby.cfg; e.classList.remove('hidden', 'out'); $('rmLoadM').textContent = c && c.map >= 0 && MAPS[c.map] && c.mode !== 'pk' ? MAPS[c.map].name : ''; RMI.ldT = setTimeout(() => rmLoad(false), 20000); }
+  if (on) { const c = RM.pend && RM.pend.cfg || NET.lobby && NET.lobby.cfg; e.classList.remove('hidden', 'out'); $('rmLoadM').textContent = text ? text : c && c.map >= 0 && MAPS[c.map] && c.mode !== 'pk' ? MAPS[c.map].name : ''; RMI.ldT = setTimeout(() => rmLoad(false), 20000); }
   else if (!e.classList.contains('hidden')) { e.classList.add('out'); RMI.ldT = setTimeout(() => e.classList.add('hidden'), 450); }
 }
 /* uiStartGame: harita yüklendi, sinematik başladı — ilk kareler çizilince perde kalkar */
 function rmLaunched() { if (!$('rmLoad').classList.contains('hidden')) { let n = 3; const f = () => (n-- > 0 ? requestAnimationFrame(f) : rmLoad(false)); f(); clearTimeout(RMI.ldT); RMI.ldT = setTimeout(() => rmLoad(false), 1500); } }
 
 /* ---------- girdi ---------- */
-function rmOv() { return UI.sfOpen || UI.tkOpen || UI.setOpen || UI.frOpen || RMI.chat || !$('frPop').classList.contains('hidden'); }
+function rmOv() { return UI.stOpen || UI.sfOpen || UI.tkOpen || UI.setOpen || UI.frOpen || RMI.chat || !$('frPop').classList.contains('hidden'); }
 function rmInput() {
   if (!rmWalk() || ARC.on || rmOv()) return { f: 0, r: 0, walk: false }; let f = 0, r = 0;
   if (kbHeld('fwd') || kbArrow('ArrowUp')) f += 1; if (kbHeld('back') || kbArrow('ArrowDown')) f -= 1; if (kbHeld('right') || kbArrow('ArrowRight')) r += 1; if (kbHeld('left') || kbArrow('ArrowLeft')) r -= 1;
@@ -80,14 +80,17 @@ function rmInput() {
 }
 function rmLook(dx, dy, k) { k = k * SETTINGS.sens; LOOK.yaw += dx * k; LOOK.pitch = clamp(LOOK.pitch - dy * k, -1.2, 1.2); }
 function rmUseKey() {
-  if (!rmWalk() || rmOv() || ARC.on) return; const u = rmNear(); if (!u) return;
+  if (!rmWalk() || rmOv() || ARC.on || stNext()) return; const u = rmNear(); if (!u) return;
   if (u.k === 'term') rmPanel(true); else if (u.k === 'arc') arcOpen(u.i);
   else if (u.k === 'pl') { const L = rmRoster().find(q => q.id === u.id); if (L) { unlockPointer(); sfOpen({ id: L.id, uid: L.uid || '', name: L.name }); } }
+  else stUse(u);
 }
 function rmCam() { RM.cam = 1 - RM.cam; showMsg(null, RM.cam ? 'KAMERA: ARKADAN' : 'KAMERA: BİRİNCİ ŞAHIS', PAL.teal); }
 function rmSkip() { if (RM.sp && rmPh() === 'drift' && RM.pend) { RM.skip = true; return true; } return false; }
 function rmKey(e) { // onKeyDown: maç yokken, oda açıkken
   if (ARC.on) { arcKey(e); return; }
+  if (UI.stOpen) { if (e.code === 'Escape') stOvEsc(); return; }
+  if (ST.on) { const a = kbAct(e); if (a || /^(Space|Tab|Enter|Escape|Arrow)/.test(e.code)) e.preventDefault(); if (e.repeat) return; if (e.code === 'Escape') stSkip(); else if (e.code === 'Space' || e.code === 'Enter' || kbIs(e, 'use') || kbIs(e, 'jump')) stNext(); return; }
   if (e.code === 'Escape') { if (RM.panel) { if (performance.now() - (RMI.unT || 0) > 300) rmPanel(false); } else if (rmWalk()) rmPanel(true); return; }
   if (!rmWalk() || rmOv()) return; const act = kbAct(e);
   if (act || ['Space', 'Tab', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) e.preventDefault(); if (e.repeat) return;
@@ -102,13 +105,14 @@ function rmPad(dt) {
   if (ARC.on) { RMI.pjx = RMI.pjy = 0; if (padDn(1) || padDn(9)) arcClose(); else if (padDn(0)) ARC.press = true; return; }
   const dz = PAD.cfg.dz; let k = padDzK(PAD.lx, PAD.ly, dz); RMI.pjx = PAD.lx * k; RMI.pjy = PAD.ly * k;
   k = padDzK(PAD.rx, PAD.ry, dz); if (k > 0) { const m = Math.min(1, Math.hypot(PAD.rx, PAD.ry) * k), c = Math.pow(m, 0.8), sp = PAD.cfg.sens; LOOK.yaw += PAD.rx * k * c * 3.4 * sp * dt; LOOK.pitch = clamp(LOOK.pitch + (PAD.cfg.inv ? 1 : -1) * PAD.ry * k * c * 2.3 * sp * dt, -1.2, 1.2); }
+  if (ST.on) { if (padDn(0) || padDn(13)) stNext(); else if (padDn(1)) stSkip(); return; }
   if (padDn(0)) { if (!rmSkip()) rmJump(); } if (padDn(13)) rmUseKey(); if (padDn(3)) rmCam(); if (padDn(2)) { RM.emo = (RM.emo + 1) % EMOTES.length; rmEmote(RM.emo); } if (padDn(9)) rmPanel(true);
 }
 /* fare (glcv mousedown / document mousemove / mouseup) */
-function rmMouseDown(e) { AU.resume(); if (!rmWalk() || IS_TOUCH || rmOv()) return; RMI.drag = true; if (!isLocked()) lockPointer(true); }
+function rmMouseDown(e) { AU.resume(); if (!rmWalk() || IS_TOUCH || rmOv()) return; if (ST.on && isLocked()) stNext(); RMI.drag = true; if (!isLocked()) lockPointer(true); }
 function rmMouseMove(e) { if (!rmWalk() || IS_TOUCH || ARC.on || rmOv()) return; if (isLocked() || RMI.drag) rmLook(clamp(e.movementX || 0, -260, 260), clamp(e.movementY || 0, -260, 260), 0.0022); }
 /* fare kilidi beklenmedik açıldı (ESC): kurallar ekranı */
-function rmUnlocked() { if (rmWalk() && !ARC.on && !rmOv() && !G._noPauseOnUnlock && rmPh() === 'idle') { RMI.unT = performance.now(); rmPanel(true); } }
+function rmUnlocked() { if (ST.on && rmWalk() && !rmOv() && !G._noPauseOnUnlock) { stSkip(); return; } if (rmWalk() && !ARC.on && !rmOv() && !G._noPauseOnUnlock && rmPh() === 'idle') { RMI.unT = performance.now(); rmPanel(true); } }
 /* yazılı sohbet kutusu (çok oyunculu) */
 function rmChat(on) {
   if (on && (RM.sp || !RM.on)) return; RMI.chat = !!on; const b = $('rmChat'), i = $('rmChatIn'); b.classList.toggle('hidden', !on);
@@ -117,7 +121,7 @@ function rmChat(on) {
 function rmTouchReset() { RMI.jx = RMI.jy = 0; for (const k in RMI.ptr) { const P = RMI.ptr[k]; if (P.el) P.el.classList.remove('on'); if (P.act === 'mic') VC.keyUp(); delete RMI.ptr[k]; } const j = $('rmJoy'); if (j) { j.classList.remove('act'); j.style.left = j.style.top = ''; $('rmKnob').style.transform = ''; } }
 function rmTouchInit() {
   const L = $('rmTouch'), joy = $('rmJoy'), kn = $('rmKnob');
-  const act = { use: rmUseKey, jump: () => { if (!rmSkip()) rmJump(); }, rules: () => rmPanel(true), cam: rmCam, chat: () => rmChat(true), emote: () => { RM.emo = (RM.emo + 1) % EMOTES.length; rmEmote(RM.emo); }, mic: () => VC.keyDown() };
+  const act = { use: rmUseKey, jump: () => { if (!stNext() && !rmSkip()) rmJump(); }, rules: () => { if (!stSkip()) rmPanel(true); }, cam: rmCam, chat: () => rmChat(true), emote: () => { RM.emo = (RM.emo + 1) % EMOTES.length; rmEmote(RM.emo); }, mic: () => VC.keyDown() };
   L.addEventListener('pointerdown', e => {
     e.preventDefault(); AU.resume(); const el = e.target.closest('[data-rm]'), P = { x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY };
     if (el) { P.role = 'btn'; P.act = el.dataset.rm; P.el = el; el.classList.add('on'); RMI.ptr[e.pointerId] = P; act[P.act](); return; }
@@ -129,7 +133,7 @@ function rmTouchInit() {
     if (P.role === 'joy') { let dx = e.clientX - P.sx, dy = e.clientY - P.sy; const l = Math.hypot(dx, dy); if (l > 50) { dx *= 50 / l; dy *= 50 / l; } RMI.jx = dx / 50; RMI.jy = dy / 50; kn.style.transform = 'translate(' + dx + 'px,' + dy + 'px)'; }
     else if (P.role === 'look') rmLook(e.clientX - P.x, e.clientY - P.y, 0.0055); P.x = e.clientX; P.y = e.clientY;
   }, { passive: false });
-  const up = e => { const P = RMI.ptr[e.pointerId]; if (!P) return; delete RMI.ptr[e.pointerId]; if (P.role === 'joy') { RMI.jx = RMI.jy = 0; joy.classList.remove('act'); joy.style.left = joy.style.top = ''; kn.style.transform = ''; } else if (P.role === 'btn') { P.el.classList.remove('on'); if (P.act === 'mic') VC.keyUp(); } };
+  const up = e => { const P = RMI.ptr[e.pointerId]; if (!P) return; delete RMI.ptr[e.pointerId]; if (P.role === 'look' && ST.on && Math.hypot(P.x - P.sx, P.y - P.sy) < 14) stNext(); if (P.role === 'joy') { RMI.jx = RMI.jy = 0; joy.classList.remove('act'); joy.style.left = joy.style.top = ''; kn.style.transform = ''; } else if (P.role === 'btn') { P.el.classList.remove('on'); if (P.act === 'mic') VC.keyUp(); } };
   L.addEventListener('pointerup', up); L.addEventListener('pointercancel', up);
 }
 

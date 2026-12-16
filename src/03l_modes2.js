@@ -8,8 +8,8 @@
           HERKESE AYNI rastgele silah (S.kw), 50 zırh, dolu yetenekler; mağaza, ekonomi, taktik mola ve teslim yok.
         bombOn() üç bomba modunda da doğrudur; dereceli yalnızca klasikte ('bomb').
    ===================================================================== */
-const MODE_IDS = ['bomb', 'w2', 'kb', 'gg', 'sn', 'td', 'dm', 'fr', 'pk', 'tr', 'tu'];
-const MODE_NAMES = { bomb: 'KLASİK', w2: "2'YE 2", kb: 'KISA BOMBA', gg: 'SİLAH YARIŞI', sn: 'SÜPERNOVA', td: 'TAKIM DEATHMATCH', dm: 'DEATHMATCH', fr: 'SERBEST', pk: 'PARKUR', tr: 'ATIŞ POLİGONU', tu: 'EĞİTİM' };
+const MODE_IDS = ['bomb', 'w2', 'kb', 'gg', 'sn', 'td', 'dm', 'fr', 'pk', 'tr', 'tu', 'gv'];
+const MODE_NAMES = { bomb: 'KLASİK', w2: "2'YE 2", kb: 'KISA BOMBA', gg: 'SİLAH YARIŞI', sn: 'SÜPERNOVA', td: 'TAKIM DEATHMATCH', dm: 'DEATHMATCH', fr: 'SERBEST', pk: 'PARKUR', tr: 'ATIŞ POLİGONU', tu: 'EĞİTİM', gv: 'GÖREV' };
 const TD_PER = 12, W2_ROUNDS = 12, KB_ROUNDS = 7, KB_WIN = 4, KB_BUY = 8;
 const KB_POOL = ['sheriff', 'mpist', 'spectre', 'pump', 'vandal', 'phantom', 'lmg', 'dmr', 'operator'];
 function bombMode(m) { return m === 'bomb' || m === 'w2' || m === 'kb'; }

@@ -24,7 +24,8 @@ const PTITLES = [
   { id: 'tecrube', n: 'Tecrübeli', lock: "Seviye 5'e ulaş" }, { id: 'usta', n: 'Usta Ajan', lock: "Seviye 30'a ulaş" },
   { id: 'refleks', n: 'Refleks Ustası', lock: "Poligonda 30 HEDEF'i 45 sn'nin altında bitir" },
   { id: 'oncu', n: 'Öncü', lock: 'Battle Pass kademe 8' }, { id: 'firtina', n: 'Fırtına Gibi', lock: 'Battle Pass kademe 38' }, { id: 'sezon1', n: 'Sezon 1 Gazisi', lock: 'Battle Pass kademe 40' },
-  { id: 'sampiyon', n: 'Turnuva Şampiyonu', lock: 'Bir turnuva kazan (en az 2 oyuncuyla)' } // 03n
+  { id: 'sampiyon', n: 'Turnuva Şampiyonu', lock: 'Bir turnuva kazan (en az 2 oyuncuyla)' }, // 03n
+  { id: 'sonkopya', n: 'Son Kopya', lock: 'Gizemli kapının ardındaki görevi bitir' } // 03p
 ];
 const PSPRAYS = [
   { id: 'gg', n: 'GG' }, { id: 'ez', n: 'EZ' }, { id: 'skull', n: 'Kuru Kafa' }, { id: 'fire', n: 'Alev' }, { id: 'heart', n: 'Kalp' },

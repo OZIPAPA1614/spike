@@ -76,7 +76,7 @@ function aimPoint(me) {
 /* Oyun içi fare imleci: oyun sırasında gizli, menü/mağaza/maç sonu açıkken görünür */
 function syncCursor() {
   const endOpen = !$('end').classList.contains('hidden');
-  document.body.classList.toggle('ovl', !!(UI.kyOpen || UI.pauseOpen || UI.buyOpen || UI.frOpen || UI.trOpen || UI.admOpen || UI.setOpen || UI.rjOpen || UI.tuOpen || RP.on || endOpen)); // + yeniden bağlanma ekranı (08o) // spawn menüsü / admin paneli açıkken de imleç görünür
+  document.body.classList.toggle('ovl', !!(UI.kyOpen || UI.pauseOpen || UI.buyOpen || UI.frOpen || UI.trOpen || UI.admOpen || UI.setOpen || UI.rjOpen || UI.tuOpen || UI.gvOpen || RP.on || endOpen)); // + yeniden bağlanma ekranı (08o) // spawn menüsü / admin paneli açıkken de imleç görünür
 }
 /* Bağlantı durumu (lobi) */
 function uiNetStatus() {
@@ -265,6 +265,7 @@ function uiInit() {
   rulesInit(); // maç kuralları: oylama kutusu, menü düğmeleri (08h)
   kcInit(); // KILLCAM ayarı (07k)
   rmInit(); // 3B lobi odası + arcade (08w, 08x)
+  stInit(); // gizemli kapı, görev pencereleri (08za)
   tnUiInit(); tkUiInit(); // turnuva ağaç ekranı (08u) · takas penceresi (08v)
   specInit(); // izleyici: katılma düğmesi, lobi, maç sonu LOBİYE DÖN (08j)
   trInit(); // atış poligonu menüsü (08k)
@@ -277,7 +278,7 @@ function uiInit() {
   rjInit(); // MAÇA GERİ DÖN bandı, yeniden bağlanma ekranı, bölge ayarı, açık oda listesi (08o)
   if (!glok) setTimeout(() => uiToast('WebGL başlatılamadı — tarayıcın 3D grafiği desteklemiyor olabilir.', true), 300);
   try { const n = localStorage.getItem('spk_name'); if (n) $('inName').value = n; } catch (e) { }
-  $('btnSP').onclick = () => { AU.init(); AU.resume(); uiShow('scr-sp'); };
+  $('btnSP').onclick = () => { AU.init(); AU.resume(); stGate(); }; // istasyona giriş: yükleme ekranı (08za)
   $('btnHost').onclick = () => {
     AU.init(); AU.resume();
     if (!netAvailable()) { const m = netBlockedMsg('PeerJS yüklenemedi — çok oyunculu mod için internet bağlantısı gerekli.'); $('netStatus').textContent = m; uiToast(m.length > 90 ? 'Çok oyunculu başlatılamadı — ayrıntı menüde.' : m, true); return; }
@@ -731,7 +732,7 @@ function uiFFBtn() {
   const on = ffOn(), can = G.mode !== 'client';
   b.textContent = 'TAKIM ATEŞİ: ' + (on ? 'AÇIK' : 'KAPALI') + (can ? '' : ' (oda sahibi değiştirir)');
   b.disabled = !can; b.classList.toggle('off', !on);
-  b.classList.toggle('hidden', dmOn() || trOn() || tuOn()); // deathmatch / poligon: takım arkadaşı yok
+  b.classList.toggle('hidden', dmOn() || trOn() || tuOn() || gvOn()); // deathmatch / poligon: takım arkadaşı yok
 }
 /* EMOTE kutusu artık TELSİZ / EMOTE sekmeli (08i): Z / EMOTE düğmesi emote sekmesini açar */
 function toggleEmote(force) { commToggle(force, force === undefined ? 'e' : null); }
@@ -753,7 +754,7 @@ function togglePause(force, noRelock) {
   if (G.mode === 'sp') G.paused = open;
   if (open) { uiFFBtn(); evPauseUi(); tuPauseUi(); pmRefresh(true); camBtnLabel(); commPauseBtn(); ytPauseUi(); RK.qArm = -1e9; rkPauseUi(); } // maç kuralları bölümü (08h) · KAMERA, TELSİZ / EMOTE düğmeleri (08i) · dereceli çıkış uyarısı (08n)
   $('pauseNote').textContent = G.mode === 'sp' ? 'Oyun duraklatıldı.' : 'Çok oyunculu modda maç arkada devam ediyor!';
-  UI.overlay = UI.pauseOpen || UI.buyOpen || !!UI.setOpen || !!UI.tuOpen;
+  UI.overlay = UI.pauseOpen || UI.buyOpen || !!UI.setOpen || !!UI.tuOpen || !!UI.gvOpen;
   syncCursor();
 }
 function toggleBuy() {
@@ -862,6 +863,7 @@ function onKeyDown(e) {
   if (K('board')) { e.preventDefault(); UI.board = true; }
   // bas-konuş (lobide de çalışır)
   if (K('voice')) { if (!e.repeat) VC.keyDown(); return; }
+  if (FN.on) { fnKey(e); return; } // hikâyenin sonu (08zb)
   if (!G.running && RM.on) { rmKey(e); return; } // 3B lobi odası (08w)
   if (!G.running || !S) return;
   if (KC.on && !e.repeat && kcKey(e)) return; // KILLCAM: tuş atlar (07k)
@@ -1142,7 +1144,7 @@ function frame(now) {
       simAdvance();
       if (S) { freeLookTick(dt); render(dt); uiGameTick(dt); }
       syncLockHint();
-    } else if (!G.bye) { if (RM.on) rmFrame(dt); else renderMenuBg(dt); } // 3B lobi odası (07s)
+    } else if (!G.bye) { if (FN.on) fnFrame(dt); else if (RM.on) rmFrame(dt); else renderMenuBg(dt); } // 3B lobi odası (07s)
   } catch (err) {
     console.error(err);
     if (!G._errShown) { G._errShown = true; uiToast('Hata: ' + (err && err.message ? err.message : err), true); }

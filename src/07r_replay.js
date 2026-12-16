@@ -15,7 +15,7 @@ const RR_DT = 0.1, RR_F = 8, RR_CH = 300, RR_MAX = 2700, RR_KEEP = 3, RR_SH = 8;
 const RR_EV = { kill: 1, plant: 1, rend: 1, round: 1, go: 1, fx: 1, snd: 1, ult: 1, nt: 1, sw: 1, reboot: 1, emo: 1, gg: 1, camx: 1, over: 1 };
 const RR = { r: null, hid: null, last: null };
 const RP = { on: false, R: null, t: 0, rate: 1, play: false, fi: 0, wi: 0, ei: 0, si: 0, live: null, stash: null, back: '', idx: new Map(), busy: false, my0: 'h', mode0: '', uiT: 0 };
-function rrOk(m) { return m !== 'pk' && m !== 'fr' && m !== 'tr' && m !== 'tu'; }
+function rrOk(m) { return m !== 'pk' && m !== 'fr' && m !== 'tr' && m !== 'tu' && m !== 'gv'; }
 
 /* ---------------- KAYIT ---------------- */
 /* maç başı (08_ui uiStartGame) */

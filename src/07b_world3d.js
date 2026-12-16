@@ -848,6 +848,7 @@ function drawWorldDynamic(v, me, t) {
   if (PKMAP) drawPkDynamic(t, me);
   if (arOn()) arDrawWorld(me, t);
   if (S.tu) tuDrawWorld(t); // eğitim işareti (08s)
+  if (S.gv) gvDrawWorld(t); // görev: jeneratör, çekirdekler, makine, geçit (07w)
   if (S.npcs) drawNpcs(t); // serbest mod NPC'leri (07h)
   npcAudioTick(); // NPC kovalama sesleri (07h)
   // geçici duvarlar
