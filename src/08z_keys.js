@@ -39,7 +39,7 @@ const KY_L = [
     ['emote', ['emote'], 'emote', '#tbEmote', 'EMOTE', 'El sallar, dans eder, gülersin.'],
     ['spray', ['spray'], 'spray', '', 'SPREY', 'Önündeki duvara resmini çizersin.']]],
   ['MAÇ VE MENÜ', [
-    ['pause', 'ESC', 'pause', '#tbPause', 'MENÜ', 'Maça dönme, ayarlar, takım ateşi, akşam modu ve oyundan çıkış burada.'],
+    ['pause', ['esc', 'pause'], 'pause', '#tbPause', 'MENÜ', 'Maça dönme, ayarlar, takım ateşi, akşam modu ve oyundan çıkış burada.'],
     ['board', ['board'], 'board', '#tbBoard', 'SKOR TABLOSU', 'Basılı tut: kim kaç kişi vurdu, kimin ne kadar parası var.'],
     ['tmo', ['tmo'], '', '', 'TAKTİK MOLA', 'Takımın için mola ister: sonraki mağaza süresi uzar.'],
     ['vsur', ['vsur'], '', '', 'TESLİM OYLAMASI', 'İki kez bas: takımına maçı bırakmayı sorar.'],
@@ -60,7 +60,7 @@ const kyDev = () => padOn() ? 'pad' : IS_TOUCH ? 'tch' : 'kb';
 function kyCaps(r) { // kartın tuş yazıları
   if (KY.dev === 'pad') return r[2] ? [padGlyph(r[2])].filter(x => x !== '—') : [];
   if (KY.dev === 'tch') { if (r[3] === '#tjoy') return ['🕹']; if (r[3] === '#look') return ['👆']; const b = r[3] && $(r[3].slice(1)); return b ? [(b.firstChild && b.firstChild.nodeType === 3 ? b.firstChild.data : b.textContent).trim()] : []; }
-  return Array.isArray(r[1]) ? r[1].map(kbLabel).filter(x => x && x !== '—') : r[1] ? [r[1]] : [];
+  return Array.isArray(r[1]) ? r[1].map(a => a === 'esc' ? 'ESC' : kbLabel(a)).filter(x => x && x !== '—') : r[1] ? [r[1]] : [];
 }
 const kyCapH = c => c.map(x => '<kbd>' + esc(x) + '</kbd>').join('');
 function kyRender() {
@@ -124,11 +124,11 @@ Object.assign(EN_EXACT, {
   'ZIPLAMA': 'JUMPING', 'Alçak engellerin üstünden atlarsın. Havadayken isabetin çok düşer.': 'Jump over low cover. Your accuracy drops a lot in the air.', 'EĞİLME': 'CROUCHING', 'Küçük hedef olursun, isabetin artar; sessiz ama yavaşsın.': 'You are a smaller target and more accurate; quiet but slow.',
   'SESSİZ YÜRÜME': 'WALKING', 'Ayak sesin duyulmaz, koşarken olduğundan daha isabetlisin.': 'Your footsteps are silent and you are more accurate than when running.', 'KAMERA AÇISI': 'CAMERA VIEW', 'Birinci şahıs, arkadan ve önden görünüm arasında geçer.': 'Switches between first person, behind and front view.',
   'Elindeki silahı ateşler, kılıçla vurur, el bombasını uzağa atar.': 'Fires your weapon, swings the sword, throws a grenade far.', 'NİŞAN': 'AIM', 'Dürbünlü silahta yakınlaştırır. Kılıçta ağır vuruş, el bombasında kısa atış yapar.': 'Zooms in with scoped weapons. Heavy hit with the sword, short toss with grenades.',
-  'ŞARJÖR DEĞİŞTİRME': 'RELOADING', 'Silahını doldurur. Çatışmadan önce doldur.': 'Reloads your weapon. Do it before a fight.', 'ANA SİLAH': 'PRIMARY WEAPON', 'Tüfek, keskin nişancı ya da pompalı: satın aldığın büyük silah.': 'Rifle, sniper or shotgun: the big weapon you bought.',
+  'ŞARJÖR DEĞİŞTİRME': 'RELOADING', 'Silahını doldurur. Çatışmadan önce doldur.': 'Reloads your weapon. Do it before a fight.', 'Tüfek, keskin nişancı ya da pompalı: satın aldığın büyük silah.': 'Rifle, sniper or shotgun: the big weapon you bought.',
   'TABANCA': 'PISTOL', 'Her zaman yanında olan yedek silah.': 'The backup weapon you always carry.', 'KILIÇ': 'SWORD', 'Elindeyken daha hızlı koşarsın; arkadan vurunca iki kat hasar verir.': 'You run faster with it in hand; hits from behind deal double damage.',
   'EL BOMBALARI': 'GRENADES', 'Bombayı eline alır; yeniden basınca sıradaki türe geçer (el bombası, flaş, molotof).': 'Takes a grenade in hand; press again for the next type (HE, flashbang, molotov).', 'SİLAH DEĞİŞTİRME': 'SWITCH WEAPON', 'Sıradaki silaha geçer.': 'Switches to the next weapon.',
   'SİLAHI İNCELEME': 'INSPECT WEAPON', 'Silahını ve kaplamasını yakından gösterir.': 'Shows your weapon and its skin up close.',
-  '1. YETENEK': 'ABILITY 1', 'Ajanının ilk yeteneği. Baktığın yere ya da yöne kullanılır.': "Your agent's first ability. Used where you are looking.", '2. YETENEK': 'ABILITY 2', 'Ajanının ikinci yeteneği.': "Your agent's second ability.", 'ULTİ': 'ULTIMATE',
+  '1. YETENEK': 'ABILITY 1', 'Ajanının ilk yeteneği. Baktığın yere ya da yöne kullanılır.': "Your agent's first ability. Used where you are looking.", '2. YETENEK': 'ABILITY 2', 'Ajanının ikinci yeteneği.': "Your agent's second ability.",
   'En güçlü yeteneğin. Öldürme, bomba ve turkuaz küreler puanını doldurur.': 'Your strongest ability. Kills, the bomb and turquoise orbs charge it.', 'KULLAN': 'USE', 'Basılı tut: bombayı kurar ya da imha eder, arkadaşını geri getirir. Kamera odasında kameraları açar.': 'Hold: plants or defuses the bomb, brings a teammate back. Opens the cameras in the camera room.',
   'Raunt başında silah, zırh, yetenek ve el bombası alırsın.': 'Buy weapons, armor, abilities and grenades at the start of a round.', 'BOMBAYI BIRAKMA': 'DROP BOMB', 'Taşıdığın bombayı yere bırakır; arkadaşın alabilir.': 'Drops the bomb you carry so a teammate can take it.',
   'BOMBA İSTEME': 'ASK FOR BOMB', 'Bombayı taşıyan arkadaşından istersin.': 'Asks the teammate who carries the bomb.', 'İŞARET (PİNG)': 'PING', 'Baktığın yeri takımına gösterir. Hızlıca iki kez: TEHLİKE.': 'Shows your team the spot you look at. Twice quickly: DANGER.',
