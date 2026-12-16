@@ -80,7 +80,7 @@ time.sleep(0.8)
 URL = f'http://127.0.0.1:{PORT}/index.html'
 INIT = ("window.__NOSPLASH=1;window.__PEER_OPTS={host:'127.0.0.1',port:%d,secure:false,path:'/'};" % SIG +
         "window.__FB_OPTS={auth:'http://127.0.0.1:%d/v1/',tok:'http://127.0.0.1:%d/token',db:'http://127.0.0.1:%d/db'};" % (FBP, FBP, FBP) +
-        "try{localStorage.setItem('spk_mus','0');localStorage.setItem('spk_gfx','low');localStorage.setItem('spk_guest','1');localStorage.setItem('spk_room','0');}catch(e){}")  # spk_room 0: 3B lobi odası kapalı (klasik lobi ekranı) — oda 19. bölümde açık denenir
+        "try{localStorage.setItem('spk_mus','0');localStorage.setItem('spk_gfx','low');localStorage.setItem('spk_guest','1');if(!localStorage.getItem('spk_lang'))localStorage.setItem('spk_lang','tr');localStorage.setItem('spk_room','0');}catch(e){}")  # spk_room 0: 3B lobi odası kapalı (klasik lobi ekranı) — oda 19. bölümde açık denenir
 
 def page(ctx, tag, errs, nick, vw=None, init=''):
     pg = ctx.new_page()
