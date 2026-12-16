@@ -3,9 +3,11 @@
    çalan, tamamen sentezlenmiş (özgün) hareketli elektronik parça.
    Zincir: enstrümanlar → [fade] → PA hoparlör tınısı (bant geçiren + hafif
    distorsiyon) → kuru ses (mesafe/stereo) + geri yankı (delay) + oda yankısı (reverb)
+   GÖREVDE (NOVA-0, 03p): aynı parçalar ağır çekimde ve ürkütücü çalar (schedScary): kalp atışı, müzik kutusu, boğuk tını,
+   bozuk bant gibi dalgalanan ve ara sıra çöken perde (wow). Cerrah dövüşünde biraz hızlanır.
    ===================================================================== */
 const MUS = {
-  vol: 0.75, on: false, n: null, step: 0, nextT: 0, t0: 0, riser: false, endT: 0, BPM: 138, tr: 0,
+  vol: 0.75, on: false, n: null, sc: false, dipT: 0, step: 0, nextT: 0, t0: 0, riser: false, endT: 0, BPM: 138, tr: 0,
   /* 3 parça: her raunt sıradaki çalar (herkes aynı parçayı duyar) */
   TRACKS: [
     { name: 'NEON BASKIN', style: 'neon', bpm: 138 },
@@ -39,7 +41,7 @@ const MUS = {
     n.inp = c.createGain(); n.inp.gain.value = 0;
     const hp = c.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 95; hp.Q.value = 0.8;
     const pk = c.createBiquadFilter(); pk.type = 'peaking'; pk.frequency.value = 1800; pk.gain.value = 5; pk.Q.value = 1.1;
-    const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 5600; lp.Q.value = 0.8;
+    const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 5600; lp.Q.value = 0.8; n.lp = lp;
     const sh = c.createWaveShaper(); sh.curve = this.curve(1.8);
     n.inp.connect(hp); hp.connect(pk); pk.connect(lp); lp.connect(sh);
     n.out = c.createGain(); n.out.gain.value = this.vol * 0.7; n.out.connect(dest);
@@ -50,7 +52,7 @@ const MUS = {
     const dry = c.createGain(); dry.gain.value = 0.62; sh.connect(dry); dry.connect(n.pos);
     // geri yankı: ~1/8 nota gecikmeli, her tekrarda kararan
     const dl = c.createDelay(1.5); dl.delayTime.value = 60 / this.BPM * 0.75; n.dl = dl;
-    const fb = c.createGain(); fb.gain.value = 0.36;
+    const fb = c.createGain(); fb.gain.value = 0.36; n.fb = fb;
     const df = c.createBiquadFilter(); df.type = 'lowpass'; df.frequency.value = 2400;
     const dw = c.createGain(); dw.gain.value = 0.3;
     sh.connect(dl); dl.connect(df); df.connect(fb); fb.connect(dl); df.connect(dw); dw.connect(n.pos);
@@ -66,7 +68,7 @@ const MUS = {
   },
   /* ---- enstrümanlar ---- */
   env(c, t, a, peak, dur) { const g = c.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(peak, t + a); g.gain.exponentialRampToValueAtTime(0.0001, t + dur); return g; },
-  osc(c, type, f, t, dur, out, det) { const o = c.createOscillator(); o.type = type; o.frequency.setValueAtTime(f, t); if (det) o.detune.value = det; o.connect(out); o.start(t); o.stop(t + dur + 0.05); return o; },
+  osc(c, type, f, t, dur, out, det) { const o = c.createOscillator(); o.type = type; o.frequency.setValueAtTime(f, t); if (det) o.detune.value = det; if (this.sc && this.n.wow) this.n.wow.connect(o.detune); o.connect(out); o.start(t); o.stop(t + dur + 0.05); return o; },
   nz(c, t, dur, ftype, f0, f1, peak, out, q) {
     const s = c.createBufferSource(); s.buffer = this.noise; s.loop = true;
     const f = c.createBiquadFilter(); f.type = ftype; f.frequency.setValueAtTime(f0, t); if (f1) f.frequency.exponentialRampToValueAtTime(f1, t + dur); f.Q.value = q || 0.8;
@@ -189,8 +191,29 @@ const MUS = {
       if (m) { let len = 1; while (len < 4 && !T.lead[(i + len) % 32]) len++; this.vib(n, t, m, sd * 2 * len * 0.95); }
     }
   },
+  /* ---- GÖREV: ağır çekim, ürkütücü ---- */
+  /* ürkütücü kipe gir / çık: boğuk süzgeç, uzun yankı, dalgalanan perde */
+  scary(on) {
+    const n = this.n, c = AU.ctx; if (!n || !c || this.sc === on) return; this.sc = on; const now = c.currentTime;
+    if (on && !n.wow && c.createConstantSource) { n.wow = c.createConstantSource(); n.wow.offset.value = 0; n.wow.start(); const l = c.createOscillator(), g = c.createGain(); l.frequency.value = 0.31; g.gain.value = 38; l.connect(g); g.connect(n.wow.offset); l.start(); }
+    n.lp.frequency.setTargetAtTime(on ? 2100 : 5600, now, 0.2); n.fb.gain.setTargetAtTime(on ? 0.62 : 0.36, now, 0.2); if (n.wow) { n.wow.offset.cancelScheduledValues(now); n.wow.offset.setValueAtTime(0, now); } this.dipT = now + 7;
+  },
+  scaryBpm() { return this.TRACKS[this.tr].bpm * (S && S.gv && S.gv.st === 4 ? 0.6 : 0.42); },
+  /* müzik kutusu notası: ince, uzun sönen */
+  box(n, t, m, v) { const g = this.env(n.c, t, 0.004, 0.17 * v, 1.9); g.connect(n.inp); this.osc(n.c, 'sine', this.hz(m), t, 1.9, g, (Math.random() - 0.5) * 30); const h = this.env(n.c, t, 0.003, 0.05 * v, 0.7); h.connect(n.inp); this.osc(n.c, 'triangle', this.hz(m) * 2.76, t, 0.7, h); },
+  schedScary(n, s, t) {
+    const T = this.TRACKS[this.tr], prog = T.prog || this.PROG, lead = T.lead || this.LEAD, sd = 60 / this.BPM / 4, bar = Math.floor(s / 16), st = s % 16, [root, ch] = prog[bar % 4], dur = sd * 16, boss = S.gv && S.gv.st === 4;
+    if (st === 0) { this.pad(n, t, ch.map(q => q - 12).concat(bar % 2 ? [ch[0] - 11] : []), dur * 1.05); this.reese(n, t, root - (root > 43 ? 12 : 0), dur * 0.96); } // her ikinci ölçüde yarım ses çakışan akor
+    if (st % 8 === 0) { this.kick(n, t, 0.75); this.kick(n, t + 0.26, 0.4); } else if (boss && st % 4 === 0) this.kick(n, t, 0.6); // kalp atışı
+    if (st % 2 === 0) { const m = lead[(bar % 4) * 8 + st / 2]; if (m && Math.random() > 0.1) this.box(n, t, m + (Math.random() < 0.06 ? 1 : 0), 1); } // aynı ezgi, bozuk müzik kutusunda
+    if (st === 8) this.nz(n.c, t, dur * 0.45, 'bandpass', 1100, 350, 0.07, n.inp, 2.4); // nefes
+    if (bar % 4 === 3 && st === 12) for (const f of [1, 1.41, 2.09]) this.tone(n, t, 2.6, 'triangle', 92 * f, 0.1); // uzak çan
+    if (Math.random() < 0.5) this.nz(n.c, t + Math.random() * sd, 0.012, 'highpass', 3000, 0, 0.1, n.inp); // plak çıtırtısı
+    if (n.wow && t > this.dipT) { this.dipT = t + 9 + Math.random() * 8; const o = n.wow.offset; o.setValueAtTime(0, t); o.linearRampToValueAtTime(-1100, t + 1.3); o.linearRampToValueAtTime(-900, t + 1.7); o.linearRampToValueAtTime(0, t + 3.1); } // bant çöker, toparlanır
+  },
   /* tek 16'lık adım. left: satın alma bitimine kalan süre (sn) */
   sched(n, s, t, left) {
+    if (this.sc) return this.schedScary(n, s, t);
     if (this.tr === 1) return this.schedHouse(n, s, t, left);
     if (this.tr === 2) return this.schedDnb(n, s, t, left);
     const sd = 60 / this.BPM / 4, bar = Math.floor(s / 16), st = s % 16, beat = st % 4 === 0;
@@ -243,7 +266,7 @@ const MUS = {
   },
   stop(hit) {
     if (!this.on) return; this.on = false;
-    const n = this.n, c = AU.ctx; if (!n || !c) return;
+    const n = this.n, c = AU.ctx; if (!n || !c) return; if (this.sc) this.scary(false);
     const now = c.currentTime;
     if (hit) { this.kick(n, now + 0.02, 1.2); this.crash(n, now + 0.02); this.tone(n, now + 0.02, 1.2, 'sine', 55, 0.5); }
     // kuru ses kısılır; yankı ve geri yankı kuyrukları doğal olarak söner
@@ -280,6 +303,8 @@ const MUS = {
       n.far.frequency.setTargetAtTime(16000 * Math.pow(1 - x, 2.2) + 650, now, 0.15);
       if (n.pan) n.pan.pan.setTargetAtTime(sk.d > 30 ? clamp(Math.sin(angDiff(L.ang || 0, Math.atan2(sk.s.y - L.y, sk.s.x - L.x))), -1, 1) * 0.65 : 0, now, 0.08);
     }
+    { const gv = typeof gvOn === 'function' && gvOn(); if (gv !== this.sc) { this.scary(gv); this.step = 0; if (!gv) this.BPM = this.TRACKS[this.tr].bpm; } // görevde ürkütücü
+      if (gv) { if (this.step % 128 === 0 && this.step) this.tr = (this.tr + 1) % this.TRACKS.length; this.BPM = this.scaryBpm(); n.wet.gain.setTargetAtTime(0.55 * Math.max(0.12, n.pos.gain.value), now, 0.2); } }
     if (this.nextT < now - 0.3) this.nextT = now + 0.02; // sekme arka plandaydıysa
     const sd = 60 / this.BPM / 4;
     while (this.nextT < now + 0.2) {
