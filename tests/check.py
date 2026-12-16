@@ -418,7 +418,8 @@ try:
         if not until(P1, "() => !!(G.running && S && PKMAP && S.cfg.mode==='pk')", 40): fail('PARKUR başlamadı')
         P1.keyboard.press('Space')
         if not until(P1, "() => S.phase==='live'", 60): fail('PARKUR geri sayımı bitmedi')
-        P1.evaluate("() => { LOOK.yaw = 0; window.__mz = 0; window.__x0 = S.pmap.h.x; setInterval(() => { window.__mz = Math.max(window.__mz, S.pmap.h.jz); }, 16); }")
+        # başlangıç alanının ortasından koş: doğuş yeri rastgele, kenar sıralardan (cy ± 4) dümdüz koşan oyuncu pist kayınca boşluğa düşüp başa dönebiliyordu
+        P1.evaluate("() => { LOOK.yaw = 0; setPos(S.pmap.h, 5.5 * TILE, (PKMAP.cy + 0.5) * TILE); window.__mz = 0; window.__x0 = S.pmap.h.x; setInterval(() => { window.__mz = Math.max(window.__mz, S.pmap.h.jz); }, 16); }")
         P1.keyboard.down('KeyW'); P1.wait_for_timeout(900); P1.keyboard.press('Space'); P1.wait_for_timeout(900); P1.keyboard.up('KeyW')
         mv = P1.evaluate("() => [S.pmap.h.x - window.__x0, window.__mz]")
         if mv[0] < 150: fail(f'PARKUR: oyuncu ilerlemedi ({mv})')
@@ -2932,12 +2933,15 @@ try:
         F.evaluate("() => { localStorage.setItem('spk_mods', JSON.stringify([{ name: 'Örnek', code: MOD_EXAMPLE, on: true }, { name: 'Döngü', code: \"nova.on('chat',(p,t)=>{ if(t==='!d') while(true){} });\", on: true }])); cineStop(false); G.paused = true; for (let i = 0; i < 60 * 30 && S.phase !== 'live'; i++) hostTick(SIM_DT); G.paused = false; }")
         F.wait_for_timeout(1500)
         r = F.evaluate("""() => { G.paused = true; const me = S.pmap.h, out = { n: S.players.length, live: S.phase };
+            // NPC'ler doğrudan konuyor: önü açık bir yöne dön (bazı doğuş noktalarında 300 birim ilerisi duvarın içi, NPC orada sıkışıp kalıyordu)
+            const open = d => { for (let i = 0; i < 24; i++) { const a = me.ang + i * TAU / 24; if (walkLine(me.x, me.y, me.x + Math.cos(a) * d, me.y + Math.sin(a) * d, PR)) { me.ang = me.input.ang = a; return; } } };
+            open(300);
             frAct(me, { a: 'npc', k: 'grin' }); me.prot = 0; const n = S.npcs[0]; n.x = me.x + Math.cos(me.ang) * 300; n.y = me.y + Math.sin(me.ang) * 300; n.hitT = 0;
             let t = 0; for (; t < 240 && me.alive; t++) hostTick(SIM_DT); out.chaseKill = !me.alive;
             S.npcs.length = 0; for (let i = 0; i < 60 * 4; i++) hostTick(SIM_DT); out.respawn = me.alive;
             frAct(me, { a: 'pill', k: 'ghost' }); out.pillSpd = Math.round(playerSpeed(me, me.input)); frAct(me, { a: 'pill', k: '' });
             frAct(me, { a: 'frw', w: 'operator' }); frAct(me, { a: 'frw', w: 'admin' }); out.w = me.primary;
-            frAct(me, { a: 'npc', k: 'cube' }); const c = S.npcs[0]; c.x = me.x + Math.cos(me.ang) * 150; c.y = me.y + Math.sin(me.ang) * 150;
+            open(150); frAct(me, { a: 'npc', k: 'cube' }); const c = S.npcs[0]; c.x = me.x + Math.cos(me.ang) * 150; c.y = me.y + Math.sin(me.ang) * 150;
             for (let k = 0; k < 20 && S.npcs.length; k++) traceBullet(me.x, me.y, me.ang, 3000, me.team, me, 'vandal', WEAPONS.vandal, null, 0, EYE);
             out.cubeDead = S.npcs.length === 0; out.mods = MODS.run.length; out.modK = Object.keys(S.npcK).filter(k => k.startsWith('m')).length;
             render(1/60); G.paused = false; return out; }""")
