@@ -191,6 +191,17 @@ Object.assign(EN_FRAG, {
   'Kaygan görünen ama sağlam buz yolu': 'An ice road that looks slippery but holds', 'Altında lav, üstünde kızıl gökyüzü': 'Lava below, a red sky above',
   'Dev gezegenin önünde, boşlukta bir pist': 'A track in the void before a giant planet', 'Gece şehrinin üstünde ışıklı yol': 'A glowing road above the night city', 'Ormanın üstünde taş patika': 'A stone path above the forest'
 });
+/* harita adları (listelerde "AD · 140×96") ve açıklamaları, kalan menü yazıları */
+Object.assign(EN_EXACT, {
+  'İki katlı iş merkezi · A üst katın, B alt katın ortasında · doğuşlarda merdiven': 'Two-floor mall · A in the middle upstairs, B downstairs · stairs at the spawns',
+  "Aynı Wi-Fi'da genelde sorun olmaz. Farklı evler, mobil veri veya okul/iş ağlarında cihazlar çoğu zaman birbirine": 'On the same Wi-Fi there is usually no problem. Between different homes, on mobile data or on school / work networks devices often', 'doğrudan bağlanamaz': 'cannot connect directly',
+  '; o zaman trafik bir': '; then the traffic has to go through a', "sunucusundan geçmelidir. Oyun varsayılan olarak PeerJS'in ücretsiz TURN sunucusunu dener; o çalışmazsa ücretsiz bir hesapla (ör.": 'server. By default the game tries the free TURN server of PeerJS; if that does not work, enter the details of a free account here (e.g.',
+  ') aldığın bilgileri buraya yaz.': ').', "Host'un girmesi genelde yeterli": 'It is usually enough if the host does this', '; ikiniz de girerseniz daha garanti olur. Bilgiler sadece bu tarayıcıda saklanır.': '; it is safer if both of you do. The details are stored only in this browser.'
+});
+Object.assign(EN_FRAG, {
+  'MERKEZ': 'CENTRAL', 'LİMAN': 'HARBOR', 'ÇÖL HARABESİ': 'DESERT RUINS', 'BUZUL ÜSSÜ': 'GLACIER BASE', 'ORMAN TAPINAĞI': 'FOREST TEMPLE', 'NEON ŞEHİR': 'NEON CITY', 'VOLKAN': 'VOLCANO', 'TROPİK ADA': 'TROPICAL ISLAND', 'UZAY ÜSSÜ': 'SPACE BASE', 'SAKURA KÖYÜ': 'SAKURA VILLAGE', 'HURDALIK': 'JUNKYARD',
+  ' · görev yok: dolaş, NPC çıkar, pill kullan': ' · no objective: roam, spawn NPCs, take pills', ' · silah · NPC · pill': ' · weapons · NPCs · pills'
+});
 /* SİLAH YARIŞI / SÜPERNOVA modları */
 Object.assign(EN_FRAG, {
   'SİLAH YARIŞI · her öldürmede yeni silah': 'GUN GAME · new weapon every kill', 'SÜPERNOVA · bölgeyi tut, puan topla': 'SUPERNOVA · hold the zone, score points',
