@@ -43,8 +43,11 @@ function clSync(me) {
   else if (!CL.tag && CL.req && now - CL.reqT > 60e3) { CL.reqT = now; clCheckReq(); }
 }
 /* klanımı indir; artık üye değilsem (atıldım / dağıtıldı) etiketi sil */
-async function clLoad() {
-  if (!clLog() || CL.busy) return; CL.busy = true; const tag = CL.tag;
+async function clLoad() { // aynı anda bir indirme: sürenin bitmesi beklenir, sonra güncel etiketle yenisi
+  while (CL.p) await CL.p; CL.p = clLoad1(); try { await CL.p; } finally { CL.p = null; }
+}
+async function clLoad1() {
+  if (!clLog()) return; CL.busy = true; const tag = CL.tag;
   try {
     const d = await ACC.db('GET', tag ? clP(tag) : 'cl/AA'); CL.gs = 'on'; CL.t = Date.now();
     if (tag && tag === CL.tag) {
@@ -66,7 +69,7 @@ async function clCheckReq() {
 function clInbox(from, m, nick) {
   const t = clTagClean(m.c); if (!clTagOk(t)) return;
   if (m.t === 'cli') { if (CL.tag === t) return; if (!CL.inv[t]) uiToast(nick + ' seni [' + t + '] klanına davet etti — PROFİL → KLAN'); CL.inv[t] = { nick, from }; clChanged(); }
-  else if (m.t === 'clo') { if (!CL.req) clSaveReq(t); clCheckReq(); }
+  else if (m.t === 'clo' && !CL.tag) { if (!CL.req) clSaveReq(t); clCheckReq(); } // (bu arada düzenli kontrol zaten almış olabilir)
 }
 /* ---------- eylemler: 'ok' ya da hata metni ---------- */
 async function clCreate(tag, name) {

@@ -479,6 +479,7 @@ def s16(b, T):
     try:
         mock(T, 'clmode?on=0')
         A = T.page(ctx[0], 'KLAN-A', errs, 'KlanKur', init=PAD); B = T.page(ctx[1], 'KLAN-B', errs, 'KlanUye'); D = T.page(ctx[2], 'KLAN-C', errs, 'KlanYab')
+        SYNC = "async () => { while (FR._syncing) await new Promise(r => setTimeout(r, 50)); await FR.doSync(); }"
         OPEN = "() => { profOpen(); $('prTabs').querySelector('[data-tab=k]').click(); }"
         A.evaluate(OPEN); n0 = A.inner_text('#prGrid')
         for x, n in ((A, 'KlanKur'), (B, 'KlanUye'), (D, 'KlanYab')): signup(x, n)
@@ -498,20 +499,20 @@ def s16(b, T):
         B.evaluate(OPEN); T.until(B, "() => !!$('clJ')", 20); B.fill('#clJ', 'sah1'); B.click('#prGrid [data-cl=ask]'); q1 = T.until(B, "() => CL.req === 'SAH1' && $('prGrid').textContent.includes('istek gönderildi')", 30)
         A.evaluate("() => { CL.t = 0; return clLoad(); }"); q2 = T.until(A, "() => !!document.querySelector('#prGrid [data-cl=qy]')", 20)
         A.evaluate(PCON); A.evaluate("async () => { await __tap(12); padSetFoc(document.querySelector('#prGrid [data-cl=qy]')); await __tap(0); __pad.connected = false; PAD.on = false; }")
-        q3 = T.until(A, "() => CL.d && Object.keys(CL.d.m).length === 2", 30); B.evaluate("() => FR.doSync()"); q4 = T.until(B, "() => CL.tag === 'SAH1' && CL.d && !CL.req", 40)
-        if not (q1 and q2 and q3 and q4): bad.append(f'katılma isteği {q1} {q2} {q3} {q4}')
+        q3 = T.until(A, "() => CL.d && Object.keys(CL.d.m).length === 2", 30); B.evaluate(SYNC); q4 = T.until(B, "() => CL.tag === 'SAH1' && CL.d && !CL.req", 40)
+        if not (q1 and q2 and q3 and q4): bad.append(f'katılma isteği {q1} {q2} {q3} {q4} ' + str(B.evaluate("() => [CL.tag, CL.req, CL.gs, !!CL.d, CL.busy, !!CL.p, FR._syncing, CL.setT]")) + str((dump(T).get('cl') or {}).get('SAH1')) + str(dump(T)['users'][ids['B']].get('inbox')))
         # lobi: etiketler + ⋯ ile davet → katıl → maçta skor tablosu / öldürme akışı
         A.evaluate("() => uiShow('scr-menu')"); B.evaluate("() => uiShow('scr-menu')"); D.evaluate("() => uiShow('scr-menu')")
         room(T, A, B, D); lb = D.evaluate("() => [...document.querySelectorAll('#scr-lobby .slot')].map(x => x.textContent).filter(t => t.includes('[SAH1]')).length")
         A.evaluate("() => [...document.querySelectorAll('#scr-lobby .slot')].find(x => x.textContent.includes('KlanYab')).querySelector('.sfdot').click()"); A.click('#sfB .wide'); i1 = T.until(A, "() => [...document.querySelectorAll('.toast')].some(t => t.textContent.includes('davet edildi'))", 20); A.click('#sfX')
-        D.evaluate("() => FR.doSync()"); i2 = T.until(D, "() => !!CL.inv.SAH1", 40); i3 = D.evaluate("() => clJoinInv('SAH1')"); i4 = T.until(A, "() => [...document.querySelectorAll('#scr-lobby .slot')].filter(x => x.textContent.includes('[SAH1]')).length === 3", 40)
+        D.evaluate(SYNC); i2 = T.until(D, "() => !!CL.inv.SAH1", 40); i3 = D.evaluate("() => clJoinInv('SAH1')"); i4 = T.until(A, "() => [...document.querySelectorAll('#scr-lobby .slot')].filter(x => x.textContent.includes('[SAH1]')).length === 3", 40)
         if lb != 2 or not i1 or not i2 or i3 != 'ok' or not i4: bad.append(f'lobide etiket / davet {lb} {i1} {i2} {i3} {i4}')
         A.select_option('#lbSize', '2'); A.wait_for_timeout(300); start(T, A, B, D)
         hud = B.evaluate("() => { const o = ctx.fillText, L = []; const me = S.pmap[G.myId], v = S.players.find(p => p !== me); UIS.feed.unshift({ a: me.id, v: v.id, w: 'vandal', t: 6 }); UI.board = true; ctx.fillText = function (t) { L.push(String(t)); return o.apply(this, arguments); }; CINE.on = false; render(1 / 60); UI.board = false; ctx.fillText = o; return [L.filter(t => t.startsWith('[SAH1] Klan')).length >= 4, me.ct]; }")
         if hud != [True, 'SAH1']: bad.append(f'maçta etiket {hud}')
         for x in (D, B, A): x.evaluate("() => quitToMenu()"); x.wait_for_timeout(300)
         # arkadaş listesi · üye atma (iki basış) → atılanın etiketi silinir · ayrılma · dağıtma
-        A.evaluate("async u => { await ACC.friendAdd(u, 'KlanUye'); await FR.doSync(); }", ids['B']); fl = A.evaluate("() => { uiShow('scr-friends'); uiRenderFriends(); return $('frList').textContent.includes('[SAH1] KlanUye'); }")
+        A.evaluate("async u => { await ACC.friendAdd(u, 'KlanUye'); while (FR._syncing) await new Promise(r => setTimeout(r, 50)); await FR.doSync(); }", ids['B']); fl = A.evaluate("() => { uiShow('scr-friends'); uiRenderFriends(); return $('frList').textContent.includes('[SAH1] KlanUye'); }")
         A.evaluate("() => { CL.t = 0; return clLoad(); }"); A.evaluate(OPEN); T.until(A, "() => !!document.querySelector('#prGrid [data-cl=kk]')", 20)
         KK = f"() => document.querySelector('#prGrid [data-cl=kk][data-u=\"{ids['C']}\"]').click()"
         A.evaluate(KK); A.wait_for_timeout(200); k0 = A.evaluate("() => Object.keys(CL.d.m).length"); A.evaluate(KK); k1 = T.until(A, "() => Object.keys(CL.d.m).length === 2", 30)
@@ -519,8 +520,8 @@ def s16(b, T):
         A.evaluate("() => { CL.t = 0; return clLoad(); }"); A.evaluate("() => clLeave()"); k4 = T.until(A, "() => CL.tag === ''", 20); db = dump(T)
         if not fl or k0 != 3 or not k1 or not k2 or not k3 or not k4 or db.get('cl') or any(db['users'][u]['p'].get('cl') for u in ids.values()): bad.append(f'arkadaş listesi {fl} atma {k0} {k1} {k2} ayrılma {k3} dağıtma {k4} {db.get("cl")}')
         # İngilizce + telefon (sekme sığar, Türkçe yok)
-        A.evaluate("async () => { await clCreate('TEL', 'Telefon'); CL.d.q = { x1: 'Istekli' }; setLang('en'); }"); A.set_viewport_size({'width': 844, 'height': 390}); A.evaluate(OPEN); A.wait_for_timeout(250)
-        en = A.evaluate("() => { const g = $('prGrid'), p = document.querySelector('#scr-prof .panel').getBoundingClientRect(); return [g.innerText, g.scrollWidth <= g.clientWidth + 1, [...document.querySelectorAll('#scr-prof [data-back]')].every(x => x.getBoundingClientRect().bottom <= innerHeight), p.right <= innerWidth]; }")
+        A.evaluate("async () => { await clCreate('TEL', 'Telefon'); CL.d.q = { x1: 'Istekli' }; setLang('en'); }"); A.set_viewport_size({'width': 844, 'height': 390}); A.evaluate(OPEN); A.wait_for_timeout(900) # (düğme boyutu geçişi bitsin)
+        en = A.evaluate("() => { const g = $('prGrid'), p = document.querySelector('#scr-prof .panel').getBoundingClientRect(); return [g.innerText, g.scrollWidth <= g.clientWidth + 1, [...document.querySelectorAll('#scr-prof [data-back]')].every(x => x.getBoundingClientRect().bottom <= innerHeight) || [[...document.querySelectorAll('#scr-prof [data-back]')].map(x => x.getBoundingClientRect().bottom), innerHeight, g.getBoundingClientRect().height, $('scr-prof').className, [...document.querySelector('#scr-prof .panel').children].map(x => [x.id || x.className || x.tagName, Math.round(x.getBoundingClientRect().top), Math.round(x.getBoundingClientRect().bottom)].join(':'))], p.right <= innerWidth]; }")
         if T.SHOTS: A.evaluate("() => setLang('tr')"); A.wait_for_timeout(150); A.screenshot(path=T.SHOTS + '/16_klan_telefon.png')
         A.evaluate("() => { setLang('en'); CL.tag = ''; CL.d = null; CL.inv = { ABC: { nick: 'Bob', from: 'x' } }; CL.req = ''; profRender(); }"); A.wait_for_timeout(100); en2 = A.inner_text('#prGrid')
         if re.search(TRCH, en[0] + en2) or en[1:] != [True, True, True]: bad.append(f'İngilizce / telefon {en} {en2!r}')

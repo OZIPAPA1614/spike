@@ -107,16 +107,16 @@ def report_errs(errs, where):
     else: ok(f'{where}: tarayıcı hatası yok')
 
 class OnlyDone(Exception): pass
-class T:  # tests/sections.py bölümlerinin kullandığı ortak yardımcılar
+class SecT:  # tests/sections.py bölümlerinin kullandığı ortak yardımcılar
     pass
-for _k in ('page', 'until', 'fail', 'ok', 'report_errs', 'QUICK', 'SHOTS', 'FBP', 'SIG', 'URL', 'PORT', 'ROOT'): setattr(T, _k, staticmethod(globals()[_k]) if callable(globals()[_k]) else globals()[_k])
+for _k in ('page', 'until', 'fail', 'ok', 'report_errs', 'QUICK', 'SHOTS', 'FBP', 'SIG', 'URL', 'PORT', 'ROOT'): setattr(SecT, _k, staticmethod(globals()[_k]) if callable(globals()[_k]) else globals()[_k])
 sys.path.insert(0, os.path.join(ROOT, 'tests'))
 import sections
 try:
   with sync_playwright() as p:
     b = p.chromium.launch(executable_path=CHROME, args=ARGS)
     if ONLY:
-        for s in ONLY: sections.SECTIONS[s](b, T)
+        for s in ONLY: sections.SECTIONS[s](b, SecT)
         b.close(); raise OnlyDone
 
     # ---------- 1b) açılış ekranı (OZN studios → NOVA yükleme) ----------
@@ -3337,7 +3337,7 @@ try:
     nc.close()
 
     # ---------- 11+) sonraki bölümler: tests/sections.py (oyuncu güvenliği, yeni silahlar, yeni modlar, eğitim, maç tekrarı, klan, turnuva, takas) ----------
-    for s in sections.SECTIONS.values(): s(b, T)
+    for s in sections.SECTIONS.values(): s(b, SecT)
     b.close()
 except OnlyDone: pass
 finally:
