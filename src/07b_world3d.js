@@ -98,6 +98,7 @@ function buildWorldMeshes() {
   buildSkyMesh();
   buildDecor();
   buildHouses(); // harita çevresindeki evler (07l)
+  dtReset(); // harita detayları ilk çizimde kurulur (07t; düşük grafikte hiç)
   flBuildMeshes(); // iki kat (01f / 07n): alt katın tavanı + merdivenler
   camRoomBuildMesh(); // kamera odası dekoru + dünyadaki kameralar (07m)
   // doğuş bariyerleri (satın alma evresinde görünür)
@@ -1242,6 +1243,7 @@ function render3D(dt, me, v) {
   QR('props', 0, 0, 0, I3, 1, 1, 1, COL.white, { tex: GLX.tex.props });
   if (!lowQ) QR('decorEm', 0, 0, 0, I3, 1, 1, 1, COL.white, { lit: 0 });
   if (!lowQ) { QR('houses', 0, 0, 0, I3, 1, 1, 1, COL.wall); QR('housesEm', 0, 0, 0, I3, 1, 1, 1, COL.white, { lit: 0 }); } // çevredeki evler (07l): diğer dekorlar gibi düşük grafikte çizilmez (zayıf cihazlar)
+  if (!lowQ) dtDraw(t); // harita detayları (07t)
   camRoomDraw3D(t, v); // kamera odası: ekranlar, kameraların ışıkları (07m)
   if (GLX.meshes.water) {
     const wv = 0.04 + Math.sin(t * 2) * 0.015, wc = hexRGB(THEME.floor.water), we = THEME.floor.waterEm;
