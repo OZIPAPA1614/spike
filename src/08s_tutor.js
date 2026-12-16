@@ -2,7 +2,7 @@
    08s · EĞİTİM ARAYÜZÜ (mantık 03m)
         Ana menüde 🎓 EĞİTİM düğmesi; ilk kez giren oyuncuya menüde öneri bandı (#tuBan: BAŞLA / ✕). Oyunda üstte adım paneli
         (n / 9, başlık, kısa açıklama, ilerleme çubuğu, adım noktaları), dünyada parlayan işaret + yön oku + mini harita noktası.
-        Duraklatma menüsünde BU ADIMI ATLA. Bitince #tuOv: BOTLARA KARŞI OYNA / ATIŞ POLİGONU / ANA MENÜ.
+        Duraklatma menüsünde BU ADIMI ATLA. Yeni hesap açılınca kendiliğinden başlar (tuAuto). Bitince önce BÜTÜN TUŞLAR (08z), sonra #tuOv: BOTLARA KARŞI OYNA / ATIŞ POLİGONU / ANA MENÜ.
    ===================================================================== */
 function tuStart() {
   AU.init(); AU.resume(); if (NET.mode !== 'off') netShutdown();
@@ -15,7 +15,8 @@ function tuMenu() { // ana menü bandı (08_ui uiShow)
 }
 function tuFinish() {
   tuSave('done'); AU.play('win');
-  setTimeout(() => { if (!tuOn() || !S.tu.end) return; if (UI.pauseOpen) togglePause(false, true); UI.tuOpen = true; UI.overlay = true; $('tuOv').classList.remove('hidden'); unlockPointer(); syncCursor(); }, 900);
+  setTimeout(() => { if (!tuOn() || !S.tu.end) return; if (UI.pauseOpen) togglePause(false, true); UI.tuOpen = true; UI.overlay = true; unlockPointer();
+    kyOpen(() => { $('tuOv').classList.remove('hidden'); syncCursor(); }); }, 900); // önce BÜTÜN TUŞLAR (08z), DEVAM → sırada ne var
 }
 function tuClose(go) {
   UI.tuOpen = false; $('tuOv').classList.add('hidden'); UI.overlay = false;
@@ -26,12 +27,12 @@ function tuPauseUi() { const b = $('btnTuSkip'); if (b) b.classList.toggle('hidd
 
 /* ---------------- HUD ---------------- */
 function tuTopBar(me) {
-  const U = S.tu, L = LANG === 'en' ? 1 : 0, N = TU_STEPS.length, st = TU_STEPS[Math.min(U.i, N - 1)], w = Math.min(470, W - (IS_TOUCH ? 420 : 520)), ww = Math.max(340, w), x = W / 2 - ww / 2, y = IS_TOUCH ? tT(46) : 10;
-  ctx.font = 'normal 14px ' + FONT; const tx = U.end ? [L ? 'You are ready for your first match!' : 'İlk maçına hazırsın!'] : wrapText(st.d()[L], ww - 28), h = 58 + tx.length * 18;
+  const U = S.tu, N = TU_STEPS.length, st = TU_STEPS[Math.min(U.i, N - 1)], w = Math.min(470, W - (IS_TOUCH ? 420 : 520)), ww = Math.max(340, w), x = W / 2 - ww / 2, y = IS_TOUCH ? tT(46) : 10;
+  ctx.font = 'normal 14px ' + FONT; const tx = U.end ? [L2('İlk maçına hazırsın!', 'You are ready for your first match!')] : wrapText(st.d()[2], ww - 28), h = 58 + tx.length * 18;
   panel(x, y, ww, h, 0.92); ctx.fillStyle = U.ok > 0 || U.end ? PAL.teal : PAL.gold; ctx.fillRect(x, y, ww, 3);
-  ctx.font = 'bold 11px ' + FONT; ctx.textBaseline = 'middle'; ctx.textAlign = 'left'; ctx.fillStyle = PAL.gold; ctx.fillText((L ? 'TRAINING' : 'EĞİTİM') + ' · ' + Math.min(U.i + 1, N) + ' / ' + N, x + 14, y + 16);
-  ctx.font = 'bold 18px ' + FONT; ctx.fillStyle = PAL.white; ctx.fillText(U.end ? (L ? 'TRAINING COMPLETE' : 'EĞİTİM TAMAMLANDI') : st.n[L], x + 14, y + 35);
-  if (U.ok > 0) { ctx.textAlign = 'right'; ctx.fillStyle = PAL.teal; ctx.fillText(L ? '✓ WELL DONE' : '✓ TAMAM', x + ww - 14, y + 35); }
+  ctx.font = 'bold 11px ' + FONT; ctx.textBaseline = 'middle'; ctx.textAlign = 'left'; ctx.fillStyle = PAL.gold; ctx.fillText(L2('EĞİTİM', 'TRAINING') + ' · ' + Math.min(U.i + 1, N) + ' / ' + N, x + 14, y + 16);
+  ctx.font = 'bold 18px ' + FONT; ctx.fillStyle = PAL.white; ctx.fillText(U.end ? L2('EĞİTİM TAMAMLANDI', 'TRAINING COMPLETE') : L2(st.n[0], st.n[1]), x + 14, y + 35);
+  if (U.ok > 0) { ctx.textAlign = 'right'; ctx.fillStyle = PAL.teal; ctx.fillText(L2('✓ TAMAM', '✓ WELL DONE'), x + ww - 14, y + 35); }
   ctx.font = 'normal 14px ' + FONT; ctx.textAlign = 'left'; ctx.fillStyle = '#d5dbe2'; tx.forEach((t, i) => ctx.fillText(t, x + 14, y + 56 + i * 18));
   for (let i = 0; i < N; i++) circle(x + ww - 14 - (N - 1 - i) * 12, y + 16, 3.5, i < U.i || (i === U.i && U.ok > 0) ? PAL.teal : i === U.i ? PAL.gold : 'rgba(255,255,255,0.22)');
   ctx.fillStyle = 'rgba(255,255,255,0.12)'; ctx.fillRect(x, y + h - 5, ww, 5); ctx.fillStyle = U.ok > 0 || U.end ? PAL.teal : PAL.gold; ctx.fillRect(x, y + h - 5, ww * (U.end || U.ok > 0 ? 1 : U.p), 5);
@@ -59,6 +60,8 @@ function tuDrawWorld(t) {
 }
 function tuDrawMinimap(P) { const m = tuMark(); if (!m) return; const [px, py] = P(m.x, m.y); circle(px, py, 5 + Math.sin(performance.now() / 200), PAL.gold, '#10161d', 1.5); }
 
+/* hesap oluşturup dil seçince kendiliğinden başlar (08y langClose) */
+function tuAuto() { if (tuDone() === 'done' || G.running || NET.mode !== 'off') return; tuStart(); }
 function tuInit() {
   $('btnTut').onclick = () => tuStart(); $('tuGo').onclick = () => tuStart();
   $('tuNo').onclick = () => { tuSave('skip'); tuMenu(); };

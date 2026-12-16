@@ -37,6 +37,7 @@ Kullanım (depo kökünden):  python3 tests/check.py [--quick] [--only=11,12]  (
   16) KLAN: kur / istek / davet / at / ayrıl / dağıt, kurallar, adların önünde etiket
   17) TURNUVA: kura, ağaç, 3 tarayıcıda maçlar + izleyenler, şampiyon ödülü, host göçü, hükmen, telefon, İngilizce
   18) TAKAS: istek, teklif, iki onay, eşya değişimi + bulut, kopan bağlantı, geri verme, telefon, İngilizce
+  19) 3B LOBİ ODASI: yürüme, terminal, arcade, kapsül → uzay → YÜKLENİYOR → sinematik, 3 tarayıcı, kol, telefon, İngilizce (1–18. bölümler klasik lobi ekranıyla: spk_room 0)
 Çıkış kodu 0 = sorun yok. Her bulgu "FAIL:" ile başlar.
 """
 import functools, http.server, json, os, re, socketserver, subprocess, sys, tempfile, threading, time, urllib.request
@@ -79,7 +80,7 @@ time.sleep(0.8)
 URL = f'http://127.0.0.1:{PORT}/index.html'
 INIT = ("window.__NOSPLASH=1;window.__PEER_OPTS={host:'127.0.0.1',port:%d,secure:false,path:'/'};" % SIG +
         "window.__FB_OPTS={auth:'http://127.0.0.1:%d/v1/',tok:'http://127.0.0.1:%d/token',db:'http://127.0.0.1:%d/db'};" % (FBP, FBP, FBP) +
-        "try{localStorage.setItem('spk_mus','0');localStorage.setItem('spk_gfx','low');localStorage.setItem('spk_guest','1');}catch(e){}")
+        "try{localStorage.setItem('spk_mus','0');localStorage.setItem('spk_gfx','low');localStorage.setItem('spk_guest','1');if(!localStorage.getItem('spk_lang'))localStorage.setItem('spk_lang','tr');localStorage.setItem('spk_room','0');}catch(e){}")  # spk_room 0: 3B lobi odası kapalı (klasik lobi ekranı) — oda 19. bölümde açık denenir
 
 def page(ctx, tag, errs, nick, vw=None, init=''):
     pg = ctx.new_page()
@@ -3343,7 +3344,7 @@ try:
     report_errs(errs, 'gece / bombalar')
     nc.close()
 
-    # ---------- 11+) sonraki bölümler: tests/sections.py (oyuncu güvenliği, yeni silahlar, yeni modlar, eğitim, maç tekrarı, klan, turnuva, takas) ----------
+    # ---------- 11+) sonraki bölümler: tests/sections.py (oyuncu güvenliği, yeni silahlar, yeni modlar, eğitim, maç tekrarı, klan, turnuva, takas, 3B lobi odası) ----------
     for s in sections.SECTIONS.values(): s(b, SecT)
     b.close()
 except OnlyDone: pass

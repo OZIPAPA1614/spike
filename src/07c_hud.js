@@ -504,10 +504,13 @@ function abilityBox(x, y, w, h, key, name, charges, max, ready, ult, pts, col) {
   ctx.strokeStyle = ready ? col : 'rgba(139,151,143,0.35)'; ctx.lineWidth = ready ? 2 : 1; ctx.strokeRect(x + 0.5, y + 0.5, w - 1, h - 1);
   if (ult && ready) { ctx.fillStyle = 'rgba(245,196,81,' + (0.12 + 0.08 * Math.sin(S.time * 5)) + ')'; ctx.fillRect(x, y, w, h); }
   txt(key, x + 7, y + 10, 12, ready ? col : PAL.dim);
-  const words = name.toLocaleUpperCase('tr-TR').split(' ');
+  const words = tl(name).toLocaleUpperCase(langLoc()).split(' '); // önce çeviri, sonra en dengeli yerden iki satır
   ctx.font = 'bold 10px ' + FONT;
-  txt(words[0] || '', x + w / 2, y + h / 2 - (words.length > 1 ? 4 : 0), 10, ready ? PAL.white : PAL.dim, 'center');
-  if (words.length > 1) txt(words.slice(1).join(' '), x + w / 2, y + h / 2 + 8, 10, ready ? PAL.white : PAL.dim, 'center');
+  let L1 = words.join(' '), L2_ = '', bw = Infinity;
+  for (let i = 1; i < words.length; i++) { const a = words.slice(0, i).join(' '), b = words.slice(i).join(' '), q = Math.max(ctx.measureText(a).width, ctx.measureText(b).width); if (q < bw) { bw = q; L1 = a; L2_ = b; } }
+  const fz = Math.max(7, Math.min(10, 10 * (w - 8) / Math.max(1, ctx.measureText(L1).width, ctx.measureText(L2_).width)));
+  txt(L1, x + w / 2, y + h / 2 - (L2_ ? 4 : 0), fz, ready ? PAL.white : PAL.dim, 'center');
+  if (L2_) txt(L2_, x + w / 2, y + h / 2 + 8, fz, ready ? PAL.white : PAL.dim, 'center');
   if (ult) {
     for (let i = 0; i < pts; i++) { const px = x + w / 2 - (pts - 1) * 4.5 + i * 9; circle(px, y + h - 8, 3, i < charges ? PAL.gold : 'rgba(139,151,143,0.35)'); }
   } else for (let i = 0; i < max; i++) { const px = x + w / 2 - (max - 1) * 5 + i * 10; ctx.fillStyle = i < charges ? col : 'rgba(139,151,143,0.35)'; ctx.fillRect(px - 3, y + h - 10, 6, 5); }

@@ -12,6 +12,7 @@ Tarayıcıda oynanan 3D taktik FPS (5v5, ajanlar, bomba kur/imha et).
 - **PARKUR modu:** yalnızca kılıçla engel yarışı · 5 raunt, her raunt farklı ve çok uzun, ince bir pist · bitişe ilk varan raundu alır
 - **SİLAH YARIŞI:** her öldürmede sıradaki silah, kılıçla öldüren takım kazanır
 - **SÜPERNOVA:** yer değiştiren enerji bölgesini tutan takım puan toplar, 100 puan kazanır
+- **3B LOBİ ODASI:** uzay istasyonunda içinde yürünen lobi · duvarda oda kuralları, 4 arcade oyunu, sesli sohbet · oyun başlayınca kapsüle binilir, uzayda sürüklenip savaş alanına inilir
 - **TAKIM DEATHMATCH**, **2'YE 2** (tek bomba bölgesi) ve **KISA BOMBA** (ilk 4 raunt, her raunt herkese aynı rastgele silah)
 - **TURNUVA:** oda içinde 4 ya da 8 katılımcılı tek eleme turnuvası · eşleşme ağacı, sırası olmayanlar izler, şampiyona unvan ve kart
 - **EĞİTİM:** 9 adımlık etkileşimli eğitim · **MAÇ TEKRARI:** son 3 maçı istediğin hızda, istediğin oyuncunun gözünden izle

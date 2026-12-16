@@ -26,7 +26,7 @@ function mapVotePick(L) {
 }
 function mvHost(id, m) {
   const L = NET.lobby;
-  if (!L || L.inGame || NET.sel || L.cfg.map !== MAP_VOTE || L.cfg.mode === 'pk') return;
+  if (!L || L.inGame || NET.sel || rmBusy() || L.cfg.map !== MAP_VOTE || L.cfg.mode === 'pk') return;
   m = m | 0; if (m < 0 || m >= MAPS.length || !L.players.some(p => p.id === id)) return;
   (L.mv || (L.mv = {}))[id] = m;
   broadcastLobby();

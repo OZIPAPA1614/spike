@@ -39,7 +39,7 @@ function hostSpecJoin(conn, d) {
 /* host: lobide oyuncu ↔ izleyici */
 function hostSpecSet(id, on) {
   const L = NET.lobby, c = NET.conns[id];
-  if (!L || !c || L.inGame || NET.sel || id === hostId() || tnCur()) return; // turnuva sürerken geçiş yok (03n)
+  if (!L || !c || L.inGame || NET.sel || rmBusy() || id === hostId() || tnCur()) return; // turnuva sürerken geçiş yok (03n)
   if (!L.specs) L.specs = [];
   if (on) {
     const p = L.players.find(q => q.id === id); if (!p) return;

@@ -316,7 +316,7 @@ function mgDialOk(c, d) {
   if (!M || !M.match) { // lobi: hemen devam (yeni host lobiyi yayınlar)
     const nm = M ? M.cur : '';
     mgStop();
-    NET.sel = null; NET.selOn = false;
+    NET.sel = null; NET.selOn = false; rmReset(); // 3B oda: yarım kalan kalkış iptal (yeni host'un odası kapalı olabilir)
     if (!G.running && (UI.screen === 'scr-select' || UI.screen === 'scr-lobby' || UI.screen === 'scr-tn')) { uiShow('scr-lobby'); if (NET.lobby) uiRenderLobby(); }
     uiToast(nm ? nm + ' yeni host oldu' : 'Yeni host\'a bağlandın');
   }
@@ -409,7 +409,7 @@ function mgPromote() {
   if (NET.lobby.pub) { try { PUB.start(); setTimeout(() => { try { PUB.beat(); } catch (e) { } }, 2500); } catch (e) { } } // eski host'un sildiği kayıt geri gelsin
   mgClaim();
   if (inM) { if (MG.hold && typeof mgOvShow === 'function') mgOvShow(); }
-  else { uiShow('scr-lobby'); uiRenderLobby(); uiToast('Host ayrıldı — yeni host sensin. Oda kodu aynı: ' + NET.code); }
+  else { if (rmBusy()) rmPhase('idle'); uiShow('scr-lobby'); uiRenderLobby(); uiToast('Host ayrıldı — yeni host sensin. Oda kodu aynı: ' + NET.code); }
   return true;
 }
 /* istemcinin maç durumu + yedek → otoriter host durumu */

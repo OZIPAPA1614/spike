@@ -96,7 +96,7 @@ function netShutdown(silent) {
 function hostCreate(name, onReady, onErr) {
   if (!netAvailable()) { onErr('PeerJS kütüphanesi yüklenemedi (internet bağlantısı gerekli).'); return; }
   NET.mode = 'host'; G.myId = 'h'; NET.hid = null; NET.pc = 0; pakReset(); pakAddSaved();
-  NET.lobby = { players: [{ id: 'h', name, team: 0, bot: false, uid: FR.uid, cos: SHOP.cos() }], specs: [], cfg: { teamSize: 5, fill: true, diff: 'normal', map: 0, ff: true }, inGame: false };
+  NET.lobby = { players: [{ id: 'h', name, team: 0, bot: false, uid: FR.uid, cos: SHOP.cos() }], specs: [], cfg: { teamSize: 5, fill: true, diff: 'normal', map: 0, ff: true, ev: evPref() ? 1 : 0 }, inGame: false }; // ev: AKŞAM MODU (07o)
   if (!rtcAvailable()) { onErr(netBlockedMsg('Bu tarayıcı WebRTC desteklemiyor.')); return; }
   let opened = false, failed = false;
   const fail = msg => { if (opened || failed) return; failed = true; clearTimeout(to); NET.pendingFail = null; onErr(msg); };
@@ -136,7 +136,7 @@ function hostCreate(name, onReady, onErr) {
   if (NET.sigTimer) clearInterval(NET.sigTimer);
   NET.sigTimer = setInterval(hostReconnect, 3000);
 }
-function lobbyView() { const L = NET.lobby; return { players: L.players, specs: (L.specs || []).map(s => ({ id: s.id, name: s.name, uid: s.uid })), cfg: L.cfg, code: NET.code, vs: NET.vs || {}, pub: !!L.pub, autoIn: L.autoAt ? Math.max(0, (L.autoAt - Date.now()) / 1000) : 0, mv: L.mv || {}, inGame: !!L.inGame, sel: !!NET.sel, rg: rgMine(), hid: hostId(), sc: MG.sc, tn: tnView(L) }; } // + host kimliği, ardıl listesi (06g)
+function lobbyView() { const L = NET.lobby; return { players: L.players, specs: (L.specs || []).map(s => ({ id: s.id, name: s.name, uid: s.uid })), cfg: L.cfg, code: NET.code, vs: NET.vs || {}, pub: !!L.pub, autoIn: L.autoAt ? Math.max(0, (L.autoAt - Date.now()) / 1000) : 0, mv: L.mv || {}, inGame: !!L.inGame, sel: !!NET.sel || rmBusy(), rg: rgMine(), hid: hostId(), sc: MG.sc, tn: tnView(L) }; } // + host kimliği, ardıl listesi (06g)
 function broadcastLobby() { broadcast({ t: 'lobby', lobby: lobbyView() }); if (typeof uiRenderLobby === 'function') uiRenderLobby(); mgLobbyDirty(); }
 function hostRecv(conn, d) {
   if (!d || typeof d !== 'object' || conn._dead) return;
@@ -148,7 +148,7 @@ function hostRecv(conn, d) {
       if (d.mg && (mgHello(conn, d) || tnHello(conn, d))) break; // HOST GÖÇÜ: lobideki yerini anahtarla geri alır (06g) · turnuva maçını izleyen oyuncu (03n)
       if (d.spec) { hostSpecJoin(conn, d); break; } // İZLEYİCİ: maç sürerken de katılabilir (06d)
       if (d.rj && hostRejoin(conn, d)) break; // MAÇA GERİ DÖN: anahtarla ayrılmış yerine döner ya da gerekçeyle reddedilir (06f)
-      if (NET.lobby.inGame || NET.sel) { netSend(conn, { t: 'deny', why: 'Oyun zaten başladı — izleyici olarak katılabilirsin.' }); setTimeout(() => conn.close(), 300); return; }
+      if (NET.lobby.inGame || NET.sel || rmBusy()) { netSend(conn, { t: 'deny', why: 'Oyun zaten başladı — izleyici olarak katılabilirsin.' }); setTimeout(() => conn.close(), 300); return; }
       if (NET.lobby.players.length >= lobbyMax()) { netSend(conn, { t: 'deny', why: 'Oda dolu (' + lobbyMax() + '/' + lobbyMax() + ').' }); setTimeout(() => conn.close(), 300); return; }
       const id = 'p' + (++NET.pc);
       conn._pid = id; NET.conns[id] = conn;
@@ -166,7 +166,7 @@ function hostRecv(conn, d) {
     case 'hq': rjPong(conn, d); break; // host'un ölçtüğü gecikme (06f)
     case 'probe': { // açık sunucu eşleşmesi gecikme yoklaması (02o): oyuncu eklenmez, bağlantı birkaç sn'de kapanır
       if (conn._pid) break;
-      netSend(conn, { t: 'probe', c: d.c, p: PUB.humans(), g: NET.lobby && (NET.lobby.inGame || NET.sel) ? 1 : 0, rg: rgMine() });
+      netSend(conn, { t: 'probe', c: d.c, p: PUB.humans(), g: NET.lobby && (NET.lobby.inGame || NET.sel || rmBusy()) ? 1 : 0, rg: rgMine() });
       if (!conn._probeT) conn._probeT = setTimeout(() => { if (!conn._pid) try { conn.close(); } catch (e) { } }, 6000);
       break;
     }
@@ -181,6 +181,7 @@ function hostRecv(conn, d) {
       if (lp) { lp.cos = cosClean(d.cos); broadcastLobby(); }
       break;
     }
+    case 'rm': rmHostRecv(conn, d); break; // 3B lobi odası: konum, emote, arcade (03o)
     case 'tr': if (conn._pid) tkRelay(conn._pid, d); break; // takas: lobideki iki oyuncu arasında (02s)
     case 'vt': if (conn._pid) vcHostSet(conn._pid, d.vm ? 1 : 0, d.vt ? 1 : 0); break;
     case 'mu': ytHostMu(conn, d); break; // maçta müzik dinliyor: kulaklık + notalar (08q)
@@ -311,6 +312,7 @@ function selFinish() {
   // lobide/ajan seçiminde uzun süre sessiz kalan istemciler maç başında düşürülmesin;
   // istemcinin büyük haritayı yüklemesi için de ek süre tanı
   for (const id in NET.conns) NET.conns[id]._last = performance.now() + 20000;
+  if (rmGate(roster, s.cfg)) return; // 3B oda: kapsül sürüklenmesi bitince başlar (03o)
   launchGame(roster, s.cfg);
 }
 const BOT_NAMES = ['Kuzgun', 'Atlas', 'Ege', 'Poyraz', 'Kor', 'Demir', 'Yıldız', 'Tufan', 'Alaz', 'Bora', 'Kaya', 'Sarp'];
@@ -359,7 +361,7 @@ function snapP(p) {
 }
 function makeSnapshot() {
   return {
-    tm: r2(S.time), ph: S.phase, pt: r2(S.phaseT), rd: S.round, ff: ffOn() ? 1 : 0, sc: S.score, sw: S.swapped ? 1 : 0, mw: S.matchWinner, res: S.lastResult,
+    tm: r2(S.time), ph: S.phase, pt: r2(S.phaseT), rd: S.round, ff: ffOn() ? 1 : 0, td: S.cfg.tod | 0, sc: S.score, sw: S.swapped ? 1 : 0, mw: S.matchWinner, res: S.lastResult,
     pl: S.players.map(snapP),
     pj: S.proj.map(pr => { const o = { id: pr.id, type: pr.type, x: r1(pr.x), y: r1(pr.y), vx: r1(pr.vx), vy: r1(pr.vy), team: pr.team, r: pr.r, trav: r1(pr.trav), maxD: r1(pr.maxD), gh: pr.ghost ? 1 : 0 };
       if (pr.type === 'nade') { o.k = pr.data.k; o.fz = pr.data.fz; o.h0 = pr.data.h0; o.fu = r2(pr.life); o.ow = pr.owner; } return o; }), // bomba: tür, düşme mesafesi, fünye (03j)
@@ -567,6 +569,7 @@ function clientRecv(d) {
     case 'sel': if (NET.spec) { if (!NET.selOn) { NET.selOn = true; uiRenderLobby(); } break; } NET.sel = d.sel; uiRenderSelect(d.sel); break; // izleyici ajan seçmez: lobide bekler
     case 'relobby': clientBackToLobby(); break; // maç sonu: host herkesi lobiye döndürdü (06d)
     case 'lnote': uiToast(String(d.m || '').slice(0, 120), true); break;
+    case 'rm': rmRecv(d); break; // 3B lobi odası + kalkış evreleri (03o)
     case 'tr': tkRecv(d); break; // takas (02s)
     case 'rjt': rjGotToken(d); break; // yeniden katılma anahtarı (06f)
     case 'hp': netSend(NET.conn, { t: 'hq', c: d.c }); break; // host gecikmeyi ölçüyor (06f)
@@ -612,6 +615,7 @@ function clientApplySnap(d) {
     if (s.pk && PKMAP) { S.pk = Object.assign(S.pk || {}, { bk: s.pk.bk || [], fin: s.pk.fin || {}, winner: s.pk.w, champ: s.pk.c, t0: s.pk.t0 }); pkBroken.fill(0); (s.pk.bk || []).forEach((h, n) => { if (h <= 0 && PKMAP.brk[n] !== undefined) pkBroken[PKMAP.brk[n]] = 1; }); }
   }
   if (S.cfg && s.ff !== undefined) S.cfg.ff = !!s.ff;
+  if (S.cfg && s.td) S.cfg.tod = s.td; // AKŞAM MODU maç içinde değişebilir (07o)
   S.specN = s.sv | 0; // izleyici sayısı (06d)
   if ('pg' in d) NET.pg = s.pg || {}; // gecikmeler (06f)
   S.time = s.tm; S.phase = s.ph; S.phaseT = s.pt; S.round = s.rd; S.score = s.sc; S.swapped = !!s.sw; S.matchWinner = s.mw; S.lastResult = s.res;

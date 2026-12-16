@@ -107,7 +107,7 @@ async function sfAdmLoad() {
   for (const x of L) {
     const r = document.createElement('div'); r.className = 'ar'; const n = cnt[x.u || x.n];
     r.innerHTML = '<div><b>' + esc(x.n || '?') + '</b>' + (x.u ? '' : ' (' + esc(tl('misafir')) + ')') + ' · ' + esc(tl(SF_RN[x.r] || String(x.r))) + (n > 1 ? ' · ×' + n : '') +
-      '<small>' + esc(tl('şikayet eden: ')) + esc(SFA.nick[x.by] || String(x.by || '').slice(0, 8)) + ' · ' + esc(x.m || '') + ' · ' + esc(x.t ? new Date(x.t).toLocaleString(LANG === 'en' ? 'en-GB' : 'tr-TR') : '') + '</small>' + (x.c ? '<pre>' + esc(x.c) + '</pre>' : '') + '</div>';
+      '<small>' + esc(tl('şikayet eden: ')) + esc(SFA.nick[x.by] || String(x.by || '').slice(0, 8)) + ' · ' + esc(x.m || '') + ' · ' + esc(x.t ? new Date(x.t).toLocaleString(LANG === 'en' ? 'en-GB' : langLoc()) : '') + '</small>' + (x.c ? '<pre>' + esc(x.c) + '</pre>' : '') + '</div>';
     const b = document.createElement('button'); b.type = 'button'; b.textContent = tl('SİL');
     b.onclick = async () => { b.disabled = true; try { await ACC.db('DELETE', 'rep/' + x.id); r.remove(); } catch (e) { b.disabled = false; } };
     r.appendChild(b); box.appendChild(r);

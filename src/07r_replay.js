@@ -65,7 +65,7 @@ function rrWorld(R, t) {
   put('tw', S.twalls.map(w => w.id).join(), () => S.twalls.map(w => [w.id, w.tiles]));
   put('cp', S.corpses.map(c => c.id + (c.x | 0)).join(), () => S.corpses.map(c => [c.id, Math.round(c.x), Math.round(c.y), c.team]));
   put('k', S.players.map(p => p.kills + '/' + p.deaths).join(), () => S.players.map(p => [p.id, p.kills | 0, p.deaths | 0, Math.round(p.dmg || 0), p.ggL !== undefined ? p.ggL : p.gl | 0]));
-  put('cb', S.cb | 0, () => S.cb | 0);
+  put('cb', S.cb | 0, () => S.cb | 0); put('td', S.cfg.tod | 0, () => S.cfg.tod | 0); // kırık kameralar · akşam modu (maç içinde değişebilir)
   if (S.arena) { const A = S.arena; put('am', [A.sc.map(v => v | 0), A.zi, A.own, A.win, A.kl].join(), () => ({ m: A.m, sc: A.sc.map(r1), z: A.z, zi: A.zi, ze: r1(t + (A.zt || 0)), own: A.own, win: A.win, kl: A.kl || 0, rk: A.rk || 0 })); }
   if (n) R.W.push([Math.round(t * 1000), out]);
 }
@@ -213,7 +213,7 @@ function rpWorld(t) {
     if (w.tw) { S.twalls = w.tw.map(x => ({ id: x[0], tiles: x[1], hp: 100, t: 9 })); tgrid.fill(0); for (const x of S.twalls) for (const i of x.tiles) tgrid[i] = x.id; }
     if (w.cp) S.corpses = w.cp.map(c => ({ id: c[0], x: c[1], y: c[2], team: c[3] }));
     if (w.k) for (const k of w.k) { const p = S.pmap[k[0]]; if (p) { p.kills = k[1]; p.deaths = k[2]; p.dmg = k[3]; p.gl = p.ggL = k[4]; } }
-    if (w.cb !== undefined) S.cb = w.cb;
+    if (w.cb !== undefined) S.cb = w.cb; if (w.td) S.cfg.tod = w.td;
     if (w.am) S.arena = Object.assign({}, w.am);
   }
   S.phaseT = Math.max(0, (S._pe || 0) - t); if (S.bomb.state === 'planted') S.bomb.t = Math.max(0, S._be - t);

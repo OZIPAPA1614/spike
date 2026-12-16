@@ -119,7 +119,7 @@ function profCardDraw(g, w, h, cd, name, title, lv, rk) { // rk: derece kümesi 
   g.fillStyle = q; g.fillRect(0, 0, w, h); g.fillStyle = 'rgba(245,196,81,0.9)'; g.fillRect(0, 0, Math.max(3, w * 0.01), h);
   g.textAlign = 'left'; g.textBaseline = 'middle'; g.shadowColor = 'rgba(0,0,0,0.7)'; g.shadowBlur = 6;
   g.font = '900 ' + Math.round(h * 0.25) + 'px ' + FONT; g.fillStyle = '#fff'; g.fillText(String(name || ''), w * 0.05, h * 0.42);
-  g.font = '700 ' + Math.round(h * 0.14) + 'px ' + FONT; g.fillStyle = '#f5c451'; g.fillText(tl(title || '').toLocaleUpperCase(LANG === 'en' ? 'en' : 'tr-TR'), w * 0.05, h * 0.7);
+  g.font = '700 ' + Math.round(h * 0.14) + 'px ' + FONT; g.fillStyle = '#f5c451'; g.fillText(tl(title || '').toLocaleUpperCase(langLoc()), w * 0.05, h * 0.7);
   g.shadowBlur = 0;
   if (lv) { const bh = h * 0.3, bx = w * 0.97 - bh * (0.42 + 0.36 * String(lv).length); lvBadgeDraw(g, bx, h * 0.24, bh, lv); // seviye rozeti (08m)
     if (rk >= 0) g.drawImage(rkBadgeCv(rk), bx - bh * 1.45, h * 0.24 - bh * 0.68, bh * 1.36, bh * 1.36); } // derece rozeti (08n)

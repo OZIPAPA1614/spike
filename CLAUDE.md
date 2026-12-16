@@ -1,6 +1,6 @@
 # NOVA — notes for Claude
 
-NOVA is a single-file browser 3D tactical shooter (Turkish UI, English toggle). It is published by
+NOVA is a single-file browser 3D tactical shooter (written in Turkish; UI in English (default for new visitors), Turkish, French, Spanish, Russian, Chinese). It is published by
 GitHub Pages straight from `main/index.html`: https://ozipapa1614.github.io/nova/ — every push to
 `main` goes live for all players within 1–2 minutes.
 
@@ -46,6 +46,8 @@ The owner writes in Turkish: reply to them in Turkish and write commit messages 
   16 KLAN (rule off = soon, create, request + accept, invite, kick, leave, disband, `cl` rules, tag in lobby / scoreboard / kill feed / friends, pad, phone, English).
   17 TURNUVA (draw, bracket screen, lobby settings, start with a pad, short match rules, no gems / XP, 3 browsers with watching host, champion reward, host migration mid-tournament, walkover, phone, English).
   18 TAKAS (request / accept with a pad, offers, confirm reset, swap + cloud, stale device profile, lost message → inbox, give back, block / decline / match start, phone, English).
+  19 3B LOBİ ODASI (walking / collision flood fill, terminal, wall screen, 4 arcade games, full take-off sequence with timings, cancel / skip / teleport, 3 browsers incl. one with the room off, PONG duel, host crash while drifting, phone, English).
+  Sections 1–18 run with `spk_room = 0` (classic lobby screen, set in `INIT`); a test that needs the room passes `init="…setItem('spk_room','1')…"` (`ON` in `s19`).
   `--quick` skips the full matches. Needs Playwright + `/usr/bin/google-chrome`; no internet needed
   (local signalling server `tests/sigserver.py` and Firebase mock `tests/fbmock.py`).
 - Exit code 0 and `SONUÇ: SORUN YOK` = healthy. Every problem line starts with `FAIL:`.
@@ -285,6 +287,18 @@ The owner writes in Turkish: reply to them in Turkish and write commit messages 
 - Trading (phase 8.9): `src/02s_trade.js` (logic `TK`, messages `{t:'tr'}` relayed by the host between two logged-in lobby players: ask / yes / no / of / cx / ok / x / out / in) + `src/08v_trade.js` (overlay `#tkOv`, opened from the lobby ⋯ popup). Item keys `'ws:w1'`; Battle Pass items
   (`bp`) and items the other side owns are refused; both sides ≥ 1 item, level ≥ 3. Both confirm the same hash → each side first REMOVES its items (ledger entry `p: 1` in `SHOP.prof.td`), sends `out`, and adds the received items only after the partner's `out` (`p: 0`); missing `in` → Firebase
   inbox `t: 'tro'`; nothing for 2 min → items given back (`p: 2`, a late `out` still completes). `tkMerge` (in `SHOP.cloud`) applies ledger entries so an old device profile cannot bring traded items back — any new code that removes owned items needs the same care.
+
+- 3D lobby room (phase 9): `src/03o_room.js` (logic `RM`), `src/07s_room.js` (meshes / textures built once, two render passes: space, then interior; HUD), `src/08w_room.js` (enter / exit, input, phases, loading screen, translations), `src/08x_arcade.js` (`ARC`, 4 games in `ARC_G`,
+  bests in `spk_arc`). `uiShow('scr-sp' | 'scr-lobby')` → `rmScreen` enters the room; `UI.screen` stays the same and body class `rmwalk` only HIDES the lobby screen, so all lobby code keeps working (`RM.panel` = rules screen open, `rmWalk()` = walking). No `S` / map is used: own
+  collision (`RMG`, `RM_BOX`, `RM_CIR`, `rmStep`), own characters (`rmMk`, `p.rm` = no gun in `drawCharacter`), solo room has 4 decorative bots. Net messages `{t:'rm', k}`: p position (10 Hz), s everyone, q take-off phase (`el` elapsed), e emote, a / b arcade bests, g PONG duel (relayed).
+  Take-off `RM.seq.ph`: idle → board (door opens, ≤ `RM_T.board` 25 s, outsiders are teleported in) → close → drift (≥ 10 s and ≥ 4 s after agent select; `selStart` runs here) → load (black `#rmLoad`) → `launchGame`. Always start matches through `rmStart(players, cfg)` (falls back to
+  `selStart` when the room is off); `selFinish` hands over to `rmGate` while drifting. `rmBusy()` must be checked wherever `NET.sel` means "already starting". Players whose room is off (`spk_room` = '0', no WebGL) send no position and are not waited for. Tournament matches launch directly.
+
+- Languages (`src/02e_lang.js`, dictionaries `src/02v_lang_fr|es|ru|zh.js`, UI `src/08y_lang.js`): the source text is Turkish; English = `EN_EXACT` / `EN_FRAG` / `EN_RULES`, the other four = `L10N[lang]['<trimmed Turkish>']` + `'§' + <LX_RULES template>` (missing → English) and
+  `L10N_HELP[lang]` (help page, missing → English help). Inline two-language strings use `L2(tr, en, args)` / `tuT`. New visitors start in English, existing players without `spk_lang` stay Turkish; after SIGN-UP `#langOv` asks the language, then `tuAuto()` starts the training. A new Turkish string needs its English entry AND the four
+  dictionaries. Text that is upper-cased / wrapped for the HUD must be translated BEFORE wrapping (`tl(...)`, `langLoc()`).
+- Evening mode: `cfg.ev` (lobby `#lbEv`, host only; single-player `#spEv`, saved as `spk_ev`; in the match `#btnEv` in the ESC menu → `setEvening`, snapshot field `td`) decides day / night in `todRoll` (random only when `cfg.ev` is undefined); the 3D lobby room dims too (`rmDark`, `RMV.dk`). Not in ranked; NEON always night, parkour / range / training always day.
+- ALL CONTROLS screen (`src/08z_keys.js`, `#kyOv`, data `KY_L`): opens after the training (before `#tuOv`) and from Settings; keyboard / touch / controller variants, pressed buttons light up their card. A new key action in `KB_ACTS` needs a row there (section 14 checks it).
 
 ## Daily health check (scheduled task, 12:00 Europe/Istanbul)
 1. Run `python3 tests/check.py`.

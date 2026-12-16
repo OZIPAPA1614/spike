@@ -166,7 +166,7 @@ function padTick(dt) {
   else {
     if (PAD.root) { padMemo(); PAD.root = null; }
     padHL(null);
-    if (G.running && S) padGame(dt); else padHold(false);
+    if (G.running && S) padGame(dt); else { padHold(false); if (RM.on) rmPad(dt); }
   }
   if (G.running && S && PAD.on) padRumbleTick(S.pmap[G.myId]);
   const t = PAD.prev; PAD.prev = PAD.cur; PAD.cur = t;
@@ -175,7 +175,7 @@ function padTick(dt) {
 function padLayer() {
   for (let i = 0; i < PAD_OV.length; i++) { const el = $(PAD_OV[i]); if (el && !el.classList.contains('hidden')) return el; }
   if (CHAT.open) return PAD_CHAT;
-  if (G.running) return null;
+  if (G.running || ARC.on || rmWalk()) return null; // 3B oda: yürürken / arcade'de menü değil (08w)
   const s = UI.screen && UI.screen !== 'game' ? $(UI.screen) : null;
   return s && !s.classList.contains('hidden') ? s : null;
 }
@@ -310,6 +310,7 @@ function padMenu(root, dt, wake) {
     PAD.dir = padDirNow(); PAD.repT = 1e9; // menüyü açan yön tuşu (← mağaza) hâlâ basılıysa gezinme sayılmaz: bırakılınca başlar
   }
   if (!PAD.on) { padHL(null); return; }
+  if (root.id === 'kyOv' && !wake) kyPad(); // BÜTÜN TUŞLAR: basılan tuş kartını yakar (08z)
   if (!PAD.foc && PAD.focR) padSetFoc(padNear(root, PAD.focR));
   // odaklı öğe kayboldu: yeniden çizilen menüde aynı yere en yakın · kasa ekranında ATLA'dan sonra KAPAT (✕'e basmaya devam eden yanlışlıkla yeni kasa almasın)
   if (PAD.foc && !padOk(PAD.foc, root)) padSetFoc(root.id === 'caseOv' ? padFirst(root) : padNear(root, PAD.focR));
@@ -451,6 +452,8 @@ function padBack(root) {
   switch (root.id) {
     case 'settings': if (KB.wait) { KB.wait = null; kbRender(); } closeSettings(); return;
     case 'caseOv': caseClose(); return;
+    case 'kyOv': kyPadBack(); return; // bütün tuşlar (08z)
+    case 'langOv': langClose(); return; // dil sorusu (08y)
     case 'tuOv': tuClose(''); return; // eğitim bitti (08s)
     case 'tkOv': tkUiClose(); return; // takas (08v)
     case 'sfOv': sfBack(); return; // oyuncu güvenliği (08r)
@@ -465,7 +468,8 @@ function padBack(root) {
     case 'frPop': uiFriendPopAnswer(null); return; // şimdilik kapat (istek reddedilmez)
     case 'scr-net': $('btnNetBack').click(); return;
     case 'scr-pub': $('btnPubCancel').click(); return;
-    case 'scr-lobby': case 'scr-tn': return; // lobide ○ odadan çıkarmaz (yanlışlıkla basınca oda kapanmasın): AYRIL / ODAYI KAPAT seçilerek çıkılır
+    case 'scr-sp': if (RM.on) { rmPanel(false); return; } break;
+    case 'scr-lobby': case 'scr-tn': if (RM.on && root.id === 'scr-lobby') rmPanel(false); return; // (3B odada: odaya döner) lobide ○ odadan çıkarmaz (yanlışlıkla basınca oda kapanmasın): AYRIL / ODAYI KAPAT seçilerek çıkılır
   }
   for (const b of root.querySelectorAll('[data-back]')) if (padVis(b)) { b.click(); return; } // ekranın GERİ düğmesi
 }

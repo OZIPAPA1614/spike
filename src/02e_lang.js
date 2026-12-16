@@ -1,10 +1,18 @@
 /* =====================================================================
-   02e · DİL / LANGUAGE: Türkçe (varsayılan) ↔ English
-   Oyun Türkçe yazılmıştır; İngilizce seçilince tl() metni sözlükten çevirir.
+   02e · DİL / LANGUAGE: Türkçe · English · Français · Русский · Español · 中文
+   Oyun Türkçe yazılmıştır; başka dil seçilince tl() metni sözlükten çevirir: İngilizce EN_EXACT / EN_FRAG / EN_RULES, diğer diller
+   L10N[dil] (02v_lang_*.js: kırpılmış Türkçe metin → çeviri; eksik olan İngilizce görünür) aynı anahtarlarla. Yardım metni L10N_HELP[dil].
+   İlk kez açanda dil İngilizcedir; hesap oluşturunca sorulur (08y). Önceden oynamış olan (kayıtlı verisi var) Türkçe kalır.
    Tuval (HUD) yazıları txt() içinde, menü yazıları DOM gözlemcisiyle çevrilir.
    ===================================================================== */
-let LANG = 'tr';
-try { const l = localStorage.getItem('spk_lang'); if (l === 'en' || l === 'tr') LANG = l; } catch (e) { }
+const LANGS = [['en', 'English'], ['tr', 'Türkçe'], ['fr', 'Français'], ['es', 'Español'], ['ru', 'Русский'], ['zh', '中文']];
+const L10N = {}, L10N_HELP = {};
+let LANG = 'en';
+try {
+  const l = localStorage.getItem('spk_lang');
+  if (LANGS.some(x => x[0] === l)) LANG = l;
+  else { if (['spk_acc', 'spk_nick', 'spk_name', 'spk_guest', 'spk_prof_guest'].some(k => localStorage.getItem(k))) LANG = 'tr'; localStorage.setItem('spk_lang', LANG); }
+} catch (e) { }
 /* tam eşleşme (kısa/tek kelimelik metinler) */
 const EN_EXACT = {
   'ATEŞ': 'FIRE', 'YÜRÜ': 'WALK', 'EĞİL': 'CROUCH', 'SKOR': 'SCORE', 'MAĞAZA': 'SHOP', 'ZIPLA': 'JUMP', 'GERİ': 'BACK', 'KOPYALA': 'COPY',
@@ -205,7 +213,45 @@ const EN_RULES = [
   [/ öldü$/, ' died'] // "… · <isim> öldü" (takım ateşi): yalnızca sonda — "öldürme" gibi kelimeleri bozmasın
 ];
 let _EN_RE = null; const _EN_CACHE = new Map();
-function tl(s) { return LANG === 'tr' ? s : tlEN(s); }
+function tl(s) { return LANG === 'tr' ? s : LANG === 'en' ? tlEN(s) : tlX(s); }
+/* iki dilli satır içi metin: tr ya da en, diğer dillerde L10N (anahtar: Türkçesi) · k: {0}, {1}… yerine */
+function L2(tr, en, k) { const D = L10N[LANG], s = LANG === 'tr' ? tr : (D && D[tr]) || en; return k ? s.replace(/\{(\d)\}/g, (m, i) => k[i]) : s; }
+const langLoc = () => ({ tr: 'tr-TR', en: 'en-US', fr: 'fr-FR', es: 'es-ES', ru: 'ru-RU', zh: 'zh-CN' }[LANG] || 'en-US');
+/* ---------- diğer diller ----------
+   sıra: tam eşleşme → bütünü karşılayan kural → parçalar (uzun önce) → sondaki kurallar → ' · ' ile ayrılmış bilinen parçalar */
+const LX_RULES = [ // [Türkçe desen, İngilizce şablon (L10N anahtarı '§' + şablon)]
+  [/^\+(\d+) CAN$/, '+$1 HP'], [/^RAUNT (\d+) ?\/ ?(\d+)$/, 'ROUND $1/$2'], [/^» HIZ ×(.+)$/, '» SPEED ×$1'], [/^✦ GÜÇ ×(.+)$/, '✦ POWER ×$1'], [/^1 isabet$/, '1 hit'], [/^(\d+) isabet$/, '$1 hits'],
+  [/^SPREY: (\d+) SN SONRA$/, 'SPRAY: IN $1 S'], [/^İLK (\d+) ÖLDÜRME KAZANIR$/, 'FIRST TO $1 KILLS WINS'], [/^İLK (\d+) ÖLDÜRME$/, 'FIRST TO $1 KILLS'], [/^(\d+) ÖLDÜRMEYE ULAŞTI$/, 'REACHED $1 KILLS'],
+  [/^(\d+) OY$/, '$1 VOTES'], [/^(👁 )?1 İZLEYİCİ$/, '$11 SPECTATOR'], [/^(👁 )?(\d+) İZLEYİCİ$/, '$1$2 SPECTATORS'], [/^HEDEF (\d+)$/, 'TARGET $1'], [/^(\d+) oyuncu$/, '$1 players'], [/^(\d+) kişi$/, '$1 people'],
+  [/^(\d+) gün kaldı$/, '$1 days left'], [/^TÜMÜNÜ AL \((\d+)\)$/, 'CLAIM ALL ($1)'], [/^YERLEŞTİRME (\d)\/(\d)$/, 'PLACEMENT $1/$2'], [/^LİSTE \((\d+)\)$/, 'LIST ($1)'], [/^(\d+) şikayet$/, '$1 reports'], [/^(\d+) \/ (\d+) ÜYE$/, '$1 / $2 MEMBERS'],
+  [/^\[(\w+)\] klanından çıkarıldın$/, 'You were removed from the clan [$1]'], [/^\[(\w+)\] klanı dağıtıldı$/, 'The clan [$1] was disbanded'], [/^\[(\w+)\] klanına kabul edildin!$/, 'You were accepted into the clan [$1]!'],
+  [/^(.+) seni \[(\w+)\] klanına davet etti — PROFİL → KLAN$/, '$1 invited you to the clan [$2] — PROFILE → CLAN'], [/^\[(\w+)\] etiketi alınmış$/, 'The tag [$1] is taken'], [/^\[(\w+)\] diye bir klan yok$/, 'There is no clan [$1]'], [/^Klan dolu \((.+)\)$/, 'The clan is full ($1)'],
+  [/^\[(\w+)\] klanına katılma isteği gönderildi$/, 'Join request sent to [$1]'], [/^\[(\w+)\] klanına katıldın!$/, 'You joined the clan [$1]!'], [/^\[(\w+)\] klanından ayrıldın$/, 'You left the clan [$1]'], [/^(.+) klana davet edildi$/, '$1 was invited to the clan'], [/^(.+) zaten klanda$/, '$1 is already in the clan']
+];
+const LX_TAIL = [[/(\d+) sn\b/g, '$1 s'], [/ öldü$/, ' died'], [/^(.+) KAZANDI$/, '$1 WINS'], [/(\d+) hasar\b/g, '$1 dmg'], [/\/sn\b/g, '/s'], [/(\d+) mermi$/, '$1 rounds'], [/TEK ATAR/g, 'ONE-SHOT']];
+const LX = { l: '', U: null };
+function lxOne(D, k) { // sözlük anahtarı (boşluklar korunur); büyük harfli otomatik kopyalar küçük harflisinden türetilir
+  const t = k.trim(), v = D[t]; if (v !== undefined) return k.match(/^\s*/)[0] + v + k.match(/\s*$/)[0];
+  if (LX.l !== LANG) { LX.l = LANG; LX.U = {}; for (const q in D) if (q.length < 26) { const u = q.toLocaleUpperCase('tr-TR'); if (u !== q && !(u in D)) LX.U[u] = D[q].toLocaleUpperCase(langLoc()); } }
+  const u = LX.U[t]; return u !== undefined ? k.match(/^\s*/)[0] + u + k.match(/\s*$/)[0] : undefined;
+}
+const lxTpl = (D, t) => D['§' + t.trim()] !== undefined ? t.match(/^\s*/)[0] + D['§' + t.trim()] : t;
+function tlX(s) {
+  if (s === undefined || s === null) return s;
+  s = String(s); const D = L10N[LANG]; if (!s || !D) return tlEN(s);
+  const c = _EN_CACHE.get(s); if (c !== undefined) return c;
+  let r = s in EN_EXACT || D[s] !== undefined ? lxOne(D, s) : undefined;
+  if (r === undefined && s in EN_EXACT) r = EN_EXACT[s];
+  if (r === undefined) for (const [re, to] of LX_RULES) if (re.test(s)) { r = s.replace(re, lxTpl(D, to)); break; }
+  if (r === undefined) {
+    if (!_EN_RE) tlEN(' ');
+    r = s.replace(_EN_RE, m => { const v = lxOne(D, m); return v === undefined ? EN_FRAG[m] : v; });
+    for (const [re, to] of LX_TAIL) r = r.replace(re, lxTpl(D, to));
+    if (r.includes(' · ')) r = r.split(' · ').map(x => { const v = x.trim() in EN_EXACT ? lxOne(D, x) : undefined; return v === undefined ? x : v; }).join(' · ');
+  }
+  if (_EN_CACHE.size > 3000) _EN_CACHE.clear();
+  _EN_CACHE.set(s, r); return r;
+}
 function tlEN(s) {
   if (s === undefined || s === null) return s;
   s = String(s); if (!s) return s;
@@ -220,17 +266,16 @@ function tlEN(s) {
   _EN_CACHE.set(s, r); return r;
 }
 /* DOM: metin düğümlerini ve placeholder'ları çevir (orijinal saklanır, Türkçeye dönünce geri yüklenir) */
-const _I18N_ORIG = new WeakMap();
+const _I18N_ORIG = new WeakMap(), _I18N_LAST = new WeakMap(); // özgün metin · en son yazılan çeviri (dil değişince eskisi özgün sanılmasın)
 let _i18nBusy = false;
 function i18nNode(n) {
   if (n.nodeType === 3) {
     const p = n.parentNode; if (!p || p.closest && p.closest('[data-noi18n],script,style')) return;
-    const t = n.data; if (!/[A-Za-zÇĞİÖŞÜçğıöşü]/.test(t)) return;
-    const tr = x => x.match(/^\s*/)[0] + tlEN(x.trim()) + x.match(/\s*$/)[0];
-    let o = _I18N_ORIG.get(n);
-    if (o === undefined || (t !== o && t !== tr(o))) { o = t; _I18N_ORIG.set(n, o); }
+    const t = n.data; let o = _I18N_ORIG.get(n); if (o === undefined && !/[A-Za-zÇĞİÖŞÜçğıöşü]/.test(t)) return;
+    const tr = x => x.match(/^\s*/)[0] + tl(x.trim()) + x.match(/\s*$/)[0];
+    if (o === undefined || (t !== o && t !== _I18N_LAST.get(n) && t !== tr(o))) { o = t; _I18N_ORIG.set(n, o); }
     const want = LANG === 'tr' ? o : tr(o);
-    if (n.data !== want) n.data = want;
+    _I18N_LAST.set(n, want); if (n.data !== want) n.data = want;
   } else if (n.nodeType === 1) {
     if (n.closest && n.closest('[data-noi18n]')) return;
     if (n.placeholder !== undefined && n.getAttribute && n.getAttribute('placeholder')) {
@@ -246,10 +291,12 @@ function applyLang() {
   _i18nBusy = false;
   document.documentElement.lang = LANG;
   const he = document.getElementById('helpEN'), ht = document.getElementById('helpTR');
-  if (he && ht) { he.classList.toggle('hidden', LANG !== 'en'); ht.classList.toggle('hidden', LANG === 'en'); }
+  const hx = document.getElementById('helpX'), H = L10N_HELP[LANG];
+  if (hx) { if (hx.dataset.l !== LANG) { hx.dataset.l = LANG; hx.innerHTML = H || ''; } hx.classList.toggle('hidden', !H); }
+  if (he && ht) { he.classList.toggle('hidden', LANG === 'tr' || !!H); ht.classList.toggle('hidden', LANG !== 'tr'); }
 }
 function setLang(l) {
-  LANG = l === 'en' ? 'en' : 'tr'; _EN_CACHE.clear();
+  LANG = LANGS.some(x => x[0] === l) ? l : 'en'; _EN_CACHE.clear();
   try { localStorage.setItem('spk_lang', LANG); } catch (e) { }
   applyLang();
 }

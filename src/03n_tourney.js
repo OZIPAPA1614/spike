@@ -114,7 +114,7 @@ function tnPlay() {
       else roster.push({ id: 'b' + (++bn), name: h.n, team, agent: ag, bot: true, cos: cosRandomBot() }); // bot ya da ayrılanın yerine bot
     }
   });
-  const cfg = { mode: 'kb', tn: 1, tw: tnNextSlot(t.n, i) ? 2 : 3, teamSize: t.ts, fill: true, diff: C.diff, map: tnMap(C.map), ff: C.ff !== false, tni: [tnStage(t, m.r), tnName(t, m.a), tnName(t, m.b)] };
+  const cfg = { mode: 'kb', tn: 1, tw: tnNextSlot(t.n, i) ? 2 : 3, teamSize: t.ts, fill: true, diff: C.diff, map: tnMap(C.map), ff: C.ff !== false, ev: C.ev ? 1 : 0, tni: [tnStage(t, m.r), tnName(t, m.a), tnName(t, m.b)] };
   t.ph = 'play'; t.at = 0; TN.ov = 0;
   broadcastLobby(); // göçte yeni host hangi maçta olduğumuzu bilsin
   for (const id in NET.conns) NET.conns[id]._last = performance.now() + 20000;
