@@ -99,8 +99,8 @@ function gvArrow(me, m, col) {
 /* hikâyenin sonu: sonuç paneli (sinematiğin 3. sahnesinin üstünde, 08zb) */
 function gvEndUi(r) {
   UI.gvOpen = true; unlockPointer(); const d = r.n - 1, rk = d === 0 ? L2('ORİJİNAL', 'ORIGINAL') : d <= 3 ? L2('SAĞLAM KOPYA', 'SOLID COPY') : L2('YIPRANMIŞ KOPYA', 'WORN-OUT COPY');
-  $('gvT').textContent = L2('HİKÂYE 1 TAMAMLANDI', 'STORY 1 COMPLETE'); $('gvS').textContent = L2('Başhekim yenildi, NOVA istasyonu kapandı, herkes Dünya’ya, evine döndü.', 'The Chief is defeated, NOVA station is closed, and everyone is back home on Earth.');
-  const row = (a, b) => '<div><span>' + esc(a) + '</span><b>' + esc(b) + '</b></div>'; $('gvR').innerHTML = row(L2('SÜRE', 'TIME'), fmtTime(r.s) + (r.nb ? ' ★' : '')) + row(L2('EN İYİ SÜRE', 'BEST TIME'), fmtTime(r.b)) + row(L2('UYANAN KOPYAN', 'COPIES OF YOU USED'), String(r.n)) + row(L2('İNDİRİLEN KOPYA', 'COPIES TAKEN DOWN'), String(r.k)) + row(L2('DERECEN', 'YOUR GRADE'), rk) + (r.nt ? '<p>' + esc(tl('YENİ UNVAN AÇILDI: ') + tl('Son Kopya')) + '</p>' : '');
+  $('gvT').textContent = L2('HİKÂYE 1 TAMAMLANDI', 'STORY 1 COMPLETE'); $('gvS').textContent = L2('Cerrah yenildi, NOVA istasyonu kapandı, herkes Dünya’ya, evine döndü.', 'The Surgeon is defeated, NOVA station is closed, and everyone is back home on Earth.');
+  const row = (a, b) => '<div><span>' + esc(a) + '</span><b>' + esc(b) + '</b></div>'; $('gvR').innerHTML = row(L2('SÜRE', 'TIME'), fmtTime(r.s) + (r.nb ? ' ★' : '')) + row(L2('EN İYİ SÜRE', 'BEST TIME'), fmtTime(r.b)) + row(L2('UYANAN KOPYAN', 'COPIES OF YOU USED'), String(r.n)) + row(L2('İNDİRİLEN KOPYA', 'COPIES TAKEN DOWN'), String(r.k)) + row(L2('NOTUN', 'YOUR GRADE'), rk) + (r.nt ? '<p>' + esc(tl('YENİ UNVAN AÇILDI: ') + tl('Son Kopya')) + '</p>' : '');
   $('gvBack').textContent = L2('İSTASYONA DÖN', 'BACK TO THE STATION'); $('gvAgain').textContent = L2('TEKRAR OYNA', 'PLAY AGAIN'); $('gvOv').classList.remove('hidden'); AU.play('win');
 }
 function gvClose(go) { UI.gvOpen = false; $('gvOv').classList.add('hidden'); fnStop(); uiShow('scr-menu'); if (go === 'st') stGate(); else if (go === 'again') gvStart(); }
@@ -111,7 +111,7 @@ function stInit() {
 }
 Object.assign(EN_EXACT, {
   'GÖREV': 'MISSION', 'Son Kopya': 'The Last Copy', 'Gizemli kapının ardındaki görevi bitir': 'Finish the mission behind the mysterious door', 'YAŞAM KANADI': 'LIVING QUARTERS', 'ANA SALON': 'MAIN HALL', 'KAFETERYA': 'CAFETERIA', 'YATAKHANE': 'DORMITORY', 'SPOR SALONU': 'GYM', 'GİZEMLİ KAPI': 'MYSTERIOUS DOOR',
-  'KAHVE AL': 'GET COFFEE', 'OTOMAT': 'VENDING MACHINE', 'DUYURU PANOSU': 'NOTICE BOARD', 'UZAN': 'LIE DOWN', 'KALK': 'GET UP', 'DUR': 'STOP', 'GÜNLÜK': 'DIARY', 'KUM TORBASI': 'PUNCHING BAG', 'KOŞU BANDI': 'TREADMILL', 'DOLAP NOTU': 'LOCKER NOTE', 'KONUŞ': 'TALK', 'KAYDI DİNLE': 'PLAY THE RECORDING', 'ATLA': 'SKIP', 'Başhekim': 'The Chief', 'İstasyon sessiz. Herkes Dünya’ya döndü': 'The station is silent. Everyone went back to Earth', 'GÜNÜN MENÜSÜ': "TODAY'S MENU", 'Uzay çorbası': 'Space soup', 'Yıldız makarna': 'Star pasta', 'Ay keki': 'Moon cake', 'Kahve (sınırsız)': 'Coffee (unlimited)',
+  'KAHVE AL': 'GET COFFEE', 'OTOMAT': 'VENDING MACHINE', 'DUYURU PANOSU': 'NOTICE BOARD', 'UZAN': 'LIE DOWN', 'KALK': 'GET UP', 'DUR': 'STOP', 'GÜNLÜK': 'DIARY', 'KUM TORBASI': 'PUNCHING BAG', 'KOŞU BANDI': 'TREADMILL', 'DOLAP NOTU': 'LOCKER NOTE', 'KONUŞ': 'TALK', 'KAYDI DİNLE': 'PLAY THE RECORDING', 'ATLA': 'SKIP', 'Cerrah': 'The Surgeon', 'İstasyon sessiz. Herkes Dünya’ya döndü': 'The station is silent. Everyone went back to Earth', 'GÜNÜN MENÜSÜ': "TODAY'S MENU", 'Uzay çorbası': 'Space soup', 'Yıldız makarna': 'Star pasta', 'Ay keki': 'Moon cake', 'Kahve (sınırsız)': 'Coffee (unlimited)',
   'GÖREVİ KABUL ET': 'ACCEPT THE MISSION', 'GERİ DÖN': 'GO BACK', 'KAPAT': 'CLOSE'
 });
 try { _EN_RE = null; _EN_CACHE.clear(); } catch (e) { }

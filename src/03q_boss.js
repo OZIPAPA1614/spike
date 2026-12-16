@@ -1,5 +1,5 @@
 /* =====================================================================
-   03q · FİNAL PATRONU: BAŞHEKİM (GÖREV'in 4. evresi, 03p gvStage(4) → bsStart) — hastalarını (kopyaları) bırakmayan hastane makinesi
+   03q · FİNAL PATRONU: CERRAH (GÖREV'in 4. evresi, 03p gvStage(4) → bsStart) — hastalarını (kopyaları) bırakmayan hastane makinesi
    · S.gv.boss: { x, y, h yükseklik, a yön, hp, max, ph 1–3, st 'in' | 'f' | 'stun' | 'die', op çekirdek açık (sn), cd sıradaki saldırı,
      at sürmekte olan saldırı, hz yerdeki tehlikeler, cx, cy, R arena }. Vuruş 03'teki bulletHits'ten (bsHit): çekirdek açıkken ×2,
      kapalıyken ×0.55 (zırh). Canı üçte bir azalınca evre değişir: sersemler, oyuncuya can + mermi gelir, saldırıları hızlanır.
@@ -7,7 +7,7 @@
      'sok' yerde büyüyen halka (üstünden zıplanır) · 'kopya' (2. evreden sonra) iki kopya uyandırır · yakına gelene neşter.
    ===================================================================== */
 const BS_R = 54, BS_TOP = 245, BS_HP = { kolay: 4200, normal: 6500, zor: 9000 }, BS_DMG = { kolay: 0.7, normal: 1, zor: 1.3 };
-const BS_N = ['BAŞHEKİM', 'THE CHIEF'];
+const BS_N = ['CERRAH', 'THE SURGEON'];
 const BS_SAY = {
   gate: ['Geçit kapandı! Onu kapatan tek kişi var… Arkana bak.', 'The gate is closed! Only one person can do that… Look behind you.'],
   in: ['Hastalarım beni bırakamaz. Hiçbiriniz taburcu değilsiniz.', 'My patients do not leave me. None of you are discharged.'],

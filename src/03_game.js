@@ -497,7 +497,7 @@ function bulletHits(ox, oy, ux, uy, d0, d1, team, att, wid, w, rw, tp, eh, ff, k
     const d = rayCircle(ox, oy, ux, uy, n.x, n.y, PR + 6);
     if (d !== null && d >= d0 && d < d1) cands.push({ d, npc: n });
   }
-  if (S.gv && S.gv.boss && att && !att.isBot) { const d = rayCircle(ox, oy, ux, uy, S.gv.boss.x, S.gv.boss.y, BS_R); if (d !== null && d >= d0 && d < d1) cands.push({ d, boss: 1 }); } // BAŞHEKİM (03q)
+  if (S.gv && S.gv.boss && att && !att.isBot) { const d = rayCircle(ox, oy, ux, uy, S.gv.boss.x, S.gv.boss.y, BS_R); if (d !== null && d >= d0 && d < d1) cands.push({ d, boss: 1 }); } // CERRAH (03q)
   if (!cands.length) return null;
   cands.sort((A, B) => A.d - B.d);
   let pierced = 0;

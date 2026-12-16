@@ -1,5 +1,5 @@
 /* =====================================================================
-   08zb · HİKÂYE 1'İN SONU (sinematik, 3B): BAŞHEKİM yenilip geçitten geçilince (03p gvFinish → fnStart)
+   08zb · HİKÂYE 1'İN SONU (sinematik, 3B): CERRAH yenilip geçitten geçilince (03p gvFinish → fnStart)
    · Sahneler FN_SC: 0 boş salonda ilk ajan ışıkları kapatır · 1 uzaydan istasyon kararır, hastaların kapsülleri Dünya'ya gider ·
      2 şafakta paraşütle iniş, herkes evinde · 3 "SON" yazısı + sonuç paneli (#gvOv). Ekran #scr-fin (ATLA düğmesi; ESC / BOŞLUK / kol ✕).
    · Maç kapanmıştır (S yok); 08_ui frame menü arka planı yerine fnFrame'i çizer. Salon 07s'nin, istasyon dışı rsHull meshlerini kullanır.

@@ -1,5 +1,5 @@
 /* =====================================================================
-   07x · BAŞHEKİM (çizim): yüzen hastane makinesi — beyaz zırhlı önlük, açılan göğüs + çekirdek, cerrah başı ve lambası, dört kol,
+   07x · CERRAH (çizim): yüzen hastane makinesi — beyaz zırhlı önlük, açılan göğüs + çekirdek, cerrah başı ve lambası, dört kol,
         sırtında iki kopya tüpü; yerdeki tehlikeler ve ışın. Mantık 03q.
    ===================================================================== */
 function bsMesh() {

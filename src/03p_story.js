@@ -1,12 +1,12 @@
 /* =====================================================================
    03p · GİZEMLİ KAPI: istasyondaki karanlık oda, siyah kapşonlu adam ve GÖREV (mode 'gv') — yalnızca tek oyunculu
-        (final patronu BAŞHEKİM 03q, hikâyenin sonu 08zb)
+        (final patronu CERRAH 03q, hikâyenin sonu 08zb)
    · İSTASYON (ST): koridorun sonundaki kapı yalnızca tek oyunculu odada açılır (çok oyunculuda: "Yalnız gel."). İçeri girince kapı
      kapanır, ışık söner (evre 'in'), adam yürüyerek gelir ama karanlıkta görünmez; hikâyeyi anlatır ('say', alt yazılar SUB), bir an
      tüpler yanar (ST.lit), sonunda GÖREV sorulur ('ask', #stAsk): kabul → ışınlanma ('tp') → gvStart · hayır → kapı açılır.
      Yaşam kanadının küçük etkileşimleri de burada: kahve, otomat, notlar, yatak, kum torbası, koşu bandı (stUse).
    · GÖREV (S.gv): UZAY ÜSSÜ haritası, gece. 0 jeneratör → 1 üç hafıza çekirdeği → 2 makineye patlayıcı → 3 süre bitmeden geçide kaç →
-     4 BAŞHEKİM (03q) → 5 adamın yüzü → 6 geçitten geç → hikâyenin sonu (08zb) → #gvOv. Hikâye bitince istasyon sessizdir (gvDone): tek oyunculu odada
+     4 CERRAH (03q) → 5 adamın yüzü → 6 geçitten geç → hikâyenin sonu (08zb) → #gvOv. Hikâye bitince istasyon sessizdir (gvDone): tek oyunculu odada
      botlar yok, makineler kapalı, karanlık oda aydınlık ve tüpler boş; cüppe hikâyeyi baştan anlatır. Rakipler oyuncunun kopyalarıdır (aynı ad + numara, aynı görünüm). Ölünce yeni kopya uyanır.
      Kendi adımı var (gvTick); raunt / ekonomi / XP / taş yok. Bitirince 'sonkopya' unvanı (02l), kayıt spk_gv {k hikâye, n, b sn, d}.
    · Metinler [tr, en] çiftleri; fr / es / ru / zh sözlüklerden (L2).
@@ -46,7 +46,7 @@ const ST_ALONE = ['Kapının ardından bir ses: “Yalnız gel.”', 'A voice be
 const ST_NOTES = [
   [['DUYURU PANOSU', 'NOTICE BOARD'], ['Yemek saati 12:00. Lütfen tek tabak alın.\n\nMutfaktan not: Dün akşam aynı kişi yedi kez sıraya girdi. Yedisinde de kendini ilk kez gelmiş gibi tanıttı.\n\nKoridorun sonundaki kapıyı temizlikçiye sormayın. O kapı planlarda yok.', 'Lunch is at 12:00. One plate per person, please.\n\nNote from the kitchen: last night the same person joined the queue seven times. All seven times he introduced himself as if it were the first.\n\nDo not ask the cleaner about the door at the end of the corridor. It is not on the plans.']],
   [['GÜNLÜK', 'DIARY'], ['41. gün: Uyuyamıyorum. Duvarın öbür tarafından ayak sesi geliyor.\n\n42. gün: Kapı yalnızca koridorda tek başıma kaldığımda aralanıyor.\n\n43. gün: İçeride biri var. Kapşonlu. Yüzünü göremedim ama sesi… sesi benim sesim.', 'Day 41: I cannot sleep. There are footsteps on the other side of the wall.\n\nDay 42: The door only opens a crack when I am alone in the corridor.\n\nDay 43: Someone is in there. He wears a hood. I could not see his face, but his voice… his voice is mine.']],
-  [['DOLAP NOTU', 'LOCKER NOTE'], ['Bu dolap sana ait. Şifren doğum günün.\n\nİçindeki forma kanlı. Üstünde senin adın ve bir numara yazıyor: 12.\n\nBu istasyona daha bugün geldiğini sanıyordun.', 'This locker is yours. The code is your birthday.\n\nThe jersey inside is stained. It has your name on it and a number: 12.\n\nYou thought you had arrived at this station today.']]
+  [['DOLAP NOTU', 'LOCKER NOTE'], ['Bu dolap sana ait. Şifren doğum günün.\n\nİçindeki forma yırtık. Üstünde senin adın ve bir numara yazıyor: 12.\n\nBu istasyona daha bugün geldiğini sanıyordun.', 'This locker is yours. The code is your birthday.\n\nThe jersey inside is torn. It has your name on it and a number: 12.\n\nYou thought you had arrived at this station today.']]
 ];
 const ST_COFFEE = [['Kahve aldın. Bir süre daha hızlı yürürsün.', 'You got a coffee. You walk faster for a while.'], ['İkinci bardak. Kalbin de hızlandı.', 'Second cup. Your heart is faster too.'], ['Bardağın altında bir yazı var: “Uyanık kal.”', 'There is something written under the cup: “Stay awake.”']];
 const ST_VEND = [['Otomattan çikolata düştü.', 'A chocolate bar fell out of the machine.'], ['Otomat paranı yuttu.', 'The machine swallowed your money.'], ['İki tane birden düştü. Bugün şanslısın.', 'Two fell out at once. Lucky day.'], ['Son kullanma tarihi: kırk yıl önce.', 'Best before: forty years ago.']];
@@ -72,8 +72,8 @@ const GV_SAY = {
 };
 const GV_END = [
   ['Bitti. Yaklaş, artık yüzümü görebilirsin.', 'It is over. Come closer, you may see my face now.'],
-  ['Evet. Senin yüzün. Ben ilk ajanım. Başhekim’in bırakamadığı ilk hasta.', 'Yes. Your face. I am the first agent. The first patient the Chief could not let go.', 1],
-  ['Sen de son kopyasın, {0}. Makine yok, Başhekim yok. İstasyondaki herkes taburcu.', 'And you are the last copy, {0}. No machine, no Chief. Everyone on the station is discharged.', 1],
+  ['Evet. Senin yüzün. Ben ilk ajanım. Cerrah’ın bırakamadığı ilk hasta.', 'Yes. Your face. I am the first agent. The first patient the Surgeon could not let go.', 1],
+  ['Sen de son kopyasın, {0}. Makine yok, Cerrah yok. İstasyondaki herkes taburcu.', 'And you are the last copy, {0}. No machine, no Surgeon. Everyone on the station is discharged.', 1],
   ['Geçitten geç. Hepsini evine, Dünya’ya götür. Işıkları ben kapatırım.', 'Walk through the gate. Take them all home, to Earth. I will turn off the lights.', 1]
 ];
 const GV_OBJ = [
@@ -81,7 +81,7 @@ const GV_OBJ = [
   [['HAFIZA ÇEKİRDEKLERİ', 'MEMORY CORES'], ['Üç çekirdeği topla: yanına git, {0} tuşunu basılı tut. Kopyalar onları koruyor.', 'Collect the three cores: go to one and hold {0}. Copies are guarding them.']],
   [['MAKİNEYİ PATLAT', 'BLOW UP THE MACHINE'], ['Kopya makinesine git, patlayıcıyı kur: {0} tuşunu basılı tut.', 'Go to the copy machine and set the charge: hold {0}.']],
   [['GEÇİDE KAÇ', 'RUN TO THE GATE'], ['Patlamadan önce ilk uyandığın yere dön.', 'Get back to where you first woke up before it explodes.']],
-  [['BAŞHEKİM’İ YEN', 'DEFEAT THE CHIEF'], ['Göğsündeki çekirdek açılınca ona ateş et. Yerdeki halkalardan kaç, şok dalgasının üstünden zıpla.', 'When the core in his chest opens, shoot it. Stay out of the circles, jump over the shock wave.']],
+  [['CERRAH’I YEN', 'DEFEAT THE SURGEON'], ['Göğsündeki çekirdek açılınca ona ateş et. Yerdeki halkalardan kaç, şok dalgasının üstünden zıpla.', 'When the core in his chest opens, shoot it. Stay out of the circles, jump over the shock wave.']],
   [['ADAMI DİNLE', 'LISTEN TO THE MAN'], ['O burada.', 'He is here.']],
   [['GEÇİTTEN GEÇ', 'WALK THROUGH THE GATE'], ['Işığa yürü.', 'Walk into the light.']]
 ];
