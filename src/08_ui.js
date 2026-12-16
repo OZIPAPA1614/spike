@@ -751,7 +751,7 @@ function togglePause(force, noRelock) {
   if (open) unlockPointer(); else if (was && !noRelock && G.running) lockPointer();
   MOUSE.down = false;
   if (G.mode === 'sp') G.paused = open;
-  if (open) { uiFFBtn(); tuPauseUi(); pmRefresh(true); camBtnLabel(); commPauseBtn(); ytPauseUi(); RK.qArm = -1e9; rkPauseUi(); } // maç kuralları bölümü (08h) · KAMERA, TELSİZ / EMOTE düğmeleri (08i) · dereceli çıkış uyarısı (08n)
+  if (open) { uiFFBtn(); evPauseUi(); tuPauseUi(); pmRefresh(true); camBtnLabel(); commPauseBtn(); ytPauseUi(); RK.qArm = -1e9; rkPauseUi(); } // maç kuralları bölümü (08h) · KAMERA, TELSİZ / EMOTE düğmeleri (08i) · dereceli çıkış uyarısı (08n)
   $('pauseNote').textContent = G.mode === 'sp' ? 'Oyun duraklatıldı.' : 'Çok oyunculu modda maç arkada devam ediyor!';
   UI.overlay = UI.pauseOpen || UI.buyOpen || !!UI.setOpen || !!UI.tuOpen;
   syncCursor();

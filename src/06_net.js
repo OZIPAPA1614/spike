@@ -361,7 +361,7 @@ function snapP(p) {
 }
 function makeSnapshot() {
   return {
-    tm: r2(S.time), ph: S.phase, pt: r2(S.phaseT), rd: S.round, ff: ffOn() ? 1 : 0, sc: S.score, sw: S.swapped ? 1 : 0, mw: S.matchWinner, res: S.lastResult,
+    tm: r2(S.time), ph: S.phase, pt: r2(S.phaseT), rd: S.round, ff: ffOn() ? 1 : 0, td: S.cfg.tod | 0, sc: S.score, sw: S.swapped ? 1 : 0, mw: S.matchWinner, res: S.lastResult,
     pl: S.players.map(snapP),
     pj: S.proj.map(pr => { const o = { id: pr.id, type: pr.type, x: r1(pr.x), y: r1(pr.y), vx: r1(pr.vx), vy: r1(pr.vy), team: pr.team, r: pr.r, trav: r1(pr.trav), maxD: r1(pr.maxD), gh: pr.ghost ? 1 : 0 };
       if (pr.type === 'nade') { o.k = pr.data.k; o.fz = pr.data.fz; o.h0 = pr.data.h0; o.fu = r2(pr.life); o.ow = pr.owner; } return o; }), // bomba: tür, düşme mesafesi, fünye (03j)
@@ -615,6 +615,7 @@ function clientApplySnap(d) {
     if (s.pk && PKMAP) { S.pk = Object.assign(S.pk || {}, { bk: s.pk.bk || [], fin: s.pk.fin || {}, winner: s.pk.w, champ: s.pk.c, t0: s.pk.t0 }); pkBroken.fill(0); (s.pk.bk || []).forEach((h, n) => { if (h <= 0 && PKMAP.brk[n] !== undefined) pkBroken[PKMAP.brk[n]] = 1; }); }
   }
   if (S.cfg && s.ff !== undefined) S.cfg.ff = !!s.ff;
+  if (S.cfg && s.td) S.cfg.tod = s.td; // AKŞAM MODU maç içinde değişebilir (07o)
   S.specN = s.sv | 0; // izleyici sayısı (06d)
   if ('pg' in d) NET.pg = s.pg || {}; // gecikmeler (06f)
   S.time = s.tm; S.phase = s.ph; S.phaseT = s.pt; S.round = s.rd; S.score = s.sc; S.swapped = !!s.sw; S.matchWinner = s.mw; S.lastResult = s.res;

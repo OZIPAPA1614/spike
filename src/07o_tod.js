@@ -27,7 +27,19 @@ function evUi() {
   const b = $('spEv'), l = $('lbEv'), c = NET.lobby && NET.lobby.cfg; if (b) { b.textContent = evText(evPref()); b.classList.toggle('on', evPref()); }
   if (l && c) { const t = evText(c.ev) + (NET.mode === 'host' ? '' : ' (oda sahibi değiştirir)'); if (l.dataset.t !== t) { l.dataset.t = t; l.textContent = t; } l.classList.toggle('on', !!c.ev); l.disabled = NET.mode !== 'host'; }
 }
+/* maç içinde: ESC menüsündeki düğme — oda admini (tek oyunculuda sen) gündüz ↔ gece; herkese anlık görüntüyle gider ('td') */
+function evFixed() { return !S || !S.cfg || !!PKMAP || THEME.alwaysNight || trOn() || tuOn() || rkOn(); } // NEON hep gece, parkur / poligon / eğitim hep gündüz, dereceli maçta kural değişmez
+function setEvening(on) {
+  if (evFixed() || G.mode === 'client') return; S.cfg.tod = on ? 2 : 1;
+  if (NET.mode === 'host' && NET.lobby) NET.lobby.cfg.ev = on ? 1 : 0; else try { localStorage.setItem('spk_ev', on ? '1' : '0'); } catch (e) { }
+  emit({ k: 'msg', small: on ? 'AKŞAM OLDU — KAFA LAMBALARI YANDI' : 'GÜNDÜZ OLDU — KAFA LAMBALARI SÖNDÜ' }); evUi(); evPauseUi();
+}
+function evPauseUi() {
+  const b = $('btnEv'); if (!b) return; b.classList.toggle('hidden', evFixed()); if (evFixed()) return;
+  const on = nightOn(), can = G.mode !== 'client'; b.textContent = evText(on) + (can ? '' : ' (oda sahibi değiştirir)'); b.disabled = !can; b.classList.toggle('on', on);
+}
 function evInit() {
+  $('btnEv').onclick = () => setEvening(!nightOn());
   $('spEv').onclick = () => { try { localStorage.setItem('spk_ev', evPref() ? '0' : '1'); } catch (e) { } evUi(); };
   $('lbEv').onclick = () => { if (NET.mode !== 'host' || !NET.lobby) return; NET.lobby.cfg.ev = NET.lobby.cfg.ev ? 0 : 1; broadcastLobby(); uiRenderLobby(); };
   evUi();
@@ -136,6 +148,7 @@ function todBotSees(p, e, d) {
   return (ab < 0.5 && d < 1000) || (ae < 0.6 && d < 2200);
 }
 Object.assign(EN_EXACT, {
+  'AKŞAM OLDU — KAFA LAMBALARI YANDI': 'NIGHT FALLS — HEAD LAMPS ON', 'GÜNDÜZ OLDU — KAFA LAMBALARI SÖNDÜ': 'DAYBREAK — HEAD LAMPS OFF',
   'AKŞAM MODU (KARANLIK): AÇIK': 'EVENING MODE (DARK): ON', 'AKŞAM MODU (KARANLIK): KAPALI': 'EVENING MODE (DARK): OFF', 'AKŞAM MODU': 'EVENING MODE',
   'AKŞAM MODU (KARANLIK): AÇIK (oda sahibi değiştirir)': 'EVENING MODE (DARK): ON (room owner decides)', 'AKŞAM MODU (KARANLIK): KAPALI (oda sahibi değiştirir)': 'EVENING MODE (DARK): OFF (room owner decides)'
 });
