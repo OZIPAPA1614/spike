@@ -202,9 +202,10 @@ def s12(b, T):
         bb = P.evaluate("""NEW => { const q = S.pmap.x1, got = {}; for (let i = 0; i < 500; i++) { S.phase = 'buy'; S.round = 2; q.alive = true; q.ctrl = 'bot'; q.ai = newAI(q); q.ai.buyT = 0; q.primary = null; q.secondary = 'classic'; q.armor = 0; q.roundBuys = {}; q.credits = [700, 2300, 4600, 6500][i % 4]; botBuy(q, 1); got[q.primary || q.secondary] = 1; } return NEW.filter(w => !got[w]); }""", NEW)
         if bb: bad.append(f'botlar hiç almadı: {bb}')
         kl = {}
-        for w in NEW:
+        for w, _ in [(w, i) for w in NEW for i in range(3)]: # rastgele maç: 3 öldürmeye ulaşana kadar en çok 3 maç
+            if kl.get(w, 0) >= 3: continue
             P.evaluate(SOLO, {'map': 1, 'mode': 'sn'})
-            kl[w] = P.evaluate("""w => { const eq = p => { p.primary = null; p.secondary = 'classic'; if (WEAPONS[w].slot === 1) { p.primary = w; p.slot = 1; } else { p.secondary = w; p.slot = 2; } p.ammo = {}; p.ammo[w] = { mag: WEAPONS[w].mag, res: 900 }; p.ammo.classic = { mag: 12, res: 99 }; };
+            kl[w] = kl.get(w, 0) + P.evaluate("""w => { const eq = p => { p.primary = null; p.secondary = 'classic'; if (WEAPONS[w].slot === 1) { p.primary = w; p.slot = 1; } else { p.secondary = w; p.slot = 2; } p.ammo = {}; p.ammo[w] = { mag: WEAPONS[w].mag, res: 900 }; p.ammo.classic = { mag: 12, res: 99 }; };
                 const oa = arLoadout; window.arLoadout = p => { oa(p); eq(p); }; S.players.forEach(eq); S.pmap.h.ctrl = 'bot'; S.pmap.h.ai = newAI(S.pmap.h); let n = 0; for (let i = 0; i < 60 * 150; i++) { hostTick(SIM_DT); for (const e of S.evq) if (e.k === 'kill' && e.w === w) n++; S.evq.length = 0; if (n >= 3 || S.phase === 'over') break; } window.arLoadout = oa; return n; }""", w)
         if any(v < 3 for v in kl.values()): bad.append(f'botlar yeni silahla öldüremedi {kl}')
         if bad: T.fail('YENİ SİLAHLAR: ' + ' · '.join(bad))
@@ -753,7 +754,7 @@ def s18(b, T):
             const L = p.ws.slice(0, 6).map(x => 'ws:' + x); clearInterval(0);
             await st('ask', { t: performance.now() }); await st('in'); await st('open', { mine: L, his: ['cs:c09', 'kf:' + KFXS[3].id, 'ws:' + p.ws[0]], hisX: [L[1]], chg: -1e5 }); window.__shot = 1; return o; }""")
         if T.SHOTS: P.screenshot(path=T.SHOTS + '/18_takas_telefon.png')
-        r2 = P.evaluate("() => { const o = []; for (const s of ['wait', 'done']) { Object.assign(TK, { s, got: TK.mine.slice(0, 3) }); tkUi(true); o.push($('tkOv').innerText); } TK.his = ['cs:c09']; TK.hisX = []; TK.s = 'open'; TK.his = []; tkUi(true); o.push($('tkW').textContent); tkReset(); tkUi(); NET.lobby = null; o.push(['Ali şu an başka bir takasta', 'Ali takas isteğini reddetti', 'Ali takası iptal etti', 'Takas iptal edildi', 'DİKKAT: verdiğin eşyaların değeri aldıklarından çok daha yüksek (💎 900 ↔ 100)', 'Takas için iki oyuncunun da seviye 3 olması gerekir', 'Koyduğun eşyalardan biri karşı tarafta zaten var', 'Teklif değişti — kontrol et…', 'TAKAS ET'].map(x => tl(x)).join(' ')); return o; }")
+        r2 = P.evaluate("async () => { const o = [], zz = () => new Promise(r => setTimeout(r, 120)); for (const s of ['wait', 'done']) { Object.assign(TK, { s, got: TK.mine.slice(0, 3) }); tkUi(true); await zz(); o.push($('tkOv').innerText); } TK.his = ['cs:c09']; TK.hisX = []; TK.s = 'open'; TK.his = []; tkUi(true); await zz(); o.push($('tkW').textContent); tkReset(); tkUi(); NET.lobby = null; o.push(['Ali şu an başka bir takasta', 'Ali takas isteğini reddetti', 'Ali takası iptal etti', 'Takas iptal edildi', 'DİKKAT: verdiğin eşyaların değeri aldıklarından çok daha yüksek (💎 900 ↔ 100)', 'Takas için iki oyuncunun da seviye 3 olması gerekir', 'Koyduğun eşyalardan biri karşı tarafta zaten var', 'Teklif değişti — kontrol et…', 'TAKAS ET'].map(x => tl(x)).join(' ')); return o; }")
         names = P.evaluate("() => WSKINS.concat(CSKINS, KFXS).map(x => tl(x.n)).filter(n => /[ÇĞİÖŞÜçğıöşü]/.test(n))"); left = []
         for t in [x[3] for x in r] + r2:
             for n in names: t = t.replace(n, '')

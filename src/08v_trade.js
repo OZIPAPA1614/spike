@@ -52,7 +52,7 @@ function tkUiInit() {
   setInterval(() => { if (TK.s === 'open') tkUi(); }, 300);
 }
 Object.assign(EN_EXACT, {
-  'TAKAS ET': 'TRADE', 'SENİN TEKLİFİN': 'YOUR OFFER', 'ONUN TEKLİFİ': 'THEIR OFFER', 'EFEKT': 'EFFECT', '✓ ONAYLADI': '✓ CONFIRMED', 'ONAYLA': 'CONFIRM', 'ONAYLANDI — KARŞI TARAF BEKLENİYOR': 'CONFIRMED — WAITING FOR THEM', 'REDDET': 'DECLINE', 'KABUL ET': 'ACCEPT', 'VAZGEÇ': 'CANCEL',
+  'TAKAS ET': 'TRADE', 'TAKAS ·': 'TRADE ·', 'SİLAH': 'WEAPON', 'KARAKTER': 'CHARACTER', 'SENİN TEKLİFİN': 'YOUR OFFER', 'ONUN TEKLİFİ': 'THEIR OFFER', 'EFEKT': 'EFFECT', '✓ ONAYLADI': '✓ CONFIRMED', 'ONAYLA': 'CONFIRM', 'ONAYLANDI — KARŞI TARAF BEKLENİYOR': 'CONFIRMED — WAITING FOR THEM', 'REDDET': 'DECLINE', 'KABUL ET': 'ACCEPT', 'VAZGEÇ': 'CANCEL',
   'Takas isteği gönderildi — yanıt bekleniyor…': 'Trade request sent — waiting for an answer…', 'Seninle eşya takas etmek istiyor': 'Wants to trade items with you',
   'Eşyalarına dokunarak ekle ya da çıkar · iki taraf da onaylayınca takas yapılır': 'Tap your items to add or remove them · the trade happens when both sides confirm', 'Takas tamamlanıyor…': 'Completing the trade…', 'TAKAS TAMAM — aldığın eşyalar:': 'TRADE COMPLETE — you received:',
   'Bu türde takas edilebilecek eşyan yok (Battle Pass eşyaları takas edilemez)': 'You have no tradable items of this type (Battle Pass items cannot be traded)',
