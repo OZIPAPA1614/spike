@@ -347,7 +347,7 @@ function progMatchEnd(o) {
 }
 /* maç içi: öldürünce bazı başarımlar hemen açılır (yalnızca kayıt tutulan modlarda; izleyici değil) */
 function progLiveKill(ev) {
-  if (!S || !S.cfg || !G.running || !PG_MODES.includes(modeOf(S.cfg.mode)) || !S.pmap[G.myId] || !SHOP.prof) return;
+  if (!S || !S.cfg || !G.running || !PG_MODES.includes(modeOf(S.cfg.mode)) || S.cfg.tn || !S.pmap[G.myId] || !SHOP.prof) return;
   const L = PROG.live;
   if (L.s !== S) { PROG.live = { s: S, k: 0, hk: 0, sw: 0, wb: 0, op: 0, ks: 0, bs: 0 }; return progLiveKill(ev); }
   if (ev.v === G.myId) { L.ks = 0; return; }

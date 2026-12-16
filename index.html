@@ -687,6 +687,36 @@ body.touch .slot .sfdot{padding:4px 13px 7px}
 #trRes .trst b{color:var(--white)}
 #trRes .row-btn{margin-top:8px}
 @media (max-height:500px){#trOv .panel{padding:12px 16px} #trOv h2{font-size:18px;margin-bottom:0} #trOv .frh{margin-top:8px} #trOv .trgrid{grid-template-columns:repeat(4,1fr)} #trRes .trres{padding:6px 10px} #trRes .trres .big{font-size:28px} #trRes .row-btn{margin-top:4px} #trRes .row-btn button{padding:8px}}
+/* TAKAS (08v) */
+#tkOv{z-index:46} #tkOv .panel{width:min(760px,96vw);max-height:96vh;overflow:auto} #tkOv h2{overflow-wrap:anywhere}
+.tkr{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:10px 0} .tkbox{background:rgba(255,255,255,.03);padding:8px;border-left:3px solid var(--ally)} #tkHe{border-left-color:var(--gold)} .tkbox.ok{background:rgba(62,241,122,.12)}
+.tkbox h4{font-size:11px;letter-spacing:.14em;margin:0 0 6px;display:flex;justify-content:space-between;gap:8px} .tkbox h4 i{font-style:normal;color:var(--gold)}
+.tkg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px} .tkbox .tkg{min-height:132px;align-content:start} #tkInv{grid-template-columns:repeat(6,1fr);max-height:30vh;overflow:auto;margin-top:8px;min-height:64px;align-content:start}
+.tki{position:relative;padding:4px 4px 5px;background:rgba(255,255,255,.05);border:1px solid transparent;border-bottom:3px solid var(--rc,#888);font-size:10px;line-height:1.2;letter-spacing:0;min-width:0;width:100%;margin:0;color:var(--white)} .tki canvas{width:100%;display:block;aspect-ratio:120/56} .tki b{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tki.on{border-color:var(--gold)} .tki.x::after{content:'✕ SENDE VAR';position:absolute;left:0;right:0;top:36%;background:rgba(200,40,50,.92);font-size:9px;text-align:center;padding:2px 0} .tki.hx::after{content:'✕ ONDA VAR'} html[lang=en] .tki.x::after{content:'✕ YOU OWN IT'} html[lang=en] .tki.hx::after{content:'✕ THEY OWN IT'}
+#tkW{min-height:17px;color:var(--gold)} #tkW.bad{color:#ff8b96} #tkT{margin-top:6px} #tkInv .none{grid-column:1/-1;color:var(--dim);font-size:12px;padding:10px 0}
+@media (max-height:500px){#tkOv .panel{padding:8px 14px} #tkOv h2{font-size:16px;margin:0} #tkOv .sub{font-size:11px;margin:0} .tkr{margin:4px 0;gap:8px} .tkbox{padding:5px 6px} .tkbox h4{margin-bottom:3px} .tkbox .tkg{grid-template-columns:repeat(6,1fr);min-height:50px;gap:4px} #tkInv{grid-template-columns:repeat(8,1fr);max-height:108px;min-height:50px;margin-top:4px;gap:4px} .tki{padding:2px 2px 3px;font-size:9px} #tkT{margin-top:2px} #tkT button{padding:4px 12px;font-size:11px} #tkOv .row-btn{margin-top:6px} #tkOv .row-btn button{padding:8px 10px}}
+@media (max-width:620px){#tkInv{grid-template-columns:repeat(4,1fr)}}
+/* TURNUVA (08u) */
+#lbTnNote{margin-top:6px;line-height:1.45}
+.lbtn #lbModeRow,.lbtn #lbFillRow,.lbtn #lbBanRow,.lbtn #lbRkRow,.lbtn #lbPubRow,.lbtn #lbRoundsRow,.lbtn #lbVote{display:none!important}
+.tnpanel{width:min(1040px,96vw)} .tnhead{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap} .tnhead h2{margin:0} .tnhead .sub{margin:0}
+.tntree{display:flex;gap:26px;margin:14px 0;min-height:230px}
+.tnc{flex:1;min-width:0;display:flex;flex-direction:column} .tnc h4{font-size:11px;letter-spacing:.18em;color:var(--dim);margin:0 0 8px;text-align:center;font-weight:700}
+.tncb{flex:1;display:flex;flex-direction:column;justify-content:space-around;gap:10px}
+.tnm{position:relative;background:rgba(255,255,255,.04);border-left:3px solid rgba(255,255,255,.2)} .tnm.on{border-color:var(--gold);background:rgba(245,196,81,.1)}
+.tnm::after{content:'';position:absolute;left:100%;top:50%;width:26px;height:1px;background:rgba(255,255,255,.22)}
+.tnm em{position:absolute;right:8px;top:-8px;font-style:normal;font-size:9px;letter-spacing:.12em;padding:1px 6px;background:#2a3542;color:var(--dim)} .tnm em.go{background:var(--gold);color:#2a1d00;font-weight:700}
+.tns{display:flex;align-items:center;gap:8px;padding:7px 10px;font-size:14px;border-bottom:1px solid rgba(255,255,255,.06)} .tns:last-of-type{border-bottom:0}
+.tns span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap} .tns i{font-style:normal;font-size:9px;letter-spacing:.1em;color:var(--dim)} .tns b{min-width:14px;text-align:right}
+.tns.w{font-weight:700;color:var(--gold)} .tns.l{opacity:.5} .tns.me span{text-decoration:underline;text-underline-offset:3px}
+.tnch{display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 8px;background:rgba(255,255,255,.03);text-align:center;opacity:.6} .tnch span{font-size:30px} .tnch b{max-width:100%;overflow:hidden;text-overflow:ellipsis;font-size:15px} .tnch.on{opacity:1;background:rgba(245,196,81,.14);color:var(--gold)}
+.tnnext{display:flex;align-items:center;gap:16px;background:rgba(255,255,255,.04);padding:10px 14px;border-left:3px solid var(--gold);min-height:52px} .tnl{flex:1;min-width:0;font-size:15px} .tnl small{display:block;margin-top:3px;color:var(--dim);font-size:12px} .tnl small.my{color:var(--gold);font-weight:700} .tnl .chp{font-size:18px;color:var(--gold)}
+.tnt{font-size:30px;font-weight:800;color:var(--gold);min-width:46px;text-align:right;font-variant-numeric:tabular-nums}
+#tnChat #lbChatLog{height:64px} #tnChat{margin-top:8px}
+@media (max-height:700px){.tntree{min-height:0;margin:8px 0}.tns{padding:5px 8px;font-size:13px}}
+@media (max-height:500px){.tnpanel h2{font-size:18px}.tntree{gap:16px;margin:6px 0}.tnm::after{width:16px}.tnc h4{margin-bottom:5px;font-size:10px}.tncb{gap:7px}.tns{padding:2px 7px;font-size:12px}.tnch{padding:6px}.tnch span{font-size:20px}.tnnext{padding:5px 12px;min-height:40px}.tnl{font-size:13px}.tnl small{margin-top:1px;font-size:11px}.tnt{font-size:22px}#tnChat{display:none}.tnpanel .row-btn{margin-top:8px}}
+@media (max-width:620px){.tntree{overflow-x:auto;gap:14px}.tnc{min-width:128px}.tnm::after{width:14px}}
 .lbdm .teams{grid-template-columns:1fr} .lbdm .teams .t1{display:none} .lbdm .teams .t0 h3{color:var(--gold)}
 #frX,#trX,#admX{position:absolute;top:10px;right:10px;margin:0;width:38px;height:38px;padding:0;font-size:18px;line-height:1}
 .frgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:8px;margin-top:12px}
@@ -930,14 +960,15 @@ button.mvc.top .mvn{color:var(--teal)}
     <div class="grid2">
       <div><label>TAKIM BOYUTU</label><select id="lbSize"><option value="1">1v1</option><option value="2">2v2</option><option value="3">3v3</option><option value="4">4v4</option><option value="5" selected>5v5</option></select></div>
       <div><label>BOT ZORLUĞU</label><select id="lbDiff"><option value="kolay">Kolay</option><option value="normal" selected>Normal</option><option value="zor">Zor</option></select></div>
-      <div style="grid-column:1/3"><label>OYUN MODU</label><select id="lbMode"><option value="bomb">KLASİK · 5v5 taktik bomba maçı</option><option value="w2">2'YE 2 · tek bölge, 12 raunt</option><option value="kb">KISA BOMBA · 4 raunt kazanan, herkese aynı silah</option><option value="td">TAKIM DEATHMATCH · iki takım, yeniden doğmalı</option><option value="gg">SİLAH YARIŞI · her öldürmede yeni silah</option><option value="sn">SÜPERNOVA · bölgeyi tut, puan topla</option><option value="dm">DEATHMATCH · herkes herkese karşı, 30 öldürme</option><option value="fr">SERBEST · görev yok: dolaş, NPC çıkar, pill kullan</option><option value="pk">PARKUR · kılıçla engel yarışı (5 parkur)</option></select></div>
+      <div style="grid-column:1/3" id="lbModeRow"><label>OYUN MODU</label><select id="lbMode"><option value="bomb">KLASİK · 5v5 taktik bomba maçı</option><option value="w2">2'YE 2 · tek bölge, 12 raunt</option><option value="kb">KISA BOMBA · 4 raunt kazanan, herkese aynı silah</option><option value="td">TAKIM DEATHMATCH · iki takım, yeniden doğmalı</option><option value="gg">SİLAH YARIŞI · her öldürmede yeni silah</option><option value="sn">SÜPERNOVA · bölgeyi tut, puan topla</option><option value="dm">DEATHMATCH · herkes herkese karşı, 30 öldürme</option><option value="fr">SERBEST · görev yok: dolaş, NPC çıkar, pill kullan</option><option value="pk">PARKUR · kılıçla engel yarışı (5 parkur)</option></select></div>
+      <div style="grid-column:1/3" id="lbTnRow"><label>TURNUVA</label><select id="lbTn"><option value="">KAPALI · normal maç</option><option value="14">1'E 1 · 4 katılımcı, tek eleme</option><option value="18">1'E 1 · 8 katılımcı, tek eleme</option><option value="24">2'YE 2 · 4 takım, tek eleme</option></select><div id="lbTnNote" class="note hidden"></div></div>
       <div style="grid-column:1/3" id="lbMapRow"><label>HARİTA</label><select id="lbMap"></select></div>
       <div style="grid-column:1/3" id="lbRoundsRow"><label>RAUNT SAYISI</label><select id="lbRounds"><option value="6">6 raunt (3 + 3)</option><option value="10">10 raunt (5 + 5)</option><option value="12">12 raunt (6 + 6)</option><option value="16">16 raunt (8 + 8)</option><option value="20" selected>20 raunt (10 + 10)</option><option value="24">24 raunt (12 + 12)</option><option value="30">30 raunt (15 + 15)</option></select></div>
       <div style="grid-column:1/3" id="lbVote" class="hidden"><div class="mvh">HARİTA OYLAMASI · bir karta dokunarak oy ver — en çok oy alan harita oynanır</div><div id="lbVoteG" class="mvg"></div></div>
       <div style="grid-column:1/3"><button id="lbFF" type="button" class="fftog">TAKIM ATEŞİ: AÇIK</button></div>
-      <div style="grid-column:1/3"><label><input type="checkbox" id="lbFill" checked style="width:auto;margin-right:8px;vertical-align:middle">BOŞ SLOTLARI BOTLARLA DOLDUR</label></div>
+      <div style="grid-column:1/3" id="lbFillRow"><label><input type="checkbox" id="lbFill" checked style="width:auto;margin-right:8px;vertical-align:middle">BOŞ SLOTLARI BOTLARLA DOLDUR</label></div>
       <div style="grid-column:1/3" id="lbBanRow"><label><input type="checkbox" id="lbBan" style="width:auto;margin-right:8px;vertical-align:middle">AJAN YASAKLAMA (ajan seçiminden önce her takım 1 ajan yasaklar)</label></div>
-      <div style="grid-column:1/3"><label><input type="checkbox" id="lbPubChk" style="width:auto;margin-right:8px;vertical-align:middle">🌐 HERKESE AÇIK SUNUCU (rastgele oyuncular katılabilir)</label></div>
+      <div style="grid-column:1/3" id="lbPubRow"><label><input type="checkbox" id="lbPubChk" style="width:auto;margin-right:8px;vertical-align:middle">🌐 HERKESE AÇIK SUNUCU (rastgele oyuncular katılabilir)</label></div>
       <div style="grid-column:1/3" id="lbRkRow"><label class="rklbl"><input type="checkbox" id="lbRk" style="width:auto;margin-right:8px;vertical-align:middle">🏆 DERECELİ (puanlı maç · kurallar sabit: 20 raunt, ajan yasaklama, zor botlar)</label></div>
     </div>
     <div id="lbChat"><div id="lbChatLog"></div><div class="lbcrow"><input id="lbChatIn" maxlength="120" autocomplete="off" enterkeyhint="send" placeholder="Lobiye mesaj yaz, Enter ile gönder"><button id="lbChatSend">GÖNDER</button><button id="lbMic" class="ghost">🎤 BAS-KONUŞ (0)</button></div></div>
@@ -948,6 +979,16 @@ button.mvc.top .mvn{color:var(--teal)}
     <div id="lbNet" class="netstat"></div>
     <div id="lbHostCtl" class="row-btn"><button id="btnLobbyLeave" class="ghost">ODAYI KAPAT</button><button id="btnLobbyStart" class="primary">MAÇI BAŞLAT</button></div>
     <div id="lbWait" class="row-btn"><button data-back="scr-play" class="ghost">AYRIL</button><div class="note" id="lbWaitT" style="flex:2;align-self:center">Host'un maçı başlatması bekleniyor...</div></div>
+  </div>
+</div>
+
+<div id="scr-tn" class="screen hidden">
+  <div class="panel tnpanel">
+    <div class="tnhead"><h2>TURNUVA</h2><div class="sub" id="tnSub"></div></div>
+    <div id="tnTree" class="tntree"></div>
+    <div id="tnNext" class="tnnext"></div>
+    <div id="tnChat"></div>
+    <div class="row-btn"><button id="tnLeave" data-back="scr-play" class="ghost">AYRIL</button><button id="tnEnd" class="ghost">TURNUVAYI BİTİR</button><button id="tnGo" class="primary">ŞİMDİ BAŞLAT</button></div>
   </div>
 </div>
 
@@ -1025,6 +1066,10 @@ button.mvc.top .mvn{color:var(--teal)}
     <p>Mermiler <b>ince (tek karoluk) duvarları</b> delip arkadaki rakibi daha az hasarla vurabilir: ağır makineli, tüfekler ve nişancı tüfekleri daha iyi deler, tabanca ve hafif makineli az; kılıç, pompalı ve Railgun hiç delmez. Kalın duvarlar, TOPRAK'ın taş siperi ve harita sınırı delinmez; öldürme akışında <b>DUVARDAN</b> yazar. <b>Ping</b> (V, orta tık, telefonda PİNG, kolda R3) yalnızca takımına görünür: dünyada duvarların arkasından da görünen elmas, mesafe ve mini haritada işaret. <b>Telsiz</b> (H, telefonda TELSİZ, kolda touchpad) mesajları yalnızca takım sohbetine gider. <b>Profil</b> ekranında oyuncu kartını, unvanını ve spreyini seçersin; kartın ve unvanın lobide, skor tablosunda, maç sonunda ve öldürdüğün rakibin ekranında görünür.</p>
     <h3>OYUNCU GÜVENLİĞİ</h3>
     <p>Lobide bir oyuncunun yanındaki <b>⋯</b> ya da maçta duraklatma menüsündeki <b>OYUNCULAR</b> bölümünden o oyuncunun <b>sesini kapatabilir</b>, <b>yazılarını gizleyebilir</b> (bu oturum için), onu <b>engelleyebilir</b> (kalıcı: sesi, yazısı ve istekleri sana ulaşmaz) ya da <b>şikayet edebilirsin</b> (hile, küfür, oyunu bozma, uygunsuz ad). Sohbetteki küfürler *** olarak görünür; AYARLAR → SOHBET VE GÜVENLİK'ten kapatabilir, engellediklerini oradan görebilirsin.</p>
+    <h3>TURNUVA</h3>
+    <p>Oda kur, lobide <b>TURNUVA</b> seç: 1'e 1 (4 ya da 8 katılımcı) veya 2'ye 2 (4 takım; lobide aynı takımdakiler eş olur). Eşleşmeler kurayla, tek eleme; boş yerleri botlar doldurur. Maçlar aynı odada sırayla oynanır: herkese aynı silah, tek bomba bölgesi, <b>ilk 2 raunt</b> (finalde 3) kazanan tur atlar. Sırası olmayanlar izler. Şampiyon (en az 2 oyuncuyla) <b>Turnuva Şampiyonu</b> unvanını ve <b>Şampiyon</b> kartını açar; turnuva maçları gems ve XP vermez.</p>
+    <h3>TAKAS</h3>
+    <p>Aynı lobideki iki oyuncu (ikisi de hesapla giriş yapmış, seviye 3+) eşya takas edebilir: oyuncunun yanındaki <b>⋯ → TAKAS ET</b>. Silah / karakter kaplamaları ve öldürme efektleri takas edilir, Battle Pass eşyaları edilmez. İki taraf da en az bir eşya koyar ve teklifi onaylar; teklif değişirse onaylar düşer. Onaylamadan önce iki tarafı da dikkatlice kontrol et — takas geri alınamaz.</p>
     <h3>KLAN</h3>
     <p>PROFİL → <b>KLAN</b>: 2–5 karakterlik bir etiketle klan kur (en fazla 30 üye), etiketini bildiğin bir klana katılma isteği gönder ya da arkadaşlarını davet et (lobide ⋯ ile de). Etiketin adının önünde <b>[ETİKET]</b> olarak görünür. Kurucu istekleri onaylar, üye atabilir ve klanı dağıtabilir. Hesapla giriş gerekir.</p>
     <h3>MAÇ TEKRARI</h3>
@@ -1113,6 +1158,10 @@ button.mvc.top .mvn{color:var(--teal)}
     <p>Bullets can go through <b>thin (one-tile) walls</b> and hit whoever is behind with reduced damage: the machine gun, rifles and snipers penetrate best, pistols and the SMG less; the sword, the shotgun and the Railgun not at all. Thick walls, TERRA's stone wall and the map border stop bullets; the kill feed says <b>WALLBANG</b>. A <b>ping</b> (V, middle click, PING on phones, R3 on a controller) is only shown to your team: a diamond visible through walls with its distance and a minimap marker. <b>Radio</b> messages (H, RADIO on phones, touchpad on a controller) go to team chat only. In the <b>Profile</b> screen you pick your player card, title and spray; your card and title show in the lobby, on the scoreboard, at match end and on the screen of the enemy you kill.</p>
     <h3>PLAYER SAFETY</h3>
     <p>With the <b>⋯</b> next to a player in the lobby or the <b>PLAYERS</b> section of the in-match menu you can <b>mute</b> a player's voice, <b>hide</b> their messages (for this session), <b>block</b> them (permanent: their voice, messages and requests never reach you) or <b>report</b> them (cheating, abuse, griefing, inappropriate name). Swear words in chat are shown as ***; you can turn this off and see your blocked players in SETTINGS → CHAT &amp; SAFETY.</p>
+    <h3>TOURNAMENT</h3>
+    <p>Create a room and pick <b>TOURNAMENT</b> in the lobby: 1v1 (4 or 8 entrants) or 2v2 (4 teams; players on the same lobby team become partners). Pairings are drawn, single elimination; bots fill empty places. Matches are played one after another in the same room: same weapon for everyone, one bomb site, <b>first to 2 rounds</b> (3 in the final) advances. Everyone else watches. The champion (with at least 2 players) unlocks the <b>Tournament Champion</b> title and the <b>Champion</b> card; tournament matches give no gems or XP.</p>
+    <h3>TRADING</h3>
+    <p>Two players in the same lobby (both logged in, level 3+) can trade items: <b>⋯ → TRADE</b> next to a player. Weapon / character skins and kill effects can be traded, Battle Pass items cannot. Both sides offer at least one item and confirm; if an offer changes, the confirmations are cleared. Check both sides carefully before confirming — a trade cannot be undone.</p>
     <h3>CLANS</h3>
     <p>PROFILE → <b>CLAN</b>: create a clan with a 2–5 character tag (up to 30 members), send a join request to a clan whose tag you know, or invite your friends (also with ⋯ in the lobby). Your tag shows before your name as <b>[TAG]</b>. The founder approves requests, can kick members and disband the clan. Needs an account.</p>
     <h3>MATCH REPLAY</h3>
@@ -1368,6 +1417,19 @@ button.mvc.top .mvn{color:var(--teal)}
   </div>
 </div>
 
+<div id="tkOv" class="overlay hidden">
+  <div class="panel">
+    <h2>TAKAS · <span id="tkN" data-noi18n></span></h2>
+    <div class="sub" id="tkS"></div>
+    <div id="tkB">
+      <div class="tkr"><div class="tkbox" id="tkMe"><h4>SENİN TEKLİFİN <i></i></h4><div class="tkg"></div></div><div class="tkbox" id="tkHe"><h4>ONUN TEKLİFİ <i></i></h4><div class="tkg"></div></div></div>
+      <div id="tkW" class="note"></div>
+      <div class="st-tabs" id="tkT"><button data-k="ws">SİLAH</button><button data-k="cs">KARAKTER</button><button data-k="kf">EFEKT</button></div>
+      <div id="tkInv" class="tkg"></div>
+    </div>
+    <div class="row-btn"><button id="tkNo" class="ghost">VAZGEÇ</button><button id="tkGo" class="primary">ONAYLA</button></div>
+  </div>
+</div>
 <div id="sfOv" class="overlay hidden">
   <div class="panel">
     <h2 id="sfT">OYUNCU</h2>
@@ -1771,7 +1833,7 @@ let MATCH_ROUNDS = 20, HALF_ROUNDS = 10; // maç 20 raunt sürer, 10. rauntten s
 const ROUND_OPTS = [6, 10, 12, 16, 20, 24, 30];
 function setMatchRounds(cfg) {
   const r = +(cfg && cfg.rounds), m = cfg && cfg.mode;
-  MATCH_ROUNDS = m === 'kb' ? KB_ROUNDS : m === 'w2' ? W2_ROUNDS : ROUND_OPTS.includes(r) ? r : 20; HALF_ROUNDS = Math.floor(MATCH_ROUNDS / 2); // kısa bomba 7 (3. rauntten sonra taraf değişir), 2'ye 2 12 (03l)
+  MATCH_ROUNDS = m === 'kb' ? (cfg.tw ? cfg.tw * 2 - 1 : KB_ROUNDS) : m === 'w2' ? W2_ROUNDS : ROUND_OPTS.includes(r) ? r : 20; HALF_ROUNDS = Math.floor(MATCH_ROUNDS / 2); // kısa bomba 7 (3. rauntten sonra taraf değişir), 2'ye 2 12 (03l) · turnuva: ilk tw raunt (03n)
 }
 const KIT_PRICE = 600, KIT_TIME = 1;
 /* EMOTE'lar: Z menüsü, 1–6 */
@@ -3819,8 +3881,8 @@ function chatSend(text) {
 }
 function hostChat(id, text) {
   const p = S && S.pmap[id]; text = chatClean(text);
-  if (!p && text && typeof specIsId === 'function' && specIsId(id)) { // izleyici: herkese, 👁 ile (06d)
-    const sp = specList().find(q => q.id === id), now = performance.now(); NET._sct = NET._sct || {};
+  if (!p && text && (specIsId(id) || tnWatcher(id))) { // izleyici: herkese, 👁 ile (06d)
+    const sp = specList().find(q => q.id === id) || tnWatcher(id), now = performance.now(); NET._sct = NET._sct || {};
     if (now - (NET._sct[id] || 0) < 600) return; NET._sct[id] = now;
     emit({ k: 'chat', id, n: sp.name, tm: -1, sp: 1, m: text }); return;
   }
@@ -4162,7 +4224,7 @@ const FR = {
       });
       for (const from in res.inbox) {
         const m = res.inbox[from] || {}, nick = String(m.nick || 'Oyuncu').slice(0, 16);
-        if (sfUidBlocked(from) && m.t !== 'unf') { ACC.inboxDel(from).catch(() => { }); delete res.inbox[from]; continue; } // ENGELLENEN: isteği sessizce silinir (02q)
+        if (sfUidBlocked(from) && m.t !== 'unf' && m.t !== 'tro') { ACC.inboxDel(from).catch(() => { }); delete res.inbox[from]; continue; } // ENGELLENEN: isteği sessizce silinir (02q)
         if (m.t === 'req') {
           if (this.isFriend(from)) { ACC.inboxDel(from).catch(() => { }); continue; }
           if (this.reqOut.some(r => r.uid === from)) { this.reqIn.push({ uid: from, nick, t: m.ts }); this.accept(from); continue; }
@@ -4173,10 +4235,12 @@ const FR = {
           ACC.inboxDel(from).catch(() => { });
         } else if (m.t === 'cli' || m.t === 'clo') { // klan daveti / isteğin kabulü (02r)
           clInbox(from, m, nick); ACC.inboxDel(from).catch(() => { });
+        } else if (m.t === 'tro') { tkInbox(from, m); ACC.inboxDel(from).catch(() => { }); // takas: karşı taraf eşyalarını düştü (02s)
         } else if (m.t === 'unf') {
           this.list = this.list.filter(f => f.uid !== from); ACC.friendDel(from).catch(() => { }); ACC.inboxDel(from).catch(() => { });
         }
       }
+      TK.sy = Date.now();
       this.reqIn = this.reqIn.filter(r => res.inbox[r.uid] && res.inbox[r.uid].t === 'req');
       this.save(); uiFriendsChanged();
     } catch (e) { this.online = false; if (/NO_SESSION|TOKEN_EXPIRED|INVALID_REFRESH_TOKEN|USER_NOT_FOUND/.test(String(e && e.message))) { uiToast('Oturum süresi doldu — tekrar giriş yap.', true); } }
@@ -4337,7 +4401,7 @@ const FR = {
   /* ---- kendi durumum ---- */
   myState() {
     if (G.running && S) return { s: 'game', code: NET.mode !== 'off' ? (NET.code || (NET.lobby && NET.lobby.code) || null) : null };
-    if (NET.mode !== 'off' && NET.lobby && (UI.screen === 'scr-lobby' || UI.screen === 'scr-select')) return { s: UI.screen === 'scr-select' ? 'game' : 'lobby', code: NET.code || NET.lobby.code || null };
+    if (NET.mode !== 'off' && NET.lobby && (UI.screen === 'scr-lobby' || UI.screen === 'scr-select' || UI.screen === 'scr-tn')) return { s: UI.screen !== 'scr-lobby' ? 'game' : 'lobby', code: NET.code || NET.lobby.code || null };
     return { s: 'menu', code: null };
   },
   tick() {
@@ -4729,7 +4793,7 @@ const SHOP = {
       p[k] = Array.isArray(p[k]) ? p[k].filter((id, i, a) => K.map[id] && a.indexOf(id) === i) : [];
       if (p[K.eq] && !p[k].includes(p[K.eq])) p[K.eq] = '';
     }
-    p.bl = sfListClean(p.bl); // engellenenler (02q)
+    p.bl = sfListClean(p.bl); tkFix(p); // engellenenler (02q) · takas kayıtları (02s)
     return rkFix(progFix(profFix(p))); // kart / unvan / sprey (02l) · ilerleme (02m) · dereceli (02n)
   },
   owns(kind, id) { const p = this.prof || this.load(); return !!(p[kind] && p[kind].includes(id)); },
@@ -4768,6 +4832,7 @@ const SHOP = {
     let ch = false; try { ch = progMerge(W, L); } catch (e) { }
     try { if (rkMerge(W, L)) ch = true; } catch (e) { } // dereceli: çok maç oynamış taraf (02n)
     try { if (sfMerge(W, L, cp)) ch = true; } catch (e) { } // engellenenler: iki liste birleşir (02q)
+    try { if (tkMerge(W, L)) ch = true; } catch (e) { } // takaslar: verilen eşya eski profilden geri gelmez (02s)
     if (cw) this.prof = W;
     if (ch) { W.v = Math.max(cp.v, L.v) + 1; this.save(); } // birleşen hâl buluta da yazılır
     else if (cw) this.save(false);
@@ -5143,7 +5208,7 @@ const PUB = {
   /* lobide yeterli kişi olunca maçı kendiliğinden başlat */
   autoTick() {
     const L = NET.lobby;
-    if (!this.on || NET.mode !== 'host' || !L || L.inGame || NET.sel) return;
+    if (!this.on || NET.mode !== 'host' || !L || L.inGame || NET.sel || L.cfg.tn || tnCur()) return;
     const n = this.humans();
     if (n < 2) { if (L.autoAt) { L.autoAt = 0; broadcastLobby(); } return; }
     const want = n >= lobbyMax() ? 3000 : 25000, now = Date.now();
@@ -6177,7 +6242,8 @@ const PCARDS = [
   { id: 'c8', n: 'Nova Patlaması', lock: '10 maç kazan ya da Battle Pass kademe 5' }, { id: 'c9', n: 'Kasa Avcısı', lock: '20 kasa aç' }, { id: 'c10', n: 'Efsane', lock: '100 maç kazan' },
   // İLERLEME (02m): seviye ödülleri ve Sezon 1 battle pass'i
   { id: 'c11', n: 'Yükseliş', lock: "Seviye 10'a ulaş" }, { id: 'c12', n: 'Zirve', lock: "Seviye 50'ye ulaş" },
-  { id: 'c13', n: 'Sezon 1', lock: 'Battle Pass kademe 10' }, { id: 'c14', n: 'Kuzey Işığı', lock: 'Battle Pass kademe 25' }, { id: 'c15', n: 'Altın Sezon', lock: 'Battle Pass kademe 35' }
+  { id: 'c13', n: 'Sezon 1', lock: 'Battle Pass kademe 10' }, { id: 'c14', n: 'Kuzey Işığı', lock: 'Battle Pass kademe 25' }, { id: 'c15', n: 'Altın Sezon', lock: 'Battle Pass kademe 35' },
+  { id: 'c16', n: 'Şampiyon', lock: 'Bir turnuva kazan (en az 2 oyuncuyla)' } // TURNUVA (03n)
 ];
 const PTITLES = [
   { id: 'yeni', n: 'Yeni Ajan' }, { id: 'takim', n: 'Takım Oyuncusu' }, { id: 'gece', n: 'Gece Kuşu' }, { id: 'sessiz', n: 'Sessiz Gölge' },
@@ -6188,7 +6254,8 @@ const PTITLES = [
   { id: 'efsane', n: 'Efsane', lock: '100 maç kazan' },
   { id: 'tecrube', n: 'Tecrübeli', lock: "Seviye 5'e ulaş" }, { id: 'usta', n: 'Usta Ajan', lock: "Seviye 30'a ulaş" },
   { id: 'refleks', n: 'Refleks Ustası', lock: "Poligonda 30 HEDEF'i 45 sn'nin altında bitir" },
-  { id: 'oncu', n: 'Öncü', lock: 'Battle Pass kademe 8' }, { id: 'firtina', n: 'Fırtına Gibi', lock: 'Battle Pass kademe 38' }, { id: 'sezon1', n: 'Sezon 1 Gazisi', lock: 'Battle Pass kademe 40' }
+  { id: 'oncu', n: 'Öncü', lock: 'Battle Pass kademe 8' }, { id: 'firtina', n: 'Fırtına Gibi', lock: 'Battle Pass kademe 38' }, { id: 'sezon1', n: 'Sezon 1 Gazisi', lock: 'Battle Pass kademe 40' },
+  { id: 'sampiyon', n: 'Turnuva Şampiyonu', lock: 'Bir turnuva kazan (en az 2 oyuncuyla)' } // 03n
 ];
 const PSPRAYS = [
   { id: 'gg', n: 'GG' }, { id: 'ez', n: 'EZ' }, { id: 'skull', n: 'Kuru Kafa' }, { id: 'fire', n: 'Alev' }, { id: 'heart', n: 'Kalp' },
@@ -6380,6 +6447,20 @@ function cardPaint(g, w, h, id) {
       for (let i = 0; i < 24; i++) { const a = i / 24 * TAU; g.fillStyle = i & 1 ? 'rgba(255,214,90,0.28)' : 'rgba(255,241,168,0.12)'; g.beginPath(); g.moveTo(cx, cy); g.lineTo(cx + Math.cos(a) * w, cy + Math.sin(a) * w); g.lineTo(cx + Math.cos(a + 0.13) * w, cy + Math.sin(a + 0.13) * w); g.fill(); }
       for (let i = 0; i < 40; i++) { const x = R() * w, y = R() * h; sprStar4(g, x, y, 1 + R() * h * 0.04, 'rgba(255,246,200,' + (0.4 + R() * 0.5) + ')'); }
       g.fillStyle = lg(0, 0, w, 0, ['rgba(255,255,255,0)', 'rgba(255,255,255,0.18)', 'rgba(255,255,255,0)']); g.save(); g.translate(w * 0.4, 0); g.rotate(0.4); g.fillRect(-w * 0.06, -h, w * 0.12, h * 3); g.restore();
+      break;
+    }
+    case 'c16': { // şampiyon: defne dalları + kupa, koyu kırmızı kadife
+      g.fillStyle = lg(0, 0, w, h, ['#2a0610', '#5c0f22', '#1c040b']); g.fillRect(0, 0, w, h);
+      for (let i = 0; i < 26; i++) { g.fillStyle = 'rgba(255,214,90,' + (0.15 + R() * 0.45) + ')'; g.save(); g.translate(R() * w, R() * h); g.rotate(R() * TAU); g.fillRect(-h * 0.03, -h * 0.012, h * 0.06, h * 0.024); g.restore(); } // konfeti
+      const cx = w * 0.78, cy = h * 0.52, r = h * 0.34;
+      g.strokeStyle = '#d9a826'; g.lineWidth = Math.max(1, h * 0.022); g.lineCap = 'round';
+      for (const s of [-1, 1]) {
+        g.beginPath(); g.arc(cx, cy, r, Math.PI / 2 + s * 0.25, Math.PI / 2 + s * 2.35, s < 0); g.stroke();
+        for (let i = 0; i < 7; i++) { const a = Math.PI / 2 + s * (0.45 + i * 0.3), x = cx + Math.cos(a) * r, y = cy + Math.sin(a) * r; g.save(); g.translate(x, y); g.rotate(a + s * 0.9); g.fillStyle = i & 1 ? '#ffe27a' : '#f0bf3c'; g.beginPath(); g.ellipse(0, 0, h * 0.075, h * 0.03, 0, 0, TAU); g.fill(); g.restore(); }
+      }
+      g.fillStyle = lg(cx - r * 0.5, 0, cx + r * 0.5, 0, ['#a87408', '#fff1a8', '#c98f12']);
+      g.beginPath(); g.moveTo(cx - r * 0.42, cy - r * 0.5); g.lineTo(cx + r * 0.42, cy - r * 0.5); g.quadraticCurveTo(cx + r * 0.38, cy + r * 0.12, cx, cy + r * 0.16); g.quadraticCurveTo(cx - r * 0.38, cy + r * 0.12, cx - r * 0.42, cy - r * 0.5); g.fill();
+      g.fillRect(cx - r * 0.06, cy + r * 0.12, r * 0.12, r * 0.26); g.fillRect(cx - r * 0.28, cy + r * 0.36, r * 0.56, r * 0.14);
       break;
     }
     default: { // c0 gece mavisi: gece göğü
@@ -6908,7 +6989,7 @@ function progMatchEnd(o) {
 }
 /* maç içi: öldürünce bazı başarımlar hemen açılır (yalnızca kayıt tutulan modlarda; izleyici değil) */
 function progLiveKill(ev) {
-  if (!S || !S.cfg || !G.running || !PG_MODES.includes(modeOf(S.cfg.mode)) || !S.pmap[G.myId] || !SHOP.prof) return;
+  if (!S || !S.cfg || !G.running || !PG_MODES.includes(modeOf(S.cfg.mode)) || S.cfg.tn || !S.pmap[G.myId] || !SHOP.prof) return;
   const L = PROG.live;
   if (L.s !== S) { PROG.live = { s: S, k: 0, hk: 0, sw: 0, wb: 0, op: 0, ks: 0, bs: 0 }; return progLiveKill(ev); }
   if (ev.v === G.myId) { L.ks = 0; return; }
@@ -7788,6 +7869,195 @@ async function clMembers() {
   await Promise.all(Object.keys(CL.d.m).slice(0, CL_MAX).map(async u => { try { CL.st[u] = await ACC.db('GET', 'users/' + u + '/p') || {}; } catch (e) { } }));
   clChanged();
 }
+
+/* =====================================================================
+   02s · TAKAS (mantık): aynı lobideki giriş yapmış iki oyuncu arasında kozmetik eşya (silah / karakter kaplaması, öldürme efekti)
+   · Mesajlar host üzerinden geçer ({t:'tr', to, k, i, …} → tkRelay): ask istek · yes / no yanıt · of teklif · cx karşının teklifindeki
+     "bende zaten var" · ok onay (iki teklifin özeti h) · x iptal · out "eşyalarımı düştüm" · in "aldım".
+   · İki taraf da AYNI özeti onaylayınca her taraf önce verdiği eşyayı kendi profilinden düşer (takılıysa çıkar, kayıt p: 1), sonra
+     'out' gönderir; aldığı eşyayı yalnızca karşının 'out' bildirimi gelince ekler (p: 0) — eşya iki yerde birden olmaz.
+     'in' gelmezse bildirim Firebase gelen kutusuna da yazılır (t 'tro'). Karşıdan ~2 dk bildirim gelmez ve gelen kutusu da boşsa
+     eşyalar geri verilir (p: 2); bildirim sonradan gelirse takas yine tamamlanır.
+   · Kayıt defteri SHOP.prof.td = [{ i kimlik, u uid, n ad, t zaman, g verilen, r alınan, p durum, a karşıya bildirildi }] (son 40);
+     başka cihazın eski profili takas edilen eşyayı geri getirmesin diye bulut birleştirmesinde uygulanır (tkMerge).
+   · Battle Pass eşyaları (bp) ve zaten sahip olunan eşya takas edilemez; iki taraf da en az 1, en çok 6 eşya koyar; seviye 3+.
+   ===================================================================== */
+const TK_MAX = 6, TK_LV = 3, TK_ASK = 30e3, TK_HOLD = 1500, TK_ACK = 6e3, TK_BACK = 120e3, TK_KEEP = 40;
+const TK = { s: '', i: '', to: '', uid: '', n: '', init: 0, mine: [], his: [], hisX: [], okMe: '', okHis: '', chg: 0, t: 0, sent: {}, sy: 0, got: [] };
+const TK_K = ['ask', 'yes', 'no', 'of', 'cx', 'ok', 'x', 'out', 'in'];
+
+/* ---------- eşya ---------- */
+function tkItem(key) { const m = /^(ws|cs|kf):([a-z0-9_]{1,8})$/i.exec(String(key)), it = m && SHOP_KIND[m[1]].map[m[2]]; return it && !it.bp ? { kind: m[1], id: m[2], it } : null; }
+function tkList(a) { return Array.isArray(a) ? a.map(String).filter((k, i, A) => tkItem(k) && A.indexOf(k) === i).slice(0, TK_MAX) : []; }
+function tkHas(key) { const x = tkItem(key); return !!x && SHOP.owns(x.kind, x.id); }
+function tkMineAll(kind) { const p = SHOP.prof || SHOP.load(); return SHOP_KIND[kind].list.filter(it => !it.bp && p[kind].includes(it.id)).map(it => kind + ':' + it.id); }
+function tkVal(L) { return L.reduce((a, k) => a + itemVal(tkItem(k).it), 0); }
+function tkTake(p, L) { for (const k of L) { const x = tkItem(k); if (!x) continue; const K = SHOP_KIND[x.kind]; p[x.kind] = p[x.kind].filter(id => id !== x.id); if (p[K.eq] === x.id) p[K.eq] = ''; } }
+function tkGive(p, L) { for (const k of L) { const x = tkItem(k); if (x && !p[x.kind].includes(x.id)) p[x.kind].push(x.id); } }
+
+/* ---------- kayıt defteri (profil) ---------- */
+function tkFix(p) {
+  const L = Array.isArray(p.td) ? p.td : Object.values(p.td || {});
+  p.td = L.filter(e => e && typeof e === 'object' && e.i).map(e => ({ i: String(e.i).slice(0, 16), u: String(e.u || '').slice(0, 40), n: String(e.n || '').slice(0, 16), t: +e.t || 0, g: tkList(e.g), r: tkList(e.r), p: clamp(e.p | 0, 0, 2), a: e.a ? 1 : 0 })).slice(-TK_KEEP);
+  return p;
+}
+/* buluttan gelen / yerel profil birleşmesi: kazanan tarafta (W) olmayan takaslar uygulanır, durumlar eşitlenir */
+function tkMerge(W, L) {
+  let ch = false;
+  for (const e of L.td || []) {
+    const w = W.td.find(x => x.i === e.i);
+    if (!w) { if (e.p !== 2) tkTake(W, e.g); if (e.p === 0) tkGive(W, e.r); W.td.push(Object.assign({}, e)); ch = true; continue; }
+    if (w.p !== e.p && w.p !== 0) { // 1 bekliyor → 0 tamam / 2 geri verildi · 2 → 0 geç tamamlandı
+      if (e.p === 0) { tkTake(W, w.g); tkGive(W, w.r); w.p = 0; ch = true; }
+      else if (e.p === 2) { tkGive(W, w.g); w.p = 2; ch = true; }
+    }
+    if (e.a && !w.a) { w.a = 1; ch = true; }
+  }
+  if (ch) { W.td.sort((a, b) => a.t - b.t); W.td = W.td.slice(-TK_KEEP); }
+  return ch;
+}
+
+/* ---------- kimle takas edilebilir ---------- */
+function tkWhy(w) {
+  if (!w || !w.uid || !FR.acc || !FR.uid) return 'Takas için iki oyuncunun da hesabıyla giriş yapmış olması gerekir';
+  if (G.running || NET.mode === 'off' || NET.sel || NET.selOn || UI.screen !== 'scr-lobby') return 'Takas yalnızca lobide yapılır';
+  const L = NET.lobby, p = L && L.players.find(q => q.id === w.id);
+  if (!p || p.uid !== w.uid || w.uid === FR.uid || !L.players.some(q => q.id === G.myId)) return 'Takas yalnızca lobideki oyuncularla yapılır';
+  if (progLevel() < TK_LV || ((p.cos && p.cos.lv) | 0) < TK_LV) return 'Takas için iki oyuncunun da seviye ' + TK_LV + ' olması gerekir';
+  return '';
+}
+
+/* ---------- mesajlaşma ---------- */
+function tkSend(o, to) {
+  const m = Object.assign({ t: 'tr', to: to || TK.to, i: TK.i }, o);
+  if (NET.mode === 'host') tkRelay(hostId(), m); else if (NET.mode === 'client') netSend(NET.conn, m);
+}
+function tkClean(d) {
+  if (!d || !TK_K.includes(d.k)) return null;
+  const o = { t: 'tr', k: d.k, i: String(d.i || '').slice(0, 16) };
+  if (d.k === 'of') o.g = tkList(d.g); if (d.k === 'cx') o.x = tkList(d.x);
+  if (d.k === 'ok' || d.k === 'out') o.h = String(d.h || '').slice(0, 160);
+  if (d.k === 'no') o.w = String(d.w || '').slice(0, 12);
+  return o.i ? o : null;
+}
+/* HOST: iki lobi oyuncusu arasında ilet (giriş yapmış olmalılar; saniyede en çok 20 mesaj) */
+function tkRelay(from, d) {
+  const L = NET.lobby, to = String((d && d.to) || '').slice(0, 12), m = tkClean(d); if (!L || !m || from === to) return;
+  const P = L.players.find(p => p.id === from), Q = L.players.find(p => p.id === to), c = NET.conns[from], now = performance.now(); if (!P || !Q || !P.uid || !Q.uid) return;
+  if (c) { if (now - (c._trT || 0) > 1000) { c._trT = now; c._trN = 0; } if (++c._trN > 20) return; }
+  m.from = from;
+  if (to === hostId()) tkRecv(m); else if (NET.conns[to]) netSend(NET.conns[to], m);
+}
+function tkRecv(m) {
+  const d = tkClean(m), p = NET.lobby && NET.lobby.players.find(q => q.id === m.from); if (!d || !p || !p.uid) return;
+  const same = TK.i === d.i && TK.to === p.id;
+  switch (d.k) {
+    case 'ask': {
+      const w = { id: p.id, uid: p.uid, name: p.name };
+      if (sfBlocked(w)) return; // engellenen: sessizce yok sayılır (02q)
+      const why = TK.s && TK.s !== 'done' ? 'busy' : tkWhy(w) ? 'cant' : ''; if (why) { netTkNo(p.id, d.i, why); return; }
+      tkReset(); Object.assign(TK, { s: 'in', i: d.i, to: p.id, uid: p.uid, n: p.name, init: 0, t: performance.now() }); tkUi(true); AU.play('buy'); break;
+    }
+    case 'no': if (same && TK.s === 'ask') { const n = TK.n; tkReset(); tkUi(); uiToast(d.w === 'busy' ? n + ' şu an başka bir takasta' : d.w === 'cant' ? n + ' şu an takas yapamıyor' : n + ' takas isteğini reddetti', true); } break;
+    case 'yes': if (same && TK.s === 'ask') tkOpen(); break;
+    case 'x': if (same && (TK.s === 'in' || TK.s === 'open')) { const n = TK.n; tkReset(); tkUi(); uiToast(n + ' takası iptal etti', true); } break;
+    case 'of': if (same && TK.s === 'open') { tkStale(); TK.his = d.g; TK.okMe = TK.okHis = ''; TK.hisX = TK.hisX.filter(k => TK.mine.includes(k)); TK.chg = performance.now(); tkSend({ k: 'cx', x: TK.his.filter(tkHas) }); tkUi(); } break;
+    case 'cx': if (same && TK.s === 'open') { TK.hisX = d.x; tkUi(); } break;
+    case 'ok': if (same && TK.s === 'open') { TK.okHis = d.h; tkTry(); tkUi(); } break;
+    case 'out': tkOut(d.i, d.h, p.uid); break;
+    case 'in': { const e = SHOP.prof.td.find(x => x.i === d.i && x.u === p.uid); if (e && !e.a) { e.a = 1; SHOP.bump(); } break; }
+  }
+}
+function netTkNo(to, i, w) { const o = TK.i; TK.i = i; tkSend({ k: 'no', w }, to); TK.i = o; }
+
+/* ---------- akış ---------- */
+/* onay yoldayken bozulan teklif: karşı tarafın 'out' bildirimi 60 sn içinde gelirse yine geçerli */
+function tkStale() { const now = performance.now(); for (const k in TK.sent) if (TK.sent[k].i === TK.i && !TK.sent[k].x) TK.sent[k].x = now; }
+function tkReset() { tkStale(); Object.assign(TK, { s: '', i: '', to: '', uid: '', n: '', init: 0, mine: [], his: [], hisX: [], okMe: '', okHis: '', chg: 0, got: [] }); }
+function tkAsk(w) {
+  const why = TK.s && TK.s !== 'done' ? 'Zaten bir takas sürüyor' : tkWhy(w); if (why) { uiToast(why, true); return false; }
+  tkReset(); Object.assign(TK, { s: 'ask', i: rjNewId(10), to: w.id, uid: w.uid, n: w.name, init: 1, t: performance.now() });
+  tkSend({ k: 'ask' }); tkUi(true); return true;
+}
+function tkAnswer(ok) { if (TK.s !== 'in') return; if (ok) { tkSend({ k: 'yes' }); tkOpen(); } else { tkSend({ k: 'no', w: '' }); tkReset(); tkUi(); } }
+function tkOpen() { TK.s = 'open'; TK.chg = performance.now(); tkUi(true); }
+/* vazgeç: eşyalar düşüldükten sonra iptal yok */
+function tkCancel() { if (TK.s === 'ask' || TK.s === 'in' || TK.s === 'open') tkSend({ k: 'x' }); if (TK.s === 'wait') return; tkReset(); tkUi(); }
+function tkToggle(key) {
+  if (TK.s !== 'open' || !tkHas(key)) return false;
+  const on = TK.mine.includes(key); if (!on && TK.mine.length >= TK_MAX) { uiToast('En fazla ' + TK_MAX + ' eşya', true); return false; }
+  TK.mine = on ? TK.mine.filter(k => k !== key) : TK.mine.concat([key]); TK.okMe = TK.okHis = ''; TK.chg = performance.now(); tkStale();
+  TK.hisX = TK.hisX.filter(k => TK.mine.includes(k));
+  tkSend({ k: 'of', g: TK.mine }); tkUi(); return true;
+}
+/* iki teklifin özeti (başlatanın teklifi önce) */
+function tkHash() { const a = TK.mine.slice().sort().join(), b = TK.his.slice().sort().join(); return TK.init ? a + '|' + b : b + '|' + a; }
+/* onaya engel ('' = onaylanabilir) */
+function tkBlock() {
+  if (TK.s !== 'open') return '-';
+  if (!TK.mine.length || !TK.his.length) return 'İki taraf da en az bir eşya koymalı';
+  if (TK.his.some(tkHas)) return 'Karşı tarafın koyduğu eşyalardan biri sende zaten var';
+  if (TK.hisX.length) return 'Koyduğun eşyalardan biri karşı tarafta zaten var';
+  if (!TK.mine.every(tkHas)) return 'Koyduğun eşya artık sende değil';
+  if (performance.now() - TK.chg < TK_HOLD) return 'Teklif değişti — kontrol et…';
+  return '';
+}
+function tkOk() {
+  if (tkBlock()) return false;
+  TK.okMe = tkHash(); TK.sent[TK.i + TK.okMe] = { i: TK.i, u: TK.uid, n: TK.n, g: TK.mine.slice(), r: TK.his.slice(), me: FR.uid };
+  tkSend({ k: 'ok', h: TK.okMe }); tkTry(); tkUi(); return true;
+}
+function tkTry() { if (TK.s === 'open' && TK.okMe && TK.okMe === tkHash() && TK.okHis === TK.okMe) tkCommit(TK.sent[TK.i + TK.okMe], TK.okMe); }
+/* 1. adım: verdiklerimi düş, kaydet, bildir */
+function tkCommit(sn, h) {
+  const p = SHOP.prof; if (!sn || sn.me !== FR.uid || p.td.some(e => e.i === sn.i)) return false;
+  if (!sn.g.every(tkHas) || sn.r.some(tkHas)) { if (TK.i === sn.i && TK.s === 'open') { tkSend({ k: 'x' }); tkReset(); tkUi(); uiToast('Takas iptal edildi', true); } return false; }
+  tkTake(p, sn.g); p.td.push({ i: sn.i, u: sn.u, n: sn.n, t: Date.now(), g: sn.g, r: sn.r, p: 1, a: 0 }); p.td = p.td.slice(-TK_KEEP); SHOP.bump();
+  if (TK.i === sn.i) { TK.s = 'wait'; tkUi(); }
+  const to = TK.i === sn.i ? TK.to : ((NET.lobby && NET.lobby.players.find(q => q.uid === sn.u)) || {}).id;
+  if (to && NET.mode !== 'off') { const o = TK.i; TK.i = sn.i; tkSend({ k: 'out', h }, to); TK.i = o; }
+  return true;
+}
+/* 2. adım: karşı taraf eşyalarını düştü → aldıklarımı ekle */
+function tkOut(i, h, uid) {
+  const p = SHOP.prof; let e = p.td.find(x => x.i === i && x.u === uid);
+  if (!e) { const sn = TK.sent[i + h]; if (!sn || sn.u !== uid || (sn.x && performance.now() - sn.x > 60e3) || !tkCommit(sn, h)) return false; e = p.td.find(x => x.i === i); } // onayım yoldayken teklif değişmiş / pencere kapanmış olabilir
+  if (e.p !== 0) { if (e.p === 2) tkTake(p, e.g); tkGive(p, e.r); e.p = 0; SHOP.bump(); tkDone(e); }
+  const q = NET.lobby && NET.lobby.players.find(x => x.uid === uid); if (q && NET.mode !== 'off') { const o = TK.i; TK.i = i; tkSend({ k: 'in' }, q.id); TK.i = o; }
+  return true;
+}
+function tkDone(e) {
+  if (TK.i === e.i) { TK.s = 'done'; TK.got = e.r.slice(); tkUi(true); }
+  uiToast('TAKAS TAMAM: ' + e.r.map(k => tl(tkItem(k).it.n)).join(', ')); AU.play('buy');
+  if (NET.mode === 'client' && !G.running) netSend(NET.conn, { t: 'cos', cos: SHOP.cos() }); // takılı eşya çıktıysa lobide de görünsün
+  else if (NET.mode === 'host' && NET.lobby && !NET.lobby.inGame) { const hp = NET.lobby.players.find(q => q.id === hostId()); if (hp) { hp.cos = SHOP.cos(); broadcastLobby(); } }
+}
+/* gelen kutusu: karşı tarafın bildirimi (bağlantı koptuysa) */
+function tkInbox(from, m) { tkOut(String(m.i || '').slice(0, 16), String(m.h || '').slice(0, 160), from); }
+/* saniyede bir: istek süresi, lobiden çıkan / başlayan maç, bildirimi gecikenler, geri verme */
+function tkTick() {
+  const now = performance.now();
+  if (TK.s === 'ask' && now - TK.t > TK_ASK) { const n = TK.n; tkSend({ k: 'x' }); tkReset(); tkUi(); uiToast(n + ' takas isteğine yanıt vermedi', true); }
+  else if (TK.s === 'ask' || TK.s === 'in' || TK.s === 'open') {
+    const p = NET.mode !== 'off' && NET.lobby && NET.lobby.players.find(q => q.id === TK.to && q.uid === TK.uid);
+    if (!p || G.running || UI.screen !== 'scr-lobby' || NET.sel || NET.selOn) { if (p) tkSend({ k: 'x' }); tkReset(); tkUi(); uiToast('Takas iptal edildi', true); } else if (TK.s === 'open') tkUi();
+  }
+  if (!FR.acc || !SHOP.prof || SHOP.key !== 'spk_prof_' + FR.uid) return;
+  for (const e of SHOP.prof.td) {
+    const age = Date.now() - e.t;
+    if (!e.a && e.p !== 2 && age > TK_ACK && !TK.busy) { // 'in' gelmedi: gelen kutusuna bırak
+      TK.busy = 1; const uid = FR.uid, h = tkEntryHash(e);
+      ACC.db('PUT', 'users/' + e.u + '/inbox/' + uid, { t: 'tro', i: e.i, h, nick: FR.nick, ts: { '.sv': 'timestamp' } })
+        .then(() => { const q = SHOP.prof.td.find(x => x.i === e.i); if (q && FR.uid === uid && !q.a) { q.a = 1; SHOP.bump(); } }).catch(() => { }).finally(() => { setTimeout(() => { TK.busy = 0; }, 5000); });
+    }
+    if (e.p === 1 && age > TK_BACK && TK.sy > e.t + TK_BACK) { // karşı taraf hiç düşmedi: geri ver
+      tkGive(SHOP.prof, e.g); e.p = 2; SHOP.bump(); if (TK.i === e.i) tkReset(); tkUi(); uiToast('Takas tamamlanamadı — eşyaların geri verildi', true);
+    }
+  }
+}
+/* kayıttan özet: başlatan bilinmez, karşı taraf iki sırayı da dener */
+function tkEntryHash(e) { for (const k in TK.sent) if (TK.sent[k].i === e.i) return k.slice(e.i.length); return ''; }
+setInterval(tkTick, 1000);
 
 /* =====================================================================
    03 · OYUN DURUMU, RAUNT/EKONOMİ, BOMBA, HAREKET, SİLAH, HASAR
@@ -9576,7 +9846,7 @@ function otRoundStart() {
 }
 /* endRound içinde: maçın kazananı (null = devam) */
 function otMatchEnd(win) {
-  if (kbOn()) return S.score[win] >= KB_WIN ? win : null; // kısa bomba: ilk 4 raunt
+  if (kbOn()) return S.score[win] >= (S.cfg.tw || KB_WIN) ? win : null; // kısa bomba: ilk 4 raunt · turnuva: 2, finalde 3 (03n)
   if (S.round < MATCH_ROUNDS) return null;
   const d = S.score[0] - S.score[1];
   if (!S.ot) {
@@ -10422,8 +10692,8 @@ function kbOn() { return !!(S && S.cfg && S.cfg.mode === 'kb'); }
 function modeCfgFix(cfg) { if (cfg && cfg.mode === 'w2') cfg.teamSize = 2; return cfg; }
 /* odanın en fazla oyuncu sayısı */
 function lobbyMax() { const L = NET.lobby; return L && L.cfg && L.cfg.mode === 'w2' ? 4 : 10; }
-/* maç başında (host / tek oyunculu): 2'ye 2'nin açık bölgesi */
-function modeLaunch(cfg) { if (cfg.mode === 'w2') { if (cfg.os !== 'A' && cfg.os !== 'B') cfg.os = Math.random() < 0.5 ? 'A' : 'B'; } else delete cfg.os; }
+/* maç başında (host / tek oyunculu): 2'ye 2'nin ve turnuva maçının açık bölgesi */
+function modeLaunch(cfg) { if (cfg.mode === 'w2' || cfg.tn) { if (cfg.os !== 'A' && cfg.os !== 'B') cfg.os = Math.random() < 0.5 ? 'A' : 'B'; } else delete cfg.os; }
 /* 2'ye 2: takım başına en fazla 2 insan — fazlası öbür takıma, o da doluysa izleyiciliğe geçer (host hep oynar) */
 function w2Fit(players, cfg) {
   if (cfg.mode !== 'w2') return players;
@@ -10608,6 +10878,180 @@ function tuHostTick(dt) {
   if (U.ok > 0) { U.ok -= dt; if (U.ok <= 0) tuGo(U.i + 1); return; }
   const v = TU_STEPS[U.i].ck(me, U.T, dt); U.p = clamp(v, 0, 1);
   if (v >= 1) { U.ok = 1.1; AU.play('kill'); }
+}
+
+/* =====================================================================
+   03n · TURNUVA (oda içi, tek eleme; host otoriter)
+   · Lobide TURNUVA seçilir (cfg.tn): '14' = 1'e 1, 4 katılımcı · '18' = 1'e 1, 8 katılımcı · '24' = 2'ye 2, 4 takım.
+     Katılımcılar odaya giriş sırasıyla alınır (fazlası izler), boş yerleri botlar doldurur, eşleşmeler kurayla (insanlar
+     ayrı eşleşmelere dağıtılır). 2'ye 2'de lobide aynı takımda olanlar sırayla eş olur.
+   · Durum NET.lobby.tn (lobi yayınıyla herkese gider, host göçünde yeni host aynı yerden sürdürür):
+       { on, id, k tür, ts takım boyutu, n katılımcı, hn insan sayısı, T [{ p: [{ id, n, u } | { n, b: 1 }] }],
+         B [{ r tur, a, b (T sırası | −1), w kazanan | −1, s [skor], how: 'kr' kura | 'wo' hükmen }], cur, ph: 'show' | 'play' | 'done', at, ch }
+     B sırası: ilk tur, sonraki tur, …, final (n − 1 maç).
+   · Her maç KISA BOMBA kurallarıyla (herkese aynı silah, tek bölge cfg.os), ilk 2 raunt (final: ilk 3) kazanan; ajanlar rastgele,
+     ajan seçimi yok. Maçta olmayan herkes (host dahil, tnWatch) izler. Bota karşı bot oynanmaz, kura çekilir; katılımcı
+     ayrıldıysa rakibi hükmen kazanır. Maç bitince herkes ağaç ekranına (08u, #scr-tn) döner, sıradaki maç geri sayımla başlar.
+   · Taş / XP / istatistik YOK. Şampiyona (en az 2 insanla oynandıysa) unvan 'sampiyon' + kart 'c16' (02l) açılır.
+   ===================================================================== */
+const TN_KINDS = { 14: { ts: 1, n: 4 }, 18: { ts: 1, n: 8 }, 24: { ts: 2, n: 4 } };
+const TN_WAIT0 = 12, TN_WAIT = 10, TN_END = 4.5; // sn: ilk maç öncesi · maçlar arası · maç sonu ekranı
+const TN = { timer: 0, ov: 0, got: '', arm: 0 };
+function tnKind(v) { return TN_KINDS[v] ? String(v) : ''; }
+function tnCur() { const L = NET.lobby; return L && L.tn && L.tn.on ? L.tn : null; }
+function tnMatch() { return !!(S && S.cfg && S.cfg.tn); }
+/* bu maçtan sonra ağaca dönülecek (turnuva iptal olduysa normal maç sonu ekranı) */
+function tnLive() { return tnMatch() && !!tnCur(); }
+/* host bu turnuva maçında oynamıyor: izleyici gibi görür (08j specOn) */
+function tnWatch() { return NET.mode === 'host' && G.mode === 'host' && tnMatch() && !S.pmap[G.myId]; }
+/* maçta oynamayan lobi oyuncusu (host kendisi ya da istemci) */
+function tnWatcher(id) { return tnMatch() && NET.lobby && !S.pmap[id] ? NET.lobby.players.find(p => p.id === id) || null : null; }
+function tnHere(id) { return !!id && (id === hostId() || !!NET.conns[id]); }
+function tnAlive(e) { return e.p.some(h => !h.b && tnHere(h.id)); }
+function tnBots(e) { return e.p.every(h => h.b); }
+function tnName(t, i) { const e = t && t.T[i]; return e ? e.p.map(h => h.n).join(' & ') : ''; }
+function tnMine(t) { return t ? t.T.findIndex(e => e.p.some(h => !h.b && h.id === G.myId)) : -1; }
+function tnStage(t, r) { const R = Math.log2(t.n); return ['FİNAL', 'YARI FİNAL', 'ÇEYREK FİNAL'][R - 1 - r] || 'TUR ' + (r + 1); }
+/* i. maçın kazananının gideceği yer: [maç sırası, 'a' | 'b'] · final: null */
+function tnNextSlot(n, i) { let o = 0, s = n / 2, k = i; while (k >= s) { k -= s; o += s; s /= 2; } return s <= 1 ? null : [o + s + (k >> 1), k & 1 ? 'b' : 'a']; }
+/* lobi ayarı: turnuva kuralları sabit (kısa bomba, dereceli / ajan yasaklama yok) · kapatılınca klasik moda döner */
+function tnCfgFix(cfg, was) {
+  cfg.tn = tnKind(cfg.tn);
+  if (!cfg.tn) { delete cfg.tn; if (was) cfg.mode = 'bomb'; return cfg; }
+  const K = TN_KINDS[cfg.tn]; cfg.mode = 'kb'; cfg.teamSize = K.ts; cfg.rk = 0; cfg.ban = false; cfg.fill = true;
+  return cfg;
+}
+/* 'rastgele' / 'oylama' seçiliyse en küçük altı haritadan biri (1'e 1'de büyük harita maçı uzatır) */
+function tnMap(m) {
+  if (m >= 0 && MAPS[m]) return m;
+  return pick(MAPS.map((q, i) => [q.w * q.h, i, q.floors]).filter(q => !q[2]).sort((a, b) => a[0] - b[0]).slice(0, 6).map(q => q[1]));
+}
+
+/* ---------- HOST: KURA ---------- */
+function tnEntrants(hs, K) {
+  let teams = [];
+  if (K.ts === 1) teams = hs.map(h => [h]);
+  else {
+    const one = [];
+    for (const tm of [0, 1]) { const a = hs.filter(p => p.team === tm); while (a.length > 1) teams.push(a.splice(0, 2)); if (a.length) one.push(a[0]); }
+    if (one.length === 2 && teams.length + 2 > K.n) teams.push(one); else for (const s of one) teams.push([s]);
+  }
+  shuffle(teams);
+  const names = shuffle(BOT_NAMES.slice()); let bn = 0;
+  const T = teams.map(ps => ({ p: ps.map(h => ({ id: h.id, n: h.name, u: h.uid || '' })) }));
+  while (T.length < K.n) T.push({ p: [] });
+  for (const e of T) while (e.p.length < K.ts) e.p.push({ n: names[bn++ % names.length], b: 1 });
+  return T;
+}
+function tnBuild(hs, k) {
+  const K = TN_KINDS[k], n = K.n, T = tnEntrants(hs, K), B = [];
+  const pairs = shuffle([...Array(n / 2).keys()]), slots = pairs.map(i => i * 2).concat(shuffle(pairs.slice()).map(i => i * 2 + 1)), seat = [];
+  T.forEach((e, i) => { seat[slots[i]] = i; }); // insanlar listenin başında: önce ayrı eşleşmelere
+  for (let r = 0, c = n / 2, f = 0; c >= 1; r++, c /= 2) for (let i = 0; i < c; i++, f++) B.push({ r, a: r ? -1 : seat[i * 2], b: r ? -1 : seat[i * 2 + 1], w: -1, s: null, how: '' });
+  return { on: 1, id: rjNewId(8), k: String(k), ts: K.ts, n, hn: hs.length, T, B, cur: -1, ph: 'show', at: 0, ch: -1 };
+}
+function tnStart() {
+  const L = NET.lobby, K = L && TN_KINDS[L.cfg.tn];
+  if (NET.mode !== 'host' || !K || L.inGame || NET.sel || G.running) return false;
+  if (MG.lobbyWait) mgHoldEnd();
+  if (L.pub) { try { PUB.stop(); } catch (e) { } }
+  const hs = L.players.filter(p => !p.bot && tnHere(p.id)).slice(0, K.n * K.ts);
+  L.tn = tnBuild(hs, L.cfg.tn);
+  tnShow(L.tn, TN_WAIT0); tnArm();
+  broadcastLobby();
+  return true;
+}
+function tnArm() { TN.ov = 0; clearInterval(TN.timer); TN.timer = setInterval(tnTick, 250); }
+function tnWin(t, i, w) {
+  t.B[i].w = w;
+  const nx = tnNextSlot(t.n, i);
+  if (nx) t.B[nx[0]][nx[1]] = w; else t.ch = w;
+}
+/* oynanmayacak maçları sonuçlandırır (bot–bot: kura · ayrılan: hükmen); oynanacak ilk maçın sırası ya da −1 (bitti) */
+function tnResolve(t) {
+  for (;;) {
+    const i = t.B.findIndex(m => m.w < 0 && m.a >= 0 && m.b >= 0); if (i < 0) return -1;
+    const m = t.B[i], A = t.T[m.a], B = t.T[m.b], la = tnAlive(A), lb = tnAlive(B), fa = !la && !tnBots(A), fb = !lb && !tnBots(B);
+    if (fa !== fb) { m.how = 'wo'; tnWin(t, i, fa ? m.b : m.a); }
+    else if (!la && !lb) { m.how = 'kr'; tnWin(t, i, Math.random() < 0.5 ? m.a : m.b); }
+    else return i;
+  }
+}
+function tnShow(t, wait) {
+  const i = tnResolve(t);
+  t.cur = i; t.ph = i < 0 ? 'done' : 'show'; t.at = i < 0 ? 0 : Date.now() + wait * 1000;
+}
+/* sıradaki maçı başlat */
+function tnPlay() {
+  const L = NET.lobby, t = tnCur(); if (NET.mode !== 'host' || !t || t.ph !== 'show' || G.running) return false;
+  if (MG.lobbyWait) mgHoldEnd();
+  const i = tnResolve(t);
+  if (i !== t.cur) { tnShow(t, i < 0 ? 0 : 5); broadcastLobby(); return false; } // ayrılan oldu: eşleşme değişti
+  const m = t.B[i], C = L.cfg, roster = []; let bn = 0;
+  [m.a, m.b].forEach((e, team) => {
+    const used = [];
+    for (const h of t.T[e].p) {
+      const ag = pick(AGENT_IDS.filter(a => !used.includes(a))), lp = !h.b && tnHere(h.id) ? L.players.find(p => p.id === h.id) : null; used.push(ag);
+      if (lp) roster.push({ id: lp.id, name: lp.name, team, agent: ag, bot: false, cos: lp.cos ? cosClean(lp.cos) : undefined, uid: lp.uid || undefined });
+      else roster.push({ id: 'b' + (++bn), name: h.n, team, agent: ag, bot: true, cos: cosRandomBot() }); // bot ya da ayrılanın yerine bot
+    }
+  });
+  const cfg = { mode: 'kb', tn: 1, tw: tnNextSlot(t.n, i) ? 2 : 3, teamSize: t.ts, fill: true, diff: C.diff, map: tnMap(C.map), ff: C.ff !== false, tni: [tnStage(t, m.r), tnName(t, m.a), tnName(t, m.b)] };
+  t.ph = 'play'; t.at = 0; TN.ov = 0;
+  broadcastLobby(); // göçte yeni host hangi maçta olduğumuzu bilsin
+  for (const id in NET.conns) NET.conns[id]._last = performance.now() + 20000;
+  launchGame(roster, cfg);
+  return true;
+}
+/* maç bitti: sonucu yaz, herkesi ağaç ekranına döndür */
+function tnOver() {
+  const t = tnCur(); if (NET.mode !== 'host' || !t || t.ph !== 'play' || !S) return;
+  const m = t.B[t.cur]; TN.ov = 0;
+  m.s = [S.score[0] | 0, S.score[1] | 0]; m.how = '';
+  tnWin(t, t.cur, S.matchWinner === 1 ? m.b : m.a);
+  tnShow(t, TN_WAIT);
+  hostBackToLobby();
+}
+function tnTick() {
+  const t = tnCur();
+  if (NET.mode !== 'host' || !t || t.ph === 'done') { clearInterval(TN.timer); TN.timer = 0; return; }
+  if (t.ph === 'show') { if (!G.running && !MG.lobbyWait && t.at && Date.now() >= t.at) tnPlay(); return; }
+  if (G.running && S && S.phase === 'over') { const now = performance.now(); if (!TN.ov) TN.ov = now; else if (now - TN.ov > TN_END * 1000) tnOver(); }
+}
+/* turnuvayı kapat: herkes lobi ekranına */
+function tnStop() { const L = NET.lobby; if (NET.mode !== 'host' || !L || !L.tn || G.running) return; L.tn = null; clearInterval(TN.timer); TN.timer = 0; broadcastLobby(); try { PUB.beat(); } catch (e) { } }
+/* lobi yayını: kalan süreyle */
+function tnView(L) { const t = L.tn; return t && t.on ? Object.assign({}, t, { at: 0, left: t.at ? Math.max(0, (t.at - Date.now()) / 1000) : 0 }) : undefined; }
+/* HOST GÖÇÜ (06g mgPromote): yeni host turnuvayı son yayından sürdürür */
+function tnTake(v) {
+  if (!v || !v.on || !Array.isArray(v.T) || !Array.isArray(v.B)) return null;
+  setTimeout(tnArm, 0);
+  return Object.assign({}, v, { at: v.ph === 'show' ? Date.now() + TN_WAIT0 * 1000 : 0 });
+}
+/* göçten sonra: maçta oynamayan (izleyen) lobi oyuncusu kendi kimliğiyle döner */
+function tnHello(conn, d) {
+  const q = d.mg && typeof d.mg === 'object' ? d.mg : {}, id = String(q.id || '').slice(0, 12);
+  if (!id || !G.running || !tnWatcher(id) || NET.conns[id] || id === hostId()) return false;
+  const key = MG.keys[id]; if (key ? key !== String(q.k || '') : !MG.hold) return false;
+  conn._pid = id; NET.conns[id] = conn; conn._mk = key || '';
+  netSend(conn, { t: 'welcome', id, spec: 1 }); netSend(conn, { t: 'hp', c: performance.now() });
+  broadcastLobby();
+  conn._snPrev = null; conn._evq = []; conn._kf = 0; conn._last = performance.now() + 20000;
+  netSend(conn, { t: 'start', roster: NET.roster, cfg: G.cfg, spec: 1, mg: MG.hold ? 2 : 1 });
+  setTimeout(() => pakSendAll(conn), 300); setTimeout(vcBroadcastDir, 400);
+  return true;
+}
+/* turnuva sürerken odaya dönen katılımcı (hesapla uid, misafirde ad) yerini geri alır */
+function tnJoin(lp) {
+  const t = tnCur(); if (!t || t.ph === 'done') return;
+  for (const e of t.T) for (const h of e.p) if (!h.b && !tnHere(h.id) && (h.u ? h.u === lp.uid : !lp.uid && h.n === lp.name)) { h.id = lp.id; h.n = lp.name; return; }
+}
+/* şampiyon bensem: unvan + kart (bir kez; en az 2 insan katıldıysa) */
+function tnReward() {
+  const t = tnCur(); if (!t || t.ph !== 'done' || TN.got === t.id) return;
+  TN.got = t.id;
+  if (t.hn < 2 || t.ch < 0 || tnMine(t) !== t.ch) return;
+  profUnlock('t', 'sampiyon'); profUnlock('c', 'c16');
 }
 
 /* =====================================================================
@@ -12140,7 +12584,7 @@ function hostCreate(name, onReady, onErr) {
   if (NET.sigTimer) clearInterval(NET.sigTimer);
   NET.sigTimer = setInterval(hostReconnect, 3000);
 }
-function lobbyView() { const L = NET.lobby; return { players: L.players, specs: (L.specs || []).map(s => ({ id: s.id, name: s.name, uid: s.uid })), cfg: L.cfg, code: NET.code, vs: NET.vs || {}, pub: !!L.pub, autoIn: L.autoAt ? Math.max(0, (L.autoAt - Date.now()) / 1000) : 0, mv: L.mv || {}, inGame: !!L.inGame, sel: !!NET.sel, rg: rgMine(), hid: hostId(), sc: MG.sc }; } // + host kimliği, ardıl listesi (06g)
+function lobbyView() { const L = NET.lobby; return { players: L.players, specs: (L.specs || []).map(s => ({ id: s.id, name: s.name, uid: s.uid })), cfg: L.cfg, code: NET.code, vs: NET.vs || {}, pub: !!L.pub, autoIn: L.autoAt ? Math.max(0, (L.autoAt - Date.now()) / 1000) : 0, mv: L.mv || {}, inGame: !!L.inGame, sel: !!NET.sel, rg: rgMine(), hid: hostId(), sc: MG.sc, tn: tnView(L) }; } // + host kimliği, ardıl listesi (06g)
 function broadcastLobby() { broadcast({ t: 'lobby', lobby: lobbyView() }); if (typeof uiRenderLobby === 'function') uiRenderLobby(); mgLobbyDirty(); }
 function hostRecv(conn, d) {
   if (!d || typeof d !== 'object' || conn._dead) return;
@@ -12149,7 +12593,7 @@ function hostRecv(conn, d) {
   switch (d.t) {
     case 'hello': {
       if (conn._pid) return; // bağlantı başına bir kez
-      if (d.mg && mgHello(conn, d)) break; // HOST GÖÇÜ: lobideki yerini anahtarla geri alır (06g)
+      if (d.mg && (mgHello(conn, d) || tnHello(conn, d))) break; // HOST GÖÇÜ: lobideki yerini anahtarla geri alır (06g) · turnuva maçını izleyen oyuncu (03n)
       if (d.spec) { hostSpecJoin(conn, d); break; } // İZLEYİCİ: maç sürerken de katılabilir (06d)
       if (d.rj && hostRejoin(conn, d)) break; // MAÇA GERİ DÖN: anahtarla ayrılmış yerine döner ya da gerekçeyle reddedilir (06f)
       if (NET.lobby.inGame || NET.sel) { netSend(conn, { t: 'deny', why: 'Oyun zaten başladı — izleyici olarak katılabilirsin.' }); setTimeout(() => conn.close(), 300); return; }
@@ -12158,6 +12602,7 @@ function hostRecv(conn, d) {
       conn._pid = id; NET.conns[id] = conn;
       const t0 = NET.lobby.players.filter(p => p.team === 0).length, t1 = NET.lobby.players.filter(p => p.team === 1).length;
       NET.lobby.players.push({ id, name: String(d.name || 'Oyuncu').slice(0, 16), team: t0 <= t1 ? (t0 < t1 ? 0 : 1) : 1, bot: false, uid: String(d.uid || '').replace(/[^A-Za-z0-9]/g, '').slice(0, 40), cos: cosClean(d.cos) });
+      tnJoin(NET.lobby.players[NET.lobby.players.length - 1]); // turnuvada yeri varsa geri alır (03n)
       netSend(conn, { t: 'welcome', id }); netSend(conn, { t: 'hp', c: performance.now() }); // + ilk gecikme ölçümü (06f)
       setTimeout(() => pakSendAll(conn), 300); // içerik (özel NPC resim/ses) — 06b
       broadcastLobby();
@@ -12184,6 +12629,7 @@ function hostRecv(conn, d) {
       if (lp) { lp.cos = cosClean(d.cos); broadcastLobby(); }
       break;
     }
+    case 'tr': if (conn._pid) tkRelay(conn._pid, d); break; // takas: lobideki iki oyuncu arasında (02s)
     case 'vt': if (conn._pid) vcHostSet(conn._pid, d.vm ? 1 : 0, d.vt ? 1 : 0); break;
     case 'mu': ytHostMu(conn, d); break; // maçta müzik dinliyor: kulaklık + notalar (08q)
     case 'chat': if (G.running && S && conn._pid) hostChat(conn._pid, d.m); break;
@@ -12565,10 +13011,11 @@ function clientRecv(d) {
   if (d instanceof ArrayBuffer) { const pk = vxParse(d); if (pk) VC.play(pk.id, pk.data); return; } // sesli sohbet paketi
   if (RP.on && (d.t === 'relobby' || d.t === 'start' || d.t === 'bye' || d.t === 'sel')) rpStop(); // host lobiye döndü / ayrıldı: tekrar kapanır (07r)
   switch (d.t) {
-    case 'lobby': NET.lobby = d.lobby; NET.lobby._at = performance.now(); NET.spec = specIsId(G.myId); NET.selOn = !!NET.lobby.sel; if (typeof uiRenderLobby === 'function') uiRenderLobby(); break;
+    case 'lobby': NET.lobby = d.lobby; NET.lobby._at = performance.now(); NET.spec = specIsId(G.myId) || (G.running && tnMatch() && !S.pmap[G.myId]); NET.selOn = !!NET.lobby.sel; if (typeof uiRenderLobby === 'function') uiRenderLobby(); break;
     case 'sel': if (NET.spec) { if (!NET.selOn) { NET.selOn = true; uiRenderLobby(); } break; } NET.sel = d.sel; uiRenderSelect(d.sel); break; // izleyici ajan seçmez: lobide bekler
     case 'relobby': clientBackToLobby(); break; // maç sonu: host herkesi lobiye döndürdü (06d)
     case 'lnote': uiToast(String(d.m || '').slice(0, 120), true); break;
+    case 'tr': tkRecv(d); break; // takas (02s)
     case 'rjt': rjGotToken(d); break; // yeniden katılma anahtarı (06f)
     case 'hp': netSend(NET.conn, { t: 'hq', c: d.c }); break; // host gecikmeyi ölçüyor (06f)
     case 'pg': NET.pg = d.p && typeof d.p === 'object' ? d.p : {}; if (typeof uiLobbyPing === 'function') uiLobbyPing(); break;
@@ -12968,7 +13415,7 @@ function specList() { return (NET.lobby && NET.lobby.specs) || []; }
 function specIsId(id) { return specList().some(s => s.id === id); }
 /* izleyici sayısı: host lobiden, istemci maçta anlık görüntüden (sv) */
 function specCount() {
-  if (NET.mode === 'host') return specList().length;
+  if (NET.mode === 'host') return specList().length + (G.running && tnMatch() ? NET.lobby.players.filter(p => !S.pmap[p.id]).length : 0); // + sırası olmayan turnuva oyuncuları (03n)
   if (NET.mode === 'client') return G.running && S ? S.specN | 0 : specList().length;
   return 0;
 }
@@ -12992,7 +13439,7 @@ function hostSpecJoin(conn, d) {
 /* host: lobide oyuncu ↔ izleyici */
 function hostSpecSet(id, on) {
   const L = NET.lobby, c = NET.conns[id];
-  if (!L || !c || L.inGame || NET.sel || id === hostId()) return;
+  if (!L || !c || L.inGame || NET.sel || id === hostId() || tnCur()) return; // turnuva sürerken geçiş yok (03n)
   if (!L.specs) L.specs = [];
   if (on) {
     const p = L.players.find(q => q.id === id); if (!p) return;
@@ -13039,7 +13486,7 @@ function hostBackToLobby() {
   broadcastLobby();
   try { PUB.beat(); } catch (e) { } // açık sunucu listesinde yeniden "lobide"
   uiShow('scr-lobby'); uiRenderLobby();
-  uiToast('Herkes lobiye döndü');
+  if (!tnCur()) uiToast('Herkes lobiye döndü');
 }
 function clientBackToLobby() {
   if (NET.mode !== 'client') return;
@@ -13047,7 +13494,7 @@ function clientBackToLobby() {
   NET.sel = null; NET.selOn = false; NET.full = {}; NET.npl = {};
   netSend(NET.conn, { t: 'cos', cos: SHOP.cos() }); // yeni seviye / kozmetik lobiye (host doğrular)
   uiShow('scr-lobby'); if (NET.lobby) uiRenderLobby();
-  uiToast('Lobiye dönüldü — host yeni maçı başlatabilir');
+  if (!tnCur()) uiToast('Lobiye dönüldü — host yeni maçı başlatabilir');
 }
 
 Object.assign(EN_EXACT, {
@@ -13784,7 +14231,7 @@ function mgDialOk(c, d) {
     const nm = M ? M.cur : '';
     mgStop();
     NET.sel = null; NET.selOn = false;
-    if (!G.running && (UI.screen === 'scr-select' || UI.screen === 'scr-lobby')) { uiShow('scr-lobby'); if (NET.lobby) uiRenderLobby(); }
+    if (!G.running && (UI.screen === 'scr-select' || UI.screen === 'scr-lobby' || UI.screen === 'scr-tn')) { uiShow('scr-lobby'); if (NET.lobby) uiRenderLobby(); }
     uiToast(nm ? nm + ' yeni host oldu' : 'Yeni host\'a bağlandın');
   }
 }
@@ -13858,7 +14305,7 @@ function mgPromote() {
   NET.pc = pc;
   const sp = Array.isArray(B.sp) && B.sp.length >= (Lv.specs || []).length ? B.sp : (Lv.specs || []);
   NET.lobby = { players: (Lv.players || []).filter(p => inM || p.id !== oid).map(p => Object.assign({}, p)), specs: inM ? [] : sp.map(s => Object.assign({}, s)),
-    cfg: Object.assign({}, Lv.cfg || {}), inGame: inM, pub: !!(B.pub || Lv.pub), mv: inM ? {} : Object.assign({}, Lv.mv || {}), autoAt: 0 };
+    cfg: Object.assign({}, Lv.cfg || {}), inGame: inM, pub: !!(B.pub || Lv.pub), mv: inM ? {} : Object.assign({}, Lv.mv || {}), autoAt: 0, tn: tnTake(Lv.tn) }; // turnuva kaldığı yerden (03n)
   NET.vs = Object.assign({}, Lv.vs || {});
   NET.sel = null; NET.selOn = false;
   MG.keys = Object.assign({}, B.mk || {}); MG.wait = {}; MG.bk = null; MG.sc = []; MG.sig = ''; MG.top = ''; MG.bkT = 1; MG.claimN = 0;
@@ -16414,6 +16861,7 @@ function drawTopBar(me) {
     txt(ot, cx, y + 59, 10, PAL.gold, 'center');
   }
   if (rkOn()) rkTopTag(cx, y + (S.ot ? 69 : 50)); // DERECELİ etiketi (08n)
+  if (S.cfg.tn) tnTopTag(cx, y + 67); // TURNUVA: tur + eşleşme (08u)
   ctx.fillStyle = TC.aF; ctx.fillRect(cx - 124, y, 60, 48);
   txt(String(myScore), cx - 94, y + 25, 30, TC.aD, 'center');
   ctx.fillStyle = TC.eF; ctx.fillRect(cx + 64, y, 60, 48);
@@ -17129,7 +17577,7 @@ function cineMatchShots() {
       { d: INTRO_TIME - 5, me: true, title: dm ? 'OYUNCULAR' : 'TAKIMLAR', col: PAL.teal }
     ];
   }
-  return [
+  const os = S.cfg && S.cfg.os, L = [
     { d: 2.3, p0: [cx - big * 0.42, hi * 1.05, cz + WH * 0.62], p1: [cx + big * 0.12, hi * 0.85, cz + WH * 0.58], l0: [cx, 0, cz - WH * 0.05], l1: [cx, 0, cz - WH * 0.1],
       title: m.name, sub: m.desc, col: PAL.white },
     { d: 1.8, p0: [A.x - 1100, 760 + Ah, A.y + 820], p1: [A.x - 260, 460 + Ah, A.y + 620], l0: [A.x, 20 + Ah, A.y], l1: [A.x + 80, 20 + Ah, A.y],
@@ -17138,6 +17586,8 @@ function cineMatchShots() {
       title: 'B BÖLGESİ', sub: 'Bomba burada kurulabilir', col: PAL.gold },
     { d: INTRO_TIME - 5.9, me: true, title: 'TAKIMLAR', col: PAL.teal }
   ];
+  if (os) { L.splice(os === 'A' ? 2 : 1, 1); L[1].d = 3.6; } // tek bölge açık (2'ye 2, turnuva): kapalı bölge gösterilmez
+  return L;
 }
 function cineStart(kind, shots) {
   if (!S || !GLX.ok) return;
@@ -19555,7 +20005,7 @@ function rrOk(m) { return m !== 'pk' && m !== 'fr' && m !== 'tr' && m !== 'tu'; 
 function rrStart() {
   if (RP.on || !S || !S.cfg) return;
   RR.hid = null;
-  if (!rrOk(modeOf(S.cfg.mode))) { RR.r = null; return; }
+  if (!rrOk(modeOf(S.cfg.mode)) || S.cfg.tn) { RR.r = null; return; } // turnuva maçları kaydedilmez (03n)
   const o = RR.r;
   if (o && !o.done && S.cfg.mid && o.mid === S.cfg.mid) { o.s = S; return; } // aynı maça geri dönüldü: kayıt sürer
   const C = S.cfg, c = {}; for (const k of ['mode', 'map', 'tod', 'os', 'rounds', 'teamSize', 'diff', 'ff']) if (C[k] !== undefined) c[k] = C[k];
@@ -20100,6 +20550,7 @@ function uiInit() {
   prefInit(); // görüntü ve ses ayarları (08g)
   rulesInit(); // maç kuralları: oylama kutusu, menü düğmeleri (08h)
   kcInit(); // KILLCAM ayarı (07k)
+  tnUiInit(); tkUiInit(); // turnuva ağaç ekranı (08u) · takas penceresi (08v)
   specInit(); // izleyici: katılma düğmesi, lobi, maç sonu LOBİYE DÖN (08j)
   trInit(); // atış poligonu menüsü (08k)
   progInit(); // İLERLEME: görevler, battle pass, başarımlar, istatistik (08m)
@@ -20137,7 +20588,7 @@ function uiInit() {
     });
   };
   $('btnPubCancel').onclick = () => { PUB.cancel(); uiShow('scr-play'); };
-  $('lbPubChk').onchange = () => { if (NET.mode !== 'host') return; if ($('lbPubChk').checked) PUB.start(); else PUB.stop(); broadcastLobby(); };
+  $('lbPubChk').onchange = () => { if (NET.mode !== 'host') return; if ($('lbPubChk').checked && !NET.lobby.cfg.tn) PUB.start(); else PUB.stop(); broadcastLobby(); };
   setInterval(() => { if (UI.screen === 'scr-lobby') uiLobbyPub(); }, 500);
   $('btnJoin').onclick = () => { AU.init(); AU.resume(); uiShow('scr-join'); $('joinStatus').textContent = ''; setTimeout(() => $('inCode').focus(), 50); };
   // ANA MENÜ: OYNA → oyun türleri · MAĞAZA → doğrudan mağaza · AYARLAR → ayarlar + diğer her şey
@@ -20216,13 +20667,15 @@ function uiInit() {
   $('btnLobbyStart').onclick = () => {
     if (NET.mode !== 'host') return;
     const L = NET.lobby;
+    if (L.cfg.tn) { tnStart(); return; } // TURNUVA (03n)
     if (!L.cfg.fill && L.cfg.mode !== 'fr' && L.cfg.mode !== 'dm' && (!L.players.some(p => p.team === 0) || !L.players.some(p => p.team === 1))) uiToast('Bir takım boş — o takıma bot eklenecek.');
     selStart(L.players.filter(p => !p.bot), L.cfg);
   };
   $('btnLobbyLeave').onclick = () => { netShutdown(); uiShow('scr-play'); };
-  for (const id of ['lbSize', 'lbFill', 'lbDiff', 'lbMap', 'lbMode', 'lbBan', 'lbRounds']) $(id).onchange = () => {
-    if (NET.mode !== 'host') return;
-    NET.lobby.cfg = { teamSize: +$('lbSize').value, fill: $('lbFill').checked, diff: $('lbDiff').value, map: +$('lbMap').value, ff: NET.lobby.cfg.ff !== false, mode: modeOf($('lbMode').value), ban: $('lbBan').checked , rounds: +$('lbRounds').value || 20, rk: NET.lobby.cfg.rk ? 1 : 0 };
+  for (const id of ['lbSize', 'lbFill', 'lbDiff', 'lbMap', 'lbMode', 'lbBan', 'lbRounds', 'lbTn']) $(id).onchange = () => {
+    if (NET.mode !== 'host') return; const tnWas = !!NET.lobby.cfg.tn;
+    NET.lobby.cfg = { teamSize: +$('lbSize').value, fill: $('lbFill').checked, diff: $('lbDiff').value, map: +$('lbMap').value, ff: NET.lobby.cfg.ff !== false, mode: modeOf($('lbMode').value), ban: $('lbBan').checked , rounds: +$('lbRounds').value || 20, rk: NET.lobby.cfg.rk ? 1 : 0, tn: $('lbTn').value };
+    tnCfgFix(NET.lobby.cfg, tnWas); if (NET.lobby.cfg.tn && NET.lobby.pub) PUB.stop(); // turnuva: kurallar sabit, oda herkese açık olmaz (03n)
     modeCfgFix(NET.lobby.cfg); // 2'ye 2: takım boyutu 2 (03l)
     rkCfgFix(NET.lobby.cfg); // dereceli kurallar sabit (06e)
     broadcastLobby(); try { PUB.beat(); } catch (e) { }
@@ -20319,18 +20772,18 @@ function uiRenderLobby() {
   $('lbSize').disabled = $('lbFill').disabled = $('lbDiff').disabled = $('lbMap').disabled = $('lbFF').disabled = $('lbMode').disabled = $('lbBan').disabled = !host;
   $('lbMapRow').style.display = $('lbFF').parentNode.style.display = $('lbBanRow').style.display = pkm ? 'none' : '';
   $('lbSize').parentNode.style.display = L.cfg.mode === 'w2' ? 'none' : ''; if (L.cfg.mode === 'td') $('lbFF').parentNode.style.display = $('lbBanRow').style.display = 'none'; // 2'ye 2: boyut sabit · takım dm: yetenek yok (03l)
-  const dmm = L.cfg.mode === 'dm'; dmLobbyUi(L, dmm); // deathmatch: tek oyuncu listesi, oyuncu sayısı (08l)
+  const dmm = L.cfg.mode === 'dm'; const tnk = TN_KINDS[L.cfg.tn], one = dmm || !!(tnk && tnk.ts === 1); dmLobbyUi(L, dmm ? true : one ? 'tn' : false); // deathmatch / 1'e 1 turnuva: tek oyuncu listesi, oyuncu sayısı (08l)
   const ffv = L.cfg.ff !== false; $('lbFF').textContent = 'TAKIM ATEŞİ: ' + (ffv ? 'AÇIK' : 'KAPALI') + (host ? '  ·  tıkla' : ''); $('lbFF').classList.toggle('off', !ffv);
   if (dmm) $('lbCfgText').textContent = 'Mod: DEATHMATCH · herkes herkese karşı · Harita: ' + mapLabel(mv) + ' · Oyuncu: ' + (L.cfg.fill ? Math.min(DM_MAX, L.cfg.teamSize * 2) + ' (botlarla)' : L.players.length) + ' · Zorluk: ' + L.cfg.diff;
   else if (pkm) $('lbCfgText').textContent = 'Mod: PARKUR · 5 parkur · takım yok, herkes kendi için yarışır · Yarışçı: ' + L.cfg.teamSize * 2 + (L.cfg.fill ? ' (botlarla)' : '') + ' · Zorluk: ' + L.cfg.diff;
   else $('lbCfgText').textContent = (modeOf(L.cfg.mode) === 'bomb' ? '' : 'Mod: ' + MODE_NAMES[modeOf(L.cfg.mode)] + ' · ') + 'Harita: ' + mapLabel(mv) + ' · Takım boyutu: ' + L.cfg.teamSize + 'v' + L.cfg.teamSize + ' · Bot doldurma: ' + (L.cfg.fill ? 'Açık' : 'Kapalı') + ' · Zorluk: ' + L.cfg.diff + ' · Takım ateşi: ' + (L.cfg.ff !== false ? 'Açık' : 'Kapalı') + (L.cfg.ban ? ' · Ajan yasaklama: Açık' : '') + (modeOf(L.cfg.mode) === 'bomb' ? ' · Raunt: ' + (ROUND_OPTS.includes(+L.cfg.rounds) ? +L.cfg.rounds : 20) : '');
   for (const team of [0, 1]) {
     const box = $('lbTeam' + team); box.innerHTML = '';
-    const ps = dmm ? (team ? [] : L.players) : L.players.filter(p => p.team === team); // deathmatch: herkes tek listede
+    const ps = one ? (team ? [] : L.players) : L.players.filter(p => p.team === team); // deathmatch: herkes tek listede
     for (const p of ps) {
       const d = document.createElement('div'); d.className = 'slot' + (p.id === G.myId ? ' me' : '');
       const me = p.id === G.myId, vs = ((host ? NET.vs : L.vs) || {})[p.id] || {}, talk = me ? VC.talking : !!vs.vt, hasMic = me ? !!VC.stream : !!vs.vm;
-      d.innerHTML = '<span>' + esc(nmT(p)) + (p.id === hostId() ? ' <b class="tag">HOST</b>' : '') + (talk ? ' <span class="mic">🎤</span>' : hasMic ? ' <span class="mic idle">🎤</span>' : '') + '</span>' + (host && !dmm ? '<span class="sw" title="Takım değiştir">⇄</span>' : '');
+      d.innerHTML = '<span>' + esc(nmT(p)) + (p.id === hostId() ? ' <b class="tag">HOST</b>' : '') + (talk ? ' <span class="mic">🎤</span>' : hasMic ? ' <span class="mic idle">🎤</span>' : '') + '</span>' + (host && !one ? '<span class="sw" title="Takım değiştir">⇄</span>' : '');
       if (!me && p.uid && p.uid !== FR.uid && FR.acc && FR.nick) {
         const fb = document.createElement('span'); fb.className = 'fadd';
         if (FR.isFriend(p.uid)) { fb.textContent = '✓ ARKADAŞ'; fb.classList.add('done'); }
@@ -20339,14 +20792,14 @@ function uiRenderLobby() {
         else { fb.textContent = '+ ARKADAŞ EKLE'; fb.onclick = () => { FR.request(p.uid, p.name); uiRenderLobby(); }; }
         d.insertBefore(fb, d.children[1] || null);
       }
-      if (host && !dmm) d.querySelector('.sw').onclick = () => { p.team = 1 - p.team; broadcastLobby(); };
+      if (host && !one) d.querySelector('.sw').onclick = () => { p.team = 1 - p.team; broadcastLobby(); };
       if (host && p.id !== hostId()) { const k = document.createElement('span'); k.className = 'kick'; k.textContent = '✕'; k.title = 'Çıkar'; k.onclick = () => hostKick(p.id); d.appendChild(k); }
       if (!me) sfSlot(d, p); // ⋯ sessize al / engelle / şikayet (08r)
       profSlot(d, p); // mini oyuncu kartı + unvan (08i)
       pingSlot(d, p); // gecikme çubukları (08o)
       box.appendChild(d);
     }
-    const fillN = L.cfg.fill ? Math.max(0, (dmm ? (team ? 0 : Math.min(DM_MAX, L.cfg.teamSize * 2)) : L.cfg.teamSize) - ps.length) : 0;
+    const fillN = tnk ? Math.max(0, (one ? (team ? 0 : tnk.n) : tnk.n) - ps.length) : L.cfg.fill ? Math.max(0, (dmm ? (team ? 0 : Math.min(DM_MAX, L.cfg.teamSize * 2)) : L.cfg.teamSize) - ps.length) : 0;
     for (let i = 0; i < fillN; i++) { const d = document.createElement('div'); d.className = 'slot bot'; d.textContent = 'BOT'; box.appendChild(d); }
   }
   uiRenderLobbyChat();
@@ -20355,6 +20808,7 @@ function uiRenderLobby() {
   mvRender(); // harita oylaması kartları (08h)
   specLobbyRender(); // izleyiciler (08j)
   rkLobbyUi(L, host); // DERECELİ anahtarı, etiket, rozetler (08n)
+  tnLobbyCfg(L, host); tnLobbyUi(); // TURNUVA: ayar satırı · sürerken ağaç ekranı (08u)
 }
 /* açık sunucu durumu: oyuncu sayısı + otomatik başlama geri sayımı */
 function uiLobbyPub() {
@@ -20668,6 +21122,7 @@ function cycleSpec() {
 function onKeyDown(e) {
   const tag = e.target && e.target.tagName;
   if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return;
+  if (e.code === 'Escape' && UI.tkOpen) { tkUiClose(); return; } // takas penceresi (08v)
   if (e.code === 'Escape' && UI.sfOpen) { sfBack(); return; } // oyuncu güvenliği penceresi (08r)
   if (e.code === 'Escape' && UI.caseOpen) { caseClose(); return; }
   if (e.code === 'Escape' && UI.ytOpen) { ytPanel(false); return; } // ♪ müzik paneli (08q)
@@ -20873,6 +21328,7 @@ function uiGameTick(dt) {
   }
   if (S.phase === 'over' && !G.overShown) {
     G._overT = (G._overT || 0) + dt;
+    if (tnLive()) { G.overShown = true; G._overT = 0; tnOverUi(); return; } // turnuva: ağaç ekranına dönülür (08u)
     if (G._overT > 2) { G._overT = 0; G.overShown = true; uiShowEnd(); rrFinish(); }
   }
 }
@@ -21789,12 +22245,12 @@ const PAD_HINT = { B: 'buy', F: 'use', G: 'drop', T: 'req', Q: 'spawn', 'BOŞLUK
 /* menüde odaklanabilenler · ilk odak (ekran / pencere başına) */
 const PAD_SEL = 'button, a[href], input:not([type=hidden]):not([type=file]), select, textarea, [role=button], .agent, .frrow, .item, .sc, .slot .sw, .slot .kick, .slot .fadd, label.filebtn';
 const PAD_FIRST = { pause: ['#btnResume'], 'scr-menu': ['#btnPlay'], 'scr-play': ['#btnSP'], 'scr-sp': ['#btnSpGo'], 'scr-store': ['#stTabs button.on'], 'scr-prog': ['#pgTabs button.on'], end: ['#btnEndLobby:not(.hidden)', '#btnEndMenu'],
-  'scr-select': ['#selGrid .agent.sel', '#selGrid .agent:not(.taken):not(.banned)'], 'scr-lobby': ['#btnLobbyStart'], frPop: ['#frPopYes'], frOv: ['#frTabs button.on'], trOv: ['#trAgain', '#trDrills button.on', '#trDrills button'],
+  'scr-select': ['#selGrid .agent.sel', '#selGrid .agent:not(.taken):not(.banned)'], 'scr-lobby': ['#btnLobbyStart'], 'scr-tn': ['#tnGo:not(.hidden)', '#tnLeave'], frPop: ['#frPopYes'], frOv: ['#frTabs button.on'], trOv: ['#trAgain', '#trDrills button.on', '#trDrills button'],
   buy: ['#buyBody .item:not(.no):not(.owned)', '#buyBody .item'], 'scr-help': ['[data-back]'], bye: ['#btnBye'], caseOv: ['#caseSkip', '#caseClose'],
-  emoteBox: ['.eg:not(.hidden) button:not(:disabled)'], sfOv: ['#sfB button:not(:disabled)'], tuOv: ['#tuGoSp'], 'scr-prof': ['#prTabs button.on'] };
+  emoteBox: ['.eg:not(.hidden) button:not(:disabled)'], sfOv: ['#sfB button:not(:disabled)'], tkOv: ['#tkGo:not(.hidden):not(:disabled)', '#tkInv .tki', '#tkNo'], tuOv: ['#tuGoSp'], 'scr-prof': ['#prTabs button.on'] };
 const PAD_NEW = { pause: 1, caseOv: 1, end: 1, frPop: 1, bye: 1, emoteBox: 1, trOv: 1, sfOv: 1 }; // her açılışta ilk odaktan başlar (son odak hatırlanmaz)
 /* üstten alta: açık pencereler (ilk görünen menüyü kol yönetir) */
-const PAD_OV = ['bye', 'frPop', 'sfOv', 'accOv', 'ytOv', 'tedBar', 'settings', 'caseOv', 'admOv', 'frOv', 'trOv', 'tuOv', 'end', 'pause', 'buy', 'emoteBox'];
+const PAD_OV = ['bye', 'frPop', 'sfOv', 'tkOv', 'accOv', 'ytOv', 'tedBar', 'settings', 'caseOv', 'admOv', 'frOv', 'trOv', 'tuOv', 'end', 'pause', 'buy', 'emoteBox'];
 const PAD_CHAT = { id: 'chat' };
 
 function padOn() { return PAD.on; }
@@ -22203,6 +22659,7 @@ function padBack(root) {
     case 'settings': if (KB.wait) { KB.wait = null; kbRender(); } closeSettings(); return;
     case 'caseOv': caseClose(); return;
     case 'tuOv': tuClose(''); return; // eğitim bitti (08s)
+    case 'tkOv': tkUiClose(); return; // takas (08v)
     case 'sfOv': sfBack(); return; // oyuncu güvenliği (08r)
     case 'ytOv': ytPanel(false); return; // ana menü ♪ paneli (08q)
     case 'admOv': admClose(); return;
@@ -22215,7 +22672,7 @@ function padBack(root) {
     case 'frPop': uiFriendPopAnswer(null); return; // şimdilik kapat (istek reddedilmez)
     case 'scr-net': $('btnNetBack').click(); return;
     case 'scr-pub': $('btnPubCancel').click(); return;
-    case 'scr-lobby': return; // lobide ○ odadan çıkarmaz (yanlışlıkla basınca oda kapanmasın): AYRIL / ODAYI KAPAT seçilerek çıkılır
+    case 'scr-lobby': case 'scr-tn': return; // lobide ○ odadan çıkarmaz (yanlışlıkla basınca oda kapanmasın): AYRIL / ODAYI KAPAT seçilerek çıkılır
   }
   for (const b of root.querySelectorAll('[data-back]')) if (padVis(b)) { b.click(); return; } // ekranın GERİ düğmesi
 }
@@ -23011,7 +23468,7 @@ try { _EN_RE = null; _EN_CACHE.clear(); } catch (e) { } // yeni çeviriler sözl
    · Maç sonu: tarafsız sonuç (gems yok), host LOBİYE DÖN deyince lobiye dönülür (06d).
    ===================================================================== */
 const SPEC = { free: false, h: 160, deadT: 0, cam: { id: '__fc', fc: true, name: '', team: -1, x: 0, y: 0, jz: 0, ang: 0, pitch: 0, alive: true, crouch: false, st: {}, spd: 0 } };
-function specOn() { return RP.on || (NET.mode === 'client' && !!NET.spec); } // + maç tekrarı (07r)
+function specOn() { return RP.on || (NET.mode === 'client' && !!NET.spec) || tnWatch(); } // + maç tekrarı (07r) · + turnuvada sırası olmayan host (03n)
 function specInGame() { return specOn() && G.running && !!S && !S.pmap[G.myId]; }
 /* çizim / HUD için "bakış takımı": oyuncunun kendi takımı · izleyicide takip edilenin takımı · serbest kamerada 1. takım */
 function perspTeam(me, v) { if (me) return me.team; if (dmOn()) return v && !v.fc ? v.team : -1; return v && !v.fc && (v.team === 0 || v.team === 1) ? v.team : 0; } // deathmatch: takip edilen dışında herkes rakip
@@ -23124,7 +23581,7 @@ function specUiTick() {
 }
 
 /* ---------- HUD ---------- */
-function specTeamName(t) { if (dmOn()) { const p = S.players.find(q => q.team === t); return p ? p.name : '—'; } return t === 0 ? 'TAKIM 1' : 'TAKIM 2'; } // deathmatch: oyuncunun adı
+function specTeamName(t) { if (dmOn()) { const p = S.players.find(q => q.team === t); return p ? p.name : '—'; } if (tnMatch() && S.cfg.tni) return S.cfg.tni[t + 1]; return t === 0 ? 'TAKIM 1' : 'TAKIM 2'; } // deathmatch: oyuncunun adı
 function specRoundEnd(ev) {
   if (ev.r === 'arena') { const dr = ev.w === -1; showMsg(dr ? 'BERABERE' : specTeamName(ev.w) + ' KAZANDI', ev.why || '', PAL.gold, 4); return; }
   showMsg(specTeamName(ev.w) + ' RAUNDU KAZANDI', REASONS[ev.r] || '', PAL.gold, 4);
@@ -23498,14 +23955,14 @@ function dmRendMsg(ev, me) {
 }
 /* lobi: deathmatch'te tek liste, oyuncu sayısı; diğer modlarda eski hâli */
 function dmLobbyUi(L, on) {
-  const scr = $('scr-lobby'); scr.classList.toggle('lbdm', on);
+  const scr = $('scr-lobby'); scr.classList.toggle('lbdm', !!on);
   const h = scr.querySelector('.teams .t0 h3'), sz = $('lbSize');
-  if (h && h._dm !== on) { h._dm = on; h.textContent = on ? 'OYUNCULAR · HERKES HERKESE KARŞI' : 'TAKIM 1 · İLK YARI SALDIRAN'; }
+  if (h && h._dm !== on) { h._dm = on; h.textContent = on === 'tn' ? 'KATILIMCILAR · EŞLEŞMELER KURAYLA' : on ? 'OYUNCULAR · HERKES HERKESE KARŞI' : 'TAKIM 1 · İLK YARI SALDIRAN'; }
   if (sz._dm !== on) {
-    sz._dm = on; for (const o of sz.options) o.textContent = on ? (o.value * 2) + ' oyuncu' : o.value + 'v' + o.value;
-    const lb = sz.previousElementSibling; if (lb) lb.textContent = on ? 'OYUNCU SAYISI' : 'TAKIM BOYUTU';
+    sz._dm = on; for (const o of sz.options) o.textContent = on === true ? (o.value * 2) + ' oyuncu' : o.value + 'v' + o.value;
+    const lb = sz.previousElementSibling; if (lb) lb.textContent = on === true ? 'OYUNCU SAYISI' : 'TAKIM BOYUTU';
   }
-  if (on) $('lbFF').parentNode.style.display = $('lbBanRow').style.display = 'none'; // takım ateşi / ajan yasaklama yok
+  if (on === true) $('lbFF').parentNode.style.display = $('lbBanRow').style.display = 'none'; // takım ateşi / ajan yasaklama yok
 }
 
 Object.assign(EN_EXACT, {
@@ -24600,6 +25057,7 @@ function sfRender() {
   add(bl ? 'ENGELİ KALDIR' : 'ENGELLE', () => { sfSetBlock(w, !bl); uiToast(bl ? 'Engel kaldırıldı' : 'Oyuncu engellendi'); sfChanged(); sfRender(); }, bl ? 'on' : 'bad');
   add('ŞİKAYET ET', () => { SFU.v = 'r'; sfRender(); }, 'bad');
   if (w.uid && CL.tag && CL.d && !CL.d.m[w.uid] && !bl) { const b = add('KLANA DAVET ET', async () => { b.disabled = true; const r = await clInvite(w.uid, w.name); if (r !== 'ok') { uiToast(r, true); b.disabled = false; } }, 'wide'); } // klan (02r)
+  if (!G.running && NET.mode !== 'off' && !bl) add('TAKAS ET', () => { if (tkAsk(w)) sfClose(); }, 'wide'); // takas (02s)
 }
 async function sfDoReport(r) {
   const w = SFU.w, q = sfReport(w, r);
@@ -24790,6 +25248,195 @@ Object.assign(EN_EXACT, {
 EN_RULES.push([/^(\d+) \/ (\d+) ÜYE$/, '$1 / $2 MEMBERS'], [/^\[(\w+)\] klanından çıkarıldın$/, 'You were removed from the clan [$1]'], [/^\[(\w+)\] klanı dağıtıldı$/, 'The clan [$1] was disbanded'], [/^\[(\w+)\] klanına kabul edildin!$/, 'You were accepted into the clan [$1]!'],
   [/^(.+) seni \[(\w+)\] klanına davet etti — PROFİL → KLAN$/, '$1 invited you to the clan [$2] — PROFILE → CLAN'], [/^\[(\w+)\] etiketi alınmış$/, 'The tag [$1] is taken'], [/^\[(\w+)\] diye bir klan yok$/, 'There is no clan [$1]'], [/^Klan dolu \((.+)\)$/, 'The clan is full ($1)'],
   [/^\[(\w+)\] klanına katılma isteği gönderildi$/, 'Join request sent to [$1]'], [/^\[(\w+)\] klanına katıldın!$/, 'You joined the clan [$1]!'], [/^\[(\w+)\] klanından ayrıldın$/, 'You left the clan [$1]'], [/^(.+) klana davet edildi$/, '$1 was invited to the clan'], [/^(.+) zaten klanda$/, '$1 is already in the clan']);
+
+/* =====================================================================
+   08u · TURNUVA ARAYÜZÜ (mantık 03n)
+   · LOBİ: #lbTn seçimi (moda bağlı satırlar gizlenir, oyuncu listesi katılımcı listesi olur, TURNUVAYI BAŞLAT).
+   · AĞAÇ EKRANI #scr-tn: turlar sütun sütun, skor / KURA / HÜKMEN, sıradaki maç + geri sayım, lobi sohbeti (aynı kutu taşınır);
+     host: ŞİMDİ BAŞLAT, TURNUVAYI BİTİR (iki basış), bitince LOBİYE DÖN. uiRenderLobby her yayında tnLobbyUi'yi çağırır.
+   · MAÇTA: üst çubuğun altında "YARI FİNAL · Ali – Veli" etiketi; maç bitince maç sonu ekranı yerine kazanan bandı (tnOverUi).
+   ===================================================================== */
+const TNU = { sig: '', qT: -1e9, msg: null };
+const TN_NAMES = { 14: "1'E 1 · 4 katılımcı", 18: "1'E 1 · 8 katılımcı", 24: "2'YE 2 · 4 takım" };
+
+/* ---------- LOBİ ---------- */
+function tnLobbyCfg(L, host) {
+  const K = TN_KINDS[L.cfg.tn], sel = $('lbTn'); if (!sel) return;
+  sel.value = tnKind(L.cfg.tn); sel.disabled = !host;
+  $('scr-lobby').classList.toggle('lbtn', !!K);
+  $('lbSize').parentNode.style.display = K || L.cfg.mode === 'w2' ? 'none' : '';
+  $('btnLobbyStart').textContent = K ? 'TURNUVAYI BAŞLAT' : 'MAÇI BAŞLAT';
+  const nt = $('lbTnNote'); nt.classList.toggle('hidden', !K);
+  if (!K) return;
+  const n = L.players.filter(p => !p.bot).length, cap = K.n * K.ts;
+  nt.textContent = 'Tek eleme · maçlar sırayla oynanır, sırası olmayanlar izler · ilk 2 raunt (finalde 3) kazanan · boş yerleri botlar doldurur' + (K.ts === 2 ? ' · aynı takımdaki oyuncular eş olur' : '') + (n > cap ? ' · ilk ' + cap + ' oyuncu oynar, diğerleri izler' : '');
+  $('lbCfgText').textContent = 'TURNUVA: ' + TN_NAMES[L.cfg.tn] + ' · Harita: ' + mapLabel(L.cfg.map === MAP_VOTE ? -1 : L.cfg.map) + ' · Zorluk: ' + L.cfg.diff;
+  if (K.ts === 1) $('lbFF').parentNode.style.display = 'none';
+}
+/* uiRenderLobby sonunda: turnuva sürüyorsa ağaç ekranı, bittiyse lobi */
+function tnLobbyUi() {
+  if (G.running) return;
+  const t = tnCur();
+  if (t) {
+    if (UI.screen === 'scr-lobby') { uiShow('scr-tn'); TNU.sig = ''; TNU.qT = -1e9; $('tnChat').appendChild($('lbChat')); }
+    if (UI.screen === 'scr-tn') tnRender();
+    tnReward();
+  } else if (UI.screen === 'scr-tn') uiShow('scr-lobby');
+  if (!t && $('lbChat').parentNode === $('tnChat')) $('lbPub').parentNode.insertBefore($('lbChat'), $('lbPub'));
+}
+
+/* ---------- AĞAÇ ---------- */
+function tnSide(t, m, k) {
+  const e = m[k], o = k === 'a' ? 0 : 1, mine = e >= 0 && e === tnMine(t), gone = e >= 0 && !tnBots(t.T[e]) && !t.T[e].p.some(h => !h.b && NET.lobby.players.some(p => p.id === h.id));
+  const sc = m.s ? String(m.s[o]) : m.w >= 0 && m.w === e ? '✓' : '';
+  return '<div class="tns' + (m.w >= 0 ? (m.w === e ? ' w' : ' l') : '') + (mine ? ' me' : '') + '"><span data-noi18n>' + (e >= 0 ? esc(tnName(t, e)) : '—') + '</span>' +
+    (e >= 0 && tnBots(t.T[e]) ? '<i>BOT</i>' : gone ? '<i>AYRILDI</i>' : '') + '<b>' + sc + '</b></div>';
+}
+function tnRender() {
+  const t = tnCur(); if (!t) return;
+  const host = NET.mode === 'host', R = Math.log2(t.n), done = t.ph === 'done';
+  let h = '', f = 0;
+  for (let r = 0, c = t.n / 2; r < R; r++, c /= 2) {
+    h += '<div class="tnc"><h4>' + tnStage(t, r) + '</h4><div class="tncb">';
+    for (let i = 0; i < c; i++, f++) {
+      const m = t.B[f], on = f === t.cur && !done;
+      h += '<div class="tnm' + (on ? ' on' : '') + '" data-i="' + f + '">' + tnSide(t, m, 'a') + tnSide(t, m, 'b') + (m.how ? '<em>' + (m.how === 'kr' ? 'KURA' : 'HÜKMEN') + '</em>' : on ? '<em class="go">SIRADAKİ</em>' : '') + '</div>';
+    }
+    h += '</div></div>';
+  }
+  h += '<div class="tnc ch"><h4>ŞAMPİYON</h4><div class="tncb"><div class="tnch' + (t.ch >= 0 ? ' on' : '') + '"><span>🏆</span><b data-noi18n>' + (t.ch >= 0 ? esc(tnName(t, t.ch)) : '?') + '</b></div></div></div>';
+  const tree = $('tnTree'); if (TNU.sig !== h) { TNU.sig = h; tree.innerHTML = h; tree.className = 'tntree n' + t.n; }
+  $('tnSub').textContent = (TN_NAMES[t.k] || '') + ' · tek eleme';
+  $('tnGo').classList.toggle('hidden', !host); $('tnEnd').classList.toggle('hidden', !host || done); $('tnLeave').classList.toggle('hidden', host);
+  const gt = done ? 'LOBİYE DÖN' : 'ŞİMDİ BAŞLAT'; if ($('tnGo').textContent !== gt) $('tnGo').textContent = gt;
+  tnCount();
+}
+/* alt satır: sıradaki maç, geri sayım, benim durumum (0,25 sn'de bir) */
+function tnCount() {
+  const t = tnCur(), box = $('tnNext'); if (!t || !box) return;
+  const L = NET.lobby, me = tnMine(t), m = t.B[t.cur];
+  let a = '', b = '', n = '';
+  if (t.ph === 'done') {
+    a = '<b class="chp">🏆 <span data-noi18n>' + esc(tnName(t, t.ch)) + '</span> <span>ŞAMPİYON</span></b>';
+    b = me >= 0 && me === t.ch ? (t.hn >= 2 ? 'Tebrikler! Şampiyon unvanı ve kartı PROFİL ekranında' : 'Tebrikler! Unvan ve kart için en az 2 oyuncu gerekir') : NET.mode === 'host' ? 'LOBİYE DÖN ile yeni bir maç ya da turnuva başlatabilirsin' : 'Host lobiye dönünce yeni maç ya da turnuva başlayabilir';
+  } else if (m) {
+    const left = NET.mode === 'host' ? (t.at - Date.now()) / 1000 : (t.left || 0) - (performance.now() - (L._at || performance.now())) / 1000;
+    n = String(Math.max(0, Math.ceil(left)));
+    a = '<span>' + tnStage(t, m.r) + '</span> · <b data-noi18n>' + esc(tnName(t, m.a)) + ' – ' + esc(tnName(t, m.b)) + '</b>';
+    const out = me >= 0 && t.B.some(q => q.w >= 0 && q.w !== me && (q.a === me || q.b === me));
+    b = me < 0 ? 'İzleyicisin: maçları izlersin' : m.a === me || m.b === me ? 'SIRA SENDE — hazır ol!' : out ? 'Elendin — kalan maçları izleyebilirsin' : 'Sıradaki maçı izleyeceksin';
+  }
+  const h = '<div class="tnl"><div>' + a + '</div><small' + (m && (m.a === me || m.b === me) && me >= 0 ? ' class="my"' : '') + '>' + b + '</small></div>' + (n ? '<div class="tnt" data-noi18n>' + n + '</div>' : '');
+  if (box._h !== h) { box._h = h; box.innerHTML = h; }
+  const armed = performance.now() - TNU.qT < 4000, et = armed ? 'EMİN MİSİN? BİTİR' : 'TURNUVAYI BİTİR'; if ($('tnEnd').textContent !== et) $('tnEnd').textContent = et;
+}
+function tnUiInit() {
+  $('tnGo').onclick = () => { const t = tnCur(); if (NET.mode !== 'host' || !t) return; if (t.ph === 'done') tnStop(); else tnPlay(); };
+  $('tnEnd').onclick = () => { if (performance.now() - TNU.qT < 4000) { TNU.qT = -1e9; tnStop(); } else { TNU.qT = performance.now(); tnCount(); } };
+  setInterval(() => { if (UI.screen === 'scr-tn') tnCount(); }, 250);
+}
+
+/* ---------- MAÇTA ---------- */
+function tnTopTag(cx, y) {
+  const i = S.cfg.tni; if (!i) return;
+  const s = '🏆 ' + tl(i[0]) + ' · ' + String(i[1]).slice(0, 22) + ' – ' + String(i[2]).slice(0, 22);
+  ctx.font = 'bold 11px ' + FONT; const w = ctx.measureText(s).width + 18;
+  panel(cx - w / 2, y, w, 17, 0.9); ctx.fillStyle = PAL.gold; ctx.fillRect(cx - w / 2, y + 16, w, 1);
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = PAL.gold; ctx.fillText(s, cx, y + 9);
+}
+/* uiGameTick: turnuva maçı bitti — maç sonu ekranı (taş / XP) yok, kazanan bandı; host ~4,5 sn sonra herkesi ağaca döndürür */
+function tnOverUi() {
+  closeBuy(); if (UI.pauseOpen) togglePause(false, true);
+  const i = S.cfg.tni || ['', '', ''], w = i[S.matchWinner === 1 ? 2 : 1], me = S.pmap[G.myId], fin = S.cfg.tw === 3;
+  showMsg(String(w), fin ? 'TURNUVA ŞAMPİYONU!' : 'TUR ATLADI', PAL.gold, TN_END + 1);
+  AU.play(!me || me.team === S.matchWinner ? 'win' : 'lose');
+}
+
+Object.assign(EN_EXACT, {
+  'TURNUVA': 'TOURNAMENT', 'TURNUVAYI BAŞLAT': 'START TOURNAMENT', 'TURNUVAYI BİTİR': 'END TOURNAMENT', 'EMİN MİSİN? BİTİR': 'SURE? END IT', 'ŞİMDİ BAŞLAT': 'START NOW',
+  'KAPALI · normal maç': 'OFF · normal match', "1'E 1 · 4 katılımcı, tek eleme": '1V1 · 4 entrants, single elimination', "1'E 1 · 8 katılımcı, tek eleme": '1V1 · 8 entrants, single elimination', "2'YE 2 · 4 takım, tek eleme": '2V2 · 4 teams, single elimination',
+  "1'E 1 · 4 katılımcı · tek eleme": '1V1 · 4 entrants · single elimination', "1'E 1 · 8 katılımcı · tek eleme": '1V1 · 8 entrants · single elimination', "2'YE 2 · 4 takım · tek eleme": '2V2 · 4 teams · single elimination',
+  'FİNAL': 'FINAL', 'YARI FİNAL': 'SEMI-FINAL', 'ÇEYREK FİNAL': 'QUARTER-FINAL', 'ŞAMPİYON': 'CHAMPION', 'KURA': 'DRAW', 'HÜKMEN': 'WALKOVER', 'SIRADAKİ': 'NEXT', 'AYRILDI': 'LEFT',
+  'KATILIMCILAR · EŞLEŞMELER KURAYLA': 'ENTRANTS · PAIRINGS BY DRAW',
+  'Tebrikler! Şampiyon unvanı ve kartı PROFİL ekranında': 'Congratulations! The champion title and card are in PROFILE', 'Tebrikler! Unvan ve kart için en az 2 oyuncu gerekir': 'Congratulations! The title and card need at least 2 players',
+  'LOBİYE DÖN ile yeni bir maç ya da turnuva başlatabilirsin': 'Use BACK TO LOBBY to start a new match or tournament', 'Host lobiye dönünce yeni maç ya da turnuva başlayabilir': 'A new match or tournament can start once the host returns to the lobby',
+  'İzleyicisin: maçları izlersin': 'You are a spectator: you watch the matches', 'SIRA SENDE — hazır ol!': 'YOU ARE UP — get ready!', 'Elendin — kalan maçları izleyebilirsin': 'You are out — you can watch the remaining matches', 'Sıradaki maçı izleyeceksin': 'You will watch the next match',
+  'TURNUVA ŞAMPİYONU!': 'TOURNAMENT CHAMPION!', 'TUR ATLADI': 'ADVANCES',
+  'Turnuva Şampiyonu': 'Tournament Champion', 'Şampiyon': 'Champion', 'Bir turnuva kazan (en az 2 oyuncuyla)': 'Win a tournament (with at least 2 players)'
+});
+Object.assign(EN_FRAG, {
+  'Tek eleme · maçlar sırayla oynanır, sırası olmayanlar izler · ilk 2 raunt (finalde 3) kazanan · boş yerleri botlar doldurur': 'Single elimination · matches are played one after another while the others watch · first to 2 rounds (3 in the final) · bots fill empty places',
+  ' · aynı takımdaki oyuncular eş olur': ' · players on the same team become partners', ' oyuncu oynar, diğerleri izler': ' players play, the rest watch', ' · ilk ': ' · the first ',
+  'TURNUVA: ': 'TOURNAMENT: ', "1'E 1 · 4 katılımcı": '1V1 · 4 entrants', "1'E 1 · 8 katılımcı": '1V1 · 8 entrants', "2'YE 2 · 4 takım": '2V2 · 4 teams', ' RAUNDU KAZANDI': ' WINS THE ROUND'
+});
+try { _EN_RE = null; _EN_CACHE.clear(); } catch (e) { }
+
+/* =====================================================================
+   08v · TAKAS ARAYÜZÜ (mantık 02s): lobide ⋯ → TAKAS ET → #tkOv
+   · Görünümler (TK.s): ask bekleme · in gelen istek (KABUL ET / REDDET) · open iki teklif + eşyalarım (dokun: ekle / çıkar) + ONAYLA ·
+     wait tamamlanıyor · done alınan eşyalar. Teklif değişince iki onay da düşer ve ONAYLA 1,5 sn bekler; değeri çok farklı tekliflerde uyarı.
+   · Oyun kolu: ○ = VAZGEÇ, R1 / L1 sekme; ESC = VAZGEÇ.
+   ===================================================================== */
+const TKU = { tab: 'ws', sig: '' };
+function tkUiClose() { if (TK.s === 'done' || !TK.s) { tkReset(); tkUi(); } else if (TK.s === 'in') tkAnswer(false); else if (TK.s !== 'wait') tkCancel(); }
+function tkTile(key, cls) {
+  const x = tkItem(key), b = document.createElement('button'); b.type = 'button'; b.className = 'tki' + (cls || ''); b.dataset.k = key; b.style.setProperty('--rc', itemRar(x.it).c); b.title = tl(itemRar(x.it).n);
+  const cv = document.createElement('canvas'); cv.width = 120; cv.height = 56; b.appendChild(cv); try { previewItem(cv, x.kind, x.id, 0.6); } catch (e) { }
+  const t = document.createElement('b'); t.textContent = x.it.n; b.appendChild(t); return b;
+}
+function tkFill(box, L, cls, fn) { box.innerHTML = ''; for (const k of L) { const b = tkTile(k, cls(k)); if (fn) b.onclick = () => fn(k); else b.tabIndex = -1; box.appendChild(b); } }
+function tkUi(force) {
+  const ov = $('tkOv'); if (!ov) return;
+  const on = !!TK.s; if (on !== !!UI.tkOpen) { UI.tkOpen = on; ov.classList.toggle('hidden', !on); TKU.sig = ''; if (on) TKU.tab = 'ws'; }
+  if (!on) return;
+  const s = TK.s, blk = tkBlock(), go = $('tkGo'), no = $('tkNo'), w = $('tkW');
+  const sig = [s, TK.n, TK.mine, TK.his, TK.hisX, TK.okMe, TK.okHis, TKU.tab, LANG, TK.got].map(String).join(';');
+  if (force || sig !== TKU.sig) {
+    TKU.sig = sig; $('tkN').textContent = TK.n;
+    $('tkS').textContent = { ask: 'Takas isteği gönderildi — yanıt bekleniyor…', in: 'Seninle eşya takas etmek istiyor', open: 'Eşyalarına dokunarak ekle ya da çıkar · iki taraf da onaylayınca takas yapılır', wait: 'Takas tamamlanıyor…', done: 'TAKAS TAMAM — aldığın eşyalar:' }[s];
+    const B = $('tkB'), op = s === 'open' || s === 'wait';
+    B.classList.toggle('hidden', !op && s !== 'done'); B.querySelector('.tkr').classList.toggle('hidden', !op); $('tkT').classList.toggle('hidden', s !== 'open'); w.classList.toggle('hidden', !op);
+    if (op) {
+      tkFill($('tkMe').querySelector('.tkg'), TK.mine, k => TK.hisX.includes(k) ? ' x hx' : '', s === 'open' ? tkToggle : null);
+      tkFill($('tkHe').querySelector('.tkg'), TK.his, k => s === 'open' && tkHas(k) ? ' x' : '', null);
+      for (const [id, ok] of [['tkMe', TK.okMe], ['tkHe', TK.okHis && TK.okHis === tkHash()]]) { $(id).classList.toggle('ok', !!ok || s === 'wait'); $(id).querySelector('h4 i').textContent = ok || s === 'wait' ? '✓ ONAYLADI' : ''; }
+    }
+    const inv = $('tkInv'); inv.classList.toggle('hidden', s !== 'open' && s !== 'done');
+    if (s === 'open') {
+      for (const b of $('tkT').children) b.classList.toggle('on', b.dataset.k === TKU.tab);
+      const L = tkMineAll(TKU.tab), foc = PAD.foc && inv.contains(PAD.foc) ? PAD.foc.dataset.k : '';
+      tkFill(inv, L, k => TK.mine.includes(k) ? ' on' : '', tkToggle);
+      if (!L.length) inv.innerHTML = '<div class="none">Bu türde takas edilebilecek eşyan yok (Battle Pass eşyaları takas edilemez)</div>';
+      if (foc) { const b = [...inv.children].find(x => x.dataset.k === foc); if (b) padSetFoc(b); }
+    } else if (s === 'done') tkFill(inv, TK.got, () => '', null);
+    no.textContent = s === 'in' ? 'REDDET' : s === 'done' ? 'KAPAT' : 'VAZGEÇ'; no.classList.toggle('hidden', s === 'wait');
+    go.textContent = s === 'in' ? 'KABUL ET' : TK.okMe ? 'ONAYLANDI — KARŞI TARAF BEKLENİYOR' : 'ONAYLA'; go.classList.toggle('hidden', s !== 'in' && s !== 'open');
+  }
+  go.disabled = s === 'open' && (!!blk || !!TK.okMe);
+  if (s === 'open') {
+    const a = tkVal(TK.mine), b = tkVal(TK.his), far = TK.mine.length && TK.his.length && a > b * 2 && a - b > 150;
+    const t = blk || (far ? 'DİKKAT: verdiğin eşyaların değeri aldıklarından çok daha yüksek (💎 ' + a + ' ↔ ' + b + ')' : 'Değer: 💎 ' + a + ' ↔ ' + b); if (w.textContent !== t) w.textContent = t; w.classList.toggle('bad', !!far && !blk);
+  }
+}
+function tkUiInit() {
+  $('tkNo').onclick = () => tkUiClose();
+  $('tkGo').onclick = () => { if (TK.s === 'in') tkAnswer(true); else tkOk(); };
+  for (const b of $('tkT').children) b.onclick = () => { TKU.tab = b.dataset.k; tkUi(true); };
+  setInterval(() => { if (TK.s === 'open') tkUi(); }, 300);
+}
+Object.assign(EN_EXACT, {
+  'TAKAS ET': 'TRADE', 'SENİN TEKLİFİN': 'YOUR OFFER', 'ONUN TEKLİFİ': 'THEIR OFFER', 'EFEKT': 'EFFECT', '✓ ONAYLADI': '✓ CONFIRMED', 'ONAYLA': 'CONFIRM', 'ONAYLANDI — KARŞI TARAF BEKLENİYOR': 'CONFIRMED — WAITING FOR THEM', 'REDDET': 'DECLINE', 'KABUL ET': 'ACCEPT', 'VAZGEÇ': 'CANCEL',
+  'Takas isteği gönderildi — yanıt bekleniyor…': 'Trade request sent — waiting for an answer…', 'Seninle eşya takas etmek istiyor': 'Wants to trade items with you',
+  'Eşyalarına dokunarak ekle ya da çıkar · iki taraf da onaylayınca takas yapılır': 'Tap your items to add or remove them · the trade happens when both sides confirm', 'Takas tamamlanıyor…': 'Completing the trade…', 'TAKAS TAMAM — aldığın eşyalar:': 'TRADE COMPLETE — you received:',
+  'Bu türde takas edilebilecek eşyan yok (Battle Pass eşyaları takas edilemez)': 'You have no tradable items of this type (Battle Pass items cannot be traded)',
+  'İki taraf da en az bir eşya koymalı': 'Both sides must offer at least one item', 'Karşı tarafın koyduğu eşyalardan biri sende zaten var': 'You already own one of the items they offer', 'Koyduğun eşyalardan biri karşı tarafta zaten var': 'They already own one of the items you offer',
+  'Koyduğun eşya artık sende değil': 'You no longer own an item you offered', 'Teklif değişti — kontrol et…': 'The offer changed — check it…',
+  'Takas için iki oyuncunun da hesabıyla giriş yapmış olması gerekir': 'Both players must be logged in with an account to trade', 'Takas yalnızca lobide yapılır': 'You can only trade in the lobby', 'Takas yalnızca lobideki oyuncularla yapılır': 'You can only trade with players in the lobby',
+  'Takas için iki oyuncunun da seviye 3 olması gerekir': 'Both players must be level 3 to trade', 'Zaten bir takas sürüyor': 'A trade is already in progress', 'En fazla 6 eşya': 'At most 6 items', 'Takas iptal edildi': 'Trade cancelled', 'Takas tamamlanamadı — eşyaların geri verildi': 'The trade could not be completed — your items were returned'
+});
+Object.assign(EN_FRAG, { 'TAKAS TAMAM: ': 'TRADE COMPLETE: ', ' şu an başka bir takasta': ' is in another trade', ' şu an takas yapamıyor': ' cannot trade right now', ' takas isteğini reddetti': ' declined the trade request', ' takası iptal etti': ' cancelled the trade', ' takas isteğine yanıt vermedi': ' did not answer the trade request',
+  'DİKKAT: verdiğin eşyaların değeri aldıklarından çok daha yüksek': 'WARNING: you are giving away far more value than you receive', 'TAKAS · ': 'TRADE · ', 'Değer: ': 'Value: ' });
+try { _EN_RE = null; _EN_CACHE.clear(); } catch (e) { }
 
 </script>
 </body>

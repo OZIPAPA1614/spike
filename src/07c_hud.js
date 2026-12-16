@@ -360,6 +360,7 @@ function drawTopBar(me) {
     txt(ot, cx, y + 59, 10, PAL.gold, 'center');
   }
   if (rkOn()) rkTopTag(cx, y + (S.ot ? 69 : 50)); // DERECELİ etiketi (08n)
+  if (S.cfg.tn) tnTopTag(cx, y + 67); // TURNUVA: tur + eşleşme (08u)
   ctx.fillStyle = TC.aF; ctx.fillRect(cx - 124, y, 60, 48);
   txt(String(myScore), cx - 94, y + 25, 30, TC.aD, 'center');
   ctx.fillStyle = TC.eF; ctx.fillRect(cx + 64, y, 60, 48);

@@ -22,7 +22,7 @@ function rrOk(m) { return m !== 'pk' && m !== 'fr' && m !== 'tr' && m !== 'tu'; 
 function rrStart() {
   if (RP.on || !S || !S.cfg) return;
   RR.hid = null;
-  if (!rrOk(modeOf(S.cfg.mode))) { RR.r = null; return; }
+  if (!rrOk(modeOf(S.cfg.mode)) || S.cfg.tn) { RR.r = null; return; } // turnuva maçları kaydedilmez (03n)
   const o = RR.r;
   if (o && !o.done && S.cfg.mid && o.mid === S.cfg.mid) { o.s = S; return; } // aynı maça geri dönüldü: kayıt sürer
   const C = S.cfg, c = {}; for (const k of ['mode', 'map', 'tod', 'os', 'rounds', 'teamSize', 'diff', 'ff']) if (C[k] !== undefined) c[k] = C[k];

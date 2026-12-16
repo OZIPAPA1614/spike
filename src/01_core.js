@@ -21,7 +21,7 @@ let MATCH_ROUNDS = 20, HALF_ROUNDS = 10; // maç 20 raunt sürer, 10. rauntten s
 const ROUND_OPTS = [6, 10, 12, 16, 20, 24, 30];
 function setMatchRounds(cfg) {
   const r = +(cfg && cfg.rounds), m = cfg && cfg.mode;
-  MATCH_ROUNDS = m === 'kb' ? KB_ROUNDS : m === 'w2' ? W2_ROUNDS : ROUND_OPTS.includes(r) ? r : 20; HALF_ROUNDS = Math.floor(MATCH_ROUNDS / 2); // kısa bomba 7 (3. rauntten sonra taraf değişir), 2'ye 2 12 (03l)
+  MATCH_ROUNDS = m === 'kb' ? (cfg.tw ? cfg.tw * 2 - 1 : KB_ROUNDS) : m === 'w2' ? W2_ROUNDS : ROUND_OPTS.includes(r) ? r : 20; HALF_ROUNDS = Math.floor(MATCH_ROUNDS / 2); // kısa bomba 7 (3. rauntten sonra taraf değişir), 2'ye 2 12 (03l) · turnuva: ilk tw raunt (03n)
 }
 const KIT_PRICE = 600, KIT_TIME = 1;
 /* EMOTE'lar: Z menüsü, 1–6 */

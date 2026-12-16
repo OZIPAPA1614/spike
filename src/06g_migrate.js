@@ -317,7 +317,7 @@ function mgDialOk(c, d) {
     const nm = M ? M.cur : '';
     mgStop();
     NET.sel = null; NET.selOn = false;
-    if (!G.running && (UI.screen === 'scr-select' || UI.screen === 'scr-lobby')) { uiShow('scr-lobby'); if (NET.lobby) uiRenderLobby(); }
+    if (!G.running && (UI.screen === 'scr-select' || UI.screen === 'scr-lobby' || UI.screen === 'scr-tn')) { uiShow('scr-lobby'); if (NET.lobby) uiRenderLobby(); }
     uiToast(nm ? nm + ' yeni host oldu' : 'Yeni host\'a bağlandın');
   }
 }
@@ -391,7 +391,7 @@ function mgPromote() {
   NET.pc = pc;
   const sp = Array.isArray(B.sp) && B.sp.length >= (Lv.specs || []).length ? B.sp : (Lv.specs || []);
   NET.lobby = { players: (Lv.players || []).filter(p => inM || p.id !== oid).map(p => Object.assign({}, p)), specs: inM ? [] : sp.map(s => Object.assign({}, s)),
-    cfg: Object.assign({}, Lv.cfg || {}), inGame: inM, pub: !!(B.pub || Lv.pub), mv: inM ? {} : Object.assign({}, Lv.mv || {}), autoAt: 0 };
+    cfg: Object.assign({}, Lv.cfg || {}), inGame: inM, pub: !!(B.pub || Lv.pub), mv: inM ? {} : Object.assign({}, Lv.mv || {}), autoAt: 0, tn: tnTake(Lv.tn) }; // turnuva kaldığı yerden (03n)
   NET.vs = Object.assign({}, Lv.vs || {});
   NET.sel = null; NET.selOn = false;
   MG.keys = Object.assign({}, B.mk || {}); MG.wait = {}; MG.bk = null; MG.sc = []; MG.sig = ''; MG.top = ''; MG.bkT = 1; MG.claimN = 0;

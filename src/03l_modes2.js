@@ -20,8 +20,8 @@ function kbOn() { return !!(S && S.cfg && S.cfg.mode === 'kb'); }
 function modeCfgFix(cfg) { if (cfg && cfg.mode === 'w2') cfg.teamSize = 2; return cfg; }
 /* odanın en fazla oyuncu sayısı */
 function lobbyMax() { const L = NET.lobby; return L && L.cfg && L.cfg.mode === 'w2' ? 4 : 10; }
-/* maç başında (host / tek oyunculu): 2'ye 2'nin açık bölgesi */
-function modeLaunch(cfg) { if (cfg.mode === 'w2') { if (cfg.os !== 'A' && cfg.os !== 'B') cfg.os = Math.random() < 0.5 ? 'A' : 'B'; } else delete cfg.os; }
+/* maç başında (host / tek oyunculu): 2'ye 2'nin ve turnuva maçının açık bölgesi */
+function modeLaunch(cfg) { if (cfg.mode === 'w2' || cfg.tn) { if (cfg.os !== 'A' && cfg.os !== 'B') cfg.os = Math.random() < 0.5 ? 'A' : 'B'; } else delete cfg.os; }
 /* 2'ye 2: takım başına en fazla 2 insan — fazlası öbür takıma, o da doluysa izleyiciliğe geçer (host hep oynar) */
 function w2Fit(players, cfg) {
   if (cfg.mode !== 'w2') return players;

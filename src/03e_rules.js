@@ -29,7 +29,7 @@ function otRoundStart() {
 }
 /* endRound içinde: maçın kazananı (null = devam) */
 function otMatchEnd(win) {
-  if (kbOn()) return S.score[win] >= KB_WIN ? win : null; // kısa bomba: ilk 4 raunt
+  if (kbOn()) return S.score[win] >= (S.cfg.tw || KB_WIN) ? win : null; // kısa bomba: ilk 4 raunt · turnuva: 2, finalde 3 (03n)
   if (S.round < MATCH_ROUNDS) return null;
   const d = S.score[0] - S.score[1];
   if (!S.ot) {

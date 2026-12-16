@@ -11,7 +11,8 @@ const PCARDS = [
   { id: 'c8', n: 'Nova Patlaması', lock: '10 maç kazan ya da Battle Pass kademe 5' }, { id: 'c9', n: 'Kasa Avcısı', lock: '20 kasa aç' }, { id: 'c10', n: 'Efsane', lock: '100 maç kazan' },
   // İLERLEME (02m): seviye ödülleri ve Sezon 1 battle pass'i
   { id: 'c11', n: 'Yükseliş', lock: "Seviye 10'a ulaş" }, { id: 'c12', n: 'Zirve', lock: "Seviye 50'ye ulaş" },
-  { id: 'c13', n: 'Sezon 1', lock: 'Battle Pass kademe 10' }, { id: 'c14', n: 'Kuzey Işığı', lock: 'Battle Pass kademe 25' }, { id: 'c15', n: 'Altın Sezon', lock: 'Battle Pass kademe 35' }
+  { id: 'c13', n: 'Sezon 1', lock: 'Battle Pass kademe 10' }, { id: 'c14', n: 'Kuzey Işığı', lock: 'Battle Pass kademe 25' }, { id: 'c15', n: 'Altın Sezon', lock: 'Battle Pass kademe 35' },
+  { id: 'c16', n: 'Şampiyon', lock: 'Bir turnuva kazan (en az 2 oyuncuyla)' } // TURNUVA (03n)
 ];
 const PTITLES = [
   { id: 'yeni', n: 'Yeni Ajan' }, { id: 'takim', n: 'Takım Oyuncusu' }, { id: 'gece', n: 'Gece Kuşu' }, { id: 'sessiz', n: 'Sessiz Gölge' },
@@ -22,7 +23,8 @@ const PTITLES = [
   { id: 'efsane', n: 'Efsane', lock: '100 maç kazan' },
   { id: 'tecrube', n: 'Tecrübeli', lock: "Seviye 5'e ulaş" }, { id: 'usta', n: 'Usta Ajan', lock: "Seviye 30'a ulaş" },
   { id: 'refleks', n: 'Refleks Ustası', lock: "Poligonda 30 HEDEF'i 45 sn'nin altında bitir" },
-  { id: 'oncu', n: 'Öncü', lock: 'Battle Pass kademe 8' }, { id: 'firtina', n: 'Fırtına Gibi', lock: 'Battle Pass kademe 38' }, { id: 'sezon1', n: 'Sezon 1 Gazisi', lock: 'Battle Pass kademe 40' }
+  { id: 'oncu', n: 'Öncü', lock: 'Battle Pass kademe 8' }, { id: 'firtina', n: 'Fırtına Gibi', lock: 'Battle Pass kademe 38' }, { id: 'sezon1', n: 'Sezon 1 Gazisi', lock: 'Battle Pass kademe 40' },
+  { id: 'sampiyon', n: 'Turnuva Şampiyonu', lock: 'Bir turnuva kazan (en az 2 oyuncuyla)' } // 03n
 ];
 const PSPRAYS = [
   { id: 'gg', n: 'GG' }, { id: 'ez', n: 'EZ' }, { id: 'skull', n: 'Kuru Kafa' }, { id: 'fire', n: 'Alev' }, { id: 'heart', n: 'Kalp' },
@@ -214,6 +216,20 @@ function cardPaint(g, w, h, id) {
       for (let i = 0; i < 24; i++) { const a = i / 24 * TAU; g.fillStyle = i & 1 ? 'rgba(255,214,90,0.28)' : 'rgba(255,241,168,0.12)'; g.beginPath(); g.moveTo(cx, cy); g.lineTo(cx + Math.cos(a) * w, cy + Math.sin(a) * w); g.lineTo(cx + Math.cos(a + 0.13) * w, cy + Math.sin(a + 0.13) * w); g.fill(); }
       for (let i = 0; i < 40; i++) { const x = R() * w, y = R() * h; sprStar4(g, x, y, 1 + R() * h * 0.04, 'rgba(255,246,200,' + (0.4 + R() * 0.5) + ')'); }
       g.fillStyle = lg(0, 0, w, 0, ['rgba(255,255,255,0)', 'rgba(255,255,255,0.18)', 'rgba(255,255,255,0)']); g.save(); g.translate(w * 0.4, 0); g.rotate(0.4); g.fillRect(-w * 0.06, -h, w * 0.12, h * 3); g.restore();
+      break;
+    }
+    case 'c16': { // şampiyon: defne dalları + kupa, koyu kırmızı kadife
+      g.fillStyle = lg(0, 0, w, h, ['#2a0610', '#5c0f22', '#1c040b']); g.fillRect(0, 0, w, h);
+      for (let i = 0; i < 26; i++) { g.fillStyle = 'rgba(255,214,90,' + (0.15 + R() * 0.45) + ')'; g.save(); g.translate(R() * w, R() * h); g.rotate(R() * TAU); g.fillRect(-h * 0.03, -h * 0.012, h * 0.06, h * 0.024); g.restore(); } // konfeti
+      const cx = w * 0.78, cy = h * 0.52, r = h * 0.34;
+      g.strokeStyle = '#d9a826'; g.lineWidth = Math.max(1, h * 0.022); g.lineCap = 'round';
+      for (const s of [-1, 1]) {
+        g.beginPath(); g.arc(cx, cy, r, Math.PI / 2 + s * 0.25, Math.PI / 2 + s * 2.35, s < 0); g.stroke();
+        for (let i = 0; i < 7; i++) { const a = Math.PI / 2 + s * (0.45 + i * 0.3), x = cx + Math.cos(a) * r, y = cy + Math.sin(a) * r; g.save(); g.translate(x, y); g.rotate(a + s * 0.9); g.fillStyle = i & 1 ? '#ffe27a' : '#f0bf3c'; g.beginPath(); g.ellipse(0, 0, h * 0.075, h * 0.03, 0, 0, TAU); g.fill(); g.restore(); }
+      }
+      g.fillStyle = lg(cx - r * 0.5, 0, cx + r * 0.5, 0, ['#a87408', '#fff1a8', '#c98f12']);
+      g.beginPath(); g.moveTo(cx - r * 0.42, cy - r * 0.5); g.lineTo(cx + r * 0.42, cy - r * 0.5); g.quadraticCurveTo(cx + r * 0.38, cy + r * 0.12, cx, cy + r * 0.16); g.quadraticCurveTo(cx - r * 0.38, cy + r * 0.12, cx - r * 0.42, cy - r * 0.5); g.fill();
+      g.fillRect(cx - r * 0.06, cy + r * 0.12, r * 0.12, r * 0.26); g.fillRect(cx - r * 0.28, cy + r * 0.36, r * 0.56, r * 0.14);
       break;
     }
     default: { // c0 gece mavisi: gece göğü

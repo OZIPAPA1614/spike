@@ -35,6 +35,8 @@ Kullanım (depo kökünden):  python3 tests/check.py [--quick] [--only=11,12]  (
   14) ETKİLEŞİMLİ EĞİTİM: 9 adım gerçek tuşlarla, öneri bandı, kol, telefon, İngilizce
   15) MAÇ TEKRARI: kayıt = gerçek, oynatma, saklama, kol, telefon, 2 tarayıcı
   16) KLAN: kur / istek / davet / at / ayrıl / dağıt, kurallar, adların önünde etiket
+  17) TURNUVA: kura, ağaç, 3 tarayıcıda maçlar + izleyenler, şampiyon ödülü, host göçü, hükmen, telefon, İngilizce
+  18) TAKAS: istek, teklif, iki onay, eşya değişimi + bulut, kopan bağlantı, geri verme, telefon, İngilizce
 Çıkış kodu 0 = sorun yok. Her bulgu "FAIL:" ile başlar.
 """
 import functools, http.server, json, os, re, socketserver, subprocess, sys, tempfile, threading, time, urllib.request
@@ -1279,7 +1281,8 @@ try:
         s1 = PG.evaluate("""() => { progOpen('st'); const n = document.querySelectorAll('#pgBody .hr').length; document.querySelector('#pgBody [data-h="1"]').click();
             const det = document.querySelector('#pgBody .hdet'); const r = [n, document.querySelectorAll('#pgBody .stc').length, document.querySelectorAll('#pgBody .stt tr').length, !!det && det.textContent.includes('1.800'), document.querySelector('#pgBody .hr.sel').dataset.h];
             progOpen('ach'); document.querySelector('#pgBody [data-cat="ko"]').click(); r.push(document.querySelectorAll('#pgBody .ac').length === ACH.filter(d => d.c === 'ko').length, document.querySelectorAll('#pgBody .ac.on').length >= 2); return r; }""")
-        if s1[0] < 2 or s1[1:] != [8, 6, True, '1', True, True]: bad.append(f'istatistik / başarım ekranı {s1}')
+        if s1[0] < 2 or s1[1:] != [8, 9, True, '1', True, True]: # mod tablosu: 8 mod + başlık
+             bad.append(f'istatistik / başarım ekranı {s1}')
         # yeniden yükleyince kalır
         before = PG.evaluate("() => { const P = SHOP.prof.pg; return [P.x, P.a.slice().sort().join(','), P.bc.slice().sort((a, b) => a - b).join(','), P.h.length, P.t.k, SHOP.owns('ws', 'w45'), SHOP.prof.pr.u.t.slice().sort().join(',')]; }")
         PG.reload(); PG.wait_for_timeout(800)

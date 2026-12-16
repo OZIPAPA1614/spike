@@ -13,7 +13,7 @@
    · Maç sonu: tarafsız sonuç (gems yok), host LOBİYE DÖN deyince lobiye dönülür (06d).
    ===================================================================== */
 const SPEC = { free: false, h: 160, deadT: 0, cam: { id: '__fc', fc: true, name: '', team: -1, x: 0, y: 0, jz: 0, ang: 0, pitch: 0, alive: true, crouch: false, st: {}, spd: 0 } };
-function specOn() { return RP.on || (NET.mode === 'client' && !!NET.spec); } // + maç tekrarı (07r)
+function specOn() { return RP.on || (NET.mode === 'client' && !!NET.spec) || tnWatch(); } // + maç tekrarı (07r) · + turnuvada sırası olmayan host (03n)
 function specInGame() { return specOn() && G.running && !!S && !S.pmap[G.myId]; }
 /* çizim / HUD için "bakış takımı": oyuncunun kendi takımı · izleyicide takip edilenin takımı · serbest kamerada 1. takım */
 function perspTeam(me, v) { if (me) return me.team; if (dmOn()) return v && !v.fc ? v.team : -1; return v && !v.fc && (v.team === 0 || v.team === 1) ? v.team : 0; } // deathmatch: takip edilen dışında herkes rakip
@@ -126,7 +126,7 @@ function specUiTick() {
 }
 
 /* ---------- HUD ---------- */
-function specTeamName(t) { if (dmOn()) { const p = S.players.find(q => q.team === t); return p ? p.name : '—'; } return t === 0 ? 'TAKIM 1' : 'TAKIM 2'; } // deathmatch: oyuncunun adı
+function specTeamName(t) { if (dmOn()) { const p = S.players.find(q => q.team === t); return p ? p.name : '—'; } if (tnMatch() && S.cfg.tni) return S.cfg.tni[t + 1]; return t === 0 ? 'TAKIM 1' : 'TAKIM 2'; } // deathmatch: oyuncunun adı
 function specRoundEnd(ev) {
   if (ev.r === 'arena') { const dr = ev.w === -1; showMsg(dr ? 'BERABERE' : specTeamName(ev.w) + ' KAZANDI', ev.why || '', PAL.gold, 4); return; }
   showMsg(specTeamName(ev.w) + ' RAUNDU KAZANDI', REASONS[ev.r] || '', PAL.gold, 4);

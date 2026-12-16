@@ -10,6 +10,9 @@ PAD = """(() => { const btns = Array.from({ length: 18 }, () => ({ pressed: fals
 PCON = "() => { __pad.connected = true; window.dispatchEvent(new Event('gamepadconnected')); }"
 TOUCH = {'viewport': {'width': 844, 'height': 390}, 'has_touch': True, 'is_mobile': True, 'device_scale_factor': 1}
 TRCH = "[ÇĞİÖŞÜçğıöşü]"
+def at(e):  # hatanın bölümdeki satırı
+    import traceback
+    return 'satır ' + str([f.lineno for f in traceback.extract_tb(e.__traceback__) if f.filename.endswith('sections.py')][0:1]) + ' '
 def dump(T): return json.loads(urllib.request.urlopen(f'http://127.0.0.1:{T.FBP}/dump', timeout=10).read())['db']
 def mock(T, q): urllib.request.urlopen(f'http://127.0.0.1:{T.FBP}/{q}', timeout=10).read()
 def signup(pg, nick): pg.evaluate("async n => { await ACC.signUp(n, 'sifre123'); FR.onLogin(); SHOP.load(); $('inName').value = n; }", nick)
@@ -59,7 +62,7 @@ def s11(b, T):
         if A.locator('#scr-lobby .slot .sfdot').count() != 1: bad.append('lobide ⋯ yalnızca diğer oyuncuda olmalı')
         A.click('#scr-lobby .slot .sfdot')
         p0 = A.evaluate("() => [UI.sfOpen, $('sfT').textContent, [...$('sfB').querySelectorAll('button')].map(b => b.textContent)]")
-        if p0 != [True, 'Kufurbaz', ['SESİNİ KAPAT', 'YAZILARINI GİZLE', 'ENGELLE', 'ŞİKAYET ET']]: bad.append(f'⋯ penceresi {p0}')
+        if p0 != [True, 'Kufurbaz', ['SESİNİ KAPAT', 'YAZILARINI GİZLE', 'ENGELLE', 'ŞİKAYET ET', 'TAKAS ET']]: bad.append(f'⋯ penceresi {p0}')
         bid = A.evaluate("() => NET.lobby.players.find(p => p.name === 'Kufurbaz').id")
         VP = "id => { AU.init(); VC.removeRemote(id); VC.play(id, new Uint8Array(480).fill(90)); const r = [!!VC.in[id], VC.gainFor(id)[0] > 0]; VC.removeRemote(id); return r; }"
         v0 = A.evaluate(VP, bid); A.click('#sfB button >> nth=0'); v1 = A.evaluate(VP, bid)
@@ -125,7 +128,7 @@ def s11(b, T):
         if not o1 or o2 != [True, True, True] or not o3 or dump(T).get('rep') or not o4: bad.append(f'admin şikayet listesi {o1} {o2} {o3} {o4}')
         if bad: T.fail('OYUNCU GÜVENLİĞİ: ' + ' · '.join(bad))
         else: T.ok("OYUNCU GÜVENLİĞİ: küfür filtresi (TR + EN, gizlenmiş yazım, yanlış alarm yok; ayardan kapanır), küfürlü yeni ad reddi · ⋯ / OYUNCULAR: sesini kapat, yazılarını gizle, engelle (bulut + ikinci cihaz, arkadaşlıktan çıkar, istekleri yok sayılır), şikayet (kural yokken kuyruk, maç başına 1, saatte 5, son satırlar) · kol · admin listesi + silme · rep kuralı")
-    except Exception as e: T.fail('OYUNCU GÜVENLİĞİ: ' + ' · '.join(bad + [str(e)[:400]]))
+    except Exception as e: T.fail('OYUNCU GÜVENLİĞİ: ' + ' · '.join(bad + [at(e) + str(e)[:400]]))
     T.report_errs(errs, 'oyuncu güvenliği')
     for c in ctx: c.close()
     # telefon (844×390) + İngilizce: pencere sığar, Türkçe kalmaz
@@ -206,7 +209,7 @@ def s12(b, T):
         if any(v < 3 for v in kl.values()): bad.append(f'botlar yeni silahla öldüremedi {kl}')
         if bad: T.fail('YENİ SİLAHLAR: ' + ' · '.join(bad))
         else: T.ok(f"YENİ SİLAHLAR: Çakal, Boğa, Ayı, Şahin — satın alma, pompalı yakında tek atış (12 saçma = 1 isabet), 700 birimde ort. {pm['far']:.0f} hasar, Şahin gövdeye 2 atış, seri / tek atış düzeni, dürbün, duvar delme · 3B modeller + skin · mağazada 11 silah · botlar alıyor ve öldürüyor {kl}")
-    except Exception as e: T.fail('YENİ SİLAHLAR: ' + ' · '.join(bad + [str(e)[:500]]))
+    except Exception as e: T.fail('YENİ SİLAHLAR: ' + ' · '.join(bad + [at(e) + str(e)[:500]]))
     T.report_errs(errs, 'yeni silahlar')
     c.close()
     # telefon + İngilizce mağaza · 2 tarayıcı: istemci pompalı alır, host'u vurur
@@ -231,7 +234,7 @@ def s12(b, T):
         if not g1 or not g2 or not g3 or g4 != 5: bad.append(f'istemcide pompalı: aldı {g1}, host vuruldu {g2}, 12 iz {g3} {C.evaluate("() => __fx")}, şarjör {g4}')
         if bad: T.fail('YENİ SİLAHLAR (telefon / çok oyunculu): ' + ' · '.join(bad))
         else: T.ok('YENİ SİLAHLAR: telefonda mağaza sığar, İngilizce · istemci pompalıyı aldı, host\'u vurdu, 12 saçma izi istemcide')
-    except Exception as e: T.fail('YENİ SİLAHLAR (telefon / çok oyunculu): ' + ' · '.join(bad + [str(e)[:400]]))
+    except Exception as e: T.fail('YENİ SİLAHLAR (telefon / çok oyunculu): ' + ' · '.join(bad + [at(e) + str(e)[:400]]))
     T.report_errs(errs, 'yeni silahlar (telefon / çok oyunculu)')
     for x in (cp, c1, c2): x.close()
 
@@ -289,7 +292,7 @@ def s13(b, T):
         if not sc_: bad.append('istatistikte yeni modlar yok')
         if bad: T.fail('YENİ MODLAR: ' + ' · '.join(bad))
         else: T.ok(f"YENİ MODLAR: TAKIM DEATHMATCH (puan = takımın öldürmesi, sınır 60 / kısa testte 12, dost ateşi yok) · KISA BOMBA {kb['sc'][0]}–{kb['sc'][1]} (her raunt herkese aynı silah: {', '.join(r[0] for r in R)}; mağaza yok; 3. rauntten sonra taraf) · 2'YE 2 (yalnızca {w2['os']} bölgesi, {len(w2['pl'])} kurulum, fazla oyuncu izleyici) · menü, kol, maç sonu, istatistik, İngilizce")
-    except Exception as e: T.fail('YENİ MODLAR: ' + ' · '.join(bad + [str(e)[:500]]))
+    except Exception as e: T.fail('YENİ MODLAR: ' + ' · '.join(bad + [at(e) + str(e)[:500]]))
     T.report_errs(errs, 'yeni modlar')
     c.close()
     # telefon düğmeleri · 2 tarayıcı: takım deathmatch (ajan seçimi yok, puan eşitlenir), kısa bomba (aynı silah istemcide), 2'ye 2 (kapalı bölge) · açık oda kaydı
@@ -327,7 +330,7 @@ def s13(b, T):
         if pr.get('mx') != 4 or pr.get('mo') != 'w2' or g5[0] != g5[1] or g5[0][0] not in ('A', 'B') or g5[0][1:] != [4, 12]: bad.append(f"2'ye 2 (2 tarayıcı) açık oda {pr} {g5}")
         if bad: T.fail('YENİ MODLAR (telefon / çok oyunculu): ' + ' · '.join(bad))
         else: T.ok("YENİ MODLAR: telefonda yalnızca gerekli düğmeler · 2 tarayıcı: takım deathmatch puanı eşit, kısa bombada aynı silah ve mağaza kapalı, 2'ye 2'de aynı bölge · açık oda kaydında 4 kişi + mod")
-    except Exception as e: T.fail('YENİ MODLAR (telefon / çok oyunculu): ' + ' · '.join(bad + [str(e)[:400]]))
+    except Exception as e: T.fail('YENİ MODLAR (telefon / çok oyunculu): ' + ' · '.join(bad + [at(e) + str(e)[:400]]))
     T.report_errs(errs, 'yeni modlar (telefon / çok oyunculu)')
     for x in (cp, c1, c2): x.close()
 
@@ -442,7 +445,7 @@ def s15(b, T):
         if not g0[3]: bad.append('kayıt kimliği geçmişle aynı değil')
         if bad: T.fail('MAÇ TEKRARI: ' + ' · '.join(bad))
         else: T.ok(f"MAÇ TEKRARI: kayıt gerçekle aynı ({cm[0]} anda konum ±3, can, silah, skor, evre, bomba, dumanlar), 4× / duraklat / git, atış izleri + öldürme akışı, klavye, kol, oyuncu takibi + serbest kamera, çıkınca maç sonu ekranı · son 3 maç IndexedDB'de, sayfa yenilenince geçmişten açılır")
-    except Exception as e: T.fail('MAÇ TEKRARI: ' + ' · '.join(bad + [str(e)[:500]]))
+    except Exception as e: T.fail('MAÇ TEKRARI: ' + ' · '.join(bad + [at(e) + str(e)[:500]]))
     T.report_errs(errs, 'maç tekrarı'); c.close()
     errs = []; bad = []
     cp = b.new_context(**TOUCH); c1 = b.new_context(viewport={'width': 900, 'height': 520}); c2 = b.new_context(viewport={'width': 900, 'height': 520})
@@ -464,7 +467,7 @@ def s15(b, T):
         if not o1 or cr != [True, 4] or o2 != [True, True, 'client', True, 'over'] or o3 != [True, 1, 'over'] or not o4: bad.append(f'2 tarayıcı {o1} {cr} {o2} {o3} {o4}')
         if bad: T.fail('MAÇ TEKRARI (telefon / çok oyunculu): ' + ' · '.join(bad))
         else: T.ok('MAÇ TEKRARI: telefonda çubuk sığar (joystick ile çakışmaz), İngilizce · istemci kendi kaydını izler, host tekrar izlerken yayın sürer (istemci kopmadı), host lobiye dönünce tekrar kapanır')
-    except Exception as e: T.fail('MAÇ TEKRARI (telefon / çok oyunculu): ' + ' · '.join(bad + [str(e)[:400]]))
+    except Exception as e: T.fail('MAÇ TEKRARI (telefon / çok oyunculu): ' + ' · '.join(bad + [at(e) + str(e)[:400]]))
     T.report_errs(errs, 'maç tekrarı (telefon / çok oyunculu)')
     for x in (cp, c1, c2): x.close()
 
@@ -528,8 +531,238 @@ def s16(b, T):
         mock(T, 'clmode?on=0')
         if bad: T.fail('KLAN: ' + ' · '.join(bad))
         else: T.ok("KLAN: kural yokken yakında, kur (etiket A–Z 0–9, alınmış / küfürlü ad reddi), istek → kabul (kol), lobide ⋯ davet → katıl, etiket lobide / skor tablosunda / öldürme akışında / arkadaş listesinde, at (iki basış) → etiketi silinir, ayrıl, dağıt · cl kuralları · telefon + İngilizce")
-    except Exception as e: T.fail('KLAN: ' + ' · '.join(bad + [str(e)[:500]]))
+    except Exception as e: T.fail('KLAN: ' + ' · '.join(bad + [at(e) + str(e)[:500]]))
     T.report_errs(errs, 'klan')
     for c in ctx: c.close()
 
-SECTIONS = {'11': s11, '12': s12, '13': s13, '14': s14, '15': s15, '16': s16}
+# ---------- 17) TURNUVA: kura (insanlar ayrı eşleşmelere, 2'ye 2'de eşler), ağaç, lobi ayarı, kolla başlatma, maç (kısa bomba, ilk 2 / finalde 3, tek bölge, ajan seçimi yok),
+#      taş / XP yok, maç sonu ekranı yerine ağaç, bot–bot kura, hükmen, izleyen host + istemci, şampiyona unvan + kart, host göçünde sürer, telefon, İngilizce ----------
+def s17(b, T):
+    import re
+    errs = []; bad = []
+    OVER = "t => { S.score = t ? [0, S.cfg.tw - 1] : [S.cfg.tw - 1, 0]; S.phase = 'live'; S.phaseT = 99; endRound(t, 'elim'); S.phaseT = 0.05; }"
+    QUIET = "() => { try { cineStop(false); } catch (e) { } for (const p of S.players) if (p.ai) { p.ctrl = 'remote'; p.ai = null; } S.phase = 'live'; S.phaseT = 300; }"
+    ctx = [b.new_context(viewport={'width': 1000, 'height': 640}) for _ in range(5)]
+    try:
+        H = T.page(ctx[0], 'TURNUVA-H', errs, 'TurHost', init=PAD)
+        # kura: her sayıda insan için dolu katılımcılar, insanlar önce ayrı eşleşmelerde, ağaç sırası
+        k = H.evaluate("""() => { const o = [], hs = (n, f) => Array.from({ length: n }, (_, i) => ({ id: 'x' + i, name: 'I' + i, team: f ? f(i) : 0 }));
+            for (const [kk, mx] of [['14', 4], ['18', 8]]) for (let n = 1; n <= mx; n++) for (let q = 0; q < 6; q++) { const t = tnBuild(hs(n), kk), F = t.B.slice(0, t.n / 2), hu = e => t.T[e].p.some(h => !h.b), per = F.map(m => hu(m.a) + hu(m.b));
+                if (t.T.length !== t.n || t.B.length !== t.n - 1 || new Set(F.flatMap(m => [m.a, m.b])).size !== t.n || Math.max(...per) > (n <= t.n / 2 ? 1 : 2) || t.T.some(e => e.p.length !== 1 || !e.p[0].n)) o.push([kk, n, per]); }
+            const tw = (n, f) => tnEntrants(hs(n, f), TN_KINDS[24]).map(e => e.p.filter(h => !h.b).map(h => h.id).sort().join('')).filter(Boolean).sort().join(' ');
+            return [o, [0, 1, 2, 3, 4, 5, 6].map(i => JSON.stringify(tnNextSlot(8, i))).join(), JSON.stringify(tnNextSlot(4, 1)) + tnNextSlot(4, 2),
+                tw(2, i => i), tw(2, () => 0), tw(4, i => i < 2 ? 0 : 1), tw(8, i => i < 5 ? 0 : 1), [...Array(20)].every(() => MAPS[tnMap(-1)].w <= 120 && !MAPS[tnMap(-2)].floors) && tnMap(1) === 1]; }""")
+        if k != [[], '[4,"a"],[4,"b"],[5,"a"],[5,"b"],[6,"a"],[6,"b"],null', '[2,"b"]null', 'x0 x1', 'x0x1', 'x0x1 x2x3', 'x0x1 x2x3 x4x7 x5x6', True]: bad.append(f'kura {k}')
+        # lobi: ayar satırları, katılımcı listesi, düğme; kapatınca klasik
+        room(T, H); H.select_option('#lbTn', '18'); H.wait_for_timeout(200)
+        l = H.evaluate("() => [NET.lobby.cfg.mode, NET.lobby.cfg.teamSize, $('btnLobbyStart').textContent, ['lbModeRow', 'lbFillRow', 'lbBanRow', 'lbRkRow', 'lbPubRow', 'lbRoundsRow'].filter(i => $(i).offsetParent).length, document.querySelectorAll('#lbTeam0 .slot').length, document.querySelectorAll('#lbTeam1 .slot').length, $('lbTnNote').textContent.length > 40, $('lbCfgText').textContent]")
+        H.select_option('#lbTn', ''); l2 = H.evaluate("() => [NET.lobby.cfg.mode, NET.lobby.cfg.tn || '', $('btnLobbyStart').textContent, !!$('lbModeRow').offsetParent]")
+        if l[:7] != ['kb', 1, 'TURNUVAYI BAŞLAT', 0, 8, 0, True] or 'TURNUVA: ' not in l[7] or l2 != ['bomb', '', 'MAÇI BAŞLAT', True]: bad.append(f'lobi ayarı {l} {l2}')
+        # tek insan, 8 katılımcı: bot–bot maçları kurayla, kolla ŞİMDİ BAŞLAT
+        H.select_option('#lbTn', '18'); H.select_option('#lbMap', '0'); H.click('#btnLobbyStart'); H.wait_for_timeout(300)
+        t1 = H.evaluate("() => { const t = tnCur(); return [UI.screen, t.ph, t.B.length, document.querySelectorAll('#tnTree .tnm').length, t.B.filter(m => m.how === 'kr').length, t.B[t.cur].a === tnMine(t) || t.B[t.cur].b === tnMine(t), +document.querySelector('#tnNext .tnt').textContent > 5, $('tnNext').textContent.includes('SIRA SENDE'), $('lbChat').parentNode.id]; }")
+        kr = t1.pop(4)
+        if t1 != ['scr-tn', 'show', 7, 7, True, True, True, 'tnChat'] or kr > 3: bad.append(f'ağaç ekranı {t1} kura {kr}')
+        H.evaluate(PCON); H.evaluate("async () => { await __tap(12); await __tap(1); }"); f1 = H.evaluate("() => [UI.screen, PAD.foc && PAD.foc.id]")  # ○ turnuvadan çıkarmaz
+        g0 = H.evaluate("() => [SHOP.prof.gems, SHOP.prof.pg.x, (SHOP.prof.pg.h || []).length]"); H.evaluate("() => __tap(0)")
+        m1 = T.until(H, "() => G.running && !!S && S.phase === 'buy'", 60); side = H.evaluate("() => S.pmap[G.myId].team")
+        mi = H.evaluate("() => [modeOf(S.cfg.mode), S.cfg.tn, S.cfg.tw, MATCH_ROUNDS, HALF_ROUNDS, ['A', 'B'].includes(S.cfg.os), S.players.length, S.kw === S.players[0].primary || S.kw === S.players[0].secondary, tnLive(), !!RR.r]")
+        H.evaluate(QUIET); H.wait_for_timeout(300)
+        tag = H.evaluate("() => { const o = ctx.fillText, L = []; ctx.fillText = function (t) { L.push(String(t)); return o.apply(this, arguments); }; drawTopBar(S.pmap[G.myId]); ctx.fillText = o; return L.filter(t => t.includes('ÇEYREK FİNAL') && t.includes('TurHost')).length; }")
+        if f1 != ['scr-tn', 'tnGo'] or not m1 or mi != ['kb', 1, 2, 3, 1, True, 2, True, True, False] or tag != 1: bad.append(f'kolla başlatma / maç {f1} {m1} {mi} {tag}')
+        H.evaluate("t => { S.score = [0, 0]; endRound(t, 'elim'); S.phaseT = 0.05; }", side); r1 = T.until(H, "() => S && S.round === 2 && S.phase === 'buy' && S.swapped", 20)  # 1 raunt yetmez; ikinci raunt taraf değişir
+        H.evaluate(QUIET); H.evaluate(OVER, side); o1 = T.until(H, "() => S && S.phase === 'over' && G.overShown", 20); e1 = H.evaluate("() => [$('end').classList.contains('hidden'), UIS.banner && UIS.banner.small]")
+        o2 = T.until(H, "() => !G.running && UI.screen === 'scr-tn'", 40)
+        o3 = H.evaluate("() => { const t = tnCur(), me = tnMine(t), q = t.B.find(m => m.r === 0 && (m.a === me || m.b === me)); return [q.w === me, q.s.slice().sort().join(), t.ph, t.B[t.cur].r, NET.lobby.inGame]; }")
+        if not r1 or not o1 or e1 != [True, 'TUR ATLADI'] or not o2 or o3 != [True, '0,2', 'show', 1, False]: bad.append(f'maç sonu → ağaç {r1} {o1} {e1} {o2} {o3}')
+        # yarı finalde kaybet → kalanlar bot: kurayla şampiyon; unvan yok, taş / XP / geçmiş değişmedi; LOBİYE DÖN
+        H.click('#tnGo'); T.until(H, "() => G.running && !!S", 60); H.evaluate(QUIET); H.evaluate(OVER, H.evaluate("() => 1 - S.pmap[G.myId].team"))
+        d1 = T.until(H, "() => !G.running && tnCur() && tnCur().ph === 'done'", 40); H.wait_for_timeout(200)
+        d2 = H.evaluate("() => [tnCur().ch >= 0 && tnCur().ch !== tnMine(tnCur()), document.querySelectorAll('.tnch.on').length, $('tnGo').textContent, $('tnEnd').classList.contains('hidden'), profHas('t', 'sampiyon')]")
+        g1 = H.evaluate("() => [SHOP.prof.gems, SHOP.prof.pg.x, (SHOP.prof.pg.h || []).length]")
+        H.click('#tnGo'); H.wait_for_timeout(200); d3 = H.evaluate("() => [UI.screen, NET.lobby.tn, $('lbChat').parentNode.id !== 'tnChat', NET.lobby.cfg.tn]")
+        if not d1 or d2 != [True, 1, 'LOBİYE DÖN', True, False] or g0 != g1 or d3 != ['scr-lobby', None, True, '18']: bad.append(f'turnuva sonu (tek insan) {d1} {d2} {g0}→{g1} {d3}')
+        if bad: T.fail('TURNUVA: ' + ' · '.join(bad))
+        else: T.ok("TURNUVA: kura (insanlar ayrı eşleşmelere, 2'ye 2'de eşler), lobi ayarı, ağaç ekranı, kolla başlat, kısa bomba kuralları (ilk 2), skor ağaca yazılır, bot–bot kurayla, taş / XP / geçmiş değişmez, lobiye dönüş")
+    except Exception as e: T.fail('TURNUVA: ' + ' · '.join(bad + [at(e) + str(e)[:500]]))
+    T.report_errs(errs, 'turnuva')
+    ctx[0].close()
+    # 3 tarayıcı: host izler, istemciler izler, şampiyona unvan · ardından host göçü
+    errs = []; bad = []
+    SET = """o => { const t = NET.lobby.tn, id = n => NET.lobby.players.find(p => p.name === n).id; t.T = o.map(n => ({ p: [n === 'Bot' ? { n: 'Kuzgun', b: 1 } : { id: id(n), n, u: '' }] }));
+        t.B = [{ r: 0, a: 0, b: 1, w: -1, s: null, how: '' }, { r: 0, a: 2, b: 3, w: -1, s: null, how: '' }, { r: 1, a: -1, b: -1, w: -1, s: null, how: '' }]; tnShow(t, 60); broadcastLobby(); }"""
+    try:
+        H, C, D = (T.page(ctx[i + 1], 'TURNUVA-' + 'HCD'[i], errs, n) for i, n in enumerate(('Kaptan', 'Cesur', 'Dalga')))
+        room(T, H, C, D); H.select_option('#lbTn', '14'); H.select_option('#lbMap', '0'); H.wait_for_timeout(300); H.click('#btnLobbyStart')
+        s1 = [T.until(x, "() => UI.screen === 'scr-tn' && document.querySelectorAll('#tnTree .tnm').length === 3", 30) for x in (H, C, D)]
+        H.evaluate(SET, ['Cesur', 'Dalga', 'Kaptan', 'Bot'])
+        s2 = [T.until(C, "() => $('tnNext').textContent.includes('SIRA SENDE')", 20), T.until(H, "() => $('tnNext').textContent.includes('izleyeceksin')", 20), C.evaluate("() => [!$('tnGo').classList.contains('hidden'), !$('tnLeave').classList.contains('hidden')]")]
+        g0 = C.evaluate("() => SHOP.prof.gems")
+        if not all(s1) or s2 != [True, True, [False, True]]: bad.append(f'ağaç 3 tarayıcıda {s1} {s2}')
+        # 1. maç: Cesur – Dalga, host izler (oyuncu değil), sohbeti 👁 ile gider
+        H.click('#tnGo')
+        for x in (H, C, D): T.until(x, "() => G.running && !!S && S.players.length === 2", 60)
+        H.evaluate(QUIET); [x.evaluate("() => cineStop(false)") for x in (C, D)]; H.wait_for_timeout(500)
+        w1 = H.evaluate("() => [!S.pmap[G.myId], specOn(), specInGame(), document.body.classList.contains('spec'), specCount(), specTeamName(0), !!viewer()]")
+        H.evaluate("() => { specCycle(1); chatSend('iyi oyunlar'); }"); w2 = T.until(C, "() => UIS.chat.some(c => c.m === 'iyi oyunlar' && c.sp)", 20)
+        w3 = [x.evaluate("() => [!!S.pmap[G.myId], specOn(), MATCH_ROUNDS]") for x in (C, D)]
+        C.evaluate("() => { MOUSE.fp++; }"); H.wait_for_timeout(700); H.evaluate("() => { const q = S.players.find(p => p.name === 'Cesur'); window.__ck = [q.ctrl, q.lastFp > 0 || q.shotN > 0]; }"); ck = H.evaluate("() => window.__ck")
+        if w1 != [True, True, True, True, 1, 'Cesur', True] or not w2 or w3 != [[True, False, 3]] * 2 or ck != ['remote', True]: bad.append(f'izleyen host {w1} {w2} {w3} {ck}')
+        H.evaluate(OVER, 0); v1 = [T.until(x, "() => !G.running && UI.screen === 'scr-tn'", 60) for x in (H, C, D)]
+        v2 = [D.evaluate("() => [$('tnNext').textContent.includes('Elendin'), tnCur().B[0].s.join(), tnName(tnCur(), tnCur().B[0].w), $('end').classList.contains('hidden')]"), C.evaluate("() => SHOP.prof.gems")]
+        if not all(v1) or v2 != [[True, '2,0', 'Cesur', True], g0]: bad.append(f'1. maç sonucu {v1} {v2}')
+        # 2. maç: host – bot; istemciler izler, lobi yayını izleyiciliği bozmaz
+        H.click('#tnGo')
+        for x in (H, C, D): T.until(x, "() => G.running && !!S && S.pmap[hostId()]", 60)
+        H.evaluate(QUIET); H.evaluate("() => broadcastLobby()"); H.wait_for_timeout(500)
+        z1 = [C.evaluate("() => [NET.spec, specInGame(), G.running]"), H.evaluate("() => [specOn(), specCount(), S.cfg.tni[0]]")]
+        H.evaluate(OVER, 0); [T.until(x, "() => !G.running && UI.screen === 'scr-tn'", 60) for x in (H, C, D)]
+        # final: ilk 3 raunt · Cesur kazanır → unvan + kart yalnızca onda
+        H.click('#tnGo')
+        for x in (H, C, D): T.until(x, "() => G.running && !!S && S.players.length === 2", 60)
+        H.evaluate(QUIET); z2 = H.evaluate("() => [S.cfg.tw, MATCH_ROUNDS, HALF_ROUNDS, S.cfg.tni.join('|')]")
+        H.evaluate(OVER, H.evaluate("() => S.players.find(p => p.name === 'Cesur').team"))
+        v3 = [T.until(x, "() => !G.running && UI.screen === 'scr-tn' && tnCur().ph === 'done'", 60) for x in (H, C, D)]; C.wait_for_timeout(300)
+        v4 = [x.evaluate("() => [profHas('t', 'sampiyon'), profHas('c', 'c16'), document.querySelector('.tnch b').textContent]") for x in (H, C, D)] + [C.evaluate("() => SHOP.prof.gems")]
+        if z1 != [[True, True, True], [False, 2, 'YARI FİNAL']] or z2 != [3, 5, 2, 'FİNAL|Cesur|Kaptan'] or not all(v3) or v4 != [[False, False, 'Cesur'], [True, True, 'Cesur'], [False, False, 'Cesur'], g0]: bad.append(f'final / şampiyon {z1} {z2} {v3} {v4}')
+        if T.SHOTS: C.screenshot(path=T.SHOTS + '/17_turnuva.png')
+        H.click('#tnGo'); v5 = [T.until(x, "() => UI.screen === 'scr-lobby' && !NET.lobby.tn", 30) for x in (H, C, D)]
+        if not all(v5): bad.append(f'lobiye dönüş {v5}')
+        if bad: T.fail('TURNUVA (3 tarayıcı): ' + ' · '.join(bad))
+        else: T.ok('TURNUVA: 3 tarayıcı · ağaç herkeste, sırası olmayan host ve istemciler izler (kamera, sohbet), skor ve elenme, final ilk 3 raunt, unvan + kart yalnızca şampiyonda, taş yok, lobiye dönüş')
+        # HOST GÖÇÜ: host – Cesur oynarken host kapanır → Cesur yeni host, izleyen Dalga kimliğiyle döner, turnuva sürer; ayrılan hükmen
+        bad = []
+        H.click('#btnLobbyStart'); [T.until(x, "() => UI.screen === 'scr-tn'", 30) for x in (H, C, D)]; H.evaluate(SET, ['Cesur', 'Bot', 'Kaptan', 'Dalga'])
+        H.evaluate("() => { const B = NET.lobby.tn.B; B[0].b = 2; B[1].a = 1; B[1].b = 3; tnShow(NET.lobby.tn, 60); broadcastLobby(); }"); H.wait_for_timeout(300); H.click('#tnGo')  # 1. maç Cesur – Kaptan · 2. maç bot – Dalga
+        for x in (H, C, D): T.until(x, "() => G.running && !!S && S.players.length === 2", 60)
+        [x.evaluate("() => cineStop(false)") for x in (H, C, D)]; H.evaluate("() => { S.phase = 'live'; S.phaseT = 300; }"); did = D.evaluate("() => G.myId"); H.wait_for_timeout(2600); H.close()
+        n1 = T.until(C, "() => NET.mode === 'host' && G.running && !!S && !mgHolding() && tnLive()", 60)
+        n2 = T.until(D, "() => NET.mode === 'client' && !MG.cl && NET.conn && NET.conn.open && G.running && specInGame()", 60)
+        n3 = [D.evaluate("() => G.myId"), C.evaluate("id => [!!NET.conns[id], NET.lobby.players.some(p => p.id === id), tnCur().ph]", did)]
+        if not n1 or not n2 or n3 != [did, [True, True, 'play']]: bad.append(f'maçta göç {n1} {n2} {n3} {did}')
+        C.evaluate(QUIET); C.evaluate(OVER, 0); n4 = [T.until(x, "() => !G.running && UI.screen === 'scr-tn'", 60) for x in (C, D)]
+        n5 = C.evaluate("() => [tnName(tnCur(), tnCur().B[0].w), tnName(tnCur(), tnCur().B[1].b), tnCur().cur, !$('tnGo').classList.contains('hidden')]")
+        C.click('#tnGo'); n6 = T.until(D, "() => G.running && !!S && !!S.pmap[G.myId] && !specOn()", 60); C.wait_for_timeout(200); n7 = C.evaluate("() => [tnWatch(), specInGame()]")
+        C.evaluate(QUIET); C.evaluate(OVER, 0); T.until(C, "() => !G.running && UI.screen === 'scr-tn'", 60)  # Dalga bota yenilir → final Cesur – bot
+        n8 = C.evaluate("() => [tnCur().ph, tnCur().cur, tnName(tnCur(), tnCur().B[2].b)]")
+        # ayrılan hükmen: Cesur'un rakibi yerine Dalga koyulur ve AYRIL der
+        C.evaluate("() => { const t = tnCur(); t.B[2].b = 3; t.at = Date.now() + 90e3; broadcastLobby(); }"); D.click('#tnLeave'); T.until(C, "() => NET.lobby.players.length === 1", 60)
+        C.click('#tnGo'); C.wait_for_timeout(400); n9 = C.evaluate("() => [tnCur().ph, tnCur().B[2].how, tnName(tnCur(), tnCur().ch), G.running, $('tnTree').textContent.includes('HÜKMEN')]")
+        if not all(n4) or n5 != ['Cesur', 'Dalga', 1, True] or not n6 or n7 != [True, True] or n8 != ['show', 2, 'Kuzgun'] or n9 != ['done', 'wo', 'Cesur', False, True]: bad.append(f'göçten sonra turnuva {n4} {n5} {n6} {n7} {n8} {n9}')
+        if bad: T.fail('TURNUVA (host göçü): ' + ' · '.join(bad))
+        else: T.ok('TURNUVA: maçta host kapanınca ardıl sürdürür, izleyen oyuncu kendi kimliğiyle döner, sonraki maçlar oynanır, ayrılana karşı hükmen galibiyet')
+    except Exception as e: T.fail('TURNUVA (çok oyunculu): ' + ' · '.join(bad + [at(e) + str(e)[:500]]))
+    T.report_errs(errs, 'turnuva (çok oyunculu)')
+    for c in ctx[1:4]: c.close()
+    # telefon (844×390) + İngilizce
+    errs = []; bad = []; c = b.new_context(**TOUCH)
+    try:
+        P = T.page(c, 'TURNUVA-TELEFON', errs, 'Phone'); P.evaluate("() => setLang('en')"); room(T, P); P.select_option('#lbTn', '24'); P.wait_for_timeout(250)
+        a = P.evaluate("() => [$('lbTnRow').innerText, $('btnLobbyStart').innerText, $('lbCfgText').innerText, document.querySelectorAll('#scr-lobby .slot').length].join('\\n')")
+        P.select_option('#lbTn', '18'); P.wait_for_timeout(200); P.evaluate("() => $('btnLobbyStart').click()"); P.wait_for_timeout(500)
+        FIT = "() => { const p = document.querySelector('#scr-tn .panel').getBoundingClientRect(), bs = [...document.querySelectorAll('#scr-tn button')].filter(x => x.offsetParent).map(x => x.getBoundingClientRect()); return [p.top >= -1 && p.bottom <= innerHeight + 1 && p.right <= innerWidth + 1, bs.every(r => r.bottom <= innerHeight && r.height >= 30), document.documentElement.scrollWidth <= innerWidth]; }"
+        f = P.evaluate(FIT); tx = P.inner_text('#scr-tn')
+        if T.SHOTS: P.screenshot(path=T.SHOTS + '/17_turnuva_telefon.png')
+        P.evaluate("() => { const t = tnCur(); for (const m of t.B) if (m.w < 0) { if (m.a < 0) m.a = 0; if (m.b < 0) m.b = 1; } tnWin(t, 6, tnMine(t)); t.hn = 1; t.ph = 'done'; t.cur = -1; broadcastLobby(); }"); P.wait_for_timeout(250); tx2 = P.inner_text('#scr-tn')
+        ex = P.evaluate("() => ['Elendin — kalan maçları izleyebilirsin', 'Sıradaki maçı izleyeceksin', 'İzleyicisin: maçları izlersin', 'EMİN MİSİN? BİTİR', 'TUR ATLADI', 'TURNUVA ŞAMPİYONU!', 'Ali RAUNDU KAZANDI', 'Bir turnuva kazan (en az 2 oyuncuyla)', 'Turnuva Şampiyonu', 'HÜKMEN', 'YARI FİNAL'].map(x => tl(x)).join(' ')")
+        tr = [x for x in (a, tx, tx2, ex) if re.search(TRCH, x.replace('Yıldız', '').replace('YILDIZ', ''))]
+        if f != [True, True, True] or tr or 'QUARTER-FINAL' not in tx or 'Congratulations' not in tx2: bad.append(f'telefon / İngilizce {f} {tr} {tx[:200]!r}')
+        if bad: T.fail('TURNUVA (telefon): ' + ' · '.join(bad))
+        else: T.ok('TURNUVA: telefonda (844×390) 8 kişilik ağaç ve düğmeler sığar, İngilizce tam')
+    except Exception as e: T.fail('TURNUVA (telefon): ' + ' · '.join(bad + [at(e) + str(e)[:400]]))
+    T.report_errs(errs, 'turnuva (telefon)')
+    c.close(); ctx[4].close()
+
+# ---------- 18) TAKAS: ⋯ → TAKAS ET, istek / kabul, iki teklif, değişince onay düşer, aynı özet onaylanınca eşyalar yer değiştirir (takılı olan çıkar, buluta yazılır),
+#      Battle Pass / sahip olunan eşya olmaz, giriş + seviye şartı, kopan bağlantıda gelen kutusu, geri verme, eski cihaz profili eşyayı geri getirmez, kol, telefon, İngilizce ----------
+def s18(b, T):
+    import re
+    errs = []; bad = []
+    ctx = [b.new_context(viewport={'width': 1000, 'height': 640}) for _ in range(3)]
+    GIVE = "o => { const p = SHOP.prof; p.ws = o.ws || []; p.cs = o.cs || []; p.kf = o.kf || []; p.wsk = o.wsk || ''; p.csk = ''; p.kfx = ''; p.td = []; p.pg.x = 3000; SHOP.bump(); }"
+    INV = "() => { const p = SHOP.prof; return [p.ws.slice().sort().join(), p.cs.slice().sort().join(), p.kf.slice().sort().join(), p.wsk]; }"
+    PIC = "k => { const x = tkItem(k); TKU.tab = x.kind; tkUi(true); const t = [...$('tkInv').children].find(e => e.dataset.k === k); if (t) t.click(); return !!t; }"
+    try:
+        H, A, B = (T.page(ctx[i], 'TAKAS-' + 'HAB'[i], errs, n, init=PAD if i == 2 else '') for i, n in enumerate(('TakHost', 'TakAli', 'TakVeli')))
+        for x, n in ((H, 'TakHost'), (A, 'TakAli'), (B, 'TakVeli')): signup(x, n)
+        H.evaluate(GIVE, {'ws': ['w04']}); A.evaluate(GIVE, {'ws': ['w01', 'w02', 'w45'], 'kf': ['k01'] if A.evaluate("() => !!KFX.k1") else [], 'wsk': 'w01'}); B.evaluate(GIVE, {'ws': ['w02', 'w03'], 'cs': ['c01']})
+        # birleştirme: verilen eşya eski profilden dönmez, durumlar eşitlenir
+        m = H.evaluate("""() => { const P = o => SHOP.fix(Object.assign({ v: 1 }, o)), e = (p, a) => ({ i: 'abc', u: 'x', n: 'X', t: 5, g: ['ws:w01'], r: ['cs:c01'], p, a }), o = [];
+            let W = P({ ws: ['w01', 'w02'], wsk: 'w01' }), L = P({ ws: ['w02'], cs: ['c01'], td: [e(0, 1)] }); o.push(tkMerge(W, L), W.ws.join(), W.wsk, W.cs.join(), W.td.length, tkMerge(W, L));
+            W = P({ ws: [], td: [e(1, 0)] }); o.push(tkMerge(W, P({ cs: ['c01'], td: [e(0, 1)] })), W.cs.join(), W.td[0].p); W = P({ ws: [], td: [e(1, 0)] }); tkMerge(W, P({ ws: ['w01'], td: [e(2, 0)] })); o.push(W.ws.join(), W.td[0].p);
+            return [o, tkItem('ws:w45'), tkItem('ws:yok'), tkItem('xx:w01')]; }""")
+        if m != [[True, 'w02', '', 'c01', 1, False, True, 'c01', 0, 'w01', 2], None, None, None]: bad.append(f'bulut birleştirme {m}')
+        room(T, H, A, B); H.wait_for_timeout(400)
+        ids = {n: x.evaluate('() => G.myId') for n, x in (('H', H), ('A', A), ('B', B))}; au, bu = A.evaluate('() => ACC.uid'), B.evaluate('() => ACC.uid')
+        # seviye şartı + istek: ⋯ → TAKAS ET (Ali → Veli, iki istemci; host iletir)
+        WB = "id => { const p = NET.lobby.players.find(q => q.id === id); return tkWhy({ id, uid: p.uid, name: p.name }); }"
+        w0 = [A.evaluate(WB, ids['B']), A.evaluate("id => { const x = SHOP.prof.pg.x; SHOP.prof.pg.x = 0; const p = NET.lobby.players.find(q => q.id === id), r = tkWhy({ id, uid: p.uid, name: p.name }); SHOP.prof.pg.x = x; return r; }", ids['B']), A.evaluate("() => tkWhy({ id: 'p9', uid: '', name: 'Misafir' })")]
+        A.evaluate("() => [...document.querySelectorAll('#scr-lobby .slot')].find(d => d.textContent.includes('TakVeli')).querySelector('.sfdot').click()"); A.evaluate("() => [...$('sfB').children].find(x => x.textContent === 'TAKAS ET').click()")
+        r1 = [A.evaluate("() => [TK.s, UI.tkOpen, UI.sfOpen]"), T.until(B, "() => TK.s === 'in' && $('tkN').textContent === 'TakAli'", 20)]
+        B.evaluate(PCON); B.evaluate("async () => { await __tap(12); await __tap(0); }")  # kolla KABUL ET
+        r2 = [T.until(x, "() => TK.s === 'open'", 20) for x in (A, B)]
+        if w0[0] != '' or 'seviye 3' not in w0[1] or 'giriş' not in w0[2] or r1 != [['ask', True, False], True] or not all(r2): bad.append(f'istek / kabul {w0} {r1} {r2}')
+        inv = A.evaluate("() => [...$('tkInv').children].map(t => t.dataset.k).sort().join()")  # Battle Pass eşyası (w45) listede yok
+        # teklif: karşıda olan eşya engellenir (w2), tek taraflı teklif onaylanmaz
+        A.evaluate(PIC, 'ws:w02'); T.until(A, "() => TK.hisX.length === 1", 20); B.evaluate("async () => { await __tap(5); await __frames(2); }"); tab = B.evaluate("() => TKU.tab"); B.evaluate(PIC, 'cs:c01'); T.until(A, "() => TK.his.length === 1", 20); A.wait_for_timeout(1700)
+        k1 = [A.evaluate("() => [tkBlock(), $('tkGo').disabled]"), B.evaluate("() => tkBlock()"), A.evaluate("() => document.querySelectorAll('#tkMe .tki.hx').length"), B.evaluate("() => document.querySelectorAll('#tkHe .tki.x').length")]
+        A.evaluate(PIC, 'ws:w02'); A.evaluate(PIC, 'ws:w01'); k2 = A.evaluate("() => [$('tkGo').disabled, tkOk()]"); T.until(B, "() => TK.his.join() === 'ws:w01'", 20); A.wait_for_timeout(1700)  # değişince 1,5 sn bekler
+        if inv != 'ws:w01,ws:w02' or tab != 'cs' or k1 != [['Koyduğun eşyalardan biri karşı tarafta zaten var', True], 'Karşı tarafın koyduğu eşyalardan biri sende zaten var', 1, 1] or k2 != [True, False]: bad.append(f'teklif kuralları {inv} {tab} {k1} {k2}')
+        # Ali onaylar, Veli teklifi değiştirir → onay düşer; ikisi de onaylar → takas
+        A.click('#tkGo'); n1 = T.until(B, "() => $('tkHe').classList.contains('ok')", 20); B.evaluate(PIC, 'ws:w03'); n2 = T.until(A, "() => TK.okMe === '' && TK.his.length === 2 && !$('tkMe').classList.contains('ok')", 20)
+        if T.SHOTS: A.screenshot(path=T.SHOTS + '/18_takas.png')
+        i0 = [A.evaluate(INV), B.evaluate(INV)]; A.wait_for_timeout(1700); B.click('#tkGo'); T.until(A, "() => !!TK.okHis", 20); A.click('#tkGo')
+        n3 = [T.until(x, "() => TK.s === 'done' && SHOP.prof.td.length === 1 && SHOP.prof.td[0].p === 0 && SHOP.prof.td[0].a === 1", 30) for x in (A, B)]
+        i1 = [A.evaluate(INV), B.evaluate(INV)]; kf = i0[0][2]
+        if not n1 or not n2 or not all(n3) or i0 != [['w01,w02,w45', '', kf, 'w01'], ['w02,w03', 'c01', '', '']] or i1 != [['w02,w03,w45', 'c01', kf, ''], ['w01,w02', '', '', '']]: bad.append(f'takas {n1} {n2} {n3} {i0} → {i1}')
+        n4 = [T.until(A, "async () => { const p = await ACC.db('GET', 'users/' + ACC.uid + '/prof'); return !!(p && p.td && p.td.length === 1 && !p.ws.includes('w01') && p.cs.includes('c01')); }", 30), T.until(H, "id => (NET.lobby.players.find(p => p.id === '" + ids['A'] + "').cos || {}).ws === ''", 20)]
+        A.click('#tkNo'); B.evaluate("() => __tap(1)"); n5 = [x.evaluate("() => [TK.s, UI.tkOpen, $('tkOv').classList.contains('hidden')]") for x in (A, B)]
+        # eski cihazın (daha yüksek sürümlü) profili w1'i geri getirmez
+        n6 = A.evaluate("() => { const o = JSON.parse(JSON.stringify(SHOP.prof)); o.td = []; o.ws = ['w01', 'w02', 'w45']; o.cs = []; o.wsk = 'w01'; o.v += 7; SHOP.cloud(o); const p = SHOP.prof; return [p.ws.slice().sort().join(), p.cs.join(), p.wsk, p.td.length]; }")
+        if not all(n4) or n5 != [['', False, True]] * 2 or n6 != ['w02,w03,w45', 'c01', '', 1]: bad.append(f'bulut / kapat / eski cihaz {n4} {n5} {n6}')
+        # host ↔ istemci: host'un 'out' bildirimi yolda kaybolur → Ali'ye gelen kutusundan ulaşır
+        H.evaluate("() => { const o = tkRelay; tkRelay = (f, d) => { if (d && (d.k === 'out' || d.k === 'in') && f === hostId()) return; o(f, d); }; }")
+        H.evaluate("u => tkAsk({ id: NET.lobby.players.find(p => p.uid === u).id, uid: u, name: 'TakAli' })", au); T.until(A, "() => TK.s === 'in'", 20); A.click('#tkGo'); T.until(H, "() => TK.s === 'open'", 20)
+        H.evaluate(PIC, 'ws:w04'); A.evaluate(PIC, 'ws:w03'); T.until(H, "() => TK.his.length === 1", 20); T.until(A, "() => TK.his.length === 1", 20); H.wait_for_timeout(1700); H.click('#tkGo'); T.until(A, "() => !!TK.okHis", 20); A.click('#tkGo')
+        q1 = [T.until(H, "() => TK.s === 'done' && SHOP.owns('ws', 'w03') && !SHOP.owns('ws', 'w04')", 30), A.evaluate("() => [TK.s, SHOP.owns('ws', 'w03'), SHOP.owns('ws', 'w04'), $('tkNo').classList.contains('hidden')]")]
+        q2 = T.until(A, "async () => { if (TK.s === 'done') return true; while (FR._syncing) await new Promise(r => setTimeout(r, 50)); await FR.doSync(); return TK.s === 'done' && SHOP.owns('ws', 'w04'); }", 60)
+        if q1 != [True, ['wait', False, False, True]] or not q2: bad.append(f'kopan bildirim → gelen kutusu {q1} {q2}')
+        A.evaluate("() => tkUiClose()"); H.evaluate("() => tkUiClose()")
+        # karşı taraf hiç düşmedi: ~2 dk sonra geri verilir; bildirim geç gelirse takas yine tamamlanır
+        z = A.evaluate("""u => { const p = SHOP.prof; tkTake(p, ['ws:w04']); p.td.push({ i: 'gecikme', u, n: 'TakVeli', t: Date.now() - 130e3, g: ['ws:w04'], r: ['ws:w01'], p: 1, a: 1 }); TK.sy = 0; tkTick(); const e = p.td[p.td.length - 1], o = [e.p, SHOP.owns('ws', 'w04')];
+            TK.sy = Date.now(); tkTick(); o.push(e.p, SHOP.owns('ws', 'w04')); tkOut('gecikme', '', 'baskasi'); o.push(e.p); tkOut('gecikme', '', u); o.push(e.p, SHOP.owns('ws', 'w04'), SHOP.owns('ws', 'w01')); return o; }""", bu)
+        # engellenenin isteği yok sayılır · reddet · maç başlarsa iptal
+        A.evaluate("u => sfSetBlock({ uid: u, name: 'TakVeli' }, true)", bu); B.evaluate("u => tkAsk({ id: NET.lobby.players.find(p => p.uid === u).id, uid: u, name: 'TakAli' })", au); B.wait_for_timeout(600); y = [A.evaluate("() => TK.s"), B.evaluate("() => TK.s")]; B.evaluate("() => tkUiClose()")
+        A.evaluate("u => sfSetBlock({ uid: u, name: 'TakVeli' }, false)", bu); B.evaluate("u => tkAsk({ id: NET.lobby.players.find(p => p.uid === u).id, uid: u, name: 'TakAli' })", au); T.until(A, "() => TK.s === 'in'", 20); A.keyboard.press('Escape'); y += [A.evaluate("() => TK.s"), T.until(B, "() => TK.s === ''", 20)]
+        B.evaluate("u => tkAsk({ id: NET.lobby.players.find(p => p.uid === u).id, uid: u, name: 'TakAli' })", au); T.until(A, "() => TK.s === 'in'", 20); A.click('#tkGo'); T.until(B, "() => TK.s === 'open'", 20)
+        start(T, H, A, B); y += [T.until(x, "() => TK.s === '' && $('tkOv').classList.contains('hidden')", 20) for x in (A, B)]
+        if z != [1, False, 2, True, 2, 0, False, True] or y != ['', 'ask', '', True, True, True]: bad.append(f'geri verme / engel / ret / maç {z} {y}')
+        if bad: T.fail('TAKAS: ' + ' · '.join(bad))
+        else: T.ok("TAKAS: ⋯ → istek, kolla kabul, teklif ekranı (Battle Pass ve sahip olunan eşya olmaz, değişince onay düşer), iki onayla eşyalar yer değiştirir, takılı olan çıkar, buluta yazılır · eski cihaz eşyayı geri getirmez · kopan bildirim gelen kutusundan, karşı taraf yoksa geri verme · engel, ret, maç başlayınca iptal")
+    except Exception as e: T.fail('TAKAS: ' + ' · '.join(bad + [at(e) + str(e)[:500]]))
+    T.report_errs(errs, 'takas')
+    for c in ctx: c.close()
+    # telefon (844×390) + İngilizce
+    errs = []; bad = []; c = b.new_context(**TOUCH)
+    try:
+        P = T.page(c, 'TAKAS-TELEFON', errs, 'Phone')
+        r = P.evaluate("""async () => { setLang('en'); const p = SHOP.prof, o = []; p.ws = WSKINS.filter(x => !x.bp).slice(0, 30).map(x => x.id); p.cs = CSKINS.filter(x => !x.bp).slice(0, 4).map(x => x.id);
+            NET.lobby = { players: [], cfg: {} }; const st = async (s, f) => { Object.assign(TK, { s, i: 'x', to: 'p1', uid: 'u', n: 'Bob' }, f || {}); tkUi(true); await new Promise(r => setTimeout(r, 80));
+                const q = document.querySelector('#tkOv .panel'), r = q.getBoundingClientRect(), bs = [...document.querySelectorAll('#tkOv .row-btn button')].filter(x => x.offsetParent).map(x => x.getBoundingClientRect());
+                o.push([s, r.top >= -1 && r.bottom <= innerHeight + 1 && q.scrollHeight <= q.clientHeight + 2, bs.every(b => b.bottom <= innerHeight && b.height >= 28), q.innerText]); };
+            const L = p.ws.slice(0, 6).map(x => 'ws:' + x); clearInterval(0);
+            await st('ask', { t: performance.now() }); await st('in'); await st('open', { mine: L, his: ['cs:c09', 'kf:' + KFXS[3].id, 'ws:' + p.ws[0]], hisX: [L[1]], chg: -1e5 }); window.__shot = 1; return o; }""")
+        if T.SHOTS: P.screenshot(path=T.SHOTS + '/18_takas_telefon.png')
+        r2 = P.evaluate("() => { const o = []; for (const s of ['wait', 'done']) { Object.assign(TK, { s, got: TK.mine.slice(0, 3) }); tkUi(true); o.push($('tkOv').innerText); } TK.his = ['cs:c09']; TK.hisX = []; TK.s = 'open'; TK.his = []; tkUi(true); o.push($('tkW').textContent); tkReset(); tkUi(); NET.lobby = null; o.push(['Ali şu an başka bir takasta', 'Ali takas isteğini reddetti', 'Ali takası iptal etti', 'Takas iptal edildi', 'DİKKAT: verdiğin eşyaların değeri aldıklarından çok daha yüksek (💎 900 ↔ 100)', 'Takas için iki oyuncunun da seviye 3 olması gerekir', 'Koyduğun eşyalardan biri karşı tarafta zaten var', 'Teklif değişti — kontrol et…', 'TAKAS ET'].map(x => tl(x)).join(' ')); return o; }")
+        names = P.evaluate("() => WSKINS.concat(CSKINS, KFXS).map(x => tl(x.n)).filter(n => /[ÇĞİÖŞÜçğıöşü]/.test(n))"); left = []
+        for t in [x[3] for x in r] + r2:
+            for n in names: t = t.replace(n, '')
+            if re.search(TRCH, t): left.append(t)
+        if any(not x[1] or not x[2] for x in r) or left: bad.append(f'sığma {[x[:3] for x in r]} Türkçe kalan {left}')
+        if bad: T.fail('TAKAS (telefon): ' + ' · '.join(bad))
+        else: T.ok('TAKAS: telefonda (844×390) teklif, eşyalar ve düğmeler sığar, İngilizce tam')
+    except Exception as e: T.fail('TAKAS (telefon): ' + ' · '.join(bad + [at(e) + str(e)[:400]]))
+    T.report_errs(errs, 'takas (telefon)')
+    c.close()
+
+SECTIONS = {'11': s11, '12': s12, '13': s13, '14': s14, '15': s15, '16': s16, '17': s17, '18': s18}

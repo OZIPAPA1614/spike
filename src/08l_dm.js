@@ -87,14 +87,14 @@ function dmRendMsg(ev, me) {
 }
 /* lobi: deathmatch'te tek liste, oyuncu sayısı; diğer modlarda eski hâli */
 function dmLobbyUi(L, on) {
-  const scr = $('scr-lobby'); scr.classList.toggle('lbdm', on);
+  const scr = $('scr-lobby'); scr.classList.toggle('lbdm', !!on);
   const h = scr.querySelector('.teams .t0 h3'), sz = $('lbSize');
-  if (h && h._dm !== on) { h._dm = on; h.textContent = on ? 'OYUNCULAR · HERKES HERKESE KARŞI' : 'TAKIM 1 · İLK YARI SALDIRAN'; }
+  if (h && h._dm !== on) { h._dm = on; h.textContent = on === 'tn' ? 'KATILIMCILAR · EŞLEŞMELER KURAYLA' : on ? 'OYUNCULAR · HERKES HERKESE KARŞI' : 'TAKIM 1 · İLK YARI SALDIRAN'; }
   if (sz._dm !== on) {
-    sz._dm = on; for (const o of sz.options) o.textContent = on ? (o.value * 2) + ' oyuncu' : o.value + 'v' + o.value;
-    const lb = sz.previousElementSibling; if (lb) lb.textContent = on ? 'OYUNCU SAYISI' : 'TAKIM BOYUTU';
+    sz._dm = on; for (const o of sz.options) o.textContent = on === true ? (o.value * 2) + ' oyuncu' : o.value + 'v' + o.value;
+    const lb = sz.previousElementSibling; if (lb) lb.textContent = on === true ? 'OYUNCU SAYISI' : 'TAKIM BOYUTU';
   }
-  if (on) $('lbFF').parentNode.style.display = $('lbBanRow').style.display = 'none'; // takım ateşi / ajan yasaklama yok
+  if (on === true) $('lbFF').parentNode.style.display = $('lbBanRow').style.display = 'none'; // takım ateşi / ajan yasaklama yok
 }
 
 Object.assign(EN_EXACT, {

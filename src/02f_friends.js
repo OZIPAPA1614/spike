@@ -42,7 +42,7 @@ const FR = {
       });
       for (const from in res.inbox) {
         const m = res.inbox[from] || {}, nick = String(m.nick || 'Oyuncu').slice(0, 16);
-        if (sfUidBlocked(from) && m.t !== 'unf') { ACC.inboxDel(from).catch(() => { }); delete res.inbox[from]; continue; } // ENGELLENEN: isteği sessizce silinir (02q)
+        if (sfUidBlocked(from) && m.t !== 'unf' && m.t !== 'tro') { ACC.inboxDel(from).catch(() => { }); delete res.inbox[from]; continue; } // ENGELLENEN: isteği sessizce silinir (02q)
         if (m.t === 'req') {
           if (this.isFriend(from)) { ACC.inboxDel(from).catch(() => { }); continue; }
           if (this.reqOut.some(r => r.uid === from)) { this.reqIn.push({ uid: from, nick, t: m.ts }); this.accept(from); continue; }
@@ -53,10 +53,12 @@ const FR = {
           ACC.inboxDel(from).catch(() => { });
         } else if (m.t === 'cli' || m.t === 'clo') { // klan daveti / isteğin kabulü (02r)
           clInbox(from, m, nick); ACC.inboxDel(from).catch(() => { });
+        } else if (m.t === 'tro') { tkInbox(from, m); ACC.inboxDel(from).catch(() => { }); // takas: karşı taraf eşyalarını düştü (02s)
         } else if (m.t === 'unf') {
           this.list = this.list.filter(f => f.uid !== from); ACC.friendDel(from).catch(() => { }); ACC.inboxDel(from).catch(() => { });
         }
       }
+      TK.sy = Date.now();
       this.reqIn = this.reqIn.filter(r => res.inbox[r.uid] && res.inbox[r.uid].t === 'req');
       this.save(); uiFriendsChanged();
     } catch (e) { this.online = false; if (/NO_SESSION|TOKEN_EXPIRED|INVALID_REFRESH_TOKEN|USER_NOT_FOUND/.test(String(e && e.message))) { uiToast('Oturum süresi doldu — tekrar giriş yap.', true); } }
@@ -217,7 +219,7 @@ const FR = {
   /* ---- kendi durumum ---- */
   myState() {
     if (G.running && S) return { s: 'game', code: NET.mode !== 'off' ? (NET.code || (NET.lobby && NET.lobby.code) || null) : null };
-    if (NET.mode !== 'off' && NET.lobby && (UI.screen === 'scr-lobby' || UI.screen === 'scr-select')) return { s: UI.screen === 'scr-select' ? 'game' : 'lobby', code: NET.code || NET.lobby.code || null };
+    if (NET.mode !== 'off' && NET.lobby && (UI.screen === 'scr-lobby' || UI.screen === 'scr-select' || UI.screen === 'scr-tn')) return { s: UI.screen !== 'scr-lobby' ? 'game' : 'lobby', code: NET.code || NET.lobby.code || null };
     return { s: 'menu', code: null };
   },
   tick() {

@@ -255,8 +255,8 @@ function chatSend(text) {
 }
 function hostChat(id, text) {
   const p = S && S.pmap[id]; text = chatClean(text);
-  if (!p && text && typeof specIsId === 'function' && specIsId(id)) { // izleyici: herkese, 👁 ile (06d)
-    const sp = specList().find(q => q.id === id), now = performance.now(); NET._sct = NET._sct || {};
+  if (!p && text && (specIsId(id) || tnWatcher(id))) { // izleyici: herkese, 👁 ile (06d)
+    const sp = specList().find(q => q.id === id) || tnWatcher(id), now = performance.now(); NET._sct = NET._sct || {};
     if (now - (NET._sct[id] || 0) < 600) return; NET._sct[id] = now;
     emit({ k: 'chat', id, n: sp.name, tm: -1, sp: 1, m: text }); return;
   }

@@ -25,7 +25,7 @@ function cineMatchShots() {
       { d: INTRO_TIME - 5, me: true, title: dm ? 'OYUNCULAR' : 'TAKIMLAR', col: PAL.teal }
     ];
   }
-  return [
+  const os = S.cfg && S.cfg.os, L = [
     { d: 2.3, p0: [cx - big * 0.42, hi * 1.05, cz + WH * 0.62], p1: [cx + big * 0.12, hi * 0.85, cz + WH * 0.58], l0: [cx, 0, cz - WH * 0.05], l1: [cx, 0, cz - WH * 0.1],
       title: m.name, sub: m.desc, col: PAL.white },
     { d: 1.8, p0: [A.x - 1100, 760 + Ah, A.y + 820], p1: [A.x - 260, 460 + Ah, A.y + 620], l0: [A.x, 20 + Ah, A.y], l1: [A.x + 80, 20 + Ah, A.y],
@@ -34,6 +34,8 @@ function cineMatchShots() {
       title: 'B BÖLGESİ', sub: 'Bomba burada kurulabilir', col: PAL.gold },
     { d: INTRO_TIME - 5.9, me: true, title: 'TAKIMLAR', col: PAL.teal }
   ];
+  if (os) { L.splice(os === 'A' ? 2 : 1, 1); L[1].d = 3.6; } // tek bölge açık (2'ye 2, turnuva): kapalı bölge gösterilmez
+  return L;
 }
 function cineStart(kind, shots) {
   if (!S || !GLX.ok) return;

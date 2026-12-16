@@ -262,6 +262,7 @@ function uiInit() {
   prefInit(); // görüntü ve ses ayarları (08g)
   rulesInit(); // maç kuralları: oylama kutusu, menü düğmeleri (08h)
   kcInit(); // KILLCAM ayarı (07k)
+  tnUiInit(); tkUiInit(); // turnuva ağaç ekranı (08u) · takas penceresi (08v)
   specInit(); // izleyici: katılma düğmesi, lobi, maç sonu LOBİYE DÖN (08j)
   trInit(); // atış poligonu menüsü (08k)
   progInit(); // İLERLEME: görevler, battle pass, başarımlar, istatistik (08m)
@@ -299,7 +300,7 @@ function uiInit() {
     });
   };
   $('btnPubCancel').onclick = () => { PUB.cancel(); uiShow('scr-play'); };
-  $('lbPubChk').onchange = () => { if (NET.mode !== 'host') return; if ($('lbPubChk').checked) PUB.start(); else PUB.stop(); broadcastLobby(); };
+  $('lbPubChk').onchange = () => { if (NET.mode !== 'host') return; if ($('lbPubChk').checked && !NET.lobby.cfg.tn) PUB.start(); else PUB.stop(); broadcastLobby(); };
   setInterval(() => { if (UI.screen === 'scr-lobby') uiLobbyPub(); }, 500);
   $('btnJoin').onclick = () => { AU.init(); AU.resume(); uiShow('scr-join'); $('joinStatus').textContent = ''; setTimeout(() => $('inCode').focus(), 50); };
   // ANA MENÜ: OYNA → oyun türleri · MAĞAZA → doğrudan mağaza · AYARLAR → ayarlar + diğer her şey
@@ -378,13 +379,15 @@ function uiInit() {
   $('btnLobbyStart').onclick = () => {
     if (NET.mode !== 'host') return;
     const L = NET.lobby;
+    if (L.cfg.tn) { tnStart(); return; } // TURNUVA (03n)
     if (!L.cfg.fill && L.cfg.mode !== 'fr' && L.cfg.mode !== 'dm' && (!L.players.some(p => p.team === 0) || !L.players.some(p => p.team === 1))) uiToast('Bir takım boş — o takıma bot eklenecek.');
     selStart(L.players.filter(p => !p.bot), L.cfg);
   };
   $('btnLobbyLeave').onclick = () => { netShutdown(); uiShow('scr-play'); };
-  for (const id of ['lbSize', 'lbFill', 'lbDiff', 'lbMap', 'lbMode', 'lbBan', 'lbRounds']) $(id).onchange = () => {
-    if (NET.mode !== 'host') return;
-    NET.lobby.cfg = { teamSize: +$('lbSize').value, fill: $('lbFill').checked, diff: $('lbDiff').value, map: +$('lbMap').value, ff: NET.lobby.cfg.ff !== false, mode: modeOf($('lbMode').value), ban: $('lbBan').checked , rounds: +$('lbRounds').value || 20, rk: NET.lobby.cfg.rk ? 1 : 0 };
+  for (const id of ['lbSize', 'lbFill', 'lbDiff', 'lbMap', 'lbMode', 'lbBan', 'lbRounds', 'lbTn']) $(id).onchange = () => {
+    if (NET.mode !== 'host') return; const tnWas = !!NET.lobby.cfg.tn;
+    NET.lobby.cfg = { teamSize: +$('lbSize').value, fill: $('lbFill').checked, diff: $('lbDiff').value, map: +$('lbMap').value, ff: NET.lobby.cfg.ff !== false, mode: modeOf($('lbMode').value), ban: $('lbBan').checked , rounds: +$('lbRounds').value || 20, rk: NET.lobby.cfg.rk ? 1 : 0, tn: $('lbTn').value };
+    tnCfgFix(NET.lobby.cfg, tnWas); if (NET.lobby.cfg.tn && NET.lobby.pub) PUB.stop(); // turnuva: kurallar sabit, oda herkese açık olmaz (03n)
     modeCfgFix(NET.lobby.cfg); // 2'ye 2: takım boyutu 2 (03l)
     rkCfgFix(NET.lobby.cfg); // dereceli kurallar sabit (06e)
     broadcastLobby(); try { PUB.beat(); } catch (e) { }
@@ -481,18 +484,18 @@ function uiRenderLobby() {
   $('lbSize').disabled = $('lbFill').disabled = $('lbDiff').disabled = $('lbMap').disabled = $('lbFF').disabled = $('lbMode').disabled = $('lbBan').disabled = !host;
   $('lbMapRow').style.display = $('lbFF').parentNode.style.display = $('lbBanRow').style.display = pkm ? 'none' : '';
   $('lbSize').parentNode.style.display = L.cfg.mode === 'w2' ? 'none' : ''; if (L.cfg.mode === 'td') $('lbFF').parentNode.style.display = $('lbBanRow').style.display = 'none'; // 2'ye 2: boyut sabit · takım dm: yetenek yok (03l)
-  const dmm = L.cfg.mode === 'dm'; dmLobbyUi(L, dmm); // deathmatch: tek oyuncu listesi, oyuncu sayısı (08l)
+  const dmm = L.cfg.mode === 'dm'; const tnk = TN_KINDS[L.cfg.tn], one = dmm || !!(tnk && tnk.ts === 1); dmLobbyUi(L, dmm ? true : one ? 'tn' : false); // deathmatch / 1'e 1 turnuva: tek oyuncu listesi, oyuncu sayısı (08l)
   const ffv = L.cfg.ff !== false; $('lbFF').textContent = 'TAKIM ATEŞİ: ' + (ffv ? 'AÇIK' : 'KAPALI') + (host ? '  ·  tıkla' : ''); $('lbFF').classList.toggle('off', !ffv);
   if (dmm) $('lbCfgText').textContent = 'Mod: DEATHMATCH · herkes herkese karşı · Harita: ' + mapLabel(mv) + ' · Oyuncu: ' + (L.cfg.fill ? Math.min(DM_MAX, L.cfg.teamSize * 2) + ' (botlarla)' : L.players.length) + ' · Zorluk: ' + L.cfg.diff;
   else if (pkm) $('lbCfgText').textContent = 'Mod: PARKUR · 5 parkur · takım yok, herkes kendi için yarışır · Yarışçı: ' + L.cfg.teamSize * 2 + (L.cfg.fill ? ' (botlarla)' : '') + ' · Zorluk: ' + L.cfg.diff;
   else $('lbCfgText').textContent = (modeOf(L.cfg.mode) === 'bomb' ? '' : 'Mod: ' + MODE_NAMES[modeOf(L.cfg.mode)] + ' · ') + 'Harita: ' + mapLabel(mv) + ' · Takım boyutu: ' + L.cfg.teamSize + 'v' + L.cfg.teamSize + ' · Bot doldurma: ' + (L.cfg.fill ? 'Açık' : 'Kapalı') + ' · Zorluk: ' + L.cfg.diff + ' · Takım ateşi: ' + (L.cfg.ff !== false ? 'Açık' : 'Kapalı') + (L.cfg.ban ? ' · Ajan yasaklama: Açık' : '') + (modeOf(L.cfg.mode) === 'bomb' ? ' · Raunt: ' + (ROUND_OPTS.includes(+L.cfg.rounds) ? +L.cfg.rounds : 20) : '');
   for (const team of [0, 1]) {
     const box = $('lbTeam' + team); box.innerHTML = '';
-    const ps = dmm ? (team ? [] : L.players) : L.players.filter(p => p.team === team); // deathmatch: herkes tek listede
+    const ps = one ? (team ? [] : L.players) : L.players.filter(p => p.team === team); // deathmatch: herkes tek listede
     for (const p of ps) {
       const d = document.createElement('div'); d.className = 'slot' + (p.id === G.myId ? ' me' : '');
       const me = p.id === G.myId, vs = ((host ? NET.vs : L.vs) || {})[p.id] || {}, talk = me ? VC.talking : !!vs.vt, hasMic = me ? !!VC.stream : !!vs.vm;
-      d.innerHTML = '<span>' + esc(nmT(p)) + (p.id === hostId() ? ' <b class="tag">HOST</b>' : '') + (talk ? ' <span class="mic">🎤</span>' : hasMic ? ' <span class="mic idle">🎤</span>' : '') + '</span>' + (host && !dmm ? '<span class="sw" title="Takım değiştir">⇄</span>' : '');
+      d.innerHTML = '<span>' + esc(nmT(p)) + (p.id === hostId() ? ' <b class="tag">HOST</b>' : '') + (talk ? ' <span class="mic">🎤</span>' : hasMic ? ' <span class="mic idle">🎤</span>' : '') + '</span>' + (host && !one ? '<span class="sw" title="Takım değiştir">⇄</span>' : '');
       if (!me && p.uid && p.uid !== FR.uid && FR.acc && FR.nick) {
         const fb = document.createElement('span'); fb.className = 'fadd';
         if (FR.isFriend(p.uid)) { fb.textContent = '✓ ARKADAŞ'; fb.classList.add('done'); }
@@ -501,14 +504,14 @@ function uiRenderLobby() {
         else { fb.textContent = '+ ARKADAŞ EKLE'; fb.onclick = () => { FR.request(p.uid, p.name); uiRenderLobby(); }; }
         d.insertBefore(fb, d.children[1] || null);
       }
-      if (host && !dmm) d.querySelector('.sw').onclick = () => { p.team = 1 - p.team; broadcastLobby(); };
+      if (host && !one) d.querySelector('.sw').onclick = () => { p.team = 1 - p.team; broadcastLobby(); };
       if (host && p.id !== hostId()) { const k = document.createElement('span'); k.className = 'kick'; k.textContent = '✕'; k.title = 'Çıkar'; k.onclick = () => hostKick(p.id); d.appendChild(k); }
       if (!me) sfSlot(d, p); // ⋯ sessize al / engelle / şikayet (08r)
       profSlot(d, p); // mini oyuncu kartı + unvan (08i)
       pingSlot(d, p); // gecikme çubukları (08o)
       box.appendChild(d);
     }
-    const fillN = L.cfg.fill ? Math.max(0, (dmm ? (team ? 0 : Math.min(DM_MAX, L.cfg.teamSize * 2)) : L.cfg.teamSize) - ps.length) : 0;
+    const fillN = tnk ? Math.max(0, (one ? (team ? 0 : tnk.n) : tnk.n) - ps.length) : L.cfg.fill ? Math.max(0, (dmm ? (team ? 0 : Math.min(DM_MAX, L.cfg.teamSize * 2)) : L.cfg.teamSize) - ps.length) : 0;
     for (let i = 0; i < fillN; i++) { const d = document.createElement('div'); d.className = 'slot bot'; d.textContent = 'BOT'; box.appendChild(d); }
   }
   uiRenderLobbyChat();
@@ -517,6 +520,7 @@ function uiRenderLobby() {
   mvRender(); // harita oylaması kartları (08h)
   specLobbyRender(); // izleyiciler (08j)
   rkLobbyUi(L, host); // DERECELİ anahtarı, etiket, rozetler (08n)
+  tnLobbyCfg(L, host); tnLobbyUi(); // TURNUVA: ayar satırı · sürerken ağaç ekranı (08u)
 }
 /* açık sunucu durumu: oyuncu sayısı + otomatik başlama geri sayımı */
 function uiLobbyPub() {
@@ -830,6 +834,7 @@ function cycleSpec() {
 function onKeyDown(e) {
   const tag = e.target && e.target.tagName;
   if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return;
+  if (e.code === 'Escape' && UI.tkOpen) { tkUiClose(); return; } // takas penceresi (08v)
   if (e.code === 'Escape' && UI.sfOpen) { sfBack(); return; } // oyuncu güvenliği penceresi (08r)
   if (e.code === 'Escape' && UI.caseOpen) { caseClose(); return; }
   if (e.code === 'Escape' && UI.ytOpen) { ytPanel(false); return; } // ♪ müzik paneli (08q)
@@ -1035,6 +1040,7 @@ function uiGameTick(dt) {
   }
   if (S.phase === 'over' && !G.overShown) {
     G._overT = (G._overT || 0) + dt;
+    if (tnLive()) { G.overShown = true; G._overT = 0; tnOverUi(); return; } // turnuva: ağaç ekranına dönülür (08u)
     if (G._overT > 2) { G._overT = 0; G.overShown = true; uiShowEnd(); rrFinish(); }
   }
 }

@@ -44,6 +44,8 @@ The owner writes in Turkish: reply to them in Turkish and write commit messages 
   14 EĞİTİM (all 9 steps with real keys, first-visit banner, skip with a pad, phone, English).
   15 MAÇ TEKRARI (recording = reality at many moments, speed / pause / seek, events, keyboard, pad, last 3 in IndexedDB, open from history after reload, phone bar, English, 2 browsers).
   16 KLAN (rule off = soon, create, request + accept, invite, kick, leave, disband, `cl` rules, tag in lobby / scoreboard / kill feed / friends, pad, phone, English).
+  17 TURNUVA (draw, bracket screen, lobby settings, start with a pad, short match rules, no gems / XP, 3 browsers with watching host, champion reward, host migration mid-tournament, walkover, phone, English).
+  18 TAKAS (request / accept with a pad, offers, confirm reset, swap + cloud, stale device profile, lost message → inbox, give back, block / decline / match start, phone, English).
   `--quick` skips the full matches. Needs Playwright + `/usr/bin/google-chrome`; no internet needed
   (local signalling server `tests/sigserver.py` and Firebase mock `tests/fbmock.py`).
 - Exit code 0 and `SONUÇ: SORUN YOK` = healthy. Every problem line starts with `FAIL:`.
@@ -273,6 +275,16 @@ The owner writes in Turkish: reply to them in Turkish and write commit messages 
 - Clans (phase 8.7): `src/02r_clan.js` (logic `CL`, actions return `'ok'` or an error text) + `src/08t_clan.js` (PROFİL → KLAN tab). Firebase `cl/<TAG>` = `{n, o founder, m {uid: nick}, q join requests, i invites}`, own tag `users/<uid>/p/cl`
   (separate PATCH, synced in `clSync` every 15 s, clan data every 2 min); invites / acceptance also go through the inbox (`t: 'cli' / 'clo'`). Tag = 2–5 × A–Z 0–9 (`clTagClean`). **The `cl` rule is not live yet** → reads denied → `CL.gs = 'off'` → "yakında"
   (mock: `/clmode?on=1`). The tag travels as cosmetic `ct` → `p.ct`; always draw player names with `nmT(p)` where the tag should show. Founder: accept / reject / kick / disband, any member can invite (also from the lobby ⋯ popup).
+
+- Tournament (phase 8.8): `src/03n_tourney.js` (host logic, state `NET.lobby.tn` = `{on, id, k kind '14' / '18' / '24', ts, n, hn humans, T entrants, B matches (n − 1, first round … final), cur, ph show|play|done, at, ch}`, sent in the lobby view as
+  `tnView` with `left` seconds) + `src/08u_tourney.js` (lobby select `#lbTn` → `cfg.tn`, bracket screen `#scr-tn`, HUD tag, winner banner). `tnStart` draws, `tnTick` (250 ms, host) starts the next match after the countdown and 4.5 s after a match's `over` calls
+  `tnOver` → `hostBackToLobby`. Match = `launchGame` without agent select, mode `kb` with `cfg.tn: 1`, `cfg.tw` rounds to win (2, final 3), one site `cfg.os`, `cfg.tni` [stage, name, name]. Lobby players not in the roster watch (clients: `NET.spec`; the host
+  itself: `tnWatch()` inside `specOn()`). Bot–bot = draw, left = walkover (`tnResolve`). `tnLive()` = skip the normal end screen; no gems / XP / stats / replay. Champion: title `sampiyon` + card `c16` (`tnReward`, ≥ 2 humans). Host migration keeps it going (`tnTake`, `tnHello`).
+  A tournament room is never public.
+
+- Trading (phase 8.9): `src/02s_trade.js` (logic `TK`, messages `{t:'tr'}` relayed by the host between two logged-in lobby players: ask / yes / no / of / cx / ok / x / out / in) + `src/08v_trade.js` (overlay `#tkOv`, opened from the lobby ⋯ popup). Item keys `'ws:w1'`; Battle Pass items
+  (`bp`) and items the other side owns are refused; both sides ≥ 1 item, level ≥ 3. Both confirm the same hash → each side first REMOVES its items (ledger entry `p: 1` in `SHOP.prof.td`), sends `out`, and adds the received items only after the partner's `out` (`p: 0`); missing `in` → Firebase
+  inbox `t: 'tro'`; nothing for 2 min → items given back (`p: 2`, a late `out` still completes). `tkMerge` (in `SHOP.cloud`) applies ledger entries so an old device profile cannot bring traded items back — any new code that removes owned items needs the same care.
 
 ## Daily health check (scheduled task, 12:00 Europe/Istanbul)
 1. Run `python3 tests/check.py`.

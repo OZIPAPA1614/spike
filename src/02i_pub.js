@@ -55,7 +55,7 @@ const PUB = {
   /* lobide yeterli kişi olunca maçı kendiliğinden başlat */
   autoTick() {
     const L = NET.lobby;
-    if (!this.on || NET.mode !== 'host' || !L || L.inGame || NET.sel) return;
+    if (!this.on || NET.mode !== 'host' || !L || L.inGame || NET.sel || L.cfg.tn || tnCur()) return;
     const n = this.humans();
     if (n < 2) { if (L.autoAt) { L.autoAt = 0; broadcastLobby(); } return; }
     const want = n >= lobbyMax() ? 3000 : 25000, now = Date.now();
