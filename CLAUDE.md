@@ -47,6 +47,8 @@ The owner writes in Turkish: reply to them in Turkish and write commit messages 
   17 TURNUVA (draw, bracket screen, lobby settings, start with a pad, short match rules, no gems / XP, 3 browsers with watching host, champion reward, host migration mid-tournament, walkover, phone, English).
   18 TAKAS (request / accept with a pad, offers, confirm reset, swap + cloud, stale device profile, lost message → inbox, give back, block / decline / match start, phone, English).
   19 3B LOBİ ODASI (walking / collision flood fill, terminal, wall screen, 4 arcade games, full take-off sequence with timings, cancel / skip / teleport, 3 browsers incl. one with the room off, PONG duel, host crash while drifting, phone, English).
+  20 DİLLER / AKŞAM MODU / HARİTA DETAYLARI (English for new visitors, language question + training after sign-up, the 4 dictionaries and help pages complete, no Turkish left on the menu screens, evening mode in solo / lobby / live in a match with 2 browsers,
+  details on 12 maps: same seed, nothing sticks out below head height, not built on low graphics, phone).
   Sections 1–18 run with `spk_room = 0` (classic lobby screen, set in `INIT`); a test that needs the room passes `init="…setItem('spk_room','1')…"` (`ON` in `s19`).
   `--quick` skips the full matches. Needs Playwright + `/usr/bin/google-chrome`; no internet needed
   (local signalling server `tests/sigserver.py` and Firebase mock `tests/fbmock.py`).
@@ -299,6 +301,11 @@ The owner writes in Turkish: reply to them in Turkish and write commit messages 
   dictionaries. Text that is upper-cased / wrapped for the HUD must be translated BEFORE wrapping (`tl(...)`, `langLoc()`).
 - Evening mode: `cfg.ev` (lobby `#lbEv`, host only; single-player `#spEv`, saved as `spk_ev`; in the match `#btnEv` in the ESC menu → `setEvening`, snapshot field `td`) decides day / night in `todRoll` (random only when `cfg.ev` is undefined); the 3D lobby room dims too (`rmDark`, `RMV.dk`). Not in ranked; NEON always night, parkour / range / training always day.
 - ALL CONTROLS screen (`src/08z_keys.js`, `#kyOv`, data `KY_L`): opens after the training (before `#tuOv`) and from Settings; keyboard / touch / controller variants, pressed buttons light up their card. A new key action in `KB_ACTS` needs a row there (section 14 checks it).
+
+- Map details (`src/07t_details.js`): `DT_KIT[theme]` (PLAZA = `plaza`, MERKEZ = `merkez`) = 16 atlas cells drawn with `DP` / `DA`, coping + skirting colours, `big` / `sm` wall items (`DI` helpers, local coordinates d = out of the wall, y, z = along the wall), `top` (hung across corridors), `fl` (floor decals),
+  `amb` (particles). `dtRuns()` cuts the walls into straight runs (skips crates, low cover, ramps, the camera room, tiles with a prop / reboot station); built lazily on the first non-low render of a map (`dtReset` in `buildWorldMeshes`), meshes `det` / `detE` / `detT` / `detL` / `detF`. Visual only: no collision, items stay
+  ≤ ~10 units from the wall and anything hanging stays above 79 (head height). A new map theme needs its own kit.
+- The 3D lobby room is white with a hospital palette (white, light grey, mint, sky blue) but a wide hall, not a corridor; signs / posters `RM_SIGNS` + `rmSigns`, evening lamps `RM_NL`.
 
 ## Daily health check (scheduled task, 12:00 Europe/Istanbul)
 1. Run `python3 tests/check.py`.

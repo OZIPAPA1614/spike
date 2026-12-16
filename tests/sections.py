@@ -897,4 +897,77 @@ def s19(b, T):
     T.report_errs(errs, '3B oda (telefon)')
     c.close()
 
-SECTIONS = {'11': s11, '12': s12, '13': s13, '14': s14, '15': s15, '16': s16, '17': s17, '18': s18, '19': s19}
+# ---------- 20) DİLLER: yeni ziyaretçi İngilizce, eski oyuncu Türkçe · kayıttan sonra #langOv → eğitim · 6 dilin sözlüğü eksiksiz (her Türkçe anahtar, kurallar,
+#      yer tutucular), yardım sayfası, telefonda sığar · AKŞAM MODU: tek oyunculu + oda admini, oda kararır, maç gece, maç içinde ESC'den değişir ve istemciye gider
+#      · HARİTA DETAYLARI: 12 harita, aynı tohum aynı detay, baş hizasının altında duvardan en çok 14 birim taşar, düşük grafikte kurulmaz ----------
+def s20(b, T):
+    errs = []; bad = []
+    c = b.new_context(viewport={'width': 1000, 'height': 640})
+    try:
+        N = c.new_page(); N.on('pageerror', lambda e: errs.append('YENİ: ' + str(e)[:200]))
+        N.add_init_script(T.INIT.replace("localStorage.setItem('spk_guest','1');if(!localStorage.getItem('spk_lang'))localStorage.setItem('spk_lang','tr');", '')); N.goto(T.URL); T.until(N, "() => !$('accOv').classList.contains('hidden')", 40)
+        a = N.evaluate("() => [LANG, localStorage.getItem('spk_lang'), $('accGo').innerText, $('acLang').children.length, document.documentElement.lang]")
+        if a != ['en', 'en', 'SIGN UP', 6, 'en'] and a != ['en', 'en', 'REGISTER', 6, 'en'] and not (a[:2] == ['en', 'en'] and a[3:] == [6, 'en'] and 'KAYIT' not in a[2]): bad.append(f'yeni ziyaretçi {a}')
+        N.fill('#accNick', 'YeniDil'); N.fill('#accPass', 'sifre123'); N.click('#accGo'); q = T.until(N, "() => !$('langOv').classList.contains('hidden')", 60)
+        N.click('#lgGrid [data-v=fr]'); f1 = N.evaluate("() => [LANG, $('lgQ').textContent.startsWith('Dans quelle langue'), $('lgGo').innerText, $('btnPlay').innerText, G.running]"); N.click('#lgGo')
+        t = T.until(N, "() => G.running && tuOn() && $('langOv').classList.contains('hidden')", 60)
+        t2 = N.evaluate("() => { const o = ctx.fillText, H = []; ctx.fillText = function (t) { H.push(String(t)); return o.apply(this, arguments); }; try { render(1 / 60); } catch (e) { H.push('HATA ' + e); } ctx.fillText = o; quitToMenu(); return [H.filter(x => /[ğşıİĞŞ]/.test(x) && !/Serçe|Kılıç/.test(x)).slice(0, 5), LANG]; }")
+        if not q or f1[:2] != ['fr', True] or f1[3] != 'JOUER' or f1[4] or not t or t2 != [[], 'fr']: bad.append(f'kayıttan sonra dil + eğitim {q} {f1} {t} {t2}')
+        c.close(); c = b.new_context(viewport={'width': 1000, 'height': 640}); P = T.page(c, 'DİL', errs, 'Dilci', init="try{localStorage.removeItem('spk_lang')}catch(e){}")
+        e0 = P.evaluate('() => LANG')
+        if e0 != 'tr': bad.append(f'eski oyuncunun dili {e0}')
+        D = P.evaluate("""() => { const K = [...new Set(Object.keys(EN_EXACT).concat(Object.keys(EN_FRAG)))], R = LX_RULES.concat(LX_TAIL).map(r => '§' + r[1].trim()), tok = s => (String(s).match(/\\$\\d+|\\{\\d\\}|\\[[A-Z]\\]|¤/g) || []).sort().join(), out = {};
+            for (const l of ['fr', 'es', 'ru', 'zh']) { const L = L10N[l], low = new Set(Object.keys(L).map(k => k.toLocaleUpperCase('tr-TR'))), miss = [], bt = []; for (const k of K) { const t = k.trim(); if (!/[A-Za-zÇĞİÖŞÜçğıöşü]/.test(t)) continue; if (L[t] === undefined) { if (!low.has(t)) miss.push(t); continue; } const en = EN_EXACT[k] || EN_FRAG[k] || ''; if (en && tok(L[t]) !== tok(en)) bt.push(t); }
+              for (const r of R) if (L[r] === undefined) miss.push(r); out[l] = [miss.length, miss.slice(0, 5), bt.length, bt.slice(0, 4), (L10N_HELP[l] || '').length > 9000 && (L10N_HELP[l].match(/<h3>/g) || []).length === document.querySelectorAll('#helpEN h3').length]; } return out; }""")
+        for l, v in D.items():
+            if v[0] or v[2] or not v[4]: bad.append(f'sözlük {l}: eksik {v[0]} {v[1]} · yer tutucu {v[2]} {v[3]} · yardım {v[4]}')
+        M = P.evaluate("""async () => { const o = []; openSettings(); for (const b of [...$('stLang').children]) { b.click(); closeSettings(); const l = b.dataset.v, t = []; for (const s of ['scr-menu', 'scr-play', 'scr-sp', 'scr-help', 'scr-store', 'scr-prog']) { uiShow(s); await new Promise(r => setTimeout(r, 30)); t.push($(s).innerText); }
+              const vis = ['helpTR', 'helpEN', 'helpX'].filter(i => !$(i).classList.contains('hidden')).join(); const left = l === 'tr' ? [] : t.join('\\n').split('\\n').filter(x => /[ğşıİĞŞ]/.test(x) && !/Serçe|Arı|Baykuş|Şahin|Boğa|Çakal|Ayı|Dilci|KIZILCIK|[A-ZÇĞİÖŞÜ]{2,} \\(/.test(x)).slice(0, 4); o.push([l, LANG === l, vis, left]); openSettings(); } setLang('tr'); closeSettings(); uiShow('scr-menu'); return o; }""")
+        for l, ok, vis, left in M:
+            if not ok or vis != {'tr': 'helpTR', 'en': 'helpEN'}.get(l, 'helpX'): bad.append(f'dil düğmesi {l} {ok} {vis}')
+            if left: bad.append(f'{l}: Türkçe kalan {left}')
+        # HARİTA DETAYLARI
+        G1 = P.evaluate("""() => { SETTINGS.gfx = 'low'; loadMap(0); render(1 / 60); const low = !!GLX.meshes.det; const out = [], keep = {}; const om = mkMesh; let last = {}; mkMesh = (n, g) => { if (/^det/.test(n) && g.v.length) last[n] = g.v.slice(); return om(n, g); };
+            try { for (let i = 0; i < MAPS.length; i++) { loadMap(i); const g0 = grid.slice(); last = {}; dtBuild(); const n = DET.n, sig = ['det', 'detE', 'detT', 'detL', 'detF'].map(k => (last[k] || []).length).join(); const V = last.det; let far = 0, hi = 0;
+                for (let j = 0; j < V.length; j += 11) { let x = V[j], y = V[j + 1], z = V[j + 2]; if (FLR && x >= FLR.off && y >= FLR.fl - 1 && y - FLR.fl > -1 && y > WALL_H + 12) { x -= FLR.off; y -= FLR.fl; } if (y < 76 && y > 1) { let ok = false; for (const a of [-14, 0, 14]) for (const b of [-14, 0, 14]) if (tileAt(Math.floor((x + a) / TILE), Math.floor((z + b) / TILE)) === T_WALL) ok = true; if (!ok) far++; } if (y > hi) hi = y; }
+                dtBuild(); const sig2 = ['det', 'detE', 'detT', 'detL', 'detF'].map(k => (last[k] || []).length).join(); out.push([MAPS[i].id, n, far, sig === sig2, grid.every((v, q) => v === g0[q]), V.length / 11 < 300000]); } } finally { mkMesh = om; } SETTINGS.gfx = 'high'; loadMap(0); render(1 / 60); const hiq = !!GLX.meshes.det; SETTINGS.gfx = 'low'; return [low, hiq, out]; }""")
+        if G1[0] or not G1[1]: bad.append(f'detay: düşük {G1[0]} yüksek {G1[1]}')
+        for m in G1[2]:
+            if m[1] < 300 or m[2] or m[3:] != [True, True, True]: bad.append(f'harita detayı {m}')
+        # AKŞAM MODU (tek oyunculu)
+        s1 = P.evaluate("() => { uiShow('scr-sp'); const a = $('spEv').textContent; $('spEv').click(); return [a, $('spEv').textContent, evPref(), todRoll({ map: 0, ev: 1 }), todRoll({ map: 0, ev: 0 }), todRoll({ map: 0, ev: 1, mode: 'pk' }), todRoll({ map: MAPS.findIndex(m => m.id === 'neon'), ev: 0 })]; }")
+        if s1 != ['AKŞAM MODU (KARANLIK): KAPALI', 'AKŞAM MODU (KARANLIK): AÇIK', True, 2, 1, 1, 2]: bad.append(f'akşam modu ayarı {s1}')
+    except Exception as e: bad.append(at(e) + str(e)[:400])
+    if bad: T.fail('DİLLER / DETAYLAR: ' + ' · '.join(bad))
+    else: T.ok('DİLLER: yeni ziyaretçi İngilizce, eski oyuncu Türkçe, kayıttan sonra dil sorusu → eğitim · Fransızca, İspanyolca, Rusça, Çince sözlükleri ve yardım sayfaları eksiksiz · HARİTA DETAYLARI: 12 harita, yolu kapatmaz, düşük grafikte yok')
+    T.report_errs(errs, 'diller'); c.close()
+    errs = []; bad = []
+    ctx = [b.new_context(viewport={'width': 1000, 'height': 640}) for _ in range(2)]
+    try:
+        H, C = (T.page(ctx[i], 'AKŞAM-' + 'HC'[i], errs, n) for i, n in enumerate(('GeceHost', 'GeceMisafir')))
+        room(T, H, C); H.wait_for_timeout(300)
+        a = [H.evaluate("() => [$('lbEv').disabled, $('lbEv').textContent]"), C.evaluate("() => [$('lbEv').disabled, $('lbEv').textContent]")]
+        H.click('#lbEv'); e1 = T.until(C, "() => NET.lobby.cfg.ev === 1 && $('lbEv').textContent.startsWith('AKŞAM MODU (KARANLIK): AÇIK')", 40); C.evaluate("() => $('lbEv').onclick()"); C.wait_for_timeout(200); a.append(H.evaluate('() => NET.lobby.cfg.ev'))
+        if a != [[False, 'AKŞAM MODU (KARANLIK): KAPALI'], [True, 'AKŞAM MODU (KARANLIK): KAPALI (oda sahibi değiştirir)'], 1] or not e1: bad.append(f'lobi düğmesi {a} {e1}')
+        start(T, H, C); n1 = [x.evaluate('() => [S.cfg.tod, nightOn()]') for x in (H, C)]
+        H.evaluate("() => { togglePause(true); }"); p1 = H.evaluate("() => [$('btnEv').classList.contains('hidden'), $('btnEv').disabled]"); H.evaluate("() => $('btnEv').click()"); d1 = T.until(C, '() => S.cfg.tod === 1 && !nightOn()', 40)
+        C.evaluate('() => togglePause(true)'); p2 = C.evaluate("() => [$('btnEv').classList.contains('hidden'), $('btnEv').disabled, $('btnEv').textContent]"); H.evaluate("() => $('btnEv').click()"); d2 = T.until(C, '() => S.cfg.tod === 2 && nightOn()', 40)
+        r1 = H.evaluate("() => { S.cfg.rkm = { r: {} }; evPauseUi(); const h = $('btnEv').classList.contains('hidden'), t = S.cfg.tod; setEvening(false); const u = S.cfg.tod; delete S.cfg.rkm; return [h, t === u]; }")
+        if n1 != [[2, True]] * 2 or p1 != [False, False] or not d1 or p2 != [False, True, 'AKŞAM MODU (KARANLIK): KAPALI (oda sahibi değiştirir)'] or not d2 or r1 != [True, True]: bad.append(f'maçta {n1} {p1} {d1} {p2} {d2} dereceli {r1}')
+    except Exception as e: bad.append(at(e) + str(e)[:400])
+    if bad: T.fail('AKŞAM MODU: ' + ' · '.join(bad))
+    else: T.ok('AKŞAM MODU: yalnızca oda admini açar, maç iki tarafta da gece başlar, ESC menüsünden gündüz ↔ gece anında eşitlenir, derecelide kapalı')
+    T.report_errs(errs, 'akşam modu')
+    for x in ctx: x.close()
+    errs = []; bad = []; c = b.new_context(**TOUCH)
+    try:
+        F = T.page(c, 'DİL-TELEFON', errs, 'Telefoncu')
+        f = F.evaluate("""() => { const fit = id => { const r = $(id).querySelector('.panel').getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight + 1 && r.left >= 0 && r.right <= innerWidth + 1; }, o = []; for (const l of ['tr', 'ru', 'fr', 'zh']) { langPick(l); langAsk(); LANG_ST.tut = false; const a = fit('langOv'); langClose(); kyOpen(); const k = fit('kyOv') && $('kyBody').clientHeight > 90 && [...$('kyBody').querySelectorAll('.kyc')].every(e => e.scrollWidth <= e.clientWidth + 2); kyClose(); uiAccountOpen('up'); const r = $('accOv').querySelector('.panel').getBoundingClientRect(), g = $('acLang').getBoundingClientRect(); const u = r.top >= -1 && g.bottom <= innerHeight + 1; $('accOv').classList.add('hidden'); o.push([l, a, k, u]); } langPick('tr'); return o; }""")
+        for v in f:
+            if v[1:] != [True, True, True]: bad.append(f'telefon {v}')
+    except Exception as e: bad.append(at(e) + str(e)[:400])
+    if bad: T.fail('DİLLER (telefon): ' + ' · '.join(bad))
+    else: T.ok('DİLLER (telefon 844×390): dil sorusu, BÜTÜN TUŞLAR ve hesap ekranı 4 dilde sığar')
+    T.report_errs(errs, 'diller (telefon)'); c.close()
+
+SECTIONS = {'11': s11, '12': s12, '13': s13, '14': s14, '15': s15, '16': s16, '17': s17, '18': s18, '19': s19, '20': s20}

@@ -38,6 +38,7 @@ Kullanım (depo kökünden):  python3 tests/check.py [--quick] [--only=11,12]  (
   17) TURNUVA: kura, ağaç, 3 tarayıcıda maçlar + izleyenler, şampiyon ödülü, host göçü, hükmen, telefon, İngilizce
   18) TAKAS: istek, teklif, iki onay, eşya değişimi + bulut, kopan bağlantı, geri verme, telefon, İngilizce
   19) 3B LOBİ ODASI: yürüme, terminal, arcade, kapsül → uzay → YÜKLENİYOR → sinematik, 3 tarayıcı, kol, telefon, İngilizce (1–18. bölümler klasik lobi ekranıyla: spk_room 0)
+  20) DİLLER (6 dil, kayıttan sonra dil → eğitim), AKŞAM MODU (oda + maç, 2 tarayıcı), HARİTA DETAYLARI (12 harita), telefon
 Çıkış kodu 0 = sorun yok. Her bulgu "FAIL:" ile başlar.
 """
 import functools, http.server, json, os, re, socketserver, subprocess, sys, tempfile, threading, time, urllib.request
@@ -112,7 +113,7 @@ def report_errs(errs, where):
 class OnlyDone(Exception): pass
 class SecT:  # tests/sections.py bölümlerinin kullandığı ortak yardımcılar
     pass
-for _k in ('page', 'until', 'fail', 'ok', 'report_errs', 'QUICK', 'SHOTS', 'FBP', 'SIG', 'URL', 'PORT', 'ROOT'): setattr(SecT, _k, staticmethod(globals()[_k]) if callable(globals()[_k]) else globals()[_k])
+for _k in ('page', 'until', 'fail', 'ok', 'report_errs', 'QUICK', 'SHOTS', 'FBP', 'SIG', 'URL', 'PORT', 'ROOT', 'INIT'): setattr(SecT, _k, staticmethod(globals()[_k]) if callable(globals()[_k]) else globals()[_k])
 sys.path.insert(0, os.path.join(ROOT, 'tests'))
 import sections
 try:
