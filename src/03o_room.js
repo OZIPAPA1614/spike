@@ -156,10 +156,12 @@ function rmTick() {
   } else if (ph === 'load' && t > RM_T.load && RM.pend) {
     const g = RM.pend; RM.pend = null; RM.skip = false;
     for (const id in NET.conns) NET.conns[id]._last = performance.now() + 20000;
-    launchGame(g.roster, g.cfg);
+    launchGame(rmFixRoster(g.roster), g.cfg);
   }
   if (performance.now() - (RM.castT || 0) > 1000) rmCastSeq();
 }
+/* sürüklenirken ayrılanın yerine bot (kadro ajan seçiminin sonunda kurulmuştu) */
+function rmFixRoster(L) { if (NET.mode === 'host') for (const r of L) if (!r.bot && r.id !== hostId() && !NET.conns[r.id]) { r.bot = true; r.cos = cosRandomBot(); delete r.uid; } return L; }
 /* selFinish: kadro hazır — kapsüldeysek maç sürüklenme bitince başlar (true = bekletildi) */
 function rmGate(roster, cfg) {
   if (!RM.on || !rmHostSide() || RM.seq.ph !== 'drift') return false;

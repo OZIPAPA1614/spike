@@ -11244,10 +11244,12 @@ function rmTick() {
   } else if (ph === 'load' && t > RM_T.load && RM.pend) {
     const g = RM.pend; RM.pend = null; RM.skip = false;
     for (const id in NET.conns) NET.conns[id]._last = performance.now() + 20000;
-    launchGame(g.roster, g.cfg);
+    launchGame(rmFixRoster(g.roster), g.cfg);
   }
   if (performance.now() - (RM.castT || 0) > 1000) rmCastSeq();
 }
+/* sürüklenirken ayrılanın yerine bot (kadro ajan seçiminin sonunda kurulmuştu) */
+function rmFixRoster(L) { if (NET.mode === 'host') for (const r of L) if (!r.bot && r.id !== hostId() && !NET.conns[r.id]) { r.bot = true; r.cos = cosRandomBot(); delete r.uid; } return L; }
 /* selFinish: kadro hazır — kapsüldeysek maç sürüklenme bitince başlar (true = bekletildi) */
 function rmGate(roster, cfg) {
   if (!RM.on || !rmHostSide() || RM.seq.ph !== 'drift') return false;
@@ -26105,13 +26107,13 @@ function rmScreen(id) {
   if (RM.on) { if (ARC.on && id !== RM.scr) arcClose(); rmBody(); }
 }
 function rmEnter(id) {
-  Object.assign(RM, { on: true, sp: id === 'scr-sp', scr: id, panel: false, me: null, P: {}, seq: { ph: 'idle', t0: performance.now() }, go: null, pend: null, skip: false, door: 0, best: {}, sent: '', lastS: {}, full: 0, arc: -1, n: [0, 0], bots: null });
+  Object.assign(RM, { on: true, sp: id === 'scr-sp', scr: id, panel: false, me: null, P: {}, seq: { ph: 'idle', t0: performance.now() }, go: null, pend: null, skip: false, door: 0, best: RM.bestK === (NET.code || '') && id !== 'scr-sp' ? RM.best : {}, bestK: id === 'scr-sp' ? '-' : NET.code || '', sent: '', lastS: {}, full: 0, arc: -1, n: [0, 0], bots: null });
   if (RM.sp) rmMkBots(); LOOK.yaw = -Math.PI / 2; LOOK.pitch = 0; G.freeMouse = false; UIS.msgs.length = 0; UIS.banner = null;
   RM.bT = 0; RMV.bSig = ''; rmSyncRoster(); rmBody(); rmBtns(); AU.resume(); rmSnd('tp'); RMV.tp = performance.now();
 }
 function rmExit() {
   if (ARC.on) arcClose(); if (RMI.chat) rmChat(false); if (!G.running) unlockPointer();
-  RM.on = false; RM.go = null; RM.pend = null; RM.me = null; RM.P = {}; RM.seq = { ph: 'idle', t0: 0 }; RM.panel = false; rmBody(); rmBtns(); rmHum();
+  RM.on = false; RM.go = null; RM.pend = null; RM.me = null; RM.P = {}; RM.seq = { ph: 'idle', t0: 0 }; RM.panel = false; rmBody(); rmBtns(); rmHum(); if (UI.screen !== 'game') rmLoad(false); // maça geçerken perdeyi rmLaunched kaldırır
   if ($('spRounds').onchange) $('spRounds').onchange(); // başlat düğmesinin eski yazısı
 }
 /* kurallar ekranı */
