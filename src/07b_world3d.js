@@ -542,7 +542,7 @@ function drawCharacter(p, rel, alpha, xray, t) {
     { const c = rel === 'ally' ? COL.ally : COL.enemy; Q('ring', p.x, 2, p.y, 0, 0, 44, 1, 44, [c[0], c[1], c[2], 0.8], { add: true, lit: 0 }); }
     return;
   }
-  if (!xray && p.prot > S.time && dmOn()) { const k = 0.045 + 0.02 * Math.sin(t * 9); Q('sphere', p.x, 40 + (p.jz || 0), p.y, 0, 0, 58, 92, 58, [0.96, 0.82, 0.4, k], { add: true, lit: 0 }); Q('ring', p.x, 2, p.y, t * 2, 0, 52, 1, 52, [0.96, 0.82, 0.4, 0.7], { add: true, lit: 0 }); } // deathmatch: doğuş koruması kalkanı (03h)
+  if (!xray && p.prot && p.prot > S.time && dmOn()) { const k = 0.045 + 0.02 * Math.sin(t * 9); Q('sphere', p.x, 40 + (p.jz || 0), p.y, 0, 0, 58, 92, 58, [0.96, 0.82, 0.4, k], { add: true, lit: 0 }); Q('ring', p.x, 2, p.y, t * 2, 0, 52, 1, 52, [0.96, 0.82, 0.4, 0.7], { add: true, lit: 0 }); } // deathmatch: doğuş koruması kalkanı (03h)
   const em = p._emo && p._emo.t > 0 ? p._emo : null, ek = em ? EMOTES[em.e].k : null, et = em ? EMOTE_TIME - em.t : 0;
   const ag = AGCOL[p.agent] || COL.white, lift = (p.st.knock > 0 ? KNOCK_LIFT + Math.sin(t * 8) * 3 : 0) + (p.jz || 0) + (ek === 'dance' ? Math.abs(Math.sin(et * 9)) * 6 : ek === 'cheer' || ek === 'gg' ? Math.abs(Math.sin(et * 7)) * 9 : 0);
   const A = p.ang + (ek === 'dance' ? et * 6.5 : 0), R = rotMat(A, 0, p.st.knock > 0 ? Math.sin(t * 6) * 0.3 : ek === 'laugh' ? Math.sin(et * 28) * 0.07 : 0, new Array(9));
@@ -651,6 +651,8 @@ function drawCharacter(p, rel, alpha, xray, t) {
       if (ek === 'gg') { part(0, 92 + dy, 12, 7, 8, 7, [0.96, 0.77, 0.32, alpha], { em: [0.5, 0.38, 0.1] }); } }
     else if (ek === 'thumb') { part(9, 54 + dy, 10, 16, 5, 5, arm, suitO); part(18, 59 + dy, 10, 3, 7, 3, skin); part(0, 40 + dy, -13, 5, 18, 5, arm, suitO); }
     else if (ek === 'laugh') { part(7, 41 + dy, 8, 11, 5, 5, arm, suitO); part(7, 41 + dy, -8, 11, 5, 5, arm, suitO); }
+  } else if (p.rm) { // 3B lobi odası (07s): silahsız, kollar yürürken sallanır · arcade oynarken önde
+    const skin = C(COL.skin, 0.9); for (const s of [-1, 1]) if (p.arc >= 0) { part(8, 48 + dy, 8 * s, 16, 5, 5, SU, suitO); part(17, 48 + dy, 8 * s, 4, 5, 5, skin); } else { const f = sw * s * 0.9; part(f * 0.5, 45 + dy, 11.5 * s, 5, 18, 5, SU, suitO); part(f, 34 + dy, 11.5 * s, 4.6, 5, 4.6, skin); }
   } else {
     part(7, 50 + dy, 9, 16, 5, 5, SU, suitO);
     part(10, 50 + dy, -7, 18, 5, 5, SU, suitO);

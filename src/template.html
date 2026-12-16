@@ -687,6 +687,23 @@ body.touch .slot .sfdot{padding:4px 13px 7px}
 #trRes .trst b{color:var(--white)}
 #trRes .row-btn{margin-top:8px}
 @media (max-height:500px){#trOv .panel{padding:12px 16px} #trOv h2{font-size:18px;margin-bottom:0} #trOv .frh{margin-top:8px} #trOv .trgrid{grid-template-columns:repeat(4,1fr)} #trRes .trres{padding:6px 10px} #trRes .trres .big{font-size:28px} #trRes .row-btn{margin-top:4px} #trRes .row-btn button{padding:8px}}
+/* 3B LOBİ ODASI (08w) + ARCADE (08x) */
+body.rmwalk #scr-lobby,body.rmwalk #scr-sp{display:none!important} body.room #scr-select{background:linear-gradient(180deg,rgba(6,10,18,.42),rgba(4,7,11,.62))}
+body.rmplay #gl{cursor:crosshair}
+#rmTouch{position:fixed;inset:0;z-index:12;touch-action:none;user-select:none;-webkit-user-select:none} body.padon #rmTouch{display:none}
+#rmJoy{position:absolute;left:104px;top:calc(100% - 104px);width:110px;height:110px;margin:-55px 0 0 -55px;border-radius:50%;border:2px solid rgba(255,255,255,.28);background:rgba(10,18,28,.35);pointer-events:none} #rmJoy.act{border-color:var(--teal)}
+#rmKnob{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;background:rgba(255,255,255,.35)}
+.rmb{position:absolute;min-width:56px;height:56px;padding:0 10px;margin:0;width:auto;border-radius:28px;border:2px solid rgba(255,255,255,.35);background:rgba(10,18,28,.6);color:#fff;font-size:12px;letter-spacing:.06em;clip-path:none} .rmb.on{background:rgba(30,227,207,.4)}
+.rmb.use{right:max(24px,env(safe-area-inset-right));bottom:96px;height:68px;border-radius:34px;min-width:84px;border-color:var(--teal);color:var(--teal);font-weight:800} .rmb.jump{right:max(128px,calc(env(safe-area-inset-right) + 104px));bottom:34px;height:62px;border-radius:31px;min-width:74px}
+.rmb.r1{left:max(12px,env(safe-area-inset-left));top:10px;height:42px;border-color:var(--gold);color:var(--gold)} .rmb.r2{right:max(12px,env(safe-area-inset-right));top:10px;height:42px} .rmb.r3{right:max(80px,calc(env(safe-area-inset-right) + 68px));top:10px;height:42px} .rmb.mic{right:max(24px,env(safe-area-inset-right));bottom:28px} .rmb.chat{right:max(148px,calc(env(safe-area-inset-right) + 136px));top:10px;height:42px}
+body.rmsolo .rmb.net{display:none}
+#rmChat{position:fixed;left:12px;bottom:46px;z-index:13;display:flex;gap:8px;width:min(460px,80vw)} #rmChat.hidden{display:none} #rmChat input{flex:1;min-width:0} #rmChat button{width:auto;padding:8px 16px;margin:0}
+#arcOv{z-index:30;background:rgba(3,5,9,.78)} .arcp{width:min(720px,94vw,calc((100vh - 110px)*1.334));border:3px solid var(--ac,#3ec1ff);background:#0a0e15;padding:10px 12px;box-shadow:0 0 60px -10px var(--ac,#3ec1ff)} .archd{display:flex;align-items:center;gap:14px;margin-bottom:8px;font-size:13px;color:var(--dim)} .archd>b{font-size:18px;letter-spacing:.12em;color:var(--ac)} .archd span{flex:0 1 auto} #arcR{flex:1;text-align:right} #arcR b{color:var(--gold)} #arcX{width:40px;height:34px;padding:0;margin:0}
+#arcC{display:block;width:100%;aspect-ratio:4/3;background:#05070c;touch-action:none;image-rendering:auto} #arcD{margin-top:7px;font-size:12px}
+#rmLoad{position:fixed;inset:0;z-index:200;background:#000;display:flex;align-items:center;justify-content:center;text-align:center;transition:opacity .4s} #rmLoad.hidden{display:none} #rmLoad.out{opacity:0;pointer-events:none}
+#rmLoad b{display:block;font-size:clamp(22px,4vw,40px);letter-spacing:.4em;margin-right:-.4em;color:#fff;animation:rmBlink 1.1s ease-in-out infinite} #rmLoad i{display:block;width:min(320px,60vw);height:3px;margin:20px auto 14px;background:linear-gradient(90deg,transparent,var(--teal),transparent);background-size:50% 100%;background-repeat:no-repeat;animation:rmBar 1.2s linear infinite} #rmLoad small{color:var(--dim);letter-spacing:.3em;font-size:13px}
+@keyframes rmBlink{50%{opacity:.45}} @keyframes rmBar{from{background-position:-60% 0}to{background-position:160% 0}}
+#lbSet{width:auto;padding:10px 14px} #lbRoom{width:auto;padding:10px 16px;white-space:nowrap} #spRoom{white-space:nowrap;font-size:13px;letter-spacing:.06em;padding-left:6px;padding-right:6px}
 /* TAKAS (08v) */
 #tkOv{z-index:46} #tkOv .panel{width:min(760px,96vw);max-height:96vh;overflow:auto} #tkOv h2{overflow-wrap:anywhere}
 .tkr{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:10px 0} .tkbox{background:rgba(255,255,255,.03);padding:8px;border-left:3px solid var(--ally)} #tkHe{border-left-color:var(--gold)} .tkbox.ok{background:rgba(62,241,122,.12)}
@@ -929,7 +946,7 @@ button.mvc.top .mvn{color:var(--teal)}
       <div id="spBanRow" style="grid-column:1/3"><label>AJAN YASAKLAMA</label><select id="spBan"><option value="0">KAPALI</option><option value="1">AÇIK · ajan seçiminden önce her takım 1 ajan yasaklar</option></select></div>
       <div style="grid-column:1/3" class="note" id="spMapNote"></div>
     </div>
-    <div class="row-btn"><button data-back="scr-play" class="ghost">GERİ</button><button id="btnSpGo" class="primary">AJAN SEÇİMİ</button></div>
+    <div class="row-btn"><button data-back="scr-play" class="ghost">GERİ</button><button id="spRoom" type="button" class="ghost hidden">🚶 ODADA DOLAŞ</button><button id="btnSpGo" class="primary">AJAN SEÇİMİ</button></div>
   </div>
 </div>
 
@@ -951,7 +968,7 @@ button.mvc.top .mvn{color:var(--teal)}
   <div class="panel" style="width:min(760px,94vw)">
     <h2>LOBİ</h2>
     <div class="sub">Arkadaşların bu kodla "Odaya Katıl" diyerek bağlanabilir</div>
-    <div id="lbCodeBox"><div id="lbCode">-----</div><button id="btnCopy" class="ghost">KOPYALA</button></div>
+    <div id="lbCodeBox"><div id="lbCode">-----</div><button id="btnCopy" class="ghost">KOPYALA</button><button id="lbRoom" type="button" class="ghost hidden">🚶 ODADA DOLAŞ</button><button id="lbSet" type="button" class="ghost" title="Ayarlar" aria-label="Ayarlar">⚙</button></div>
     <div class="teams">
       <div class="t0"><h3>TAKIM 1 · İLK YARI SALDIRAN</h3><div id="lbTeam0"></div></div>
       <div class="t1"><h3>TAKIM 2 · İLK YARI SAVUNAN</h3><div id="lbTeam1"></div></div>
@@ -1066,6 +1083,8 @@ button.mvc.top .mvn{color:var(--teal)}
     <p>Mermiler <b>ince (tek karoluk) duvarları</b> delip arkadaki rakibi daha az hasarla vurabilir: ağır makineli, tüfekler ve nişancı tüfekleri daha iyi deler, tabanca ve hafif makineli az; kılıç, pompalı ve Railgun hiç delmez. Kalın duvarlar, TOPRAK'ın taş siperi ve harita sınırı delinmez; öldürme akışında <b>DUVARDAN</b> yazar. <b>Ping</b> (V, orta tık, telefonda PİNG, kolda R3) yalnızca takımına görünür: dünyada duvarların arkasından da görünen elmas, mesafe ve mini haritada işaret. <b>Telsiz</b> (H, telefonda TELSİZ, kolda touchpad) mesajları yalnızca takım sohbetine gider. <b>Profil</b> ekranında oyuncu kartını, unvanını ve spreyini seçersin; kartın ve unvanın lobide, skor tablosunda, maç sonunda ve öldürdüğün rakibin ekranında görünür.</p>
     <h3>OYUNCU GÜVENLİĞİ</h3>
     <p>Lobide bir oyuncunun yanındaki <b>⋯</b> ya da maçta duraklatma menüsündeki <b>OYUNCULAR</b> bölümünden o oyuncunun <b>sesini kapatabilir</b>, <b>yazılarını gizleyebilir</b> (bu oturum için), onu <b>engelleyebilir</b> (kalıcı: sesi, yazısı ve istekleri sana ulaşmaz) ya da <b>şikayet edebilirsin</b> (hile, küfür, oyunu bozma, uygunsuz ad). Sohbetteki küfürler *** olarak görünür; AYARLAR → SOHBET VE GÜVENLİK'ten kapatabilir, engellediklerini oradan görebilirsin.</p>
+    <h3>3B LOBİ ODASI</h3>
+    <p>Tek oyunculu, arkadaş odası ve açık sunucu: hepsinde uzay istasyonundaki odaya ışınlanırsın. <b>Terminalden</b> (ya da ESC) oda kuralları açılır; kuralları <b>oda admini</b> (odayı kuran) ayarlar, herkes duvardaki ekranda görür. Duvardaki dört <b>arcade</b> makinesinde oynayabilirsin: YILAN, BLOK KIRICI, METEOR, PONG (biri daha açarsa karşılaşırsınız). Odada sesli (V) ve yazılı (ENTER) sohbet çalışır, 1–6 emote yapar. Admin oyunu başlatınca <b>kapsülün kapısı</b> açılır: herkes girince kapı kapanır, uzayda yaklaşık 10 saniye sürüklenirken ajanını seçersin, sonra maç başlar. Tek oyunculuda BOŞLUK sürüklenmeyi atlar. Ayarlar → GÖRÜNTÜ'den kapatılabilir.</p>
     <h3>TURNUVA</h3>
     <p>Oda kur, lobide <b>TURNUVA</b> seç: 1'e 1 (4 ya da 8 katılımcı) veya 2'ye 2 (4 takım; lobide aynı takımdakiler eş olur). Eşleşmeler kurayla, tek eleme; boş yerleri botlar doldurur. Maçlar aynı odada sırayla oynanır: herkese aynı silah, tek bomba bölgesi, <b>ilk 2 raunt</b> (finalde 3) kazanan tur atlar. Sırası olmayanlar izler. Şampiyon (en az 2 oyuncuyla) <b>Turnuva Şampiyonu</b> unvanını ve <b>Şampiyon</b> kartını açar; turnuva maçları gems ve XP vermez.</p>
     <h3>TAKAS</h3>
@@ -1158,6 +1177,8 @@ button.mvc.top .mvn{color:var(--teal)}
     <p>Bullets can go through <b>thin (one-tile) walls</b> and hit whoever is behind with reduced damage: the machine gun, rifles and snipers penetrate best, pistols and the SMG less; the sword, the shotgun and the Railgun not at all. Thick walls, TERRA's stone wall and the map border stop bullets; the kill feed says <b>WALLBANG</b>. A <b>ping</b> (V, middle click, PING on phones, R3 on a controller) is only shown to your team: a diamond visible through walls with its distance and a minimap marker. <b>Radio</b> messages (H, RADIO on phones, touchpad on a controller) go to team chat only. In the <b>Profile</b> screen you pick your player card, title and spray; your card and title show in the lobby, on the scoreboard, at match end and on the screen of the enemy you kill.</p>
     <h3>PLAYER SAFETY</h3>
     <p>With the <b>⋯</b> next to a player in the lobby or the <b>PLAYERS</b> section of the in-match menu you can <b>mute</b> a player's voice, <b>hide</b> their messages (for this session), <b>block</b> them (permanent: their voice, messages and requests never reach you) or <b>report</b> them (cheating, abuse, griefing, inappropriate name). Swear words in chat are shown as ***; you can turn this off and see your blocked players in SETTINGS → CHAT &amp; SAFETY.</p>
+    <h3>3D LOBBY ROOM</h3>
+    <p>Single player, friends' rooms and public servers all teleport you into a room on a space station. The <b>terminal</b> (or ESC) opens the room rules; the <b>room admin</b> (who created the room) sets them and everybody sees them on the wall screen. Play the four <b>arcade</b> machines: SNAKE, BRICK BREAKER, METEOR and PONG (if someone else opens it you play each other). Voice (V) and text chat (ENTER) work in the room, 1–6 does emotes. When the admin starts the game the <b>capsule door</b> opens: once everyone is in, the door closes and you pick your agent while drifting in space for about 10 seconds, then the match begins. In single player SPACE skips the drift. You can turn it off in Settings → DISPLAY.</p>
     <h3>TOURNAMENT</h3>
     <p>Create a room and pick <b>TOURNAMENT</b> in the lobby: 1v1 (4 or 8 entrants) or 2v2 (4 teams; players on the same lobby team become partners). Pairings are drawn, single elimination; bots fill empty places. Matches are played one after another in the same room: same weapon for everyone, one bomb site, <b>first to 2 rounds</b> (3 in the final) advances. Everyone else watches. The champion (with at least 2 players) unlocks the <b>Tournament Champion</b> title and the <b>Champion</b> card; tournament matches give no gems or XP.</p>
     <h3>TRADING</h3>
@@ -1417,6 +1438,14 @@ button.mvc.top .mvn{color:var(--teal)}
   </div>
 </div>
 
+<div id="rmTouch" class="hidden">
+  <div id="rmJoy"><i id="rmKnob"></i></div>
+  <button data-rm="rules" class="rmb r1">KURALLAR</button><button data-rm="cam" class="rmb r2">🎥</button><button data-rm="emote" class="rmb r3">🙌</button>
+  <button data-rm="use" class="rmb use">KULLAN</button><button data-rm="jump" class="rmb jump">ZIPLA</button><button data-rm="mic" class="rmb net mic">🎤</button><button data-rm="chat" class="rmb net chat">💬</button>
+</div>
+<div id="rmChat" class="hidden"><input id="rmChatIn" maxlength="120" autocomplete="off" enterkeyhint="send" placeholder="Lobiye mesaj yaz, Enter ile gönder"><button id="rmChatGo">GÖNDER</button></div>
+<div id="arcOv" class="overlay hidden"><div class="arcp"><div class="archd"><b id="arcN"></b><span id="arcR"></span><button id="arcX" class="ghost">✕</button></div><canvas id="arcC" width="360" height="270"></canvas><div id="arcD" class="note"></div></div></div>
+<div id="rmLoad" class="hidden"><div><b>YÜKLENİYOR</b><i></i><small id="rmLoadM"></small></div></div>
 <div id="tkOv" class="overlay hidden">
   <div class="panel">
     <h2>TAKAS · <span id="tkN" data-noi18n></span></h2>
@@ -1480,6 +1509,8 @@ button.mvc.top .mvn{color:var(--teal)}
     <div class="setrow"><span>ENGELLENEN OYUNCULAR</span><button id="stBlk" class="ghost sfblk">LİSTE</button></div>
     <div class="note">Küfür filtresi sohbetteki küfürleri *** olarak gösterir. Oyuncuları lobide adının yanındaki ⋯ ile ya da maçta menüdeki OYUNCULAR bölümünden sessize alabilir, engelleyebilir ve şikayet edebilirsin.</div>
     <h4>GÖRÜNTÜ</h4>
+    <div class="setrow"><span>3B LOBİ ODASI</span><button id="stRoom" class="tog">AÇIK</button></div>
+    <div class="note">Lobide uzay istasyonundaki odada dolaşırsın; maç başlayınca kapsülle kalkılır. Kapalıyken eski lobi ekranı gelir (zayıf cihazlar için).</div>
     <div class="setrow"><span>KALİTE</span><div class="seg" id="stGfx"><button data-v="low">DÜŞÜK</button><button data-v="mid">ORTA</button><button data-v="high">YÜKSEK</button></div></div>
     <div class="note">Düşük: daha akıcı (düşük çözünürlük, dekor yok) · Yüksek: en net görüntü</div>
     <div class="setrow"><span>GÖRÜŞ AÇISI</span><input type="range" id="fovR" min="75" max="115" step="1" value="100"><b id="fovV">100°</b></div>

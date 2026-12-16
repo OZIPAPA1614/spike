@@ -766,4 +766,125 @@ def s18(b, T):
     T.report_errs(errs, 'takas (telefon)')
     c.close()
 
-SECTIONS = {'11': s11, '12': s12, '13': s13, '14': s14, '15': s15, '16': s16, '17': s17, '18': s18}
+# ---------- 19) 3B LOBİ ODASI: tek oyunculu ve çok oyunculu lobi odada açılır (yürüme, çarpışma, terminal = kurallar, duvardaki ekran, kol, telefon), arcade (4 oyun, rekor,
+#      iki kişilik PONG), emote / sohbet / yönlü ses, kalkış: kapsül → kapı → en az 10 sn sürüklenme (ajan seçimi bu sırada) → siyah YÜKLENİYOR → sinematik; iptal, atla,
+#      dışarıda kalan ışınlanır, 3B odası kapalı oyuncu, kalkışta katılma reddi, kalkışta host göçü, ayardan kapatma, İngilizce ----------
+def s19(b, T):
+    import re
+    ON = "try{localStorage.setItem('spk_room','1');}catch(e){}"
+    LOG = "() => { window.__ph = []; let last = ''; setInterval(() => { const p = G.running ? 'maç' : RM.on ? RM.seq.ph : '-'; if (p !== last) { last = p; __ph.push([p, performance.now()]); } }, 30); window.__ld = 0; setInterval(() => { const e = $('rmLoad'); if (!e.classList.contains('hidden') && !e.classList.contains('out')) __ld = Math.max(__ld, getComputedStyle(e).backgroundColor === 'rgb(0, 0, 0)' ? 2 : 1); }, 30); }"
+    ORDER = "() => { const n = __ph.map(x => x[0]), i = n.lastIndexOf('board'), q = __ph.slice(i), t = k => { const j = q.findIndex(x => x[0] === k); return j < 0 || !q[j + 1] ? 0 : (q[j + 1][1] - q[j][1]) / 1000; }; return [q.map(x => x[0]).join('>'), t('close'), t('drift'), t('load')]; }"
+    AT = "v => { RM.me.x = v[0]; RM.me.y = v[1]; LOOK.yaw = v[2]; LOOK.pitch = 0; }"
+    TEXTS = "() => { const o = ctx.fillText, L = []; ctx.fillText = function (t) { L.push(String(t)); return o.apply(this, arguments); }; try { rmHud(0.016); } finally { ctx.fillText = o; } return L; }"
+    errs = []; bad = []; c0 = b.new_context(viewport={'width': 1000, 'height': 600})
+    try:
+        P = T.page(c0, 'ODA-TEK', errs, 'Gezgin', init=ON); P.evaluate(LOG)
+        P.click('#btnPlay'); P.click('#btnSP'); e0 = P.evaluate("() => [RM.on, RM.sp, UI.screen, !!$('btnSpGo').offsetParent, Object.keys(RM.P).length]")
+        # yürüme (gerçek tuş) + her yer gezilir, oda dışına çıkılmaz, kapsül yalnızca kapı açıkken
+        p0 = P.evaluate("() => { RM.me.x = 300; RM.me.y = 480; LOOK.yaw = 0; return RM.me.x; }"); P.keyboard.down('KeyW'); P.wait_for_timeout(600); P.keyboard.up('KeyW'); p1 = P.evaluate("() => RM.me.x"); P.keyboard.press('Space'); jz = T.until(P, "() => RM.me.jz > 4", 10, 40)
+        w = P.evaluate("""() => { const run = door => { const d0 = RM.door; RM.door = door; const S0 = 20, seen = new Set(), Q = [[560, 560]]; let out = 0; const k = (x, y) => Math.round(x / S0) + ',' + Math.round(y / S0); seen.add(k(560, 560));
+                while (Q.length) { const [x, y] = Q.pop(); for (const [dx, dy] of [[S0, 0], [-S0, 0], [0, S0], [0, -S0]]) { const q = { x, y }; for (let i = 0; i < 4; i++) rmStep(q, dx / 4, dy / 4, PR); if (!rmRectIn(q.x, q.y, PR - 1) || !rmFree(q.x, q.y, PR - 1)) out++; const kk = k(q.x, q.y); if (!seen.has(kk)) { seen.add(kk); Q.push([q.x, q.y]); } } }
+                RM.door = d0; const P2 = [...seen].map(s => s.split(',').map(v => v * S0)); return [out, P2.some(q => rmInCaps(q[0], q[1])), RM_USE.every(u => P2.some(q => Math.hypot(q[0] - u.x, q[1] - u.y) < u.r - 12)), P2.length > 900]; };
+            const sp = [...Array(12)].every((_, i) => { const a = rmSpot(i, false), c = rmSpot(i, true); return rmFree(a[0], a[1], PR) && rmFree(c[0], c[1], PR) && rmInCaps(c[0], c[1]); }); return [run(0), run(1), sp]; }""")
+        if e0 != [True, True, 'scr-sp', False, 4] or p1 - p0 < 60 or not jz or w != [[0, False, True, True], [0, True, True, True], True]: bad.append(f'oda / yürüme {e0} {p1 - p0} {jz} {w}')
+        # terminal → kurallar; duvardaki ekran değişir; ESC odaya döndürür
+        P.evaluate(AT, [560, 120, -1.57]); P.wait_for_timeout(150); h1 = P.evaluate(TEXTS); sig0 = P.evaluate("() => JSON.stringify(rmRules())"); P.keyboard.press('KeyF'); P.wait_for_timeout(150)
+        t1 = P.evaluate("() => [RM.panel, !!$('btnSpGo').offsetParent, $('btnSpGo').textContent, !!$('spRoom').offsetParent]"); P.select_option('#spMode', 'kb'); P.select_option('#spMap', '3'); P.wait_for_timeout(400)
+        t2 = P.evaluate("() => { const r = JSON.stringify(rmRules()); return [r.includes('KISA BOMBA'), r.includes(MAPS[3].name), RMV.bSig.includes('KISA BOMBA')]; }"); P.keyboard.press('Escape'); P.wait_for_timeout(350); t3 = P.evaluate("() => [RM.panel, !!$('btnSpGo').offsetParent]")
+        if '[F] ODA KURALLARI' not in h1 or 'KISA BOMBA' in sig0 or t1 != [True, True, 'OYUNU BAŞLAT', True] or t2 != [True] * 3 or t3 != [False, False]: bad.append(f'terminal / kurallar {[x for x in h1 if "[F]" in x]} {t1} {t2} {t3}')
+        # arcade: makinenin önünde F, dört oyun uzun süre hatasız, yılan yer + büyür, duvara çarpınca biter, rekor saklanır, boşluk yeniden başlatır, ESC kapatır
+        ar = []
+        for i in range(4): P.evaluate(AT, [102, 132 + i * 140, 3.14]); P.wait_for_timeout(120); P.keyboard.press('KeyF'); P.wait_for_timeout(120); ar.append(P.evaluate("() => [ARC.on, ARC.g, !!$('arcC').offsetParent]")); P.keyboard.press('Escape'); P.wait_for_timeout(60)
+        a1 = P.evaluate("""() => { const o = []; for (let g = 0; g < 4; g++) { let mx = 0, fin = true, ov = 0; for (let r = 0; r < 6; r++) { const A = ARC_G[g].init(); for (let i = 0; i < 60 * 60 && !A.over; i++) { const q = { x: Math.sin(i / 40 + r), y: Math.cos(i / 33 + r), dx: 0, dy: 0, px: g === 1 ? A.x : -1, py: g === 3 ? A.by : -1 }; if (g === 0 && A.f) { const h = A.b[0]; if (h[0] !== A.f[0]) q.dx = Math.sign(A.f[0] - h[0]); else q.dy = Math.sign(A.f[1] - h[1]); } ARC_G[g].tick(1 / 60, q, A); }
+                mx = Math.max(mx, A.s); ov += A.over ? 1 : 0; if (!isFinite(A.s) || JSON.stringify(A).includes('null,null')) fin = false; } o.push([mx > 0, fin]); } return o; }""")
+        P.evaluate("() => { ARC.rec = [0, 0, 0, 0]; arcOpen(0); const A = ARC.A; A.f = [A.b[0][0] + 1, A.b[0][1]]; }"); a2 = T.until(P, "() => ARC.A.s === 10 && ARC.A.b.length === 4", 20, 60); a3 = T.until(P, "() => ARC.A.over && JSON.parse(localStorage.getItem('spk_arc'))[0] >= 10", 60, 100); P.wait_for_timeout(600)
+        if T.SHOTS: P.screenshot(path=T.SHOTS + '/19_arcade.png')
+        P.keyboard.press('Space'); a4 = T.until(P, "() => !ARC.A.over && ARC.A.s < 10", 20, 60); P.keyboard.press('Escape'); a5 = P.evaluate("() => [ARC.on, RM.arc, RM.on]")
+        if ar != [[True, i, True] for i in range(4)] or a1 != [[True, True]] * 4 or not a2 or not a3 or not a4 or a5 != [False, -1, True]: bad.append(f'arcade {ar} {a1} {a2} {a3} {a4} {a5}')
+        # kalkış: iptal · sonra gerçek kalkış (klasik: ajan seçimi sürüklenirken)
+        P.evaluate("() => rmPanel(true)"); P.select_option('#spMode', 'bomb'); P.select_option('#spMap', '0'); P.click('#btnSpGo'); P.wait_for_timeout(250); k1 = P.evaluate("() => [RM.seq.ph, RM.panel]"); P.keyboard.press('Escape'); P.wait_for_timeout(100); k2 = P.inner_text('#btnSpGo'); P.click('#btnSpGo'); P.wait_for_timeout(150); k3 = P.evaluate("() => [RM.seq.ph, $('btnSpGo').textContent]")
+        P.evaluate("() => { if (!RM.panel) rmPanel(true); }"); P.click('#btnSpGo'); P.wait_for_timeout(1500); k4 = P.evaluate("() => [RM.door > 0.9, RM.seq.ph]"); P.evaluate(AT, [1000, 380, 0]); P.keyboard.down('KeyW'); k5 = T.until(P, "() => rmInCaps(RM.me.x, RM.me.y)", 40, 100); P.keyboard.up('KeyW')
+        k6 = T.until(P, "() => RM.seq.ph === 'drift' && UI.screen === 'scr-select'", 120, 100); P.wait_for_timeout(400); k7 = P.evaluate("() => [RM.on, Object.values(RM.P).every(p => rmInCaps(p.x, p.y)), RM.me.jz > 0 || RM.me.tzf > 0, getComputedStyle($('scr-select')).backgroundImage.includes('0.42')]")
+        P.evaluate("() => { const t = NET.sel; t.picks.h = AGENT_IDS[0]; t.locks.h = true; }"); k8 = T.until(P, "() => UI.screen === 'scr-sp' && RM.pend && !G.running", 30, 100)
+        if T.SHOTS: P.wait_for_timeout(1500); P.screenshot(path=T.SHOTS + '/19_uzay.png')
+        k9 = T.until(P, "() => G.running && !!S", 160, 100); ci = P.evaluate("() => [CINE.on, RM.on, document.body.classList.contains('room'), __ld]"); od = P.evaluate(ORDER); k10 = T.until(P, "() => $('rmLoad').classList.contains('hidden')", 30, 100)
+        if k1 != ['board', False] or k2 != 'KALKIŞI İPTAL ET' or k3 != ['idle', 'OYUNU BAŞLAT'] or k4 != [True, 'board'] or not k5 or not k6 or k7 != [True] * 4 or not k8 or not k9 or ci != [True, False, False, 2] or not k10: bad.append(f'kalkış {k1} {k2} {k3} {k4} {k5} {k6} {k7} {k8} {k9} {ci} {k10}')
+        if od[0] != 'board>close>drift>load>maç' or not (1.5 < od[1] < 4) or not (9.9 < od[2] < 30) or not (1.2 < od[3] < 9): bad.append(f'kalkış sırası / süreleri {od}')
+        # ajan seçimsiz mod (deathmatch): dışarıda kalan ışınlanır, BOŞLUK sürüklenmeyi atlar
+        P.evaluate("() => { cineStop(false); uiBackToMenu(); RM_T.board = 3; }"); P.click('#btnPlay'); P.click('#btnSP'); P.evaluate("() => { rmPanel(true); }"); P.select_option('#spMode', 'dm'); P.click('#btnSpGo'); P.evaluate(AT, [300, 560, 0])
+        d1 = T.until(P, "() => RM.seq.ph === 'drift' && rmInCaps(RM.me.x, RM.me.y) && !!RM.pend", 80, 100); t0 = P.evaluate("() => rmT()"); P.keyboard.press('Space'); d2 = T.until(P, "() => G.running && dmOn()", 80, 100); od2 = P.evaluate(ORDER)
+        if not d1 or not d2 or not od2[0].startswith('board>close>drift>load') or od2[2] > 5: bad.append(f'ışınlanma / atlama {d1} {t0} {d2} {od2}')
+        # ayardan kapat: eski lobi ekranı
+        P.evaluate("() => { cineStop(false); uiBackToMenu(); openSettings(); $('stRoom').click(); closeSettings(); }"); P.click('#btnPlay'); P.click('#btnSP'); s1 = P.evaluate("() => [RM.on, !!$('btnSpGo').offsetParent, $('btnSpGo').textContent, localStorage.getItem('spk_room')]")
+        P.evaluate("() => $('stRoom').click()"); s2 = P.evaluate("() => [RM.on, localStorage.getItem('spk_room')]")
+        if s1 != [False, True, 'MAÇA BAŞLA', '0'] or s2 != [True, '1']: bad.append(f'ayar {s1} {s2}')
+        if bad: T.fail('3B ODA: ' + ' · '.join(bad))
+        else: T.ok('3B ODA (tek oyunculu): yürüme + zıplama, oda dışına çıkılmaz, terminalden kurallar ve duvar ekranı, 4 arcade oyunu + rekor · kalkış: iptal, kapsül, ajan seçimi sürüklenirken, en az 10 sn uzay, siyah YÜKLENİYOR, sinematik · dışarıda kalan ışınlanır, BOŞLUK atlar · ayardan kapanır')
+    except Exception as e: T.fail('3B ODA: ' + ' · '.join(bad + [at(e) + str(e)[:500]]))
+    T.report_errs(errs, '3B oda (tek oyunculu)')
+    c0.close()
+    # 3 tarayıcı: host + kollu istemci odada, üçüncüsünde 3B oda kapalı
+    errs = []; bad = []; ctx = [b.new_context(viewport={'width': 900, 'height': 560}) for _ in range(4)]
+    try:
+        H = T.page(ctx[0], 'ODA-H', errs, 'OdaAdmin', init=ON); C = T.page(ctx[1], 'ODA-C', errs, 'OdaKol', init=ON + PAD); D = T.page(ctx[2], 'ODA-D', errs, 'OdaKapali')
+        for x in (H, C, D): x.evaluate(LOG)
+        H.click('#btnPlay'); H.click('#btnHost'); T.until(H, "() => UI.screen === 'scr-lobby' && RM.on && $('lbCode').textContent.replace(/-/g, '').length >= 5", 80); code = H.evaluate('() => NET.code')
+        for x in (C, D): x.click('#btnPlay'); x.click('#btnJoin'); x.fill('#inCode', code); x.click('#btnConnect'); T.until(x, "() => UI.screen === 'scr-lobby'", 100)
+        r0 = [C.evaluate("() => [RM.on, !!$('lbCode').offsetParent]"), D.evaluate("() => [RM.on, !!$('lbCode').offsetParent]")]
+        C.evaluate(AT, [420, 600, 0]); H.evaluate(AT, [760, 560, 3.14]); r1 = [T.until(H, "() => Object.values(RM.P).some(p => p.got && p.name === 'OdaKol' && Math.hypot(p.x - 420, p.y - 600) < 12)", 40), T.until(C, "() => Object.values(RM.P).some(p => p.got && Math.hypot(p.x - 760, p.y - 560) < 12)", 40)]
+        C.evaluate(PCON); C.evaluate("async () => { await __tap(0); __pad.axes[0] = 0; __pad.axes[1] = -1; await new Promise(r => setTimeout(r, 500)); __pad.axes[1] = 0; }"); r2 = C.evaluate("() => RM.me.x") - 420; r3 = T.until(H, "() => Object.values(RM.P).some(p => p.name === 'OdaKol' && p.x > 460)", 30)
+        H.keyboard.press('Digit2'); r4 = T.until(C, "() => Object.values(RM.P).some(p => p._emo && p._emo.e === 1)", 20, 100); C.evaluate("() => lobbyChatSend('selam oda')"); r5 = T.until(H, "() => { const o = ctx.fillText, L = []; ctx.fillText = function (t) { L.push(String(t)); return o.apply(this, arguments); }; rmHud(0.016); ctx.fillText = o; return L.includes('selam oda') && L.includes('★ ODA ADMİNİ') === false; }", 20)
+        tg = C.evaluate("() => { LOOK.yaw = 0; LOOK.pitch = 0; const o = ctx.fillText, L = []; rmRender(0.016); ctx.fillText = function (t) { L.push(String(t)); return o.apply(this, arguments); }; rmHud(0.016); ctx.fillText = o; return [L.includes('★ ODA ADMİNİ'), L.some(t => t.includes('OdaAdmin'))]; }")
+        vg = C.evaluate("() => { const id = hostId(), me = RM.me, q = RM.P[id]; me.x = 560; me.y = 600; LOOK.yaw = -Math.PI / 2; q.x = q.tx = 900; q.y = q.ty = 560; const r = VC.gainFor(id); q.x = q.tx = 250; const l = VC.gainFor(id); return [r[1] > 0.3, l[1] < -0.3, r[0] >= 0.55, l[0] >= 0.55]; }")
+        if r0 != [[True, False], [False, True]] or r1 != [True, True] or r2 < 50 or not r3 or not r4 or not r5 or tg != [True, True] or vg != [True] * 4: bad.append(f'odada eşitleme {r0} {r1} {r2} {r3} emote {r4} sohbet {r5} ad {tg} ses {vg}')
+        # PONG: iki kişi karşılaşır, top aynı; biri çıkınca öbürü botla sürer · oda rekoru herkeste
+        H.evaluate("() => arcOpen(3)"); T.until(C, "() => Object.values(RM.P).some(p => p.arc === 3)", 20); C.evaluate("() => arcOpen(3)"); g1 = [T.until(H, "() => ARC.peer && ARC.hst", 30), T.until(C, "() => ARC.peer && !ARC.hst", 30)]; C.evaluate("() => { ARC.A.y[1] = 60; }"); g2 = T.until(H, "() => Math.abs(ARC.A.y[1] - 60) < 4", 20, 100)
+        H.evaluate("() => { ARC.A.sc = [4, 2]; ARC.A.hold = 0; ARC.A.bx = 367; ARC.A.vx = 300; ARC.A.by = 200; }"); g3 = [T.until(x, "() => ARC.A.over && ARC.A.win === 0", 30, 100) for x in (H, C)]; C.evaluate("() => arcClose()"); g4 = T.until(H, "() => ARC.on && !ARC.peer", 30, 100); H.evaluate("() => arcClose()")
+        C.evaluate("() => { arcOpen(2); ARC.A.s = 777; ARC.A.over = 1; }"); g5 = [T.until(x, "() => RM.best[2] && RM.best[2].s === 777 && RM.best[2].n === 'OdaKol'", 30, 100) for x in (H, C)]; C.evaluate("() => __tap(1)"); g6 = C.evaluate("() => ARC.on")
+        if not all(g1) or not g2 or not all(g3) or not g4 or not all(g5) or g6: bad.append(f'PONG / oda rekoru {g1} {g2} {g3} {g4} {g5} {g6}')
+        # kalkış: istemci başlatamaz; kapı açılır, kalkışta katılma reddi, odası kapalı oyuncu beklenmez, herkes aynı evrelerde, 10+ sn uzay, sonra maç + sinematik
+        C.evaluate("() => rmStart([], {})"); C.evaluate("() => rmPanel(true)"); C.wait_for_timeout(150); q0 = [C.evaluate("() => [RM.seq.ph, !!$('btnLobbyStart').offsetParent, !!$('lbRoom').offsetParent]"), C.evaluate("async () => { await __tap(1); return RM.panel; }")]
+        H.evaluate("() => { RM_T.board = 90; rmPanel(true); }"); H.select_option('#lbMap', '0'); H.click('#btnLobbyStart'); q1 = T.until(C, "() => RM.seq.ph === 'board' && RM.door > 0.8 && document.body.classList.contains('rmwalk')", 40, 100)
+        N = T.page(ctx[3], 'ODA-N', errs, 'GecKalan', init=ON); N.click('#btnPlay'); N.click('#btnJoin'); N.fill('#inCode', code); N.click('#btnConnect'); q2 = T.until(N, "() => $('joinStatus').textContent.includes('başladı')", 60); N.close()
+        q3 = H.evaluate("() => RM.n"); H.evaluate(AT, [1260, 380, 0]); q4 = T.until(H, "() => RM.seq.ph === 'board' && RM.n[0] === 1", 20, 100); C.evaluate(AT, [1300, 440, 0]); q5 = [T.until(x, "() => UI.screen === 'scr-select' && !!NET.sel", 60, 100) for x in (H, C, D)]
+        H.evaluate("() => NET.sel.players.forEach((p, i) => { NET.sel.picks[p.id] = AGENT_IDS[i]; NET.sel.locks[p.id] = true; })"); q6 = [T.until(x, "() => UI.screen === 'scr-lobby' && RM.seq.ph === 'drift' && rmWalk()", 40, 100) for x in (H, C)]; q7 = [T.until(x, "() => G.running && !!S && CINE.on", 160, 100) for x in (H, C, D)]
+        od = [x.evaluate(ORDER) for x in (H, C)]; q8 = [x.evaluate("() => __ld") for x in (H, C, D)]
+        if q0 != [['idle', False, True], False] or not q1 or not q2 or q3[1] != 2 or not q4 or not all(q5) or not all(q6) or not all(q7) or q8 != [2, 2, 2]: bad.append(f'kalkış {q0} {q1} {q2} {q3} {q4} {q5} {q6} {q7} {q8}')
+        if any(o[0] != 'board>close>drift>load>maç' or not (9.5 < o[2] < 30) for o in od): bad.append(f'evreler {od}')
+        # maç sonu: herkes yeniden odada · açık sunucu otomatik başlatması da kapsülle · kalkışta host kapanırsa ardıl odada sürdürür
+        H.evaluate("() => { cineStop(false); S.phase = 'over'; S.matchWinner = 0; }"); H.wait_for_timeout(2600); H.evaluate("() => hostBackToLobby()"); z1 = [T.until(H, "() => RM.on && rmPh() === 'idle' && rmWalk()", 40), T.until(C, "() => RM.on && rmPh() === 'idle' && rmWalk() && Object.values(RM.P).some(p => p.got)", 40), T.until(D, "() => !RM.on && UI.screen === 'scr-lobby'", 40)]
+        H.evaluate("() => { const o = PUB.on, h = PUB.humans, b = PUB.beat; PUB.on = true; PUB.humans = () => 3; PUB.beat = () => { }; NET.lobby.autoAt = Date.now() - 1; PUB.autoTick(); PUB.on = o; PUB.humans = h; PUB.beat = b; }"); z2 = T.until(C, "() => RM.seq.ph === 'board'", 30, 100)
+        H.evaluate(AT, [1260, 380, 0]); C.evaluate(AT, [1300, 440, 0]); z3 = T.until(C, "() => RM.seq.ph === 'drift' && UI.screen === 'scr-select'", 80, 100); C.wait_for_timeout(1500); H.close()
+        z4 = T.until(C, "() => (NET.mode === 'host' || NET.mode === 'client') && !MG.cl && NET.lobby && !NET.lobby.players.some(p => p.name === 'OdaAdmin') && RM.on && rmPh() === 'idle' && UI.screen === 'scr-lobby'", 120); z5 = T.until(D, "() => UI.screen === 'scr-lobby' && !NET.sel", 60)
+        if z1 != [True] * 3 or not z2 or not z3 or not z4 or not z5: bad.append(f'maç sonu / açık sunucu / göç {z1} {z2} {z3} {z4} {z5}')
+        if bad: T.fail('3B ODA (çok oyunculu): ' + ' · '.join(bad))
+        else: T.ok('3B ODA: 3 tarayıcı · konum, emote, sohbet, admin adı, yönlü ses, kolla yürüme · iki kişilik PONG, oda rekoru · kalkışı yalnızca admin başlatır, geç kalan alınmaz, odası kapalı oyuncu beklenmez, evreler ve süreler aynı · maç sonu yine odada, açık sunucu da kapsülle, kalkışta host kapanırsa oda sürer')
+    except Exception as e: T.fail('3B ODA (çok oyunculu): ' + ' · '.join(bad + [at(e) + str(e)[:500]]))
+    T.report_errs(errs, '3B oda (çok oyunculu)')
+    for c in ctx: c.close()
+    # telefon (844×390) + İngilizce
+    errs = []; bad = []; c = b.new_context(**TOUCH)
+    try:
+        P = T.page(c, 'ODA-TELEFON', errs, 'Phone', init=ON); P.evaluate("() => setLang('en')"); P.click('#btnPlay'); P.click('#btnHost'); T.until(P, "() => UI.screen === 'scr-lobby' && RM.on && $('lbCode').textContent.replace(/-/g, '').length >= 5", 80); P.wait_for_timeout(400)
+        EV = "(t, id, x, y) => document.elementFromPoint(x, y).dispatchEvent(new PointerEvent(t, { pointerId: id, pointerType: 'touch', clientX: x, clientY: y, bubbles: true, cancelable: true }))"
+        f = P.evaluate("() => { const B = [...document.querySelectorAll('#rmTouch button')].filter(x => x.offsetParent !== null || getComputedStyle(x).display !== 'none').map(x => x.getBoundingClientRect()), hit = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom; return [B.length, B.every(r => r.left >= 0 && r.top >= 0 && r.right <= innerWidth && r.bottom <= innerHeight && r.height >= 40), B.some((a, i) => B.some((b, j) => j > i && hit(a, b)))]; }")
+        mv = P.evaluate("async () => { const E = " + EV + "; RM.me.x = 560; RM.me.y = 600; LOOK.yaw = 0; const x0 = RM.me.x, y0 = LOOK.yaw; E('pointerdown', 1, 150, 280); const L = $('rmTouch'), M = (t, id, x, y) => L.dispatchEvent(new PointerEvent(t, { pointerId: id, pointerType: 'touch', clientX: x, clientY: y, bubbles: true, cancelable: true })); M('pointermove', 1, 150, 220); await new Promise(r => setTimeout(r, 450)); M('pointerup', 1, 150, 220); const dx = RM.me.x - x0; E('pointerdown', 2, 560, 150); M('pointermove', 2, 640, 150); M('pointerup', 2, 640, 150); const dy = LOOK.yaw - y0, st = [RMI.jx, RMI.jy]; return [dx > 50, dy > 0.2, st.join()]; }")
+        hud = []
+        for pos in ([560, 120, -1.57], [102, 132, 3.14], [102, 552, 3.14], [560, 600, 0]): P.evaluate(AT, pos); P.wait_for_timeout(80); hud += P.evaluate(TEXTS)
+        P.evaluate(AT, [560, 120, -1.57]); P.wait_for_timeout(80); P.evaluate("() => { const r = document.querySelector('#rmTouch .use').getBoundingClientRect(), E = " + EV + "; E('pointerdown', 3, r.left + 20, r.top + 20); }"); P.wait_for_timeout(200); u1 = P.evaluate("() => [RM.panel, $('rmTouch').classList.contains('hidden')]"); dom = P.inner_text('#lbCodeBox'); P.evaluate("() => rmPanel(false)")
+        P.evaluate("() => arcOpen(1)"); P.wait_for_timeout(250); a = P.evaluate("() => { const r = document.querySelector('.arcp').getBoundingClientRect(), q = $('arcC').getBoundingClientRect(); return [r.top >= 0 && r.bottom <= innerHeight && r.right <= innerWidth, q.height > 200, document.querySelector('#arcOv').innerText]; }")
+        if T.SHOTS: P.screenshot(path=T.SHOTS + '/19_arcade_telefon.png')
+        av = []
+        for g in range(4): av += P.evaluate("g => { const c = $('arcC').getContext('2d'), o = c.fillText, L = []; c.fillText = function (t) { L.push(String(t)); return o.apply(this, arguments); }; ARC.g = g; arcNew(); arcFrame(0.016); ARC.A.over = 1; arcFrame(0.016); c.fillText = o; return L.concat(tl(ARC_G[g].n), tl(ARC_G[g].d)); }", g)
+        P.evaluate("() => arcClose()"); bt = P.evaluate("() => { const c = RMV.bCv.getContext('2d'), o = c.fillText, L = []; c.fillText = function (t) { L.push(String(t)); return o.apply(this, arguments); }; RMV.bSig = ''; RMV.bT = 0; rmBoard(); c.fillText = o; return L; }")
+        P.evaluate("() => { RM_T.drift = 1.5; rmPanel(true); NET.lobby.cfg.mode = 'dm'; $('btnLobbyStart').click(); }"); P.wait_for_timeout(300); hud += P.evaluate(TEXTS); dom += P.evaluate("() => $('btnLobbyStart').textContent"); P.evaluate(AT, [1260, 380, 0]); P.wait_for_timeout(120); hud += P.evaluate(TEXTS)
+        T.until(P, "() => RM.seq.ph === 'close'", 40, 60); hud += P.evaluate(TEXTS); T.until(P, "() => RM.seq.ph === 'drift'", 40, 60); hud += P.evaluate(TEXTS); ld = T.until(P, "() => !$('rmLoad').classList.contains('hidden')", 80, 60); P.wait_for_timeout(120); dom += P.inner_text('#rmLoad b'); ok2 = T.until(P, "() => G.running && !!S", 80)
+        left = sorted({x for x in hud + av + bt + [dom, a[2]] if re.search(TRCH, re.sub('|'.join(map(re.escape, sorted(P.evaluate("() => MAPS.map(m => m.name)"), key=len, reverse=True))), '', x))})
+        if f != [7, True, False] or mv != [True, True, '0,0'] or u1 != [True, True] or a[:2] != [True, True] or not ld or not ok2 or left or 'LOADING' not in dom or 'ROOM RULES' not in bt: bad.append(f'telefon {f} {mv} {u1} {a[:2]} {ld} {ok2} Türkçe kalan {left} {dom!r}')
+        if bad: T.fail('3B ODA (telefon): ' + ' · '.join(bad))
+        else: T.ok('3B ODA: telefonda (844×390) düğmeler sığar ve çakışmaz, joystick + bakış, KULLAN, arcade penceresi · İngilizce tam · kalkış ve YÜKLENİYOR')
+    except Exception as e: T.fail('3B ODA (telefon): ' + ' · '.join(bad + [at(e) + str(e)[:500]]))
+    T.report_errs(errs, '3B oda (telefon)')
+    c.close()
+
+SECTIONS = {'11': s11, '12': s12, '13': s13, '14': s14, '15': s15, '16': s16, '17': s17, '18': s18, '19': s19}

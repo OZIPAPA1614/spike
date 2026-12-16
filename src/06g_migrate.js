@@ -409,7 +409,7 @@ function mgPromote() {
   if (NET.lobby.pub) { try { PUB.start(); setTimeout(() => { try { PUB.beat(); } catch (e) { } }, 2500); } catch (e) { } } // eski host'un sildiği kayıt geri gelsin
   mgClaim();
   if (inM) { if (MG.hold && typeof mgOvShow === 'function') mgOvShow(); }
-  else { uiShow('scr-lobby'); uiRenderLobby(); uiToast('Host ayrıldı — yeni host sensin. Oda kodu aynı: ' + NET.code); }
+  else { if (rmBusy()) rmPhase('idle'); uiShow('scr-lobby'); uiRenderLobby(); uiToast('Host ayrıldı — yeni host sensin. Oda kodu aynı: ' + NET.code); }
   return true;
 }
 /* istemcinin maç durumu + yedek → otoriter host durumu */

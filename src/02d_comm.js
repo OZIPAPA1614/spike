@@ -139,6 +139,7 @@ const VC = {
   /* ---- duyulabilirlik: [ses, stereo] ---- */
   gainFor(id) {
     if (!this.hear || this.vol <= 0.001 || sfVoiceOff(id)) return [0, 0]; // + sessize alınan / engellenen (02q)
+    if (RM.on && !G.running) return rmGain(id);                            // 3B oda: yöne göre, uzaktan biraz kısık (herkes duyar)
     if (!G.running || !S) return [1, 0];                                   // lobi / ajan seçimi: herkes herkesi duyar
     const p = S.pmap[id], me = S.pmap[G.myId]; if (!p || !me) return [0, 0];
     const ally = p.team === me.team;

@@ -136,6 +136,7 @@ function uiShow(id) {
   for (const el of document.querySelectorAll('.screen')) el.classList.add('hidden');
   if (id) $(id).classList.remove('hidden');
   UI.screen = id || 'game';
+  rmScreen(id); // 3B lobi odası: lobi / tek oyunculu ekranı odada açılır (08w)
   if (id === 'scr-menu' && typeof progMenu === 'function') progMenu(); // seviye düğmesi + koleksiyon başarımları (08m)
   if (id === 'scr-menu' && typeof rjMenu === 'function') rjMenu(); // MAÇA GERİ DÖN bandı (08o)
   if (id === 'scr-menu' && typeof tuMenu === 'function') tuMenu(); // ilk kez giren: eğitim önerisi (08s)
@@ -262,6 +263,7 @@ function uiInit() {
   prefInit(); // görüntü ve ses ayarları (08g)
   rulesInit(); // maç kuralları: oylama kutusu, menü düğmeleri (08h)
   kcInit(); // KILLCAM ayarı (07k)
+  rmInit(); // 3B lobi odası + arcade (08w, 08x)
   tnUiInit(); tkUiInit(); // turnuva ağaç ekranı (08u) · takas penceresi (08v)
   specInit(); // izleyici: katılma düğmesi, lobi, maç sonu LOBİYE DÖN (08j)
   trInit(); // atış poligonu menüsü (08k)
@@ -348,6 +350,7 @@ function uiInit() {
     $('btnSpGo').textContent = pk ? 'PARKURA BAŞLA' : dm || am === 'td' ? 'MAÇA BAŞLA' : 'AJAN SEÇİMİ';
     const i = +$('spMap').value;
     $('spMapNote').textContent = pk ? 'Elinde yalnızca kılıç var: rakipleri it, barikatları kır, boşluklardan atla. Düşersen son kontrol noktasından devam edersin.' : i >= 0 ? MAPS[i].desc : 'Her maçta ' + MAPS.length + ' haritadan biri rastgele seçilir.';
+    rmBtns(); // 3B oda (08w)
   };
   try { const md = localStorage.getItem('spk_mode'); if (MODE_IDS.includes(md)) $('spMode').value = md; } catch (e) { }
   $('spMode').onchange = () => { try { localStorage.setItem('spk_mode', $('spMode').value); } catch (e) { } spNote(); };
@@ -360,11 +363,12 @@ function uiInit() {
   };
   for (const b of document.querySelectorAll('[data-back]')) b.onclick = () => { if (NET.mode !== 'off') netShutdown(); uiShow(b.dataset.back || 'scr-menu'); };
   $('btnSpGo').onclick = () => {
+    if (rmStartBtn()) return; // kalkış sürüyor: iptal (08w)
     NET.mode = 'off'; G.myId = 'h';
     const cfg = { teamSize: +$('spSize').value, fill: true, diff: $('spDiff').value, map: +$('spMap').value, mode: modeOf($('spMode').value), ban: $('spBan').value === '1', rounds: +$('spRounds').value || 20 };
     if (cfg.mode === 'fr') cfg.fill = false; // serbest: tek başına dolaş (NPC'leri spawn menüsünden çıkar)
     const team = $('spSide').value === 'atk' ? 0 : 1;
-    selStart([{ id: 'h', name: playerName(), team, cos: SHOP.cos() }], cfg);
+    rmStart([{ id: 'h', name: playerName(), team, cos: SHOP.cos() }], cfg); // 3B odada önce kapsül (03o)
   };
   $('btnConnect').onclick = () => {
     const code = $('inCode').value.trim().toUpperCase();
@@ -379,9 +383,10 @@ function uiInit() {
   $('btnLobbyStart').onclick = () => {
     if (NET.mode !== 'host') return;
     const L = NET.lobby;
+    if (rmStartBtn()) return; // kalkış sürüyor: iptal (08w)
     if (L.cfg.tn) { tnStart(); return; } // TURNUVA (03n)
     if (!L.cfg.fill && L.cfg.mode !== 'fr' && L.cfg.mode !== 'dm' && (!L.players.some(p => p.team === 0) || !L.players.some(p => p.team === 1))) uiToast('Bir takım boş — o takıma bot eklenecek.');
-    selStart(L.players.filter(p => !p.bot), L.cfg);
+    rmStart(L.players.filter(p => !p.bot), L.cfg); // 3B odada önce kapsül (03o)
   };
   $('btnLobbyLeave').onclick = () => { netShutdown(); uiShow('scr-play'); };
   for (const id of ['lbSize', 'lbFill', 'lbDiff', 'lbMap', 'lbMode', 'lbBan', 'lbRounds', 'lbTn']) $(id).onchange = () => {
@@ -413,6 +418,7 @@ function uiInit() {
   window.addEventListener('blur', () => { if (!VC.open) VC.setTalk(false); for (const k in KEYS) KEYS[k] = false; MOUSE.down = false; MOUSE.right = false; UI.board = false; });
   document.addEventListener('mousemove', e => {
     if (!isLocked()) { MOUSE.x = e.clientX; MOUSE.y = e.clientY; MOUSE.inside = true; }
+    if (!G.running && RM.on) { rmMouseMove(e); return; } // 3B lobi odası (08w)
     if (!G.running || !S || IS_TOUCH || UI.overlay || CINE.on) return;
     if (!isLocked() && !G.freeMouse) return;
     // bazı sistemlerde kilit açılıp kapanırken dev sıçramalar gelir: kırp
@@ -424,6 +430,7 @@ function uiInit() {
   document.addEventListener('mouseout', e => { if (!e.relatedTarget) MOUSE.inside = false; });
   glcv.addEventListener('mousedown', e => {
     AU.resume();
+    if (!G.running && RM.on) { rmMouseDown(e); return; } // 3B lobi odası (08w)
     if (!G.running || !S || IS_TOUCH) return;
     if (CINE.on && e.button === 0) { cineStop(true); if (!isLocked()) lockPointer(true); return; } // tıklama sinematiği atlar
     if (KC.on) { kcSkip(); if (!isLocked()) lockPointer(true); return; } // tıklama killcam'i atlar (07k)
@@ -521,6 +528,7 @@ function uiRenderLobby() {
   specLobbyRender(); // izleyiciler (08j)
   rkLobbyUi(L, host); // DERECELİ anahtarı, etiket, rozetler (08n)
   tnLobbyCfg(L, host); tnLobbyUi(); // TURNUVA: ayar satırı · sürerken ağaç ekranı (08u)
+  rmBtns(); // 3B oda: OYUNU BAŞLAT / KALKIŞI İPTAL ET (08w)
 }
 /* açık sunucu durumu: oyuncu sayısı + otomatik başlama geri sayımı */
 function uiLobbyPub() {
@@ -691,6 +699,7 @@ function uiStartGame() {
   document.body.classList.toggle('pk', !!(S && S.cfg && S.cfg.mode === 'pk'));
   kcReset(); specStart(); // killcam tamponu sıfırlanır (07k) · izleyici kamerası (08j)
   rrStart(); // maç tekrarı kaydı (07r)
+  rmLaunched(); // YÜKLENİYOR perdesi kalkar (08w)
   progStart(); // maç istatistikleri / canlı başarımlar sıfırlanır (08m)
   rjStarted(); // yeniden katılma: bekleme ekranı kapanır, başka maçsa eski kayıt silinir (06f)
   rkStart(); // dereceli: bekleyen maç profile yazılır (06e)
@@ -850,6 +859,7 @@ function onKeyDown(e) {
   if (K('board')) { e.preventDefault(); UI.board = true; }
   // bas-konuş (lobide de çalışır)
   if (K('voice')) { if (!e.repeat) VC.keyDown(); return; }
+  if (!G.running && RM.on) { rmKey(e); return; } // 3B lobi odası (08w)
   if (!G.running || !S) return;
   if (KC.on && !e.repeat && kcKey(e)) return; // KILLCAM: tuş atlar (07k)
   if (!S.pmap[G.myId] && specOn() && specKeyDown(e)) return; // izleyici tuşları (08j)
@@ -1128,7 +1138,7 @@ function frame(now) {
       simAdvance();
       if (S) { freeLookTick(dt); render(dt); uiGameTick(dt); }
       syncLockHint();
-    } else if (!G.bye) renderMenuBg(dt);
+    } else if (!G.bye) { if (RM.on) rmFrame(dt); else renderMenuBg(dt); } // 3B lobi odası (07s)
   } catch (err) {
     console.error(err);
     if (!G._errShown) { G._errShown = true; uiToast('Hata: ' + (err && err.message ? err.message : err), true); }

@@ -687,6 +687,23 @@ body.touch .slot .sfdot{padding:4px 13px 7px}
 #trRes .trst b{color:var(--white)}
 #trRes .row-btn{margin-top:8px}
 @media (max-height:500px){#trOv .panel{padding:12px 16px} #trOv h2{font-size:18px;margin-bottom:0} #trOv .frh{margin-top:8px} #trOv .trgrid{grid-template-columns:repeat(4,1fr)} #trRes .trres{padding:6px 10px} #trRes .trres .big{font-size:28px} #trRes .row-btn{margin-top:4px} #trRes .row-btn button{padding:8px}}
+/* 3B LOBİ ODASI (08w) + ARCADE (08x) */
+body.rmwalk #scr-lobby,body.rmwalk #scr-sp{display:none!important} body.room #scr-select{background:linear-gradient(180deg,rgba(6,10,18,.42),rgba(4,7,11,.62))}
+body.rmplay #gl{cursor:crosshair}
+#rmTouch{position:fixed;inset:0;z-index:12;touch-action:none;user-select:none;-webkit-user-select:none} body.padon #rmTouch{display:none}
+#rmJoy{position:absolute;left:104px;top:calc(100% - 104px);width:110px;height:110px;margin:-55px 0 0 -55px;border-radius:50%;border:2px solid rgba(255,255,255,.28);background:rgba(10,18,28,.35);pointer-events:none} #rmJoy.act{border-color:var(--teal)}
+#rmKnob{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;background:rgba(255,255,255,.35)}
+.rmb{position:absolute;min-width:56px;height:56px;padding:0 10px;margin:0;width:auto;border-radius:28px;border:2px solid rgba(255,255,255,.35);background:rgba(10,18,28,.6);color:#fff;font-size:12px;letter-spacing:.06em;clip-path:none} .rmb.on{background:rgba(30,227,207,.4)}
+.rmb.use{right:max(24px,env(safe-area-inset-right));bottom:96px;height:68px;border-radius:34px;min-width:84px;border-color:var(--teal);color:var(--teal);font-weight:800} .rmb.jump{right:max(128px,calc(env(safe-area-inset-right) + 104px));bottom:34px;height:62px;border-radius:31px;min-width:74px}
+.rmb.r1{left:max(12px,env(safe-area-inset-left));top:10px;height:42px;border-color:var(--gold);color:var(--gold)} .rmb.r2{right:max(12px,env(safe-area-inset-right));top:10px;height:42px} .rmb.r3{right:max(80px,calc(env(safe-area-inset-right) + 68px));top:10px;height:42px} .rmb.mic{right:max(24px,env(safe-area-inset-right));bottom:28px} .rmb.chat{right:max(148px,calc(env(safe-area-inset-right) + 136px));top:10px;height:42px}
+body.rmsolo .rmb.net{display:none}
+#rmChat{position:fixed;left:12px;bottom:46px;z-index:13;display:flex;gap:8px;width:min(460px,80vw)} #rmChat.hidden{display:none} #rmChat input{flex:1;min-width:0} #rmChat button{width:auto;padding:8px 16px;margin:0}
+#arcOv{z-index:30;background:rgba(3,5,9,.78)} .arcp{width:min(720px,94vw,calc((100vh - 110px)*1.334));border:3px solid var(--ac,#3ec1ff);background:#0a0e15;padding:10px 12px;box-shadow:0 0 60px -10px var(--ac,#3ec1ff)} .archd{display:flex;align-items:center;gap:14px;margin-bottom:8px;font-size:13px;color:var(--dim)} .archd>b{font-size:18px;letter-spacing:.12em;color:var(--ac)} .archd span{flex:0 1 auto} #arcR{flex:1;text-align:right} #arcR b{color:var(--gold)} #arcX{width:40px;height:34px;padding:0;margin:0}
+#arcC{display:block;width:100%;aspect-ratio:4/3;background:#05070c;touch-action:none;image-rendering:auto} #arcD{margin-top:7px;font-size:12px}
+#rmLoad{position:fixed;inset:0;z-index:200;background:#000;display:flex;align-items:center;justify-content:center;text-align:center;transition:opacity .4s} #rmLoad.hidden{display:none} #rmLoad.out{opacity:0;pointer-events:none}
+#rmLoad b{display:block;font-size:clamp(22px,4vw,40px);letter-spacing:.4em;margin-right:-.4em;color:#fff;animation:rmBlink 1.1s ease-in-out infinite} #rmLoad i{display:block;width:min(320px,60vw);height:3px;margin:20px auto 14px;background:linear-gradient(90deg,transparent,var(--teal),transparent);background-size:50% 100%;background-repeat:no-repeat;animation:rmBar 1.2s linear infinite} #rmLoad small{color:var(--dim);letter-spacing:.3em;font-size:13px}
+@keyframes rmBlink{50%{opacity:.45}} @keyframes rmBar{from{background-position:-60% 0}to{background-position:160% 0}}
+#lbSet{width:auto;padding:10px 14px} #lbRoom{width:auto;padding:10px 16px;white-space:nowrap} #spRoom{white-space:nowrap;font-size:13px;letter-spacing:.06em;padding-left:6px;padding-right:6px}
 /* TAKAS (08v) */
 #tkOv{z-index:46} #tkOv .panel{width:min(760px,96vw);max-height:96vh;overflow:auto} #tkOv h2{overflow-wrap:anywhere}
 .tkr{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:10px 0} .tkbox{background:rgba(255,255,255,.03);padding:8px;border-left:3px solid var(--ally)} #tkHe{border-left-color:var(--gold)} .tkbox.ok{background:rgba(62,241,122,.12)}
@@ -929,7 +946,7 @@ button.mvc.top .mvn{color:var(--teal)}
       <div id="spBanRow" style="grid-column:1/3"><label>AJAN YASAKLAMA</label><select id="spBan"><option value="0">KAPALI</option><option value="1">AÇIK · ajan seçiminden önce her takım 1 ajan yasaklar</option></select></div>
       <div style="grid-column:1/3" class="note" id="spMapNote"></div>
     </div>
-    <div class="row-btn"><button data-back="scr-play" class="ghost">GERİ</button><button id="btnSpGo" class="primary">AJAN SEÇİMİ</button></div>
+    <div class="row-btn"><button data-back="scr-play" class="ghost">GERİ</button><button id="spRoom" type="button" class="ghost hidden">🚶 ODADA DOLAŞ</button><button id="btnSpGo" class="primary">AJAN SEÇİMİ</button></div>
   </div>
 </div>
 
@@ -951,7 +968,7 @@ button.mvc.top .mvn{color:var(--teal)}
   <div class="panel" style="width:min(760px,94vw)">
     <h2>LOBİ</h2>
     <div class="sub">Arkadaşların bu kodla "Odaya Katıl" diyerek bağlanabilir</div>
-    <div id="lbCodeBox"><div id="lbCode">-----</div><button id="btnCopy" class="ghost">KOPYALA</button></div>
+    <div id="lbCodeBox"><div id="lbCode">-----</div><button id="btnCopy" class="ghost">KOPYALA</button><button id="lbRoom" type="button" class="ghost hidden">🚶 ODADA DOLAŞ</button><button id="lbSet" type="button" class="ghost" title="Ayarlar" aria-label="Ayarlar">⚙</button></div>
     <div class="teams">
       <div class="t0"><h3>TAKIM 1 · İLK YARI SALDIRAN</h3><div id="lbTeam0"></div></div>
       <div class="t1"><h3>TAKIM 2 · İLK YARI SAVUNAN</h3><div id="lbTeam1"></div></div>
@@ -1066,6 +1083,8 @@ button.mvc.top .mvn{color:var(--teal)}
     <p>Mermiler <b>ince (tek karoluk) duvarları</b> delip arkadaki rakibi daha az hasarla vurabilir: ağır makineli, tüfekler ve nişancı tüfekleri daha iyi deler, tabanca ve hafif makineli az; kılıç, pompalı ve Railgun hiç delmez. Kalın duvarlar, TOPRAK'ın taş siperi ve harita sınırı delinmez; öldürme akışında <b>DUVARDAN</b> yazar. <b>Ping</b> (V, orta tık, telefonda PİNG, kolda R3) yalnızca takımına görünür: dünyada duvarların arkasından da görünen elmas, mesafe ve mini haritada işaret. <b>Telsiz</b> (H, telefonda TELSİZ, kolda touchpad) mesajları yalnızca takım sohbetine gider. <b>Profil</b> ekranında oyuncu kartını, unvanını ve spreyini seçersin; kartın ve unvanın lobide, skor tablosunda, maç sonunda ve öldürdüğün rakibin ekranında görünür.</p>
     <h3>OYUNCU GÜVENLİĞİ</h3>
     <p>Lobide bir oyuncunun yanındaki <b>⋯</b> ya da maçta duraklatma menüsündeki <b>OYUNCULAR</b> bölümünden o oyuncunun <b>sesini kapatabilir</b>, <b>yazılarını gizleyebilir</b> (bu oturum için), onu <b>engelleyebilir</b> (kalıcı: sesi, yazısı ve istekleri sana ulaşmaz) ya da <b>şikayet edebilirsin</b> (hile, küfür, oyunu bozma, uygunsuz ad). Sohbetteki küfürler *** olarak görünür; AYARLAR → SOHBET VE GÜVENLİK'ten kapatabilir, engellediklerini oradan görebilirsin.</p>
+    <h3>3B LOBİ ODASI</h3>
+    <p>Tek oyunculu, arkadaş odası ve açık sunucu: hepsinde uzay istasyonundaki odaya ışınlanırsın. <b>Terminalden</b> (ya da ESC) oda kuralları açılır; kuralları <b>oda admini</b> (odayı kuran) ayarlar, herkes duvardaki ekranda görür. Duvardaki dört <b>arcade</b> makinesinde oynayabilirsin: YILAN, BLOK KIRICI, METEOR, PONG (biri daha açarsa karşılaşırsınız). Odada sesli (V) ve yazılı (ENTER) sohbet çalışır, 1–6 emote yapar. Admin oyunu başlatınca <b>kapsülün kapısı</b> açılır: herkes girince kapı kapanır, uzayda yaklaşık 10 saniye sürüklenirken ajanını seçersin, sonra maç başlar. Tek oyunculuda BOŞLUK sürüklenmeyi atlar. Ayarlar → GÖRÜNTÜ'den kapatılabilir.</p>
     <h3>TURNUVA</h3>
     <p>Oda kur, lobide <b>TURNUVA</b> seç: 1'e 1 (4 ya da 8 katılımcı) veya 2'ye 2 (4 takım; lobide aynı takımdakiler eş olur). Eşleşmeler kurayla, tek eleme; boş yerleri botlar doldurur. Maçlar aynı odada sırayla oynanır: herkese aynı silah, tek bomba bölgesi, <b>ilk 2 raunt</b> (finalde 3) kazanan tur atlar. Sırası olmayanlar izler. Şampiyon (en az 2 oyuncuyla) <b>Turnuva Şampiyonu</b> unvanını ve <b>Şampiyon</b> kartını açar; turnuva maçları gems ve XP vermez.</p>
     <h3>TAKAS</h3>
@@ -1158,6 +1177,8 @@ button.mvc.top .mvn{color:var(--teal)}
     <p>Bullets can go through <b>thin (one-tile) walls</b> and hit whoever is behind with reduced damage: the machine gun, rifles and snipers penetrate best, pistols and the SMG less; the sword, the shotgun and the Railgun not at all. Thick walls, TERRA's stone wall and the map border stop bullets; the kill feed says <b>WALLBANG</b>. A <b>ping</b> (V, middle click, PING on phones, R3 on a controller) is only shown to your team: a diamond visible through walls with its distance and a minimap marker. <b>Radio</b> messages (H, RADIO on phones, touchpad on a controller) go to team chat only. In the <b>Profile</b> screen you pick your player card, title and spray; your card and title show in the lobby, on the scoreboard, at match end and on the screen of the enemy you kill.</p>
     <h3>PLAYER SAFETY</h3>
     <p>With the <b>⋯</b> next to a player in the lobby or the <b>PLAYERS</b> section of the in-match menu you can <b>mute</b> a player's voice, <b>hide</b> their messages (for this session), <b>block</b> them (permanent: their voice, messages and requests never reach you) or <b>report</b> them (cheating, abuse, griefing, inappropriate name). Swear words in chat are shown as ***; you can turn this off and see your blocked players in SETTINGS → CHAT &amp; SAFETY.</p>
+    <h3>3D LOBBY ROOM</h3>
+    <p>Single player, friends' rooms and public servers all teleport you into a room on a space station. The <b>terminal</b> (or ESC) opens the room rules; the <b>room admin</b> (who created the room) sets them and everybody sees them on the wall screen. Play the four <b>arcade</b> machines: SNAKE, BRICK BREAKER, METEOR and PONG (if someone else opens it you play each other). Voice (V) and text chat (ENTER) work in the room, 1–6 does emotes. When the admin starts the game the <b>capsule door</b> opens: once everyone is in, the door closes and you pick your agent while drifting in space for about 10 seconds, then the match begins. In single player SPACE skips the drift. You can turn it off in Settings → DISPLAY.</p>
     <h3>TOURNAMENT</h3>
     <p>Create a room and pick <b>TOURNAMENT</b> in the lobby: 1v1 (4 or 8 entrants) or 2v2 (4 teams; players on the same lobby team become partners). Pairings are drawn, single elimination; bots fill empty places. Matches are played one after another in the same room: same weapon for everyone, one bomb site, <b>first to 2 rounds</b> (3 in the final) advances. Everyone else watches. The champion (with at least 2 players) unlocks the <b>Tournament Champion</b> title and the <b>Champion</b> card; tournament matches give no gems or XP.</p>
     <h3>TRADING</h3>
@@ -1417,6 +1438,14 @@ button.mvc.top .mvn{color:var(--teal)}
   </div>
 </div>
 
+<div id="rmTouch" class="hidden">
+  <div id="rmJoy"><i id="rmKnob"></i></div>
+  <button data-rm="rules" class="rmb r1">KURALLAR</button><button data-rm="cam" class="rmb r2">🎥</button><button data-rm="emote" class="rmb r3">🙌</button>
+  <button data-rm="use" class="rmb use">KULLAN</button><button data-rm="jump" class="rmb jump">ZIPLA</button><button data-rm="mic" class="rmb net mic">🎤</button><button data-rm="chat" class="rmb net chat">💬</button>
+</div>
+<div id="rmChat" class="hidden"><input id="rmChatIn" maxlength="120" autocomplete="off" enterkeyhint="send" placeholder="Lobiye mesaj yaz, Enter ile gönder"><button id="rmChatGo">GÖNDER</button></div>
+<div id="arcOv" class="overlay hidden"><div class="arcp"><div class="archd"><b id="arcN"></b><span id="arcR"></span><button id="arcX" class="ghost">✕</button></div><canvas id="arcC" width="360" height="270"></canvas><div id="arcD" class="note"></div></div></div>
+<div id="rmLoad" class="hidden"><div><b>YÜKLENİYOR</b><i></i><small id="rmLoadM"></small></div></div>
 <div id="tkOv" class="overlay hidden">
   <div class="panel">
     <h2>TAKAS · <span id="tkN" data-noi18n></span></h2>
@@ -1480,6 +1509,8 @@ button.mvc.top .mvn{color:var(--teal)}
     <div class="setrow"><span>ENGELLENEN OYUNCULAR</span><button id="stBlk" class="ghost sfblk">LİSTE</button></div>
     <div class="note">Küfür filtresi sohbetteki küfürleri *** olarak gösterir. Oyuncuları lobide adının yanındaki ⋯ ile ya da maçta menüdeki OYUNCULAR bölümünden sessize alabilir, engelleyebilir ve şikayet edebilirsin.</div>
     <h4>GÖRÜNTÜ</h4>
+    <div class="setrow"><span>3B LOBİ ODASI</span><button id="stRoom" class="tog">AÇIK</button></div>
+    <div class="note">Lobide uzay istasyonundaki odada dolaşırsın; maç başlayınca kapsülle kalkılır. Kapalıyken eski lobi ekranı gelir (zayıf cihazlar için).</div>
     <div class="setrow"><span>KALİTE</span><div class="seg" id="stGfx"><button data-v="low">DÜŞÜK</button><button data-v="mid">ORTA</button><button data-v="high">YÜKSEK</button></div></div>
     <div class="note">Düşük: daha akıcı (düşük çözünürlük, dekor yok) · Yüksek: en net görüntü</div>
     <div class="setrow"><span>GÖRÜŞ AÇISI</span><input type="range" id="fovR" min="75" max="115" step="1" value="100"><b id="fovV">100°</b></div>
@@ -3765,6 +3796,7 @@ const VC = {
   /* ---- duyulabilirlik: [ses, stereo] ---- */
   gainFor(id) {
     if (!this.hear || this.vol <= 0.001 || sfVoiceOff(id)) return [0, 0]; // + sessize alınan / engellenen (02q)
+    if (RM.on && !G.running) return rmGain(id);                            // 3B oda: yöne göre, uzaktan biraz kısık (herkes duyar)
     if (!G.running || !S) return [1, 0];                                   // lobi / ajan seçimi: herkes herkesi duyar
     const p = S.pmap[id], me = S.pmap[G.myId]; if (!p || !me) return [0, 0];
     const ally = p.team === me.team;
@@ -5166,7 +5198,7 @@ try { _EN_RE = null; _EN_CACHE.clear(); } catch (e) { } // yeni çeviriler sözl
    · BÖLGE (6a, 02o): kayıtta rg (host'un bölgesi). Hızlı katılma önce kendi / komşu bölgedeki odaları sıralar, en iyi 3 adayın
      gecikmesini ölçer (pubProbe) ve en düşük gecikmeli odaya girer (eşit sayılırsa kalabalık olan); ölçülemeyenler sonra denenir.
    ===================================================================== */
-const GAME_VER = 17; // 15: yeniden katılma + bölge / gecikme (6a) · 16: host göçü (6b) · 17: yeni silahlar
+const GAME_VER = 18; // 15: yeniden katılma + bölge / gecikme (6a) · 16: host göçü (6b) · 17: yeni silahlar · 18: 3B lobi odası
 const PUB = {
   on: false, code: null, timer: null, autoTimer: null, skew: 0, skewOk: false, searching: false, cancelled: false, rk: false,
   async req(method, path, body, keep) {
@@ -5203,17 +5235,17 @@ const PUB = {
     if (!this.on || NET.mode !== 'host' || !NET.code || !NET.lobby) return;
     if (this.code !== NET.code) { if (this.code) this.req('DELETE', 'pub/' + this.code).catch(() => { }); this.code = NET.code; }
     const L = NET.lobby, hostP = L.players.find(p => p.id === hostId());
-    this.req('PUT', 'pub/' + NET.code, { n: String(hostP ? hostP.name : 'Oda').slice(0, 16), p: this.humans(), mx: lobbyMax(), mo: modeOf(L.cfg.mode), g: L.inGame || NET.sel ? 1 : 0, m: L.cfg.map, rk: L.cfg.rk && modeOf(L.cfg.mode) === 'bomb' ? 1 : 0, rg: rgMine(), h: NET.peer && NET.peer.id ? String(NET.peer.id) : '', ts: { '.sv': 'timestamp' }, v: GAME_VER }).catch(() => { }); // h: host'un eş kimliği (göçten sonra oda kodundan farklı, 06g)
+    this.req('PUT', 'pub/' + NET.code, { n: String(hostP ? hostP.name : 'Oda').slice(0, 16), p: this.humans(), mx: lobbyMax(), mo: modeOf(L.cfg.mode), g: L.inGame || NET.sel || rmBusy() ? 1 : 0, m: L.cfg.map, rk: L.cfg.rk && modeOf(L.cfg.mode) === 'bomb' ? 1 : 0, rg: rgMine(), h: NET.peer && NET.peer.id ? String(NET.peer.id) : '', ts: { '.sv': 'timestamp' }, v: GAME_VER }).catch(() => { }); // h: host'un eş kimliği (göçten sonra oda kodundan farklı, 06g)
   },
   /* lobide yeterli kişi olunca maçı kendiliğinden başlat */
   autoTick() {
     const L = NET.lobby;
-    if (!this.on || NET.mode !== 'host' || !L || L.inGame || NET.sel || L.cfg.tn || tnCur()) return;
+    if (!this.on || NET.mode !== 'host' || !L || L.inGame || NET.sel || rmBusy() || L.cfg.tn || tnCur()) return;
     const n = this.humans();
     if (n < 2) { if (L.autoAt) { L.autoAt = 0; broadcastLobby(); } return; }
     const want = n >= lobbyMax() ? 3000 : 25000, now = Date.now();
     if (!L.autoAt || L.autoAt - now > want) { L.autoAt = now + want; broadcastLobby(); }
-    if (now >= L.autoAt) { L.autoAt = 0; this.beat(); selStart(L.players.filter(p => !p.bot), L.cfg); }
+    if (now >= L.autoAt) { L.autoAt = 0; this.beat(); rmStart(L.players.filter(p => !p.bot), L.cfg); }
   },
   /* ---- açık odaları listele ---- */
   async list() {
@@ -11055,6 +11087,268 @@ function tnReward() {
 }
 
 /* =====================================================================
+   03o · 3B LOBİ ODASI (mantık): uzay istasyonunda kapalı bir oda — tek oyunculu (scr-sp) ve çok oyunculu (scr-lobby) lobinin
+        içinde yürünür hâli. Ekranlar (kurallar) aynıdır; oda onların arkasında çalışır (UI.screen değişmez, 08w).
+   · RM.on oda açık · RM.sp tek oyunculu · RM.panel kurallar ekranı açık · RM.me kendi karakterim · RM.P[id] diğerleri.
+   · EŞİTLEME ({t:'rm', k}): istemci → host 'p' konumum (10 Hz, değişince) · host → herkes 's' herkesin konumu · 'q' kalkış evresi ·
+     'e' emote · 'a' arcade rekoru · 'b' oda rekorları · 'g' iki kişilik arcade (host iletir). Konum göndermeyen (3B oda kapalı /
+     eski tarayıcı) oyuncu kapsülde sayılır, beklenmez.
+   · KALKIŞ (RM.seq.ph, host yürütür): idle → board kapsül kapısı açılır, herkes girer (en çok 25 sn; dışarıda kalan içeri ışınlanır) →
+     close kapı kapanır → drift uzayda sürüklenme (en az 10 sn; ajan seçimi bu sırada, selStart) → load siyah YÜKLENİYOR ekranı →
+     launchGame → sinematik giriş. selFinish, maçı hemen başlatmak yerine rmGate'e bırakır (RM.pend).
+   ===================================================================== */
+const RMG = { W: 1120, D: 760, H: 230, dy0: 300, dy1: 460, dh: 142, cx0: 1180, cx1: 1560, cy0: 220, cy1: 540, ch: 178 };
+const RM_T = { board: 25, close: 1.8, drift: 10, after: 4, load: 1.5 }; // sn
+const RM_SPD = 235;
+/* engeller: kutu [x0, y0, x1, y1] · daire [x, y, r] */
+const RM_BOX = [[490, 18, 630, 74], [12, 98, 78, 166], [12, 238, 78, 306], [12, 378, 78, 446], [12, 518, 78, 586], [360, 706, 760, 748], [1000, 24, 1100, 120], [1510, 300, 1560, 460]];
+const RM_CIR = [[560, 392, 68], [64, 696, 30], [1058, 700, 30], [960, 60, 26]];
+/* etkileşim noktaları: kurallar terminali + arcade makineleri */
+const RM_USE = [{ k: 'term', x: 560, y: 100, r: 96 }, { k: 'arc', i: 0, x: 100, y: 132, r: 62 }, { k: 'arc', i: 1, x: 100, y: 272, r: 62 }, { k: 'arc', i: 2, x: 100, y: 412, r: 62 }, { k: 'arc', i: 3, x: 100, y: 552, r: 62 }];
+const RM = { on: false, en: true, sp: false, scr: '', panel: false, me: null, P: {}, seq: { ph: 'idle', t0: 0 }, go: null, pend: null, selEnd: 0, door: 0, cam: 1, best: {}, full: 0, sent: '', sentT: 0, emo: 0, arc: -1, pingT: 0, n: [0, 0] };
+
+/* ---------- durum ---------- */
+function rmCan() { return RM.en && GLX.ok; }
+function rmPh() { return RM.seq.ph; }
+function rmT() { return (performance.now() - RM.seq.t0) / 1000; }
+/* kalkış başladı (yeni oyuncu alınmaz, ayar / takas / oylama kapalı) */
+function rmBusy() { return RM.on && RM.seq.ph !== 'idle'; }
+/* yürünüyor mu (kurallar ekranı, ajan seçimi, arcade ya da başka pencere açık değil) */
+function rmWalk() { return RM.on && !RM.panel && !G.running && (UI.screen === 'scr-lobby' || UI.screen === 'scr-sp'); }
+function rmInCaps(x, y) { return x > RMG.cx0 + 4 && y > RMG.cy0 && y < RMG.cy1; }
+function rmHostSide() { return RM.sp || NET.mode === 'host'; }
+function rmIsAdmin(id) { return RM.sp ? id === G.myId : id === hostId(); }
+
+/* ---------- çarpışma ---------- */
+function rmRectIn(x, y, r) {
+  if (x >= r && x <= RMG.W - r && y >= r && y <= RMG.D - r) return true;
+  const open = RM.door > 0.55;
+  if (x >= RMG.cx0 + r && x <= RMG.cx1 - r && y >= RMG.cy0 + r && y <= RMG.cy1 - r) return true;
+  return open && x > RMG.W - r - 2 && x < RMG.cx0 + r + 2 && y >= RMG.dy0 + r && y <= RMG.dy1 - r;
+}
+function rmFree(x, y, r) {
+  if (!rmRectIn(x, y, r)) return false;
+  for (const b of RM_BOX) if (x > b[0] - r && x < b[2] + r && y > b[1] - r && y < b[3] + r) return false;
+  for (const c of RM_CIR) if (Math.hypot(x - c[0], y - c[1]) < c[2] + r) return false;
+  return true;
+}
+/* adım: önce tam, olmazsa eksen eksen; dairelerin kenarından kayar */
+function rmStep(p, dx, dy, r) {
+  let nx = p.x + dx, ny = p.y + dy;
+  for (const c of RM_CIR) { const ex = nx - c[0], ey = ny - c[1], d = Math.hypot(ex, ey) || 1, m = c[2] + r + 0.5; if (d < m) { nx = c[0] + ex / d * m; ny = c[1] + ey / d * m; } }
+  if (rmFree(nx, ny, r)) { p.x = nx; p.y = ny; return true; }
+  if (rmFree(p.x + dx, p.y, r)) { p.x += dx; return true; }
+  if (rmFree(p.x, p.y + dy, r)) { p.y += dy; return true; }
+  return false;
+}
+/* boş bir nokta (başlangıç / kapsül yeri); i: sıra */
+function rmSpot(i, caps) {
+  if (caps) { const c = i % 4, q = Math.floor(i / 4) % 3; return [1236 + c * 72, 296 + q * 84]; }
+  const a = i * 2.4 + 0.6, r = 128 + (i % 3) * 30; let x = 560 + Math.cos(a) * r * 1.5, y = 430 + Math.sin(a) * r;
+  return rmFree(x, y, PR + 2) ? [x, y] : [560, 560];
+}
+
+/* ---------- oyuncular ---------- */
+function rmMk(id, name, cos, uid) {
+  const h = (parseInt(String(id).replace(/\D/g, ''), 10) || 0) + (/^rb/.test(id) ? 3 : 0); // kıyafet rengi: odaya giriş sırasına göre, her cihazda aynı
+  const p = makePlayer({ id, name, team: 0, agent: AGENT_IDS[h % AGENT_IDS.length], cos, uid });
+  p.rm = 1; p.ai = null; p.ang = -Math.PI / 2; p.tx = p.x; p.ty = p.y; p.ta = p.ang; p.arc = -1; p._cs = JSON.stringify(cos || 0);
+  return p;
+}
+/* lobideki herkes (izleyiciler dahil): { id, name, cos, uid } */
+function rmRoster() {
+  if (RM.sp) return [{ id: G.myId, name: playerNameRm(), cos: SHOP.cos() }].concat(RM.bots || []);
+  const L = NET.lobby; return L ? L.players.filter(p => !p.bot).concat(L.specs || []) : [];
+}
+function playerNameRm() { return FR.nick || ($('inName').value || '').trim().slice(0, 16) || 'Ajan'; }
+function rmSyncRoster() {
+  const L = rmRoster(), seen = {};
+  L.forEach((q, i) => {
+    seen[q.id] = 1; const mine = q.id === G.myId, cs = JSON.stringify(q.cos || 0);
+    let p = mine ? RM.me : RM.P[q.id];
+    if (!p || p.id !== q.id) { // yeni gelen (göçten sonra kendi kimliğim de değişebilir)
+      const o = mine && RM.me; p = rmMk(q.id, q.name, q.cos, q.uid);
+      if (o) { p.x = o.x; p.y = o.y; p.ang = o.ang; } else if (mine || q.rb) { const s = rmSpot(mine ? (RM.sp ? 0 : i) : i, false); p.x = s[0]; p.y = s[1]; if (mine) p.ang = LOOK.yaw; }
+      if (mine) RM.me = p; else RM.P[q.id] = p;
+      p.rb = !!q.rb; if (q.rb) p.got = 1;
+    }
+    p.name = q.name; if (p._cs !== cs) { p._cs = cs; const c = cosClean(q.cos); p.wsk = c.ws; p.csk = c.cs; p.swt = c.sw; p.ct = c.ct; }
+  });
+  for (const id in RM.P) if (!seen[id]) delete RM.P[id];
+}
+/* tek oyunculu: odada gezen dört bot (yalnızca görüntü; kadro buildRoster'da kurulur) */
+function rmMkBots() { const n = shuffle(BOT_NAMES.slice()); RM.bots = [0, 1, 2, 3].map(i => ({ id: 'rb' + i, name: n[i], cos: cosRandomBot(), rb: 1 })); }
+const RM_WAY = [[130, 132], [130, 272], [130, 412], [130, 552], [470, 150], [650, 150], [420, 640], [560, 650], [700, 640], [960, 420], [960, 560], [840, 200], [330, 300], [330, 520], [780, 420]];
+function rmBotTick(p, dt) {
+  const ph = rmPh(), go = ph === 'board';
+  if (go && rmInCaps(p.x, p.y)) { const i = +p.id.slice(2), s = rmSpot(i + 1, true); rmBotGo(p, s[0], s[1], dt, 1); return; }
+  if (ph === 'close' || ph === 'drift' || ph === 'load') { p.spd = 0; return; }
+  if (go) { const al = p.x > 860 && Math.abs(p.y - 380) < 46; rmBotGo(p, al ? RMG.cx0 + 70 : RMG.W - 160, 380, dt, 1); return; } // önce kapının hizası
+  p.bw = (p.bw || 0) - dt;
+  if (!p.bt || p.bw < -9) { p.bt = pick(RM_WAY); p.bw = 0; }
+  if (rmBotGo(p, p.bt[0], p.bt[1], dt, 0.62)) { if (p.bw <= 0 && !p.bs) { p.bs = 1; p.bw = rand(1.5, 6); if (p.bt[0] < 200) p.ta = Math.PI; } else if (p.bs && p.bw <= 0) { p.bs = 0; p.bt = null; if (Math.random() < 0.2) p._emo = { e: randi(0, EMOTES.length - 1), t: EMOTE_TIME }; } }
+}
+function rmBotGo(p, x, y, dt, k) {
+  const d = Math.hypot(x - p.x, y - p.y); if (d < 14) { p.spd = 0; return true; }
+  p.ta = Math.atan2(y - p.y, x - p.x); const s = Math.min(d, RM_SPD * k * dt), ox = p.x, oy = p.y;
+  rmStep(p, Math.cos(p.ta) * s, Math.sin(p.ta) * s, PR); p.spd = RM_SPD * k;
+  if (Math.hypot(p.x - ox, p.y - oy) < s * 0.3) { p.stk = (p.stk || 0) + dt; rmStep(p, Math.cos(p.ta + 1.35) * s, Math.sin(p.ta + 1.35) * s, PR); if (p.stk > 2.5) { p.bt = null; p.stk = 0; } } else p.stk = 0;
+  return false;
+}
+
+/* ---------- kalkış (host / tek oyunculu) ---------- */
+/* selStart'ın yerine: 3B oda açıksa önce kapsül */
+function rmStart(players, cfg) {
+  if (NET.mode === 'client') return; // kalkışı yalnızca oda admini başlatır
+  if (!RM.on || !rmCan() || !rmHostSide()) { selStart(players, cfg); return; }
+  if (RM.seq.ph !== 'idle') return;
+  RM.go = { sp: RM.sp ? players : null, cfg: Object.assign({}, cfg) }; RM.pend = null; RM.selEnd = 0;
+  if (NET.lobby) NET.lobby.autoAt = 0;
+  rmPhase('board');
+  if (NET.mode === 'host') { broadcastLobby(); try { PUB.beat(); } catch (e) { } }
+}
+function rmCancel() {
+  if (!rmHostSide() || RM.seq.ph !== 'board') return;
+  RM.go = null; rmPhase('idle'); if (NET.mode === 'host') { broadcastLobby(); try { PUB.beat(); } catch (e) { } }
+}
+function rmPhase(ph) { RM.seq = { ph, t0: performance.now() }; rmOnPhase(ph); rmCastSeq(); }
+function rmCastSeq() { if (NET.mode === 'host') broadcast({ t: 'rm', k: 'q', ph: RM.seq.ph, el: r2(rmT()), n: RM.n, s: RM.pend ? 1 : 0 }); RM.castT = performance.now(); }
+/* kapsülde kaç kişi var: [içeride, toplam] (konum göndermeyen beklenmez) */
+function rmCount() {
+  const now = performance.now(); let n = 0, t = 0;
+  for (const q of rmRoster()) {
+    const p = q.id === G.myId ? RM.me : RM.P[q.id]; if (!p) continue;
+    if (q.id !== G.myId && !p.rb && (!p.got || now - p.got > 4000)) continue;
+    t++; if (rmInCaps(p.x, p.y)) n++;
+  }
+  return [n, t];
+}
+/* 100 ms'de bir (sekme arka plandayken de) */
+function rmTick() {
+  if (!RM.on) return;
+  if (!G.running) rmNet();
+  if (!rmHostSide()) return;
+  if (RM.seq.ph === 'idle') { if (NET.mode === 'host' && performance.now() - (RM.castT || 0) > 3000) { rmCastSeq(); broadcast({ t: 'rm', k: 'b', b: RM.best }); } return; } // yeni gelen de evreyi ve rekorları bilsin
+  const t = rmT(), ph = RM.seq.ph;
+  if (ph === 'board') {
+    const n = rmCount(); if (n.join() !== RM.n.join()) { RM.n = n; rmCastSeq(); }
+    if ((t > 2 && n[0] >= n[1]) || t > RM_T.board) rmPhase('close');
+  } else if (ph === 'close') {
+    if (t > RM_T.close) {
+      rmPhase('drift'); const g = RM.go; RM.go = null; if (!g) { rmPhase('idle'); return; }
+      selStart(g.sp || NET.lobby.players.filter(p => !p.bot), g.cfg); // ajan seçimi sürüklenirken; bitince rmGate
+    }
+  } else if (ph === 'drift') {
+    if (RM.pend && t > RM_T.drift && (!RM.pend.sel || performance.now() - RM.selEnd > RM_T.after * 1000)) rmPhase('load');
+    else if (RM.pend && RM.skip) rmPhase('load');
+  } else if (ph === 'load' && t > RM_T.load && RM.pend) {
+    const g = RM.pend; RM.pend = null; RM.skip = false;
+    for (const id in NET.conns) NET.conns[id]._last = performance.now() + 20000;
+    launchGame(g.roster, g.cfg);
+  }
+  if (performance.now() - (RM.castT || 0) > 1000) rmCastSeq();
+}
+/* selFinish: kadro hazır — kapsüldeysek maç sürüklenme bitince başlar (true = bekletildi) */
+function rmGate(roster, cfg) {
+  if (!RM.on || !rmHostSide() || RM.seq.ph !== 'drift') return false;
+  RM.pend = { roster, cfg, sel: UI.screen === 'scr-select' }; RM.selEnd = performance.now();
+  rmSelDone(); rmCastSeq(); return true;
+}
+
+/* ---------- ağ ---------- */
+function rmSelf() { const p = RM.me; return [Math.round(p.x), Math.round(p.y), r2(p.ang), Math.round(p.jz || 0), p.spd > 20 ? 1 : 0, RM.arc]; }
+function rmNet() {
+  if (RM.sp || !RM.me || NET.mode === 'off') return;
+  const now = performance.now(), me = rmSelf(), s = me.join();
+  if (NET.mode === 'client') { if (NET.conn && (s !== RM.sent || now - RM.sentT > 1000)) { RM.sent = s; RM.sentT = now; netSend(NET.conn, { t: 'rm', k: 'p', p: me }); } return; }
+  // host: yalnızca değişenler, ~2 sn'de bir tam
+  const full = now - RM.full > 2000, o = {}; let any = false; if (full) RM.full = now;
+  const put = (id, a) => { const k = a.join(); if (full || RM.lastS[id] !== k) { RM.lastS[id] = k; o[id] = a; any = true; } };
+  put(G.myId, me); for (const id in RM.P) { const p = RM.P[id]; if (p.got && p.na) put(id, p.na); }
+  if (any) broadcast({ t: 'rm', k: 's', p: o });
+}
+function rmNum(v, a, b) { v = +v; return isFinite(v) ? clamp(v, a, b) : a; }
+function rmPos(id, a) {
+  const p = RM.P[id]; if (!p || p.rb || !Array.isArray(a)) return;
+  const x = rmNum(a[0], 0, RMG.cx1), y = rmNum(a[1], 0, RMG.D), first = !p.got;
+  p.tx = x; p.ty = y; p.ta = rmNum(a[2], -99, 99); p.tz = rmNum(a[3], 0, 90); p.mv = a[4] ? 1 : 0; p.arc = clamp(a[5] | 0, -1, 9); p.got = performance.now(); p.na = [Math.round(x), Math.round(y), r2(p.ta), Math.round(p.tz), p.mv, p.arc];
+  if (first || Math.hypot(x - p.x, y - p.y) > 260) { p.x = x; p.y = y; p.ang = p.ta; }
+}
+/* host: istemciden */
+function rmHostRecv(conn, d) {
+  const id = conn._pid; if (!id || G.running || !NET.lobby) return;
+  const now = performance.now(); if (now - (conn._rmT || 0) > 1000) { conn._rmT = now; conn._rmN = 0; } if (++conn._rmN > 60) return;
+  if (d.k === 'p') { if (!RM.P[id]) rmSyncRoster(); rmPos(id, d.p); }
+  else if (d.k === 'e') { const e = clamp(d.e | 0, 0, EMOTES.length - 1); rmEmoteShow(id, e); for (const o in NET.conns) if (o !== id) netSend(NET.conns[o], { t: 'rm', k: 'e', id, e }); }
+  else if (d.k === 'a') rmScore(id, d.g | 0, d.s | 0);
+  else if (d.k === 'g') { const to = String(d.to || '').slice(0, 12), m = arcNetClean(d.m); if (!m) return; if (to === hostId()) arcNet(id, m); else if (NET.conns[to]) netSend(NET.conns[to], { t: 'rm', k: 'g', id, m }); }
+}
+/* istemci: host'tan */
+function rmRecv(d) {
+  if (d.k === 'q') {
+    const ph = ['idle', 'board', 'close', 'drift', 'load'].includes(d.ph) ? d.ph : 'idle', ch = ph !== RM.seq.ph; if (ch && !RM.on && ph !== 'idle') { if (!G.running && ph === 'board') uiToast('Kapsül kalkıyor — maç birazdan başlayacak'); }
+    RM.seq = { ph, t0: performance.now() - rmNum(d.el, 0, 600) * 1000 }; if (Array.isArray(d.n)) RM.n = [d.n[0] | 0, d.n[1] | 0];
+    if (ch) rmOnPhase(ph);
+    if (d.s && ph === 'drift') rmSelDone();
+  } else if (d.k === 's' && d.p && typeof d.p === 'object') { for (const id in d.p) if (id !== G.myId) rmPos(id, d.p[id]); }
+  else if (d.k === 'e') rmEmoteShow(String(d.id), clamp(d.e | 0, 0, EMOTES.length - 1));
+  else if (d.k === 'b' && d.b && typeof d.b === 'object') { RM.best = {}; for (const g in d.b) if (d.b[g]) RM.best[g | 0] = { n: String(d.b[g].n || '').slice(0, 16), s: d.b[g].s | 0 }; }
+  else if (d.k === 'g') { const m = arcNetClean(d.m); if (m) arcNet(String(d.id).slice(0, 12), m); }
+}
+function rmSend(o, to) {
+  if (RM.sp || NET.mode === 'off') return;
+  if (NET.mode === 'client') netSend(NET.conn, Object.assign({ t: 'rm' }, o, to ? { to } : {}));
+  else if (o.k === 'e') broadcast({ t: 'rm', k: 'e', id: G.myId, e: o.e });
+  else if (o.k === 'a') rmScore(G.myId, o.g, o.s);
+  else if (o.k === 'g' && NET.conns[to]) netSend(NET.conns[to], { t: 'rm', k: 'g', id: G.myId, m: o.m });
+}
+/* emote */
+function rmEmoteShow(id, e) { const p = id === G.myId ? RM.me : RM.P[id]; if (p) p._emo = { e, t: EMOTE_TIME }; }
+function rmEmote(i) { if (!RM.me || (RM.me._emo && RM.me._emo.t > EMOTE_TIME - 0.5)) return; rmEmoteShow(G.myId, i); rmSend({ k: 'e', e: i }); }
+/* oda rekorları (host tutar) */
+function rmScore(id, g, s) {
+  if (g < 0 || g > 9 || !(s > 0) || s > 1e7 || NET.mode !== 'host') return;
+  const p = rmRoster().find(q => q.id === id); if (!p || (RM.best[g] && RM.best[g].s >= s)) return;
+  RM.best[g] = { n: p.name, s }; broadcast({ t: 'rm', k: 'b', b: RM.best });
+}
+/* her kare: kendi hareketim + diğerlerinin yumuşatılması */
+function rmMove(dt) {
+  const me = RM.me; if (!me) return;
+  const ph = rmPh(), want = ph === 'board' || ph === 'close' && rmT() < 0.1 ? 1 : 0;
+  RM.door = clamp(RM.door + (want ? dt / 1.2 : -dt / 0.9), 0, 1);
+  const inp = rmInput(), l = Math.hypot(inp.f, inp.r), k = l > 1 ? 1 / l : 1, sp = (inp.walk ? 0.5 : 1) * RM_SPD;
+  const ca = Math.cos(LOOK.yaw), sa = Math.sin(LOOK.yaw), vx = (ca * inp.f - sa * inp.r) * k * sp, vy = (sa * inp.f + ca * inp.r) * k * sp;
+  me.ang = LOOK.yaw; me.pitch = LOOK.pitch; me.spd = Math.hypot(vx, vy);
+  if (me.spd > 1) { const n = Math.max(1, Math.ceil(me.spd * dt / 8)); for (let i = 0; i < n; i++) rmStep(me, vx * dt / n, vy * dt / n, PR); }
+  if (ph === 'drift' || ph === 'load') me.tzf = 7 + Math.sin(performance.now() / 900) * 4; else me.tzf = 0; // yerçekimi yok: hafifçe süzülür
+  if (me.tzf) { me.jvz = 0; me.jz += (me.tzf - me.jz) * Math.min(1, dt * 1.5); }
+  else if (me.jz > 0 || me.jvz > 0) { me.jvz -= GRAV * dt; me.jz += me.jvz * dt; if (me.jz <= 0) { me.jz = 0; me.jvz = 0; } }
+  let i = 0;
+  for (const id in RM.P) {
+    const p = RM.P[id]; i++;
+    if (p.rb) { rmBotTick(p, dt); p.ang += angDiff(p.ang, p.ta) * Math.min(1, dt * 7); p.jz = me.tzf ? (p.jz || 0) + (7 + Math.sin(performance.now() / 900 + i * 1.7) * 4 - (p.jz || 0)) * Math.min(1, dt * 1.5) : 0; }
+    else if (p.got) { const q = Math.min(1, dt * 11), ox = p.x, oy = p.y; p.x += (p.tx - p.x) * q; p.y += (p.ty - p.y) * q; p.ang += angDiff(p.ang, p.ta) * q; p.jz = (p.jz || 0) + ((p.tz || 0) - (p.jz || 0)) * q; p.spd = p.mv ? RM_SPD : Math.min(RM_SPD, Math.hypot(p.x - ox, p.y - oy) / Math.max(dt, 1e-3) * 0.5); }
+  }
+  for (const p of [me].concat(Object.values(RM.P))) if (p._emo) { p._emo.t -= dt; if (p._emo.t <= 0) p._emo = null; }
+}
+function rmJump() { const p = RM.me; if (p && p.jz <= 0 && !p.tzf) { p.jvz = JUMP_V; p.jz = 0.01; } }
+/* baktığım / yanımdaki etkileşim: terminal, arcade, oyuncu */
+function rmNear() {
+  const me = RM.me; if (!me || rmPh() !== 'idle') return null;
+  let b = null, bd = 1e9; const f = (x, y) => Math.abs(angDiff(LOOK.yaw, Math.atan2(y - me.y, x - me.x)));
+  for (const u of RM_USE) { const d = Math.hypot(u.x - me.x, u.y - me.y); if (d < u.r && d < bd) { b = u; bd = d; } }
+  if (b) return b;
+  if (!RM.sp) for (const id in RM.P) { const p = RM.P[id], d = Math.hypot(p.x - me.x, p.y - me.y); if (p.got && d < 110 && d < bd && f(p.x, p.y) < 0.6) { b = { k: 'pl', id }; bd = d; } }
+  return b;
+}
+setInterval(() => { try { rmTick(); } catch (e) { console.error(e); } }, 100);
+/* sesli sohbet (02d gainFor): odada yöne göre sağ / sol, uzaktan en az %55 — herkes duyulur */
+function rmGain(id) {
+  const me = RM.me, p = RM.P[id]; if (!me || !p || !p.got) return [1, 0];
+  const d = Math.hypot(p.x - me.x, p.y - me.y); return [clamp(1.1 - d / 1600, 0.55, 1), d > 40 ? Math.sin(angDiff(LOOK.yaw, Math.atan2(p.y - me.y, p.x - me.x))) * 0.6 : 0];
+}
+
+/* =====================================================================
    04 · AJAN YETENEKLERİ (10 ajan × Q / E / X)
         mermiler (projectile), alanlar (area), cihazlar (deployable),
         huzmeler (beam) ve bunların güncelleme mantığı
@@ -12584,7 +12878,7 @@ function hostCreate(name, onReady, onErr) {
   if (NET.sigTimer) clearInterval(NET.sigTimer);
   NET.sigTimer = setInterval(hostReconnect, 3000);
 }
-function lobbyView() { const L = NET.lobby; return { players: L.players, specs: (L.specs || []).map(s => ({ id: s.id, name: s.name, uid: s.uid })), cfg: L.cfg, code: NET.code, vs: NET.vs || {}, pub: !!L.pub, autoIn: L.autoAt ? Math.max(0, (L.autoAt - Date.now()) / 1000) : 0, mv: L.mv || {}, inGame: !!L.inGame, sel: !!NET.sel, rg: rgMine(), hid: hostId(), sc: MG.sc, tn: tnView(L) }; } // + host kimliği, ardıl listesi (06g)
+function lobbyView() { const L = NET.lobby; return { players: L.players, specs: (L.specs || []).map(s => ({ id: s.id, name: s.name, uid: s.uid })), cfg: L.cfg, code: NET.code, vs: NET.vs || {}, pub: !!L.pub, autoIn: L.autoAt ? Math.max(0, (L.autoAt - Date.now()) / 1000) : 0, mv: L.mv || {}, inGame: !!L.inGame, sel: !!NET.sel || rmBusy(), rg: rgMine(), hid: hostId(), sc: MG.sc, tn: tnView(L) }; } // + host kimliği, ardıl listesi (06g)
 function broadcastLobby() { broadcast({ t: 'lobby', lobby: lobbyView() }); if (typeof uiRenderLobby === 'function') uiRenderLobby(); mgLobbyDirty(); }
 function hostRecv(conn, d) {
   if (!d || typeof d !== 'object' || conn._dead) return;
@@ -12596,7 +12890,7 @@ function hostRecv(conn, d) {
       if (d.mg && (mgHello(conn, d) || tnHello(conn, d))) break; // HOST GÖÇÜ: lobideki yerini anahtarla geri alır (06g) · turnuva maçını izleyen oyuncu (03n)
       if (d.spec) { hostSpecJoin(conn, d); break; } // İZLEYİCİ: maç sürerken de katılabilir (06d)
       if (d.rj && hostRejoin(conn, d)) break; // MAÇA GERİ DÖN: anahtarla ayrılmış yerine döner ya da gerekçeyle reddedilir (06f)
-      if (NET.lobby.inGame || NET.sel) { netSend(conn, { t: 'deny', why: 'Oyun zaten başladı — izleyici olarak katılabilirsin.' }); setTimeout(() => conn.close(), 300); return; }
+      if (NET.lobby.inGame || NET.sel || rmBusy()) { netSend(conn, { t: 'deny', why: 'Oyun zaten başladı — izleyici olarak katılabilirsin.' }); setTimeout(() => conn.close(), 300); return; }
       if (NET.lobby.players.length >= lobbyMax()) { netSend(conn, { t: 'deny', why: 'Oda dolu (' + lobbyMax() + '/' + lobbyMax() + ').' }); setTimeout(() => conn.close(), 300); return; }
       const id = 'p' + (++NET.pc);
       conn._pid = id; NET.conns[id] = conn;
@@ -12614,7 +12908,7 @@ function hostRecv(conn, d) {
     case 'hq': rjPong(conn, d); break; // host'un ölçtüğü gecikme (06f)
     case 'probe': { // açık sunucu eşleşmesi gecikme yoklaması (02o): oyuncu eklenmez, bağlantı birkaç sn'de kapanır
       if (conn._pid) break;
-      netSend(conn, { t: 'probe', c: d.c, p: PUB.humans(), g: NET.lobby && (NET.lobby.inGame || NET.sel) ? 1 : 0, rg: rgMine() });
+      netSend(conn, { t: 'probe', c: d.c, p: PUB.humans(), g: NET.lobby && (NET.lobby.inGame || NET.sel || rmBusy()) ? 1 : 0, rg: rgMine() });
       if (!conn._probeT) conn._probeT = setTimeout(() => { if (!conn._pid) try { conn.close(); } catch (e) { } }, 6000);
       break;
     }
@@ -12629,6 +12923,7 @@ function hostRecv(conn, d) {
       if (lp) { lp.cos = cosClean(d.cos); broadcastLobby(); }
       break;
     }
+    case 'rm': rmHostRecv(conn, d); break; // 3B lobi odası: konum, emote, arcade (03o)
     case 'tr': if (conn._pid) tkRelay(conn._pid, d); break; // takas: lobideki iki oyuncu arasında (02s)
     case 'vt': if (conn._pid) vcHostSet(conn._pid, d.vm ? 1 : 0, d.vt ? 1 : 0); break;
     case 'mu': ytHostMu(conn, d); break; // maçta müzik dinliyor: kulaklık + notalar (08q)
@@ -12759,6 +13054,7 @@ function selFinish() {
   // lobide/ajan seçiminde uzun süre sessiz kalan istemciler maç başında düşürülmesin;
   // istemcinin büyük haritayı yüklemesi için de ek süre tanı
   for (const id in NET.conns) NET.conns[id]._last = performance.now() + 20000;
+  if (rmGate(roster, s.cfg)) return; // 3B oda: kapsül sürüklenmesi bitince başlar (03o)
   launchGame(roster, s.cfg);
 }
 const BOT_NAMES = ['Kuzgun', 'Atlas', 'Ege', 'Poyraz', 'Kor', 'Demir', 'Yıldız', 'Tufan', 'Alaz', 'Bora', 'Kaya', 'Sarp'];
@@ -13015,6 +13311,7 @@ function clientRecv(d) {
     case 'sel': if (NET.spec) { if (!NET.selOn) { NET.selOn = true; uiRenderLobby(); } break; } NET.sel = d.sel; uiRenderSelect(d.sel); break; // izleyici ajan seçmez: lobide bekler
     case 'relobby': clientBackToLobby(); break; // maç sonu: host herkesi lobiye döndürdü (06d)
     case 'lnote': uiToast(String(d.m || '').slice(0, 120), true); break;
+    case 'rm': rmRecv(d); break; // 3B lobi odası + kalkış evreleri (03o)
     case 'tr': tkRecv(d); break; // takas (02s)
     case 'rjt': rjGotToken(d); break; // yeniden katılma anahtarı (06f)
     case 'hp': netSend(NET.conn, { t: 'hq', c: d.c }); break; // host gecikmeyi ölçüyor (06f)
@@ -13345,7 +13642,7 @@ function mapVotePick(L) {
 }
 function mvHost(id, m) {
   const L = NET.lobby;
-  if (!L || L.inGame || NET.sel || L.cfg.map !== MAP_VOTE || L.cfg.mode === 'pk') return;
+  if (!L || L.inGame || NET.sel || rmBusy() || L.cfg.map !== MAP_VOTE || L.cfg.mode === 'pk') return;
   m = m | 0; if (m < 0 || m >= MAPS.length || !L.players.some(p => p.id === id)) return;
   (L.mv || (L.mv = {}))[id] = m;
   broadcastLobby();
@@ -13439,7 +13736,7 @@ function hostSpecJoin(conn, d) {
 /* host: lobide oyuncu ↔ izleyici */
 function hostSpecSet(id, on) {
   const L = NET.lobby, c = NET.conns[id];
-  if (!L || !c || L.inGame || NET.sel || id === hostId() || tnCur()) return; // turnuva sürerken geçiş yok (03n)
+  if (!L || !c || L.inGame || NET.sel || rmBusy() || id === hostId() || tnCur()) return; // turnuva sürerken geçiş yok (03n)
   if (!L.specs) L.specs = [];
   if (on) {
     const p = L.players.find(q => q.id === id); if (!p) return;
@@ -14323,7 +14620,7 @@ function mgPromote() {
   if (NET.lobby.pub) { try { PUB.start(); setTimeout(() => { try { PUB.beat(); } catch (e) { } }, 2500); } catch (e) { } } // eski host'un sildiği kayıt geri gelsin
   mgClaim();
   if (inM) { if (MG.hold && typeof mgOvShow === 'function') mgOvShow(); }
-  else { uiShow('scr-lobby'); uiRenderLobby(); uiToast('Host ayrıldı — yeni host sensin. Oda kodu aynı: ' + NET.code); }
+  else { if (rmBusy()) rmPhase('idle'); uiShow('scr-lobby'); uiRenderLobby(); uiToast('Host ayrıldı — yeni host sensin. Oda kodu aynı: ' + NET.code); }
   return true;
 }
 /* istemcinin maç durumu + yedek → otoriter host durumu */
@@ -15768,7 +16065,7 @@ function drawCharacter(p, rel, alpha, xray, t) {
     { const c = rel === 'ally' ? COL.ally : COL.enemy; Q('ring', p.x, 2, p.y, 0, 0, 44, 1, 44, [c[0], c[1], c[2], 0.8], { add: true, lit: 0 }); }
     return;
   }
-  if (!xray && p.prot > S.time && dmOn()) { const k = 0.045 + 0.02 * Math.sin(t * 9); Q('sphere', p.x, 40 + (p.jz || 0), p.y, 0, 0, 58, 92, 58, [0.96, 0.82, 0.4, k], { add: true, lit: 0 }); Q('ring', p.x, 2, p.y, t * 2, 0, 52, 1, 52, [0.96, 0.82, 0.4, 0.7], { add: true, lit: 0 }); } // deathmatch: doğuş koruması kalkanı (03h)
+  if (!xray && p.prot && p.prot > S.time && dmOn()) { const k = 0.045 + 0.02 * Math.sin(t * 9); Q('sphere', p.x, 40 + (p.jz || 0), p.y, 0, 0, 58, 92, 58, [0.96, 0.82, 0.4, k], { add: true, lit: 0 }); Q('ring', p.x, 2, p.y, t * 2, 0, 52, 1, 52, [0.96, 0.82, 0.4, 0.7], { add: true, lit: 0 }); } // deathmatch: doğuş koruması kalkanı (03h)
   const em = p._emo && p._emo.t > 0 ? p._emo : null, ek = em ? EMOTES[em.e].k : null, et = em ? EMOTE_TIME - em.t : 0;
   const ag = AGCOL[p.agent] || COL.white, lift = (p.st.knock > 0 ? KNOCK_LIFT + Math.sin(t * 8) * 3 : 0) + (p.jz || 0) + (ek === 'dance' ? Math.abs(Math.sin(et * 9)) * 6 : ek === 'cheer' || ek === 'gg' ? Math.abs(Math.sin(et * 7)) * 9 : 0);
   const A = p.ang + (ek === 'dance' ? et * 6.5 : 0), R = rotMat(A, 0, p.st.knock > 0 ? Math.sin(t * 6) * 0.3 : ek === 'laugh' ? Math.sin(et * 28) * 0.07 : 0, new Array(9));
@@ -15877,6 +16174,8 @@ function drawCharacter(p, rel, alpha, xray, t) {
       if (ek === 'gg') { part(0, 92 + dy, 12, 7, 8, 7, [0.96, 0.77, 0.32, alpha], { em: [0.5, 0.38, 0.1] }); } }
     else if (ek === 'thumb') { part(9, 54 + dy, 10, 16, 5, 5, arm, suitO); part(18, 59 + dy, 10, 3, 7, 3, skin); part(0, 40 + dy, -13, 5, 18, 5, arm, suitO); }
     else if (ek === 'laugh') { part(7, 41 + dy, 8, 11, 5, 5, arm, suitO); part(7, 41 + dy, -8, 11, 5, 5, arm, suitO); }
+  } else if (p.rm) { // 3B lobi odası (07s): silahsız, kollar yürürken sallanır · arcade oynarken önde
+    const skin = C(COL.skin, 0.9); for (const s of [-1, 1]) if (p.arc >= 0) { part(8, 48 + dy, 8 * s, 16, 5, 5, SU, suitO); part(17, 48 + dy, 8 * s, 4, 5, 5, skin); } else { const f = sw * s * 0.9; part(f * 0.5, 45 + dy, 11.5 * s, 5, 18, 5, SU, suitO); part(f, 34 + dy, 11.5 * s, 4.6, 5, 4.6, skin); }
   } else {
     part(7, 50 + dy, 9, 16, 5, 5, SU, suitO);
     part(10, 50 + dy, -7, 18, 5, 5, SU, suitO);
@@ -20287,6 +20586,339 @@ Object.assign(EN_EXACT, {
 });
 
 /* =====================================================================
+   07s · 3B LOBİ ODASI (çizim): istasyon odası, kalkış kapsülü, uzay (yıldızlar, gezegen, göktaşları, uzaklaşan istasyon), oda HUD'ı.
+        Harita / S gerekmez: kendi meshleri (rmB… ilk girişte bir kez), iki geçişte çizilir — önce uzay (sert güneş ışığı), sonra iç mekân.
+        Kapsül sabittir; sürüklenirken uzay onun çevresinde kayar ve döner (rmSpace).
+   ===================================================================== */
+const RMV = { built: false, tex: {}, bSig: '', bT: 0, t: 0, arcS: [], camK: 1, shake: 0, hum: null };
+const RM_I3 = [1, 0, 0, 0, 1, 0, 0, 0, 1];
+
+/* ---------- meshler ---------- */
+/* delikli duvar: eksen 'x' (x = pos düzlemi, a = y) ya da 'y' (y = pos, a = x); n: normalin yönü (±1); delikler [a0, a1, h0, h1] */
+function rmWall(g, ax, pos, a0, a1, h0, h1, n, holes, col, uvk) {
+  const A = [a0, a1], Hs = [h0, h1]; for (const q of holes) { A.push(q[0], q[1]); Hs.push(q[2], q[3]); }
+  for (let a = a0; a < a1; a += 140) A.push(a); Hs.push(h0 + (h1 - h0) * 0.5);
+  const u = L => [...new Set(L)].filter(v => v >= L[0] && v <= L[1]).sort((p, q) => p - q), as = u(A), hs = u(Hs), K = uvk || 1 / 170;
+  const shade = h => { const f = (h - h0) / (h1 - h0), k = 0.72 + 0.34 * Math.sin(Math.min(1, f * 1.15) * Math.PI * 0.62); return [col[0] * k, col[1] * k, col[2] * k]; };
+  for (let i = 0; i + 1 < as.length; i++) for (let j = 0; j + 1 < hs.length; j++) {
+    const p = as[i], q = as[i + 1], r = hs[j], s = hs[j + 1], mx = (p + q) / 2, my = (r + s) / 2;
+    if (holes.some(o => mx > o[0] && mx < o[1] && my > o[2] && my < o[3])) continue;
+    const P = (a, h) => ax === 'x' ? [pos, h, a] : [a, h, pos], N = ax === 'x' ? [n, 0, 0] : [0, 0, n];
+    gquad(g, P(p, r), P(q, r), P(q, s), P(p, s), N, shade(r), shade(s), [p * K, -r * K, q * K, -r * K, q * K, -s * K, p * K, -s * K]);
+  }
+}
+function rmFlat(g, x0, y0, x1, y1, h, n, col, K) { K = K || 1 / 160; gquad(g, [x0, h, y0], [x1, h, y0], [x1, h, y1], [x0, h, y1], [0, n, 0], col, col, [x0 * K, y0 * K, x1 * K, y0 * K, x1 * K, y1 * K, x0 * K, y1 * K]); }
+const rmBx = (g, x0, h0, y0, x1, h1, y1, c, a, p) => gAppend(g, 'box', (x0 + x1) / 2, (h0 + h1) / 2, (y0 + y1) / 2, a || 0, x1 - x0, h1 - h0, y1 - y0, c, p);
+/* pencere çerçevesi */
+function rmFrame4(g, ax, pos, a0, a1, h0, h1, w, d, c) {
+  const B = (p, q, r, s) => ax === 'x' ? rmBx(g, pos - d, r, p, pos + d, s, q, c) : rmBx(g, p, r, pos - d, q, s, pos + d, c);
+  B(a0 - w, a1 + w, h0 - w, h0); B(a0 - w, a1 + w, h1, h1 + w); B(a0 - w, a0, h0, h1); B(a1, a1 + w, h0, h1);
+}
+const RM_WIN_S = [[210, 490, 62, 178], [520, 800, 62, 178], [830, 950, 62, 178]]; // güney duvarı: büyük pencereler
+const RM_CWE = [250, 510, 58, 152], RM_CWN = [1250, 1490, 62, 148]; // kapsül: ön cam, yan camlar
+function rmBuild() {
+  if (RMV.built || !GLX.ok) return; RMV.built = true;
+  const M = RMG, st = [0.5, 0.56, 0.64], dk = [0.17, 0.2, 0.25], teal = [0.12, 0.89, 0.81], gold = [0.96, 0.77, 0.32], red = [1, 0.27, 0.33], mid = [0.32, 0.37, 0.44];
+  let W = GB(), F = GB(), P = GB(), E = GB();
+  // ---- ODA kabuğu ----
+  rmWall(W, 'y', 0, 0, M.W, 0, M.H, 1, [], st);
+  rmWall(W, 'y', M.D, 0, M.W, 0, M.H, -1, RM_WIN_S, st);
+  rmWall(W, 'x', 0, 0, M.D, 0, M.H, 1, [], [0.46, 0.5, 0.62]);
+  rmWall(W, 'x', M.W, 0, M.D, 0, M.H, -1, [[M.dy0, M.dy1, 0, M.dh]], st);
+  rmFlat(F, 0, 0, M.W, M.D, 0, 1, [0.62, 0.66, 0.72]); rmFlat(W, 0, 0, M.W, M.D, M.H, -1, [0.28, 0.32, 0.38]);
+  for (const w of RM_WIN_S) rmFrame4(P, 'y', M.D, w[0], w[1], w[2], w[3], 9, 8, dk);
+  // süpürgelik, tavan kirişleri, ışık şeritleri
+  rmBx(P, 0, 0, 0, M.W, 12, 5, dk); rmBx(P, 0, 0, M.D - 5, M.W, 12, M.D, dk); rmBx(P, 0, 0, 0, 5, 12, M.D, dk); rmBx(P, M.W - 5, 0, 0, M.W, 12, M.dy0 - 14, dk); rmBx(P, M.W - 5, 0, M.dy1 + 14, M.W, 12, M.D, dk);
+  rmBx(E, 0, 13, 0, M.W, 15, 2, teal); rmBx(E, 0, 13, 0, 2, 15, M.D, teal); rmBx(E, 0, 13, M.D - 2, M.W, 15, M.D, teal);
+  for (const x of [190, 375, 560, 745, 930]) { rmBx(P, x - 14, M.H - 18, 0, x + 14, M.H, M.D, mid); rmBx(P, x - 10, 12, 0, x + 10, M.H, 8, mid); }
+  for (const y of [190, 380, 570]) for (const x of [282, 468, 652, 838]) { rmBx(E, x - 62, M.H - 6, y - 7, x + 62, M.H - 2, y + 7, [0.86, 0.95, 1]); rmBx(P, x - 68, M.H - 4, y - 12, x + 68, M.H, y + 12, dk); }
+  // borular
+  for (const [y, r, c] of [[20, 9, mid], [38, 6, [0.5, 0.36, 0.2]]]) gAppend(P, 'cylLo', M.W / 2, M.H - 2 - r, y, 0, r * 2, M.W, r * 2, c, Math.PI / 2);
+  // zemin işaretleri: kapsüle giden sarı yol + ışıklı oklar
+  rmBx(F, 700, 0, 352, 1100, 0.6, 358, [0.95, 0.75, 0.25]); rmBx(F, 700, 0, 402, 1100, 0.6, 408, [0.95, 0.75, 0.25]);
+  for (let i = 0; i < 5; i++) for (const s of [-1, 1]) gAppend(E, 'box', 760 + i * 70, 0.7, 380 + s * 8, s * -0.7, 26, 0.8, 5, gold);
+  // ---- kurallar terminali + büyük ekran çerçevesi ----
+  rmBx(P, 310, 82, 0, 810, 218, 10, dk); rmBx(E, 312, 80, 10, 808, 82, 12, teal);
+  rmBx(P, 498, 0, 26, 622, 42, 66, mid); rmBx(P, 490, 42, 20, 630, 48, 74, dk); gAppend(P, 'box', 560, 56, 40, Math.PI / 2, 8, 40, 104, dk, -0.5);
+  rmBx(E, 500, 4, 66, 620, 7, 68, teal);
+  // ---- arcade makineleri (batı duvarı, doğuya bakar) ----
+  [[0.55, 0.16, 0.5], [0.14, 0.38, 0.62], [0.6, 0.28, 0.1], [0.16, 0.45, 0.28]].forEach((c, i) => {
+    const y = 132 + i * 140, a = 30;
+    rmBx(P, 12, 0, y - a, 70, 58, y + a, c); rmBx(P, 12, 58, y - a, 52, 128, y + a, [c[0] * 0.8, c[1] * 0.8, c[2] * 0.8]); rmBx(P, 12, 128, y - a, 66, 150, y + a, c);
+    for (const s of [-1, 1]) { rmBx(P, 10, 0, y + s * a - 2, 72, 152, y + s * a + 2, dk); rmBx(E, 70, 2, y + s * a - 1, 73, 150, y + s * a + 1, [c[0] * 1.7, c[1] * 1.7, c[2] * 1.7]); }
+    gAppend(P, 'box', 66, 62, y, 0, 26, 4, 56, dk, 0.25); gAppend(P, 'cylLo', 64, 70, y - 14, 0, 2.5, 12, 2.5, [0.8, 0.8, 0.85]); gAppend(E, 'sphLo', 64, 77, y - 14, 0, 7, 7, 7, red);
+    for (let k = 0; k < 3; k++) gAppend(E, 'cylLo', 66, 66.5, y + 2 + k * 9, 0, 5.5, 3, 5.5, [gold, teal, red][k]);
+    rmBx(P, 70, 18, y - 8, 71.5, 34, y + 8, dk); rmBx(E, 71.5, 24, y - 1, 72, 30, y + 1, gold);
+  });
+  // ---- holo masa ----
+  gAppend(P, 'cyl', 560, 14, 392, 0, 84, 28, 84, dk); gAppend(P, 'cyl', 560, 34, 392, 0, 130, 12, 130, mid); gAppend(E, 'cyl', 560, 40.5, 392, 0, 108, 1.4, 108, [0.08, 0.42, 0.42]);
+  // ---- güney banklar, köşe eşyaları ----
+  rmBx(P, 362, 0, 712, 758, 22, 746, dk); rmBx(P, 360, 22, 708, 760, 30, 748, [0.16, 0.42, 0.44]); for (const x of [458, 560, 662]) rmBx(P, x - 1, 22, 707, x + 1, 30.5, 748, dk);
+  for (const [x, y] of [[64, 696], [1058, 700]]) { gAppend(P, 'cylLo', x, 14, y, 0, 44, 28, 44, [0.75, 0.78, 0.82]); for (let i = 0; i < 9; i++) { const a = i * 0.7; gAppend(P, 'cone', x + Math.cos(a) * 11, 50 + (i % 3) * 9, y + Math.sin(a) * 11, a, 11, 60, 4, [0.14, 0.46 + (i % 3) * 0.08, 0.22], -0.35); } }
+  rmBx(P, 1006, 0, 30, 1094, 60, 116, [0.5, 0.38, 0.2]); rmBx(P, 1016, 60, 40, 1066, 96, 92, [0.28, 0.36, 0.42]); rmBx(E, 1066, 74, 52, 1067, 80, 80, gold);
+  gAppend(P, 'cylLo', 960, 34, 60, 0, 44, 68, 44, [0.62, 0.2, 0.2]); gAppend(E, 'cylLo', 960, 50, 60, 0, 45, 4, 45, gold);
+  // ---- kapı çerçevesi, koridor ----
+  for (const x of [M.W - 12, M.cx0 - 6]) { rmBx(P, x, 0, M.dy0 - 16, x + 18, M.dh + 18, M.dy0, gold.map(v => v * 0.75)); rmBx(P, x, 0, M.dy1, x + 18, M.dh + 18, M.dy1 + 16, gold.map(v => v * 0.75)); rmBx(P, x, M.dh, M.dy0, x + 18, M.dh + 18, M.dy1, gold.map(v => v * 0.75)); }
+  mkMesh('rmWalls', W); mkMesh('rmFloor', F); mkMesh('rmProps', P); mkMesh('rmEm', E);
+  // ---- KAPSÜL (+ koridor) ----
+  W = GB(); F = GB(); P = GB(); E = GB();
+  const cw = [0.66, 0.7, 0.76];
+  rmWall(W, 'y', M.dy0, M.W, M.cx0, 0, M.dh, 1, [], cw); rmWall(W, 'y', M.dy1, M.W, M.cx0, 0, M.dh, -1, [], cw); rmFlat(F, M.W, M.dy0, M.cx0, M.dy1, 0.1, 1, [0.5, 0.52, 0.56]); rmFlat(W, M.W, M.dy0, M.cx0, M.dy1, M.dh, -1, [0.4, 0.42, 0.46]);
+  mkMesh('rcHallW', W); mkMesh('rcHallF', F); W = GB(); F = GB();
+  rmWall(W, 'x', M.cx0, M.cy0, M.cy1, 0, M.ch, 1, [[M.dy0, M.dy1, 0, M.dh]], cw);
+  rmWall(W, 'x', M.cx1, M.cy0, M.cy1, 0, M.ch, -1, [RM_CWE], cw);
+  rmWall(W, 'y', M.cy0, M.cx0, M.cx1, 0, M.ch, 1, [RM_CWN], cw); rmWall(W, 'y', M.cy1, M.cx0, M.cx1, 0, M.ch, -1, [RM_CWN], cw);
+  rmFlat(F, M.cx0, M.cy0, M.cx1, M.cy1, 0, 1, [0.5, 0.52, 0.56]); rmFlat(W, M.cx0, M.cy0, M.cx1, M.cy1, M.ch, -1, [0.42, 0.46, 0.52]);
+  rmFrame4(P, 'x', M.cx1, ...RM_CWE, 10, 10, dk); for (const y of [M.cy0, M.cy1]) rmFrame4(P, 'y', y, ...RM_CWN, 9, 9, dk);
+  for (const a of [337, 423]) rmBx(P, M.cx1 - 5, RM_CWE[2], a - 4, M.cx1 + 5, RM_CWE[3], a + 4, dk);
+  rmBx(P, 1512, 0, 302, 1558, 36, 458, mid); gAppend(P, 'box', 1526, 42, 380, 0, 40, 5, 152, dk, -0.35);
+  for (let i = 0; i < 9; i++) gAppend(E, 'box', 1520 + (i % 3) * 8, 43.5 + (i % 3) * 3, 322 + i * 14.5, 0, 4, 2, 8, [teal, gold, red][i % 3], -0.35);
+  for (const y of [M.cy0 + 18, M.cy1 - 18]) { rmBx(P, 1200, 0, y - 16, 1500, 20, y + 16, dk); rmBx(P, 1200, 20, y - 17, 1500, 27, y + 17, [0.5, 0.16, 0.2]); } // yan koltuklar (üstünde durulabilir: yalnızca süs, çarpışma yok)
+  for (const y of [M.cy0 + 70, M.cy1 - 70]) { rmBx(E, 1210, M.ch - 5, y - 4, 1530, M.ch - 2, y + 4, [0.95, 0.9, 0.78]); gAppend(P, 'cylLo', 1370, M.ch - 22, y, 0, 4, 330, 4, [0.85, 0.7, 0.25], Math.PI / 2); for (let i = 0; i < 5; i++) gAppend(P, 'box', 1240 + i * 65, M.ch - 32, y, 0, 3, 18, 8, [0.2, 0.2, 0.22]); }
+  rmBx(E, M.cx0 + 1, M.dh + 6, M.dy0 + 20, M.cx0 + 2, M.dh + 14, M.dy1 - 20, red);
+  mkMesh('rcWalls', W); mkMesh('rcFloor', F); mkMesh('rcProps', P); mkMesh('rcEm', E);
+  // kapı kanadı (yarım): x ekseni kalınlık, z genişlik; küçük camlı
+  P = GB(); { const hw = (M.dy1 - M.dy0) / 2; rmBx(P, -5, 0, 0, 5, M.dh, hw, [0.44, 0.48, 0.54]); rmBx(P, -6, 8, 8, 6, 14, hw - 8, gold.map(v => v * 0.8)); rmBx(P, -6, M.dh - 20, 8, 6, M.dh - 14, hw - 8, gold.map(v => v * 0.8)); rmBx(P, -6.5, 64, hw - 30, 6.5, 100, hw - 8, [0.06, 0.08, 0.11]); }
+  mkMesh('rcDoor', P);
+  // ---- İSTASYONUN DIŞI (uzaklaşırken) ----
+  P = GB(); E = GB(); const hl = [0.5, 0.53, 0.58];
+  rmBx(P, 0, -50, 0, M.W + 10, M.H + 40, M.D, hl); rmBx(P, 200, M.H + 40, 200, 860, M.H + 150, 560, [0.42, 0.45, 0.5]); rmBx(P, 300, -170, 250, 760, -50, 510, [0.36, 0.39, 0.44]);
+  gAppend(P, 'cyl', M.W + 22, 70, 380, 0, 230, 44, 230, gold.map(v => v * 0.7), Math.PI / 2); gAppend(P, 'cyl', M.W + 34, 70, 380, 0, 180, 30, 180, dk, Math.PI / 2);
+  for (const s of [-1, 1]) { gAppend(P, 'box', 520, 120, 380 + s * 900, 0, 40, 30, 1100, dk); for (let i = 0; i < 4; i++) { gAppend(P, 'box', 520, 130, 380 + s * (640 + i * 210), 0, 620, 6, 190, [0.1, 0.16, 0.36]); for (let k = 0; k < 5; k++) gAppend(P, 'box', 280 + k * 120, 134, 380 + s * (640 + i * 210), 0, 4, 3, 190, [0.5, 0.55, 0.65]); } }
+  gAppend(P, 'cylLo', 540, M.H + 330, 380, 0, 14, 360, 14, dk); gAppend(E, 'sphLo', 540, M.H + 515, 380, 0, 34, 34, 34, red);
+  for (const w of RM_WIN_S) rmBx(E, w[0], w[2], M.D, w[1], w[3], M.D + 2, [0.95, 0.85, 0.6]);
+  for (let i = 0; i < 26; i++) { const q = _rnd(i * 7.3), z = _rnd(i * 3.1 + 9); rmBx(E, M.W + 10, 10 + q * 220, 30 + z * 690, M.W + 12, 20 + q * 220, 54 + z * 690, i % 4 ? [0.95, 0.85, 0.6] : teal); }
+  mkMesh('rsHull', P); mkMesh('rsHullE', E);
+  // ---- göktaşları (3 biçim) ----
+  for (let v = 0; v < 3; v++) {
+    const g = GB(), RS = 9, SS = 12, pt = (a, b) => { b = b % SS; const th = a / RS * Math.PI, ph = b / SS * TAU, k = 0.5 * (0.72 + 0.36 * _rnd(v * 97 + (a === 0 || a === RS ? a * 31 : a * 13 + b * 7.7))); return [Math.sin(th) * Math.cos(ph) * k, Math.cos(th) * k * 0.85, Math.sin(th) * Math.sin(ph) * k]; };
+    const tri = (a, b, c) => { const n = v3n(v3c([b[0] - a[0], b[1] - a[1], b[2] - a[2]], [c[0] - a[0], c[1] - a[1], c[2] - a[2]])), o = a[0] * n[0] + a[1] * n[1] + a[2] * n[2] < 0 ? -1 : 1, q = 0.8 + 0.3 * _rnd(a[0] * 91 + c[2] * 57); for (const p of [a, b, c]) gv(g, ...p, n[0] * o, n[1] * o, n[2] * o, [0.46 * q, 0.41 * q, 0.37 * q], 0, 0); };
+    for (let i = 0; i < RS; i++) for (let j = 0; j < SS; j++) { const a = pt(i, j), b = pt(i + 1, j), c = pt(i + 1, j + 1), d = pt(i, j + 1); tri(a, b, c); tri(a, c, d); }
+    mkMesh('rsRock' + v, g);
+  }
+  // ---- yıldızlar: birim küre üstünde küçük dörtgenler ----
+  { const g = GB(), R = _prng(77); for (let i = 0; i < 1500; i++) {
+    const u = R() * 2 - 1, a = R() * TAU, s = Math.sqrt(1 - u * u), p = [s * Math.cos(a), u, s * Math.sin(a)], t = v3n(v3c(p, Math.abs(u) > 0.9 ? [1, 0, 0] : [0, 1, 0])), b = v3c(p, t), k = 0.0008 + Math.pow(R(), 9) * 0.0024, q = 0.35 + R() * 0.65, c = R() < 0.2 ? [1 * q, 0.82 * q, 0.65 * q] : R() < 0.35 ? [0.7 * q, 0.84 * q, 1 * q] : [q, q, q];
+    const V = (x, y) => [p[0] + (t[0] * x + b[0] * y) * k, p[1] + (t[1] * x + b[1] * y) * k, p[2] + (t[2] * x + b[2] * y) * k]; gquad(g, V(-1, -1), V(1, -1), V(1, 1), V(-1, 1), [0, 1, 0], c); }
+    mkMesh('rsStars', g); }
+  // ---- gezegen (düzgün UV) ----
+  { const g = GB(), RS = 22, SS = 32; for (let i = 0; i < RS; i++) for (let j = 0; j < SS; j++) { const V = (a, b) => { const th = a / RS * Math.PI, ph = b / SS * TAU, n = [Math.sin(th) * Math.cos(ph), Math.cos(th), Math.sin(th) * Math.sin(ph)]; gv(g, n[0] * 0.5, n[1] * 0.5, n[2] * 0.5, ...n, [1, 1, 1], b / SS, a / RS); }; V(i, j); V(i + 1, j); V(i + 1, j + 1); V(i, j); V(i + 1, j + 1); V(i, j + 1); } mkMesh('rsPlanet', g); }
+  // ekran dörtgeni: +X'e bakar, u sağa (bakana göre), v aşağı
+  { const g = GB(); gquad(g, [0, -0.5, 0.5], [0, -0.5, -0.5], [0, 0.5, -0.5], [0, 0.5, 0.5], [1, 0, 0], null, null, [0, 1, 1, 1, 1, 0, 0, 0]); mkMesh('rmQ', g); }
+  rmTextures();
+}
+function _rnd(x) { const s = Math.sin(x * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); }
+
+/* ---------- dokular ---------- */
+function rmTextures() {
+  const X = RMV.tex, R = _prng(5);
+  X.wall = mkTex(canvasOf(256, 256, (c, w, h) => {
+    c.fillStyle = '#c9ced6'; c.fillRect(0, 0, w, h); noiseFill(c, w, h, 900, 0.05);
+    for (const [x, y, a, b] of [[0, 0, 128, 170], [128, 0, 128, 86], [128, 86, 128, 84], [0, 170, 256, 86]]) { const g = c.createLinearGradient(0, y, 0, y + b); g.addColorStop(0, 'rgba(255,255,255,0.20)'); g.addColorStop(1, 'rgba(0,0,0,0.16)'); c.fillStyle = g; c.fillRect(x + 3, y + 3, a - 6, b - 6); c.strokeStyle = 'rgba(10,16,24,0.75)'; c.lineWidth = 3; c.strokeRect(x + 1.5, y + 1.5, a - 3, b - 3); c.fillStyle = 'rgba(30,38,48,0.7)'; for (const px of [x + 11, x + a - 11]) for (const py of [y + 11, y + b - 11]) { c.beginPath(); c.arc(px, py, 2.6, 0, TAU); c.fill(); } }
+    c.fillStyle = 'rgba(20,28,38,0.65)'; for (let i = 0; i < 6; i++) c.fillRect(148, 106 + i * 9, 88, 4);
+    c.fillStyle = 'rgba(240,190,60,0.75)'; for (let i = 0; i < 8; i++) { c.beginPath(); c.moveTo(20 + i * 12, 236); c.lineTo(28 + i * 12, 236); c.lineTo(22 + i * 12, 246); c.lineTo(14 + i * 12, 246); c.fill(); }
+  }), true);
+  X.floor = mkTex(canvasOf(256, 256, (c, w, h) => {
+    c.fillStyle = '#8d95a1'; c.fillRect(0, 0, w, h); noiseFill(c, w, h, 1400, 0.07);
+    for (let i = 0; i < 2; i++) for (let j = 0; j < 2; j++) { const x = i * 128, y = j * 128, g = c.createLinearGradient(x, y, x + 128, y + 128); g.addColorStop(0, 'rgba(255,255,255,0.13)'); g.addColorStop(1, 'rgba(0,0,0,0.15)'); c.fillStyle = g; c.fillRect(x + 3, y + 3, 122, 122); c.strokeStyle = 'rgba(16,22,32,0.8)'; c.lineWidth = 3; c.strokeRect(x + 1.5, y + 1.5, 125, 125);
+      c.strokeStyle = 'rgba(255,255,255,0.14)'; c.lineWidth = 2; for (let k = 0; k < 5; k++) for (let m = 0; m < 5; m++) { const s = (k + m) & 1 ? 1 : -1; c.beginPath(); c.moveTo(x + 18 + k * 23 - 5, y + 18 + m * 23 - 5 * s); c.lineTo(x + 18 + k * 23 + 5, y + 18 + m * 23 + 5 * s); c.stroke(); } }
+  }), true);
+  X.planet = mkTex(canvasOf(512, 256, (c, w, h) => {
+    const g = c.createLinearGradient(0, 0, 0, h); [['#e8f1f5', 0], ['#2f6f9f', 0.14], ['#1d5b8c', 0.5], ['#2c6d97', 0.86], ['#eef5f7', 1]].forEach(([a, b]) => g.addColorStop(b, a)); c.fillStyle = g; c.fillRect(0, 0, w, h);
+    const blob = (x, y, r, col) => { for (const ox of [-w, 0, w]) { c.fillStyle = col; c.beginPath(); for (let i = 0; i <= 18; i++) { const a = i / 18 * TAU, k = r * (0.65 + 0.5 * _rnd(x * 3.7 + (i % 18) * 5.1)); c[i ? 'lineTo' : 'moveTo'](x + ox + Math.cos(a) * k * 1.5, y + Math.sin(a) * k); } c.fill(); } };
+    for (let i = 0; i < 17; i++) { const x = R() * w, y = 46 + R() * 160, r = 10 + R() * 30; blob(x, y, r, '#4d7a45'); blob(x + 4, y + 2, r * 0.6, '#8b7a48'); }
+    c.globalAlpha = 0.5; for (let i = 0; i < 46; i++) { const x = R() * w, y = R() * h; c.fillStyle = '#fff'; for (const ox of [-w, 0, w]) { c.beginPath(); c.ellipse(x + ox, y, 14 + R() * 46, 2 + R() * 5, (R() - 0.5) * 0.3, 0, TAU); c.fill(); } } c.globalAlpha = 1;
+  }));
+  X.glow = mkTex(canvasOf(128, 128, (c, w) => { const g = c.createRadialGradient(64, 64, 2, 64, 64, 64); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(0.18, 'rgba(255,255,255,0.55)'); g.addColorStop(0.5, 'rgba(255,255,255,0.14)'); g.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = g; c.fillRect(0, 0, w, w); }));
+  RMV.bCv = canvasOf(1024, 280, () => { }); X.board = mkTex(RMV.bCv);
+  RMV.arcS = [0, 1, 2, 3].map(i => { const cv = canvasOf(128, 128, () => { }), mc = canvasOf(256, 64, () => { }); return { cv, tex: mkTex(cv), mc, mt: mkTex(mc), sig: '' }; });
+}
+function rmTexUp(tex, cv) { const gl = GLX.gl; gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, cv); if ((cv.width & (cv.width - 1)) === 0 && (cv.height & (cv.height - 1)) === 0) gl.generateMipmap(gl.TEXTURE_2D); _boundTex = null; }
+
+/* duvardaki ODA KURALLARI ekranı */
+function rmRules() {
+  const o = id => { const s = $(id), p = s && s.options[s.selectedIndex]; return p ? p.textContent : ''; };
+  if (RM.sp) { const m = modeOf($('spMode').value), solo = m === 'tr'; return { t: 'TEK OYUNCULU', r: [['MOD', MODE_NAMES[m]], ['HARİTA', m === 'pk' ? '5 PARKUR' : mapLabel(+$('spMap').value)], solo ? null : [$('spSizeL').textContent, m === 'w2' ? '2v2' : o('spSize')], solo ? null : ['BOT ZORLUĞU', o('spDiff')], m === 'bomb' ? ['RAUNT', $('spRounds').value] : null].filter(Boolean), p: [RM.me ? { n: RM.me.name, a: 1 } : null].filter(Boolean) }; }
+  const L = NET.lobby; if (!L) return { t: '', r: [], p: [] }; const c = L.cfg, m = modeOf(c.mode), tn = TN_KINDS[c.tn];
+  return { t: 'ODA KODU  ' + (L.code || NET.code || ''), r: [['MOD', tn ? 'TURNUVA' : c.rk && m === 'bomb' ? 'DERECELİ' : MODE_NAMES[m]], ['HARİTA', m === 'pk' ? '5 PARKUR' : mapLabel(c.map === undefined ? 0 : c.map)], ['TAKIM BOYUTU', m === 'dm' || m === 'pk' ? c.teamSize * 2 + ' kişi' : c.teamSize + 'v' + c.teamSize], ['BOT ZORLUĞU', c.diff], ['BOT DOLDURMA', c.fill ? 'AÇIK' : 'KAPALI'], ['TAKIM ATEŞİ', c.ff !== false ? 'AÇIK' : 'KAPALI']],
+    p: L.players.map(q => ({ n: nmT(q), a: q.id === hostId(), m: q.team })) };
+}
+function rmBoard() {
+  const now = performance.now(); if (now - RMV.bT < 250) return; RMV.bT = now;
+  const d = rmRules(), sig = JSON.stringify(d) + LANG; if (sig === RMV.bSig) return; RMV.bSig = sig;
+  const cv = RMV.bCv, c = cv.getContext('2d'), w = cv.width, h = cv.height, T = (s, x, y, z, col, al) => { c.font = 'bold ' + z + 'px ' + FONT; c.textAlign = al || 'left'; c.textBaseline = 'middle'; c.fillStyle = col; c.fillText(tl(String(s)).toLocaleUpperCase(LANG === 'en' ? 'en' : 'tr-TR'), x, y); };
+  c.fillStyle = '#071019'; c.fillRect(0, 0, w, h); c.fillStyle = 'rgba(30,227,207,0.10)'; for (let y = 0; y < h; y += 6) c.fillRect(0, y, w, 1);
+  c.fillStyle = 'rgba(30,227,207,0.16)'; c.fillRect(0, 0, w, 50); T('ODA KURALLARI', 22, 27, 28, '#1ee3cf'); T(d.t, w - 22, 27, 24, '#f5c451', 'right');
+  const r = d.r; r.forEach((q, i) => { const x = 22 + Math.floor(i / 3) * 330, y = 88 + (i % 3) * 64; T(q[0], x, y - 12, 15, '#7f93a6'); T(q[1], x, y + 13, 25, '#eef4f8'); });
+  c.fillStyle = 'rgba(255,255,255,0.12)'; c.fillRect(686, 66, 2, h - 84); T('OYUNCULAR', 706, 76, 15, '#7f93a6');
+  d.p.slice(0, 10).forEach((q, i) => { const x = 706 + Math.floor(i / 5) * 160, y = 106 + (i % 5) * 34; c.font = 'bold 20px ' + FONT; c.textAlign = 'left'; c.fillStyle = q.a ? '#f5c451' : '#dfe8ef'; let n = q.n; while (n.length > 3 && c.measureText(n).width > (q.a ? 118 : 146)) n = n.slice(0, -1); c.fillText((q.a ? '★ ' : '') + n, x, y); });
+  rmTexUp(RMV.tex.board, cv);
+}
+/* makinelerin ekranları: oyunun adı, küçük resim, rekor */
+function rmArcScreens() {
+  ARC_G.forEach((g, i) => {
+    const s = RMV.arcS[i], b = RM.best[i], mb = arcBest(i), sig = LANG + (b ? b.n + b.s : '') + mb; if (s.sig === sig) return; s.sig = sig;
+    const c = s.cv.getContext('2d'); c.fillStyle = '#05070c'; c.fillRect(0, 0, 128, 128); c.save(); c.beginPath(); c.rect(0, 24, 128, 72); c.clip(); g.art(c); c.restore();
+    c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = 'bold 11px ' + FONT; c.fillStyle = '#f5c451'; c.fillText(b ? '★ ' + b.n.slice(0, 10) + ' ' + b.s : mb ? tl('REKORUN') + ' ' + mb : tl('[KULLAN] OYNA'), 64, 112, 122);
+    rmTexUp(s.tex, s.cv);
+    const q = s.mc.getContext('2d'), gr = q.createLinearGradient(0, 0, 0, 64); gr.addColorStop(0, g.c); gr.addColorStop(1, '#0a0e15'); q.fillStyle = gr; q.fillRect(0, 0, 256, 64); q.textAlign = 'center'; q.textBaseline = 'middle'; q.font = 'bold 40px ' + FONT; q.lineWidth = 8; q.strokeStyle = 'rgba(5,7,12,0.85)'; q.strokeText(tl(g.n), 128, 35, 240); q.fillStyle = '#fff'; q.fillText(tl(g.n), 128, 35, 240); rmTexUp(s.mt, s.mc);
+  });
+}
+
+/* ---------- kamera ---------- */
+function rmCamera(dt) {
+  const me = RM.me, ph = rmPh(), fly = ph === 'drift' || ph === 'load', yaw = LOOK.yaw, pitch = LOOK.pitch, lift = me.jz || 0;
+  let ex = me.x, ey = EYE + lift, ez = me.y; RMV.third = RM.cam === 1 && !fly;
+  if (RMV.third) {
+    const D = 165, cp = Math.cos(pitch), ux = -Math.cos(yaw) * cp, uz = -Math.sin(yaw) * cp; let k = 0;
+    for (let i = 1; i <= 16; i++) { const q = i / 16, x = ex + ux * D * q, y = ez + uz * D * q; if (!rmRectIn(x, y, 9) || RM_BOX.some((b, j) => j > 0 && j < 5 && x > b[0] - 6 && x < b[2] + 6 && y > b[1] - 6 && y < b[3] + 6) || RM_CIR.some((c, j) => (j === 1 || j === 2) && Math.hypot(x - c[0], y - c[1]) < c[2] + 14)) break; k = q; }
+    RMV.camK = k < RMV.camK ? k : lerp(RMV.camK, k, Math.min(1, dt * 6)); const d = D * RMV.camK;
+    ex += ux * d; ez += uz * d; ey = clamp(ey - Math.sin(pitch) * d + 20 * RMV.camK, 14, (rmInCaps(ex, ez) ? RMG.ch : RMG.H) - 10);
+  }
+  const s = fly && rmT() < 3 ? (3 - rmT()) / 3 : ph === 'close' ? 0.25 : 0; // kalkış sarsıntısı
+  if (s) { ey += (Math.random() - 0.5) * 3.2 * s; ez += (Math.random() - 0.5) * 2.4 * s; }
+  return [ex, ey, ez, yaw + (s ? (Math.random() - 0.5) * 0.006 * s : 0), pitch];
+}
+
+/* ---------- uzay ---------- */
+/* sürüklenme süresine göre: istasyonun uzaklığı, uzayın dönüşü */
+function rmSpace() { const ph = rmPh(), t = ph === 'drift' ? rmT() : ph === 'load' ? RM_T.drift + rmT() : 0, u = Math.max(0, t - 0.4); return { t: u, off: 46 * u + 38 * u * u, rot: -0.045 * u * u / (u + 2) }; }
+function rmDrawSpace(cam) {
+  const sp = rmSpace(), cx = (RMG.cx0 + RMG.cx1) / 2, cz = (RMG.cy0 + RMG.cy1) / 2, ca = Math.cos(sp.rot), sa = Math.sin(sp.rot), R = rotMat(sp.rot, 0, 0, new Array(9)), O = COL.white;
+  const at = (x, y, z) => { const dx = x - cx, dz = z - cz; return [cx + ca * dx - sa * dz, y, cz + sa * dx + ca * dz]; };
+  GLX.ad = [0.14, 1.3, 0]; GLX.lc = [1, 0.97, 0.9]; { const l = [-0.9, 0.4, -0.12], q = [ca * l[0] - sa * l[2], l[1], sa * l[0] + ca * l[2]], n = Math.hypot(...q); GLX.light[0] = q[0] / n; GLX.light[1] = q[1] / n; GLX.light[2] = q[2] / n; }
+  QR('rsStars', cam[0], cam[1], cam[2], R, 12000, 12000, 12000, O, { lit: 0, sky: true });
+  const X = RMV.tex, bill = (x, y, z, s, col) => { const a = Math.atan2(cam[2] - z, cam[0] - x), h = Math.hypot(cam[0] - x, cam[2] - z); Q('rmQ', x, y, z, a, Math.atan2(cam[1] - y, h), s, s, s, col, { tex: X.glow, add: true, lit: 0, sky: true }); };
+  // bulutsu + güneş
+  for (const [x, y, z, s, c] of [[-4000, 2500, 9500, 9000, [0.35, 0.1, 0.5, 0.34]], [3000, 800, 10500, 8000, [0.08, 0.3, 0.55, 0.32]], [9500, 3200, -2500, 8500, [0.45, 0.14, 0.3, 0.26]], [-8500, 3800, 3200, 3000, [1, 0.9, 0.66, 0.95]], [-8500, 3800, 3200, 900, [1, 1, 1, 1]]]) { const p = at(x, y, z); bill(p[0], p[1], p[2], s, c); }
+  // gezegen + atmosfer, küçük ay
+  { const p = at(5200 - sp.off * 0.12, -900, 8200), r = 5400; QR('rsPlanet', p[0], p[1], p[2], rotMat(sp.rot + RMV.t * 0.006, 0.25, 0, new Array(9)), r, r, r, O, { tex: X.planet }); bill(p[0], p[1], p[2], r * 2.05, [0.2, 0.5, 1, 0.3]);
+    const m = at(9000, 1500, -1800); QR('rsRock1', m[0], m[1], m[2], R, 1500, 1600, 1500, [1.2, 1.2, 1.25, 1]); }
+  // göktaşları: yavaşça yanımızdan geçer
+  for (let i = 0; i < 22; i++) {
+    const a = _rnd(i * 3.3), b = _rnd(i * 5.7 + 2), c = _rnd(i * 9.1 + 4), L = 9000, x = cx + 5200 - ((a * L + RMV.t * (18 + 20 * b) + sp.off * 0.55) % L), side = i & 1 ? 1 : -1, z = cz + side * (620 + b * 2600), y = (c - 0.45) * 1500, s = 50 + Math.pow(_rnd(i + 0.5), 3) * 420, p = at(x, y, z), q = RMV.t * (0.05 + c * 0.16);
+    QR('rsRock' + i % 3, p[0], p[1], p[2], rotMat(q + i, q * 0.7, q * 0.4, _R), s, s, s, O);
+  }
+  // toz: hız duygusu (yalnızca sürüklenirken)
+  if (sp.t > 0) { const v = Math.min(1500, 46 + 76 * sp.t), far = 3400, d = Math.min(46 * sp.t + 38 * sp.t * sp.t, 1e6); for (let i = 0; i < 70; i++) { const a = _rnd(i * 2.7 + 1), b = _rnd(i * 6.1 + 3), c = _rnd(i * 8.3 + 7), x = cx + far / 2 - ((a * far + d * 1.4) % far), s = i & 1 ? 1 : -1, p = at(x, (c - 0.35) * 620, cz + s * (190 + b * 620)); QR('box', p[0], p[1], p[2], R, 3 + v * 0.03, 1.6, 1.6, [0.7, 0.82, 1, 0.5 * Math.min(1, sp.t)], { add: true, lit: 0 }); } }
+  // uzaklaşan istasyon
+  if (sp.t > 0 && sp.off < 14000) { const p = at(-sp.off, sp.off * 0.02, 0); QR('rsHull', p[0], p[1], p[2], R, 1, 1, 1, O); QR('rsHullE', p[0], p[1], p[2], R, 1, 1, 1, O, { lit: 0 }); if (Math.sin(RMV.t * 5) > 0) { const b = at(540 - sp.off, RMG.H + 515, 380); bill(b[0], b[1], b[2], 260, [1, 0.2, 0.25, 0.8]); } }
+}
+
+/* ---------- iç mekân ---------- */
+function rmDrawInside(cam, dt) {
+  const t = RMV.t, X = RMV.tex, M = RMG, W1 = COL.white, ph = rmPh(), fly = ph === 'drift' || ph === 'load';
+  GLX.ad = [0.8, 0.5, 0]; GLX.lc = [1, 1, 1]; { const n = Math.hypot(0.35, 0.86, 0.36); GLX.light[0] = 0.35 / n; GLX.light[1] = 0.86 / n; GLX.light[2] = 0.36 / n; }
+  const st = (m, tex, lit) => QR(m, 0, 0, 0, RM_I3, 1, 1, 1, W1, tex ? { tex } : lit === 0 ? { lit: 0 } : null);
+  if (!fly) { st('rmWalls', X.wall); st('rmFloor', X.floor); st('rmProps'); st('rmEm', null, 0); }
+  st('rcHallW', X.wall); st('rcHallF', X.floor);
+  st('rcWalls', X.wall); st('rcFloor', X.floor); st('rcProps'); st('rcEm', null, 0);
+  // kapı kanatları
+  { const o = easeIO(RM.door) * 74, cy = (M.dy0 + M.dy1) / 2, x = M.cx0 - 16, I2 = rotMat(Math.PI, 0, 0, new Array(9)); QR('rcDoor', x, 0, cy + o, RM_I3, 1, 1, 1, W1); QR('rcDoor', x, 0, cy - o, I2, 1, 1, 1, W1); }
+  const gls = (a, x, h, z, w, hh) => Q('rmQ', x, h, z, a, 0, 1, hh, w, [0.5, 0.8, 1, 0.05], { add: true, lit: 0 });
+  gls(Math.PI, M.cx1 - 1, 105, 380, 260, 94); for (const y of [M.cy0 + 1, M.cy1 - 1]) gls(Math.PI / 2, 1370, 105, y, 240, 86);
+  if (!fly) {
+    for (const w of RM_WIN_S) gls(-Math.PI / 2, (w[0] + w[1]) / 2, 120, M.D - 1, w[1] - w[0], 116);
+    QR('rmQ', 560, 150, 11, rotMat(Math.PI / 2, 0, 0, new Array(9)), 1, 131, 480, W1, { tex: X.board, lit: 0 });
+    Q('rmQ', 560, 60, 45, Math.PI / 2, 0.5, 1, 32, 96, [0.5, 1, 0.95, 0.9], { tex: X.board, lit: 0 });
+    for (let i = 0; i < 4; i++) { const fl = 0.92 + 0.08 * Math.sin(t * 9 + i * 2); Q('rmQ', 58, 95, 132 + i * 140, 0, 0.14, 1, 56, 56, [fl, fl, fl, 1], { tex: RMV.arcS[i].tex, lit: 0 }); const mg = 0.85 + 0.15 * Math.sin(t * 3 + i); Q('rmQ', 67, 139, 132 + i * 140, 0, 0, 1, 18, 56, [mg, mg, mg, 1], { tex: RMV.arcS[i].mt, lit: 0 }); }
+    // holo masa: dönen gezegen + halkalar
+    Q('cone', 560, 84, 392, 0, Math.PI, 104, 88, 104, [0.1, 0.9, 0.85, 0.07], { add: true, lit: 0 }); QR('rsPlanet', 560, 92 + Math.sin(t * 1.2) * 2, 392, rotMat(t * 0.5, 0.2, 0, new Array(9)), 50, 50, 50, [0.4, 1, 0.95, 0.55], { tex: X.planet, add: true, lit: 0 });
+    for (let i = 0; i < 2; i++) Q('ring', 560, 92, 392, t * (0.8 - i * 1.7), 0.35 - i * 0.9, 76 + i * 14, 1, 76 + i * 14, [0.3, 1, 0.9, 0.7], { add: true, lit: 0 });
+    // kapsül kapısının üstündeki lamba: kapalı kırmızı, açık yeşil
+    const op = ph === 'board', k = op ? 0.6 + 0.4 * Math.sin(t * 8) : 0.7; Q('box', M.W - 14, M.dh + 34, 380, 0, 0, 8, 12, 90, op ? [0.2, k, 0.35, 1] : [k, 0.14, 0.18, 1], { lit: 0 });
+    if (op) for (let i = 0; i < 5; i++) { const q = ((t * 1.6 - i * 0.2) % 1 + 1) % 1; Q('box', 760 + i * 70, 1.4, 380, 0, 0, 30, 0.8, 40, [1, 0.8, 0.3, 0.55 * q], { add: true, lit: 0 }); }
+  } else { // kapalı kapının arkası uzay: motor parıltısı
+    const f = 0.7 + 0.3 * Math.sin(t * 31); Q('sphere', M.cx0 - 60, 70, 380, 0, 0, 60, 60 * f, 90, [0.3, 0.7, 1, 0.4], { add: true, lit: 0 });
+  }
+  // oyuncular
+  const me = RM.me, all = Object.values(RM.P).filter(p => p.got); if (RMV.third) all.push(me);
+  for (const p of all) {
+    if (p !== me && Math.hypot(p.x - cam[0], p.y - cam[2]) < 14) continue;
+    drawCharacter(p, 'ally', 1, false, t);
+    if (!p.jz) Q('disc', p.x, 0.9, p.y, 0, 0, 34, 1, 34, [0, 0, 0, 0.3], { lit: 0 });
+  }
+}
+function rmRender(dt) {
+  if (!GLX.ok || !RM.me) return;
+  rmBuild(); RMV.t += dt; rmBoard(); rmArcScreens();
+  const cam = rmCamera(dt), asp = W / H, nt = TOD.night, ad = GLX.ad, lc = GLX.lc; TOD.night = false; GLX.hl[3] = 0;
+  GLX.fog[0] = 1e5; GLX.fog[1] = 2e5; GLX.fogCol[0] = 0.01; GLX.fogCol[1] = 0.015; GLX.fogCol[2] = 0.03;
+  try {
+    glBeginFrame([0.008, 0.012, 0.028]); glSetCamera(cam[0], cam[1], cam[2], cam[3], cam[4], camFovY(asp, false), asp);
+    rmDrawSpace(cam); glFlush(); GLX.oq.length = 0; GLX.tq.length = 0; GLX.pn = 0;
+    rmDrawInside(cam, dt); glFlush();
+  } finally { TOD.night = nt; GLX.ad = ad; GLX.lc = lc; }
+}
+
+/* ---------- HUD ---------- */
+/* worldToScreen'in iki katlı harita kaydırması olmayan hâli */
+function rmW2S(x, h, y) { const m = GLX.vp, w = m[3] * x + m[7] * h + m[11] * y + m[15]; if (w <= 1) return null; return [((m[0] * x + m[4] * h + m[8] * y + m[12]) / w * 0.5 + 0.5) * W, (1 - ((m[1] * x + m[5] * h + m[9] * y + m[13]) / w * 0.5 + 0.5)) * H, w]; }
+function rmHud(dt) {
+  if (ctx.reset) ctx.reset(); ctx.setTransform(HUD_DPR, 0, 0, HUD_DPR, 0, 0); ctx.clearRect(0, 0, W, H);
+  if (!RM.me) return;
+  const k = hudScale(), W0 = W, H0 = H; if (k !== 1) { HUD_K = k; W = W0 / k; H = H0 / k; ctx.setTransform(HUD_DPR * k, 0, 0, HUD_DPR * k, 0, 0); }
+  try { rmHudIn(dt); } finally { W = W0; H = H0; HUD_K = 1; }
+}
+function rmTalk(id) { const me = id === G.myId; if (me) return VC.talking; const v = ((NET.mode === 'host' ? NET.vs : NET.lobby && NET.lobby.vs) || {})[id]; return !!(v && v.vt && !sfVoiceOff(id)); }
+function rmTag(p, name) {
+  const s = rmW2S(p.x, P_TOP + 16 + (p.jz || 0), p.y); if (!s) return;
+  const x = s[0], y = s[1], d = s[2], z = Math.round(clamp(15 - d / 110, 9, 14)), ad = rmIsAdmin(p.id), tk = rmTalk(p.id);
+  ctx.font = 'bold ' + z + 'px ' + FONT; const w = ctx.measureText(name).width + (tk ? z + 8 : 0) + 14;
+  panel(x - w / 2, y - z * 0.8, w, z * 1.6, 0.66); if (tk) { ctx.fillStyle = '#3ef17a'; ctx.fillRect(x - w / 2, y + z * 0.8 - 2, w, 2); }
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = ad ? PAL.gold : p.rb ? PAL.dim : PAL.white; ctx.fillText((tk ? '🎤 ' : '') + name, x, y);
+  if (ad) txt(RM.sp ? '★ SEN' : '★ ODA ADMİNİ', x, y - z * 1.5, Math.max(8, z - 4), PAL.gold, 'center');
+  if (p._emo) txt(EMOTES[p._emo.e].e, x, y - z * (ad ? 3 : 2), 20, PAL.white, 'center');
+}
+function rmHudIn(dt) {
+  const ph = rmPh(), t = rmT(), me = RM.me, dim = !rmWalk(), top = IS_TOUCH ? 8 : 12;
+  for (const id in RM.P) { const p = RM.P[id]; if (p.got) rmTag(p, (p.ct ? '[' + p.ct + '] ' : '') + p.name); }
+  if (RMV.third && me._emo) { const s = rmW2S(me.x, P_TOP + 18 + (me.jz || 0), me.y); if (s) txt(EMOTES[me._emo.e].e, s[0], s[1], 24, PAL.white, 'center'); }
+  if (dim && UI.screen !== 'scr-select') { ctx.fillStyle = 'rgba(8,13,20,0.5)'; ctx.fillRect(0, 0, W, H); }
+  if (dim) return;
+  // üstte: oda kodu / evre
+  const cx = W / 2; let a = '', b = '', col = PAL.white;
+  if (ph === 'board') { a = rmInCaps(me.x, me.y) ? 'DİĞERLERİ BEKLENİYOR' : 'KAPSÜLE GİR!'; b = tl('Kapsülde') + ' ' + RM.n[0] + ' / ' + RM.n[1] + ' · ' + tl('kapı kapanıyor:') + ' ' + Math.max(0, Math.ceil(RM_T.board - t)); col = PAL.gold; }
+  else if (ph === 'close') { a = 'KAPI KAPANIYOR'; b = 'Tutunun, kalkıyoruz'; col = PAL.red; }
+  else if (ph === 'drift') { a = 'UZAYDA SÜRÜKLENİYORSUNUZ'; b = RM.pend && RM.sp && !IS_TOUCH ? '[BOŞLUK] ATLA' : RM.pend && RM.sp ? 'Atlamak için ZIPLA düğmesine dokun' : 'Savaş alanına yaklaşılıyor…'; col = PAL.teal; }
+  else if (RM.sp) { a = 'TEK OYUNCULU ODA'; b = 'Kuralları terminalden ayarla, hazır olunca başlat'; }
+  else { const L = NET.lobby || { players: [] }; a = tl('ODA KODU') + ': ' + (L.code || NET.code || ''); const h = L.players.find(q => q.id === hostId()); b = L.players.length + ' ' + tl('oyuncu') + ' · ' + tl('Oda admini') + ': ' + (h ? h.name : '') + (L.pub ? ' · 🌐' : ''); }
+  ctx.font = 'bold 17px ' + FONT; const wa = ctx.measureText(tl(a)).width; ctx.font = 'normal 12px ' + FONT; const w = Math.max(wa, ctx.measureText(tl(b)).width) + 36;
+  panel(cx - w / 2, top, w, 46, 0.78); ctx.fillStyle = col; ctx.fillRect(cx - w / 2, top, w, 2); txt(a, cx, top + 17, 17, col, 'center'); txt(b, cx, top + 35, 12, PAL.dim, 'center', 'normal');
+  if (NET.lobby && NET.lobby.pub && ph === 'idle') { const e = $('lbPub').textContent; if (e) txt(e, cx, top + 60, 12, PAL.teal, 'center', 'normal'); }
+  drawCenterMsgs(dt);
+  // kapsül yön oku
+  if (ph === 'board' && !rmInCaps(me.x, me.y)) { const s = rmW2S(RMG.W, 120, 380); if (s) { txt('▼', s[0], s[1] - 26 + Math.sin(RMV.t * 6) * 5, 24, PAL.gold, 'center'); txt('KAPSÜL', s[0], s[1] - 48, 13, PAL.gold, 'center'); } }
+  // ilk girişte: başlatılan yer (terminal) işaretlenir
+  if (ph === 'idle' && rmHostSide() && !RM.seen && Math.hypot(me.x - 560, me.y - 60) > 120) { const s = rmW2S(560, 78, 46); if (s) { txt('▼', s[0], s[1] - 14 + Math.sin(RMV.t * 5) * 4, 20, PAL.teal, 'center'); txt('KURALLAR VE BAŞLAT', s[0], s[1] - 34, 12, PAL.teal, 'center'); } }
+  // etkileşim ipucu
+  const u = rmNear(); RM.near = u;
+  if (u) {
+    const s = u.k === 'term' ? (rmHostSide() ? '[F] ODA KURALLARI' : '[F] ODA KURALLARINI GÖR') : u.k === 'arc' ? '[F] ' + tl(ARC_G[u.i].n) : '[F] ' + (RM.P[u.id] ? RM.P[u.id].name : '');
+    ctx.font = 'bold 15px ' + FONT; const q = ctx.measureText(kbHintFix(tl(s))).width + 34, y = H * (IS_TOUCH ? 0.6 : 0.68); panel(cx - q / 2, y, q, 34, 0.86); ctx.fillStyle = PAL.teal; ctx.fillRect(cx - q / 2, y, 3, 34); txt(s, cx, y + 17, 15, PAL.white, 'center');
+  }
+  // sohbetin son satırları
+  if (!RM.sp) { const L = (NET.lchat || []).slice(-5), y0 = H - (IS_TOUCH ? 190 : 96) - L.length * 17; L.forEach((m, i) => { ctx.font = 'normal 12px ' + FONT; const n = m.n + ': ', s = sfShow(m.m); const nw = ctx.measureText(n).width, ww = nw + ctx.measureText(s).width; panel(12, y0 + i * 17 - 8, Math.min(ww, 420) + 12, 17, 0.45); ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillStyle = PAL.teal; ctx.fillText(n, 18, y0 + i * 17, 420); ctx.fillStyle = PAL.white; ctx.fillText(s, 18 + nw, y0 + i * 17, Math.max(40, 420 - nw)); }); }
+  if (!IS_TOUCH || padOn()) {
+    const h = padOn() ? tl('SOL ÇUBUK') + ': ' + tl('YÜRÜ') + ' · ↓: ' + tl('KULLAN') + ' · ✕: ' + tl('ZIPLA') + ' · △: ' + tl('KAMERA') + ' · □: EMOTE · OPTIONS: ' + tl('ODA KURALLARI')
+      : 'WASD: ' + tl('YÜRÜ') + ' · [' + kbLabel('use') + '] ' + tl('KULLAN') + ' · [ESC] ' + tl('ODA KURALLARI') + ' · [' + kbLabel('cam') + '] ' + tl('KAMERA') + ' · [1–6] EMOTE' + (RM.sp ? '' : ' · [' + kbLabel('voice') + '] ' + tl('BAS-KONUŞ') + ' · [' + kbLabel('chat') + '] ' + tl('SOHBET'));
+    ctx.font = 'normal 12px ' + FONT; const q = ctx.measureText(h).width + 24; panel(cx - q / 2, H - 34, q, 24, 0.6); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = PAL.dim; ctx.fillText(h, cx, H - 22);
+    if (!isLocked() && !padOn() && !G.freeMouse) txt('Bakmak için ekrana tıkla', cx, H - 50, 12, PAL.gold, 'center', 'normal');
+  }
+  if (VC.talking) txt('🎤 KONUŞUYORSUN', 18, H - 22, 13, '#3ef17a');
+}
+/* ana döngü (08_ui frame): oda açıkken menü arka planının yerine */
+function rmFrame(dt) {
+  rmSyncRoster(); rmMove(dt); rmRender(dt); rmHud(dt); if (ARC.on) arcFrame(dt); rmHum();
+}
+/* kapsül uğultusu */
+function rmHum() {
+  const c = AU.ctx, on = (rmPh() === 'drift' || rmPh() === 'close') && RM.on && AU.enabled; if (!c) return;
+  if (on && !RMV.hum) { try { const s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(); s.buffer = AU.noiseBuf; s.loop = true; f.type = 'lowpass'; f.frequency.value = 130; g.gain.value = 0.0001; s.connect(f); f.connect(g); g.connect(AU.bus('f')); s.start(); g.gain.setTargetAtTime(0.5, c.currentTime, 0.6); g.gain.setTargetAtTime(0.16, c.currentTime + 3, 1.2); RMV.hum = { s, g }; } catch (e) { } }
+  else if (!on && RMV.hum) { const h = RMV.hum; RMV.hum = null; try { h.g.gain.setTargetAtTime(0.0001, c.currentTime, 0.2); h.s.stop(c.currentTime + 1); } catch (e) { } }
+}
+
+/* =====================================================================
    08 · ARAYÜZ: menüler, lobi, ajan seçimi, mağaza, duraklatma, maç sonu,
         girdi (klavye/fare) ve ana döngü
    ===================================================================== */
@@ -20424,6 +21056,7 @@ function uiShow(id) {
   for (const el of document.querySelectorAll('.screen')) el.classList.add('hidden');
   if (id) $(id).classList.remove('hidden');
   UI.screen = id || 'game';
+  rmScreen(id); // 3B lobi odası: lobi / tek oyunculu ekranı odada açılır (08w)
   if (id === 'scr-menu' && typeof progMenu === 'function') progMenu(); // seviye düğmesi + koleksiyon başarımları (08m)
   if (id === 'scr-menu' && typeof rjMenu === 'function') rjMenu(); // MAÇA GERİ DÖN bandı (08o)
   if (id === 'scr-menu' && typeof tuMenu === 'function') tuMenu(); // ilk kez giren: eğitim önerisi (08s)
@@ -20550,6 +21183,7 @@ function uiInit() {
   prefInit(); // görüntü ve ses ayarları (08g)
   rulesInit(); // maç kuralları: oylama kutusu, menü düğmeleri (08h)
   kcInit(); // KILLCAM ayarı (07k)
+  rmInit(); // 3B lobi odası + arcade (08w, 08x)
   tnUiInit(); tkUiInit(); // turnuva ağaç ekranı (08u) · takas penceresi (08v)
   specInit(); // izleyici: katılma düğmesi, lobi, maç sonu LOBİYE DÖN (08j)
   trInit(); // atış poligonu menüsü (08k)
@@ -20636,6 +21270,7 @@ function uiInit() {
     $('btnSpGo').textContent = pk ? 'PARKURA BAŞLA' : dm || am === 'td' ? 'MAÇA BAŞLA' : 'AJAN SEÇİMİ';
     const i = +$('spMap').value;
     $('spMapNote').textContent = pk ? 'Elinde yalnızca kılıç var: rakipleri it, barikatları kır, boşluklardan atla. Düşersen son kontrol noktasından devam edersin.' : i >= 0 ? MAPS[i].desc : 'Her maçta ' + MAPS.length + ' haritadan biri rastgele seçilir.';
+    rmBtns(); // 3B oda (08w)
   };
   try { const md = localStorage.getItem('spk_mode'); if (MODE_IDS.includes(md)) $('spMode').value = md; } catch (e) { }
   $('spMode').onchange = () => { try { localStorage.setItem('spk_mode', $('spMode').value); } catch (e) { } spNote(); };
@@ -20648,11 +21283,12 @@ function uiInit() {
   };
   for (const b of document.querySelectorAll('[data-back]')) b.onclick = () => { if (NET.mode !== 'off') netShutdown(); uiShow(b.dataset.back || 'scr-menu'); };
   $('btnSpGo').onclick = () => {
+    if (rmStartBtn()) return; // kalkış sürüyor: iptal (08w)
     NET.mode = 'off'; G.myId = 'h';
     const cfg = { teamSize: +$('spSize').value, fill: true, diff: $('spDiff').value, map: +$('spMap').value, mode: modeOf($('spMode').value), ban: $('spBan').value === '1', rounds: +$('spRounds').value || 20 };
     if (cfg.mode === 'fr') cfg.fill = false; // serbest: tek başına dolaş (NPC'leri spawn menüsünden çıkar)
     const team = $('spSide').value === 'atk' ? 0 : 1;
-    selStart([{ id: 'h', name: playerName(), team, cos: SHOP.cos() }], cfg);
+    rmStart([{ id: 'h', name: playerName(), team, cos: SHOP.cos() }], cfg); // 3B odada önce kapsül (03o)
   };
   $('btnConnect').onclick = () => {
     const code = $('inCode').value.trim().toUpperCase();
@@ -20667,9 +21303,10 @@ function uiInit() {
   $('btnLobbyStart').onclick = () => {
     if (NET.mode !== 'host') return;
     const L = NET.lobby;
+    if (rmStartBtn()) return; // kalkış sürüyor: iptal (08w)
     if (L.cfg.tn) { tnStart(); return; } // TURNUVA (03n)
     if (!L.cfg.fill && L.cfg.mode !== 'fr' && L.cfg.mode !== 'dm' && (!L.players.some(p => p.team === 0) || !L.players.some(p => p.team === 1))) uiToast('Bir takım boş — o takıma bot eklenecek.');
-    selStart(L.players.filter(p => !p.bot), L.cfg);
+    rmStart(L.players.filter(p => !p.bot), L.cfg); // 3B odada önce kapsül (03o)
   };
   $('btnLobbyLeave').onclick = () => { netShutdown(); uiShow('scr-play'); };
   for (const id of ['lbSize', 'lbFill', 'lbDiff', 'lbMap', 'lbMode', 'lbBan', 'lbRounds', 'lbTn']) $(id).onchange = () => {
@@ -20701,6 +21338,7 @@ function uiInit() {
   window.addEventListener('blur', () => { if (!VC.open) VC.setTalk(false); for (const k in KEYS) KEYS[k] = false; MOUSE.down = false; MOUSE.right = false; UI.board = false; });
   document.addEventListener('mousemove', e => {
     if (!isLocked()) { MOUSE.x = e.clientX; MOUSE.y = e.clientY; MOUSE.inside = true; }
+    if (!G.running && RM.on) { rmMouseMove(e); return; } // 3B lobi odası (08w)
     if (!G.running || !S || IS_TOUCH || UI.overlay || CINE.on) return;
     if (!isLocked() && !G.freeMouse) return;
     // bazı sistemlerde kilit açılıp kapanırken dev sıçramalar gelir: kırp
@@ -20712,6 +21350,7 @@ function uiInit() {
   document.addEventListener('mouseout', e => { if (!e.relatedTarget) MOUSE.inside = false; });
   glcv.addEventListener('mousedown', e => {
     AU.resume();
+    if (!G.running && RM.on) { rmMouseDown(e); return; } // 3B lobi odası (08w)
     if (!G.running || !S || IS_TOUCH) return;
     if (CINE.on && e.button === 0) { cineStop(true); if (!isLocked()) lockPointer(true); return; } // tıklama sinematiği atlar
     if (KC.on) { kcSkip(); if (!isLocked()) lockPointer(true); return; } // tıklama killcam'i atlar (07k)
@@ -20809,6 +21448,7 @@ function uiRenderLobby() {
   specLobbyRender(); // izleyiciler (08j)
   rkLobbyUi(L, host); // DERECELİ anahtarı, etiket, rozetler (08n)
   tnLobbyCfg(L, host); tnLobbyUi(); // TURNUVA: ayar satırı · sürerken ağaç ekranı (08u)
+  rmBtns(); // 3B oda: OYUNU BAŞLAT / KALKIŞI İPTAL ET (08w)
 }
 /* açık sunucu durumu: oyuncu sayısı + otomatik başlama geri sayımı */
 function uiLobbyPub() {
@@ -20979,6 +21619,7 @@ function uiStartGame() {
   document.body.classList.toggle('pk', !!(S && S.cfg && S.cfg.mode === 'pk'));
   kcReset(); specStart(); // killcam tamponu sıfırlanır (07k) · izleyici kamerası (08j)
   rrStart(); // maç tekrarı kaydı (07r)
+  rmLaunched(); // YÜKLENİYOR perdesi kalkar (08w)
   progStart(); // maç istatistikleri / canlı başarımlar sıfırlanır (08m)
   rjStarted(); // yeniden katılma: bekleme ekranı kapanır, başka maçsa eski kayıt silinir (06f)
   rkStart(); // dereceli: bekleyen maç profile yazılır (06e)
@@ -21138,6 +21779,7 @@ function onKeyDown(e) {
   if (K('board')) { e.preventDefault(); UI.board = true; }
   // bas-konuş (lobide de çalışır)
   if (K('voice')) { if (!e.repeat) VC.keyDown(); return; }
+  if (!G.running && RM.on) { rmKey(e); return; } // 3B lobi odası (08w)
   if (!G.running || !S) return;
   if (KC.on && !e.repeat && kcKey(e)) return; // KILLCAM: tuş atlar (07k)
   if (!S.pmap[G.myId] && specOn() && specKeyDown(e)) return; // izleyici tuşları (08j)
@@ -21416,7 +22058,7 @@ function frame(now) {
       simAdvance();
       if (S) { freeLookTick(dt); render(dt); uiGameTick(dt); }
       syncLockHint();
-    } else if (!G.bye) renderMenuBg(dt);
+    } else if (!G.bye) { if (RM.on) rmFrame(dt); else renderMenuBg(dt); } // 3B lobi odası (07s)
   } catch (err) {
     console.error(err);
     if (!G._errShown) { G._errShown = true; uiToast('Hata: ' + (err && err.message ? err.message : err), true); }
@@ -22373,7 +23015,7 @@ function padTick(dt) {
   else {
     if (PAD.root) { padMemo(); PAD.root = null; }
     padHL(null);
-    if (G.running && S) padGame(dt); else padHold(false);
+    if (G.running && S) padGame(dt); else { padHold(false); if (RM.on) rmPad(dt); }
   }
   if (G.running && S && PAD.on) padRumbleTick(S.pmap[G.myId]);
   const t = PAD.prev; PAD.prev = PAD.cur; PAD.cur = t;
@@ -22382,7 +23024,7 @@ function padTick(dt) {
 function padLayer() {
   for (let i = 0; i < PAD_OV.length; i++) { const el = $(PAD_OV[i]); if (el && !el.classList.contains('hidden')) return el; }
   if (CHAT.open) return PAD_CHAT;
-  if (G.running) return null;
+  if (G.running || ARC.on || rmWalk()) return null; // 3B oda: yürürken / arcade'de menü değil (08w)
   const s = UI.screen && UI.screen !== 'game' ? $(UI.screen) : null;
   return s && !s.classList.contains('hidden') ? s : null;
 }
@@ -22672,7 +23314,8 @@ function padBack(root) {
     case 'frPop': uiFriendPopAnswer(null); return; // şimdilik kapat (istek reddedilmez)
     case 'scr-net': $('btnNetBack').click(); return;
     case 'scr-pub': $('btnPubCancel').click(); return;
-    case 'scr-lobby': case 'scr-tn': return; // lobide ○ odadan çıkarmaz (yanlışlıkla basınca oda kapanmasın): AYRIL / ODAYI KAPAT seçilerek çıkılır
+    case 'scr-sp': if (RM.on) { rmPanel(false); return; } break;
+    case 'scr-lobby': case 'scr-tn': if (RM.on && root.id === 'scr-lobby') rmPanel(false); return; // (3B odada: odaya döner) lobide ○ odadan çıkarmaz (yanlışlıkla basınca oda kapanmasın): AYRIL / ODAYI KAPAT seçilerek çıkılır
   }
   for (const b of root.querySelectorAll('[data-back]')) if (padVis(b)) { b.click(); return; } // ekranın GERİ düğmesi
 }
@@ -25437,6 +26080,337 @@ Object.assign(EN_EXACT, {
 Object.assign(EN_FRAG, { 'TAKAS TAMAM: ': 'TRADE COMPLETE: ', ' şu an başka bir takasta': ' is in another trade', ' şu an takas yapamıyor': ' cannot trade right now', ' takas isteğini reddetti': ' declined the trade request', ' takası iptal etti': ' cancelled the trade', ' takas isteğine yanıt vermedi': ' did not answer the trade request',
   'DİKKAT: verdiğin eşyaların değeri aldıklarından çok daha yüksek': 'WARNING: you are giving away far more value than you receive', 'TAKAS · ': 'TRADE · ', 'Değer: ': 'Value: ' });
 try { _EN_RE = null; _EN_CACHE.clear(); } catch (e) { }
+
+/* =====================================================================
+   08w · 3B LOBİ ODASI (arayüz, girdi): mantık 03o, çizim 07s, arcade 08x.
+   · uiShow('scr-sp' | 'scr-lobby') → rmScreen odaya ışınlar: ekran (body.rmwalk) gizlenir, odada yürünür. Kurallar ekranı terminalden
+     ([KULLAN]), ESC ile, dokunmatikte / kolda düğmeyle açılır (RM.panel); ODADA DOLAŞ / ESC / ○ kapatır. UI.screen hep aynı kalır.
+   · #rmTouch telefon katmanı (joystick + bakış + düğmeler) · #rmChat yazı kutusu · #rmLoad siyah YÜKLENİYOR ekranı.
+   · Ayarlar → GÖRÜNTÜ → 3B LOBİ ODASI (spk_room, varsayılan açık); kapalıysa ya da WebGL yoksa eski lobi ekranı.
+   ===================================================================== */
+const RMI = { ptr: {}, jx: 0, jy: 0, pjx: 0, pjy: 0, chat: false, drag: false };
+try { RM.en = localStorage.getItem('spk_room') !== '0'; } catch (e) { }
+RM.lastS = {};
+
+/* ---------- giriş / çıkış ---------- */
+function rmBody() {
+  const w = rmWalk() && !ARC.on, b = document.body.classList; b.toggle('room', RM.on); b.toggle('rmwalk', RM.on && !RM.panel); b.toggle('rmplay', w); b.toggle('rmsolo', RM.on && RM.sp); // rmwalk: lobi ekranı gizli · rmplay: yürüme girdisi açık
+  if ($('rmTouch')) $('rmTouch').classList.toggle('hidden', !(w && IS_TOUCH)); if (!w) rmTouchReset();
+}
+/* uiShow'dan: odaya gir / çık */
+function rmScreen(id) {
+  const room = id === 'scr-lobby' || id === 'scr-sp';
+  if (room && rmCan()) { if (RM.on && RM.scr !== id) rmExit(); if (!RM.on) rmEnter(id); else if (rmPh() !== 'idle') RM.panel = false; }
+  else if (RM.on && !(id === 'scr-select' || id === 'scr-tn' || id === 'scr-net')) rmExit();
+  if (RM.on) { if (ARC.on && id !== RM.scr) arcClose(); rmBody(); }
+}
+function rmEnter(id) {
+  Object.assign(RM, { on: true, sp: id === 'scr-sp', scr: id, panel: false, me: null, P: {}, seq: { ph: 'idle', t0: performance.now() }, go: null, pend: null, skip: false, door: 0, best: {}, sent: '', lastS: {}, full: 0, arc: -1, n: [0, 0], bots: null });
+  if (RM.sp) rmMkBots(); LOOK.yaw = -Math.PI / 2; LOOK.pitch = 0; G.freeMouse = false; UIS.msgs.length = 0; UIS.banner = null;
+  RM.bT = 0; RMV.bSig = ''; rmSyncRoster(); rmBody(); rmBtns(); AU.resume(); rmSnd('tp'); RMV.tp = performance.now();
+}
+function rmExit() {
+  if (ARC.on) arcClose(); if (RMI.chat) rmChat(false); if (!G.running) unlockPointer();
+  RM.on = false; RM.go = null; RM.pend = null; RM.me = null; RM.P = {}; RM.seq = { ph: 'idle', t0: 0 }; RM.panel = false; rmBody(); rmBtns(); rmHum();
+  if ($('spRounds').onchange) $('spRounds').onchange(); // başlat düğmesinin eski yazısı
+}
+/* kurallar ekranı */
+function rmPanel(on) {
+  if (!RM.on || RM.panel === !!on || (on && rmPh() !== 'idle' && !(rmPh() === 'board' && rmHostSide()))) return;
+  RM.panel = !!on; if (on) { RM.seen = 1; if (RMI.chat) rmChat(false); unlockPointer(); for (const k in KEYS) KEYS[k] = false; } rmBody(); rmBtns();
+  if (!on && !IS_TOUCH && !padOn()) lockPointer(true); AU.play('click');
+  const s = $(RM.scr); if (on && s) s.scrollTop = 0;
+}
+/* kurallar ekranındaki düğmeler: ODADA DOLAŞ, KALKIŞI İPTAL ET */
+function rmBtns() {
+  for (const id of ['lbRoom', 'spRoom']) $(id).classList.toggle('hidden', !RM.on);
+  if (!RM.on) return; const t = rmBusy() ? 'KALKIŞI İPTAL ET' : 'OYUNU BAŞLAT'; $('btnSpGo').textContent = t; if (rmBusy() || !(NET.lobby && NET.lobby.cfg.tn)) $('btnLobbyStart').textContent = t;
+}
+/* başlat düğmeleri: true = odada işlendi (kalkış sürüyorsa iptal) */
+function rmStartBtn() { if (!rmBusy()) return false; rmCancel(); return true; }
+
+/* ---------- evre değişti (her cihazda) ---------- */
+function rmOnPhase(ph) {
+  if (ph === 'load') rmLoad(true); if (!RM.on) return;
+  if (ph !== 'idle' && ARC.on) arcClose(); if (ph !== 'idle' && RMI.chat) rmChat(false);
+  if (ph === 'board') { RM.panel = false; rmSnd('alarm'); if (TK.s && TK.s !== 'wait') tkUiClose(); }
+  else if (ph === 'close') {
+    const me = RM.me; if (me && !rmInCaps(me.x, me.y)) { const L = rmRoster(), s = rmSpot(Math.max(0, L.findIndex(q => q.id === G.myId)), true); me.x = s[0]; me.y = s[1]; LOOK.yaw = 0; rmSnd('tp'); } // dışarıda kalan ışınlanır
+    for (const id in RM.P) { const p = RM.P[id]; if (p.rb && !rmInCaps(p.x, p.y)) { const s = rmSpot(+id.slice(2) + 1, true); p.x = s[0]; p.y = s[1]; } }
+    rmSnd('door');
+  } else if (ph === 'drift') { rmSnd('launch'); padRumble(0.9, 0.7, 900); }
+  else if (ph === 'idle') { RM.n = [0, 0]; rmLoad(false); if (UI.screen === 'scr-select') uiShow(RM.scr); }
+  rmBtns(); rmBody();
+}
+/* ajan seçimi bitti (host: rmGate, istemci: 'q' s: 1): seçim ekranı kapanır, sürüklenme görünür */
+function rmSelDone() { NET.sel = null; if (RM.on && UI.screen === 'scr-select') uiShow(RM.scr); }
+
+/* ---------- YÜKLENİYOR ekranı ---------- */
+function rmLoad(on) {
+  const e = $('rmLoad'); clearTimeout(RMI.ldT); if (!e) return;
+  if (on) { const c = RM.pend && RM.pend.cfg || NET.lobby && NET.lobby.cfg; e.classList.remove('hidden', 'out'); $('rmLoadM').textContent = c && c.map >= 0 && MAPS[c.map] && c.mode !== 'pk' ? MAPS[c.map].name : ''; RMI.ldT = setTimeout(() => rmLoad(false), 20000); }
+  else if (!e.classList.contains('hidden')) { e.classList.add('out'); RMI.ldT = setTimeout(() => e.classList.add('hidden'), 450); }
+}
+/* uiStartGame: harita yüklendi, sinematik başladı — ilk kareler çizilince perde kalkar */
+function rmLaunched() { if (!$('rmLoad').classList.contains('hidden')) { let n = 3; const f = () => (n-- > 0 ? requestAnimationFrame(f) : rmLoad(false)); f(); clearTimeout(RMI.ldT); RMI.ldT = setTimeout(() => rmLoad(false), 1500); } }
+
+/* ---------- girdi ---------- */
+function rmOv() { return UI.sfOpen || UI.tkOpen || UI.setOpen || UI.frOpen || RMI.chat || !$('frPop').classList.contains('hidden'); }
+function rmInput() {
+  if (!rmWalk() || ARC.on || rmOv()) return { f: 0, r: 0, walk: false }; let f = 0, r = 0;
+  if (kbHeld('fwd') || kbArrow('ArrowUp')) f += 1; if (kbHeld('back') || kbArrow('ArrowDown')) f -= 1; if (kbHeld('right') || kbArrow('ArrowRight')) r += 1; if (kbHeld('left') || kbArrow('ArrowLeft')) r -= 1;
+  return { f: f - RMI.jy - RMI.pjy, r: r + RMI.jx + RMI.pjx, walk: kbHeld('walk') };
+}
+function rmLook(dx, dy, k) { k = k * SETTINGS.sens; LOOK.yaw += dx * k; LOOK.pitch = clamp(LOOK.pitch - dy * k, -1.2, 1.2); }
+function rmUseKey() {
+  if (!rmWalk() || rmOv() || ARC.on) return; const u = rmNear(); if (!u) return;
+  if (u.k === 'term') rmPanel(true); else if (u.k === 'arc') arcOpen(u.i);
+  else if (u.k === 'pl') { const L = rmRoster().find(q => q.id === u.id); if (L) { unlockPointer(); sfOpen({ id: L.id, uid: L.uid || '', name: L.name }); } }
+}
+function rmCam() { RM.cam = 1 - RM.cam; showMsg(null, RM.cam ? 'KAMERA: ARKADAN' : 'KAMERA: BİRİNCİ ŞAHIS', PAL.teal); }
+function rmSkip() { if (RM.sp && rmPh() === 'drift' && RM.pend) { RM.skip = true; return true; } return false; }
+function rmKey(e) { // onKeyDown: maç yokken, oda açıkken
+  if (ARC.on) { arcKey(e); return; }
+  if (e.code === 'Escape') { if (RM.panel) { if (performance.now() - (RMI.unT || 0) > 300) rmPanel(false); } else if (rmWalk()) rmPanel(true); return; }
+  if (!rmWalk() || rmOv()) return; const act = kbAct(e);
+  if (act || ['Space', 'Tab', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) e.preventDefault(); if (e.repeat) return;
+  const m = /^Digit([1-6])$/.exec(e.code); if (m) { rmEmote(+m[1] - 1); return; }
+  if (kbIs(e, 'chat')) { KEYS[e.code] = false; rmChat(true); return; }
+  if (!isLocked() && !G.freeMouse && kbLocks(e)) lockPointer(true);
+  if (kbIs(e, 'use')) rmUseKey(); else if (kbIs(e, 'jump')) { if (!rmSkip()) rmJump(); } else if (kbIs(e, 'cam')) rmCam(); else if (act === 'mute') AU.setEnabled(!AU.enabled);
+}
+/* oyun kolu: sol çubuk yürü · sağ çubuk bak · ✕ zıpla · ↓ kullan · △ kamera · □ emote · OPTIONS kurallar · arcade: ✕ ateş / tekrar, ○ kapat */
+function rmPad(dt) {
+  if (!PAD.on) { RMI.pjx = RMI.pjy = 0; return; }
+  if (ARC.on) { RMI.pjx = RMI.pjy = 0; if (padDn(1) || padDn(9)) arcClose(); else if (padDn(0)) ARC.press = true; return; }
+  const dz = PAD.cfg.dz; let k = padDzK(PAD.lx, PAD.ly, dz); RMI.pjx = PAD.lx * k; RMI.pjy = PAD.ly * k;
+  k = padDzK(PAD.rx, PAD.ry, dz); if (k > 0) { const m = Math.min(1, Math.hypot(PAD.rx, PAD.ry) * k), c = Math.pow(m, 0.8), sp = PAD.cfg.sens; LOOK.yaw += PAD.rx * k * c * 3.4 * sp * dt; LOOK.pitch = clamp(LOOK.pitch + (PAD.cfg.inv ? 1 : -1) * PAD.ry * k * c * 2.3 * sp * dt, -1.2, 1.2); }
+  if (padDn(0)) { if (!rmSkip()) rmJump(); } if (padDn(13)) rmUseKey(); if (padDn(3)) rmCam(); if (padDn(2)) { RM.emo = (RM.emo + 1) % EMOTES.length; rmEmote(RM.emo); } if (padDn(9)) rmPanel(true);
+}
+/* fare (glcv mousedown / document mousemove / mouseup) */
+function rmMouseDown(e) { AU.resume(); if (!rmWalk() || IS_TOUCH || rmOv()) return; RMI.drag = true; if (!isLocked()) lockPointer(true); }
+function rmMouseMove(e) { if (!rmWalk() || IS_TOUCH || ARC.on || rmOv()) return; if (isLocked() || RMI.drag) rmLook(clamp(e.movementX || 0, -260, 260), clamp(e.movementY || 0, -260, 260), 0.0022); }
+/* fare kilidi beklenmedik açıldı (ESC): kurallar ekranı */
+function rmUnlocked() { if (rmWalk() && !ARC.on && !rmOv() && !G._noPauseOnUnlock && rmPh() === 'idle') { RMI.unT = performance.now(); rmPanel(true); } }
+/* yazılı sohbet kutusu (çok oyunculu) */
+function rmChat(on) {
+  if (on && (RM.sp || !RM.on)) return; RMI.chat = !!on; const b = $('rmChat'), i = $('rmChatIn'); b.classList.toggle('hidden', !on);
+  if (on) { for (const k in KEYS) KEYS[k] = false; unlockPointer(); i.value = ''; setTimeout(() => i.focus(), 0); } else { i.blur(); if (rmWalk() && !IS_TOUCH && !padOn()) lockPointer(true); }
+}
+function rmTouchReset() { RMI.jx = RMI.jy = 0; for (const k in RMI.ptr) { const P = RMI.ptr[k]; if (P.el) P.el.classList.remove('on'); if (P.act === 'mic') VC.keyUp(); delete RMI.ptr[k]; } const j = $('rmJoy'); if (j) { j.classList.remove('act'); j.style.left = j.style.top = ''; $('rmKnob').style.transform = ''; } }
+function rmTouchInit() {
+  const L = $('rmTouch'), joy = $('rmJoy'), kn = $('rmKnob');
+  const act = { use: rmUseKey, jump: () => { if (!rmSkip()) rmJump(); }, rules: () => rmPanel(true), cam: rmCam, chat: () => rmChat(true), emote: () => { RM.emo = (RM.emo + 1) % EMOTES.length; rmEmote(RM.emo); }, mic: () => VC.keyDown() };
+  L.addEventListener('pointerdown', e => {
+    e.preventDefault(); AU.resume(); const el = e.target.closest('[data-rm]'), P = { x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY };
+    if (el) { P.role = 'btn'; P.act = el.dataset.rm; P.el = el; el.classList.add('on'); RMI.ptr[e.pointerId] = P; act[P.act](); return; }
+    if (e.clientX < innerWidth * 0.42) { P.role = 'joy'; joy.classList.add('act'); joy.style.left = e.clientX + 'px'; joy.style.top = e.clientY + 'px'; } else P.role = 'look';
+    RMI.ptr[e.pointerId] = P; try { L.setPointerCapture(e.pointerId); } catch (x) { }
+  }, { passive: false });
+  L.addEventListener('pointermove', e => {
+    const P = RMI.ptr[e.pointerId]; if (!P) return; e.preventDefault();
+    if (P.role === 'joy') { let dx = e.clientX - P.sx, dy = e.clientY - P.sy; const l = Math.hypot(dx, dy); if (l > 50) { dx *= 50 / l; dy *= 50 / l; } RMI.jx = dx / 50; RMI.jy = dy / 50; kn.style.transform = 'translate(' + dx + 'px,' + dy + 'px)'; }
+    else if (P.role === 'look') rmLook(e.clientX - P.x, e.clientY - P.y, 0.0055); P.x = e.clientX; P.y = e.clientY;
+  }, { passive: false });
+  const up = e => { const P = RMI.ptr[e.pointerId]; if (!P) return; delete RMI.ptr[e.pointerId]; if (P.role === 'joy') { RMI.jx = RMI.jy = 0; joy.classList.remove('act'); joy.style.left = joy.style.top = ''; kn.style.transform = ''; } else if (P.role === 'btn') { P.el.classList.remove('on'); if (P.act === 'mic') VC.keyUp(); } };
+  L.addEventListener('pointerup', up); L.addEventListener('pointercancel', up);
+}
+
+/* ---------- sesler ---------- */
+function rmSnd(k) {
+  const c = AU.ctx; if (!c || !AU.enabled) return; const t = c.currentTime + 0.01;
+  try {
+    const o = AU.out(0.8, 0, 'f');
+    if (k === 'tp') { AU.tone(o, t, 0.5, 'sine', 320, 1500, 0.16); AU.tone(o, t + 0.08, 0.5, 'triangle', 640, 2600, 0.07); AU.noise(o, t, 0.45, 'bandpass', 900, 4200, 0.14, 2); }
+    else if (k === 'alarm') { for (let i = 0; i < 3; i++) { AU.tone(o, t + i * 0.5, 0.2, 'square', 620, 620, 0.1); AU.tone(o, t + i * 0.5 + 0.22, 0.2, 'square', 470, 470, 0.1); } AU.noise(o, t, 1.1, 'bandpass', 420, 1500, 0.35, 0.8); }
+    else if (k === 'door') { AU.noise(o, t, 0.9, 'bandpass', 1500, 380, 0.45, 0.8); AU.tone(o, t + 0.82, 0.25, 'sine', 120, 45, 0.9); AU.noise(o, t + 0.85, 0.7, 'highpass', 2400, 5200, 0.16, 0.6); }
+    else if (k === 'launch') { AU.noise(o, t, 3.2, 'lowpass', 240, 60, 1.3, 0.7); AU.tone(o, t, 2.4, 'sine', 70, 30, 0.8, 0.3); AU.noise(o, t + 0.1, 1.2, 'bandpass', 700, 180, 0.4, 0.7); }
+  } catch (e) { }
+}
+/* ---------- kurulum + ayar ---------- */
+function rmSetUi() { const b = $('stRoom'); if (b) { b.textContent = RM.en ? 'AÇIK' : 'KAPALI'; b.classList.toggle('off', !RM.en); } }
+function rmInit() {
+  rmTouchInit(); arcInit(); rmSetUi();
+  $('lbRoom').onclick = $('spRoom').onclick = () => rmPanel(false);
+  $('lbSet').onclick = () => openSettings();
+  $('stRoom').onclick = () => { RM.en = !RM.en; try { localStorage.setItem('spk_room', RM.en ? '1' : '0'); } catch (e) { } rmSetUi(); const s = UI.screen; if (!G.running && (s === 'scr-lobby' || s === 'scr-sp') && rmPh() === 'idle') { if (RM.en) rmScreen(s); else { rmExit(); rmBtns(); $('spRounds').onchange(); if (NET.lobby) uiRenderLobby(); } } };
+  const i = $('rmChatIn'); i.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') { e.preventDefault(); const v = i.value; rmChat(false); lobbyChatSend(v); } else if (e.key === 'Escape') { e.preventDefault(); rmChat(false); } });
+  $('rmChatGo').onclick = () => { const v = i.value; rmChat(false); lobbyChatSend(v); };
+  window.addEventListener('mouseup', () => { RMI.drag = false; });
+  document.addEventListener('pointerlockchange', () => { if (!document.pointerLockElement && !G.running && RM.on) rmUnlocked(); });
+}
+Object.assign(EN_EXACT, {
+  '3B LOBİ ODASI': '3D LOBBY ROOM', 'Lobide uzay istasyonundaki odada dolaşırsın; maç başlayınca kapsülle kalkılır. Kapalıyken eski lobi ekranı gelir (zayıf cihazlar için).': 'In the lobby you walk around a room on a space station, and a capsule takes off when the match starts. When off you get the old lobby screen (for weak devices).',
+  '🚶 ODADA DOLAŞ': '🚶 WALK AROUND', 'KALKIŞI İPTAL ET': 'CANCEL LAUNCH', 'OYUNU BAŞLAT': 'START GAME', 'Kapsül kalkıyor — maç birazdan başlayacak': 'The capsule is leaving — the match starts soon',
+  'DİĞERLERİ BEKLENİYOR': 'WAITING FOR THE OTHERS', 'KAPSÜLE GİR!': 'GET IN THE CAPSULE!', 'Kapsülde': 'In the capsule', 'kapı kapanıyor:': 'door closes in:', 'KAPI KAPANIYOR': 'THE DOOR IS CLOSING', 'Tutunun, kalkıyoruz': 'Hold on, we are taking off',
+  'UZAYDA SÜRÜKLENİYORSUNUZ': 'DRIFTING IN SPACE', '[BOŞLUK] ATLA': '[SPACE] SKIP', 'Atlamak için ZIPLA düğmesine dokun': 'Tap JUMP to skip', 'Savaş alanına yaklaşılıyor…': 'Approaching the battlefield…',
+  'TEK OYUNCULU ODA': 'SINGLE PLAYER ROOM', 'Kuralları terminalden ayarla, hazır olunca başlat': 'Set the rules at the terminal and start when ready', 'ODA KODU': 'ROOM CODE', 'ODA KODU:': 'ROOM CODE:', 'Oda admini': 'Room admin', 'oyuncu': 'players', '★ SEN': '★ YOU', '★ ODA ADMİNİ': '★ ROOM ADMIN', 'KAPSÜL': 'CAPSULE',
+  '[F] ODA KURALLARI': '[F] ROOM RULES', '[F] ODA KURALLARINI GÖR': '[F] SEE THE ROOM RULES', 'ODA KURALLARI': 'ROOM RULES', 'SOL ÇUBUK': 'LEFT STICK', 'YÜRÜ': 'WALK', 'ZIPLA': 'JUMP', 'KULLAN': 'USE', 'KAMERA': 'CAMERA', 'SOHBET': 'CHAT', 'Bakmak için ekrana tıkla': 'Click the screen to look around', '🎤 KONUŞUYORSUN': '🎤 YOU ARE TALKING',
+  'KAMERA: ARKADAN': 'CAMERA: THIRD PERSON', 'KAMERA: BİRİNCİ ŞAHIS': 'CAMERA: FIRST PERSON', 'MOD': 'MODE', 'HARİTA': 'MAP', 'TAKIM BOYUTU': 'TEAM SIZE', 'BOT ZORLUĞU': 'BOT DIFFICULTY', 'BOT DOLDURMA': 'BOT FILL', 'TAKIM ATEŞİ': 'FRIENDLY FIRE', 'RAUNT': 'ROUNDS', '5 PARKUR': '5 COURSES', 'DERECELİ': 'RANKED', 'OYUNCULAR': 'PLAYERS', 'TEK OYUNCULU': 'SINGLE PLAYER',
+  'YÜKLENİYOR': 'LOADING', 'KURALLAR': 'RULES', 'KURALLAR VE BAŞLAT': 'RULES & START', 'YILAN': 'SNAKE', 'BLOK KIRICI': 'BRICK BREAKER', 'METEOR': 'METEOR', 'REKORUN': 'YOUR BEST', 'ODA REKORU': 'ROOM BEST', '[KULLAN] OYNA': '[USE] PLAY', 'PUAN': 'SCORE', 'OYUN BİTTİ': 'GAME OVER', 'YENİ REKOR': 'NEW BEST', 'KAZANDIN!': 'YOU WON!', 'KAYBETTİN': 'YOU LOST', 'SEN': 'YOU', 'BOT': 'BOT', 'SEVİYE': 'LEVEL',
+  'Yön tuşları · yemi ye, kendine ve duvara çarpma': 'Arrow keys · eat the food, do not hit yourself or the wall', 'Sol / sağ ya da fare / parmak · topu düşürme, blokları kır': 'Left / right or mouse / finger · keep the ball up, break the bricks', 'Yön tuşları ya da fare / parmak · gemi kendi ateş eder, göktaşlarından kaç': 'Arrow keys or mouse / finger · the ship fires by itself, avoid the rocks', 'Yukarı / aşağı ya da fare / parmak · 5 sayıya ulaşan kazanır · odada biri daha açarsa karşılaşırsınız': 'Up / down or mouse / finger · first to 5 wins · if someone else in the room opens it you play each other',
+  'Rakibin yeniden başlatmasını bekle': 'Waiting for your opponent to restart', 'Tekrar oynamak için dokun': 'Tap to play again', '✕: tekrar oyna': '✕: play again', 'BOŞLUK: tekrar oyna': 'SPACE: play again', 'PONG: rakibin ': 'PONG: your opponent is ', 'Rakibin ayrıldı — bota karşı devam': 'Your opponent left — continuing against the bot'
+});
+Object.assign(EN_FRAG, { ' kişi': ' players' });
+try { _EN_RE = null; _EN_CACHE.clear(); } catch (e) { }
+
+/* =====================================================================
+   08x · ARCADE (3B lobi odasındaki dört makine): YILAN, BLOK KIRICI, METEOR, PONG — #arcOv penceresinde 360 × 270 tuval.
+   · Oyun: { n ad, c renk, d açıklama, art(c) makine ekranındaki resim (128 × 128), init(), tick(dt, i), draw(c) } · i: girdi
+     { x, y −1..1 yön, a basış, px / py parmak ya da fare (tuval içinde, yoksa −1) }. A.s puan, A.over bitti.
+   · Rekor spk_arc (bu cihaz) + oda rekoru (RM.best, host'ta). Taş / XP vermez.
+   · PONG: odada başka biri de PONG açarsa ikisi karşılaşır (RM 'g' mesajları host üzerinden); ilk açan topu hesaplar (A.hst).
+   ===================================================================== */
+const ARC = { on: false, g: 0, A: null, acc: 0, rec: [0, 0, 0, 0], px: -1, py: -1, sw: null, dir: null, press: false, peer: '', hst: false, seen: 0, netT: 0, wait: 0 };
+const AW = 360, AH = 270;
+try { const v = JSON.parse(localStorage.getItem('spk_arc') || '[]'); for (let i = 0; i < 4; i++) ARC.rec[i] = Math.max(0, v[i] | 0); } catch (e) { }
+function arcBest(i) { return ARC.rec[i] | 0; }
+const arcT = (c, s, x, y, z, col, al) => { c.font = 'bold ' + z + 'px ' + FONT; c.textAlign = al || 'center'; c.textBaseline = 'middle'; c.fillStyle = col; c.fillText(s, x, y); };
+const arcS = (f0, f1, d, v) => { try { if (AU.ctx && AU.enabled) AU.tone(AU.out(v || 0.5, 0, 'u'), AU.ctx.currentTime, d || 0.07, 'square', f0, f1, 0.12); } catch (e) { } };
+const ARC_G = [
+  { n: 'YILAN', c: '#3ef17a', d: 'Yön tuşları · yemi ye, kendine ve duvara çarpma',
+    art(c) { c.fillStyle = '#3ef17a'; for (const [x, y] of [[20, 74], [32, 74], [44, 74], [44, 62], [44, 50], [56, 50], [68, 50], [80, 50]]) c.fillRect(x, y, 11, 11); c.fillStyle = '#ff4655'; c.fillRect(98, 50, 11, 11); },
+    init() { const A = { s: 0, b: [[6, 7], [5, 7], [4, 7]], d: [1, 0], q: [], t: 0, f: null }; this.food(A); return A; },
+    food(A) { const fr = []; for (let x = 0; x < 24; x++) for (let y = 0; y < 17; y++) if (!A.b.some(p => p[0] === x && p[1] === y)) fr.push([x, y]); A.f = fr.length ? pick(fr) : null; },
+    tick(dt, i, A) {
+      const w = i.dx || i.dy ? [i.dx, i.dy] : null; if (w) { const l = A.q.length ? A.q[A.q.length - 1] : A.d; if ((w[0] !== -l[0] || w[1] !== -l[1]) && (w[0] !== l[0] || w[1] !== l[1]) && A.q.length < 3) A.q.push(w); }
+      A.t += dt; const st = Math.max(0.06, 0.13 - A.s * 0.0006); if (A.t < st) return; A.t -= st;
+      if (A.q.length) A.d = A.q.shift(); const h = [A.b[0][0] + A.d[0], A.b[0][1] + A.d[1]];
+      if (h[0] < 0 || h[1] < 0 || h[0] > 23 || h[1] > 16 || A.b.slice(0, -1).some(p => p[0] === h[0] && p[1] === h[1])) { A.over = 1; return; }
+      A.b.unshift(h); if (A.f && h[0] === A.f[0] && h[1] === A.f[1]) { A.s += 10; arcS(500, 900); this.food(A); if (!A.f) A.over = 1; } else A.b.pop();
+    },
+    draw(c, A) { c.fillStyle = 'rgba(62,241,122,0.05)'; for (let x = 0; x < 24; x++) for (let y = 0; y < 17; y++) if ((x + y) & 1) c.fillRect(x * 15, 15 + y * 15, 15, 15); if (A.f) { c.fillStyle = '#ff4655'; c.beginPath(); c.arc(A.f[0] * 15 + 7.5, 22.5 + A.f[1] * 15, 6, 0, TAU); c.fill(); } A.b.forEach((p, i) => { c.fillStyle = i ? 'rgb(' + [40 + i, 200 - Math.min(90, i * 3), 110].join() + ')' : '#b8ffcf'; c.fillRect(p[0] * 15 + 1, 16 + p[1] * 15, 13, 13); }); } },
+  { n: 'BLOK KIRICI', c: '#3ec1ff', d: 'Sol / sağ ya da fare / parmak · topu düşürme, blokları kır',
+    art(c) { ['#ff4655', '#f5c451', '#3ef17a'].forEach((q, r) => { c.fillStyle = q; for (let i = 0; i < 5; i++) c.fillRect(8 + i * 23, 30 + r * 11, 20, 8); }); c.fillStyle = '#fff'; c.beginPath(); c.arc(70, 74, 4, 0, TAU); c.fill(); c.fillStyle = '#3ec1ff'; c.fillRect(46, 88, 36, 5); },
+    init() { const A = { s: 0, lv: 0, lf: 3, px: 180, w: 62 }; this.level(A); return A; },
+    level(A) { A.lv++; A.k = []; for (let r = 0; r < Math.min(7, 3 + A.lv); r++) for (let i = 0; i < 9; i++) if (A.lv < 2 || (i * 7 + r * 5 + A.lv) % 6) A.k.push([9 + i * 38, 34 + r * 14, r]); this.ball(A); },
+    ball(A) { A.x = A.px; A.y = 236; const v = 185 + A.lv * 18, a = -Math.PI / 2 + rand(-0.5, 0.5); A.vx = Math.cos(a) * v; A.vy = Math.sin(a) * v; A.hold = 0.7; },
+    tick(dt, i, A) {
+      if (i.px >= 0) A.px += clamp(i.px - A.px, -900 * dt, 900 * dt); A.px = clamp(A.px + i.x * 330 * dt, A.w / 2, AW - A.w / 2);
+      if (A.hold > 0) { A.hold -= dt; A.x = A.px; return; }
+      A.x += A.vx * dt; A.y += A.vy * dt; if (A.x < 5) { A.x = 5; A.vx = Math.abs(A.vx); } if (A.x > AW - 5) { A.x = AW - 5; A.vx = -Math.abs(A.vx); } if (A.y < 25) { A.y = 25; A.vy = Math.abs(A.vy); }
+      if (A.vy > 0 && A.y > 243 && A.y < 254 && Math.abs(A.x - A.px) < A.w / 2 + 5) { const v = Math.hypot(A.vx, A.vy) * 1.015, a = -Math.PI / 2 + clamp((A.x - A.px) / (A.w / 2), -1, 1) * 1.05; A.vx = Math.cos(a) * v; A.vy = Math.sin(a) * v; A.y = 243; arcS(300, 360); }
+      const j = A.k.findIndex(b => A.x > b[0] - 5 && A.x < b[0] + 39 && A.y > b[1] - 5 && A.y < b[1] + 16);
+      if (j >= 0) { const b = A.k[j], ox = Math.min(Math.abs(A.x - b[0]), Math.abs(b[0] + 34 - A.x)), oy = Math.min(Math.abs(A.y - b[1]), Math.abs(b[1] + 11 - A.y)); if (ox < oy && (A.x < b[0] || A.x > b[0] + 34)) A.vx *= -1; else A.vy *= -1; A.k.splice(j, 1); A.s += 10; arcS(620, 760); if (!A.k.length) { A.s += 50; this.level(A); } }
+      if (A.y > AH + 8) { arcS(240, 80, 0.2); if (--A.lf <= 0) A.over = 1; else this.ball(A); }
+    },
+    draw(c, A) { const C = ['#ff4655', '#ff8a3e', '#f5c451', '#3ef17a', '#1ee3cf', '#3ec1ff', '#a86bff']; for (const b of A.k) { c.fillStyle = C[b[2] % 7]; c.fillRect(b[0], b[1], 34, 11); } c.fillStyle = '#eaf6ff'; c.fillRect(A.px - A.w / 2, 247, A.w, 7); c.beginPath(); c.arc(A.x, A.y, 5, 0, TAU); c.fill(); for (let i = 0; i < A.lf; i++) { c.fillStyle = '#ff4655'; c.fillRect(8 + i * 12, AH - 9, 8, 4); } } },
+  { n: 'METEOR', c: '#ffb13e', d: 'Yön tuşları ya da fare / parmak · gemi kendi ateş eder, göktaşlarından kaç',
+    art(c) { c.fillStyle = '#8f7f70'; for (const [x, y, r] of [[34, 42, 12], [86, 38, 9], [100, 66, 7]]) { c.beginPath(); c.arc(x, y, r, 0, TAU); c.fill(); } c.fillStyle = '#f5c451'; c.fillRect(62, 50, 3, 12); c.fillStyle = '#ffb13e'; c.beginPath(); c.moveTo(64, 70); c.lineTo(76, 92); c.lineTo(52, 92); c.fill(); },
+    init() { return { s: 0, x: 180, y: 235, lf: 3, r: [], b: [], p: [], t: 0, ft: 0, inv: 1.5, n: 0 }; },
+    tick(dt, i, A) {
+      A.t += dt; if (A.inv > 0) A.inv -= dt;
+      if (i.px >= 0) { A.x += clamp(i.px - A.x, -520 * dt, 520 * dt); A.y += clamp(i.py - 18 - A.y, -520 * dt, 520 * dt); } A.x = clamp(A.x + i.x * 230 * dt, 12, AW - 12); A.y = clamp(A.y + i.y * 200 * dt, 60, AH - 14);
+      if ((A.ft -= dt) <= 0) { A.ft = 0.17; A.b.push([A.x, A.y - 12]); }
+      if ((A.n -= dt) <= 0) { A.n = Math.max(0.22, 0.85 - A.t * 0.008); const r = rand(9, 22), v = rand(45, 85) + A.t * 0.9; A.r.push({ x: rand(15, AW - 15), y: -24, vx: rand(-28, 28), vy: v, r, a: rand(0, TAU), h: r > 16 ? 3 : r > 12 ? 2 : 1 }); }
+      for (const b of A.b) b[1] -= 420 * dt; A.b = A.b.filter(b => b[1] > 15);
+      for (const m of A.r) { m.x += m.vx * dt; m.y += m.vy * dt; m.a += dt; if (m.x < m.r || m.x > AW - m.r) m.vx *= -1;
+        for (const b of A.b) if (Math.hypot(b[0] - m.x, b[1] - m.y) < m.r + 3) { b[1] = -99; if (--m.h <= 0 && !m.d) { m.d = 1; A.s += m.r > 16 ? 30 : m.r > 12 ? 20 : 10; arcS(260, 90, 0.12); for (let k = 0; k < 7; k++) A.p.push([m.x, m.y, rand(-70, 70), rand(-70, 70), 0.5]); if (m.r > 16) for (const s of [-1, 1]) A.r.push({ x: m.x + s * 8, y: m.y, vx: s * rand(30, 70), vy: m.vy * 0.9, r: 10, a: 0, h: 1 }); } }
+        if (!m.d && A.inv <= 0 && Math.hypot(A.x - m.x, A.y - m.y) < m.r + 8) { m.d = 1; A.inv = 1.6; arcS(200, 50, 0.3, 0.8); if (--A.lf <= 0) A.over = 1; } }
+      A.r = A.r.filter(m => !m.d && m.y < AH + 30); for (const p of A.p) { p[0] += p[2] * dt; p[1] += p[3] * dt; p[4] -= dt; } A.p = A.p.filter(p => p[4] > 0);
+    },
+    draw(c, A) { c.fillStyle = 'rgba(255,255,255,0.5)'; for (let i = 0; i < 34; i++) c.fillRect(_rnd(i) * AW, (_rnd(i + 50) * AH + A.t * (20 + (i % 3) * 25)) % AH, 1.5, 1.5);
+      for (const m of A.r) { c.save(); c.translate(m.x, m.y); c.rotate(m.a); c.fillStyle = '#8f7f70'; c.strokeStyle = '#c9b8a4'; c.lineWidth = 1.5; c.beginPath(); for (let i = 0; i < 9; i++) { const a = i / 9 * TAU, k = m.r * (0.8 + 0.28 * _rnd(i * 3 + Math.round(m.r * 9))); c[i ? 'lineTo' : 'moveTo'](Math.cos(a) * k, Math.sin(a) * k); } c.closePath(); c.fill(); c.stroke(); c.restore(); }
+      c.fillStyle = '#f5c451'; for (const b of A.b) c.fillRect(b[0] - 1.5, b[1], 3, 9); for (const p of A.p) { c.fillStyle = 'rgba(255,177,62,' + p[4] * 2 + ')'; c.fillRect(p[0], p[1], 3, 3); }
+      if (A.inv <= 0 || (A.t * 12 | 0) & 1) { c.fillStyle = '#ffb13e'; c.beginPath(); c.moveTo(A.x, A.y - 12); c.lineTo(A.x + 11, A.y + 10); c.lineTo(A.x, A.y + 5); c.lineTo(A.x - 11, A.y + 10); c.fill(); c.fillStyle = '#3ec1ff'; c.fillRect(A.x - 2, A.y + 7, 4, 5 + Math.random() * 5); }
+      for (let i = 0; i < A.lf; i++) { c.fillStyle = '#ffb13e'; c.fillRect(8 + i * 12, AH - 9, 8, 4); } } },
+  { n: 'PONG', c: '#ff5ac8', d: 'Yukarı / aşağı ya da fare / parmak · 5 sayıya ulaşan kazanır · odada biri daha açarsa karşılaşırsınız',
+    art(c) { c.fillStyle = '#ff5ac8'; c.fillRect(14, 44, 5, 26); c.fillStyle = '#3ec1ff'; c.fillRect(109, 56, 5, 26); c.fillStyle = '#fff'; c.fillRect(72, 58, 7, 7); c.fillStyle = 'rgba(255,255,255,0.35)'; for (let y = 28; y < 94; y += 10) c.fillRect(63, y, 2, 5); },
+    init() { const A = { s: 0, lv: 1, sc: [0, 0], y: [142, 142], bx: 180, by: 142, vx: 0, vy: 0, hold: 1 }; this.serve(A, Math.random() < 0.5 ? 1 : -1); return A; },
+    serve(A, d) { A.bx = 180; A.by = 142; const a = rand(-0.5, 0.5), v = 190 + A.lv * 16; A.vx = Math.cos(a) * v * d; A.vy = Math.sin(a) * v; A.hold = 0.9; },
+    mv(A, k, i, dt) { if (i.py >= 0) A.y[k] += clamp(i.py - A.y[k], -460 * dt, 460 * dt); A.y[k] = clamp(A.y[k] + i.y * 270 * dt, 46, AH - 30); },
+    tick(dt, i, A) {
+      const duel = !!ARC.peer;
+      if (duel && !ARC.hst) { this.mv(A, 1, i, dt); return; } // konuk: top host'tan gelir (arcNet)
+      this.mv(A, 0, i, dt);
+      if (!duel) { const sp = 92 + A.lv * 26, t = A.vx > 0 ? A.by + Math.sin(performance.now() / 400) * 10 : 142; A.y[1] = clamp(A.y[1] + clamp(t - A.y[1], -sp * dt, sp * dt), 46, AH - 30); }
+      if (A.hold > 0) { A.hold -= dt; return; }
+      A.bx += A.vx * dt; A.by += A.vy * dt; if (A.by < 25) { A.by = 25; A.vy = Math.abs(A.vy); } if (A.by > AH - 6) { A.by = AH - 6; A.vy = -Math.abs(A.vy); }
+      const hit = (k, x, d) => { if (Math.sign(A.vx) === d && Math.abs(A.bx - x) < 8 && Math.abs(A.by - A.y[k]) < 27) { const v = Math.min(520, Math.hypot(A.vx, A.vy) * 1.05), a = clamp((A.by - A.y[k]) / 24, -1, 1) * 0.95; A.vx = -d * Math.cos(a) * v; A.vy = Math.sin(a) * v; A.bx = x - d * 8; arcS(k ? 340 : 420, 460); if (!k && !duel) A.s += 2; } };
+      hit(0, 18, -1); hit(1, AW - 18, 1);
+      if (A.bx < -8 || A.bx > AW + 8) { const w = A.bx < 0 ? 1 : 0; A.sc[w]++; arcS(w ? 220 : 600, w ? 120 : 900, 0.2); if (!w && !duel) A.s += 10;
+        if (A.sc[w] >= 5) { if (duel) { A.over = 1; A.win = w; } else if (w) A.over = 1; else { A.s += 50; A.lv++; A.sc = [0, 0]; } } this.serve(A, w ? -1 : 1); }
+    },
+    draw(c, A) { c.fillStyle = 'rgba(255,255,255,0.25)'; for (let y = 24; y < AH; y += 16) c.fillRect(179, y, 2, 8); const mine = ARC.peer && !ARC.hst ? 1 : 0; c.fillStyle = '#ff5ac8'; c.fillRect(12, A.y[0] - 22, 7, 44); c.fillStyle = '#3ec1ff'; c.fillRect(AW - 19, A.y[1] - 22, 7, 44); c.fillStyle = '#fff'; c.fillRect(A.bx - 4, A.by - 4, 8, 8);
+      arcT(c, A.sc[0], 140, 44, 28, 'rgba(255,255,255,0.6)'); arcT(c, A.sc[1], 220, 44, 28, 'rgba(255,255,255,0.6)'); const op = ARC.peer ? (RM.P[ARC.peer] || {}).name || '?' : tl('BOT') + ' · ' + tl('SEVİYE') + ' ' + A.lv; arcT(c, mine ? op : tl('SEN'), 60, AH - 10, 10, '#ff5ac8'); arcT(c, mine ? tl('SEN') : op, 300, AH - 10, 10, '#3ec1ff'); } }
+];
+
+/* ---------- pencere ---------- */
+function arcOpen(g) {
+  if (!RM.on || ARC.on) return; ARC.on = true; ARC.g = g; RM.arc = g; ARC.peer = ''; ARC.hst = false; ARC.px = ARC.py = -1; ARC.dir = null; ARC.press = false;
+  $('arcOv').classList.remove('hidden'); rmBody(); unlockPointer(); arcNew();
+  $('arcN').textContent = ARC_G[g].n; $('arcD').textContent = ARC_G[g].d; $('arcOv').style.setProperty('--ac', ARC_G[g].c);
+  if (g === 3) arcSeek();
+  AU.play('buy');
+}
+function arcClose() {
+  if (!ARC.on) return; arcSave(); if (ARC.peer) rmSend({ k: 'g', m: { k: 'l' } }, ARC.peer);
+  ARC.on = false; ARC.peer = ''; RM.arc = -1; $('arcOv').classList.add('hidden'); rmBody();
+}
+function arcNew() { ARC.A = ARC_G[ARC.g].init(); ARC.acc = 0; arcInfo(); }
+function arcSave() {
+  const A = ARC.A, g = ARC.g; if (!A || A.sv || ARC.peer || A.duel) return; A.sv = 1;
+  if (A.s > ARC.rec[g]) { ARC.rec[g] = A.s; A.nb = A.s > 0; try { localStorage.setItem('spk_arc', JSON.stringify(ARC.rec)); } catch (e) { } }
+  if (A.s > 0) rmSend({ k: 'a', g, s: A.s }); arcInfo();
+}
+function arcInfo() { const b = RM.best[ARC.g]; $('arcR').innerHTML = '<span>REKORUN</span> <b>' + arcBest(ARC.g) + '</b>' + (RM.sp ? '' : ' · <span>ODA REKORU</span> <b data-noi18n>' + (b ? esc(b.n) + ' ' + b.s : '—') + '</b>'); ARC.infS = (b ? b.n + b.s : '') + arcBest(ARC.g); }
+function arcInput(dt) {
+  const o = { x: 0, y: 0, dx: 0, dy: 0, a: ARC.press, px: ARC.px, py: ARC.py }; ARC.press = false;
+  const K = KEYS; if (K.ArrowLeft || K.KeyA) o.x -= 1; if (K.ArrowRight || K.KeyD) o.x += 1; if (K.ArrowUp || K.KeyW) o.y -= 1; if (K.ArrowDown || K.KeyS) o.y += 1;
+  if (PAD.on) { const k = padDzK(PAD.lx, PAD.ly, PAD.cfg.dz); o.x += PAD.lx * k; o.y += PAD.ly * k; if (PAD.prev[14]) o.x -= 1; if (PAD.prev[15]) o.x += 1; if (PAD.prev[12]) o.y -= 1; if (PAD.prev[13]) o.y += 1; if (!ARC.dir && Math.max(Math.abs(o.x), Math.abs(o.y)) > 0.6) ARC.dir = Math.abs(o.x) > Math.abs(o.y) ? [Math.sign(o.x), 0] : [0, Math.sign(o.y)]; }
+  o.x = clamp(o.x, -1, 1); o.y = clamp(o.y, -1, 1); if (o.x || o.y) ARC.px = ARC.py = -1; // tuş / kol: fare konumu bırakılır
+  if (ARC.dir) { o.dx = ARC.dir[0]; o.dy = ARC.dir[1]; ARC.dir = null; } return o;
+}
+function arcFrame(dt) {
+  const A = ARC.A, G0 = ARC_G[ARC.g], c = $('arcC').getContext('2d'); if (!A) return;
+  const i = arcInput(dt); if (A.over) { if (!A.sv) { A.duel = !!ARC.peer; arcSave(); A.ot = performance.now(); } if (i.a && performance.now() - A.ot > 500 && !(ARC.peer && !ARC.hst)) arcNew(); }
+  else { ARC.acc = Math.min(0.1, ARC.acc + dt); while (ARC.acc >= 1 / 60 && !A.over) { ARC.acc -= 1 / 60; G0.tick(1 / 60, i, A); i.dx = i.dy = 0; } }
+  if (ARC.g === 3) arcNetTick();
+  const B = ARC.A; c.fillStyle = '#05070c'; c.fillRect(0, 0, AW, AH); G0.draw(c, B);
+  c.fillStyle = 'rgba(255,255,255,0.06)'; c.fillRect(0, 0, AW, 15); arcT(c, tl('PUAN') + '  ' + B.s, AW / 2, 8, 11, G0.c); c.fillStyle = 'rgba(0,0,0,0.13)'; for (let y = 0; y < AH; y += 3) c.fillRect(0, y, AW, 1);
+  if (B.over) { c.fillStyle = 'rgba(5,7,12,0.78)'; c.fillRect(0, 88, AW, 96); const w = ARC.peer || B.duel ? (B.win === (ARC.hst ? 0 : 1) ? 'KAZANDIN!' : 'KAYBETTİN') : 'OYUN BİTTİ'; arcT(c, tl(w), AW / 2, 112, 24, G0.c); arcT(c, B.nb ? '★ ' + tl('YENİ REKOR') + ': ' + B.s : tl('PUAN') + ': ' + B.s, AW / 2, 138, 14, '#f5c451'); arcT(c, tl(ARC.peer && !ARC.hst ? 'Rakibin yeniden başlatmasını bekle' : IS_TOUCH && !padOn() ? 'Tekrar oynamak için dokun' : padOn() ? '✕: tekrar oyna' : 'BOŞLUK: tekrar oyna'), AW / 2, 164, 12, '#cfd8e0'); }
+  const b = RM.best[ARC.g], s = (b ? b.n + b.s : '') + arcBest(ARC.g); if (s !== ARC.infS) arcInfo();
+}
+function arcKey(e) {
+  if (e.code === 'Escape') { arcClose(); return; }
+  const D = { ArrowLeft: [-1, 0], KeyA: [-1, 0], ArrowRight: [1, 0], KeyD: [1, 0], ArrowUp: [0, -1], KeyW: [0, -1], ArrowDown: [0, 1], KeyS: [0, 1] }[e.code];
+  if (D || e.code === 'Space' || e.code === 'Enter') e.preventDefault(); if (e.repeat) return;
+  if (D) ARC.dir = D; if (e.code === 'Space' || e.code === 'Enter') ARC.press = true;
+}
+
+/* ---------- PONG: iki oyuncu ---------- */
+function arcNetClean(m) {
+  if (!m || !['j', 'y', 'n', 'l', 'b', 'p'].includes(m.k)) return null; const o = { k: m.k }, N = v => rmNum(v, -20, 400);
+  if (m.k === 'b') { if (!Array.isArray(m.b) || !Array.isArray(m.s)) return null; o.b = [N(m.b[0]), N(m.b[1]), rmNum(m.b[2], -600, 600), rmNum(m.b[3], -600, 600)]; o.y = N(m.y); o.s = [clamp(m.s[0] | 0, 0, 9), clamp(m.s[1] | 0, 0, 9)]; o.o = m.o ? 1 : 0; o.w = m.w ? 1 : 0; }
+  if (m.k === 'p') o.y = N(m.y); return o;
+}
+/* PONG açan başka biri varsa ona katılmak iste */
+function arcSeek() { if (RM.sp) return; for (const id in RM.P) if (RM.P[id].arc === 3 && RM.P[id].got) { rmSend({ k: 'g', m: { k: 'j' } }, id); return; } }
+function arcDuel(id, hst) { ARC.peer = id; ARC.hst = hst; ARC.seen = performance.now(); arcNew(); ARC.A.duel = 1; uiToast(tl('PONG: rakibin ') + ((RM.P[id] || {}).name || '?')); AU.play('lockbeep'); }
+function arcNet(id, m) {
+  const on = ARC.on && ARC.g === 3, A = ARC.A;
+  if (m.k === 'j') { if (on && !ARC.peer) { arcSave(); arcDuel(id, true); rmSend({ k: 'g', m: { k: 'y' } }, id); } else rmSend({ k: 'g', m: { k: 'n' } }, id); return; }
+  if (!on) return;
+  if (m.k === 'y' && !ARC.peer) { arcDuel(id, false); return; }
+  if (id !== ARC.peer) return; ARC.seen = performance.now();
+  if (m.k === 'l') arcAlone();
+  else if (m.k === 'p' && ARC.hst) A.y[1] = clamp(m.y, 46, AH - 30);
+  else if (m.k === 'b' && !ARC.hst) { if (A.over && !m.o) { arcNew(); ARC.A.duel = 1; } const B = ARC.A; B.bx = m.b[0]; B.by = m.b[1]; B.vx = m.b[2]; B.vy = m.b[3]; B.y[0] = m.y; B.sc = m.s; if (m.o && !B.over) { B.over = 1; B.win = m.w; } }
+}
+function arcAlone() { ARC.peer = ''; ARC.hst = false; uiToast('Rakibin ayrıldı — bota karşı devam'); arcNew(); }
+function arcNetTick() {
+  if (!ARC.peer) return; const now = performance.now(), A = ARC.A; if (now - ARC.seen > 4000 || !RM.P[ARC.peer]) { arcAlone(); return; }
+  if (!ARC.hst && !A.over) { A.bx = clamp(A.bx + A.vx / 60, -8, AW + 8); A.by = clamp(A.by + A.vy / 60, 25, AH - 6); } // paketler arası yumuşatma
+  if (now - ARC.netT < 50) return; ARC.netT = now;
+  rmSend({ k: 'g', m: ARC.hst ? { k: 'b', b: [r1(A.bx), r1(A.by), A.hold > 0 ? 0 : r1(A.vx), A.hold > 0 ? 0 : r1(A.vy)], y: r1(A.y[0]), s: A.sc, o: A.over ? 1 : 0, w: A.win ? 1 : 0 } : { k: 'p', y: r1(A.y[1]) } }, ARC.peer);
+}
+function arcInit() {
+  const cv = $('arcC'), P = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * AW, (e.clientY - r.top) / r.height * AH]; };
+  cv.addEventListener('pointerdown', e => { e.preventDefault(); AU.resume(); const [x, y] = P(e); ARC.px = x; ARC.py = y; ARC.sw = [x, y]; ARC.press = true; try { cv.setPointerCapture(e.pointerId); } catch (x) { } });
+  cv.addEventListener('pointermove', e => { const [x, y] = P(e); if (e.pointerType !== 'mouse' && !ARC.sw) return; ARC.px = x; ARC.py = y; if (ARC.sw) { const dx = x - ARC.sw[0], dy = y - ARC.sw[1]; if (Math.max(Math.abs(dx), Math.abs(dy)) > 18) { ARC.dir = Math.abs(dx) > Math.abs(dy) ? [Math.sign(dx), 0] : [0, Math.sign(dy)]; ARC.sw = [x, y]; } } });
+  const up = e => { ARC.sw = null; if (e.pointerType !== 'mouse') ARC.px = ARC.py = -1; }; cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+  $('arcX').onclick = () => arcClose();
+}
 
 </script>
 </body>
