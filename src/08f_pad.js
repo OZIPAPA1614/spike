@@ -310,6 +310,7 @@ function padMenu(root, dt, wake) {
     PAD.dir = padDirNow(); PAD.repT = 1e9; // menüyü açan yön tuşu (← mağaza) hâlâ basılıysa gezinme sayılmaz: bırakılınca başlar
   }
   if (!PAD.on) { padHL(null); return; }
+  if (root.id === 'kyOv' && !wake) kyPad(); // BÜTÜN TUŞLAR: basılan tuş kartını yakar (08z)
   if (!PAD.foc && PAD.focR) padSetFoc(padNear(root, PAD.focR));
   // odaklı öğe kayboldu: yeniden çizilen menüde aynı yere en yakın · kasa ekranında ATLA'dan sonra KAPAT (✕'e basmaya devam eden yanlışlıkla yeni kasa almasın)
   if (PAD.foc && !padOk(PAD.foc, root)) padSetFoc(root.id === 'caseOv' ? padFirst(root) : padNear(root, PAD.focR));
@@ -451,6 +452,8 @@ function padBack(root) {
   switch (root.id) {
     case 'settings': if (KB.wait) { KB.wait = null; kbRender(); } closeSettings(); return;
     case 'caseOv': caseClose(); return;
+    case 'kyOv': kyPadBack(); return; // bütün tuşlar (08z)
+    case 'langOv': langClose(); return; // dil sorusu (08y)
     case 'tuOv': tuClose(''); return; // eğitim bitti (08s)
     case 'tkOv': tkUiClose(); return; // takas (08v)
     case 'sfOv': sfBack(); return; // oyuncu güvenliği (08r)

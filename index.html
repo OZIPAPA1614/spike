@@ -376,12 +376,24 @@ button.ghost{border-color:rgba(236,232,225,.15);color:var(--dim)}
 #accOv label{display:block;margin-top:6px}
 .acclink{text-align:center;margin-top:10px;font-size:13px}
 .acclink a{color:var(--teal)}
+#kyOv{z-index:24} #kyOv .panel{width:min(1080px,96vw);max-height:95vh;display:flex;flex-direction:column;padding:18px 22px}
+.kyh{display:flex;align-items:flex-end;justify-content:space-between;gap:16px} .kyh h2{margin:0} .kyh .sub{margin:2px 0 0} .kyp{flex:0 0 170px;text-align:right;font-size:11px;letter-spacing:.14em;color:var(--dim)} .kyp b{color:var(--gold);font-size:17px;letter-spacing:.04em}
+.kyb{height:5px;margin-top:5px;background:rgba(255,255,255,.12)} .kyb i{display:block;height:100%;width:0;background:#3ef17a;transition:width .25s}
+#kyMsg{display:flex;align-items:center;gap:16px;margin:12px 0 8px;padding:10px 16px;min-height:62px;box-sizing:border-box;background:rgba(30,227,207,.09);border-left:3px solid var(--teal)}
+#kyMsg .kyk kbd{font-size:20px;padding:7px 12px} #kyMsg b{font-size:18px;letter-spacing:.06em} #kyMsg small{font-size:14px;color:#d5dbe2} #kyOv.all #kyMsg{background:rgba(62,241,122,.12);border-color:#3ef17a}
+#kyBody{flex:1 1 auto;min-height:0;overflow-y:auto;padding-right:6px} #kyBody h4{margin:10px 0 6px;font-size:11px;letter-spacing:.2em;color:var(--dim)} .kyg{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:6px}
+.kyc{display:flex;align-items:center;gap:10px;margin:0;padding:7px 10px;text-align:left;text-transform:none;clip-path:none;letter-spacing:.01em;border-color:rgba(255,255,255,.12);background:rgba(255,255,255,.03)}
+.kyk{display:flex;flex-wrap:wrap;gap:3px;flex:0 0 auto;min-width:44px;max-width:112px;justify-content:center} .kyk kbd{font-family:var(--font);font-size:13px;font-weight:700;line-height:1.15;padding:5px 8px;border:1px solid rgba(255,255,255,.42);border-bottom-width:3px;border-radius:5px;background:#16202b;color:var(--white);text-align:center}
+.kyt{display:block;min-width:0} .kyt b{display:block;font-size:13px;letter-spacing:.05em;color:var(--white)} .kyt small{display:block;font-size:11.5px;line-height:1.3;font-weight:500;color:#aebac6}
+.kyc.ok{border-color:rgba(62,241,122,.55);background:rgba(62,241,122,.08)} .kyc.ok kbd{border-color:#3ef17a;color:#3ef17a} .kyc.hit{animation:kyhit .45s} @keyframes kyhit{0%{background:rgba(62,241,122,.5)}100%{background:rgba(62,241,122,.08)}}
+#kyOv .row-btn{margin-top:10px}
+@media (max-height:500px){#kyOv .panel{padding:8px 14px} .kyh h2{font-size:17px} .kyh .sub{font-size:11px} #kyMsg{margin:6px 0 4px;padding:5px 12px;min-height:46px} #kyMsg b{font-size:14px} #kyMsg small{font-size:12px} #kyMsg .kyk kbd{font-size:15px;padding:4px 9px} .kyg{grid-template-columns:repeat(auto-fill,minmax(230px,1fr))} #kyOv .row-btn{margin-top:6px} #kyOv .row-btn button{padding:9px 0}}
 .aclang{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;margin-top:12px;padding-top:10px;border-top:1px solid rgba(255,255,255,.1)}
 .aclang button{margin:0;padding:5px 9px;font-size:12px;letter-spacing:.02em;text-transform:none;width:auto} .aclang button.sel{border-color:var(--gold);color:var(--gold)}
 .lggrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0 10px}
 .lggrid button{margin:0;padding:18px 6px;font-size:18px;letter-spacing:.02em;text-transform:none} .lggrid button.sel{border-color:var(--gold);color:var(--gold);background:rgba(245,196,81,.1)}
 .seg.lgseg{flex-wrap:wrap} .seg.lgseg button{flex:1 0 30%;font-size:13px;letter-spacing:.02em;text-transform:none}
-@media (max-height:440px){.lggrid{gap:8px;margin:10px 0 6px} .lggrid button{padding:11px 4px;font-size:16px} #langOv .panel{padding:12px 18px} #langOv h2{font-size:18px} .aclang{margin-top:6px;padding-top:6px} .aclang button{padding:3px 7px;font-size:11px}}
+@media (max-height:440px){.lggrid{gap:8px;margin:10px 0 6px} .lggrid button{padding:11px 4px;font-size:16px} #langOv .panel{padding:12px 18px} #langOv h2{font-size:18px} #accOv .panel{padding:10px 18px} #accOv h2{font-size:17px;margin:0} #accOv .sub{font-size:11px;margin:2px 0 4px;line-height:1.3} #accOv label{margin:4px 0 2px} #accOv input{padding:7px 10px;font-size:14px} #accErr{min-height:14px!important;margin:2px 0} #accOv .row-btn{margin-top:2px} #accOv .row-btn button{padding:10px 0} #accOv .acclink{margin-top:5px} .aclang{margin-top:6px;padding-top:6px} .aclang button{padding:3px 7px;font-size:11px}}
 .acclink.small{font-size:11px;margin-top:6px} .acclink.small a{color:var(--dim)}
 #frPop{position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:80;background:rgba(15,25,35,.97);border:1px solid var(--gold);padding:12px 16px;min-width:min(380px,92vw);box-shadow:0 8px 30px rgba(0,0,0,.5)}
 #frPopT{font-size:14px;letter-spacing:.06em;margin-bottom:10px;color:var(--white)}
@@ -1377,6 +1389,16 @@ button.mvc.top .mvn{color:var(--teal)}
   </div>
 </div>
 
+<!-- bütün tuşlar: eğitim sonunda / ayarlardan (08z_keys.js) -->
+<div id="kyOv" class="overlay hidden">
+  <div class="panel">
+    <div class="kyh"><div><h2>BÜTÜN TUŞLAR</h2><div class="sub" id="kySub"></div></div><div class="kyp"><span>DENEDİĞİN</span> <b id="kyN">0 / 0</b><div class="kyb"><i id="kyBar"></i></div></div></div>
+    <div id="kyMsg"></div>
+    <div id="kyBody"></div>
+    <div class="row-btn"><button id="kyGo" class="primary">DEVAM</button></div>
+  </div>
+</div>
+
 <!-- hesap oluşturunca: hangi dil? (08y_lang.js) -->
 <div id="langOv" class="overlay hidden">
   <div class="panel" style="width:min(560px,94vw)">
@@ -1566,6 +1588,7 @@ button.mvc.top .mvn{color:var(--teal)}
       <button id="btnTouchEdit" class="wide">✥ DOKUNMATİK DÜZENİ DÜZENLE</button>
       <div class="note">Butonları sürükleyerek istediğin yere taşı, seçtiğin butonu büyüt ya da küçült. Joystick de taşınır.</div>
     </div>
+    <button id="btnKeys" class="wide">🎓 BÜTÜN TUŞLARI ÖĞREN</button>
     <div id="setKeys">
       <h4>TUŞ ATAMALARI</h4>
       <div class="note">Değiştirmek istediğin eyleme tıkla, sonra yeni tuşa bas (ESC: vazgeç). Tuş başka bir eylemdeyse ikisi yer değiştirir. Ateş: sol tık · Nişan: sağ tık · Menü: ESC.</div>
@@ -21168,7 +21191,7 @@ function aimPoint(me) {
 /* Oyun içi fare imleci: oyun sırasında gizli, menü/mağaza/maç sonu açıkken görünür */
 function syncCursor() {
   const endOpen = !$('end').classList.contains('hidden');
-  document.body.classList.toggle('ovl', !!(UI.pauseOpen || UI.buyOpen || UI.frOpen || UI.trOpen || UI.admOpen || UI.setOpen || UI.rjOpen || UI.tuOpen || RP.on || endOpen)); // + yeniden bağlanma ekranı (08o) // spawn menüsü / admin paneli açıkken de imleç görünür
+  document.body.classList.toggle('ovl', !!(UI.kyOpen || UI.pauseOpen || UI.buyOpen || UI.frOpen || UI.trOpen || UI.admOpen || UI.setOpen || UI.rjOpen || UI.tuOpen || RP.on || endOpen)); // + yeniden bağlanma ekranı (08o) // spawn menüsü / admin paneli açıkken de imleç görünür
 }
 /* Bağlantı durumu (lobi) */
 function uiNetStatus() {
@@ -23334,6 +23357,7 @@ function padMenu(root, dt, wake) {
     PAD.dir = padDirNow(); PAD.repT = 1e9; // menüyü açan yön tuşu (← mağaza) hâlâ basılıysa gezinme sayılmaz: bırakılınca başlar
   }
   if (!PAD.on) { padHL(null); return; }
+  if (root.id === 'kyOv' && !wake) kyPad(); // BÜTÜN TUŞLAR: basılan tuş kartını yakar (08z)
   if (!PAD.foc && PAD.focR) padSetFoc(padNear(root, PAD.focR));
   // odaklı öğe kayboldu: yeniden çizilen menüde aynı yere en yakın · kasa ekranında ATLA'dan sonra KAPAT (✕'e basmaya devam eden yanlışlıkla yeni kasa almasın)
   if (PAD.foc && !padOk(PAD.foc, root)) padSetFoc(root.id === 'caseOv' ? padFirst(root) : padNear(root, PAD.focR));
@@ -23475,6 +23499,8 @@ function padBack(root) {
   switch (root.id) {
     case 'settings': if (KB.wait) { KB.wait = null; kbRender(); } closeSettings(); return;
     case 'caseOv': caseClose(); return;
+    case 'kyOv': kyPadBack(); return; // bütün tuşlar (08z)
+    case 'langOv': langClose(); return; // dil sorusu (08y)
     case 'tuOv': tuClose(''); return; // eğitim bitti (08s)
     case 'tkOv': tkUiClose(); return; // takas (08v)
     case 'sfOv': sfBack(); return; // oyuncu güvenliği (08r)
@@ -25938,7 +25964,7 @@ EN_RULES.push([/^LİSTE \((\d+)\)$/, 'LIST ($1)'], [/^(\d+) şikayet$/, '$1 repo
    08s · EĞİTİM ARAYÜZÜ (mantık 03m)
         Ana menüde 🎓 EĞİTİM düğmesi; ilk kez giren oyuncuya menüde öneri bandı (#tuBan: BAŞLA / ✕). Oyunda üstte adım paneli
         (n / 9, başlık, kısa açıklama, ilerleme çubuğu, adım noktaları), dünyada parlayan işaret + yön oku + mini harita noktası.
-        Duraklatma menüsünde BU ADIMI ATLA. Bitince #tuOv: BOTLARA KARŞI OYNA / ATIŞ POLİGONU / ANA MENÜ.
+        Duraklatma menüsünde BU ADIMI ATLA. Yeni hesap açılınca kendiliğinden başlar (tuAuto). Bitince önce BÜTÜN TUŞLAR (08z), sonra #tuOv: BOTLARA KARŞI OYNA / ATIŞ POLİGONU / ANA MENÜ.
    ===================================================================== */
 function tuStart() {
   AU.init(); AU.resume(); if (NET.mode !== 'off') netShutdown();
@@ -25951,7 +25977,8 @@ function tuMenu() { // ana menü bandı (08_ui uiShow)
 }
 function tuFinish() {
   tuSave('done'); AU.play('win');
-  setTimeout(() => { if (!tuOn() || !S.tu.end) return; if (UI.pauseOpen) togglePause(false, true); UI.tuOpen = true; UI.overlay = true; $('tuOv').classList.remove('hidden'); unlockPointer(); syncCursor(); }, 900);
+  setTimeout(() => { if (!tuOn() || !S.tu.end) return; if (UI.pauseOpen) togglePause(false, true); UI.tuOpen = true; UI.overlay = true; unlockPointer();
+    kyOpen(() => { $('tuOv').classList.remove('hidden'); syncCursor(); }); }, 900); // önce BÜTÜN TUŞLAR (08z), DEVAM → sırada ne var
 }
 function tuClose(go) {
   UI.tuOpen = false; $('tuOv').classList.add('hidden'); UI.overlay = false;
@@ -25995,6 +26022,8 @@ function tuDrawWorld(t) {
 }
 function tuDrawMinimap(P) { const m = tuMark(); if (!m) return; const [px, py] = P(m.x, m.y); circle(px, py, 5 + Math.sin(performance.now() / 200), PAL.gold, '#10161d', 1.5); }
 
+/* hesap oluşturup dil seçince kendiliğinden başlar (08y langClose) */
+function tuAuto() { if (tuDone() === 'done' || G.running || NET.mode !== 'off') return; tuStart(); }
 function tuInit() {
   $('btnTut').onclick = () => tuStart(); $('tuGo').onclick = () => tuStart();
   $('tuNo').onclick = () => { tuSave('skip'); tuMenu(); };
@@ -26592,6 +26621,7 @@ function arcInit() {
    Dil bilgisi 02e_lang.js içindedir; burada yalnızca düğmeler var. Dil adları her zaman kendi dilinde yazılır (data-noi18n).
    ===================================================================== */
 const LANG_Q = { tr: 'Hangi dilde oynamak istersin?', en: 'Which language do you want to play in?', fr: 'Dans quelle langue veux-tu jouer ?', es: '¿En qué idioma quieres jugar?', ru: 'На каком языке хочешь играть?', zh: '你想用哪种语言游玩？' };
+const LANG_ST = { tut: false };
 const langHtml = () => LANGS.map(([k, n]) => '<button data-v="' + k + '" lang="' + k + '"' + (k === LANG ? ' class="sel"' : '') + '>' + n + '</button>').join('');
 function langPick(l) {
   setLang(l); uiSettingsRefresh(); G._buySig = null; if (UI.buyOpen) uiRenderBuy(); langUi();
@@ -26601,14 +26631,157 @@ function langUi() {
   const q = $('lgQ'); if (q) q.textContent = LANG_Q[LANG] || LANG_Q.en;
 }
 /* hesap oluşturulduktan hemen sonra (08_ui accGo) */
-function langAsk() { langUi(); $('langOv').classList.remove('hidden'); const b = $('lgGrid').querySelector('.sel'); if (b) setTimeout(() => b.focus({ preventScroll: true }), 60); }
-function langClose() { $('langOv').classList.add('hidden'); }
+function langAsk() { LANG_ST.tut = true; langUi(); $('langOv').classList.remove('hidden'); const b = $('lgGrid').querySelector('.sel'); if (b) setTimeout(() => b.focus({ preventScroll: true }), 60); }
+function langClose() { $('langOv').classList.add('hidden'); if (LANG_ST.tut) { LANG_ST.tut = false; tuAuto(); } } // yeni hesap: dil seçildi → eğitim (08s)
 function langInit() {
+  kyInit(); // BÜTÜN TUŞLAR ekranı (08z)
   for (const id of ['stLang', 'acLang', 'lgGrid']) { const el = $(id); el.innerHTML = langHtml(); for (const b of el.querySelectorAll('button')) b.onclick = () => langPick(b.dataset.v); }
   $('lgGo').onclick = langClose; langUi();
   try { PAD_OV.splice(PAD_OV.indexOf('accOv'), 0, 'langOv'); PAD_FIRST.langOv = ['#lgGrid button.sel', '#lgGo']; PAD_NEW.langOv = 1; } catch (e) { } // kol (08f)
 }
 Object.assign(EN_EXACT, { 'Sonradan AYARLAR bölümünden değiştirebilirsin.': 'You can change it later in SETTINGS.', 'DEVAM': 'CONTINUE' });
+
+/* =====================================================================
+   08z · BÜTÜN TUŞLAR (#kyOv): her tuşun / düğmenin ne yaptığını öğreten ekran.
+        Eğitim bitince kendiliğinden açılır (08s tuFinish → DEVAM → #tuOv); AYARLAR → KONTROLLER'den de açılır.
+        Kullanılan cihaza göre: klavye + fare (atanan tuşlarla), dokunmatik (ekrandaki düğmeler) ya da kol. Tuşa basınca kartı yanar,
+        üstte büyük harflerle açıklaması çıkar; denenenler sayılır. Karta dokunmak / tıklamak da öğretir. Yeni eylem eklenince
+        KY_L'ye satır ekle: [kimlik, klavye eylemleri (KB_ACTS) ya da fare, kol eylemi (PAD_PS), dokunmatik öğe, ad, açıklama].
+   ===================================================================== */
+const KY_L = [
+  ['HAREKET', [
+    ['move', ['fwd', 'left', 'back', 'right'], 'move', '#tjoy', 'YÜRÜME', 'İleri, sola, geri ve sağa yürürsün.'],
+    ['look', 'FARE', 'look', '#look', 'BAKIŞ', 'Etrafına bakar, nişan alırsın.'],
+    ['jump', ['jump'], 'jump', '#tbJump', 'ZIPLAMA', 'Alçak engellerin üstünden atlarsın. Havadayken isabetin çok düşer.'],
+    ['crouch', ['crouch'], 'crouch', '#tbCrouch', 'EĞİLME', 'Küçük hedef olursun, isabetin artar; sessiz ama yavaşsın.'],
+    ['walk', ['walk'], 'walk', '#tbWalk', 'SESSİZ YÜRÜME', 'Ayak sesin duyulmaz, koşarken olduğundan daha isabetlisin.'],
+    ['cam', ['cam'], 'cam', '#tbCam', 'KAMERA AÇISI', 'Birinci şahıs, arkadan ve önden görünüm arasında geçer.']]],
+  ['SAVAŞ', [
+    ['fire', 'SOL TIK', 'fire', '#tbFire', 'ATEŞ', 'Elindeki silahı ateşler, kılıçla vurur, el bombasını uzağa atar.'],
+    ['alt', 'SAĞ TIK', 'alt', '#tbScope', 'NİŞAN', 'Dürbünlü silahta yakınlaştırır. Kılıçta ağır vuruş, el bombasında kısa atış yapar.'],
+    ['reload', ['reload'], 'reload', '#tbReload', 'ŞARJÖR DEĞİŞTİRME', 'Silahını doldurur. Çatışmadan önce doldur.'],
+    ['slot1', ['slot1'], '', '', 'ANA SİLAH', 'Tüfek, keskin nişancı ya da pompalı: satın aldığın büyük silah.'],
+    ['slot2', ['slot2'], '', '', 'TABANCA', 'Her zaman yanında olan yedek silah.'],
+    ['slot3', ['slot3'], '', '', 'KILIÇ', 'Elindeyken daha hızlı koşarsın; arkadan vurunca iki kat hasar verir.'],
+    ['slot4', ['slot4'], '', '', 'EL BOMBALARI', 'Bombayı eline alır; yeniden basınca sıradaki türe geçer (el bombası, flaş, molotof).'],
+    ['swap', 'TEKERLEK', 'swap', '#tbSwap', 'SİLAH DEĞİŞTİRME', 'Sıradaki silaha geçer.'],
+    ['inspect', ['inspect'], 'inspect', '', 'SİLAHI İNCELEME', 'Silahını ve kaplamasını yakından gösterir.']]],
+  ['YETENEK, BOMBA, MAĞAZA', [
+    ['q', ['q'], 'q', '#tbQ', '1. YETENEK', 'Ajanının ilk yeteneği. Baktığın yere ya da yöne kullanılır.'],
+    ['e', ['e'], 'e', '#tbE', '2. YETENEK', 'Ajanının ikinci yeteneği.'],
+    ['x', ['x'], 'x', '#tbX', 'ULTİ', 'En güçlü yeteneğin. Öldürme, bomba ve turkuaz küreler puanını doldurur.'],
+    ['use', ['use'], 'use', '#tbUse', 'KULLAN', 'Basılı tut: bombayı kurar ya da imha eder, arkadaşını geri getirir. Kamera odasında kameraları açar.'],
+    ['buy', ['buy'], 'buy', '#tbBuy', 'MAĞAZA', 'Raunt başında silah, zırh, yetenek ve el bombası alırsın.'],
+    ['drop', ['drop'], 'drop', '#tbDrop', 'BOMBAYI BIRAKMA', 'Taşıdığın bombayı yere bırakır; arkadaşın alabilir.'],
+    ['req', ['req'], 'req', '#tbReq', 'BOMBA İSTEME', 'Bombayı taşıyan arkadaşından istersin.']]],
+  ['TAKIMLA KONUŞMA', [
+    ['ping', ['ping'], 'ping', '#tbPing', 'İŞARET (PİNG)', 'Baktığın yeri takımına gösterir. Hızlıca iki kez: TEHLİKE.'],
+    ['radio', ['radio'], 'radio', '#tbRadio', 'HIZLI TELSİZ', 'Hazır mesajlardan birini takımına gönderirsin.'],
+    ['voice', ['voice'], '', '#tbMic', 'SESLİ KONUŞMA', 'Basılı tutarken konuşursun. Kısa basış mikrofonu açık bırakır.'],
+    ['chat', ['chat'], '', '#tbChat', 'YAZILI SOHBET', 'Herkese mesaj yazarsın.'],
+    ['emote', ['emote'], 'emote', '#tbEmote', 'EMOTE', 'El sallar, dans eder, gülersin.'],
+    ['spray', ['spray'], 'spray', '', 'SPREY', 'Önündeki duvara resmini çizersin.']]],
+  ['MAÇ VE MENÜ', [
+    ['pause', 'ESC', 'pause', '#tbPause', 'MENÜ', 'Maça dönme, ayarlar, takım ateşi, akşam modu ve oyundan çıkış burada.'],
+    ['board', ['board'], 'board', '#tbBoard', 'SKOR TABLOSU', 'Basılı tut: kim kaç kişi vurdu, kimin ne kadar parası var.'],
+    ['tmo', ['tmo'], '', '', 'TAKTİK MOLA', 'Takımın için mola ister: sonraki mağaza süresi uzar.'],
+    ['vsur', ['vsur'], '', '', 'TESLİM OYLAMASI', 'İki kez bas: takımına maçı bırakmayı sorar.'],
+    ['vyes', ['vyes'], '', '', 'OY: EVET', 'Açık oylamada evet dersin.'],
+    ['vno', ['vno'], '', '', 'OY: HAYIR', 'Açık oylamada hayır dersin.'],
+    ['mute', ['mute'], '', '', 'OYUN SESİ', 'Bütün sesleri kapatır ya da açar.'],
+    ['mus', ['mus', 'musN'], '', '', 'MÜZİK', 'Kendi müziğini açar / kapatır; ikinci tuş sonraki şarkıya geçer.'],
+    ['full', '', '', '#tbFull', 'TAM EKRAN', 'Oyunu tam ekran yapar.']]],
+  ['ÖLÜNCE VE İZLERKEN', [
+    ['spN', ['spNext'], 'spNext', '#tbSpNext', 'SONRAKİ OYUNCU', 'Sıradaki oyuncuyu izlersin.'],
+    ['spP', ['spPrev'], 'spPrev', '#tbSpPrev', 'ÖNCEKİ OYUNCU', 'Önceki oyuncuyu izlersin.'],
+    ['spF', ['spFree'], 'spFree', '#tbSpFree', 'SERBEST KAMERA', 'Kamerayı haritada istediğin yere uçurursun.']]]
+];
+/* kol düğmesi (Gamepad sırası) → kart kimlikleri */
+const KY_PAD = { 0: ['jump'], 1: ['crouch'], 2: ['reload'], 3: ['swap', 'inspect', 'spF'], 4: ['q', 'spP'], 5: ['e', 'spN'], 6: ['alt'], 7: ['fire'], 8: ['board'], 9: ['pause', 'cam'], 10: ['walk'], 11: ['ping'], 12: ['x'], 13: ['use'], 14: ['buy'], 15: ['drop', 'req'], 17: ['emote', 'radio', 'spray'] };
+const KY = { on: false, dev: '', L: [], done: {}, then: null, all: false, esc: 0 };
+const kyDev = () => padOn() ? 'pad' : IS_TOUCH ? 'tch' : 'kb';
+function kyCaps(r) { // kartın tuş yazıları
+  if (KY.dev === 'pad') return r[2] ? [padGlyph(r[2])].filter(x => x !== '—') : [];
+  if (KY.dev === 'tch') { if (r[3] === '#tjoy') return ['🕹']; if (r[3] === '#look') return ['👆']; const b = r[3] && $(r[3].slice(1)); return b ? [(b.firstChild && b.firstChild.nodeType === 3 ? b.firstChild.data : b.textContent).trim()] : []; }
+  return Array.isArray(r[1]) ? r[1].map(kbLabel).filter(x => x && x !== '—') : r[1] ? [r[1]] : [];
+}
+const kyCapH = c => c.map(x => '<kbd>' + esc(x) + '</kbd>').join('');
+function kyRender() {
+  KY.dev = kyDev(); KY.L = []; let h = '';
+  for (const [g, R] of KY_L) {
+    const q = R.map(r => [r, kyCaps(r)]).filter(x => x[1].length && (x[0][0] !== 'full' || document.fullscreenEnabled)); if (!q.length) continue;
+    h += '<h4>' + g + '</h4><div class="kyg">' + q.map(([r, c]) => { KY.L.push(r); return '<button type="button" class="kyc' + (KY.done[r[0]] ? ' ok' : '') + '" data-k="' + r[0] + '"><span class="kyk">' + kyCapH(c) + '</span><span class="kyt"><b>' + r[4] + '</b><small>' + r[5] + '</small></span></button>'; }).join('') + '</div>';
+  }
+  $('kyBody').innerHTML = h; for (const b of $('kyBody').querySelectorAll('.kyc')) b.onclick = () => kyHit([b.dataset.k], true);
+  $('kySub').textContent = KY.dev === 'tch' ? 'Bir düğmeye dokun: ne işe yaradığını öğren.' : KY.dev === 'pad' ? 'Kolda bir tuşa bas: kartı yanar, ne işe yaradığını öğrenirsin.' : 'Bir tuşa bas ya da karta tıkla: kartı yanar, ne işe yaradığını öğrenirsin.';
+  kyCount();
+}
+function kyCount() {
+  const n = KY.L.filter(r => KY.done[r[0]]).length, N = KY.L.length; $('kyN').textContent = n + ' / ' + N; $('kyBar').style.width = (N ? n / N * 100 : 0) + '%';
+  if (n === N && N && !KY.all) { KY.all = true; AU.play('win'); $('kyOv').classList.add('all'); $('kyMsg').innerHTML = '<span class="kyk"><kbd>✓</kbd></span><span class="kyt"><b>HEPSİNİ ÖĞRENDİN!</b><small>Bütün tuşları denedin. İyi maçlar!</small></span>'; }
+}
+/* tuşa basıldı / karta dokunuldu: kartlar yanar, ilki üstte anlatılır */
+function kyHit(ids, tap) {
+  const R = KY.L.filter(r => ids.includes(r[0])); if (!R.length) return;
+  for (const r of R) { KY.done[r[0]] = 1; const b = $('kyBody').querySelector('[data-k="' + r[0] + '"]'); if (b) { b.classList.add('ok'); b.classList.remove('hit'); void b.offsetWidth; b.classList.add('hit'); if (r === R[0] && !tap) b.scrollIntoView({ block: 'nearest' }); } }
+  const r = R[0]; $('kyMsg').innerHTML = '<span class="kyk">' + kyCapH(kyCaps(r)) + '</span><span class="kyt"><b>' + r[4] + '</b><small>' + r[5] + '</small></span>';
+  AU.play('tick'); kyCount();
+}
+function kyOpen(then) {
+  KY.on = true; UI.kyOpen = true; KY.then = then || null; KY.done = {}; KY.all = false; KY.esc = 0; $('kyOv').classList.remove('all', 'hidden');
+  $('kyMsg').innerHTML = '<span class="kyk"><kbd>?</kbd></span><span class="kyt"><b>HADİ DENE</b><small>Denediğin her tuş yeşile döner. İstediğin an DEVAM diyebilirsin.</small></span>';
+  kyRender(); $('kyBody').scrollTop = 0; unlockPointer(); syncCursor(); for (const k in KEYS) KEYS[k] = false;
+}
+function kyClose() { if (!KY.on) return; const f = KY.then; KY.on = false; UI.kyOpen = false; KY.then = null; $('kyOv').classList.add('hidden'); syncCursor(); if (f) f(); }
+/* klavye: oyun ve tarayıcı tuşu görmez (F1 yardım, F3 ara, TAB odak…); ESC ikinci kez kapatır */
+function kyKey(e) {
+  if (!KY.on || e.ctrlKey || e.metaKey) return;
+  const down = e.type === 'keydown'; e.preventDefault(); e.stopImmediatePropagation(); if (!down || e.repeat) return;
+  if (KY.dev !== 'kb' && !IS_TOUCH) { PAD.on = false; kyRender(); }
+  if (e.code === 'Escape') { if (KY.esc) { kyClose(); return; } KY.esc = 1; kyHit(['pause']); return; }
+  const ids = []; for (const r of KY.L) if (Array.isArray(r[1]) && r[1].some(a => kbIs(e, a))) ids.push(r[0]); if (ids.length) kyHit(ids);
+}
+/* kol (08f padMenu): her düğme kartını yakar; ○ / OPTIONS ikinci kez kapatır */
+function kyPad() {
+  if (KY.dev !== 'pad') kyRender();
+  for (const i in KY_PAD) if (padDn(+i)) kyHit(KY_PAD[i]);
+  if (Math.hypot(PAD.lx, PAD.ly) > 0.7 && !KY.done.move) kyHit(['move']); if (Math.hypot(PAD.rx, PAD.ry) > 0.7 && !KY.done.look) kyHit(['look']);
+}
+function kyPadBack() { if (KY.esc) { kyClose(); return; } KY.esc = 1; uiToast('Kapatmak için bir kez daha bas'); }
+function kyInit() {
+  window.addEventListener('keydown', kyKey, true); window.addEventListener('keyup', kyKey, true);
+  const o = $('kyOv'); $('kyGo').onclick = () => kyClose(); $('btnKeys').onclick = () => kyOpen();
+  o.addEventListener('mousedown', e => { if (KY.dev !== 'kb' || e.target.closest('#kyGo,.kyc')) return; kyHit([e.button === 2 ? 'alt' : 'fire']); });
+  o.addEventListener('contextmenu', e => e.preventDefault());
+  o.addEventListener('mousemove', e => { if (KY.dev === 'kb' && !KY.done.look && Math.hypot(e.movementX || 0, e.movementY || 0) > 24) kyHit(['look']); });
+  o.addEventListener('wheel', () => { if (KY.dev === 'kb' && !KY.done.swap) kyHit(['swap']); }, { passive: true });
+  try { PAD_OV.splice(PAD_OV.indexOf('settings'), 0, 'kyOv'); PAD_FIRST.kyOv = ['.kyc']; PAD_NEW.kyOv = 1; } catch (e) { } // kol (08f)
+}
+Object.assign(EN_EXACT, {
+  'BÜTÜN TUŞLAR': 'ALL CONTROLS', '🎓 BÜTÜN TUŞLARI ÖĞREN': '🎓 LEARN ALL CONTROLS', 'DENEDİĞİN': 'TRIED', 'HADİ DENE': 'TRY IT', 'Denediğin her tuş yeşile döner. İstediğin an DEVAM diyebilirsin.': 'Every button you try turns green. You can press CONTINUE at any time.',
+  'Bir düğmeye dokun: ne işe yaradığını öğren.': 'Tap a button to learn what it does.', 'Kolda bir tuşa bas: kartı yanar, ne işe yaradığını öğrenirsin.': 'Press a button on the controller: its card lights up and tells you what it does.',
+  'Bir tuşa bas ya da karta tıkla: kartı yanar, ne işe yaradığını öğrenirsin.': 'Press a key or click a card: it lights up and tells you what it does.', 'HEPSİNİ ÖĞRENDİN!': 'YOU LEARNED THEM ALL!', 'Bütün tuşları denedin. İyi maçlar!': 'You tried every button. Have fun!',
+  'Kapatmak için bir kez daha bas': 'Press once more to close', 'SOL TIK': 'LEFT CLICK', 'SAĞ TIK': 'RIGHT CLICK', 'TEKERLEK': 'WHEEL',
+  'HAREKET': 'MOVEMENT', 'YETENEK, BOMBA, MAĞAZA': 'ABILITIES, BOMB, SHOP', 'TAKIMLA KONUŞMA': 'TALKING TO YOUR TEAM', 'MAÇ VE MENÜ': 'MATCH AND MENU', 'ÖLÜNCE VE İZLERKEN': 'WHEN DEAD OR SPECTATING',
+  'YÜRÜME': 'MOVING', 'İleri, sola, geri ve sağa yürürsün.': 'Move forward, left, back and right.', 'BAKIŞ': 'LOOKING', 'Etrafına bakar, nişan alırsın.': 'Look around and aim.',
+  'ZIPLAMA': 'JUMPING', 'Alçak engellerin üstünden atlarsın. Havadayken isabetin çok düşer.': 'Jump over low cover. Your accuracy drops a lot in the air.', 'EĞİLME': 'CROUCHING', 'Küçük hedef olursun, isabetin artar; sessiz ama yavaşsın.': 'You are a smaller target and more accurate; quiet but slow.',
+  'SESSİZ YÜRÜME': 'WALKING', 'Ayak sesin duyulmaz, koşarken olduğundan daha isabetlisin.': 'Your footsteps are silent and you are more accurate than when running.', 'KAMERA AÇISI': 'CAMERA VIEW', 'Birinci şahıs, arkadan ve önden görünüm arasında geçer.': 'Switches between first person, behind and front view.',
+  'Elindeki silahı ateşler, kılıçla vurur, el bombasını uzağa atar.': 'Fires your weapon, swings the sword, throws a grenade far.', 'NİŞAN': 'AIM', 'Dürbünlü silahta yakınlaştırır. Kılıçta ağır vuruş, el bombasında kısa atış yapar.': 'Zooms in with scoped weapons. Heavy hit with the sword, short toss with grenades.',
+  'ŞARJÖR DEĞİŞTİRME': 'RELOADING', 'Silahını doldurur. Çatışmadan önce doldur.': 'Reloads your weapon. Do it before a fight.', 'ANA SİLAH': 'PRIMARY WEAPON', 'Tüfek, keskin nişancı ya da pompalı: satın aldığın büyük silah.': 'Rifle, sniper or shotgun: the big weapon you bought.',
+  'TABANCA': 'PISTOL', 'Her zaman yanında olan yedek silah.': 'The backup weapon you always carry.', 'KILIÇ': 'SWORD', 'Elindeyken daha hızlı koşarsın; arkadan vurunca iki kat hasar verir.': 'You run faster with it in hand; hits from behind deal double damage.',
+  'EL BOMBALARI': 'GRENADES', 'Bombayı eline alır; yeniden basınca sıradaki türe geçer (el bombası, flaş, molotof).': 'Takes a grenade in hand; press again for the next type (HE, flashbang, molotov).', 'SİLAH DEĞİŞTİRME': 'SWITCH WEAPON', 'Sıradaki silaha geçer.': 'Switches to the next weapon.',
+  'SİLAHI İNCELEME': 'INSPECT WEAPON', 'Silahını ve kaplamasını yakından gösterir.': 'Shows your weapon and its skin up close.',
+  '1. YETENEK': 'ABILITY 1', 'Ajanının ilk yeteneği. Baktığın yere ya da yöne kullanılır.': "Your agent's first ability. Used where you are looking.", '2. YETENEK': 'ABILITY 2', 'Ajanının ikinci yeteneği.': "Your agent's second ability.", 'ULTİ': 'ULTIMATE',
+  'En güçlü yeteneğin. Öldürme, bomba ve turkuaz küreler puanını doldurur.': 'Your strongest ability. Kills, the bomb and turquoise orbs charge it.', 'KULLAN': 'USE', 'Basılı tut: bombayı kurar ya da imha eder, arkadaşını geri getirir. Kamera odasında kameraları açar.': 'Hold: plants or defuses the bomb, brings a teammate back. Opens the cameras in the camera room.',
+  'Raunt başında silah, zırh, yetenek ve el bombası alırsın.': 'Buy weapons, armor, abilities and grenades at the start of a round.', 'BOMBAYI BIRAKMA': 'DROP BOMB', 'Taşıdığın bombayı yere bırakır; arkadaşın alabilir.': 'Drops the bomb you carry so a teammate can take it.',
+  'BOMBA İSTEME': 'ASK FOR BOMB', 'Bombayı taşıyan arkadaşından istersin.': 'Asks the teammate who carries the bomb.', 'İŞARET (PİNG)': 'PING', 'Baktığın yeri takımına gösterir. Hızlıca iki kez: TEHLİKE.': 'Shows your team the spot you look at. Twice quickly: DANGER.',
+  'Hazır mesajlardan birini takımına gönderirsin.': 'Sends one of the ready messages to your team.', 'SESLİ KONUŞMA': 'VOICE CHAT', 'Basılı tutarken konuşursun. Kısa basış mikrofonu açık bırakır.': 'Hold to talk. A short tap keeps the microphone open.', 'Herkese mesaj yazarsın.': 'Type a message to everyone.',
+  'El sallar, dans eder, gülersin.': 'Wave, dance, laugh.', 'Önündeki duvara resmini çizersin.': 'Sprays your picture on the wall in front of you.', 'Maça dönme, ayarlar, takım ateşi, akşam modu ve oyundan çıkış burada.': 'Resume, settings, friendly fire, evening mode and quitting are here.',
+  'Basılı tut: kim kaç kişi vurdu, kimin ne kadar parası var.': 'Hold: kills, deaths and money of every player.', 'TAKTİK MOLA': 'TACTICAL TIMEOUT', 'Takımın için mola ister: sonraki mağaza süresi uzar.': 'Calls a timeout for your team: the next buy phase is longer.',
+  'TESLİM OYLAMASI': 'SURRENDER VOTE', 'İki kez bas: takımına maçı bırakmayı sorar.': 'Press twice: asks your team to give up the match.', 'OY: EVET': 'VOTE: YES', 'Açık oylamada evet dersin.': 'Votes yes in an open vote.', 'OY: HAYIR': 'VOTE: NO', 'Açık oylamada hayır dersin.': 'Votes no in an open vote.',
+  'Bütün sesleri kapatır ya da açar.': 'Turns all sounds off or on.', 'MÜZİK': 'MUSIC', 'Kendi müziğini açar / kapatır; ikinci tuş sonraki şarkıya geçer.': 'Turns your own music on / off; the second key skips to the next song.', 'TAM EKRAN': 'FULLSCREEN', 'Oyunu tam ekran yapar.': 'Makes the game fullscreen.',
+  'SONRAKİ OYUNCU': 'NEXT PLAYER', 'Sıradaki oyuncuyu izlersin.': 'Watch the next player.', 'ÖNCEKİ OYUNCU': 'PREVIOUS PLAYER', 'Önceki oyuncuyu izlersin.': 'Watch the previous player.', 'SERBEST KAMERA': 'FREE CAMERA', 'Kamerayı haritada istediğin yere uçurursun.': 'Fly the camera anywhere on the map.'
+});
 
 </script>
 </body>

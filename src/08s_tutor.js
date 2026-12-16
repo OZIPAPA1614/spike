@@ -2,7 +2,7 @@
    08s · EĞİTİM ARAYÜZÜ (mantık 03m)
         Ana menüde 🎓 EĞİTİM düğmesi; ilk kez giren oyuncuya menüde öneri bandı (#tuBan: BAŞLA / ✕). Oyunda üstte adım paneli
         (n / 9, başlık, kısa açıklama, ilerleme çubuğu, adım noktaları), dünyada parlayan işaret + yön oku + mini harita noktası.
-        Duraklatma menüsünde BU ADIMI ATLA. Bitince #tuOv: BOTLARA KARŞI OYNA / ATIŞ POLİGONU / ANA MENÜ.
+        Duraklatma menüsünde BU ADIMI ATLA. Yeni hesap açılınca kendiliğinden başlar (tuAuto). Bitince önce BÜTÜN TUŞLAR (08z), sonra #tuOv: BOTLARA KARŞI OYNA / ATIŞ POLİGONU / ANA MENÜ.
    ===================================================================== */
 function tuStart() {
   AU.init(); AU.resume(); if (NET.mode !== 'off') netShutdown();
@@ -15,7 +15,8 @@ function tuMenu() { // ana menü bandı (08_ui uiShow)
 }
 function tuFinish() {
   tuSave('done'); AU.play('win');
-  setTimeout(() => { if (!tuOn() || !S.tu.end) return; if (UI.pauseOpen) togglePause(false, true); UI.tuOpen = true; UI.overlay = true; $('tuOv').classList.remove('hidden'); unlockPointer(); syncCursor(); }, 900);
+  setTimeout(() => { if (!tuOn() || !S.tu.end) return; if (UI.pauseOpen) togglePause(false, true); UI.tuOpen = true; UI.overlay = true; unlockPointer();
+    kyOpen(() => { $('tuOv').classList.remove('hidden'); syncCursor(); }); }, 900); // önce BÜTÜN TUŞLAR (08z), DEVAM → sırada ne var
 }
 function tuClose(go) {
   UI.tuOpen = false; $('tuOv').classList.add('hidden'); UI.overlay = false;
@@ -59,6 +60,8 @@ function tuDrawWorld(t) {
 }
 function tuDrawMinimap(P) { const m = tuMark(); if (!m) return; const [px, py] = P(m.x, m.y); circle(px, py, 5 + Math.sin(performance.now() / 200), PAL.gold, '#10161d', 1.5); }
 
+/* hesap oluşturup dil seçince kendiliğinden başlar (08y langClose) */
+function tuAuto() { if (tuDone() === 'done' || G.running || NET.mode !== 'off') return; tuStart(); }
 function tuInit() {
   $('btnTut').onclick = () => tuStart(); $('tuGo').onclick = () => tuStart();
   $('tuNo').onclick = () => { tuSave('skip'); tuMenu(); };

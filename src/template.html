@@ -376,12 +376,24 @@ button.ghost{border-color:rgba(236,232,225,.15);color:var(--dim)}
 #accOv label{display:block;margin-top:6px}
 .acclink{text-align:center;margin-top:10px;font-size:13px}
 .acclink a{color:var(--teal)}
+#kyOv{z-index:24} #kyOv .panel{width:min(1080px,96vw);max-height:95vh;display:flex;flex-direction:column;padding:18px 22px}
+.kyh{display:flex;align-items:flex-end;justify-content:space-between;gap:16px} .kyh h2{margin:0} .kyh .sub{margin:2px 0 0} .kyp{flex:0 0 170px;text-align:right;font-size:11px;letter-spacing:.14em;color:var(--dim)} .kyp b{color:var(--gold);font-size:17px;letter-spacing:.04em}
+.kyb{height:5px;margin-top:5px;background:rgba(255,255,255,.12)} .kyb i{display:block;height:100%;width:0;background:#3ef17a;transition:width .25s}
+#kyMsg{display:flex;align-items:center;gap:16px;margin:12px 0 8px;padding:10px 16px;min-height:62px;box-sizing:border-box;background:rgba(30,227,207,.09);border-left:3px solid var(--teal)}
+#kyMsg .kyk kbd{font-size:20px;padding:7px 12px} #kyMsg b{font-size:18px;letter-spacing:.06em} #kyMsg small{font-size:14px;color:#d5dbe2} #kyOv.all #kyMsg{background:rgba(62,241,122,.12);border-color:#3ef17a}
+#kyBody{flex:1 1 auto;min-height:0;overflow-y:auto;padding-right:6px} #kyBody h4{margin:10px 0 6px;font-size:11px;letter-spacing:.2em;color:var(--dim)} .kyg{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:6px}
+.kyc{display:flex;align-items:center;gap:10px;margin:0;padding:7px 10px;text-align:left;text-transform:none;clip-path:none;letter-spacing:.01em;border-color:rgba(255,255,255,.12);background:rgba(255,255,255,.03)}
+.kyk{display:flex;flex-wrap:wrap;gap:3px;flex:0 0 auto;min-width:44px;max-width:112px;justify-content:center} .kyk kbd{font-family:var(--font);font-size:13px;font-weight:700;line-height:1.15;padding:5px 8px;border:1px solid rgba(255,255,255,.42);border-bottom-width:3px;border-radius:5px;background:#16202b;color:var(--white);text-align:center}
+.kyt{display:block;min-width:0} .kyt b{display:block;font-size:13px;letter-spacing:.05em;color:var(--white)} .kyt small{display:block;font-size:11.5px;line-height:1.3;font-weight:500;color:#aebac6}
+.kyc.ok{border-color:rgba(62,241,122,.55);background:rgba(62,241,122,.08)} .kyc.ok kbd{border-color:#3ef17a;color:#3ef17a} .kyc.hit{animation:kyhit .45s} @keyframes kyhit{0%{background:rgba(62,241,122,.5)}100%{background:rgba(62,241,122,.08)}}
+#kyOv .row-btn{margin-top:10px}
+@media (max-height:500px){#kyOv .panel{padding:8px 14px} .kyh h2{font-size:17px} .kyh .sub{font-size:11px} #kyMsg{margin:6px 0 4px;padding:5px 12px;min-height:46px} #kyMsg b{font-size:14px} #kyMsg small{font-size:12px} #kyMsg .kyk kbd{font-size:15px;padding:4px 9px} .kyg{grid-template-columns:repeat(auto-fill,minmax(230px,1fr))} #kyOv .row-btn{margin-top:6px} #kyOv .row-btn button{padding:9px 0}}
 .aclang{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;margin-top:12px;padding-top:10px;border-top:1px solid rgba(255,255,255,.1)}
 .aclang button{margin:0;padding:5px 9px;font-size:12px;letter-spacing:.02em;text-transform:none;width:auto} .aclang button.sel{border-color:var(--gold);color:var(--gold)}
 .lggrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0 10px}
 .lggrid button{margin:0;padding:18px 6px;font-size:18px;letter-spacing:.02em;text-transform:none} .lggrid button.sel{border-color:var(--gold);color:var(--gold);background:rgba(245,196,81,.1)}
 .seg.lgseg{flex-wrap:wrap} .seg.lgseg button{flex:1 0 30%;font-size:13px;letter-spacing:.02em;text-transform:none}
-@media (max-height:440px){.lggrid{gap:8px;margin:10px 0 6px} .lggrid button{padding:11px 4px;font-size:16px} #langOv .panel{padding:12px 18px} #langOv h2{font-size:18px} .aclang{margin-top:6px;padding-top:6px} .aclang button{padding:3px 7px;font-size:11px}}
+@media (max-height:440px){.lggrid{gap:8px;margin:10px 0 6px} .lggrid button{padding:11px 4px;font-size:16px} #langOv .panel{padding:12px 18px} #langOv h2{font-size:18px} #accOv .panel{padding:10px 18px} #accOv h2{font-size:17px;margin:0} #accOv .sub{font-size:11px;margin:2px 0 4px;line-height:1.3} #accOv label{margin:4px 0 2px} #accOv input{padding:7px 10px;font-size:14px} #accErr{min-height:14px!important;margin:2px 0} #accOv .row-btn{margin-top:2px} #accOv .row-btn button{padding:10px 0} #accOv .acclink{margin-top:5px} .aclang{margin-top:6px;padding-top:6px} .aclang button{padding:3px 7px;font-size:11px}}
 .acclink.small{font-size:11px;margin-top:6px} .acclink.small a{color:var(--dim)}
 #frPop{position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:80;background:rgba(15,25,35,.97);border:1px solid var(--gold);padding:12px 16px;min-width:min(380px,92vw);box-shadow:0 8px 30px rgba(0,0,0,.5)}
 #frPopT{font-size:14px;letter-spacing:.06em;margin-bottom:10px;color:var(--white)}
@@ -1377,6 +1389,16 @@ button.mvc.top .mvn{color:var(--teal)}
   </div>
 </div>
 
+<!-- bütün tuşlar: eğitim sonunda / ayarlardan (08z_keys.js) -->
+<div id="kyOv" class="overlay hidden">
+  <div class="panel">
+    <div class="kyh"><div><h2>BÜTÜN TUŞLAR</h2><div class="sub" id="kySub"></div></div><div class="kyp"><span>DENEDİĞİN</span> <b id="kyN">0 / 0</b><div class="kyb"><i id="kyBar"></i></div></div></div>
+    <div id="kyMsg"></div>
+    <div id="kyBody"></div>
+    <div class="row-btn"><button id="kyGo" class="primary">DEVAM</button></div>
+  </div>
+</div>
+
 <!-- hesap oluşturunca: hangi dil? (08y_lang.js) -->
 <div id="langOv" class="overlay hidden">
   <div class="panel" style="width:min(560px,94vw)">
@@ -1566,6 +1588,7 @@ button.mvc.top .mvn{color:var(--teal)}
       <button id="btnTouchEdit" class="wide">✥ DOKUNMATİK DÜZENİ DÜZENLE</button>
       <div class="note">Butonları sürükleyerek istediğin yere taşı, seçtiğin butonu büyüt ya da küçült. Joystick de taşınır.</div>
     </div>
+    <button id="btnKeys" class="wide">🎓 BÜTÜN TUŞLARI ÖĞREN</button>
     <div id="setKeys">
       <h4>TUŞ ATAMALARI</h4>
       <div class="note">Değiştirmek istediğin eyleme tıkla, sonra yeni tuşa bas (ESC: vazgeç). Tuş başka bir eylemdeyse ikisi yer değiştirir. Ateş: sol tık · Nişan: sağ tık · Menü: ESC.</div>
