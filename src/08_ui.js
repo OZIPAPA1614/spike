@@ -712,7 +712,7 @@ function uiStartGame() {
 function uiEndGame() {
   rkEndGame(); // dereceli: sonuçsuz kalan maç (06e)
   rjEnd(); // yeniden katılma kaydı: bilerek çıkış / maç sonu → silinir (06f)
-  G.running = false; G.paused = false; S = null; toggleEmote(false); cineStop(false); modStopAll(); npcAudioStop(); if (FRM.open) frMenuToggle(false); if (UI.trOpen) trMenu(false); rulesUiTick();
+  stScene(false); G.running = false; G.paused = false; S = null; toggleEmote(false); cineStop(false); modStopAll(); npcAudioStop(); if (FRM.open) frMenuToggle(false); if (UI.trOpen) trMenu(false); rulesUiTick();
   document.body.classList.remove('pk', 'spec'); if (PKMAP) loadMap(0); // parkurdan çıkınca menü arka planı normal haritaya döner
   if (CHAT.open) chatClose(false); UIS.chat.length = 0;
   document.body.classList.remove('ingame', 'ovl'); $('touch').classList.add('hidden');

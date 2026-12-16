@@ -64,10 +64,11 @@ function subDraw(cx, y, mw, top) {
 }
 /* karanlık odanın arayüzü: true = odanın olağan paneli çizilmez */
 function stHud(dt) {
+  stScene(ST.on && ST.ph !== 'ask'); if (ST.ex && ST.ex.n) txt('× ' + ST.ex.n, W / 2, H * 0.6, 28, PAL.gold, 'center');
   if (!ST.on && !stDark()) { if (ST.run >= 0) txt(Math.round(ST.runD) + ' m', W / 2, H * 0.62, 26, PAL.teal, 'center'); if (ST.bag.n > 1) txt('× ' + ST.bag.n, W / 2, H * 0.6, 26, PAL.gold, 'center'); return false; }
   const bh = ST.on ? Math.round(H * 0.085 * Math.min(1, ST.ph === 'in' ? ST.t / 1.2 : 1)) : 0; if (bh) { ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, bh); ctx.fillRect(0, H - bh, W, bh); }
   subDraw(W / 2, H - bh - (IS_TOUCH ? 14 : 26), Math.min(W - 40, 720)); drawCenterMsgs(dt);
-  if (ST.ph === 'say' && SUB.cur) { const s = padOn() ? '✕ ' + L2('devam', 'next') + ' · ○ ' + L2('atla', 'skip') : IS_TOUCH ? L2('Dokun: devam · KURALLAR: atla', 'Tap: next · RULES: skip') : L2('BOŞLUK: devam · ESC: atla', 'SPACE: next · ESC: skip'); ctx.font = 'normal 12px ' + FONT; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = 'rgba(200,210,222,0.6)'; ctx.fillText(s, W / 2, H - bh / 2); }
+  if (ST.ph === 'say' && SUB.cur) { const s = padOn() ? '✕ ' + L2('devam', 'next') + ' · ○ ' + L2('atla', 'skip') : IS_TOUCH ? L2('Dokun: devam · Basılı tut: atla', 'Tap: next · Hold: skip') : L2('BOŞLUK: devam · ESC: atla', 'SPACE: next · ESC: skip'); ctx.font = 'normal 12px ' + FONT; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = 'rgba(200,210,222,0.6)'; ctx.fillText(s, W / 2, H - bh / 2); }
   if (ST.ph === 'tp') { const k = clamp((ST.t - 1.1) / 1.4, 0, 1); ctx.fillStyle = 'rgba(214,204,255,' + (k * k).toFixed(3) + ')'; ctx.fillRect(0, 0, W, H); }
   const u = rmNear(); RM.near = u; if (u) { const s = kbHintFix('[F] ' + tl(u.n)); ctx.font = 'bold 15px ' + FONT; const q = ctx.measureText(s).width + 34, y = H * 0.68; panel(W / 2 - q / 2, y, q, 34, 0.86); txt('[F] ' + tl(u.n), W / 2, y + 17, 15, PAL.white, 'center'); }
   return true;
@@ -75,7 +76,7 @@ function stHud(dt) {
 
 /* ---------- görev paneli ---------- */
 function gvTopBar(me) {
-  const V = S.gv, o = GV_OBJ[V.st], ww = IS_TOUCH ? Math.min(380, W - 420) : 440, w = Math.max(320, ww), x = W / 2 - w / 2, y = IS_TOUCH ? tT(46) : 10, col = V.st === 3 || V.st === 4 ? PAL.red : V.st >= 5 ? '#a08cff' : PAL.gold; if (V.st === 4 && V.boss && V.boss.st !== 'in') { const bh = bsBar(x, y, w); UIS.topR = x + w; UIS.topB = y + bh + 6; gvOver(me, x, y, w, bh, PAL.red); return; }
+  stScene(S.gv.st === 5 && !S.gv.end); const V = S.gv, o = GV_OBJ[V.st], ww = IS_TOUCH ? Math.min(380, W - 420) : 440, w = Math.max(320, ww), x = W / 2 - w / 2, y = IS_TOUCH ? tT(46) : 10, col = V.st === 3 || V.st === 4 ? PAL.red : V.st >= 5 ? '#a08cff' : PAL.gold; if (V.st === 4 && V.boss && V.boss.st !== 'in') { const bh = bsBar(x, y, w); UIS.topR = x + w; UIS.topB = y + bh + 6; gvOver(me, x, y, w, bh, PAL.red); return; }
   ctx.font = 'normal 14px ' + FONT; const key = tl(ctlKey('use', 'KULLAN')), L = wrapText(stL(o[1], key), w - 28), h = 56 + L.length * 18;
   panel(x, y, w, h, 0.9); ctx.fillStyle = col; ctx.fillRect(x, y, w, 3); ctx.textBaseline = 'middle'; ctx.textAlign = 'left'; ctx.font = 'bold 11px ' + FONT; ctx.fillStyle = col; ctx.fillText(L2('GÖREV', 'MISSION') + ' · NOVA-0', x + 14, y + 16);
   ctx.textAlign = 'right'; ctx.fillStyle = PAL.dim; ctx.fillText((me ? me.name : '') + ' #' + V.n + '  ·  ' + fmtTime(V.t), x + w - 14, y + 16);
@@ -111,7 +112,7 @@ function stInit() {
 }
 Object.assign(EN_EXACT, {
   'GÖREV': 'MISSION', 'Son Kopya': 'The Last Copy', 'Gizemli kapının ardındaki görevi bitir': 'Finish the mission behind the mysterious door', 'YAŞAM KANADI': 'LIVING QUARTERS', 'ANA SALON': 'MAIN HALL', 'KAFETERYA': 'CAFETERIA', 'YATAKHANE': 'DORMITORY', 'SPOR SALONU': 'GYM', 'GİZEMLİ KAPI': 'MYSTERIOUS DOOR',
-  'KAHVE AL': 'GET COFFEE', 'OTOMAT': 'VENDING MACHINE', 'DUYURU PANOSU': 'NOTICE BOARD', 'UZAN': 'LIE DOWN', 'KALK': 'GET UP', 'DUR': 'STOP', 'GÜNLÜK': 'DIARY', 'KUM TORBASI': 'PUNCHING BAG', 'KOŞU BANDI': 'TREADMILL', 'DOLAP NOTU': 'LOCKER NOTE', 'KONUŞ': 'TALK', 'KAYDI DİNLE': 'PLAY THE RECORDING', 'ATLA': 'SKIP', 'Cerrah': 'The Surgeon', 'İstasyon sessiz. Herkes Dünya’ya döndü': 'The station is silent. Everyone went back to Earth', 'GÜNÜN MENÜSÜ': "TODAY'S MENU", 'Uzay çorbası': 'Space soup', 'Yıldız makarna': 'Star pasta', 'Ay keki': 'Moon cake', 'Kahve (sınırsız)': 'Coffee (unlimited)',
+  'KAHVE AL': 'GET COFFEE', 'OTOMAT': 'VENDING MACHINE', 'DUYURU PANOSU': 'NOTICE BOARD', 'UZAN': 'LIE DOWN', 'KALK': 'GET UP', 'DUR': 'STOP', 'GÜNLÜK': 'DIARY', 'KUM TORBASI': 'PUNCHING BAG', 'KOŞU BANDI': 'TREADMILL', 'DOLAP NOTU': 'LOCKER NOTE', 'KONUŞ': 'TALK', 'KAYDI DİNLE': 'PLAY THE RECORDING', 'BENCH PRESS': 'BENCH PRESS', 'HALTER': 'DUMBBELLS', 'BARFİKS': 'PULL-UPS', 'ŞINAV': 'PUSH-UPS', 'TEKRAR YAP': 'DO A REP', 'Bırakmak için yürü': 'Walk away to stop', 'ISINDIN!': 'WARMED UP!', 'GÜÇLENİYORSUN!': 'GETTING STRONGER!', 'DURDURULAMAZSIN!': 'UNSTOPPABLE!', 'ATLA': 'SKIP', 'Cerrah': 'The Surgeon', 'İstasyon sessiz. Herkes Dünya’ya döndü': 'The station is silent. Everyone went back to Earth', 'GÜNÜN MENÜSÜ': "TODAY'S MENU", 'Uzay çorbası': 'Space soup', 'Yıldız makarna': 'Star pasta', 'Ay keki': 'Moon cake', 'Kahve (sınırsız)': 'Coffee (unlimited)',
   'GÖREVİ KABUL ET': 'ACCEPT THE MISSION', 'GERİ DÖN': 'GO BACK', 'KAPAT': 'CLOSE'
 });
 try { _EN_RE = null; _EN_CACHE.clear(); } catch (e) { }

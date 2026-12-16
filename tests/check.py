@@ -489,9 +489,9 @@ try:
             T1.evaluate("() => uiBackToMenu()"); T1.wait_for_timeout(200); sp_go(T1, m); seen[m] = T1.evaluate(VIS)
         bad = []
         if not {'tbQ', 'tbE', 'tbX', 'tbUse'} <= set(seen['bomb']) or 'tbMic' in seen['bomb']: bad.append('klasik')
-        if set(seen['gg']) & {'tbQ', 'tbE', 'tbX', 'tbUse', 'tbBuy', 'tbDrop'} or 'tbSwap' not in seen['gg']: bad.append('silah yarışı')
+        if set(seen['gg']) & {'tbQ', 'tbE', 'tbX', 'tbBuy', 'tbDrop'} or not {'tbSwap', 'tbUse'} <= set(seen['gg']): bad.append('silah yarışı')
         if set(seen['pk']) & {'tbQ', 'tbReload', 'tbSwap', 'tbWalk', 'tbBuy', 'tbUse'} or 'tbJump' not in seen['pk']: bad.append('parkur')
-        if set(seen['fr']) & {'tbQ', 'tbUse', 'tbDrop'} or not {'tbBuy', 'tbChat'} <= set(seen['fr']): bad.append('serbest')
+        if set(seen['fr']) & {'tbQ', 'tbDrop'} or not {'tbBuy', 'tbChat', 'tbUse'} <= set(seen['fr']): bad.append('serbest')  # KULLAN: etkileşimli eşyalar parkur dışında her modda (07v)
         if bad: fail(f'moda göre butonlar yanlış: {bad} {seen}')
         else: ok('dokunmatik düzen: buton taşındı ve büyütüldü, kaydedildi, oyunda uygulandı · her modda yalnızca gerekli butonlar')
     except Exception as e: fail('dokunmatik düzen: ' + str(e)[:300])
@@ -1198,8 +1198,8 @@ try:
         T6.evaluate("() => { uiBackToMenu(); NET.mode = 'off'; G.myId = 'h'; launchGame(buildRoster([{ id: 'h', name: 'Tel', team: 0, agent: 'ignis', cos: SHOP.cos() }], { teamSize: 2, fill: true, mode: 'dm' }), { teamSize: 2, fill: true, diff: 'normal', map: 0, mode: 'dm' }); cineStop(false); S.phase = 'live'; updateTouchButtons(); }"); T6.wait_for_timeout(300)
         vd = T6.evaluate(VIS)
         bad = []
-        if not {'tbQ', 'tbE', 'tbX', 'tbBuy', 'tbSwap', 'tbFire'} <= set(vt) or set(vt) & {'tbUse', 'tbDrop', 'tbRadio', 'tbMic'} or bt != 'POLİGON' or mo is not True or mc is not False: bad.append(f'poligon {vt} {bt} {mo} {mc}')
-        if set(vd) & {'tbQ', 'tbE', 'tbX', 'tbBuy', 'tbUse', 'tbDrop', 'tbRadio'} or not {'tbSwap', 'tbFire', 'tbPing'} <= set(vd): bad.append(f'deathmatch {vd}')
+        if not {'tbQ', 'tbE', 'tbX', 'tbBuy', 'tbSwap', 'tbFire', 'tbUse'} <= set(vt) or set(vt) & {'tbDrop', 'tbRadio', 'tbMic'} or bt != 'POLİGON' or mo is not True or mc is not False: bad.append(f'poligon {vt} {bt} {mo} {mc}')
+        if set(vd) & {'tbQ', 'tbE', 'tbX', 'tbBuy', 'tbDrop', 'tbRadio'} or not {'tbSwap', 'tbFire', 'tbPing', 'tbUse'} <= set(vd): bad.append(f'deathmatch {vd}')
         if bad: fail('moda göre dokunmatik butonlar (poligon / deathmatch): ' + ' · '.join(bad))
         else: ok('telefon: poligonda yetenek butonları + POLİGON menü düğmesi, deathmatch\'te yetenek / mağaza / bomba / telsiz yok')
     except Exception as e: fail('eğitim modları telefonda: ' + str(e)[:300])

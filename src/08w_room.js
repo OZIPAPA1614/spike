@@ -27,7 +27,7 @@ function rmEnter(id) {
   RM.bT = 0; RMV.bSig = ''; rmSyncRoster(); rmBody(); rmBtns(); AU.resume(); rmSnd('tp'); RMV.tp = performance.now();
 }
 function rmExit() {
-  if (ARC.on) arcClose(); if (RMI.chat) rmChat(false); if (!G.running) unlockPointer(); stReset();
+  if (ARC.on) arcClose(); if (RMI.chat) rmChat(false); if (!G.running) unlockPointer(); stReset(); stScene(false);
   RM.on = false; RM.go = null; RM.pend = null; RM.me = null; RM.P = {}; RM.seq = { ph: 'idle', t0: 0 }; RM.panel = false; rmBody(); rmBtns(); rmHum(); if (UI.screen !== 'game') rmLoad(false); // maça geçerken perdeyi rmLaunched kaldırır
   if ($('spRounds').onchange) $('spRounds').onchange(); // başlat düğmesinin eski yazısı
 }
@@ -124,6 +124,7 @@ function rmTouchInit() {
   const act = { use: rmUseKey, jump: () => { if (!stNext() && !rmSkip()) rmJump(); }, rules: () => { if (!stSkip()) rmPanel(true); }, cam: rmCam, chat: () => rmChat(true), emote: () => { RM.emo = (RM.emo + 1) % EMOTES.length; rmEmote(RM.emo); }, mic: () => VC.keyDown() };
   L.addEventListener('pointerdown', e => {
     e.preventDefault(); AU.resume(); const el = e.target.closest('[data-rm]'), P = { x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY };
+    if (ST.on) { P.role = 'look'; P.hold = setTimeout(() => { if (RMI.ptr[e.pointerId] === P && ST.on && Math.hypot(P.x - P.sx, P.y - P.sy) < 14) { P.role = 'skip'; stSkip(); } }, 750); RMI.ptr[e.pointerId] = P; return; } // konuşma: dokun = devam, basılı tut = atla
     if (el) { P.role = 'btn'; P.act = el.dataset.rm; P.el = el; el.classList.add('on'); RMI.ptr[e.pointerId] = P; act[P.act](); return; }
     if (e.clientX < innerWidth * 0.42) { P.role = 'joy'; joy.classList.add('act'); joy.style.left = e.clientX + 'px'; joy.style.top = e.clientY + 'px'; } else P.role = 'look';
     RMI.ptr[e.pointerId] = P; try { L.setPointerCapture(e.pointerId); } catch (x) { }
@@ -133,7 +134,7 @@ function rmTouchInit() {
     if (P.role === 'joy') { let dx = e.clientX - P.sx, dy = e.clientY - P.sy; const l = Math.hypot(dx, dy); if (l > 50) { dx *= 50 / l; dy *= 50 / l; } RMI.jx = dx / 50; RMI.jy = dy / 50; kn.style.transform = 'translate(' + dx + 'px,' + dy + 'px)'; }
     else if (P.role === 'look') rmLook(e.clientX - P.x, e.clientY - P.y, 0.0055); P.x = e.clientX; P.y = e.clientY;
   }, { passive: false });
-  const up = e => { const P = RMI.ptr[e.pointerId]; if (!P) return; delete RMI.ptr[e.pointerId]; if (P.role === 'look' && ST.on && Math.hypot(P.x - P.sx, P.y - P.sy) < 14) stNext(); if (P.role === 'joy') { RMI.jx = RMI.jy = 0; joy.classList.remove('act'); joy.style.left = joy.style.top = ''; kn.style.transform = ''; } else if (P.role === 'btn') { P.el.classList.remove('on'); if (P.act === 'mic') VC.keyUp(); } };
+  const up = e => { const P = RMI.ptr[e.pointerId]; if (!P) return; clearTimeout(P.hold); delete RMI.ptr[e.pointerId]; if (P.role === 'look' && ST.on && Math.hypot(P.x - P.sx, P.y - P.sy) < 14) stNext(); if (P.role === 'joy') { RMI.jx = RMI.jy = 0; joy.classList.remove('act'); joy.style.left = joy.style.top = ''; kn.style.transform = ''; } else if (P.role === 'btn') { P.el.classList.remove('on'); if (P.act === 'mic') VC.keyUp(); } };
   L.addEventListener('pointerup', up); L.addEventListener('pointercancel', up);
 }
 

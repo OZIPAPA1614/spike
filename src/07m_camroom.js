@@ -8,6 +8,7 @@
 const CAMV = { on: false, i: 0, sw0: 0, cut: 0, jx: 0,
   obj: { id: '__cam', fc: true, cam: true, name: '', team: 0, x: 0, y: 0, jz: 0, ang: 0, pitch: 0, alive: true, crouch: false, st: {}, spd: 0, ammo: {}, primary: null, secondary: 'classic', slot: 2 } };
 function camvCan(me) {
+  if (gvOn()) return false; // görevde kapalı: KULLAN çekirdek / jeneratör içindir (03p)
   return !!(CAMR && CAMR.cams && CAMR.cams.length && S && me && me.alive && !PKMAP && !(KC && KC.on) && !CINE.on && S.phase !== 'over' && S.phase !== 'end' && camNoPvp(me));
 }
 function camvToggle(on) {

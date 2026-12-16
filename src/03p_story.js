@@ -11,7 +11,7 @@
      Kendi adımı var (gvTick); raunt / ekonomi / XP / taş yok. Bitirince 'sonkopya' unvanı (02l), kayıt spk_gv {k hikâye, n, b sn, d}.
    · Metinler [tr, en] çiftleri; fr / es / ru / zh sözlüklerden (L2).
    ===================================================================== */
-const ST = { on: false, ph: '', t: 0, door: 0, dw: 0, dwT: 0, lit: 0, man: { x: 0, y: 0, a: Math.PI, on: 0 }, told: 0, bed: -1, run: -1, runD: 0, caf: 0, bag: { v: 0, a: 0, n: 0, t: 0 }, bx: 0, by: 0, stepT: 0, fl: 1 };
+const ST = { on: false, ph: '', t: 0, door: 0, dw: 0, dwT: 0, lit: 0, man: { x: 0, y: 0, a: Math.PI, on: 0 }, told: 0, bed: -1, run: -1, runD: 0, ex: null, caf: 0, bag: { v: 0, a: 0, n: 0, t: 0 }, bx: 0, by: 0, stepT: 0, fl: 1 };
 const SUB = { q: [], cur: null, t: 0, sp: '' };
 const ST_NAME = ['???', '???'];
 /* ---------- metinler ---------- */
@@ -109,8 +109,10 @@ function gvDone() { return (gvRec().n | 0) > 0 || profHas('t', 'sonkopya'); }
 /* ---------- İSTASYON: kapı ve karanlık oda ---------- */
 /* hikâye sürüyor: yürüme, kurallar ekranı, emote kapalı */
 function stBusy() { return ST.on; }
+/* konuşma sahnesi: dokunmatik düğmeler, joystick ve tuş ipuçları gizlenir (body.story) */
+function stScene(on) { if (ST.sc !== !!on) { ST.sc = !!on; document.body.classList.toggle('story', ST.sc); } }
 function stDark() { const m = RM.me; return RM.on && !!m && m.x > RMW.hx1 + 8 && m.y < RMW.ky1 + 8 && rmZone(m.x, m.y) === 5; }
-function stReset() { Object.assign(ST, { on: false, ph: '', t: 0, door: 0, dw: 0, lit: 0, told: 0, bed: -1, run: -1, runD: 0, caf: 0 }); ST.man.on = 0; ST.bag.v = ST.bag.a = ST.bag.n = 0; subClear(); stAskUi(false); stNoteUi(null); }
+function stReset() { Object.assign(ST, { on: false, ph: '', t: 0, door: 0, dw: 0, lit: 0, told: 0, bed: -1, run: -1, runD: 0, ex: null, caf: 0 }); ST.man.on = 0; ST.bag.v = ST.bag.a = ST.bag.n = 0; subClear(); stAskUi(false); stNoteUi(null); }
 function stPhase(ph) { ST.ph = ph; ST.t = 0; }
 function stUse(u) {
   const me = RM.me, say = (a, c) => showMsg(null, stL(a), c || PAL.teal);
@@ -123,6 +125,7 @@ function stUse(u) {
   else if (u.k === 'oto') { say(pick(ST_VEND)); stSnd('vend'); }
   else if (u.k === 'not') stNoteUi(u.i);
   else if (u.k === 'yat') stBed(u.b);
+  else if (ST_GYM[u.k]) stEx(u.k); else if (u.k === 'rep') stRep();
   else if (u.k === 'kalk') { if (ST.run >= 0) stRun(-1); else stBed(-1); }
   else if (u.k === 'kos') stRun(u.x < 1000 ? 0 : 1);
   else if (u.k === 'kum') { const B = ST.bag; B.v += 3.4; B.n++; B.t = 2.5; B.d = Math.atan2(u.y - me.y, u.x - me.x); stSnd('bag'); }
@@ -131,10 +134,17 @@ function stUse(u) {
 const ST_BED = [[534, -607, 0], [534, -517, 0], [826, -517, Math.PI], [826, -607, Math.PI]], ST_RUNX = [950, 1040];
 function stBed(i) { const me = RM.me; if (!me) return; if (i >= 0) { ST.bx = me.x; ST.by = me.y; ST.bed = i; ST.ld = 0; LOOK.yaw = ST_BED[i][2]; LOOK.pitch = 0.5; AU.play('rustle'); } else if (ST.bed >= 0) { ST.bed = -1; LOOK.pitch = 0; AU.play('rustle'); } }
 function stRun(i) { const me = RM.me; if (!me) return; if (i >= 0) { ST.bx = me.x; ST.by = me.y; ST.run = i; ST.ld = 0; ST.runD = 0; me.x = ST_RUNX[i]; me.y = -576; LOOK.yaw = -Math.PI / 2; AU.play('click'); } else if (ST.run >= 0) { ST.run = -1; me.x = ST.bx; me.y = ST.by; AU.play('click'); } }
+/* spor aletleri: [x, y, bakış, kamera (bench / şınav: birinci şahıs), bir tekrarın süresi] — KULLAN: tekrar, yürü / zıpla: bırak */
+const ST_GYM = { bench: { x: 978, y: -350, a: -Math.PI / 2, cam: [930, 43, -326], p: 0.52, d: 0.95 }, dmb: { x: 1184, y: -535, a: 0, d: 0.8 }, bar: { x: 897, y: -490, a: Math.PI, d: 1 }, mat: { x: 1137, y: -553, a: -Math.PI / 2, cam: [1137, 15, -553], p: -0.1, d: 0.85 } };
+function stEx(k) {
+  const me = RM.me, g = ST_GYM[k]; if (!me) return; if (!k) { if (ST.ex) { ST.ex = null; me.x = ST.bx; me.y = ST.by; me.jz = 0; me.jvz = 0; LOOK.pitch = 0; AU.play('click'); } return; }
+  ST.bx = me.x; ST.by = me.y; ST.ld = 0; ST.ex = { k, n: 0, t: 0, v: 0 }; me.x = g.x; me.y = g.y; LOOK.yaw = g.a; LOOK.pitch = g.p || 0; AU.play('clang', undefined, undefined, 0.35); showMsg(null, 'Bırakmak için yürü', PAL.dim);
+}
+function stRep() { const e = ST.ex; if (!e || e.t > 0.12) return; e.t = ST_GYM[e.k].d; e.n++; stSnd(e.k === 'bench' || e.k === 'dmb' ? 'lift' : 'push'); if (e.n % 10 === 0) { showMsg(null, e.n === 10 ? 'ISINDIN!' : e.n === 20 ? 'GÜÇLENİYORSUN!' : 'DURDURULAMAZSIN!', PAL.gold); AU.play('kill'); } }
 /* rmMove'dan: yürüme girdisi (f, r) yatakta / bantta kalkmaya çevrilir; true = yürüme yok */
 function stHold(l) {
-  if (ST.on) return true; if (ST.bed < 0 && ST.run < 0) return false;
-  if (l > 0.35) { if (ST.ld > 0.45) { stRun(-1); stBed(-1); ST.ld = 0; return false; } } return true;
+  if (ST.on) return true; if (ST.bed < 0 && ST.run < 0 && !ST.ex) return false;
+  if (l > 0.35) { if (ST.ld > 0.45) { stRun(-1); stBed(-1); stEx(''); ST.ld = 0; return false; } } return true;
 }
 function stBegin(talk) {
   const me = RM.me; ST.on = true; ST.told = 1; ST.talk = talk ? 1 : 0; ST.cam0 = RM.cam; stPhase(talk ? 'say' : 'in'); if (!talk) { ST.dw = 0; ST.man.on = 0; }
@@ -152,7 +162,7 @@ function stAnswer(yes) {
 function stTick(dt) {
   const me = RM.me; if (!me) return; ST.t += dt; ST.ld = (ST.ld || 0) + dt; const z = rmZone(me.x, me.y), M = ST.man;
   // kapı
-  if (RM.seq.ph !== 'idle' && !ST.on) { ST.dw = 0; if (ST.bed >= 0) stBed(-1); if (ST.run >= 0) stRun(-1); if (z === 5) { me.x = 1200; me.y = -116; } }
+  if (RM.seq.ph !== 'idle' && !ST.on) { ST.dw = 0; if (ST.bed >= 0) stBed(-1); if (ST.run >= 0) stRun(-1); if (ST.ex) stEx(''); if (z === 5) { me.x = 1200; me.y = -116; } }
   ST.dwT += dt; if (ST.dw && !ST.on && z !== 5 && ST.door >= 1 && ST.dwT > 14 && me.x < RMW.hx1 - 70) { ST.dw = 0; stSnd('slam'); }
   ST.door = clamp(ST.door + (ST.dw ? dt / 2 : -dt * 3), 0, 1);
   if (z !== 5 && !ST.on) { ST.told = 0; M.on = Math.max(0, M.on - dt); }
@@ -162,6 +172,7 @@ function stTick(dt) {
   const lw = ST.on && ST.ph === 'say' && SUB.cur && SUB.cur.lit ? 1 : 0; ST.lit += (lw - ST.lit) * Math.min(1, dt * (lw ? 5 : 9)); ST.fl = lw && Math.random() < 0.06 ? 0.45 : Math.min(1, ST.fl + dt * 9);
   if (lw && !ST.lw) stSnd('tanks'); if (!lw && ST.lw) stSnd('off'); ST.lw = lw;
   if (ST.bag.a || ST.bag.v) { const B = ST.bag; B.v += (-B.a * 26 - B.v * 1.5) * dt; B.a = clamp(B.a + B.v * dt, -0.9, 0.9); if (Math.abs(B.a) < 0.004 && Math.abs(B.v) < 0.02) B.a = B.v = 0; } if (ST.bag.t > 0) { ST.bag.t -= dt; if (ST.bag.t <= 0) ST.bag.n = 0; }
+  if (ST.ex) { const e = ST.ex, g = ST_GYM[e.k]; e.t = Math.max(0, e.t - dt); e.v = e.t > 0 ? Math.sin(Math.PI * (1 - e.t / g.d)) : 0; me.spd = 0; if (e.k === 'bar') { me.jz = 16 + e.v * 24; me.jvz = 0; } }
   if (ST.run >= 0) { me.spd = RM_SPD; ST.runD += dt * 5.6; }
   if (!ST.on) return;
   me.spd = 0;
@@ -194,6 +205,8 @@ function stSnd(k, v) {
     else if (k === 'vend') { AU.tone(o, t, 0.06, 'square', 880, 880, 0.08); AU.noise(o, t + 0.2, 0.5, 'bandpass', 300, 500, 0.3, 2); AU.tone(o, t + 0.85, 0.16, 'sine', 170, 70, 0.8); AU.noise(o, t + 0.85, 0.1, 'lowpass', 800, 300, 0.6, 1); }
     else if (k === 'drum') { AU.tone(o, t, 0.2, 'sine', 74, 38, 0.55); AU.noise(o, t, 0.05, 'lowpass', 300, 100, 0.3, 1); }
     else if (k === 'dawn') { [261.6, 329.6, 392, 523.3, 659.3].forEach((f, i) => { AU.tone(o, t + i * 0.35, 4.2 - i * 0.3, 'sine', f, f, 0.1, 0.5); AU.tone(o, t + i * 0.35, 4 - i * 0.3, 'triangle', f / 2, f / 2, 0.05, 0.7); }); }
+    else if (k === 'lift') { AU.noise(o, t, 0.16, 'bandpass', 900, 1500, 0.1, 2); for (const f of [620, 930]) AU.tone(o, t + 0.5, 0.16, 'triangle', f, f * 0.97, 0.1); AU.noise(o, t + 0.5, 0.05, 'bandpass', 1500, 700, 0.3, 1.5); }
+    else if (k === 'push') { AU.noise(o, t, 0.3, 'bandpass', 500, 900, 0.16, 1.2); AU.noise(o, t + 0.45, 0.28, 'bandpass', 800, 420, 0.12, 1.2); }
     else if (k === 'bag') { AU.tone(o, t, 0.14, 'sine', 130, 62, 0.9); AU.noise(o, t, 0.08, 'lowpass', 1300, 400, 0.8, 1); AU.noise(o, t + 0.12, 0.2, 'bandpass', 2600, 1800, 0.05, 3); }
   } catch (e) { }
 }
@@ -214,7 +227,9 @@ function gvCreate(roster, cfg) {
   for (let i = 0; i < GV_POOL; i++) { const p = makePlayer({ id: 'k' + i, name: R0.name, team: 1, agent: R0.agent, bot: true, cos: R0.cos }); p.alive = false; p.hp = 0; S.players.push(p); S.pmap[p.id] = p; }
   S.round = 1; S.phase = 'live'; S.phaseT = 1e6; S.cfg.ff = false; S.cards = null; S.rb = []; S.orbs = []; S.heal = (MAPDATA.heal || []).map(h => ({ id: h.id, x: h.x, y: h.y, cd: 0 })); S.known = [{}, {}]; S.plan = makeRoundPlan();
   S.bomb = { state: 'none', carrier: null, x: 0, y: 0, t: 0, site: null, defuser: null, prog: 0, half: false }; glReset();
-  const c0 = tc(...MAPDATA.spawns.atk[0]), st = findFree(c0.x, c0.y, PR), F = q => { const f = findFree(q.x, q.y, PR); return { x: f.x, y: f.y }; }, sp = mapSpots(), sn = snSpots();
+  const c0 = tc(...MAPDATA.spawns.atk[0]), st = findFree(c0.x, c0.y, PR), sp = mapSpots(), F = q => { // kamera odasının içine / kapısına düşmez (orada KULLAN kameraları açar)
+      const f = findFree(q.x, q.y, PR), cam = (x, y) => { const X = Math.floor(x / TILE), Y = Math.floor(y / TILE); for (let a = -2; a <= 2; a++) for (let b = -2; b <= 2; b++) if (CAMMASK[(Y + b) * MW + X + a]) return true; return false; }; if (!CAMR || !cam(f.x, f.y)) return { x: f.x, y: f.y };
+      let b = null, bd = 1e9; for (const s of sp) { const d = dist(s.x, s.y, f.x, f.y); if (d < bd && !cam(s.x, s.y) && !circleHits(s.x, s.y, 46)) { bd = d; b = s; } } return b ? { x: b.x, y: b.y } : { x: f.x, y: f.y }; }, sn = snSpots();
   // yerler: geçit (doğuş), jeneratör (~1500 birim ötede), çekirdekler A / orta / B, makine öbür uçta
   let gen = st, bd = 1e9; for (const q of sp) { const d = Math.abs(dist(q.x, q.y, st.x, st.y) - 1300); if (d < bd && !losClear(q.x, q.y, st.x, st.y)) { const l = gvPath(st, q); if (l < 3200 && d + (l - 1300) * 0.2 < bd) { bd = d + (l - 1300) * 0.2; gen = q; } } }
   const A = F(tc(...MAPDATA.sites.A.center)), B = F(tc(...MAPDATA.sites.B.center)), mid = F(sn[Math.min(2, sn.length - 1)]), mac = F(tc(...MAPDATA.defCenter));
