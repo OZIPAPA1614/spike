@@ -271,6 +271,7 @@ function movePlayer(p, dt, inp) {
   if (fl) { flPortal(p, true); const g1 = flGround(p.x, p.y); if (p.jz < g1 && p.jvz <= 0) p.jz = g1; } // merdiven kapısı: öbür kat · rampada yukarı
   if (pk) pkAfterMove(p, dt);
   p.spd = Math.hypot(p.x - ox, p.y - oy) / dt;
+  if (SHP && l > 0.6 && !p.isBot) glRun(p, dt, mx, my, inp); // koşarak vitrin camına dalmak (01g)
 }
 /* Oyuncular üst üste binmesin: yumuşak itme (uzak istemciler kendi tarafında ayrışır) */
 function separatePlayers() {

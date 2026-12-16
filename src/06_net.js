@@ -222,6 +222,7 @@ function hostRecv(conn, d) {
       else if (d.a === 'req') requestBomb(p);
       else if (d.a === 'emote') hostEmote(p, d.e);
       else if (d.a === 'dec') hostDecor(p, d.i); // dekorla etkileşim (07v)
+      else if (d.a === 'gls') hostGlass(p, d.i); // koşarak kırılan vitrin camı (01g)
       else if (d.a === 'tmo') hostTimeout(p); // maç kuralları (03e): taktik mola, teslim / atma oylaması, oy
       else if (d.a === 'vsur') hostSurrender(p);
       else if (d.a === 'vkick') hostKickVote(p, String(d.id || ''));

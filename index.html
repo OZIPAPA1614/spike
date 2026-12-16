@@ -724,6 +724,7 @@ body.rmsolo .rmb.net{display:none}
 #stAsk{z-index:24;background:rgba(0,0,0,.35);align-items:flex-end;padding-bottom:7vh} #gvOv{z-index:24;background:rgba(12,9,26,.72)} .stp{width:min(460px,94vw);text-align:center} .stp:before{background:#a08cff!important} .stp button{margin-top:8px}
 #gvR{display:grid;gap:5px;margin:12px 0 6px;font-size:14px} #gvR div{display:flex;justify-content:space-between;background:rgba(255,255,255,.05);padding:7px 12px} #gvR span{color:var(--dim)} #gvR p{margin:6px 0 0;color:var(--gold);font-weight:700}
 #scr-fin{pointer-events:none} #fnSkip{position:fixed;right:18px;top:14px;width:auto;margin:0;padding:8px 20px;pointer-events:auto;background:rgba(0,0,0,.4)}
+@media (max-height:500px){.stp{padding:10px 18px} .stp h2{font-size:18px;margin:0 0 2px} .stp .sub{font-size:12px;margin:0} #gvR{grid-template-columns:1fr 1fr;gap:4px;margin:6px 0 2px} #gvR div{padding:4px 9px;font-size:12px} #gvR p{grid-column:1/-1;margin:2px 0;font-size:12.5px} .stp button{margin-top:5px;padding:8px 12px}}
 #stNote{z-index:24;background:rgba(0,0,0,.45)} .stn{width:min(420px,92vw);max-height:88vh;overflow:auto;background:#f3ecd8;color:#2b2a26;padding:24px 26px 18px;transform:rotate(-1.2deg);box-shadow:0 18px 50px rgba(0,0,0,.6);text-align:left} .stn h3{margin:0 0 10px;font-size:19px;letter-spacing:.06em;color:#8b2f2f;border-bottom:2px solid rgba(139,47,47,.35);padding-bottom:7px} .stn p{white-space:pre-wrap;font-size:16px;line-height:1.5;margin:0 0 14px;font-family:Georgia,'Times New Roman',serif} .stn button{width:100%;margin:0}
 #rmLoad{position:fixed;inset:0;z-index:200;background:#000;display:flex;align-items:center;justify-content:center;text-align:center;transition:opacity .4s} #rmLoad.hidden{display:none} #rmLoad.out{opacity:0;pointer-events:none}
 #rmLoad b{display:block;font-size:clamp(22px,4vw,40px);letter-spacing:.4em;margin-right:-.4em;color:#fff;animation:rmBlink 1.1s ease-in-out infinite} #rmLoad i{display:block;width:min(320px,60vw);height:3px;margin:20px auto 14px;background:linear-gradient(90deg,transparent,var(--teal),transparent);background-size:50% 100%;background-repeat:no-repeat;animation:rmBar 1.2s linear infinite} #rmLoad small{color:var(--dim);letter-spacing:.3em;font-size:13px}
@@ -3310,6 +3311,14 @@ function glSegment(x0, y0, x1, y1, z0, z1, att) {
   }
 }
 function glBlast(x, y, r, att) { if (!SHP || !S || G.mode === 'client') return; SHP.panes.forEach((p, i) => { if (flU(p.x) === flU(x) && Math.hypot(p.x - x, p.y - y) < r) glBreak(i, att); }); }
+/* koşarak cama yüklenmek (sessiz yürürken / eğilmişken kırılmaz): 0.12 sn dayanınca kırılır. İstemci host'a bildirir ({t:'act', a:'gls'}) */
+function glRun(p, dt, mx, my, inp) {
+  if (inp.walk || p.crouch) { p._gr = 0; return; }
+  const x = p.x + mx * (PR + 12), y = p.y + my * (PR + 12), k = Math.floor(y / TILE) * MW + Math.floor(x / TILE), i = SHP.at.get(k);
+  if (i === undefined || grid[k] !== T_GLASS) { p._gr = 0; return; }
+  p._gr = (p._gr || 0) + dt; if (p._gr < 0.12) return; p._gr = -0.4; if (G.mode === 'client') netSend(NET.conn, { t: 'act', a: 'gls', i }); else glBreak(i, p);
+}
+function hostGlass(p, i) { i = i | 0; const q = SHP && SHP.panes[i]; if (q && p.alive && Math.hypot(p.x - q.x, p.y - q.y) < 110) glBreak(i, p); }
 /* kılıç: öndeki cam */
 function glSword(p, reach) { if (!SHP) return; const r = reach + 26, z = (p.jz || 0) + 45; for (const a of [0, -0.35, 0.35]) glSegment(p.x, p.y, p.x + Math.cos(p.ang + a) * r, p.y + Math.sin(p.ang + a) * r, z, z, p); }
 /* fırlatılan şey vitrin karosuna girdi */
@@ -10597,6 +10606,7 @@ L10N.es = {
 "devam": "siguiente",
 "atla": "saltar",
 "Dokun: devam · KURALLAR: atla": "Toca: siguiente · REGLAS: saltar",
+"BOŞLUK: devam · ESC: atla": "ESPACIO: siguiente · ESC: saltar",
 "ORİJİNAL": "ORIGINAL",
 "SAĞLAM KOPYA": "COPIA SÓLIDA",
 "YIPRANMIŞ KOPYA": "COPIA DESGASTADA",
@@ -10700,6 +10710,7 @@ L10N.es = {
 "Kapsüller bir bir ayrıldı. Hepsinin rotası aynıydı: Dünya.": "Las cápsulas partieron una a una. Todas con el mismo rumbo: la Tierra.",
 "Herkes evine döndü.": "Todos volvieron a casa.",
 "Sen de, {0}. Bu kez kopyan değil. Sen.": "Tú también, {0}. Esta vez no es una copia. Eres tú.",
+"Cerrah": "El Cirujano",
 "§+$1 HP": "+$1 PV",
 "§ROUND $1/$2": "RONDA $1/$2",
 "§» SPEED ×$1": "» VELOCIDAD ×$1",
@@ -13023,6 +13034,7 @@ L10N.fr = {
 "devam": "suite",
 "atla": "passer",
 "Dokun: devam · KURALLAR: atla": "Touche : suite · RÈGLES : passer",
+"BOŞLUK: devam · ESC: atla": "ESPACE : suite · ESC : passer",
 "ORİJİNAL": "ORIGINAL",
 "SAĞLAM KOPYA": "COPIE SOLIDE",
 "YIPRANMIŞ KOPYA": "COPIE USÉE",
@@ -13126,6 +13138,7 @@ L10N.fr = {
 "Kapsüller bir bir ayrıldı. Hepsinin rotası aynıydı: Dünya.": "Les capsules sont parties une à une. Toutes avaient le même cap : la Terre.",
 "Herkes evine döndü.": "Tout le monde est rentré chez soi.",
 "Sen de, {0}. Bu kez kopyan değil. Sen.": "Toi aussi, {0}. Pas une copie cette fois. Toi.",
+"Cerrah": "Le Chirurgien",
 "§+$1 HP": "+$1 PV",
 "§ROUND $1/$2": "ROUND $1/$2",
 "§» SPEED ×$1": "» VITESSE ×$1",
@@ -15449,6 +15462,7 @@ L10N.ru = {
 "devam": "дальше",
 "atla": "пропустить",
 "Dokun: devam · KURALLAR: atla": "Касание: дальше · ПРАВИЛА: пропустить",
+"BOŞLUK: devam · ESC: atla": "ПРОБЕЛ: дальше · ESC: пропустить",
 "ORİJİNAL": "ОРИГИНАЛ",
 "SAĞLAM KOPYA": "КРЕПКАЯ КОПИЯ",
 "YIPRANMIŞ KOPYA": "ИЗНОШЕННАЯ КОПИЯ",
@@ -15552,6 +15566,7 @@ L10N.ru = {
 "Kapsüller bir bir ayrıldı. Hepsinin rotası aynıydı: Dünya.": "Капсулы улетали одна за другой. Курс у всех был один: Земля.",
 "Herkes evine döndü.": "Все вернулись домой.",
 "Sen de, {0}. Bu kez kopyan değil. Sen.": "И ты тоже, {0}. На этот раз не копия. Ты.",
+"Cerrah": "Хирург",
 "§+$1 HP": "+$1 HP",
 "§ROUND $1/$2": "РАУНД $1/$2",
 "§» SPEED ×$1": "» СКОРОСТЬ ×$1",
@@ -17875,6 +17890,7 @@ L10N.zh = {
 "devam": "继续",
 "atla": "跳过",
 "Dokun: devam · KURALLAR: atla": "点击：继续 · 规则：跳过",
+"BOŞLUK: devam · ESC: atla": "空格：继续 · ESC：跳过",
 "ORİJİNAL": "原版",
 "SAĞLAM KOPYA": "结实的复制体",
 "YIPRANMIŞ KOPYA": "磨损的复制体",
@@ -18295,6 +18311,7 @@ function movePlayer(p, dt, inp) {
   if (fl) { flPortal(p, true); const g1 = flGround(p.x, p.y); if (p.jz < g1 && p.jvz <= 0) p.jz = g1; } // merdiven kapısı: öbür kat · rampada yukarı
   if (pk) pkAfterMove(p, dt);
   p.spd = Math.hypot(p.x - ox, p.y - oy) / dt;
+  if (SHP && l > 0.6 && !p.isBot) glRun(p, dt, mx, my, inp); // koşarak vitrin camına dalmak (01g)
 }
 /* Oyuncular üst üste binmesin: yumuşak itme (uzak istemciler kendi tarafında ayrışır) */
 function separatePlayers() {
@@ -23361,6 +23378,7 @@ function hostRecv(conn, d) {
       else if (d.a === 'req') requestBomb(p);
       else if (d.a === 'emote') hostEmote(p, d.e);
       else if (d.a === 'dec') hostDecor(p, d.i); // dekorla etkileşim (07v)
+      else if (d.a === 'gls') hostGlass(p, d.i); // koşarak kırılan vitrin camı (01g)
       else if (d.a === 'tmo') hostTimeout(p); // maç kuralları (03e): taktik mola, teslim / atma oylaması, oy
       else if (d.a === 'vsur') hostSurrender(p);
       else if (d.a === 'vkick') hostKickVote(p, String(d.id || ''));
@@ -38002,7 +38020,7 @@ function stHud(dt) {
   if (!ST.on && !stDark()) { if (ST.run >= 0) txt(Math.round(ST.runD) + ' m', W / 2, H * 0.62, 26, PAL.teal, 'center'); if (ST.bag.n > 1) txt('× ' + ST.bag.n, W / 2, H * 0.6, 26, PAL.gold, 'center'); return false; }
   const bh = ST.on ? Math.round(H * 0.085 * Math.min(1, ST.ph === 'in' ? ST.t / 1.2 : 1)) : 0; if (bh) { ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, bh); ctx.fillRect(0, H - bh, W, bh); }
   subDraw(W / 2, H - bh - (IS_TOUCH ? 14 : 26), Math.min(W - 40, 720)); drawCenterMsgs(dt);
-  if (ST.ph === 'say' && SUB.cur) { const s = padOn() ? '✕ ' + L2('devam', 'next') + ' · ○ ' + L2('atla', 'skip') : IS_TOUCH ? L2('Dokun: devam · KURALLAR: atla', 'Tap: next · RULES: skip') : L2('[BOŞLUK] devam · [ESC] atla', '[SPACE] next · [ESC] skip'); ctx.font = 'normal 12px ' + FONT; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = 'rgba(200,210,222,0.6)'; ctx.fillText(s, W / 2, H - bh / 2); }
+  if (ST.ph === 'say' && SUB.cur) { const s = padOn() ? '✕ ' + L2('devam', 'next') + ' · ○ ' + L2('atla', 'skip') : IS_TOUCH ? L2('Dokun: devam · KURALLAR: atla', 'Tap: next · RULES: skip') : L2('BOŞLUK: devam · ESC: atla', 'SPACE: next · ESC: skip'); ctx.font = 'normal 12px ' + FONT; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = 'rgba(200,210,222,0.6)'; ctx.fillText(s, W / 2, H - bh / 2); }
   if (ST.ph === 'tp') { const k = clamp((ST.t - 1.1) / 1.4, 0, 1); ctx.fillStyle = 'rgba(214,204,255,' + (k * k).toFixed(3) + ')'; ctx.fillRect(0, 0, W, H); }
   const u = rmNear(); RM.near = u; if (u) { const s = kbHintFix('[F] ' + tl(u.n)); ctx.font = 'bold 15px ' + FONT; const q = ctx.measureText(s).width + 34, y = H * 0.68; panel(W / 2 - q / 2, y, q, 34, 0.86); txt('[F] ' + tl(u.n), W / 2, y + 17, 15, PAL.white, 'center'); }
   return true;

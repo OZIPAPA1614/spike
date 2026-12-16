@@ -37,6 +37,7 @@ Kullanım (depo kökünden):  python3 tests/check.py [--quick] [--only=11,12]  (
   16) KLAN: kur / istek / davet / at / ayrıl / dağıt, kurallar, adların önünde etiket
   17) TURNUVA: kura, ağaç, 3 tarayıcıda maçlar + izleyenler, şampiyon ödülü, host göçü, hükmen, telefon, İngilizce
   18) TAKAS: istek, teklif, iki onay, eşya değişimi + bulut, kopan bağlantı, geri verme, telefon, İngilizce
+  21) PLAZA mağazaları (kırılan cam), etkileşimli eşyalar, yaşam kanadı, gizemli kapı, hikâye görevi, CERRAH, hikâyenin sonu (tek, 2 tarayıcı, telefon, İngilizce, kol)
   19) 3B LOBİ ODASI: yürüme, terminal, arcade, kapsül → uzay → YÜKLENİYOR → sinematik, 3 tarayıcı, kol, telefon, İngilizce (1–18. bölümler klasik lobi ekranıyla: spk_room 0)
   20) DİLLER (6 dil, kayıttan sonra dil → eğitim), AKŞAM MODU (oda + maç, 2 tarayıcı), HARİTA DETAYLARI (12 harita), telefon
 Çıkış kodu 0 = sorun yok. Her bulgu "FAIL:" ile başlar.

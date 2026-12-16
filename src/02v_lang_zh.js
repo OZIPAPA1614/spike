@@ -2277,6 +2277,7 @@ L10N.zh = {
 "devam": "继续",
 "atla": "跳过",
 "Dokun: devam · KURALLAR: atla": "点击：继续 · 规则：跳过",
+"BOŞLUK: devam · ESC: atla": "空格：继续 · ESC：跳过",
 "ORİJİNAL": "原版",
 "SAĞLAM KOPYA": "结实的复制体",
 "YIPRANMIŞ KOPYA": "磨损的复制体",

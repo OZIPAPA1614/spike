@@ -79,6 +79,14 @@ function glSegment(x0, y0, x1, y1, z0, z1, att) {
   }
 }
 function glBlast(x, y, r, att) { if (!SHP || !S || G.mode === 'client') return; SHP.panes.forEach((p, i) => { if (flU(p.x) === flU(x) && Math.hypot(p.x - x, p.y - y) < r) glBreak(i, att); }); }
+/* koşarak cama yüklenmek (sessiz yürürken / eğilmişken kırılmaz): 0.12 sn dayanınca kırılır. İstemci host'a bildirir ({t:'act', a:'gls'}) */
+function glRun(p, dt, mx, my, inp) {
+  if (inp.walk || p.crouch) { p._gr = 0; return; }
+  const x = p.x + mx * (PR + 12), y = p.y + my * (PR + 12), k = Math.floor(y / TILE) * MW + Math.floor(x / TILE), i = SHP.at.get(k);
+  if (i === undefined || grid[k] !== T_GLASS) { p._gr = 0; return; }
+  p._gr = (p._gr || 0) + dt; if (p._gr < 0.12) return; p._gr = -0.4; if (G.mode === 'client') netSend(NET.conn, { t: 'act', a: 'gls', i }); else glBreak(i, p);
+}
+function hostGlass(p, i) { i = i | 0; const q = SHP && SHP.panes[i]; if (q && p.alive && Math.hypot(p.x - q.x, p.y - q.y) < 110) glBreak(i, p); }
 /* kılıç: öndeki cam */
 function glSword(p, reach) { if (!SHP) return; const r = reach + 26, z = (p.jz || 0) + 45; for (const a of [0, -0.35, 0.35]) glSegment(p.x, p.y, p.x + Math.cos(p.ang + a) * r, p.y + Math.sin(p.ang + a) * r, z, z, p); }
 /* fırlatılan şey vitrin karosuna girdi */
