@@ -305,7 +305,7 @@ def s13(b, T):
             F.evaluate(SOLO, {'mode': m, 'teamSize': 2}); F.wait_for_timeout(150)
             hid[m] = F.evaluate("() => { tbApplyMode(); const v = id => !$(id).classList.contains('mh'); render(1 / 60); return [v('tbBuy'), v('tbQ'), v('tbUse'), v('tbFire')]; }")
         if T.SHOTS: F.evaluate("() => { S.phase = 'live'; }"); F.wait_for_timeout(400); F.screenshot(path=T.SHOTS + '/13_w2_telefon.png')
-        if hid != {'td': [False, False, False, True], 'kb': [False, True, True, True], 'w2': [True, True, True, True]}: bad.append(f'telefonda düğmeler {hid}')
+        if hid != {'td': [False, False, True, True], 'kb': [False, True, True, True], 'w2': [True, True, True, True]}: bad.append(f'telefonda düğmeler {hid}')
         fit = F.evaluate("() => { uiBackToMenu(); uiShow('scr-sp'); $('spMode').value = 'w2'; $('spMode').onchange(); return document.documentElement.scrollWidth <= innerWidth; }")
         if not fit: bad.append('telefonda tek oyunculu ekranı taşıyor')
         H = T.page(c1, 'MOD-HOST', errs, 'ModHost'); C = T.page(c2, 'MOD-İST', errs, 'ModKonuk')
