@@ -113,6 +113,16 @@ const AU = {
   }
 };
 const SFX = {
+  tink(o, t) { AU.tone(o, t, 0.12, 'triangle', 2100 + Math.random() * 500, 1500, 0.3); AU.noise(o, t, 0.04, 'bandpass', 3200, 0, 0.5, 2); },
+  clang(o, t) { for (const f of [310, 468, 742, 1130]) AU.tone(o, t, 0.42, 'triangle', f, f * 0.96, 0.2); AU.noise(o, t, 0.09, 'bandpass', 900, 400, 0.9, 1); AU.noise(o, t + 0.16, 0.05, 'bandpass', 1300, 600, 0.4, 1); },
+  crack(o, t) { AU.noise(o, t, 0.07, 'bandpass', 1500, 600, 1.1, 1.2); for (let i = 0; i < 4; i++) AU.noise(o, t + 0.05 + i * 0.04, 0.05, 'bandpass', 1900 + Math.random() * 900, 900, 0.5, 2); },
+  rustle(o, t) { for (let i = 0; i < 4; i++) AU.noise(o, t + i * 0.06, 0.09, 'bandpass', 3800 + Math.random() * 1500, 2400, 0.28, 0.8); },
+  puff(o, t) { AU.noise(o, t, 0.7, 'highpass', 2200, 900, 0.5, 0.6); },
+  slide(o, t) { AU.noise(o, t, 0.5, 'bandpass', 420, 900, 0.7, 2.2); AU.tone(o, t + 0.42, 0.12, 'sine', 120, 60, 0.5); },
+  coins(o, t) { for (let i = 0; i < 7; i++) AU.tone(o, t + i * 0.06, 0.16, 'triangle', 2600 + Math.random() * 1600, 2500, 0.2); },
+  knock(o, t) { for (const q of [0, 0.15, 0.3]) { AU.tone(o, t + q, 0.07, 'sine', 210, 120, 0.8); AU.noise(o, t + q, 0.03, 'lowpass', 900, 300, 0.7, 1); } },
+  click2(o, t) { AU.noise(o, t, 0.03, 'bandpass', 2400, 0, 0.8, 2); AU.tone(o, t, 0.04, 'square', 700, 420, 0.12); },
+  glass(o, t) { AU.noise(o, t, 0.16, 'highpass', 3200, 5200, 1.1, 0.7); AU.noise(o, t + 0.05, 0.5, 'highpass', 5200, 7600, 0.5, 1.1); for (let i = 0; i < 9; i++) AU.tone(o, t + 0.02 + i * 0.045 + Math.random() * 0.03, 0.14, 'triangle', 2400 + Math.random() * 3600, 1800 + Math.random() * 2000, 0.12); }, // vitrin camı (01g)
   classic(o, t) { AU.noise(o, t, 0.09, 'bandpass', 2600, 900, 0.9, 0.8); AU.tone(o, t, 0.06, 'square', 320, 90, 0.25); },
   sheriff(o, t) { AU.noise(o, t, 0.24, 'lowpass', 3500, 380, 1.2, 0.7); AU.tone(o, t, 0.2, 'sine', 160, 42, 0.75); },
   spectre(o, t) { AU.noise(o, t, 0.06, 'highpass', 1400, 0, 0.7, 0.7); AU.tone(o, t, 0.045, 'square', 420, 150, 0.16); },

@@ -117,8 +117,9 @@ function buildWorldMeshes() {
 /* ---------- ODA DEKORLARI (kuru kafa, sandık, fıçı, çuval, meşale...) ----------
    Duvar diplerine ve köşelere yerleştirilir; dokular kodla üretilen malzeme atlasından (PC hücreleri).
    Görseldir: oyuncuların çok az içine girebileceği kadar duvara yaslanır, çarpışma yoktur. */
-function buildProps(ge) {
-  const g = GB(), R = mulberry(strHash(mapDef().id + ':dekor'));
+function buildProps() {
+  const ge = GB(), st = { props: null, propsE: ge }, items = []; IT.ch.clear(); IT.P = items; // eşyalar etkileşimli (07v)
+  const g = st.props = GB(), R = mulberry(strHash(mapDef().id + ':dekor'));
   const rr = (a, b) => a + R() * (b - a), W1 = [1, 1, 1], kind = THEME.decor || 'merkez';
   const DK = [0.09, 0.07, 0.06];
   let bx = 0, bz = 0, ba = 0;
@@ -225,7 +226,7 @@ function buildProps(ge) {
   const tot = Object.values(TB).reduce((a, b) => a + b, 0);
   const pickType = () => { let r = R() * tot; for (const k in TB) { r -= TB[k]; if (r <= 0) return k; } return 'chest'; };
   const isW = (x, y) => tileAt(x, y) === T_WALL;
-  const okFloor = (x, y) => { const t = tileAt(x, y); return t === T_FLOOR || t === T_A || t === T_B; };
+  const okFloor = (x, y) => { const t = tileAt(x, y); return (t === T_FLOOR || t === T_A || t === T_B) && !glIn((x + 0.5) * TILE, (y + 0.5) * TILE); };
   const cands = [];
   for (let y = 2; y < MH - 2; y++) for (let x = 2; x < MW - 2; x++) {
     if (!okFloor(x, y)) continue;
@@ -241,7 +242,7 @@ function buildProps(ge) {
     cands.push([x, y, ws]);
   }
   for (let i = cands.length - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)); const t = cands[i]; cands[i] = cands[j]; cands[j] = t; }
-  const want = Math.round(MW * MH / 70), placed = [];
+  const want = Math.round(MW * MH / 110), placed = [];
   for (const [x, y, ws] of cands) {
     if (placed.length >= want) break;
     if (placed.some(p => Math.abs(p[0] - x) + Math.abs(p[1] - y) < 5)) continue;
@@ -253,7 +254,7 @@ function buildProps(ge) {
     if (d2) { bx += d2[0] * (TILE / 2 - 22); bz += d2[1] * (TILE / 2 - 22); }
     ba = Math.atan2(-d[1], -d[0]);
     if (type === 'torch' || type === 'lamp') { bx = (x + 0.5) * TILE + d[0] * TILE / 2; bz = (y + 0.5) * TILE + d[1] * TILE / 2; }
-    P[type]();
+    const mk = itMarks(st); P[type](); const it = itTake(st, mk, type, Math.cos(ba), Math.sin(ba)); if (it) { it.k = type; items.push(it); }
     placed.push([x, y, type, bx, bz, ba]);
   }
   GLX.propSpots = placed;
@@ -295,7 +296,7 @@ function buildProps(ge) {
     if (open(x, y + 1)) { rail((X0 + X1) / 2, Z1, 0); post(X0, Z1); post(X1, Z1); }
     if (open(x, y - 1)) { rail((X0 + X1) / 2, Z0, 0); post(X0, Z0); post(X1, Z0); }
   }
-  mkMesh('props', g);
+  itUpload('props', g, items, CHUNKED.props); itUpload('propsE', ge, items, 0);
 }
 
 /* ---------- harita yüklenince: dokular, geometri, ışık ---------- */
@@ -468,7 +469,7 @@ function buildDecor() {
       for (const [x, z] of spots(1, 1, 24)) { gAppend(g, 'cylLo', x, Hw + 60, z, 0, 5, 120, 5, [0.25, 0.25, 0.28]); gAppend(ge, 'sphLo', x, Hw + 122, z, 0, 14, 8, 14, [0.7, 0.85, 1]); }
     }
   }
-  buildProps(ge);
+  buildProps();
   mkMesh('decor', g); mkMesh('decorEm', ge);
 }
 
@@ -1241,8 +1242,9 @@ function render3D(dt, me, v) {
   const lowQ = SETTINGS.gfx === 'low';
   if (!lowQ) QR('decor', 0, 0, 0, I3, 1, 1, 1, COL.wall);
   QR('props', 0, 0, 0, I3, 1, 1, 1, COL.white, { tex: GLX.tex.props });
-  if (!lowQ) QR('decorEm', 0, 0, 0, I3, 1, 1, 1, COL.white, { lit: 0 });
+  if (!lowQ) { QR('decorEm', 0, 0, 0, I3, 1, 1, 1, COL.white, { lit: 0 }); QR('propsE', 0, 0, 0, I3, 1, 1, 1, COL.white, { lit: 0 }); } itTick();
   if (!lowQ) { QR('houses', 0, 0, 0, I3, 1, 1, 1, COL.wall); QR('housesEm', 0, 0, 0, I3, 1, 1, 1, COL.white, { lit: 0 }); } // çevredeki evler (07l): diğer dekorlar gibi düşük grafikte çizilmez (zayıf cihazlar)
+  shDraw(t); // PLAZA mağazaları ve çevresi (07u)
   if (!lowQ) dtDraw(t); // harita detayları (07t)
   camRoomDraw3D(t, v); // kamera odası: ekranlar, kameraların ışıkları (07m)
   if (GLX.meshes.water) {

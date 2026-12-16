@@ -58,7 +58,7 @@ function buildPkWorld() {
     if (t === T_CHECK) gquad(gl, [X, 0.8, Z2], [X2, 0.8, Z2], [X2, 0.8, Z], [X, 0.8, Z], [0, 1, 0], [0.04, 0.22, 0.2], [0.04, 0.22, 0.2]);
   }
   mkMesh('floor', fl); mkMesh('lows', lo); mkMesh('walls', wa); mkMesh('pkglow', gl);
-  for (const n of ['trim', 'crates', 'water', 'decor', 'decorEm', 'props']) mkMesh(n, GB());
+  for (const n of ['trim', 'crates', 'water', 'decor', 'decorEm', 'props', 'propsE', 'det', 'detE', 'detT', 'detL', 'detF']) mkMesh(n, GB()); IT.D = []; IT.P = []; IT.ch.clear(); //
   buildSkyMesh();
   // başlangıç bariyeri (geri sayım bitene kadar)
   BARRIERS = [];

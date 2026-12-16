@@ -198,6 +198,7 @@ function padGame(dt) {
     return;
   }
   if (padDn(13) && camvCan(me)) { padHold(false); camvToggle(true); return; } // odada ↓: kameralar
+  if (padDn(13)) itUse(); // dekorla etkileşim (07v)
   const dz = PAD.cfg.dz;
   let k = padDzK(PAD.lx, PAD.ly, dz);
   PAD.mx = PAD.lx * k; PAD.my = PAD.ly * k;

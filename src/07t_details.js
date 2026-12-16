@@ -4,7 +4,7 @@
         ardından temanın takımından (DT_KIT) pencere, kapı, tabela, boru, sarmaşık… yerleştirilir. Koridorların üstüne kablo / fener / bayrak
         gerilir, zemine leke / yaprak / yazı basılır. Meshler: 'det' renkli, 'detE' parlak, 'detT' dokulu (tema atlası), 'detL' parlak
         dokulu, 'detF' saydam çıkartmalar (zemin, çatlak, sarmaşık, yazı). Duvardan en çok ~10 birim taşar (oyuncu yarıçapı 15); sarkanlar baş hizasının (75) üstünde kalır. Tohum: harita kimliği.
-        Ortam zerreleri (dtAmbient): kar, yaprak, kıvılcım, toz… kameranın çevresinde, kare başına ≤ 34 küçük kutu.
+        Ortam zerreleri (dtAmbient): kar, yaprak, kıvılcım, toz… kameranın çevresinde, kare başına ≤ 14 küçük kutu.
    ===================================================================== */
 const DET = { map: -1, gfx: false, tex: null, kit: null, n: 0 };
 const dtKind = () => FLR ? 'plaza' : THEME.decor || 'merkez';
@@ -71,6 +71,8 @@ function dbx(d0, d1, y0, y1, z0, z1, col, em) {
 /* dokulu levha: atlas hücresi · lit: kendi ışığıyla */
 const dtUV = c => { const u = (c % 4) / 4 + 0.004, v = Math.floor(c / 4) / 4 + 0.004, s = 0.242; return [u, v + s, u + s, v + s, u + s, v, u, v]; };
 function dtx(c, d, y0, y1, z0, z1, lit, col, fl) { const U = dtUV(c), V = fl ? [U[2], U[3], U[0], U[1], U[6], U[7], U[4], U[5]] : U; gquad(lit ? DT.l : DT.al[c] ? DT.f : DT.t, dtP(d, y0, z0), dtP(d, y0, z1), dtP(d, y1, z1), dtP(d, y1, z0), [DT.nx, 0, DT.nz], col || [1, 1, 1], null, V); }
+/* düz renkli levha */
+function dtf(d, y0, y1, z0, z1, col) { gquad(DT.g, dtP(d, y0, z0), dtP(d, y0, z1), dtP(d, y1, z1), dtP(d, y1, z0), [DT.nx, 0, DT.nz], col); }
 /* yarım sekizgen boru: yatay / dikey */
 function dpipe(d, y, z0, z1, r, col) { let p = null; for (let i = 0; i <= 4; i++) { const a = -1.571 + i * 0.7854, q = [d + Math.cos(a) * r, y + Math.sin(a) * r, Math.cos(a), Math.sin(a)]; if (p) { const n = v3n([DT.nx * (p[2] + q[2]), p[3] + q[3], DT.nz * (p[2] + q[2])]); gquad(DT.g, dtP(p[0], p[1], z0), dtP(p[0], p[1], z1), dtP(q[0], q[1], z1), dtP(q[0], q[1], z0), n, col); } p = q; } }
 function dvpipe(d, z, y0, y1, r, col, em) { let p = null; for (let i = 0; i <= 4; i++) { const a = -1.571 + i * 0.7854, q = [d + Math.cos(a) * r, z + Math.sin(a) * r, Math.cos(a), Math.sin(a)]; if (p) { const s = p[2] + q[2], w = p[3] + q[3], n = v3n([DT.nx * s + DT.tx * w, 0, DT.nz * s + DT.tz * w]); gquad(em ? DT.e : DT.g, dtP(p[0], y0, p[1]), dtP(q[0], y0, q[1]), dtP(q[0], y1, q[1]), dtP(p[0], y1, p[1]), n, col); } p = q; } }
@@ -84,7 +86,10 @@ function dspike(d, y, z, r, L, col) { const a = dtP(d, y - L, z), n = [[d - r, z
 /* ortak eşyalar: z = ortası, w = genişlik (birim) */
 const DI = {
   win(z, w, c, y0, y1, fr, o = {}) { const h = w / 2; dtx(c, 1.2, y0, y1, z - h, z + h, o.lit, o.tint); const f = o.fw || 4; dbx(0, 4, y0 - f, y0, z - h - f, z + h + f, fr); dbx(0, 4, y1, y1 + f, z - h - f, z + h + f, fr); dbx(0, 4, y0, y1, z - h - f, z - h, fr); dbx(0, 4, y0, y1, z + h, z + h + f, fr); if (o.sill) dbx(0, 9, y0 - f - 3, y0 - f, z - h - 8, z + h + 8, o.sill); },
-  door(z, w, c, h, fr, o = {}) { dtx(c, 1.2, 0, h, z - w / 2, z + w / 2); dbx(0, 5, 0, h + 5, z - w / 2 - 6, z - w / 2, fr); dbx(0, 5, 0, h + 5, z + w / 2, z + w / 2 + 6, fr); dbx(0, 6, h, h + 6, z - w / 2 - 6, z + w / 2 + 6, fr); if (o.lamp) { dbx(0, 6, h + 9, h + 16, z - 9, z + 9, [0.2, 0.22, 0.25]); dbx(1, 7, h + 10, h + 14, z - 7, z + 7, o.lamp, true); } if (o.step) dbx(0, 9, 0, 3, z - w / 2, z + w / 2, o.step); },
+  door(z, w, c, h, fr, o = {}) {
+    // arkası: karanlık depo (kapı açılınca görünür)
+    dtf(0.35, 0, h, z - w / 2, z + w / 2, [0.05, 0.055, 0.07]); dtf(0.5, 0, h * 0.16, z - w / 2, z + w / 2, [0.12, 0.11, 0.1]); for (const [a, b, y0, y1, q] of [[0.08, 0.4, 0.06, 0.3, [0.34, 0.24, 0.15]], [0.12, 0.34, 0.3, 0.5, [0.28, 0.2, 0.13]], [0.55, 0.92, 0.06, 0.36, [0.2, 0.26, 0.3]], [0.5, 0.96, 0.6, 0.63, [0.3, 0.3, 0.32]], [0.56, 0.66, 0.63, 0.78, [0.5, 0.2, 0.16]], [0.7, 0.8, 0.63, 0.82, [0.2, 0.4, 0.5]], [0.84, 0.92, 0.63, 0.75, [0.55, 0.46, 0.2]]]) dtf(0.65, h * y0, h * y1, z + w * (a - 0.5), z + w * (b - 0.5), q);
+    dtx(c, 1.2, 0, h, z - w / 2, z + w / 2); dbx(0, 5, 0, h + 5, z - w / 2 - 6, z - w / 2, fr); dbx(0, 5, 0, h + 5, z + w / 2, z + w / 2 + 6, fr); dbx(0, 6, h, h + 6, z - w / 2 - 6, z + w / 2 + 6, fr); if (o.lamp) { dbx(0, 6, h + 9, h + 16, z - 9, z + 9, [0.2, 0.22, 0.25]); dbx(1, 7, h + 10, h + 14, z - 7, z + 7, o.lamp, true); } if (o.step) dbx(0, 9, 0, 3, z - w / 2, z + w / 2, o.step); },
   sign(z, w, h, y, c, o = {}) { dbx(0, 2, y - h / 2 - 1.5, y + h / 2 + 1.5, z - w / 2 - 1.5, z + w / 2 + 1.5, o.fr || [0.16, 0.18, 0.2]); dtx(c, 2.5, y - h / 2, y + h / 2, z - w / 2, z + w / 2, o.lit, o.tint); },
   dec(z, w, h, y, c, o = {}) { dtx(c, 0.8, y - h / 2, y + h / 2, z - w / 2, z + w / 2, o.lit, o.tint, DT.R() < 0.5 && !o.keep); },
   vent(z, y, col, c) { dbx(0, 4, y - 11, y + 11, z - 16, z + 16, col); dtx(c, 4.4, y - 10, y + 10, z - 15, z + 15); },
@@ -102,6 +107,8 @@ const DI = {
   gear(z, y, D, col) { dcyl(2, y, z, D, 4, col); dcyl(3, y, z, D * 0.34, 5, col.map(v => v * 0.55)); for (let i = 0; i < 10; i++) { const a = i * 0.6283, q = z + Math.cos(a) * D * 0.52, p = y + Math.sin(a) * D * 0.52; dbx(0.4, 3.8, p - 3, p + 3, q - 3, q + 3, col); } },
   ring(z, y, D, col, b) { for (let i = 0; i < 12; i++) { const a = i / 12 * TAU, r = D / 2, q = z + Math.cos(a) * r, p = y + Math.sin(a) * r; dbx(0.5, 5, p - D * 0.11, p + D * 0.11, q - D * 0.11, q + D * 0.11, b && i % 3 === 0 ? b : col); } }
 };
+/* her DI çağrısı ayrı bir etkileşimli eşya olur (07v) */
+for (const k of Object.keys(DI)) { const fn = DI[k]; DI[k] = (...a) => { if (!DT.it) return fn(...a); const st = DT.st, m = itMarks(st); fn(...a); const it = itTake(st, m, k, DT.nx, DT.nz); if (it) DT.it.push(it); }; }
 const W3 = (r, g, b) => [r, g, b];
 
 /* ---------- temalar: cells (atlas 0…15), cop saçak, sk süpürgelik, big [w karo, ağırlık, fn], sm küçükler, top: koridor üstü, fl zemin [hücre, boyut, adet / 1000 karo, dön], amb zerre ---------- */
@@ -115,7 +122,7 @@ const DT_KIT = {
   plaza: () => { const wh = W3(0.9, 0.92, 0.94), dk = W3(0.2, 0.23, 0.27), gd = W3(0.96, 0.72, 0.2), em = W3(1, 0.95, 0.82), C = ['#e0524e', '#4a90d9', '#f5c451', '#57b894', '#a46bd6', '#f08a3c']; return {
     cells: [DP.shop('#2b3440', C, 'CAFÉ', '#7a4a2c'), DP.shop('#2b3440', C, 'MODA', '#b03a6a'), DP.shop('#2b3440', C, 'TECH', '#2464b0'), DP.shop('#2b3440', C, 'SPORT', '#2d8a58'), DP.door('#8fa6b8', '#3c4a56', '#ffffff'), DP.scr('#061426', '#5ad0ff'), DP.site('A', '#e08a1e'), DP.site('B', '#e08a1e'), DP.poster('#e0524e', '#ffffff', DA.star, '-50%'), DP.poster('#1f6fb2', '#ffe07a', DA.sun, 'SUMMER'), DP.poster('#20242c', '#f5c451', DA.car, 'GT-9'), DP.grill('#c8ced4', '#5a646e'), DP.blot(['#7d858c', '#6f777e', '#8a9198'], 26, 18), DP.arrow('#f5c451'), DP.sign('#1f7a4d', '#ffffff', 'EXIT', 84), DP.sign('#22303b', '#ffffff', 'WC', 110)],
     cop: wh, sk: dk,
-    big: [[2, 5, z => { const c = Math.floor(DT.R() * 4); DI.win(z, 122, c, 10, 108, dk, { lit: true, tint: W3(0.92, 0.92, 0.92) }); const a = [[W3(0.55, 0.3, 0.18), W3(0.95, 0.9, 0.8)], [W3(0.75, 0.2, 0.42), wh], [W3(0.15, 0.4, 0.75), wh], [W3(0.16, 0.55, 0.34), wh]][c]; dslope(0, 130, 9.5, 116, z - 68, z + 68, 12, a[0], a[1]); }], [2, 2, z => DI.door(z, 84, 4, 100, wh, { lamp: em })], [3, 2, z => { dbx(0, 6, 62, 132, z - 84, z + 84, dk); dtx(5, 6.4, 66, 128, z - 80, z + 80, true); }], [2, 2, z => { DI.plant(z, 110, wh, [W3(0.2, 0.52, 0.24), W3(0.28, 0.62, 0.3), W3(0.16, 0.44, 0.2)]); DI.sign(z, 58, 74, 84, dtc([8, 9, 10]), { fr: gd }); }]],
+    big: [[2, 0, z => { const c = Math.floor(DT.R() * 4); DI.win(z, 122, c, 10, 108, dk, { lit: true, tint: W3(0.92, 0.92, 0.92) }); const a = [[W3(0.55, 0.3, 0.18), W3(0.95, 0.9, 0.8)], [W3(0.75, 0.2, 0.42), wh], [W3(0.15, 0.4, 0.75), wh], [W3(0.16, 0.55, 0.34), wh]][c]; dslope(0, 130, 9.5, 116, z - 68, z + 68, 12, a[0], a[1]); }], [2, 2, z => DI.door(z, 84, 4, 100, wh, { lamp: em })], [3, 2, z => { dbx(0, 6, 62, 132, z - 84, z + 84, dk); dtx(5, 6.4, 66, 128, z - 80, z + 80, true); }], [2, 2, z => { DI.plant(z, 110, wh, [W3(0.2, 0.52, 0.24), W3(0.28, 0.62, 0.3), W3(0.16, 0.44, 0.2)]); DI.sign(z, 58, 74, 84, dtc([8, 9, 10]), { fr: gd }); }]],
     sm: [[3, z => DI.sign(z, 46, 60, 78, dtc([8, 9, 10]), { fr: wh })], [2, z => DI.pil(z, 20, 6, wh, gd)], [2, z => DI.lamp(z, 128, dk, em)], [1, z => DI.sign(z, 40, 22, 116, 14, { lit: true })], [1, z => DI.sign(z, 26, 26, 84, 15)], [1, z => DI.vent(z, 138, wh, 11)], [2, z => DI.plant(z, 44, dk, [W3(0.2, 0.52, 0.24), W3(0.3, 0.64, 0.32)])]],
     top: 'bunting', tc: [W3(0.9, 0.9, 0.92), W3(0.92, 0.35, 0.33), W3(0.28, 0.55, 0.85), W3(0.97, 0.78, 0.3)], fl: [[12, 80, 7], [13, 66, 10, 1]], amb: ['dust', [1, 0.97, 0.85, 0.3]] }; },
   liman: () => { const st = W3(0.46, 0.49, 0.52), br = W3(0.36, 0.2, 0.15), ye = W3(0.95, 0.74, 0.14), em = W3(1, 0.9, 0.62); return {
@@ -182,7 +189,7 @@ const DT_KIT = {
 
 /* ---------- düz duvar parçaları: [başlangıç x, z, normal, uzunluk (karo)] · kutu, çit, su kenarı, rampa, kamera odası ve eşya bulunan yüzler atlanır ---------- */
 function dtRuns() {
-  const out = [], open = (x, y) => { if (x < 0 || y < 0 || x >= MW || y >= MH) return false; const i = y * MW + x, t = grid[i]; return t !== T_WALL && t !== T_BOX && t !== T_HID && t !== T_LOW && !CAMMASK[i] && !(FLR && flGround((x + 0.5) * TILE, (y + 0.5) * TILE) > 0.5) && !(FLR && FLR.port && FLR.port[i] > 0); };
+  const out = [], open = (x, y) => { if (x < 0 || y < 0 || x >= MW || y >= MH) return false; const i = y * MW + x, t = grid[i]; return t !== T_WALL && t !== T_BOX && t !== T_HID && t !== T_LOW && !CAMMASK[i] && !SHPMASK[i] && !(FLR && flGround((x + 0.5) * TILE, (y + 0.5) * TILE) > 0.5) && !(FLR && FLR.port && FLR.port[i] > 0); };
   const busy = new Set(); for (const p of GLX.propSpots || []) busy.add(p[1] * MW + p[0]);
   for (const r of MAPDATA.reboot || []) for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) busy.add((r.ty + j) * MW + r.tx + i);
   const isW = (x, y) => x >= 0 && y >= 0 && x < MW && y < MH && grid[y * MW + x] === T_WALL;
@@ -200,7 +207,7 @@ function dtRuns() {
 }
 const dtPick = L => { let s = 0; for (const q of L) s += q[q.length - 2]; s *= DT.R(); for (const q of L) { s -= q[q.length - 2]; if (s <= 0) return q; } return L[0]; };
 function dtBuild() {
-  DET.map = CUR_MAP; DET.gfx = true; DET.theme = THEME; DET.n = 0;
+  DET.map = CUR_MAP; DET.gfx = true; DET.theme = THEME; DET.n = 0; itReset(); IT.D = [];
   for (const k of ['det', 'detE', 'detT', 'detL', 'detF']) mkMesh(k, GB());
   const kind = dtKind(); if (PKMAP || !DT_KIT[kind]) { DET.kit = null; return; }
   const K = DET.kit = DT_KIT[kind](), R = DT.R = mulberry(strHash(mapDef().id + ':detay'));
@@ -211,6 +218,7 @@ function dtBuild() {
     const D = c.getImageData(0, 0, 1024, 1024).data; DT.al = K.cells.map((_, i) => { const X = (i % 4) * 256, Y = Math.floor(i / 4) * 256; for (let a = 20; a < 240; a += 12) for (let b = 20; b < 240; b += 12) if (D[((Y + b) * 1024 + X + a) * 4 + 3] < 200) return true; return false; }); }));
   const runs = dtRuns(), H = WALL_H, sc = [MAPDATA.siteA, MAPDATA.siteB];
   const center = s => { let n = 0, X = 0, Y = 0; for (let i = 0; i < grid.length; i++) if (grid[i] === s) { n++; X += i % MW; Y += (i / MW) | 0; } return n ? [(X / n + 0.5) * TILE, (Y / n + 0.5) * TILE] : null; }, cA = center(T_A), cB = center(T_B);
+  const items = [], st = DT.st = { det: DT.g, detE: DT.e, detT: DT.t, detL: DT.l, detF: DT.f }, kit = fn => { DT.it = items; const m = itMarks(st); fn(); const it = itTake(st, m, 'misc', DT.nx, DT.nz); if (it) items.push(it); DT.it = null; };
   for (const r of runs) {
     DT.ox = r.x; DT.oz = r.z; DT.nx = r.nx; DT.nz = r.nz; DT.tx = r.nz; DT.tz = -r.nx; const L = r.L * TILE;
     // saçak + süpürgelik (parça boyunca tek kutu)
@@ -222,21 +230,21 @@ function dtBuild() {
     while (i < r.L) {
       let w = 1, it = null, f = 0; while (i + f < r.L && f < 3 && !r.busy[i + f]) f++;
       if (!f) { i++; continue; }
-      if (f >= 2 && R() < 0.62) { const B = K.big.filter(q => q[0] <= f && q !== last); if (B.length) { it = dtPick(B.map(q => [q, q[1], 0]))[0]; w = it[0]; } }
+      if (f >= 2 && R() < 0.26) { const B = K.big.filter(q => q[0] <= f && q !== last); if (B.length) { it = dtPick(B.map(q => [q, q[1], 0]))[0]; w = it[0]; } }
       const near = [cA, cB].map(c => c ? Math.hypot(c[0] - (r.x + DT.tx * (i + 0.5) * TILE), c[1] - (r.z + DT.tz * (i + 0.5) * TILE)) : 1e9), ns = near[0] < near[1] ? 0 : 1;
       const z = (i + w / 2) * TILE;
-      if (!it && near[ns] < 11 * TILE && R() < 0.16) DI.dec(z, 62, 62, Math.min(74, H - 40), 6 + ns, { keep: 1 }); // yakın bölgenin harfi
-      else if (it) { it[2](z, w * TILE); last = it; } else if (R() < 0.8) { const q = dtPick(K.sm.map(s => [s, s[0], 0]))[0]; q[1](z); }
-      DET.n++; i += w + (R() < 0.34 ? 1 : 0);
+      if (!it && near[ns] < 11 * TILE && R() < 0.07) kit(() => DI.dec(z, 62, 62, Math.min(74, H - 40), 6 + ns, { keep: 1 })); // yakın bölgenin harfi
+      else if (it) { kit(() => it[2](z, w * TILE)); last = it; } else if (R() < 0.3) { const q = dtPick(K.sm.map(s => [s, s[0], 0]))[0]; kit(() => q[1](z)); }
+      i += w + Math.floor(R() * 3);
     }
   }
-  dtTops(K); dtFloor(K);
-  mkMesh('det', DT.g); mkMesh('detE', DT.e); mkMesh('detT', DT.t); mkMesh('detL', DT.l); mkMesh('detF', DT.f); DT.g = DT.e = DT.t = DT.l = DT.f = null;
+  DT.it = null; IT.D = items; DET.n = items.length; dtTops(K); dtFloor(K);
+  for (const k in st) itUpload(k, st[k], items, CHUNKED[k]); DT.g = DT.e = DT.t = DT.l = DT.f = null;
 }
 /* koridorların üstünde karşılıklı iki duvar arasına gerilenler (en alçak nokta ≥ 80) */
 function dtTops(K) {
-  const R = DT.R, free = (x, y) => { const t = tileAt(x, y); return t !== T_WALL && t !== T_HID && t !== T_BOX && !CAMMASK[y * MW + x] && !(FLR && flGround((x + 0.5) * TILE, (y + 0.5) * TILE) > 0.5); }, isW = (x, y) => tileAt(x, y) === T_WALL; let n = 0; const used = [];
-  const max = Math.round(MW * MH / 190), cand = [];
+  const R = DT.R, free = (x, y) => { const t = tileAt(x, y); return t !== T_WALL && t !== T_HID && t !== T_BOX && !CAMMASK[y * MW + x] && !SHPMASK[y * MW + x] && !(FLR && flGround((x + 0.5) * TILE, (y + 0.5) * TILE) > 0.5); }, isW = (x, y) => tileAt(x, y) === T_WALL; let n = 0; const used = [];
+  const max = Math.round(MW * MH / 620), cand = [];
   for (let y = 1; y < MH - 1; y++) for (let x = 1; x < MW - 1; x++) { if (!isW(x, y)) continue; for (const [dx, dy] of [[1, 0], [0, 1]]) { let k = 1; while (k < 8 && free(x + dx * k, y + dy * k)) k++; if (k > 2 && k < 8 && isW(x + dx * k, y + dy * k) && isW(x + dy, y + dx) && isW(x + dx * k + dy, y + dy * k + dx)) cand.push([x, y, dx, dy, k - 1]); } }
   while (cand.length && n < max) {
     const [x, y, dx, dy, k] = cand.splice(Math.floor(R() * cand.length), 1)[0], mx = x + dx * (k + 1) / 2, my = y + dy * (k + 1) / 2; if (used.some(u => Math.hypot(u[0] - mx, u[1] - my) < 4)) continue; used.push([mx, my]); n++;
@@ -259,9 +267,9 @@ function dtTops(K) {
 }
 /* zemin: leke, yaprak, kum, yazı (karonun içinde kalır; açık alanda büyür) */
 function dtFloor(K) {
-  const R = DT.R, ok = (x, y) => { const t = tileAt(x, y); return (t === T_FLOOR || t === T_A || t === T_B || t === T_ATK || t === T_DEF) && !CAMMASK[y * MW + x] && !(FLR && flGround((x + 0.5) * TILE, (y + 0.5) * TILE) > 0.5); }, F = []; for (let y = 1; y < MH - 1; y++) for (let x = 1; x < MW - 1; x++) if (ok(x, y)) F.push([x, y]);
+  const R = DT.R, ok = (x, y) => { const t = tileAt(x, y); return (t === T_FLOOR || t === T_A || t === T_B || t === T_ATK || t === T_DEF) && !CAMMASK[y * MW + x] && !SHPMASK[y * MW + x] && !(FLR && flGround((x + 0.5) * TILE, (y + 0.5) * TILE) > 0.5); }, F = []; for (let y = 1; y < MH - 1; y++) for (let x = 1; x < MW - 1; x++) if (ok(x, y)) F.push([x, y]);
   let lay = 0;
-  for (const [cell, size, dens, dir, lit] of K.fl) for (let n = Math.round(F.length * dens / 1000); n > 0; n--) {
+  for (const [cell, size, dens, dir, lit] of K.fl) for (let n = Math.round(F.length * dens * 0.3 / 1000); n > 0; n--) {
     const [x, y] = F[Math.floor(R() * F.length)]; let wide = true; for (let j = -1; j <= 1 && wide; j++) for (let i = -1; i <= 1; i++) if (!ok(x + i, y + j)) { wide = false; break; }
     if (dir && !wide) continue;
     const s = (wide ? size : Math.min(size, 56)) * (dir ? 1 : dtr(0.75, 1.25)) / 2, a = dir ? Math.floor(R() * 4) * Math.PI / 2 : R() * TAU, c = Math.cos(a) * s, q = Math.sin(a) * s, X = (x + 0.5) * TILE + (wide ? dtr(-20, 20) : 0), Z = (y + 0.5) * TILE + (wide ? dtr(-20, 20) : 0), h = 0.55 + (lay++ % 12) * 0.035;
@@ -279,11 +287,11 @@ function dtDraw(t) {
   dtAmbient(t);
 }
 /* harita değişti: bir sonraki çizimde yeniden kurulur */
-function dtReset() { DET.gfx = false; }
+function dtReset() { DET.gfx = false; IT.D = []; }
 const DT_R3 = new Array(9);
 function dtAmbient(t) {
   const A = DET.kit.amb; if (!A || (FLR && GLX.cam[0] >= FLR.off && GLX.cam[1] < FLR.fl)) return; // alt katta tavan var
-  const [k, col] = A, N = IS_TOUCH ? 18 : 34, B = k === 'rain' ? 620 : 760, hB = 300, cx = GLX.cam[0], cy = GLX.cam[1], cz = GLX.cam[2], w = (v, m) => ((v % m) + m) % m;
+  const [k, col] = A, N = IS_TOUCH ? 8 : 14, B = k === 'rain' ? 620 : 760, hB = 300, cx = GLX.cam[0], cy = GLX.cam[1], cz = GLX.cam[2], w = (v, m) => ((v % m) + m) % m;
   for (let i = 0; i < N; i++) {
     const a = _rnd(i * 1.7 + 0.3), b = _rnd(i * 3.1 + 1.1), c = _rnd(i * 5.3 + 2.7), s = 0.6 + c * 0.8; let vx = 0, vy = 0, vz = 0, sx = 2, sy = 2, sz = 2, al = col[3], rot = 0, pit = 0, o = { lit: 0 };
     if (k === 'snow') { vy = -46 * s; vx = 14; sx = sy = sz = 2.2 * s; } else if (k === 'petal') { vy = -24 * s; vx = 22; vz = 9; sx = 4.4 * s; sy = 0.5; sz = 3 * s; rot = t * 1.4 * s + i; pit = Math.sin(t * 1.8 + i) * 0.9; }

@@ -96,12 +96,12 @@ function computeWallAdj() {
   }
 }
 function tileAt(tx, ty) { return (tx < 0 || ty < 0 || tx >= MW || ty >= MH) ? T_WALL : grid[ty * MW + tx]; }
-function baseSolid(tx, ty) { const t = tileAt(tx, ty); return t === T_WALL || t === T_BOX || t === T_LOW || t === T_HID; }
+function baseSolid(tx, ty) { const t = tileAt(tx, ty); return t === T_WALL || t === T_BOX || t === T_LOW || t === T_HID || t === T_GLASS; }
 /* Hareket için katı mı? (duvar, kasa, alçak siper, su, geçici duvar) */
 function solidT(tx, ty) {
   if (tx < 0 || ty < 0 || tx >= MW || ty >= MH) return true;
   const i = ty * MW + tx, t = grid[i];
-  if (t === T_HID) return true; // merdiven boşluğu (01f)
+  if (t === T_HID || t === T_GLASS) return true; // merdiven boşluğu (01f) · sağlam vitrin camı (01g: görüşü ve mermiyi kesmez)
   if (t >= T_PIT) { // parkur: boşluk geçilir (düşülür), bloklar yalnızca üstlerinden alçaktaysan engeldir
     if (t === T_BREAK) return !pkBroken[i];
     const h = PK_TOP[t]; return h !== undefined && PKZ < h - PK_STEP;

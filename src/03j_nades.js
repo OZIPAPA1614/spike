@@ -89,6 +89,7 @@ function nadeLand(pr) {
 }
 /* EL BOMBASI: düşman her zaman, takım arkadaşı / atan dost ateşi açıksa */
 function nadeHE(x, y, att, team) {
+  glBlast(x, y, NADE_HE_R * 1.2, att); // vitrin camları (01g)
   const ff = ffOn();
   for (const t of S.players) {
     if (!t.alive || (t.team === team && !ff)) continue;

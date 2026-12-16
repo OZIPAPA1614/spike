@@ -35,6 +35,7 @@ function buildHouses() {
     const q = (x0, z0, x1, z1) => gquad(g, [x0, -1, z0], [x1, -1, z0], [x1, -1, z1], [x0, -1, z1], n, c, c);
     q(X0 - E, -E, WW + E, 0); q(X0 - E, WH, WW + E, WH + E); q(X0 - E, 0, X0, WH); q(WW, 0, WW + E, WH);
   }
+  if (FLR) { mkMesh('houses', g); mkMesh('housesEm', ge); return; } // PLAZA: çevresi şehir (07u plCity)
   // ---- evlerin yerleri: sınır boyunca iki sıra, birbirine girmeden ----
   const spots = [];
   const sides = [[0, -1], [0, 1], [-1, 0], [1, 0]];

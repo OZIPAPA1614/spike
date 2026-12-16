@@ -138,7 +138,7 @@ function arHostTick(dt) {
   }
   separatePlayers();
   for (const p of S.players) updateCombat(p, dt);
-  updateProjectiles(dt); updateDeps(dt); updateBeams(dt); updateTWalls(dt);
+  updateProjectiles(dt); updateDeps(dt); updateBeams(dt); updateTWalls(dt); glTick();
   updateOrbs(); updateHeal(dt); footstepsHear(dt);
   S.phaseT -= dt;
   if (S.phase === 'buy') {

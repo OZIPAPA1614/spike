@@ -142,14 +142,14 @@ function gquad(g, p0, p1, p2, p3, n, c0, c1, uv) {
 /* değer: parçanın bu mesafeden uzaktaysa hiç çizilmediği mesafe (0 = yalnızca görüş alanı kontrolü).
    Süs eşyaları (fıçı, sandık, lamba…) oyunu etkilemez; 2600 birimden (~32 karo) uzakta birkaç piksel kalırlar. */
 /* iki katlı haritada sim koordinatıyla kurulan dünya meshleri: üst kat üçgenleri görünür konuma taşınır (01f) */
-const FL_MESH = { floor: 1, walls: 1, trim: 1, crates: 1, lows: 1, water: 1, props: 1, decor: 1, decorEm: 1, det: 1, detE: 1, detT: 1, detL: 1, detF: 1 };
+const FL_MESH = { floor: 1, walls: 1, trim: 1, crates: 1, lows: 1, water: 1, props: 1, decor: 1, decorEm: 1, det: 1, detE: 1, detT: 1, detL: 1, detF: 1, shG: 1, shE: 1, shT: 1, shS: 1, shD: 1, shP: 1, propsE: 1 };
 function flMeshShift(V) {
   for (let i = 0; i < V.length; i += 33) {
     if ((V[i] + V[i + 11] + V[i + 22]) / 3 >= FLR.split) continue;
     for (let j = 0; j < 33; j += 11) { V[i + j] += FLR.off; V[i + j + 1] += FLR.fl; }
   }
 }
-const CHUNKED = { floor: 0, walls: 0, trim: 0, crates: 0, lows: 0, water: 0, props: 2600, decor: 0, decorEm: 0, houses: 0, housesEm: 0, det: 3400, detE: 4200, detT: 3400, detL: 4200, detF: 2600 };
+const CHUNKED = { floor: 0, walls: 0, trim: 0, crates: 0, lows: 0, water: 0, props: 2600, decor: 0, decorEm: 0, houses: 0, housesEm: 0, det: 3400, detE: 4200, detT: 3400, detL: 4200, detF: 2600, shG: 0, shE: 0, shT: 4200, shD: 2800, plC: 0 };
 function mkMesh(name, g) {
   const gl = GLX.gl, old = GLX.meshes[name];
   if (old) { try { if (old.b) gl.deleteBuffer(old.b); if (old.ch) for (const c of old.ch) gl.deleteBuffer(c.b); } catch (e) { } }

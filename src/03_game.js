@@ -85,7 +85,7 @@ function startRound() {
   if (bm) tmoRoundStart(); else S.tmoOn = null; // bekleyen taktik mola: satın alma +30 sn (03e)
   S.proj.length = 0; S.areas.length = 0; S.deps.length = 0; S.beams.length = 0; S.corpses.length = 0;
   S.cards = []; S.rb = (MAPDATA.reboot || []).map(() => ({ cd: 0 })); S.sprays = []; // spreyler her rauntta silinir (03f)
-  clearTempWalls();
+  clearTempWalls(); glReset(); // vitrin camları her rauntta yenilenir (01g)
   S.orbs = MAPDATA.orbs.map(o => ({ id: nid(), x: tc(o[0], o[1]).x, y: tc(o[0], o[1]).y }));
   S.heal = (MAPDATA.heal || []).map(h => ({ id: h.id, x: h.x, y: h.y, cd: 0 }));
   S.known = [{}, {}];
@@ -156,7 +156,7 @@ function hostTick(dt) {
   }
   separatePlayers();
   for (const p of S.players) updateCombat(p, dt);
-  updateProjectiles(dt); updateDeps(dt); updateBeams(dt); updateTWalls(dt);
+  updateProjectiles(dt); updateDeps(dt); updateBeams(dt); updateTWalls(dt); glTick();
   updateOrbs(); updateHeal(dt); updateReboot(dt); updateBomb(dt); footstepsHear(dt);
   // faz geçişleri
   S.phaseT -= dt;
@@ -394,7 +394,7 @@ function fireWeapon(p, wid, w) {
 function swingSword(p, heavy) {
   if (PKMAP) { pkSwing(p, heavy); return; } // parkur: iter / barikat kırar, hasar vermez
   const w = swordStats(p); // kılıç seviyesine göre hasar/hız/menzil
-  p.fireCD = 1 / (heavy ? w.heavyRate : w.rate); p.lastShot = S.time;
+  p.fireCD = 1 / (heavy ? w.heavyRate : w.rate); p.lastShot = S.time; glSword(p, w.reach);
   if (S.tr) trShot(p);
   if (p.st.invis) delete p.st.invis;
   let best = null, bd = 1e9;
@@ -419,6 +419,11 @@ function falloff(w, d) { let dmg = w.dmg; for (const f of w.fall) if (d > f[0]) 
    (≤ penD birim) deler ve arkasında hasar × pen ile devam eder (harita sınırı, taş siper, kalın duvar delinmez). */
 let WB_DMG = false; // şu anki hasar duvardan mı (isabet / öldürme olayında "duvardan")
 function traceBullet(ox, oy, a, range, team, att, wid, w, rw, pitch, eyeH, ff) {
+  const r = traceBullet0(ox, oy, a, range, team, att, wid, w, rw, pitch, eyeH, ff);
+  if (SHP) glSegment(ox, oy, r.x, r.y, eyeH === undefined ? EYE : eyeH, r.z === undefined ? 40 : r.z, att); // yoldaki vitrin camları kırılır (01g)
+  return r;
+}
+function traceBullet0(ox, oy, a, range, team, att, wid, w, rw, pitch, eyeH, ff) {
   const ux = Math.cos(a), uy = Math.sin(a);
   const tp = (pitch === undefined || pitch === null) ? null : Math.tan(pitch);
   const eh = eyeH === undefined ? EYE : eyeH;
@@ -641,6 +646,7 @@ function doRebirth(t) {
   S.deps = S.deps.filter(d => !(d.type === 'rebirth' && d.owner === t.id));
 }
 function explode(x, y, r, dmg, att, team, src) {
+  glBlast(x, y, r, att); // vitrin camları (01g)
   for (const t of S.players) {
     if (!t.alive || t.team === team) continue;
     const d = dist(t.x, t.y, x, y);
@@ -826,7 +832,7 @@ function plantBomb(p, site) {
 }
 function explodeBomb() {
   const sp = S.bomb; sp.state = 'exploded'; sp.t = 0;
-  emitFx({ t: 'nuke', x: r1(sp.x), y: r1(sp.y) });
+  emitFx({ t: 'nuke', x: r1(sp.x), y: r1(sp.y) }); glBlast(sp.x, sp.y, 1400, null);
   emit({ k: 'snd', s: 'bigboom', x: r1(sp.x), y: r1(sp.y) });
   for (const p of S.players) if (p.alive && dist(p.x, p.y, sp.x, sp.y) < 520) killPlayer(p, null, 'bomb', false);
   endRound(teamOfSide('atk'), 'bomb');

@@ -375,6 +375,7 @@ function updateProjectiles(dt) {
         done = true; break;
       }
       pr.x = nx; pr.y = ny; pr.trav += sp * dt / n;
+      if (SHP && !pr.ghost) glTouch(pr); // vitrin camı kırılır, içeri girer (01g)
       if (FLR) flPortal(pr, false); // merdiven kapısı: öbür kat (01f)
       if (PT.touch && PT.touch(pr)) { done = 'touch'; break; }
       if (pr.trav >= pr.maxD) { done = true; break; }

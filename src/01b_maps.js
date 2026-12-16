@@ -237,7 +237,7 @@ const MAPS = [
   // ---- iki katlı harita (01f): iki kat üst üste; A üst katta, B alt katta; iki doğuşta da iki merdiven ----
   { id: 'plaza', name: 'PLAZA', desc: 'İki katlı iş merkezi · A üst katın, B alt katın ortasında · doğuşlarda merdiven', w: 2 * 64 + 2, h: 84, theme: THEMES.plaza,
     floors: { vw: 64, vh: 84, fl: 170 },
-    gen: { seed: 'v1', spawn: [26, 9], room: [10, 16], corr: [4, 5], fill: 0.38, gap: 5, loops: 0.42, dens: 32, site: [24, 18], siteMid: 1, obs: { crate: 5, low: 3, pillar: 2 }, water: 0,
+    gen: { seed: 'v1', spawn: [26, 9], room: [10, 16], corr: [4, 5], fill: 0.38, gap: 5, loops: 0.42, dens: 32, site: [24, 18], siteMid: 1, shops: 7, obs: { crate: 5, low: 3, pillar: 2 }, water: 0,
       names: ['LOBİ', 'OFİS', 'KAFE', 'TOPLANTI', 'ARŞİV', 'SUNUCU', 'MUTFAK', 'DEPO'] } }
 ];
 for (const m of MAPS) m.build = function () { if (this.floors) genFloors(this); else genBigMap(this); };
@@ -605,6 +605,7 @@ function loadMap(i) {
     x: (x + 0.5) * TILE, y: (y + 0.5) * TILE, ax: (x + dx + 0.5) * TILE, ay: (y + dy + 0.5) * TILE }));
   MAPDATA.heal = placeHeal();
   MAPDATA.speakers = placeSpeakers();
+  shopCarve(m); // PLAZA mağazaları (01g)
   mapTimers();
   CUR_MAP = i;
   if (typeof onMapLoaded === 'function') onMapLoaded();

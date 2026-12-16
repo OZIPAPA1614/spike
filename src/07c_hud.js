@@ -39,7 +39,7 @@ function buildMinimap() {
   for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) {
     const t = grid[y * MW + x];
     if (t === T_WALL || t === T_HID) continue;
-    m.fillStyle = t === T_BOX ? '#3a3326' : t === T_LOW ? '#46503a' : t === T_WATER ? '#1d4f6e' : (t === T_A || t === T_B) ? '#4a4537' : t === T_ATK ? '#3b2630' : t === T_DEF ? '#1f3b3d' : '#2a3a48';
+    m.fillStyle = t === T_BOX ? '#3a3326' : t === T_LOW ? '#46503a' : t === T_WATER ? '#1d4f6e' : t === T_GLASS ? '#4f9fb8' : (t === T_A || t === T_B) ? '#4a4537' : t === T_ATK ? '#3b2630' : t === T_DEF ? '#1f3b3d' : '#2a3a48';
     m.fillRect(x * 4, y * 4, 4, 4);
   }
   m.font = 'bold 20px ' + FONT; m.textAlign = 'center'; m.textBaseline = 'middle'; m.fillStyle = 'rgba(245,196,81,0.75)';
@@ -98,6 +98,7 @@ function handleEvent(ev) {
         addFx({ type: 'trail', x: lerp(ev.x, ev.x2, f0), y: lerp(ev.y, ev.y2, f0), h: lerp(h1, h2, f0), x2: ev.x2, y2: ev.y2, h2, c: skc, w: rail ? 2.2 : 0.55, t: rail ? 1.4 : 0.85, dur: rail ? 1.4 : 0.85, glow: !!sk.glow });
       }
       addFx({ type: 'impact', x: ev.x2, y: ev.y2, h: h2, t: 0.2, dur: 0.2, c: skc });
+      itShot(ev.x, ev.y, ev.x2, ev.y2, h1, h2); if (ev.pl) for (let i = 0; i + 2 < ev.pl.length; i += 6) itShot(ev.x, ev.y, ev.pl[i], ev.pl[i + 1], h1, ev.pl[i + 2]); // etkileşimli dekor (07v)
       if (ev.pn) commPenFx(ev.pn, skc); // duvardan vuruş: iki yüzde delik (07j)
       if (!(own && G.mode === 'client')) {
         AU.play(w ? w.snd : 'turret', ev.x, ev.y, 1, own);
@@ -199,6 +200,8 @@ function handleEvent(ev) {
       AU.play(ev.r ? 'radio' : 'click');
       break;
     case 'ping': case 'spr': commEvent(ev, me); break; // ping / sprey (07j)
+    case 'dec': itEvent(ev); break; // dekorla etkileşim (07v)
+    case 'gls': glassFx(ev); break; // vitrin camı kırıldı (07u)
     case 'camx': camBreakFx(ev); break; // güvenlik kamerası vuruldu (07m)
     case 'heal':
       if (ev.id === G.myId) { UIS.healFlash = 0.55; showMsg(null, '+' + ev.a + ' CAN', PAL.green); }
@@ -210,7 +213,7 @@ function handleEvent(ev) {
       showMsg(ev.big, ev.small, ev.big ? PAL.gold : PAL.white);
       break;
     case 'round': {
-      kfxClear(); commRound(); kcRound(); // pingler, delikler, (istemci) spreyler, killcam
+      itReset(); kfxClear(); commRound(); kcRound(); // dekor eski hâline döner (07v), pingler, delikler, (istemci) spreyler, killcam
       const side = me ? sideOf(me.team) : 'atk';
       if (arOn()) { // arena modları: tek uzun raunt
         const m = arMode();
@@ -694,6 +697,7 @@ function drawHints(me) {
     const c = S.pmap[sp.carrier]; if (c && c.team === me.team && (!IS_TOUCH || padOn()) && S.phase !== 'buy') h = 'BOMBA: ' + c.name + ' · [T] İSTE';
   }
   if (!h && me.alive && me.prot > S.time && S.phase === 'live' && dmOn()) h = 'DOĞUŞ KORUMASI';
+  if (!h || S.phase === 'buy') { const it = !camvCan(me) && itNear(me); if (it) h = (h && S.phase === 'buy' ? tl(h) + ' · ' : '') + '[F] ' + tl(IT_K[it.k][0]); } // etkileşimli dekor (07v)
   if (!h && camvCan(me)) h = '[F] KAMERALAR · KAMERA ODASI: ÇATIŞMA YOK'; // kamera odası (07m) // deathmatch: yeniden doğunca kısa koruma (03h)
   if (h) { ctx.font = 'bold 14px ' + FONT; const tw = ctx.measureText(kbHintFix(tl(h))).width + 30; panel(W / 2 - tw / 2, H - 140, tw, 26, 0.8); txt(h, W / 2, H - 127, 14, PAL.gold, 'center'); }
   const prog = me.plantT > 0 ? [me.plantT / PLANT_TIME, 'BOMBA KURULUYOR'] : me.defT > 0 ? [me.defT / DEFUSE_TIME, 'BOMBA İMHA EDİLİYOR'] : me.rbT > 0 ? [me.rbT / REBOOT_TIME, 'REBOOT EDİLİYOR'] : null;

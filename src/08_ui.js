@@ -880,6 +880,7 @@ function onKeyDown(e) {
   if (!isLocked() && !UI.overlay && !G.freeMouse && !IS_TOUCH && kbLocks(e)) lockPointer(true);
   if (e.repeat) return;
   if (camvKey(e, act)) return; // kamera odası: gir / kamera değiştir / çık (07m)
+  if (act === 'use' && !e.repeat && !UI.overlay) itUse(); // dekorla etkileşim (07v)
   if (e.code === 'Escape') {
     if (UI.buyOpen) closeBuy();
     else if (UI.pauseOpen) { if (performance.now() - (G._escMenuT || 0) > 400) togglePause(false); }
@@ -950,7 +951,7 @@ function setupTouch() {
       case 'chat': chatOpen(); break;
       case 'emote': toggleEmote(); break;
       case 'cam': camCycle(); break;
-      case 'use': if (CAMV.on || camvCan(me)) { camvToggle(); break; } TOUCH.use = true; break; // kamera odası (07m)
+      case 'use': if (CAMV.on || camvCan(me)) { camvToggle(); break; } itUse(); TOUCH.use = true; break; // kamera odası (07m)
       case 'scope': TOUCH.alt = !TOUCH.alt; el.classList.toggle('lit', TOUCH.alt); break;
       case 'walk': TOUCH.walk = !TOUCH.walk; el.classList.toggle('lit', TOUCH.walk); break;
       case 'crouch': TOUCH.crouch = !TOUCH.crouch; el.classList.toggle('lit', TOUCH.crouch); break;
@@ -1040,7 +1041,7 @@ function updateTouchButtons() {
   const use = $('tbUse');
   const nearRb = (MAPDATA.reboot || []).some((r, i) => (S.cards || []).some(c => c.carrier === me.id) && dist(me.x, me.y, r.x, r.y) < REBOOT_R && !(S.rb[i] && S.rb[i].cd > 0));
   const canUse = me.alive && ((me.hasBomb && siteAt(me.x, me.y) && S.phase === 'live') || (S.phase === 'planted' && sideOf(me.team) === 'def' && dist(me.x, me.y, S.bomb.x, S.bomb.y) < 70) || nearRb);
-  use.classList.toggle('ready', !!canUse || camvCan(me) || CAMV.on); // kamera odası (07m)
+  use.classList.toggle('ready', !!canUse || camvCan(me) || CAMV.on || !!itNear(me)); // kamera odası (07m)
 }
 function uiGameTick(dt) {
   if (RP.on) { rpUiTick(); return; } // maç tekrarı (07r)

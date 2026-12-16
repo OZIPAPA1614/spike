@@ -221,6 +221,7 @@ function hostRecv(conn, d) {
       else if (d.a === 'drop') dropBomb(p);
       else if (d.a === 'req') requestBomb(p);
       else if (d.a === 'emote') hostEmote(p, d.e);
+      else if (d.a === 'dec') hostDecor(p, d.i); // dekorla etkileşim (07v)
       else if (d.a === 'tmo') hostTimeout(p); // maç kuralları (03e): taktik mola, teslim / atma oylaması, oy
       else if (d.a === 'vsur') hostSurrender(p);
       else if (d.a === 'vkick') hostKickVote(p, String(d.id || ''));
@@ -376,6 +377,7 @@ function makeSnapshot() {
     am: S.arena ? { m: S.arena.m, sc: S.arena.sc.map(r1), z: S.arena.z, zi: S.arena.zi, zt: r1(S.arena.zt), own: S.arena.own, win: S.arena.win, kl: S.arena.kl || 0, rk: S.arena.rk || 0 } : 0, // + deathmatch: öldürme sınırı, son sıralama (03h)
     mr: rulesSnap(), // maç kuralları: uzatma, taktik mola, oylama (03e)
     sy: spraySnap(), // duvardaki spreyler (03f): geç gelen anlık görüntüde de görünür
+    gl: S.gl || undefined, // kırık vitrin camları (01g)
     cb: S.cb | 0, // vurulan güvenlik kameraları (01e): maç boyunca SİNYAL YOK
     sv: specCount(), // izleyici sayısı (skor tablosu, 06d)
     pg: NET.pg || 0 // host'un ölçtüğü gecikmeler (06f): 2 sn'de bir değişir
@@ -666,6 +668,7 @@ function clientApplySnap(d) {
   if ('hl' in d || !S.heal) S.heal = (MAPDATA.heal || []).map((h, i) => ({ id: h.id, x: h.x, y: h.y, cd: s.hl && s.hl[i] ? 1 : 0 }));
   if (hasTw) { S.twalls = s.tw; tgrid.fill(0); for (const w of S.twalls) for (const i of w.tiles) tgrid[i] = w.id; }
   if ('sy' in d) sprayApply(s.sy); // spreyler (03f)
+  if ('gl' in d) { S.gl = Array.isArray(d.gl) ? d.gl : null; glApply(); } // vitrin camları (01g)
   if ('cb' in d) S.cb = d.cb | 0; // vurulan kameralar (01e)
   kcRecord(); // killcam tamponu: bu anlık görüntünün konumları (07k)
   for (const ev of s.ev) handleEvent(ev);
