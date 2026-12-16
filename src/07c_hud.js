@@ -480,7 +480,7 @@ function drawFeed(dt) {
   for (const f of UIS.feed) {
     if (f.tx) { y = feedPingLine(f, y) + 28; UIS.feedB = y; continue; } // ping satırı (07j)
     const a = S.pmap[f.a], v = S.pmap[f.v];
-    const an = a ? a.name : '', vn = v ? v.name : '?';
+    const an = a ? nmT(a) : '', vn = v ? nmT(v) : '?'; // + klan etiketi (02r)
     const wn = WEAPONS[f.w] ? WEAPONS[f.w].name : (SRC_NAMES[f.w] || f.w);
     ctx.font = 'bold 13px ' + FONT;
     const mid = '  [' + wn + (f.hs ? ' ✦' : '') + (f.wb ? ' · DUVARDAN' : '') + ']  ';
@@ -813,7 +813,7 @@ function drawChat(dt, me) {
   for (let i = shown.length - 1; i >= 0 && y > 240; i--) {
     const c = shown[i], a = CHAT.open ? 1 : Math.min(1, c.t / 1.5);
     const self = c.id === G.myId, ally = me && c.tm === me.team, col = self ? PAL.gold : c.sp ? '#b9c3cf' : ally ? TC.a : TC.e;
-    const name = (c.sp ? '👁 ' : '') + c.n + ': ', ri = c.r ? 16 : 0, msg = c.r ? tl(c.m) : sfShow(c.m); // telsiz mesajı: simge + çevrilmiş metin · izleyici: göz simgesi · küfür filtresi (02q)
+    const cp = S.pmap[c.id], name = (c.sp ? '👁 ' : '') + (cp && cp.ct ? '[' + cp.ct + '] ' : '') + c.n + ': ', ri = c.r ? 16 : 0, msg = c.r ? tl(c.m) : sfShow(c.m); // telsiz mesajı: simge + çevrilmiş metin · izleyici: göz simgesi · küfür filtresi (02q)
     ctx.font = 'bold 14px ' + FONT; const nw = ctx.measureText(name).width + ri;
     ctx.font = 'normal 14px ' + FONT; const lines = wrapText(msg, maxW - nw);
     const bh = lines.length * 19 + 6; y -= bh + 3;
@@ -866,8 +866,8 @@ function drawWorldMarkers(dt, me, v) {
     const s = worldToScreen(p.x, P_TOP + 14, p.y); if (!s) continue;
     const d = dist(v.x, v.y, p.x, p.y), sc = clamp(1.3 - d / 1600, 0.65, 1.1);
     ctx.font = 'bold ' + Math.round(12 * sc) + 'px ' + FONT;
-    ctx.fillStyle = 'rgba(0,0,0,0.6)'; ctx.fillText(p.name, s[0] + 1, s[1] + 1);
-    ctx.fillStyle = TC.a; ctx.fillText(p.name, s[0], s[1]);
+    ctx.fillStyle = 'rgba(0,0,0,0.6)'; ctx.fillText(nmT(p), s[0] + 1, s[1] + 1);
+    ctx.fillStyle = TC.a; ctx.fillText(nmT(p), s[0], s[1]);
     ctx.fillStyle = 'rgba(0,0,0,0.5)'; ctx.fillRect(s[0] - 16 * sc, s[1] + 4, 32 * sc, 4);
     ctx.fillStyle = TC.a; ctx.fillRect(s[0] - 16 * sc, s[1] + 4, 32 * sc * Math.min(1, p.hp / 100), 4);
     if (p.hasBomb) drawBombIcon(s[0] + 26 * sc, s[1] - 4, 6, true);
@@ -1010,7 +1010,7 @@ function drawScoreboard(me) {
     ctx.fillStyle = ally ? TC.aT : TC.eT; ctx.fillRect(x + 10, ry, w - 20, bh);
     ctx.save(); ctx.globalAlpha = p.alive ? 1 : 0.45;
     circle(x + 34, cy, Math.min(11, bh / 2 - 1), ag.color); txt(ag.icon, x + 34, cy + 1, 11, '#0b1016', 'center');
-    const nm = p.name + (p.isBot ? ' [BOT]' : '') + (p.id === G.myId ? '  (SEN)' : ''), ttl = bh >= 22 && titleName(p.ptl), ny = ttl ? cy - 4 : cy; // unvan ismin altında (02l)
+    const nm = nmT(p) + (p.isBot ? ' [BOT]' : '') + (p.id === G.myId ? '  (SEN)' : ''), ttl = bh >= 22 && titleName(p.ptl), ny = ttl ? cy - 4 : cy; // unvan ismin altında (02l)
     const lw = lvBadge(x + 80, cy, p.plv, 16), nx0 = x + 80 + lw + 6 + rkBadge(x + 84 + lw, cy, p, Math.min(18, bh)); // seviye (08m) + derece rozeti (08n)
     txt(nm, nx0, ny, 13, ally ? TC.a : TC.e);
     if (ttl) txt(ttl, nx0, cy + 8, 9, 'rgba(245,196,81,0.85)', 'left', 'normal');

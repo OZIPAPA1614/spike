@@ -7,6 +7,7 @@ from urllib.parse import urlparse, parse_qs
 USERS = {}; TOK = {}; REF = {}; DB = {}; EM = {}
 ADMIN = 'nn55g4@spike-oyun.app'  # OZN
 LB = {'on': False}
+CLN = {'on': False}  # cl/<ETİKET>: klanlar — kural yayınlanana kadar kapalı; test /clmode?on=1 ile açar
 REP = {'on': False}  # rep/<kimlik>: oyuncu şikayetleri — kural yayınlanana kadar kapalı; test /repmode?on=1 ile açar (tools/firebase_rules.json ile aynı)
 def rid(n): return ''.join(random.choice(string.ascii_letters + string.digits) for _ in range(n))
 def sv(v):
@@ -87,6 +88,23 @@ class H(BaseHTTPRequestHandler):
                or v['u'] != {'.sv': 'timestamp'} or v['n'] != (get(['users', auth, 'p', 'nick']) or ''):
                 return self.out(401, {'error': 'Permission denied'})
             put(path, sv(v)); return self.out(200, sv(v))
+        if path and path[0] == 'cl':  # klanlar (tools/firebase_rules.json ile aynı)
+            no = lambda: self.out(401, {'error': 'Permission denied'})
+            if not CLN['on'] or len(path) < 2 or not re.match(r'^[A-Z0-9]{2,5}$', path[1]): return no()
+            if method == 'GET': return self.out(200, get(path))
+            b = self.body(); v = json.loads(b) if b and method != 'DELETE' else None; C = get(path[:2]) or {}; own = C.get('o') == auth; nk = lambda u: get(['users', u, 'p', 'nick']); mem = auth in (C.get('m') or {})
+            if method not in ('PUT', 'DELETE'): return no()
+            if len(path) == 2:
+                if v is None: ok_ = bool(C) and own
+                else: ok_ = not C and isinstance(v, dict) and set(v) == {'n', 'o', 'm'} and v['o'] == auth and isinstance(v['n'], str) and 3 <= len(v['n']) <= 20 and v['m'] == {auth: nk(auth)}
+            elif len(path) == 4 and path[2] in ('m', 'q', 'i') and C:
+                k, u = path[2], path[3]
+                if k == 'm': ok_ = (v is None and u != C.get('o') and (u == auth or own)) or (v is not None and v == nk(u) and ((u == auth and u in (C.get('i') or {})) or (own and u in (C.get('q') or {}))))
+                elif k == 'q': ok_ = (u == auth or own) and (v is None or (v == nk(u)))
+                else: ok_ = (v is None and (u == auth or mem)) or (v is not None and mem and v == nk(auth))
+            else: ok_ = False
+            if not ok_: return no()
+            put(path, v); return self.out(200, v)
         if path and path[0] == 'rep':  # yalnızca OZN okur / siler · herkes yalnızca YENİ kayıt ekler (by = kendisi)
             if not REP['on']: return self.out(401, {'error': 'Permission denied'})
             adm = EM.get(auth, '') == ADMIN
@@ -125,6 +143,7 @@ class H(BaseHTTPRequestHandler):
     def do_GET(self):
         if self.path.startswith('/dump'): return self.out(200, {'users': len(USERS), 'db': DB})
         if self.path.startswith('/lbmode'): LB['on'] = 'on=1' in self.path; return self.out(200, LB)
+        if self.path.startswith('/clmode'): CLN['on'] = 'on=1' in self.path; return self.out(200, CLN)
         if self.path.startswith('/repmode'): REP['on'] = 'on=1' in self.path; return self.out(200, REP)
         self.dbreq('GET')
     def do_PUT(self): self.dbreq('PUT')

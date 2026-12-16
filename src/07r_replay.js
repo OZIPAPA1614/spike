@@ -33,7 +33,7 @@ function rrCol(R, p) {
   let c = R.col.get(p.id); if (c !== undefined) return c;
   c = R.ids.length; if (c >= R.C) return -1;
   R.col.set(p.id, c); R.ids.push(p.id);
-  R.ro.push({ id: p.id, name: String(p.name).replace(/ \(BOT\)$/, ''), team: p.team, agent: p.agent, bot: !!p.isBot, cos: { sw: p.swt, ws: p.wsk, cs: p.csk, kf: p.kfx, cd: p.pcd, tl: p.ptl, sp: p.psp, lv: p.plv } });
+  R.ro.push({ id: p.id, name: String(p.name).replace(/ \(BOT\)$/, ''), team: p.team, agent: p.agent, bot: !!p.isBot, cos: { sw: p.swt, ws: p.wsk, cs: p.csk, kf: p.kfx, cd: p.pcd, tl: p.ptl, sp: p.psp, lv: p.plv, ct: p.ct } });
   return c;
 }
 const _rrA = a => Math.round((((a || 0) + Math.PI) % TAU + TAU) % TAU * 10000 - 31416); // −π..π → Int16

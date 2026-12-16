@@ -51,7 +51,7 @@ function dmBoard(me) {
     ctx.save(); ctx.globalAlpha = p.alive ? 1 : 0.5;
     txt(String(i + 1), x + 18, cy, 13, i < 3 ? PAL.gold : PAL.white);
     circle(x + 64, cy, sm ? 9 : 11, ag.color); txt(ag.icon, x + 64, cy + 1, sm ? 10 : 11, '#0b1016', 'center');
-    const nm = p.name + (p.isBot ? ' [BOT]' : '') + (self && !specInGame() ? '  (SEN)' : ''), ttl = !sm && titleName(p.ptl), ny = ttl ? ry + 9 : cy;
+    const nm = nmT(p) + (p.isBot ? ' [BOT]' : '') + (self && !specInGame() ? '  (SEN)' : ''), ttl = !sm && titleName(p.ptl), ny = ttl ? ry + 9 : cy;
     const nx0 = x + 100 + lvBadge(x + 100, cy, p.plv, sm ? 14 : 16) + 6; // seviye rozeti (08m)
     txt(nm, nx0, ny, 13, self ? TC.a : TC.e);
     if (ttl) txt(ttl, nx0, ry + 21, 9, 'rgba(245,196,81,0.85)', 'left', 'normal');
@@ -73,7 +73,7 @@ function dmShowEnd(me) {
   $('endScore').innerHTML = draw || !top ? '<span>BERABERE</span>' : '🏆 ' + esc(top.name) + ' · ' + top.kills + ' <span>ÖLDÜRME</span>';
   $('endNote').textContent = 'DEATHMATCH · herkes herkese karşı';
   $('endTable').innerHTML = '<tr><th>#</th><th>OYUNCU</th><th>AJAN</th><th>K</th><th>Ö</th><th>HASAR</th></tr>' + r.map((p, i) =>
-    '<tr class="' + (me && p === me ? 'al' : 'en') + '"><td>' + (DM_MEDAL[i] || (i + 1)) + '</td><td>' + esc(p.name) + (i === 0 && !draw ? ' <b class="mvp">MVP</b>' : '') + (me && p === me ? ' (sen)' : '') + '</td><td>' +
+    '<tr class="' + (me && p === me ? 'al' : 'en') + '"><td>' + (DM_MEDAL[i] || (i + 1)) + '</td><td>' + esc(nmT(p)) + (i === 0 && !draw ? ' <b class="mvp">MVP</b>' : '') + (me && p === me ? ' (sen)' : '') + '</td><td>' +
     AGENTS[p.agent].name + '</td><td>' + p.kills + '</td><td>' + p.deaths + '</td><td>' + Math.round(p.dmg || 0) + '</td></tr>').join('');
   profMvp(top || null);
   const res = !me ? null : tie(me) ? 'dm2' : place === 1 ? 'win' : place === 2 ? 'dm2' : place === 3 ? 'dm3' : 'lose';

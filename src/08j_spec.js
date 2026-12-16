@@ -141,7 +141,7 @@ function specMarkers(v) {
     const s = worldToScreen(p.x, topOf(p) + 14, p.y); if (!s) continue;
     const d = dist(v.x, v.y, p.x, p.y), sc = clamp(1.3 - d / 1600, 0.6, 1.1), col = p.team === mt ? TC.a : TC.e;
     ctx.font = 'bold ' + Math.round(12 * sc) + 'px ' + FONT;
-    ctx.fillStyle = 'rgba(0,0,0,0.6)'; ctx.fillText(p.name, s[0] + 1, s[1] + 1); ctx.fillStyle = col; ctx.fillText(p.name, s[0], s[1]);
+    ctx.fillStyle = 'rgba(0,0,0,0.6)'; ctx.fillText(nmT(p), s[0] + 1, s[1] + 1); ctx.fillStyle = col; ctx.fillText(nmT(p), s[0], s[1]);
     ctx.fillStyle = 'rgba(0,0,0,0.5)'; ctx.fillRect(s[0] - 16 * sc, s[1] + 4, 32 * sc, 4);
     ctx.fillStyle = col; ctx.fillRect(s[0] - 16 * sc, s[1] + 4, 32 * sc * clamp(p.hp / 100, 0, 1), 4);
     if (p.hasBomb) drawBombIcon(s[0] + 26 * sc, s[1] - 4, 6, true);
@@ -169,7 +169,7 @@ function specPanel(v, lift) {
   if (free) txt('SERBEST KAMERA', W / 2, y + 16, 15, PAL.gold, 'center');
   else {
     const ag = AGENTS[v.agent] || { name: '', color: PAL.white }, col = TC.a, wid = curW(v), wn = WEAPONS[wid] ? WEAPONS[wid].name : '';
-    txt(v.name, W / 2, y + 16, 16, col, 'center');
+    txt(nmT(v), W / 2, y + 16, 16, col, 'center');
     const sub = pkOn() ? tl('İLERLEME') + ' ' + Math.round((v.pkP || 0) * 100) + '% · 🏆 ' + (v.pkW | 0) : ag.name + ' · ' + (dmOn() ? tl('SIRA') + ' ' + dmPlace(v) : tl(specTeamName(v.team))) + ' · ' + v.kills + ' / ' + v.deaths; // parkurda takım / ajan yok · deathmatch: sırası
     txt(sub, W / 2, y + 33, 11, PAL.dim, 'center', 'normal');
     const bx = x + 14, bw = Math.min(150, w * 0.32);
@@ -214,7 +214,7 @@ function specShowEnd() {
     const mvp = S.players.slice().sort((a, b) => b.kills - a.kills || (b.dmg || 0) - (a.dmg || 0))[0];
     profMvp(mvp);
     $('endTable').innerHTML = '<tr><th>OYUNCU</th><th>AJAN</th><th>K</th><th>Ö</th><th>HASAR</th></tr>' + rows.map(p =>
-      '<tr class="' + (p.team === 0 ? 'al' : 'en') + '"><td>' + esc(p.name) + (p === mvp ? ' <b class="mvp">MVP</b>' : '') + '</td><td>' + AGENTS[p.agent].name + '</td><td>' + p.kills + '</td><td>' + p.deaths + '</td><td>' + Math.round(p.dmg || 0) + '</td></tr>').join('');
+      '<tr class="' + (p.team === 0 ? 'al' : 'en') + '"><td>' + esc(nmT(p)) + (p === mvp ? ' <b class="mvp">MVP</b>' : '') + '</td><td>' + AGENTS[p.agent].name + '</td><td>' + p.kills + '</td><td>' + p.deaths + '</td><td>' + Math.round(p.dmg || 0) + '</td></tr>').join('');
   }
   endLobbyUi();
   $('end').classList.remove('hidden'); unlockPointer(); syncCursor(); AU.play('win');

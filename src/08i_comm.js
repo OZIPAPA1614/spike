@@ -127,11 +127,13 @@ function profCardDraw(g, w, h, cd, name, title, lv, rk) { // rk: derece kümesi 
 function profName() { return (typeof FR !== 'undefined' && FR.nick) || ($('inName') && $('inName').value.trim()) || 'AJAN'; }
 function profRender() {
   const scr = $('scr-prof'); if (!scr || scr.classList.contains('hidden')) return;
-  const d = profData(), k = PRUI.tab, L = PKIND[k].L;
-  { const c = $('prCard'); profCardDraw(c.getContext('2d'), c.width, c.height, d.c, profName(), titleName(d.t), progLevel(), rkSelfDiv()); }
+  const d = profData(), k = PRUI.tab, L = k === 'k' ? [] : PKIND[k].L;
+  { const c = $('prCard'); profCardDraw(c.getContext('2d'), c.width, c.height, d.c, (CL.tag && clLog() ? '[' + CL.tag + '] ' : '') + profName(), titleName(d.t), progLevel(), rkSelfDiv()); }
   rkProfLine(); // derece + sezonların en yükseği (08n)
   $('prSpr').src = sprayUrl(d.s); $('prSprN').textContent = PKIND.s.M[d.s].n;
   for (const b of $('prTabs').querySelectorAll('button')) b.classList.toggle('on', b.dataset.tab === k);
+  scr.classList.toggle('pkl', k === 'k');
+  if (k === 'k') { clanRender(); return; } // KLAN (08t)
   const g = $('prGrid'); g.className = 'prgrid pg' + k;
   g.innerHTML = L.map(it => {
     const own = profHas(k, it.id), sel = d[k] === it.id;
@@ -159,7 +161,7 @@ function profSlot(d, p) {
 function profMvp(p) {
   const box = $('endMvp'); if (!box) return;
   if (!p) { box.innerHTML = ''; return; }
-  box.innerHTML = '<div class="mvpc" style="--pc:url(' + cardUrl(p.pcd) + ')"><div><em>MVP</em><b><span class="plv">' + (p.plv || 1) + '</span>' + rkImg(p) + esc(p.name) + '</b><i>' + esc(titleName(p.ptl)) + '</i></div><span>' +
+  box.innerHTML = '<div class="mvpc" style="--pc:url(' + cardUrl(p.pcd) + ')"><div><em>MVP</em><b><span class="plv">' + (p.plv || 1) + '</span>' + rkImg(p) + esc(nmT(p)) + '</b><i>' + esc(titleName(p.ptl)) + '</i></div><span>' +
     esc(AGENTS[p.agent] ? AGENTS[p.agent].name : '') + '<br>' + p.kills + ' / ' + p.deaths + ' · ' + Math.round(p.dmg || 0) + ' ' + esc('HASAR') + '</span></div>';
 }
 
@@ -168,7 +170,9 @@ function commInit() {
   commBuild();
   $('btnProf').onclick = () => profOpen();
   $('prTabs').onclick = e => { const b = e.target.closest && e.target.closest('button[data-tab]'); if (!b) return; PRUI.tab = b.dataset.tab; profRender(); };
+  $('prGrid').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.tagName === 'INPUT') { const b = e.target.parentNode.querySelector('button'); if (b) b.click(); } });
   $('prGrid').onclick = e => {
+    const cb = e.target.closest && e.target.closest('button[data-cl]'); if (cb) { clanClick(cb); return; } // KLAN (08t)
     const b = e.target.closest && e.target.closest('button[data-id]'); if (!b) return;
     const k = PRUI.tab, r = profSel(k, b.dataset.id);
     if (r === 'lock') { const it = PKIND[k].M[b.dataset.id]; uiToast(tl('KİLİTLİ') + ' — ' + tl(it.lock), true); try { AU.play('empty'); } catch (x) { } }

@@ -416,6 +416,11 @@ body.touch .rpbar{width:min(430px,52vw);bottom:6px;padding:5px 8px 6px} body.tou
 body.rp #lockHint{bottom:130px}
 #endBtns{display:flex;flex-wrap:wrap;gap:0 8px} #endBtns button{flex:1 1 40%;width:auto} #endBtns .note{flex:1 1 100%}
 .hdet .hrp{grid-column:1/-1;margin:6px 0 0;padding:10px}
+.prgrid.pgk{display:block;text-align:left} .clbox{padding:26px 12px;text-align:center;display:flex;flex-direction:column;gap:12px;align-items:center;color:var(--dim)} .clbox b{color:var(--gold);letter-spacing:.2em} .clbox button{width:auto;margin:0}
+.clsec{margin:10px 0 4px} .clsec h4{margin:0 0 6px;font-size:11px;letter-spacing:.2em;color:var(--dim)} .clr{display:flex;align-items:center;gap:8px;padding:6px 10px;margin-bottom:5px;background:rgba(255,255,255,.04);font-size:14px;min-width:0} .clr>span{flex:1;min-width:0;overflow-wrap:anywhere} .clr input{flex:0 1 110px;min-width:0;margin:0;padding:9px 10px;text-transform:uppercase} .clr input.w{flex:1;text-transform:none} .clr button{width:auto;margin:0;padding:9px 14px;font-size:12px;letter-spacing:.08em;white-space:nowrap} .clr button.sm{padding:6px 10px;font-size:11px} .clr small{color:var(--dim);font-size:11px}
+.clr>i{width:8px;height:8px;border-radius:50%;background:rgba(236,232,225,.25);flex:none} .clr.on>i{background:var(--teal)} .clm{display:grid;grid-template-columns:1fr 1fr;gap:0 8px} .clhead{display:flex;align-items:center;gap:10px;padding:8px 10px;border-left:3px solid var(--gold);background:rgba(245,196,81,.08)} .clhead .clt{color:var(--gold);font-size:20px;letter-spacing:.06em} .clhead .cln{flex:1;font-size:17px;overflow-wrap:anywhere} .clhead small{color:var(--dim);font-size:11px;white-space:nowrap} .clhead button{width:auto;margin:0;padding:8px 12px;font-size:11px} .ctg{color:var(--gold);font-weight:600}
+@media (max-width:560px){.clm{grid-template-columns:1fr}}
+@media (max-height:440px){.pkl .prtop,.pkl .prrk,.pkl #prNote{display:none} .pkl .prgrid{max-height:calc(100vh - 148px)} .clhead{padding:5px 10px} .clr{padding:4px 8px}}
 #tuOv{z-index:23} #tuOv .panel{width:min(440px,94vw);text-align:center} #tuOv .panel:before{background:var(--gold)} #tuOv button{margin-top:8px}
 #rjOv{background:rgba(4,7,11,.72)} /* duraklatma menüsü (DOM'da sonra) üstte kalır */
 .rjpanel{width:min(460px,92vw);text-align:center}
@@ -657,7 +662,7 @@ body.pk #tbQ,body.pk #tbE,body.pk #tbX,body.pk #tbBuy,body.pk #tbScope,body.pk #
   .admgrid{gap:6px} #admOv .note{min-height:14px;margin-top:2px;font-size:11px} #admOv .row-btn{margin-top:8px} #admOv .row-btn button{padding:9px}}
 #admOv{z-index:24}
 #sfOv{z-index:47} #sfOv .panel{width:min(420px,94vw);max-height:94vh;overflow:auto} #sfT{overflow-wrap:anywhere}
-#sfB button{margin-top:8px;padding:12px;font-size:14px} #sfB button.on{border-color:var(--gold);color:var(--gold)} #sfB button.bad{border-color:rgba(255,70,85,.6);color:#ff8a94}
+#sfB button{margin-top:8px;padding:12px;font-size:14px} #sfB.two .wide{grid-column:1/-1} #sfB button.on{border-color:var(--gold);color:var(--gold)} #sfB button.bad{border-color:rgba(255,70,85,.6);color:#ff8a94}
 #sfB .sfrow{display:flex;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid rgba(236,232,225,.08);font-size:15px} #sfB .sfrow span{flex:1;overflow-wrap:anywhere} #sfB .sfrow button{width:auto;margin:0;padding:8px 12px;font-size:12px}
 .slot .sfdot{width:auto;margin:0;padding:0 9px 3px;font-size:16px;line-height:20px;letter-spacing:.08em;background:none;border:1px solid rgba(236,232,225,.25);color:var(--dim);cursor:pointer;flex:none} .slot .sfdot:hover{color:var(--teal);border-color:var(--teal)} .slot .sfdot.on{color:var(--gold);border-color:var(--gold)}
 body.touch .slot .sfdot{padding:4px 13px 7px}
@@ -1020,6 +1025,8 @@ button.mvc.top .mvn{color:var(--teal)}
     <p>Mermiler <b>ince (tek karoluk) duvarları</b> delip arkadaki rakibi daha az hasarla vurabilir: ağır makineli, tüfekler ve nişancı tüfekleri daha iyi deler, tabanca ve hafif makineli az; kılıç, pompalı ve Railgun hiç delmez. Kalın duvarlar, TOPRAK'ın taş siperi ve harita sınırı delinmez; öldürme akışında <b>DUVARDAN</b> yazar. <b>Ping</b> (V, orta tık, telefonda PİNG, kolda R3) yalnızca takımına görünür: dünyada duvarların arkasından da görünen elmas, mesafe ve mini haritada işaret. <b>Telsiz</b> (H, telefonda TELSİZ, kolda touchpad) mesajları yalnızca takım sohbetine gider. <b>Profil</b> ekranında oyuncu kartını, unvanını ve spreyini seçersin; kartın ve unvanın lobide, skor tablosunda, maç sonunda ve öldürdüğün rakibin ekranında görünür.</p>
     <h3>OYUNCU GÜVENLİĞİ</h3>
     <p>Lobide bir oyuncunun yanındaki <b>⋯</b> ya da maçta duraklatma menüsündeki <b>OYUNCULAR</b> bölümünden o oyuncunun <b>sesini kapatabilir</b>, <b>yazılarını gizleyebilir</b> (bu oturum için), onu <b>engelleyebilir</b> (kalıcı: sesi, yazısı ve istekleri sana ulaşmaz) ya da <b>şikayet edebilirsin</b> (hile, küfür, oyunu bozma, uygunsuz ad). Sohbetteki küfürler *** olarak görünür; AYARLAR → SOHBET VE GÜVENLİK'ten kapatabilir, engellediklerini oradan görebilirsin.</p>
+    <h3>KLAN</h3>
+    <p>PROFİL → <b>KLAN</b>: 2–5 karakterlik bir etiketle klan kur (en fazla 30 üye), etiketini bildiğin bir klana katılma isteği gönder ya da arkadaşlarını davet et (lobide ⋯ ile de). Etiketin adının önünde <b>[ETİKET]</b> olarak görünür. Kurucu istekleri onaylar, üye atabilir ve klanı dağıtabilir. Hesapla giriş gerekir.</p>
     <h3>MAÇ TEKRARI</h3>
     <p>Oynadığın her maç (parkur ve serbest hariç) cihazında kaydedilir. Maç sonunda <b>TEKRARI İZLE</b> ile ya da İLERLEME → İSTATİSTİK → MAÇ GEÇMİŞİ'nden son 3 maçını baştan sona izleyebilirsin: herhangi bir oyuncuyu takip et (<b>E</b> / <b>Q</b>), serbest kamerayla uç (<b>F</b>), hızı ½× – 4× arasında seç, zaman çizelgesinde istediğin ana git (işaretler: rauntlar, öldürmelerin, ölümlerin). BOŞLUK duraklatır, ← → 5 sn atlar, ESC çıkar.</p>
     <h3>KILLCAM VE İZLEYİCİ</h3>
@@ -1106,6 +1113,8 @@ button.mvc.top .mvn{color:var(--teal)}
     <p>Bullets can go through <b>thin (one-tile) walls</b> and hit whoever is behind with reduced damage: the machine gun, rifles and snipers penetrate best, pistols and the SMG less; the sword, the shotgun and the Railgun not at all. Thick walls, TERRA's stone wall and the map border stop bullets; the kill feed says <b>WALLBANG</b>. A <b>ping</b> (V, middle click, PING on phones, R3 on a controller) is only shown to your team: a diamond visible through walls with its distance and a minimap marker. <b>Radio</b> messages (H, RADIO on phones, touchpad on a controller) go to team chat only. In the <b>Profile</b> screen you pick your player card, title and spray; your card and title show in the lobby, on the scoreboard, at match end and on the screen of the enemy you kill.</p>
     <h3>PLAYER SAFETY</h3>
     <p>With the <b>⋯</b> next to a player in the lobby or the <b>PLAYERS</b> section of the in-match menu you can <b>mute</b> a player's voice, <b>hide</b> their messages (for this session), <b>block</b> them (permanent: their voice, messages and requests never reach you) or <b>report</b> them (cheating, abuse, griefing, inappropriate name). Swear words in chat are shown as ***; you can turn this off and see your blocked players in SETTINGS → CHAT &amp; SAFETY.</p>
+    <h3>CLANS</h3>
+    <p>PROFILE → <b>CLAN</b>: create a clan with a 2–5 character tag (up to 30 members), send a join request to a clan whose tag you know, or invite your friends (also with ⋯ in the lobby). Your tag shows before your name as <b>[TAG]</b>. The founder approves requests, can kick members and disband the clan. Needs an account.</p>
     <h3>MATCH REPLAY</h3>
     <p>Every match you play (except parkour and free roam) is recorded on your device. At the end of a match press <b>WATCH REPLAY</b>, or open PROGRESS → STATS → MATCH HISTORY to watch your last 3 matches from start to finish: follow any player (<b>E</b> / <b>Q</b>), fly with the free camera (<b>F</b>), pick a speed from ½× to 4×, and jump to any moment on the timeline (marks: rounds, your kills, your deaths). SPACE pauses, ← → skip 5 s, ESC closes.</p>
     <h3>KILLCAM AND SPECTATORS</h3>
@@ -1226,7 +1235,7 @@ button.mvc.top .mvn{color:var(--teal)}
     <div class="sub">Oyuncu kartın ve unvanın lobide, skor tablosunda, maç sonunda ve seni öldürdüğün rakibin ekranında görünür · Sprey: T tuşu ya da TELSİZ / EMOTE menüsü</div>
     <div class="prtop"><canvas id="prCard" width="480" height="144"></canvas><div class="prspr"><img id="prSpr" alt=""><small>SPREY</small><b id="prSprN"></b></div></div>
     <div id="prRk" class="prrk" role="button" tabindex="0"></div>
-    <div id="prTabs" class="st-tabs"><button data-tab="c" class="on">KART</button><button data-tab="t">UNVAN</button><button data-tab="s">SPREY</button></div>
+    <div id="prTabs" class="st-tabs"><button data-tab="c" class="on">KART</button><button data-tab="t">UNVAN</button><button data-tab="s">SPREY</button><button data-tab="k">KLAN</button></div>
     <div id="prGrid" class="prgrid"></div>
     <div class="note" id="prNote"></div>
     <div class="row-btn"><button id="btnPrStats" class="ghost">📊 İSTATİSTİK</button><button data-back class="primary">GERİ</button></div>

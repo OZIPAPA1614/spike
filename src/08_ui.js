@@ -492,7 +492,7 @@ function uiRenderLobby() {
     for (const p of ps) {
       const d = document.createElement('div'); d.className = 'slot' + (p.id === G.myId ? ' me' : '');
       const me = p.id === G.myId, vs = ((host ? NET.vs : L.vs) || {})[p.id] || {}, talk = me ? VC.talking : !!vs.vt, hasMic = me ? !!VC.stream : !!vs.vm;
-      d.innerHTML = '<span>' + esc(p.name) + (p.id === hostId() ? ' <b class="tag">HOST</b>' : '') + (talk ? ' <span class="mic">🎤</span>' : hasMic ? ' <span class="mic idle">🎤</span>' : '') + '</span>' + (host && !dmm ? '<span class="sw" title="Takım değiştir">⇄</span>' : '');
+      d.innerHTML = '<span>' + esc(nmT(p)) + (p.id === hostId() ? ' <b class="tag">HOST</b>' : '') + (talk ? ' <span class="mic">🎤</span>' : hasMic ? ' <span class="mic idle">🎤</span>' : '') + '</span>' + (host && !dmm ? '<span class="sw" title="Takım değiştir">⇄</span>' : '');
       if (!me && p.uid && p.uid !== FR.uid && FR.acc && FR.nick) {
         const fb = document.createElement('span'); fb.className = 'fadd';
         if (FR.isFriend(p.uid)) { fb.textContent = '✓ ARKADAŞ'; fb.classList.add('done'); }
@@ -560,7 +560,7 @@ function uiRenderFriends() {
   const list = FR.list.slice().sort((a, b) => (b.online ? 1 : 0) - (a.online ? 1 : 0) || (b.lastSeen || 0) - (a.lastSeen || 0));
   let h = list.length ? '' : '<div class="note">' + esc('Henüz arkadaşın yok.') + '</div>';
   for (const f of list) {
-    h += '<div class="frrow' + (f.online ? ' on' : '') + '" data-f="' + esc(f.uid) + '"><div class="dot"></div><div class="nm">' + esc(f.nick) + '</div><div class="st">' + esc(frStatusText(f)) + '</div></div>';
+    h += '<div class="frrow' + (f.online ? ' on' : '') + '" data-f="' + esc(f.uid) + '"><div class="dot"></div><div class="nm">' + (f.ct ? '<b class="ctg">[' + esc(f.ct) + ']</b> ' : '') + esc(f.nick) + '</div><div class="st">' + esc(frStatusText(f)) + '</div></div>';
     if (frOpen === f.uid) {
       h += '<div class="fract">';
       if (f.online && f.st === 'lobby' && f.code) h += '<button class="primary" data-join="' + esc(f.uid) + '">' + esc('OYUNA KATIL') + '</button>';
@@ -1071,7 +1071,7 @@ function uiShowEnd() {
   const mvp = rows[0];
   profMvp(mvp); // MVP'nin oyuncu kartı (08i)
   $('endTable').innerHTML = '<tr><th>OYUNCU</th><th>AJAN</th><th>K</th><th>Ö</th><th>HASAR</th></tr>' + rows.map(p =>
-    '<tr class="' + (p.team === mt ? 'al' : 'en') + '"><td>' + esc(p.name) + rkImg(p) + (p === mvp ? ' <b class="mvp">MVP</b>' : '') + (p.id === G.myId ? ' (sen)' : '') + '</td><td>' + AGENTS[p.agent].name + '</td><td>' + p.kills + '</td><td>' + p.deaths + '</td><td>' + Math.round(p.dmg || 0) + '</td></tr>').join('');
+    '<tr class="' + (p.team === mt ? 'al' : 'en') + '"><td>' + esc(nmT(p)) + rkImg(p) + (p === mvp ? ' <b class="mvp">MVP</b>' : '') + (p.id === G.myId ? ' (sen)' : '') + '</td><td>' + AGENTS[p.agent].name + '</td><td>' + p.kills + '</td><td>' + p.deaths + '</td><td>' + Math.round(p.dmg || 0) + '</td></tr>').join('');
   // GEMS ödülü (maç başına bir kez)
   { const g = SHOP.award(draw ? 'draw' : win ? 'win' : 'lose', me ? me.kills : 0);
     progEnd(me, { r: draw ? 'd' : win ? 'w' : 'l', place: 0, mvp: !!me && mvp === me, sc: S.score[mt] + '–' + S.score[1 - mt], g });

@@ -43,6 +43,7 @@ The owner writes in Turkish: reply to them in Turkish and write commit messages 
   13 YENİ MODLAR (team deathmatch, 2v2 with one site, spike sprint: full bot matches, menu, pad, end screen, stats, English, phone buttons, 2 browsers, public room record).
   14 EĞİTİM (all 9 steps with real keys, first-visit banner, skip with a pad, phone, English).
   15 MAÇ TEKRARI (recording = reality at many moments, speed / pause / seek, events, keyboard, pad, last 3 in IndexedDB, open from history after reload, phone bar, English, 2 browsers).
+  16 KLAN (rule off = soon, create, request + accept, invite, kick, leave, disband, `cl` rules, tag in lobby / scoreboard / kill feed / friends, pad, phone, English).
   `--quick` skips the full matches. Needs Playwright + `/usr/bin/google-chrome`; no internet needed
   (local signalling server `tests/sigserver.py` and Firebase mock `tests/fbmock.py`).
 - Exit code 0 and `SONUÇ: SORUN YOK` = healthy. Every problem line starts with `FAIL:`.
@@ -268,6 +269,10 @@ The owner writes in Turkish: reply to them in Turkish and write commit messages 
   id = match-history entry id `RR.hid`). Player `RP`: builds its own `S` (`G.mode = 'rp'`, `G.myId = '__rp'` → `specOn()` true, spectator camera / HUD), `rpSeek` / `rpAdvance` / `rpRate`, bar `#rpBar`, buttons `#btnEndRp` and İLERLEME → İSTATİSTİK
   history detail. Opened from the end screen the live match keeps running: `RP.live`, `rpSwap` / `rpLive(fn)` put the live `S` back for the network step; `relobby` / `start` / `bye` / lost connection close the replay. New world state that should
   appear in replays must be added to `rrWorld` + `rpWorld`.
+
+- Clans (phase 8.7): `src/02r_clan.js` (logic `CL`, actions return `'ok'` or an error text) + `src/08t_clan.js` (PROFİL → KLAN tab). Firebase `cl/<TAG>` = `{n, o founder, m {uid: nick}, q join requests, i invites}`, own tag `users/<uid>/p/cl`
+  (separate PATCH, synced in `clSync` every 15 s, clan data every 2 min); invites / acceptance also go through the inbox (`t: 'cli' / 'clo'`). Tag = 2–5 × A–Z 0–9 (`clTagClean`). **The `cl` rule is not live yet** → reads denied → `CL.gs = 'off'` → "yakında"
+  (mock: `/clmode?on=1`). The tag travels as cosmetic `ct` → `p.ct`; always draw player names with `nmT(p)` where the tag should show. Founder: accept / reject / kick / disband, any member can invite (also from the lobby ⋯ popup).
 
 ## Daily health check (scheduled task, 12:00 Europe/Istanbul)
 1. Run `python3 tests/check.py`.

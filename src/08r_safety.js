@@ -78,6 +78,7 @@ function sfRender() {
   b1.disabled = b2.disabled = bl;
   add(bl ? 'ENGELİ KALDIR' : 'ENGELLE', () => { sfSetBlock(w, !bl); uiToast(bl ? 'Engel kaldırıldı' : 'Oyuncu engellendi'); sfChanged(); sfRender(); }, bl ? 'on' : 'bad');
   add('ŞİKAYET ET', () => { SFU.v = 'r'; sfRender(); }, 'bad');
+  if (w.uid && CL.tag && CL.d && !CL.d.m[w.uid] && !bl) { const b = add('KLANA DAVET ET', async () => { b.disabled = true; const r = await clInvite(w.uid, w.name); if (r !== 'ok') { uiToast(r, true); b.disabled = false; } }, 'wide'); } // klan (02r)
 }
 async function sfDoReport(r) {
   const w = SFU.w, q = sfReport(w, r);

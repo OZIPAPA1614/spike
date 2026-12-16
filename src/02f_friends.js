@@ -31,13 +31,13 @@ const FR = {
     if (!this.acc || this._syncing) return; this._syncing = true;
     try {
       const st = this.myState(), res = await ACC.sync(st.s, st.code);
-      this.online = true;
+      this.online = true; try { clSync(res.me); } catch (e) { } // klan (02r)
       const old = new Map(this.list.map(f => [f.uid, f]));
       for (const u of Object.keys(res.friends)) if (sfUidBlocked(u)) { delete res.friends[u]; ACC.friendDel(u).catch(() => { }); } // engellenen arkadaş listesinde kalmaz (02q)
       this.list = Object.keys(res.friends).map(u => {
         const f = old.get(u) || { uid: u, since: Date.now() }; f.nick = res.friends[u] || f.nick;
         const p = res.pres[u], live = !!(this.conns[u] && this.conns[u].open);
-        if (p) { f.nick = p.nick || f.nick; if (p.lastSeen) f.lastSeen = Math.max(f.lastSeen || 0, p.lastSeen); f.dbOnline = ACC.now() - (p.lastSeen || 0) < 75000; if (!live) { f.st = p.st; f.code = p.code || null; } if (p.sm) f.sm = rkSmClean(p.sm); } // sm: seviye / derece özeti (02n)
+        if (p) { f.nick = p.nick || f.nick; if (p.lastSeen) f.lastSeen = Math.max(f.lastSeen || 0, p.lastSeen); f.dbOnline = ACC.now() - (p.lastSeen || 0) < 75000; if (!live) { f.st = p.st; f.code = p.code || null; } if (p.sm) f.sm = rkSmClean(p.sm); f.ct = clTagOk(clTagClean(p.cl)) ? clTagClean(p.cl) : ''; } // sm: seviye / derece özeti (02n)
         f.online = live || !!f.dbOnline; return f;
       });
       for (const from in res.inbox) {
@@ -51,6 +51,8 @@ const FR = {
           this.reqOut = this.reqOut.filter(r => r.uid !== from);
           if (!this.isFriend(from)) { this.list.push({ uid: from, nick, since: Date.now(), lastSeen: m.ts || Date.now(), online: false }); ACC.friendAdd(from, nick).catch(() => { }); uiToast(nick + ' arkadaşlık isteğini kabul etti!'); }
           ACC.inboxDel(from).catch(() => { });
+        } else if (m.t === 'cli' || m.t === 'clo') { // klan daveti / isteğin kabulü (02r)
+          clInbox(from, m, nick); ACC.inboxDel(from).catch(() => { });
         } else if (m.t === 'unf') {
           this.list = this.list.filter(f => f.uid !== from); ACC.friendDel(from).catch(() => { }); ACC.inboxDel(from).catch(() => { });
         }

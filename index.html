@@ -416,6 +416,11 @@ body.touch .rpbar{width:min(430px,52vw);bottom:6px;padding:5px 8px 6px} body.tou
 body.rp #lockHint{bottom:130px}
 #endBtns{display:flex;flex-wrap:wrap;gap:0 8px} #endBtns button{flex:1 1 40%;width:auto} #endBtns .note{flex:1 1 100%}
 .hdet .hrp{grid-column:1/-1;margin:6px 0 0;padding:10px}
+.prgrid.pgk{display:block;text-align:left} .clbox{padding:26px 12px;text-align:center;display:flex;flex-direction:column;gap:12px;align-items:center;color:var(--dim)} .clbox b{color:var(--gold);letter-spacing:.2em} .clbox button{width:auto;margin:0}
+.clsec{margin:10px 0 4px} .clsec h4{margin:0 0 6px;font-size:11px;letter-spacing:.2em;color:var(--dim)} .clr{display:flex;align-items:center;gap:8px;padding:6px 10px;margin-bottom:5px;background:rgba(255,255,255,.04);font-size:14px;min-width:0} .clr>span{flex:1;min-width:0;overflow-wrap:anywhere} .clr input{flex:0 1 110px;min-width:0;margin:0;padding:9px 10px;text-transform:uppercase} .clr input.w{flex:1;text-transform:none} .clr button{width:auto;margin:0;padding:9px 14px;font-size:12px;letter-spacing:.08em;white-space:nowrap} .clr button.sm{padding:6px 10px;font-size:11px} .clr small{color:var(--dim);font-size:11px}
+.clr>i{width:8px;height:8px;border-radius:50%;background:rgba(236,232,225,.25);flex:none} .clr.on>i{background:var(--teal)} .clm{display:grid;grid-template-columns:1fr 1fr;gap:0 8px} .clhead{display:flex;align-items:center;gap:10px;padding:8px 10px;border-left:3px solid var(--gold);background:rgba(245,196,81,.08)} .clhead .clt{color:var(--gold);font-size:20px;letter-spacing:.06em} .clhead .cln{flex:1;font-size:17px;overflow-wrap:anywhere} .clhead small{color:var(--dim);font-size:11px;white-space:nowrap} .clhead button{width:auto;margin:0;padding:8px 12px;font-size:11px} .ctg{color:var(--gold);font-weight:600}
+@media (max-width:560px){.clm{grid-template-columns:1fr}}
+@media (max-height:440px){.pkl .prtop,.pkl .prrk,.pkl #prNote{display:none} .pkl .prgrid{max-height:calc(100vh - 148px)} .clhead{padding:5px 10px} .clr{padding:4px 8px}}
 #tuOv{z-index:23} #tuOv .panel{width:min(440px,94vw);text-align:center} #tuOv .panel:before{background:var(--gold)} #tuOv button{margin-top:8px}
 #rjOv{background:rgba(4,7,11,.72)} /* duraklatma menüsü (DOM'da sonra) üstte kalır */
 .rjpanel{width:min(460px,92vw);text-align:center}
@@ -657,7 +662,7 @@ body.pk #tbQ,body.pk #tbE,body.pk #tbX,body.pk #tbBuy,body.pk #tbScope,body.pk #
   .admgrid{gap:6px} #admOv .note{min-height:14px;margin-top:2px;font-size:11px} #admOv .row-btn{margin-top:8px} #admOv .row-btn button{padding:9px}}
 #admOv{z-index:24}
 #sfOv{z-index:47} #sfOv .panel{width:min(420px,94vw);max-height:94vh;overflow:auto} #sfT{overflow-wrap:anywhere}
-#sfB button{margin-top:8px;padding:12px;font-size:14px} #sfB button.on{border-color:var(--gold);color:var(--gold)} #sfB button.bad{border-color:rgba(255,70,85,.6);color:#ff8a94}
+#sfB button{margin-top:8px;padding:12px;font-size:14px} #sfB.two .wide{grid-column:1/-1} #sfB button.on{border-color:var(--gold);color:var(--gold)} #sfB button.bad{border-color:rgba(255,70,85,.6);color:#ff8a94}
 #sfB .sfrow{display:flex;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid rgba(236,232,225,.08);font-size:15px} #sfB .sfrow span{flex:1;overflow-wrap:anywhere} #sfB .sfrow button{width:auto;margin:0;padding:8px 12px;font-size:12px}
 .slot .sfdot{width:auto;margin:0;padding:0 9px 3px;font-size:16px;line-height:20px;letter-spacing:.08em;background:none;border:1px solid rgba(236,232,225,.25);color:var(--dim);cursor:pointer;flex:none} .slot .sfdot:hover{color:var(--teal);border-color:var(--teal)} .slot .sfdot.on{color:var(--gold);border-color:var(--gold)}
 body.touch .slot .sfdot{padding:4px 13px 7px}
@@ -1020,6 +1025,10 @@ button.mvc.top .mvn{color:var(--teal)}
     <p>Mermiler <b>ince (tek karoluk) duvarları</b> delip arkadaki rakibi daha az hasarla vurabilir: ağır makineli, tüfekler ve nişancı tüfekleri daha iyi deler, tabanca ve hafif makineli az; kılıç, pompalı ve Railgun hiç delmez. Kalın duvarlar, TOPRAK'ın taş siperi ve harita sınırı delinmez; öldürme akışında <b>DUVARDAN</b> yazar. <b>Ping</b> (V, orta tık, telefonda PİNG, kolda R3) yalnızca takımına görünür: dünyada duvarların arkasından da görünen elmas, mesafe ve mini haritada işaret. <b>Telsiz</b> (H, telefonda TELSİZ, kolda touchpad) mesajları yalnızca takım sohbetine gider. <b>Profil</b> ekranında oyuncu kartını, unvanını ve spreyini seçersin; kartın ve unvanın lobide, skor tablosunda, maç sonunda ve öldürdüğün rakibin ekranında görünür.</p>
     <h3>OYUNCU GÜVENLİĞİ</h3>
     <p>Lobide bir oyuncunun yanındaki <b>⋯</b> ya da maçta duraklatma menüsündeki <b>OYUNCULAR</b> bölümünden o oyuncunun <b>sesini kapatabilir</b>, <b>yazılarını gizleyebilir</b> (bu oturum için), onu <b>engelleyebilir</b> (kalıcı: sesi, yazısı ve istekleri sana ulaşmaz) ya da <b>şikayet edebilirsin</b> (hile, küfür, oyunu bozma, uygunsuz ad). Sohbetteki küfürler *** olarak görünür; AYARLAR → SOHBET VE GÜVENLİK'ten kapatabilir, engellediklerini oradan görebilirsin.</p>
+    <h3>KLAN</h3>
+    <p>PROFİL → <b>KLAN</b>: 2–5 karakterlik bir etiketle klan kur (en fazla 30 üye), etiketini bildiğin bir klana katılma isteği gönder ya da arkadaşlarını davet et (lobide ⋯ ile de). Etiketin adının önünde <b>[ETİKET]</b> olarak görünür. Kurucu istekleri onaylar, üye atabilir ve klanı dağıtabilir. Hesapla giriş gerekir.</p>
+    <h3>MAÇ TEKRARI</h3>
+    <p>Oynadığın her maç (parkur ve serbest hariç) cihazında kaydedilir. Maç sonunda <b>TEKRARI İZLE</b> ile ya da İLERLEME → İSTATİSTİK → MAÇ GEÇMİŞİ'nden son 3 maçını baştan sona izleyebilirsin: herhangi bir oyuncuyu takip et (<b>E</b> / <b>Q</b>), serbest kamerayla uç (<b>F</b>), hızı ½× – 4× arasında seç, zaman çizelgesinde istediğin ana git (işaretler: rauntlar, öldürmelerin, ölümlerin). BOŞLUK duraklatır, ← → 5 sn atlar, ESC çıkar.</p>
     <h3>KILLCAM VE İZLEYİCİ</h3>
     <p><b>KILLCAM:</b> ölünce kısa bir süre sonra seni öldürenin <b>gözünden</b> son saniyelerin tekrarı oynar (öldüren atışta ağır çekim, öldürenin kartı ve kalan canı). Herhangi bir tuş, tık, dokunuş ya da kolda ✕ / ○ atlar; AYARLAR → KILLCAM ile kapatılabilir. Parkurda yoktur; yeniden doğmalı modlarda doğuş beklemesine sığacak kadar kısadır. <b>İZLEYİCİ:</b> ODAYA KATIL ekranında <b>İZLEYİCİ OLARAK KATIL</b> ile oyuncu yuvası almadan odaya girilir (en fazla 6, maç başladıktan sonra da). İzleyici oynamaz; iki takımı da izler: <b>E</b> / tık sonraki oyuncu, <b>Q</b> / sağ tık önceki, <b>F</b> serbest kamera (WASD + fare ile uç, BOŞLUK yukarı, SHIFT aşağı). Lobide <b>İZLEYİCİ OL / OYUNCU OL</b> ile geçilir. Maç bitince host <b>LOBİYE DÖN</b> derse herkes aynı odanın lobisine döner.</p>
     <h3>KAMERA ODASI</h3>
@@ -1104,6 +1113,10 @@ button.mvc.top .mvn{color:var(--teal)}
     <p>Bullets can go through <b>thin (one-tile) walls</b> and hit whoever is behind with reduced damage: the machine gun, rifles and snipers penetrate best, pistols and the SMG less; the sword, the shotgun and the Railgun not at all. Thick walls, TERRA's stone wall and the map border stop bullets; the kill feed says <b>WALLBANG</b>. A <b>ping</b> (V, middle click, PING on phones, R3 on a controller) is only shown to your team: a diamond visible through walls with its distance and a minimap marker. <b>Radio</b> messages (H, RADIO on phones, touchpad on a controller) go to team chat only. In the <b>Profile</b> screen you pick your player card, title and spray; your card and title show in the lobby, on the scoreboard, at match end and on the screen of the enemy you kill.</p>
     <h3>PLAYER SAFETY</h3>
     <p>With the <b>⋯</b> next to a player in the lobby or the <b>PLAYERS</b> section of the in-match menu you can <b>mute</b> a player's voice, <b>hide</b> their messages (for this session), <b>block</b> them (permanent: their voice, messages and requests never reach you) or <b>report</b> them (cheating, abuse, griefing, inappropriate name). Swear words in chat are shown as ***; you can turn this off and see your blocked players in SETTINGS → CHAT &amp; SAFETY.</p>
+    <h3>CLANS</h3>
+    <p>PROFILE → <b>CLAN</b>: create a clan with a 2–5 character tag (up to 30 members), send a join request to a clan whose tag you know, or invite your friends (also with ⋯ in the lobby). Your tag shows before your name as <b>[TAG]</b>. The founder approves requests, can kick members and disband the clan. Needs an account.</p>
+    <h3>MATCH REPLAY</h3>
+    <p>Every match you play (except parkour and free roam) is recorded on your device. At the end of a match press <b>WATCH REPLAY</b>, or open PROGRESS → STATS → MATCH HISTORY to watch your last 3 matches from start to finish: follow any player (<b>E</b> / <b>Q</b>), fly with the free camera (<b>F</b>), pick a speed from ½× to 4×, and jump to any moment on the timeline (marks: rounds, your kills, your deaths). SPACE pauses, ← → skip 5 s, ESC closes.</p>
     <h3>KILLCAM AND SPECTATORS</h3>
     <p><b>KILLCAM:</b> shortly after you die, a replay of the last seconds plays from your <b>killer's view</b> (slow motion on the killing shot, the killer's card and remaining HP). Any key, click, tap or ✕ / ○ on a controller skips it; turn it off in SETTINGS → KILLCAM. Not in parkour; in respawn modes it is short enough to fit the respawn wait. <b>SPECTATOR:</b> on the JOIN ROOM screen, <b>JOIN AS SPECTATOR</b> enters the room without taking a player slot (up to 6, even after the match has started). Spectators do not play; they watch both teams: <b>E</b> / click next player, <b>Q</b> / right click previous, <b>F</b> free camera (fly with WASD + mouse, SPACE up, SHIFT down). In the lobby switch with <b>BECOME A SPECTATOR / BECOME A PLAYER</b>. When the match ends and the host picks <b>BACK TO LOBBY</b>, everyone returns to the same room's lobby.</p>
     <h3>CAMERA ROOM</h3>
@@ -1222,7 +1235,7 @@ button.mvc.top .mvn{color:var(--teal)}
     <div class="sub">Oyuncu kartın ve unvanın lobide, skor tablosunda, maç sonunda ve seni öldürdüğün rakibin ekranında görünür · Sprey: T tuşu ya da TELSİZ / EMOTE menüsü</div>
     <div class="prtop"><canvas id="prCard" width="480" height="144"></canvas><div class="prspr"><img id="prSpr" alt=""><small>SPREY</small><b id="prSprN"></b></div></div>
     <div id="prRk" class="prrk" role="button" tabindex="0"></div>
-    <div id="prTabs" class="st-tabs"><button data-tab="c" class="on">KART</button><button data-tab="t">UNVAN</button><button data-tab="s">SPREY</button></div>
+    <div id="prTabs" class="st-tabs"><button data-tab="c" class="on">KART</button><button data-tab="t">UNVAN</button><button data-tab="s">SPREY</button><button data-tab="k">KLAN</button></div>
     <div id="prGrid" class="prgrid"></div>
     <div class="note" id="prNote"></div>
     <div class="row-btn"><button id="btnPrStats" class="ghost">📊 İSTATİSTİK</button><button data-back class="primary">GERİ</button></div>
@@ -4138,13 +4151,13 @@ const FR = {
     if (!this.acc || this._syncing) return; this._syncing = true;
     try {
       const st = this.myState(), res = await ACC.sync(st.s, st.code);
-      this.online = true;
+      this.online = true; try { clSync(res.me); } catch (e) { } // klan (02r)
       const old = new Map(this.list.map(f => [f.uid, f]));
       for (const u of Object.keys(res.friends)) if (sfUidBlocked(u)) { delete res.friends[u]; ACC.friendDel(u).catch(() => { }); } // engellenen arkadaş listesinde kalmaz (02q)
       this.list = Object.keys(res.friends).map(u => {
         const f = old.get(u) || { uid: u, since: Date.now() }; f.nick = res.friends[u] || f.nick;
         const p = res.pres[u], live = !!(this.conns[u] && this.conns[u].open);
-        if (p) { f.nick = p.nick || f.nick; if (p.lastSeen) f.lastSeen = Math.max(f.lastSeen || 0, p.lastSeen); f.dbOnline = ACC.now() - (p.lastSeen || 0) < 75000; if (!live) { f.st = p.st; f.code = p.code || null; } if (p.sm) f.sm = rkSmClean(p.sm); } // sm: seviye / derece özeti (02n)
+        if (p) { f.nick = p.nick || f.nick; if (p.lastSeen) f.lastSeen = Math.max(f.lastSeen || 0, p.lastSeen); f.dbOnline = ACC.now() - (p.lastSeen || 0) < 75000; if (!live) { f.st = p.st; f.code = p.code || null; } if (p.sm) f.sm = rkSmClean(p.sm); f.ct = clTagOk(clTagClean(p.cl)) ? clTagClean(p.cl) : ''; } // sm: seviye / derece özeti (02n)
         f.online = live || !!f.dbOnline; return f;
       });
       for (const from in res.inbox) {
@@ -4158,6 +4171,8 @@ const FR = {
           this.reqOut = this.reqOut.filter(r => r.uid !== from);
           if (!this.isFriend(from)) { this.list.push({ uid: from, nick, since: Date.now(), lastSeen: m.ts || Date.now(), online: false }); ACC.friendAdd(from, nick).catch(() => { }); uiToast(nick + ' arkadaşlık isteğini kabul etti!'); }
           ACC.inboxDel(from).catch(() => { });
+        } else if (m.t === 'cli' || m.t === 'clo') { // klan daveti / isteğin kabulü (02r)
+          clInbox(from, m, nick); ACC.inboxDel(from).catch(() => { });
         } else if (m.t === 'unf') {
           this.list = this.list.filter(f => f.uid !== from); ACC.friendDel(from).catch(() => { }); ACC.inboxDel(from).catch(() => { });
         }
@@ -4455,7 +4470,7 @@ const ACC = {
     const g = k => this.db('GET', u + '/' + k);
     const [p, fr, ib, pv] = await Promise.all([g('p'), g('friends'), g('inbox'), g('pv').catch(() => undefined)]); // (eskiden tek istek: users/<uid> — profil dahil)
     if (p && p.lastSeen) this.skew = p.lastSeen - Math.round((t0 + Date.now()) / 2);
-    const out = { friends: fr || {}, inbox: ib || {}, pres: {} };
+    const out = { friends: fr || {}, inbox: ib || {}, pres: {}, me: p || {} };
     // profil yalnızca başka bir cihaz yazdıysa (damga değişti) ya da girişte / sekmeye dönünce / 2 dakikada bir indirilir
     const full = !this.pvT || Date.now() - this.pvT > 120e3 || pv !== this.pv;
     let prof; if (full) { prof = await this.db('GET', u + '/prof'); this.pv = pv; this.pvT = Date.now(); }
@@ -6213,12 +6228,12 @@ function profSel(kind, id) {
   const d = profData(); if (d[k] === id) return 'ok';
   d[k] = id; SHOP.bump(); return 'ok';
 }
-function profCos() { const d = profData(); return Object.assign({ cd: d.c, tl: d.t, sp: d.s, lv: typeof progLevel === 'function' ? progLevel() : 1 }, typeof rkCos === 'function' ? rkCos() : {}); } // + seviye (02m) + dereceli puanı / kalan yerleştirme (02n)
+function profCos() { const d = profData(); return Object.assign({ cd: d.c, tl: d.t, sp: d.s, lv: typeof progLevel === 'function' ? progLevel() : 1 }, typeof rkCos === 'function' ? rkCos() : {}, typeof CL !== 'undefined' && CL.tag && clLog() ? { ct: CL.tag } : {}); } // + seviye (02m) + dereceli puanı / kalan yerleştirme (02n)
 /* ağdan gelen kart / unvan / sprey (host doğrular; bilinmeyen → varsayılan) */
 function profCosClean(c) {
   c = c && typeof c === 'object' ? c : {};
   return { cd: PKIND.c.M[c.cd] ? c.cd : PROF_DEF.c, tl: PKIND.t.M[c.tl] ? c.tl : PROF_DEF.t, sp: PKIND.s.M[c.sp] ? c.sp : PROF_DEF.s, lv: clamp(parseInt(c.lv, 10) || 1, 1, 9999),
-    rr: clamp(parseInt(c.rr, 10) || 1000, 0, 4000), rq: c.rq === undefined ? 5 : clamp(parseInt(c.rq, 10) || 0, 0, 5) }; // dereceli: puan, kalan yerleştirme (5 = derecesiz)
+    rr: clamp(parseInt(c.rr, 10) || 1000, 0, 4000), rq: c.rq === undefined ? 5 : clamp(parseInt(c.rq, 10) || 0, 0, 5), ct: clTagOf(c) }; // dereceli: puan, kalan yerleştirme (5 = derecesiz)
 }
 function titleName(id) { const t = PKIND.t.M[id]; return t ? t.n : ''; }
 function profBotCos() { const f = k => pick(PKIND[k].L.filter(x => !x.lock)).id; return { cd: f('c'), tl: f('t'), sp: f('s'), lv: randi(1, 35) }; }
@@ -7647,6 +7662,131 @@ function sfBadNick(n) { n = String(n || ''); return sfHits(n).length > 0 || sfHi
 sfLoad();
 
 /* =====================================================================
+   02r · KLAN (mantık; arayüz 08t)
+   Firebase `cl/<ETİKET>` = { n ad, o kurucu uid, m üyeler {uid: nick}, q katılma istekleri {uid: nick}, i davetler {uid: davet eden} } ·
+   `users/<uid>/p/cl` = etiket (herkese açık durum). Etiket 2–5 karakter (A–Z, 0–9), en fazla CL_MAX üye. Haklar (tools/firebase_rules.json):
+   kurucu klanı siler, isteği kabul / reddeder, üye atar; üyeler davet eder; herkes istek gönderir, davetliyse kendini ekler, kendi çıkar.
+   Davet ve kabul, gelen kutusuyla da haber verilir (users/<uid>/inbox/<gönderen>: t 'cli' davet / 'clo' kabul).
+   Kural yayınlanana kadar okuma reddedilir → CL.gs = 'off', arayüz "yakında" der, hiçbir şey yazılmaz. Etiket kozmetikle (cos.ct)
+   odaya gider: lobide, skor tablosunda, öldürme akışında… adın önünde [ETİKET] (nmT).
+   ===================================================================== */
+const CL_MAX = 30;
+const CL = { gs: null, tag: '', d: null, t: 0, inv: {}, req: '', reqT: 0, busy: false, st: {}, stT: 0, seen: '' };
+function clTagClean(t) {
+  return String(t || '').toLocaleUpperCase('tr-TR').replace(/[ÇĞİIÖŞÜ]/g, c => ({ 'Ç': 'C', 'Ğ': 'G', 'İ': 'I', 'I': 'I', 'Ö': 'O', 'Ş': 'S', 'Ü': 'U' }[c])).replace(/[^A-Z0-9]/g, '').slice(0, 5);
+}
+function clTagOk(t) { return /^[A-Z0-9]{2,5}$/.test(t); }
+function clTagOf(c) { const t = clTagClean(c && c.ct); return clTagOk(t) ? t : ''; }
+/* adın önünde klan etiketi (oyuncu nesnesi ya da lobi kaydı) */
+function nmT(p) { if (!p) return ''; const t = p.ct || (p.cos && clTagOf(p.cos)) || ''; return (t ? '[' + t + '] ' : '') + p.name; }
+function clLog() { return !!(FR.acc && ACC.uid && ACC.nick); }
+function clErr(e) { const m = String(e && e.message || ''); return /DB 40[13]/.test(m) ? 'İzin verilmedi — klan bu arada değişmiş olabilir' : ACC.errText(m); }
+const clP = t => 'cl/' + encodeURIComponent(t);
+function clSaveReq(t) { CL.req = t; CL.reqT = 0; try { if (t) localStorage.setItem('spk_clq', t); else localStorage.removeItem('spk_clq'); } catch (e) { } }
+try { CL.req = clTagClean(localStorage.getItem('spk_clq') || ''); } catch (e) { }
+/* etiketimi yaz (ayrı istek: kurallar bu alanı reddetse bile durum / arkadaşlık bozulmaz) */
+async function clSetTag(t) {
+  CL.tag = t || ''; CL.t = 0; CL.setT = Date.now(); if (!t) CL.d = null;
+  clCosPush(); clChanged();
+  await ACC.db('PATCH', 'users/' + ACC.uid + '/p', { cl: t || null }).catch(() => { });
+}
+/* lobideyken yeni etiket odaya gitsin */
+function clCosPush() {
+  if (NET.mode === 'client' && NET.lobby && !G.running) netSend(NET.conn, { t: 'cos', cos: SHOP.cos() });
+  else if (NET.mode === 'host' && NET.lobby && !G.running) { const p = NET.lobby.players.find(q => q.id === hostId()); if (p) { p.cos = SHOP.cos(); broadcastLobby(); } }
+}
+function clChanged() { if (typeof clanUi === 'function') clanUi(); }
+/* 15 sn'lik eşitleme (02f doSync): me = kendi herkese açık durumum */
+function clSync(me) {
+  if (!clLog()) return;
+  const t = clTagClean(me && me.cl); if (t !== CL.tag && !CL.busy && Date.now() - (CL.setT || 0) > 12e3) { // (yeni yazılan etiket sunucuya ulaşsın)
+    CL.tag = clTagOk(t) ? t : ''; CL.d = null; CL.t = 0; clCosPush(); }
+  const now = Date.now();
+  if (CL.tag && now - CL.t > 120e3) clLoad();
+  else if (!CL.tag && CL.req && now - CL.reqT > 60e3) { CL.reqT = now; clCheckReq(); }
+}
+/* klanımı indir; artık üye değilsem (atıldım / dağıtıldı) etiketi sil */
+async function clLoad() {
+  if (!clLog() || CL.busy) return; CL.busy = true; const tag = CL.tag;
+  try {
+    const d = await ACC.db('GET', tag ? clP(tag) : 'cl/AA'); CL.gs = 'on'; CL.t = Date.now();
+    if (tag && tag === CL.tag) {
+      if (!d || !d.m || !d.m[ACC.uid]) { CL.busy = false; uiToast(d ? '[' + tag + '] klanından çıkarıldın' : '[' + tag + '] klanı dağıtıldı', true); await clSetTag(''); }
+      else {
+        CL.d = d; const q = Object.keys(d.q || {}).filter(u => !sfUidBlocked(u)).sort().join();
+        if (d.o === ACC.uid && q && q !== CL.seen) uiToast('Klanına katılmak isteyenler var — PROFİL → KLAN'); CL.seen = q;
+      }
+    }
+  } catch (e) { CL.gs = /DB 40[13]/.test(String(e && e.message)) ? 'off' : 'err'; }
+  CL.busy = false; clChanged();
+}
+/* gönderdiğim istek kabul edildi mi */
+async function clCheckReq() {
+  const t = CL.req; if (!t || CL.tag || !clLog()) return;
+  try { const v = await ACC.db('GET', clP(t) + '/m/' + ACC.uid); if (v && !CL.tag && CL.req === t) { clSaveReq(''); await clSetTag(t); uiToast('[' + t + '] klanına kabul edildin!'); clLoad(); } } catch (e) { }
+}
+/* gelen kutusu (02f doSync): 'cli' davet · 'clo' isteğin kabul edildi */
+function clInbox(from, m, nick) {
+  const t = clTagClean(m.c); if (!clTagOk(t)) return;
+  if (m.t === 'cli') { if (CL.tag === t) return; if (!CL.inv[t]) uiToast(nick + ' seni [' + t + '] klanına davet etti — PROFİL → KLAN'); CL.inv[t] = { nick, from }; clChanged(); }
+  else if (m.t === 'clo') { if (!CL.req) clSaveReq(t); clCheckReq(); }
+}
+/* ---------- eylemler: 'ok' ya da hata metni ---------- */
+async function clCreate(tag, name) {
+  tag = clTagClean(tag); name = chatClean(name).slice(0, 20);
+  if (CL.tag) return 'Zaten bir klandasın'; if (!clTagOk(tag)) return 'Etiket 2–5 karakter olmalı (harf / rakam)'; if (name.length < 3) return 'Klan adı 3–20 karakter olmalı';
+  if (sfBadNick(tag) || sfBadNick(name)) return 'Bu ad uygun değil — başka bir ad seç';
+  try {
+    if (await ACC.db('GET', clP(tag) + '/o')) return '[' + tag + '] etiketi alınmış';
+    await ACC.db('PUT', clP(tag), { n: name, o: ACC.uid, m: { [ACC.uid]: ACC.nick } });
+    clSaveReq(''); await clSetTag(tag); await clLoad(); return 'ok';
+  } catch (e) { return clErr(e); }
+}
+/* etiketle katıl: davetliysen hemen, değilsen kurucuya istek */
+async function clAsk(tag) {
+  tag = clTagClean(tag); if (CL.tag) return 'Zaten bir klandasın'; if (!clTagOk(tag)) return 'Etiket 2–5 karakter olmalı (harf / rakam)';
+  try {
+    const d = await ACC.db('GET', clP(tag)); if (!d || !d.o) return '[' + tag + '] diye bir klan yok';
+    if (d.m && d.m[ACC.uid]) { await clSetTag(tag); await clLoad(); return 'ok'; }
+    if (Object.keys(d.m || {}).length >= CL_MAX) return 'Klan dolu (' + CL_MAX + ' / ' + CL_MAX + ')';
+    if (d.i && d.i[ACC.uid]) return clJoinInv(tag);
+    await ACC.db('PUT', clP(tag) + '/q/' + ACC.uid, ACC.nick); clSaveReq(tag); clChanged(); uiToast('[' + tag + '] klanına katılma isteği gönderildi'); return 'ok';
+  } catch (e) { return clErr(e); }
+}
+async function clJoinInv(tag) {
+  try {
+    await ACC.db('PUT', clP(tag) + '/m/' + ACC.uid, ACC.nick); await ACC.db('DELETE', clP(tag) + '/i/' + ACC.uid).catch(() => { }); if (CL.req === tag) ACC.db('DELETE', clP(tag) + '/q/' + ACC.uid).catch(() => { });
+    delete CL.inv[tag]; clSaveReq(''); await clSetTag(tag); await clLoad(); uiToast('[' + tag + '] klanına katıldın!'); return 'ok';
+  } catch (e) { delete CL.inv[tag]; clChanged(); return clErr(e); }
+}
+function clDropInv(tag) { delete CL.inv[tag]; ACC.db('DELETE', clP(tag) + '/i/' + ACC.uid).catch(() => { }); clChanged(); }
+function clCancelReq() { const t = CL.req; clSaveReq(''); if (t) ACC.db('DELETE', clP(t) + '/q/' + ACC.uid).catch(() => { }); clChanged(); }
+async function clInvite(uid, nick) {
+  if (!CL.tag || !CL.d || !uid) return 'Önce bir klana katıl'; if (CL.d.m[uid]) return nick + ' zaten klanda'; if (Object.keys(CL.d.m).length >= CL_MAX) return 'Klan dolu (' + CL_MAX + ' / ' + CL_MAX + ')';
+  try { await ACC.db('PUT', clP(CL.tag) + '/i/' + uid, ACC.nick); await FR.inboxPut(uid, { t: 'cli', c: CL.tag }); uiToast(nick + ' klana davet edildi'); return 'ok'; } catch (e) { return clErr(e); }
+}
+async function clAnswer(uid, ok) { // kurucu: katılma isteği
+  const q = CL.d && CL.d.q && CL.d.q[uid]; if (!q) return 'ok'; const t = CL.tag;
+  try {
+    if (ok) { if (Object.keys(CL.d.m).length >= CL_MAX) return 'Klan dolu (' + CL_MAX + ' / ' + CL_MAX + ')'; await ACC.db('PUT', clP(t) + '/m/' + uid, q); FR.inboxPut(uid, { t: 'clo', c: t }); }
+    await ACC.db('DELETE', clP(t) + '/q/' + uid); await clLoad(); return 'ok';
+  } catch (e) { return clErr(e); }
+}
+async function clKick(uid) { try { await ACC.db('DELETE', clP(CL.tag) + '/m/' + uid); await clLoad(); return 'ok'; } catch (e) { return clErr(e); } }
+/* üye ayrılır · kurucu klanı dağıtır */
+async function clLeave() {
+  if (!CL.tag) return 'ok'; const t = CL.tag, own = CL.d && CL.d.o === ACC.uid;
+  try { await ACC.db('DELETE', own ? clP(t) : clP(t) + '/m/' + ACC.uid); } catch (e) { return clErr(e); }
+  await clSetTag(''); uiToast(own ? '[' + t + '] klanı dağıtıldı' : '[' + t + '] klanından ayrıldın'); return 'ok';
+}
+/* üyelerin durumu (sekme açılınca, dakikada bir) */
+async function clMembers() {
+  if (!CL.d || Date.now() - CL.stT < 60e3) return; CL.stT = Date.now();
+  await Promise.all(Object.keys(CL.d.m).slice(0, CL_MAX).map(async u => { try { CL.st[u] = await ACC.db('GET', 'users/' + u + '/p') || {}; } catch (e) { } }));
+  clChanged();
+}
+
+/* =====================================================================
    03 · OYUN DURUMU, RAUNT/EKONOMİ, BOMBA, HAREKET, SİLAH, HASAR
    (Bu bölüm host/tek oyunculu modda otoritedir; istemci yalnızca
     hareket ve görsel tahmin için movePlayer/curW vb. kullanır.)
@@ -7691,7 +7831,7 @@ function makePlayer(o) {
     plantT: 0, defT: 0, hasBomb: false, kit: false, crouch: false, kills: 0, deaths: 0, dmg: 0, jz: 0, jvz: 0, lastJc: 0, rbT: 0, cards: [], tk: 0, reqT: 0,
     input: blankInput(), rt: 0, netMv: 0, rebirth: null, ai: null, dotAcc: {}, roundBuys: {}, beamT: 0, hist: [], gr: [0, 0, 0], gk: 0 // gr: bombalar (03j)
   };
-  { const c = cosClean(o.cos); p.swt = c.sw; p.wsk = c.ws; p.csk = c.cs; p.kfx = c.kf; p.pcd = c.cd; p.ptl = c.tl; p.psp = c.sp; p.plv = c.lv; p.prk = c.rr; p.prq = c.rq; } // + dereceli puanı / kalan yerleştirme (02n) // kozmetik: kılıç seviyesi + skinler + öldürme efekti + kart / unvan / sprey (02l)
+  { const c = cosClean(o.cos); p.swt = c.sw; p.wsk = c.ws; p.csk = c.cs; p.kfx = c.kf; p.pcd = c.cd; p.ptl = c.tl; p.psp = c.sp; p.plv = c.lv; p.prk = c.rr; p.prq = c.rq; p.ct = c.ct; } // + dereceli puanı / kalan yerleştirme (02n) // kozmetik: kılıç seviyesi + skinler + öldürme efekti + kart / unvan / sprey (02l)
   if (o.uid) p.uid = String(o.uid).replace(/[^A-Za-z0-9]/g, '').slice(0, 40); // hesap kimliği: engelle / şikayet (02q)
   if (p.ctrl === 'bot') p.ai = newAI(p);
   p.ms = msNew(); p.dby = {}; // maç istatistikleri (03i) · plv: seviye (02m)
@@ -16391,7 +16531,7 @@ function drawFeed(dt) {
   for (const f of UIS.feed) {
     if (f.tx) { y = feedPingLine(f, y) + 28; UIS.feedB = y; continue; } // ping satırı (07j)
     const a = S.pmap[f.a], v = S.pmap[f.v];
-    const an = a ? a.name : '', vn = v ? v.name : '?';
+    const an = a ? nmT(a) : '', vn = v ? nmT(v) : '?'; // + klan etiketi (02r)
     const wn = WEAPONS[f.w] ? WEAPONS[f.w].name : (SRC_NAMES[f.w] || f.w);
     ctx.font = 'bold 13px ' + FONT;
     const mid = '  [' + wn + (f.hs ? ' ✦' : '') + (f.wb ? ' · DUVARDAN' : '') + ']  ';
@@ -16724,7 +16864,7 @@ function drawChat(dt, me) {
   for (let i = shown.length - 1; i >= 0 && y > 240; i--) {
     const c = shown[i], a = CHAT.open ? 1 : Math.min(1, c.t / 1.5);
     const self = c.id === G.myId, ally = me && c.tm === me.team, col = self ? PAL.gold : c.sp ? '#b9c3cf' : ally ? TC.a : TC.e;
-    const name = (c.sp ? '👁 ' : '') + c.n + ': ', ri = c.r ? 16 : 0, msg = c.r ? tl(c.m) : sfShow(c.m); // telsiz mesajı: simge + çevrilmiş metin · izleyici: göz simgesi · küfür filtresi (02q)
+    const cp = S.pmap[c.id], name = (c.sp ? '👁 ' : '') + (cp && cp.ct ? '[' + cp.ct + '] ' : '') + c.n + ': ', ri = c.r ? 16 : 0, msg = c.r ? tl(c.m) : sfShow(c.m); // telsiz mesajı: simge + çevrilmiş metin · izleyici: göz simgesi · küfür filtresi (02q)
     ctx.font = 'bold 14px ' + FONT; const nw = ctx.measureText(name).width + ri;
     ctx.font = 'normal 14px ' + FONT; const lines = wrapText(msg, maxW - nw);
     const bh = lines.length * 19 + 6; y -= bh + 3;
@@ -16777,8 +16917,8 @@ function drawWorldMarkers(dt, me, v) {
     const s = worldToScreen(p.x, P_TOP + 14, p.y); if (!s) continue;
     const d = dist(v.x, v.y, p.x, p.y), sc = clamp(1.3 - d / 1600, 0.65, 1.1);
     ctx.font = 'bold ' + Math.round(12 * sc) + 'px ' + FONT;
-    ctx.fillStyle = 'rgba(0,0,0,0.6)'; ctx.fillText(p.name, s[0] + 1, s[1] + 1);
-    ctx.fillStyle = TC.a; ctx.fillText(p.name, s[0], s[1]);
+    ctx.fillStyle = 'rgba(0,0,0,0.6)'; ctx.fillText(nmT(p), s[0] + 1, s[1] + 1);
+    ctx.fillStyle = TC.a; ctx.fillText(nmT(p), s[0], s[1]);
     ctx.fillStyle = 'rgba(0,0,0,0.5)'; ctx.fillRect(s[0] - 16 * sc, s[1] + 4, 32 * sc, 4);
     ctx.fillStyle = TC.a; ctx.fillRect(s[0] - 16 * sc, s[1] + 4, 32 * sc * Math.min(1, p.hp / 100), 4);
     if (p.hasBomb) drawBombIcon(s[0] + 26 * sc, s[1] - 4, 6, true);
@@ -16921,7 +17061,7 @@ function drawScoreboard(me) {
     ctx.fillStyle = ally ? TC.aT : TC.eT; ctx.fillRect(x + 10, ry, w - 20, bh);
     ctx.save(); ctx.globalAlpha = p.alive ? 1 : 0.45;
     circle(x + 34, cy, Math.min(11, bh / 2 - 1), ag.color); txt(ag.icon, x + 34, cy + 1, 11, '#0b1016', 'center');
-    const nm = p.name + (p.isBot ? ' [BOT]' : '') + (p.id === G.myId ? '  (SEN)' : ''), ttl = bh >= 22 && titleName(p.ptl), ny = ttl ? cy - 4 : cy; // unvan ismin altında (02l)
+    const nm = nmT(p) + (p.isBot ? ' [BOT]' : '') + (p.id === G.myId ? '  (SEN)' : ''), ttl = bh >= 22 && titleName(p.ptl), ny = ttl ? cy - 4 : cy; // unvan ismin altında (02l)
     const lw = lvBadge(x + 80, cy, p.plv, 16), nx0 = x + 80 + lw + 6 + rkBadge(x + 84 + lw, cy, p, Math.min(18, bh)); // seviye (08m) + derece rozeti (08n)
     txt(nm, nx0, ny, 13, ally ? TC.a : TC.e);
     if (ttl) txt(ttl, nx0, cy + 8, 9, 'rgba(245,196,81,0.85)', 'left', 'normal');
@@ -18423,7 +18563,7 @@ function drawKillerBand(x, y, w, h, k, d) {
   ctx.fillStyle = g; ctx.fillRect(x, y, w, h);
   ctx.fillStyle = PAL.red; ctx.fillRect(x, y, w, 3);
   txt('SENİ ÖLDÜREN', x + 14, y + 13, 10, PAL.dim);
-  txt(k.name, x + 14, y + 31, 17, TC.e);
+  txt(nmT(k), x + 14, y + 31, 17, TC.e);
   { ctx.font = 'bold 17px ' + FONT; const bx = x + 20 + ctx.measureText(tl(k.name)).width, lw = lvBadge(bx, y + 31, k.plv, 16); rkBadge(bx + lw + 4, y + 31, k, 18); } // seviye (08m) + derece (08n)
   const tt = titleName(k.ptl); if (tt) txt(tt, x + 14, y + 49, 11, PAL.gold);
   txt(srcName(d.w) + (d.hs ? ' ✦' : '') + (d.wb ? ' · DUVARDAN' : ''), x + w - 14, y + 14, 12, PAL.white, 'right');
@@ -19423,7 +19563,7 @@ function rrCol(R, p) {
   let c = R.col.get(p.id); if (c !== undefined) return c;
   c = R.ids.length; if (c >= R.C) return -1;
   R.col.set(p.id, c); R.ids.push(p.id);
-  R.ro.push({ id: p.id, name: String(p.name).replace(/ \(BOT\)$/, ''), team: p.team, agent: p.agent, bot: !!p.isBot, cos: { sw: p.swt, ws: p.wsk, cs: p.csk, kf: p.kfx, cd: p.pcd, tl: p.ptl, sp: p.psp, lv: p.plv } });
+  R.ro.push({ id: p.id, name: String(p.name).replace(/ \(BOT\)$/, ''), team: p.team, agent: p.agent, bot: !!p.isBot, cos: { sw: p.swt, ws: p.wsk, cs: p.csk, kf: p.kfx, cd: p.pcd, tl: p.ptl, sp: p.psp, lv: p.plv, ct: p.ct } });
   return c;
 }
 const _rrA = a => Math.round((((a || 0) + Math.PI) % TAU + TAU) % TAU * 10000 - 31416); // −π..π → Int16
@@ -20187,7 +20327,7 @@ function uiRenderLobby() {
     for (const p of ps) {
       const d = document.createElement('div'); d.className = 'slot' + (p.id === G.myId ? ' me' : '');
       const me = p.id === G.myId, vs = ((host ? NET.vs : L.vs) || {})[p.id] || {}, talk = me ? VC.talking : !!vs.vt, hasMic = me ? !!VC.stream : !!vs.vm;
-      d.innerHTML = '<span>' + esc(p.name) + (p.id === hostId() ? ' <b class="tag">HOST</b>' : '') + (talk ? ' <span class="mic">🎤</span>' : hasMic ? ' <span class="mic idle">🎤</span>' : '') + '</span>' + (host && !dmm ? '<span class="sw" title="Takım değiştir">⇄</span>' : '');
+      d.innerHTML = '<span>' + esc(nmT(p)) + (p.id === hostId() ? ' <b class="tag">HOST</b>' : '') + (talk ? ' <span class="mic">🎤</span>' : hasMic ? ' <span class="mic idle">🎤</span>' : '') + '</span>' + (host && !dmm ? '<span class="sw" title="Takım değiştir">⇄</span>' : '');
       if (!me && p.uid && p.uid !== FR.uid && FR.acc && FR.nick) {
         const fb = document.createElement('span'); fb.className = 'fadd';
         if (FR.isFriend(p.uid)) { fb.textContent = '✓ ARKADAŞ'; fb.classList.add('done'); }
@@ -20255,7 +20395,7 @@ function uiRenderFriends() {
   const list = FR.list.slice().sort((a, b) => (b.online ? 1 : 0) - (a.online ? 1 : 0) || (b.lastSeen || 0) - (a.lastSeen || 0));
   let h = list.length ? '' : '<div class="note">' + esc('Henüz arkadaşın yok.') + '</div>';
   for (const f of list) {
-    h += '<div class="frrow' + (f.online ? ' on' : '') + '" data-f="' + esc(f.uid) + '"><div class="dot"></div><div class="nm">' + esc(f.nick) + '</div><div class="st">' + esc(frStatusText(f)) + '</div></div>';
+    h += '<div class="frrow' + (f.online ? ' on' : '') + '" data-f="' + esc(f.uid) + '"><div class="dot"></div><div class="nm">' + (f.ct ? '<b class="ctg">[' + esc(f.ct) + ']</b> ' : '') + esc(f.nick) + '</div><div class="st">' + esc(frStatusText(f)) + '</div></div>';
     if (frOpen === f.uid) {
       h += '<div class="fract">';
       if (f.online && f.st === 'lobby' && f.code) h += '<button class="primary" data-join="' + esc(f.uid) + '">' + esc('OYUNA KATIL') + '</button>';
@@ -20766,7 +20906,7 @@ function uiShowEnd() {
   const mvp = rows[0];
   profMvp(mvp); // MVP'nin oyuncu kartı (08i)
   $('endTable').innerHTML = '<tr><th>OYUNCU</th><th>AJAN</th><th>K</th><th>Ö</th><th>HASAR</th></tr>' + rows.map(p =>
-    '<tr class="' + (p.team === mt ? 'al' : 'en') + '"><td>' + esc(p.name) + rkImg(p) + (p === mvp ? ' <b class="mvp">MVP</b>' : '') + (p.id === G.myId ? ' (sen)' : '') + '</td><td>' + AGENTS[p.agent].name + '</td><td>' + p.kills + '</td><td>' + p.deaths + '</td><td>' + Math.round(p.dmg || 0) + '</td></tr>').join('');
+    '<tr class="' + (p.team === mt ? 'al' : 'en') + '"><td>' + esc(nmT(p)) + rkImg(p) + (p === mvp ? ' <b class="mvp">MVP</b>' : '') + (p.id === G.myId ? ' (sen)' : '') + '</td><td>' + AGENTS[p.agent].name + '</td><td>' + p.kills + '</td><td>' + p.deaths + '</td><td>' + Math.round(p.dmg || 0) + '</td></tr>').join('');
   // GEMS ödülü (maç başına bir kez)
   { const g = SHOP.award(draw ? 'draw' : win ? 'win' : 'lose', me ? me.kills : 0);
     progEnd(me, { r: draw ? 'd' : win ? 'w' : 'l', place: 0, mvp: !!me && mvp === me, sc: S.score[mt] + '–' + S.score[1 - mt], g });
@@ -22784,11 +22924,13 @@ function profCardDraw(g, w, h, cd, name, title, lv, rk) { // rk: derece kümesi 
 function profName() { return (typeof FR !== 'undefined' && FR.nick) || ($('inName') && $('inName').value.trim()) || 'AJAN'; }
 function profRender() {
   const scr = $('scr-prof'); if (!scr || scr.classList.contains('hidden')) return;
-  const d = profData(), k = PRUI.tab, L = PKIND[k].L;
-  { const c = $('prCard'); profCardDraw(c.getContext('2d'), c.width, c.height, d.c, profName(), titleName(d.t), progLevel(), rkSelfDiv()); }
+  const d = profData(), k = PRUI.tab, L = k === 'k' ? [] : PKIND[k].L;
+  { const c = $('prCard'); profCardDraw(c.getContext('2d'), c.width, c.height, d.c, (CL.tag && clLog() ? '[' + CL.tag + '] ' : '') + profName(), titleName(d.t), progLevel(), rkSelfDiv()); }
   rkProfLine(); // derece + sezonların en yükseği (08n)
   $('prSpr').src = sprayUrl(d.s); $('prSprN').textContent = PKIND.s.M[d.s].n;
   for (const b of $('prTabs').querySelectorAll('button')) b.classList.toggle('on', b.dataset.tab === k);
+  scr.classList.toggle('pkl', k === 'k');
+  if (k === 'k') { clanRender(); return; } // KLAN (08t)
   const g = $('prGrid'); g.className = 'prgrid pg' + k;
   g.innerHTML = L.map(it => {
     const own = profHas(k, it.id), sel = d[k] === it.id;
@@ -22816,7 +22958,7 @@ function profSlot(d, p) {
 function profMvp(p) {
   const box = $('endMvp'); if (!box) return;
   if (!p) { box.innerHTML = ''; return; }
-  box.innerHTML = '<div class="mvpc" style="--pc:url(' + cardUrl(p.pcd) + ')"><div><em>MVP</em><b><span class="plv">' + (p.plv || 1) + '</span>' + rkImg(p) + esc(p.name) + '</b><i>' + esc(titleName(p.ptl)) + '</i></div><span>' +
+  box.innerHTML = '<div class="mvpc" style="--pc:url(' + cardUrl(p.pcd) + ')"><div><em>MVP</em><b><span class="plv">' + (p.plv || 1) + '</span>' + rkImg(p) + esc(nmT(p)) + '</b><i>' + esc(titleName(p.ptl)) + '</i></div><span>' +
     esc(AGENTS[p.agent] ? AGENTS[p.agent].name : '') + '<br>' + p.kills + ' / ' + p.deaths + ' · ' + Math.round(p.dmg || 0) + ' ' + esc('HASAR') + '</span></div>';
 }
 
@@ -22825,7 +22967,9 @@ function commInit() {
   commBuild();
   $('btnProf').onclick = () => profOpen();
   $('prTabs').onclick = e => { const b = e.target.closest && e.target.closest('button[data-tab]'); if (!b) return; PRUI.tab = b.dataset.tab; profRender(); };
+  $('prGrid').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.tagName === 'INPUT') { const b = e.target.parentNode.querySelector('button'); if (b) b.click(); } });
   $('prGrid').onclick = e => {
+    const cb = e.target.closest && e.target.closest('button[data-cl]'); if (cb) { clanClick(cb); return; } // KLAN (08t)
     const b = e.target.closest && e.target.closest('button[data-id]'); if (!b) return;
     const k = PRUI.tab, r = profSel(k, b.dataset.id);
     if (r === 'lock') { const it = PKIND[k].M[b.dataset.id]; uiToast(tl('KİLİTLİ') + ' — ' + tl(it.lock), true); try { AU.play('empty'); } catch (x) { } }
@@ -22992,7 +23136,7 @@ function specMarkers(v) {
     const s = worldToScreen(p.x, topOf(p) + 14, p.y); if (!s) continue;
     const d = dist(v.x, v.y, p.x, p.y), sc = clamp(1.3 - d / 1600, 0.6, 1.1), col = p.team === mt ? TC.a : TC.e;
     ctx.font = 'bold ' + Math.round(12 * sc) + 'px ' + FONT;
-    ctx.fillStyle = 'rgba(0,0,0,0.6)'; ctx.fillText(p.name, s[0] + 1, s[1] + 1); ctx.fillStyle = col; ctx.fillText(p.name, s[0], s[1]);
+    ctx.fillStyle = 'rgba(0,0,0,0.6)'; ctx.fillText(nmT(p), s[0] + 1, s[1] + 1); ctx.fillStyle = col; ctx.fillText(nmT(p), s[0], s[1]);
     ctx.fillStyle = 'rgba(0,0,0,0.5)'; ctx.fillRect(s[0] - 16 * sc, s[1] + 4, 32 * sc, 4);
     ctx.fillStyle = col; ctx.fillRect(s[0] - 16 * sc, s[1] + 4, 32 * sc * clamp(p.hp / 100, 0, 1), 4);
     if (p.hasBomb) drawBombIcon(s[0] + 26 * sc, s[1] - 4, 6, true);
@@ -23020,7 +23164,7 @@ function specPanel(v, lift) {
   if (free) txt('SERBEST KAMERA', W / 2, y + 16, 15, PAL.gold, 'center');
   else {
     const ag = AGENTS[v.agent] || { name: '', color: PAL.white }, col = TC.a, wid = curW(v), wn = WEAPONS[wid] ? WEAPONS[wid].name : '';
-    txt(v.name, W / 2, y + 16, 16, col, 'center');
+    txt(nmT(v), W / 2, y + 16, 16, col, 'center');
     const sub = pkOn() ? tl('İLERLEME') + ' ' + Math.round((v.pkP || 0) * 100) + '% · 🏆 ' + (v.pkW | 0) : ag.name + ' · ' + (dmOn() ? tl('SIRA') + ' ' + dmPlace(v) : tl(specTeamName(v.team))) + ' · ' + v.kills + ' / ' + v.deaths; // parkurda takım / ajan yok · deathmatch: sırası
     txt(sub, W / 2, y + 33, 11, PAL.dim, 'center', 'normal');
     const bx = x + 14, bw = Math.min(150, w * 0.32);
@@ -23065,7 +23209,7 @@ function specShowEnd() {
     const mvp = S.players.slice().sort((a, b) => b.kills - a.kills || (b.dmg || 0) - (a.dmg || 0))[0];
     profMvp(mvp);
     $('endTable').innerHTML = '<tr><th>OYUNCU</th><th>AJAN</th><th>K</th><th>Ö</th><th>HASAR</th></tr>' + rows.map(p =>
-      '<tr class="' + (p.team === 0 ? 'al' : 'en') + '"><td>' + esc(p.name) + (p === mvp ? ' <b class="mvp">MVP</b>' : '') + '</td><td>' + AGENTS[p.agent].name + '</td><td>' + p.kills + '</td><td>' + p.deaths + '</td><td>' + Math.round(p.dmg || 0) + '</td></tr>').join('');
+      '<tr class="' + (p.team === 0 ? 'al' : 'en') + '"><td>' + esc(nmT(p)) + (p === mvp ? ' <b class="mvp">MVP</b>' : '') + '</td><td>' + AGENTS[p.agent].name + '</td><td>' + p.kills + '</td><td>' + p.deaths + '</td><td>' + Math.round(p.dmg || 0) + '</td></tr>').join('');
   }
   endLobbyUi();
   $('end').classList.remove('hidden'); unlockPointer(); syncCursor(); AU.play('win');
@@ -23315,7 +23459,7 @@ function dmBoard(me) {
     ctx.save(); ctx.globalAlpha = p.alive ? 1 : 0.5;
     txt(String(i + 1), x + 18, cy, 13, i < 3 ? PAL.gold : PAL.white);
     circle(x + 64, cy, sm ? 9 : 11, ag.color); txt(ag.icon, x + 64, cy + 1, sm ? 10 : 11, '#0b1016', 'center');
-    const nm = p.name + (p.isBot ? ' [BOT]' : '') + (self && !specInGame() ? '  (SEN)' : ''), ttl = !sm && titleName(p.ptl), ny = ttl ? ry + 9 : cy;
+    const nm = nmT(p) + (p.isBot ? ' [BOT]' : '') + (self && !specInGame() ? '  (SEN)' : ''), ttl = !sm && titleName(p.ptl), ny = ttl ? ry + 9 : cy;
     const nx0 = x + 100 + lvBadge(x + 100, cy, p.plv, sm ? 14 : 16) + 6; // seviye rozeti (08m)
     txt(nm, nx0, ny, 13, self ? TC.a : TC.e);
     if (ttl) txt(ttl, nx0, ry + 21, 9, 'rgba(245,196,81,0.85)', 'left', 'normal');
@@ -23337,7 +23481,7 @@ function dmShowEnd(me) {
   $('endScore').innerHTML = draw || !top ? '<span>BERABERE</span>' : '🏆 ' + esc(top.name) + ' · ' + top.kills + ' <span>ÖLDÜRME</span>';
   $('endNote').textContent = 'DEATHMATCH · herkes herkese karşı';
   $('endTable').innerHTML = '<tr><th>#</th><th>OYUNCU</th><th>AJAN</th><th>K</th><th>Ö</th><th>HASAR</th></tr>' + r.map((p, i) =>
-    '<tr class="' + (me && p === me ? 'al' : 'en') + '"><td>' + (DM_MEDAL[i] || (i + 1)) + '</td><td>' + esc(p.name) + (i === 0 && !draw ? ' <b class="mvp">MVP</b>' : '') + (me && p === me ? ' (sen)' : '') + '</td><td>' +
+    '<tr class="' + (me && p === me ? 'al' : 'en') + '"><td>' + (DM_MEDAL[i] || (i + 1)) + '</td><td>' + esc(nmT(p)) + (i === 0 && !draw ? ' <b class="mvp">MVP</b>' : '') + (me && p === me ? ' (sen)' : '') + '</td><td>' +
     AGENTS[p.agent].name + '</td><td>' + p.kills + '</td><td>' + p.deaths + '</td><td>' + Math.round(p.dmg || 0) + '</td></tr>').join('');
   profMvp(top || null);
   const res = !me ? null : tie(me) ? 'dm2' : place === 1 ? 'win' : place === 2 ? 'dm2' : place === 3 ? 'dm3' : 'lose';
@@ -24452,6 +24596,7 @@ function sfRender() {
   b1.disabled = b2.disabled = bl;
   add(bl ? 'ENGELİ KALDIR' : 'ENGELLE', () => { sfSetBlock(w, !bl); uiToast(bl ? 'Engel kaldırıldı' : 'Oyuncu engellendi'); sfChanged(); sfRender(); }, bl ? 'on' : 'bad');
   add('ŞİKAYET ET', () => { SFU.v = 'r'; sfRender(); }, 'bad');
+  if (w.uid && CL.tag && CL.d && !CL.d.m[w.uid] && !bl) { const b = add('KLANA DAVET ET', async () => { b.disabled = true; const r = await clInvite(w.uid, w.name); if (r !== 'ok') { uiToast(r, true); b.disabled = false; } }, 'wide'); } // klan (02r)
 }
 async function sfDoReport(r) {
   const w = SFU.w, q = sfReport(w, r);
@@ -24583,6 +24728,65 @@ Object.assign(EN_EXACT, {
   '🎓 EĞİTİM TAMAMLANDI': '🎓 TRAINING COMPLETE', 'Hareket, ateş, satın alma, yetenek ve bomba: hepsini öğrendin. Sırada ne var?': 'Movement, shooting, buying, abilities and the bomb: you know it all. What next?',
   'BOTLARA KARŞI OYNA': 'PLAY VS BOTS', 'Daha fazlası: AYARLAR → KONTROLLER & KURALLAR': 'More: SETTINGS → CONTROLS & RULES'
 });
+
+/* =====================================================================
+   08t · KLAN ARAYÜZÜ (mantık 02r): PROFİL → KLAN sekmesi
+   Klansız: KLAN KUR (etiket + ad), ETİKETLE KATIL (istek), gelen davetler. Klanda: ad, üyeler (çevrimiçi / seviye, kurucu 👑),
+   istekler (kurucu: kabul / ret), arkadaşlarından davet, AYRIL / KLANI DAĞIT (iki basış), üye atma. Kural yokken "yakında".
+   ===================================================================== */
+const CLU = { arm: '', armT: 0 };
+function clanUi() { if (PRUI.tab === 'k' && UI.screen === 'scr-prof') { const a = document.activeElement; if (!(a && a.tagName === 'INPUT' && $('prGrid').contains(a) && a.value)) profRender(); } if (UI.screen === 'scr-friends') uiRenderFriends(); }
+async function clanDo(b, fn) { if (b) b.disabled = true; const r = await fn(); if (b) b.disabled = false; if (r && r !== 'ok') uiToast(r, true); else try { AU.play('click'); } catch (e) { } profRender(); }
+function clanArm(k) { const now = performance.now(); if (CLU.arm === k && now - CLU.armT < 4000) { CLU.arm = ''; return true; } CLU.arm = k; CLU.armT = now; profRender(); setTimeout(() => { if (CLU.arm === k) { CLU.arm = ''; clanUi(); } }, 4100); return false; }
+function clanRender() {
+  const g = $('prGrid'); g.className = 'prgrid pgk'; $('prNote').textContent = 'Klan etiketin adının önünde görünür: lobide, skor tablosunda, öldürme akışında ve arkadaş listesinde.';
+  if (!clLog()) { g.innerHTML = '<div class="clbox"><span>Klan için hesabınla giriş yap</span><button type="button" class="primary" data-cl="acc">HESAP AÇ / GİRİŞ YAP</button></div>'; return; }
+  if (CL.gs === null) { CL.gs = 'load'; clLoad(); }
+  if (CL.gs === 'load') { g.innerHTML = '<div class="clbox"><span>Yükleniyor…</span></div>'; return; }
+  if (CL.gs === 'off') { g.innerHTML = '<div class="clbox"><b>KLANLAR YAKINDA</b><span>Klan kurma ve katılma sunucuda açılınca burada görünecek.</span></div>'; return; }
+  if (CL.gs === 'err') { g.innerHTML = '<div class="clbox"><span>Sunucuya ulaşılamadı — internet bağlantını kontrol et.</span><button type="button" data-cl="re">TEKRAR DENE</button></div>'; return; }
+  const D = CL.d, btn = (a, t, c, u) => '<button type="button" class="' + (c || '') + '" data-cl="' + a + '"' + (u ? ' data-u="' + esc(u) + '"' : '') + '>' + t + '</button>';
+  if (!CL.tag) {
+    const inv = Object.keys(CL.inv);
+    g.innerHTML = (inv.length ? '<div class="clsec"><h4>DAVETLER</h4>' + inv.map(t => '<div class="clr"><span data-noi18n><b>[' + esc(t) + ']</b> · ' + esc(CL.inv[t].nick) + '</span>' + btn('yes', 'KATIL', 'primary', t) + btn('no', 'REDDET', 'ghost', t) + '</div>').join('') + '</div>' : '') +
+      '<div class="clsec"><h4>ETİKETLE KATIL</h4>' + (CL.req ? '<div class="clr"><span><b data-noi18n>[' + esc(CL.req) + ']</b> <span>istek gönderildi, yanıt bekleniyor</span></span>' + btn('cq', 'İPTAL', 'ghost') + '</div>' : '<div class="clr"><input id="clJ" maxlength="5" placeholder="ETİKET" autocomplete="off" spellcheck="false">' + btn('ask', 'İSTEK GÖNDER', 'primary') + '</div>') + '</div>' +
+      '<div class="clsec"><h4>KLAN KUR</h4><div class="clr"><input id="clTag" maxlength="5" placeholder="ETİKET" autocomplete="off" spellcheck="false"><input id="clName" class="w" maxlength="20" placeholder="Klan adı" autocomplete="off">' + btn('new', 'KUR', 'primary') + '</div></div>';
+    return;
+  }
+  if (!D) { g.innerHTML = '<div class="clbox"><span>Yükleniyor…</span></div>'; clLoad(); return; }
+  const own = D.o === ACC.uid, M = Object.keys(D.m), now = ACC.now(), on = u => { const p = CL.st[u]; return u === ACC.uid || !!(p && now - (p.lastSeen || 0) < 75000); };
+  M.sort((a, b) => (b === D.o) - (a === D.o) || on(b) - on(a) || String(D.m[a]).localeCompare(String(D.m[b]), 'tr'));
+  const Q = own ? Object.keys(D.q || {}).filter(u => !D.m[u] && !sfUidBlocked(u)) : [], F = FR.list.filter(f => !D.m[f.uid]);
+  g.innerHTML = '<div class="clhead"><b class="clt" data-noi18n>[' + esc(CL.tag) + ']</b><span class="cln" data-noi18n>' + esc(D.n) + '</span><small>' + M.length + ' / ' + CL_MAX + ' ÜYE</small>' +
+      btn(own ? 'dis' : 'lv', CLU.arm === 'lv' ? 'EMİN MİSİN?' : own ? 'KLANI DAĞIT' : 'AYRIL', 'exit') + '</div>' +
+    (Q.length ? '<div class="clsec"><h4>KATILMA İSTEKLERİ</h4>' + Q.map(u => '<div class="clr"><span data-noi18n>' + esc(D.q[u]) + '</span>' + btn('qy', 'KABUL ET', 'primary', u) + btn('qn', 'REDDET', 'ghost', u) + '</div>').join('') + '</div>' : '') +
+    '<div class="clsec"><h4>ÜYELER</h4><div class="clm">' + M.map(u => '<div class="clr' + (on(u) ? ' on' : '') + '"><i></i><span data-noi18n>' + (u === D.o ? '👑 ' : '') + esc(D.m[u]) + (CL.st[u] && CL.st[u].sm ? ' <small>' + (LANG === 'en' ? 'Lv ' : 'Sv ') + (CL.st[u].sm.lv | 0) + '</small>' : '') + '</span>' + (own && u !== ACC.uid ? btn('kk', CLU.arm === 'k' + u ? 'EMİN MİSİN?' : 'AT', 'ghost sm', u) : '') + '</div>').join('') + '</div></div>' +
+    '<div class="clsec"><h4>ARKADAŞLARINI DAVET ET</h4>' + (F.length ? '<div class="clm">' + F.slice(0, 40).map(f => '<div class="clr' + (f.online ? ' on' : '') + '"><i></i><span data-noi18n>' + esc(f.nick) + '</span>' + (D.i && D.i[f.uid] ? '<small>DAVET EDİLDİ</small>' : btn('inv', 'DAVET ET', 'sm', f.uid)) + '</div>').join('') + '</div>' : '<div class="note">Davet edebileceğin arkadaşın yok — lobide ⋯ ile de davet edebilirsin.</div>') + '</div>';
+  clMembers();
+}
+function clanClick(b) {
+  const a = b.dataset.cl, u = b.dataset.u;
+  if (a === 'acc') uiAccountOpen('up'); else if (a === 're') { CL.gs = null; profRender(); }
+  else if (a === 'new') clanDo(b, () => clCreate($('clTag').value, $('clName').value));
+  else if (a === 'ask') clanDo(b, () => clAsk($('clJ').value));
+  else if (a === 'cq') clCancelReq(); else if (a === 'yes') clanDo(b, () => clJoinInv(u)); else if (a === 'no') clDropInv(u);
+  else if (a === 'qy' || a === 'qn') clanDo(b, () => clAnswer(u, a === 'qy'));
+  else if (a === 'inv') { const f = FR.friend(u); clanDo(b, async () => { const r = await clInvite(u, f ? f.nick : '?'); if (r === 'ok' && CL.d) (CL.d.i || (CL.d.i = {}))[u] = ACC.nick; return r; }); }
+  else if (a === 'kk') { if (clanArm('k' + u)) clanDo(b, () => clKick(u)); }
+  else if (a === 'lv' || a === 'dis') { if (clanArm('lv')) clanDo(b, () => clLeave()); }
+}
+Object.assign(EN_EXACT, {
+  'KLAN': 'CLAN', 'Klan etiketin adının önünde görünür: lobide, skor tablosunda, öldürme akışında ve arkadaş listesinde.': 'Your clan tag shows before your name: in the lobby, on the scoreboard, in the kill feed and in friend lists.',
+  'Klan için hesabınla giriş yap': 'Log in with your account to use clans', 'KLANLAR YAKINDA': 'CLANS COMING SOON', 'Klan kurma ve katılma sunucuda açılınca burada görünecek.': 'Creating and joining clans will appear here once it is enabled on the server.',
+  'Sunucuya ulaşılamadı — internet bağlantını kontrol et.': 'Could not reach the server — check your internet connection.', 'TEKRAR DENE': 'TRY AGAIN', 'DAVETLER': 'INVITES', 'KATIL': 'JOIN', 'ETİKETLE KATIL': 'JOIN BY TAG', 'ETİKET': 'TAG', 'İSTEK GÖNDER': 'SEND REQUEST',
+  'istek gönderildi, yanıt bekleniyor': 'request sent, waiting for an answer', 'KLAN KUR': 'CREATE CLAN', 'Klan adı': 'Clan name', 'KUR': 'CREATE', 'KLANI DAĞIT': 'DISBAND CLAN', 'EMİN MİSİN?': 'ARE YOU SURE?', 'KATILMA İSTEKLERİ': 'JOIN REQUESTS', 'ÜYELER': 'MEMBERS',
+  'AT': 'KICK', 'ARKADAŞLARINI DAVET ET': 'INVITE FRIENDS', 'DAVET ET': 'INVITE', 'DAVET EDİLDİ': 'INVITED', 'Davet edebileceğin arkadaşın yok — lobide ⋯ ile de davet edebilirsin.': 'No friends to invite — you can also invite players with ⋯ in the lobby.', 'KLANA DAVET ET': 'INVITE TO CLAN',
+  'İzin verilmedi — klan bu arada değişmiş olabilir': 'Not allowed — the clan may have changed', 'Zaten bir klandasın': 'You are already in a clan', 'Etiket 2–5 karakter olmalı (harf / rakam)': 'The tag must be 2–5 characters (letters / digits)', 'Klan adı 3–20 karakter olmalı': 'The clan name must be 3–20 characters',
+  'Bu ad uygun değil — başka bir ad seç': 'This name is not allowed — choose another one', 'Önce bir klana katıl': 'Join a clan first', 'Klanına katılmak isteyenler var — PROFİL → KLAN': 'Players want to join your clan — PROFILE → CLAN'
+});
+EN_RULES.push([/^(\d+) \/ (\d+) ÜYE$/, '$1 / $2 MEMBERS'], [/^\[(\w+)\] klanından çıkarıldın$/, 'You were removed from the clan [$1]'], [/^\[(\w+)\] klanı dağıtıldı$/, 'The clan [$1] was disbanded'], [/^\[(\w+)\] klanına kabul edildin!$/, 'You were accepted into the clan [$1]!'],
+  [/^(.+) seni \[(\w+)\] klanına davet etti — PROFİL → KLAN$/, '$1 invited you to the clan [$2] — PROFILE → CLAN'], [/^\[(\w+)\] etiketi alınmış$/, 'The tag [$1] is taken'], [/^\[(\w+)\] diye bir klan yok$/, 'There is no clan [$1]'], [/^Klan dolu \((.+)\)$/, 'The clan is full ($1)'],
+  [/^\[(\w+)\] klanına katılma isteği gönderildi$/, 'Join request sent to [$1]'], [/^\[(\w+)\] klanına katıldın!$/, 'You joined the clan [$1]!'], [/^\[(\w+)\] klanından ayrıldın$/, 'You left the clan [$1]'], [/^(.+) klana davet edildi$/, '$1 was invited to the clan'], [/^(.+) zaten klanda$/, '$1 is already in the clan']);
 
 </script>
 </body>
