@@ -123,6 +123,13 @@ const SCORE = {
     [62, 66, 69, 74, 78, 81, 86, 90].forEach((m, i) => this.bell(b, E + 0.12 + i * 0.16, m, 0.045, 5)); this.roll(b, E + 2.6, 38, 2.6, 0.03, 0.34); this.swell(b, E + 3, 2.2, 0.14); this.taiko(b, E + 5.3, 1); this.timp(b, E + 5.3, 26, 0.6, 3.4); this.cym(b, E + 5.3, 0.17, 5); [74, 81, 86, 93].forEach((m, i) => this.bell(b, E + 5.4 + i * 0.3, m, 0.03, 5));
   },
 
+  /* kötü son: aynı kalıp minörde; son akorun altında kalp atar */
+  sFinD(b, t) {
+    const C = [[0.12, 34, [50, 58, 62, 65, 70], 2.7], [3, 31, [50, 55, 58, 62, 67], 3.1], [6.5, 33, [49, 57, 61, 64, 69], 2.3]]; C.forEach(([q, r, L, d], i) => { this.big(b, t + q, r, L, d, 0.8 + i * 0.1, 0.45); this.roll(b, t + q + d - 1.1, r, 1.2, 0.02, 0.2 + i * 0.08); });
+    for (const [q, m, d] of [[0.12, 74, 1.5], [1.65, 70, 1.2], [3, 67, 1.7], [4.75, 70, 1.5], [6.5, 73, 2.2]]) { this.brass(b, t + q, m, d, 0.05, 1.1); this.str(b, t + q, [m, m - 12], d, 0.026, 0.1, 3000, 0.4); }
+    const E = t + 8.9; this.big(b, E, 26, [50, 57, 62, 65, 69], 8, 1.1, 5); this.choir(b, E, [57, 62, 65], 8, 0.06, 0.5, 5); for (let i = 0; i < 7; i++) { this.taiko(b, E + 1.6 + i * 1.15, 0.5 - i * 0.05); this.taiko(b, E + 1.88 + i * 1.15, 0.3 - i * 0.03); } this.bell(b, E + 4, 81, 0.03, 5); this.bell(b, E + 6, 80, 0.03, 5);
+  },
+
   /* ---------- HİKÂYE 2 ---------- */
   /* karanlık merdiven, depo, maketler: uğultu, uzak piyano, metal sesleri */
   sDeep(b, s, t) {
@@ -139,12 +146,14 @@ const SCORE = {
   },
   /* ---------- yürütme ---------- */
   SONG: { boss: { f: 'sBoss', bpm: 146, v: 1 }, bosse: { one: 'sBossEnd', v: 1, cut: 0.12 }, calm: { f: 'sCalm', bpm: 60, v: 0.9 }, home: { f: 'sHome', bpm: 72, v: 1.05 }, fin: { one: 'sFin', v: 1.1, cut: 0.9 },
-    deep: { f: 'sDeep', bpm: 60, v: 1 }, clock: { f: 'sClock', bpm: 120, v: 1 }, calm2: { f: 'sCalm', bpm: 56, v: 0.9, tp: -2 }, home2: { f: 'sHome', bpm: 80, v: 1.05, tp: 3 }, fin2: { one: 'sFin', v: 1.1, cut: 0.9, tp: 3 } },
+    deep: { f: 'sDeep', bpm: 60, v: 1 }, clock: { f: 'sClock', bpm: 120, v: 1 }, calm2: { f: 'sCalm', bpm: 56, v: 0.9, tp: -2 }, home2: { f: 'sHome', bpm: 80, v: 1.05, tp: 3 }, fin2: { one: 'sFin', v: 1.1, cut: 0.9, tp: 3 },
+    home3: { f: 'sHome', bpm: 88, v: 1.1, tp: 5 }, fin3: { one: 'sFin', v: 1.2, cut: 0.9, tp: 5 }, dark: { f: 'sDeep', bpm: 66, v: 1.1, tp: -2 }, find: { one: 'sFinD', v: 1.1, cut: 0.9 } },
   /* şu an hangi parça */
   want() {
     if (!AU.ctx || !AU.enabled || G.bye || MUS.vol <= 0.001 || (typeof YTM !== 'undefined' && YTM.mu)) return '';
-    if (FN.on) return (FN.i < 3 ? 'home' : 'fin') + (FN.r && FN.r.s2 ? '2' : '');
+    if (FN.on) { const e = (FN.r && FN.r.e) || 1; return e === 4 ? (FN.i < 3 ? 'dark' : 'find') : (FN.i < 3 ? 'home' : 'fin') + (e === 2 || e === 5 ? '2' : e === 6 ? '3' : ''); }
     if (!G.running || RP.on || !gvOn()) return ''; const V = S.gv; if (V.s2) return V.st > 3 ? 'calm2' : V.st === 3 && V.fg ? 'clock' : 'deep';
+    if (V.gf && V.st < 4) return 'clock';
     if (V.st === 4 && V.boss) return V.boss.st === 'die' ? 'bosse' : 'boss'; return V.st > 4 ? V.st === 5 && this.cur === 'bosse' && AU.ctx.currentTime < this.t0 + 9 ? 'bosse' : 'calm' : '';
   },
   play(name) {
@@ -159,7 +168,7 @@ const SCORE = {
     const w = this.want(); if (w !== this.cur) { if (!w && !this.bus) { this.cur = ''; return; } this.play(w); } if (!this.n) return;
     const c = AU.ctx, now = c.currentTime; this.n.out.gain.setTargetAtTime(MUS.vol * 1.15 * (G.paused && G.running ? 0.45 : 1), now, 0.12); if (!this.cur) return; const Q = this.SONG[this.cur]; if (!Q.f) return;
     if (this.cur === 'boss') { const B = S.gv.boss; if (B.st !== 'in' && !this.land) { this.land = 1; this.jump(3); } const br = B.st === 'stun' ? 1 : 0; if (this.br && !br) this.jump(3 + (B.ph > 2 ? 0 : 8)); else if (br && !this.br) this.jump(Math.max(3, Math.floor(this.step / 16))); this.br = br; this.lv = B.ph; this.bpm = B.ph > 2 ? 156 : Q.bpm; }
-    else if (this.cur === 'home' || this.cur === 'home2') this.lv = FN.i; else if (this.cur === 'deep') this.lv = S.gv.st; else if (this.cur === 'clock') { this.lv = S.gv.cp; this.bpm = 120 + S.gv.cp * 8 + (S.gv.tm < 15 ? 12 : 0); }
+    else if (this.cur === 'home' || this.cur === 'home2' || this.cur === 'home3') this.lv = FN.i; else if (this.cur === 'dark') this.lv = 2; else if (this.cur === 'deep') this.lv = S.gv.st; else if (this.cur === 'clock' && S.gv.gf) { this.lv = S.gv.st ? 2 : Math.min(1, S.gv.got.reduce((a, b) => a + b, 0)); this.bpm = 112 + this.lv * 8; } else if (this.cur === 'clock') { this.lv = S.gv.cp; this.bpm = 120 + S.gv.cp * 8 + (S.gv.tm < 15 ? 12 : 0); }
     if (this.nextT < now - 0.3) this.nextT = now + 0.03; // sekme arka plandaydıysa
     while (this.nextT < now + 0.2) { this[Q.f](this.bus, this.step, this.nextT); this.step++; this.nextT += 60 / this.bpm / 4; }
   }

@@ -499,7 +499,7 @@ function bulletHits(ox, oy, ux, uy, d0, d1, team, att, wid, w, rw, tp, eh, ff, k
     const d = rayCircle(ox, oy, ux, uy, n.x, n.y, PR + 6);
     if (d !== null && d >= d0 && d < d1) cands.push({ d, npc: n });
   }
-  if (S.gv && S.gv.boss && att && !att.isBot) { const d = rayCircle(ox, oy, ux, uy, S.gv.boss.x, S.gv.boss.y, BS_R); if (d !== null && d >= d0 && d < d1) cands.push({ d, boss: 1 }); } // CERRAH (03q)
+  if (S.gv && S.gv.boss && att && att.team === 0) { const d = rayCircle(ox, oy, ux, uy, S.gv.boss.x, S.gv.boss.y, BS_R); if (d !== null && d >= d0 && d < d1) cands.push({ d, boss: 1 }); } // CERRAH (03q)
   if (S.gv && S.gv.s2 && S.gv.E && att && !att.isBot) { // HİKÂYE 2: Sessizler + Hakem'in düdüğü (03r)
     for (const e of S.gv.E) { if (e.st === 'd' || e.st === 'k') continue; const d = rayCircle(ox, oy, ux, uy, e.x, e.y, PR + 3); if (d !== null && d >= d0 && d < d1) cands.push({ d, sil: e }); }
     const d = dwHakAim(ox, oy, ux, uy, tp, eh); if (d !== null && d >= d0 && d < d1) cands.push({ d, hak: 1 });

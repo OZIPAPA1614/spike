@@ -590,7 +590,7 @@ function clientRecv(d) {
       NET.sel = null; NET.selOn = false; G.mode = 'client'; G.cfg = d.cfg; NET.spec = !d.roster.some(r => r.id === G.myId); // kadroda değilsem izleyiciyim
       kcReset();
       if (d.cfg.mode === 'pk') pkLoadMap(1, d.cfg.pkSeed); else if (d.cfg.s2) dwLoadMap(); else loadMap(d.cfg.map || 0);
-      S = newState(d.cfg); if (d.cfg.mode === 'gv') { S.gv = gvBlank(d.cfg.s2); subClear(); } // görev (03p)
+      S = newState(d.cfg); if (d.cfg.mode === 'gv') { S.gv = gvBlank(d.cfg.s2, d.cfg.gf); subClear(); } // görev (03p)
       if (d.cfg.mode === 'pk') S.pk = { bk: (PKMAP.brk || []).map(() => 3), fin: {}, winner: null, champ: null, t0: 0, ord: [] };
       for (const r of d.roster) { const p = makePlayer(r); p.ctrl = r.id === G.myId ? 'local' : (r.bot ? 'bot' : 'remote'); p.ai = null; S.players.push(p); S.pmap[p.id] = p; }
       NET.haveOff = false; NET.lastSnap = performance.now(); NET.full = {}; NET.npl = {};

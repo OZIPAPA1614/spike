@@ -10,9 +10,9 @@ const FN_SAY = [
   [['Bütün hastalar taburcu edildi: dört bin yedi yüz on iki kişi.', 'All patients were discharged: four thousand seven hundred and twelve people.'], ['Kapsüller bir bir ayrıldı. Hepsinin rotası aynıydı: Dünya.', 'One by one the capsules left. They all had the same course: Earth.']],
   [['Herkes evine döndü.', 'Everyone came home.'], ['Sen de, {0}. Bu kez kopyan değil. Sen.', 'So did you, {0}. Not a copy this time. You.']]
 ];
-const FN_MIN = [7.5, 9, 10], fnMin = () => (FN.r && FN.r.s2 ? FN2_MIN : FN_MIN)[FN.i] || 1e9;
-function fnStart(r) {
-  FN.r = r; setTimeout(() => {
+const FN_MIN = [7.5, 9, 10], fnMin = () => (FN.r && FN.r.e > 2 ? EN_FIN[FN.r.e].min : FN.r && FN.r.s2 ? FN2_MIN : FN_MIN)[FN.i] || 1e9;
+function fnStart(r) { // r.e: hangi son (03s)
+  if (!r.e) r.e = r.gf ? 6 : r.s2 ? 2 : 1; FN.r = r; FN.enK = ''; setTimeout(() => {
     if (!gvOn() || !S.gv.end) return; const me = S.pmap[G.myId], nm = me ? String(me.name).replace(/ \(BOT\)$/, '') : playerName(), mp = NET.mode !== 'off'; if (UI.pauseOpen) togglePause(false, true); uiEndGame(); if (mp) gvLobbyIdle();
     Object.assign(FN, { on: true, mp, i: 0, t: 0, nm, sn: -1, ppl: null, tt: 0, end: false, rt: 0, r });
     uiShow('scr-fin'); $('fnSkip').classList.remove('hidden'); rmBuild(); fnBuild(); fnScene(0); AU.play('win');
@@ -24,10 +24,10 @@ function gvLobbyIdle() {
   L.inGame = false; L.autoAt = 0; L.mv = {}; L.players = L.players.filter(p => p.id === hostId() || (NET.conns[p.id] && !NET.conns[p.id]._spec)); L.specs = (L.specs || []).filter(s => NET.conns[s.id]); NET.roster = null;
   for (const id in NET.conns) { const c = NET.conns[id]; c._snPrev = null; c._evq = []; c._last = performance.now() + 5000; } broadcastLobby(); try { PUB.beat(); } catch (e) { }
 }
-function fnScene(i) { FN.i = i; FN.t = 0; FN.sn = -1; subClear(); if (i === 3) $('fnSkip').classList.add('hidden'); if (FN.r && FN.r.s2) { dwFinScene(i); return; } if (FN_SAY[i]) subSay(FN_SAY[i], '', [FN.nm]); }
+function fnScene(i) { FN.i = i; FN.t = 0; FN.sn = -1; subClear(); if (i === 3) $('fnSkip').classList.add('hidden'); if (FN.r && FN.r.e > 2) { enScene(i); return; } if (FN.r && FN.r.s2) { dwFinScene(i); return; } if (FN_SAY[i]) subSay(FN_SAY[i], '', [FN.nm]); }
 function fnSkip() { if (FN.on && FN.i < 3) fnScene(3); else if (FN.on && FN.t > 1.5) FN.t = Math.max(FN.t, FN_END); }
 const FN_END = 9.4; // "SON": son akor oturunca (02w sFin, 8.9 sn) sonuç paneli açılır; tuş beklemeden açar
-function fnStop() { FN.on = false; subClear(); fn2Stop(); }
+function fnStop() { FN.on = false; subClear(); fn2Stop(); FN.camf = FN.sl = FN.bs = null; FN.man = null; }
 /* başka ekran açıldı: sinematik ve sonuç paneli kapanır */
 function fnAbort() { fnStop(); if (UI.gvOpen) gvOvHide(); }
 function fnKey(e) { if (['Escape', 'Space', 'Enter'].includes(e.code) && !e.repeat && !FN.end) { e.preventDefault(); fnSkip(); } }
@@ -54,35 +54,38 @@ function fnBuild() {
 /* Dünya'daki insanlar: ikişer ikişer buluşanlar, el sallayanlar; 0 = sen, 1–2 = ailen */
 function fnPeople() {
   if (FN.ppl) return; const L = [], mk = (x, y, a, e, me) => { const p = rmMk('fn' + L.length, '', me ? SHOP.cos() : cosRandomBot()); if (me) p.agent = ST.agent || p.agent; p.x = x; p.y = y; p.ang = a; p.e = e; L.push(p); return p; };
-  mk(-40, 330, -Math.PI / 2, -1, 1); mk(-70, 60, Math.PI / 2, 2); mk(0, 50, Math.PI / 2, 0); for (let i = 0; i < 7; i++) { const a = 0.5 + i * 0.82, d = 300 + _rnd(i * 4) * 170, x = Math.cos(a) * d * 1.25, y = Math.sin(a) * d - 60; if (Math.abs(x) < 150 && y > 0) continue; mk(x - 24, y, 0, [2, 5, 1, 0][i % 4]); mk(x + 24, y, Math.PI, [2, 4, 0, 1][i % 4]); } (FN.r && FN.r.who || []).slice(0, 9).forEach((q, i) => { const s = i % 2 ? 1 : -1, p = mk(-40 + s * (70 + 46 * (i >> 1)), 170 + 34 * (i >> 1), -Math.PI / 2, [2, 4, 5, 1][i % 4]), c = cosClean(q.cos); p.agent = q.agent || p.agent; p.csk = c.cs; p.wsk = c.ws; p.mate = q.name; }); FN.ppl = L; // birlikte bitirdiğin arkadaşların
+  mk(-40, 330, -Math.PI / 2, -1, 1); mk(-70, 60, Math.PI / 2, 2); mk(0, 50, Math.PI / 2, 0); for (let i = 0; i < 7; i++) { const a = 0.5 + i * 0.82, d = 300 + _rnd(i * 4) * 170, x = Math.cos(a) * d * 1.25, y = Math.sin(a) * d - 60; if (Math.abs(x) < 150 && y > 0) continue; mk(x - 24, y, 0, [2, 5, 1, 0][i % 4]); mk(x + 24, y, Math.PI, [2, 4, 0, 1][i % 4]); } (FN.r && FN.r.who || []).slice(0, 9).forEach((q, i) => { const s = i % 2 ? 1 : -1, p = mk(-40 + s * (70 + 46 * (i >> 1)), 170 + 34 * (i >> 1), -Math.PI / 2, [2, 4, 5, 1][i % 4]), c = cosClean(q.cos); p.agent = q.agent || p.agent; p.csk = c.cs; p.wsk = c.ws; p.mate = q.name; }); if (FN.r && (FN.r.e === 3 || FN.r.e === 6)) { const p = mk(8, 330, -Math.PI / 2, 2, 1); p.tw = 1; } if (FN.r && FN.r.e === 6) for (let i = 0; i < 6; i++) mk(150 + (i % 3) * 52, 170 + Math.floor(i / 3) * 56, -2.4, [1, 2, 4, 5, 2, 1][i], i < 3); FN.ppl = L; // birlikte bitirdiğin arkadaşların
 }
 function fnFrame(dt) {
   FN.t += dt; RMV.t += dt; const sub = subTick(dt); if (FN.i < 3 && FN.t > fnMin() && !sub) fnScene(FN.i + 1);
+  if (FN.r && FN.r.e > 2) { enFrame(FN.t, dt, W / H); fnHud(dt); return; } // 3–6 (08zd)
   if (FN.r && FN.r.s2) { fn2Frame(FN.t, dt, W / H); fnHud(dt); return; } // HİKÂYE 2 (08zc)
   const t = FN.t, asp = W / H, nt = TOD.night, ad = GLX.ad, lc = GLX.lc; TOD.night = false; GLX.hl[3] = 0; GLX.fog[0] = 1e5; GLX.fog[1] = 2e5;
   try { if (FN.i === 0) fnHall(t, dt, asp); else if (FN.i === 1) fnSpace(t, asp); else fnEarth(FN.i === 3 ? 60 + t : t, asp); } finally { TOD.night = nt; GLX.ad = ad; GLX.lc = lc; }
   fnHud(dt);
 }
 /* 0: boş salon; ışıklar sırayla söner, ilk ajan salonun ortasında */
-function fnHall(t, dt, asp) {
-  const k = t < 2.6 ? 0 : t < 4 ? 0.45 : t < 5.4 ? 0.8 : 1; if (k !== FN.sn) { if (FN.sn >= 0) stSnd('off'); FN.sn = k; } RMV.dk = (RMV.dk < 0 ? 0 : RMV.dk) + (k - RMV.dk) * Math.min(1, dt * 9); rmSigns(); rmArcScreens();
-  if (!FN.man) { FN.man = rmMk('fnm', '', SHOP.cos()); } const m = FN.man; m.agent = ST.agent || m.agent; m.x = 340; m.y = 400; m.ang = Math.PI * 0.36; const sv = [RM.me, RM.P, RMV.third]; RM.me = m; RM.P = {}; RMV.third = true;
+function fnHall(t, dt, asp, o) {
+  const k = o ? o.k(t) : t < 2.6 ? 0 : t < 4 ? 0.45 : t < 5.4 ? 0.8 : 1; if (k !== FN.sn) { if (FN.sn >= 0) stSnd(k < FN.sn ? 'grind' : 'off'); FN.sn = k; } RMV.dk = (RMV.dk < 0 ? 0 : RMV.dk) + (k - RMV.dk) * Math.min(1, dt * 9); rmSigns(); rmArcScreens();
+  if (!FN.man) { FN.man = rmMk('fnm', '', SHOP.cos()); } const m = FN.man; m.agent = ST.agent || m.agent; m.x = 340; m.y = 400; m.ang = Math.PI * 0.36; const sv = [RM.me, RM.P, RMV.third]; RM.me = m; RM.P = o ? o.P : {}; RMV.third = true; if (o && o.e === 4) { m.x = 380; m.y = 430; }
   const cam = [452 + t * 9, 88 + t * 3.5, 622 + t * 7]; GLX.fogCol[0] = GLX.fogCol[1] = GLX.fogCol[2] = 0.01; glBeginFrame([0.008, 0.012, 0.028]); glSetCamera(cam[0], cam[1], cam[2], Math.atan2(400 - cam[2], 352 - cam[0]), -0.07, 0.9, asp);
-  try { rmDrawSpace(cam); glFlush(); GLX.oq.length = 0; GLX.tq.length = 0; GLX.pn = 0; rmDrawInside(cam, dt); drawHood(m.x, m.y, m.ang, t, 5, true, 0); glFlush(); } finally { RM.me = sv[0]; RM.P = sv[1]; RMV.third = sv[2]; RMV.dk = k ? RMV.dk : 0; }
+  try { rmDrawSpace(cam); glFlush(); GLX.oq.length = 0; GLX.tq.length = 0; GLX.pn = 0; rmDrawInside(cam, dt); if (!(o && o.e === 4)) drawHood(m.x, m.y, m.ang, t, 5, true, 0); if (o && o.draw) o.draw(t); glFlush(); } finally { RM.me = sv[0]; RM.P = sv[1]; RMV.third = sv[2]; RMV.dk = k ? RMV.dk : 0; }
 }
 /* 1: uzay; pencereler söner, kapsüller Dünya'ya */
-function fnSpace(t, asp) {
+function fnSpace(t, asp, o) { // o.rev: kapsüller döner, ışıklar yanar (son 4) · o.last: herkesten sonra kalkan kapsül
+  const rev = o && o.rev;
   const O = COL.white, X = RMV.tex, a = 1.3 + t * 0.022, d = 2250 - t * 40, cx = 560, cz = 100, cam = [cx + Math.cos(a) * d, 560 - t * 20, cz + Math.sin(a) * d], ex = -5200, ey = -2600, ez = -8800, er = 7600; GLX.fogCol[0] = 0.01; GLX.fogCol[1] = 0.015; GLX.fogCol[2] = 0.03;
   glBeginFrame([0.006, 0.01, 0.022]); glSetCamera(cam[0], cam[1], cam[2], Math.atan2(cz - cam[2], cx - cam[0]) + 0.1, -0.17, 0.85, asp); GLX.ad = [0.14, 1.25, 0]; GLX.lc = [1, 0.96, 0.88]; { const l = [0.62, 0.5, 0.6], n = Math.hypot(...l); for (let i = 0; i < 3; i++) GLX.light[i] = l[i] / n; }
   const bill = (x, y, z, s, col) => { const h = Math.hypot(cam[0] - x, cam[2] - z); Q('rmQ', x, y, z, Math.atan2(cam[2] - z, cam[0] - x), Math.atan2(cam[1] - y, h), s, s, s, col, { tex: X.glow, add: true, lit: 0, sky: true }); };
   QR('rsStars', cam[0], cam[1], cam[2], RM_I3, 14000, 14000, 14000, O, { lit: 0, sky: true }); bill(ex, ey, ez, er * 2.06, [0.25, 0.55, 1, 0.42]); QR('rsPlanet', ex, ey, ez, rotMat(1 + t * 0.01, 0.3, 0, new Array(9)), er, er, er, [1.15, 1.15, 1.15, 1], { tex: X.planet });
-  QR('rsHull', 0, 0, 0, RM_I3, 1, 1, 1, O); const k = clamp(1 - (t - 2.4) / 3.2, 0, 1), fl = k > 0 && k < 1 && Math.sin(t * 37) > 0.3 ? 0.35 : 1; if (k > 0) QR('rsHullE', 0, 0, 0, RM_I3, 1, 1, 1, [k * fl, k * fl, k * fl, 1], { lit: 0 });
-  for (let i = 0; i < 44; i++) { const t0 = 0.6 + i * 0.2, u = t - t0; if (u < 0) continue; const q = Math.min(1, u * 0.075 + u * u * 0.012), s0 = [300 + _rnd(i * 3) * 700, -40 - _rnd(i) * 60, -640 + _rnd(i * 7) * 900], s1 = [ex + (_rnd(i * 5) - 0.5) * 3600, ey + er * 0.36, ez + er * 0.36], x = lerp(s0[0], s1[0], q * q), y = lerp(s0[1], s1[1], q * q) - 120 * Math.min(1, u), z = lerp(s0[2], s1[2], q * q), yw = Math.atan2(s1[2] - s0[2], s1[0] - s0[0]); if (q >= 1) continue;
-    QR('fnCap', x, y, z, rotMat(yw, -Math.PI / 2 + 0.25, 0, new Array(9)), 0.85, 0.85, 0.85, O); bill(x - Math.cos(yw) * 60, y + 10, z - Math.sin(yw) * 60, 150, [0.35, 0.75, 1, 0.75]); }
+  QR('rsHull', 0, 0, 0, RM_I3, 1, 1, 1, O); const k = rev ? clamp((t - 3) / 3, 0, 1) : clamp(1 - (t - (o && o.last ? 4.6 : 2.4)) / 3.2, 0, 1), fl = k > 0 && k < 1 && Math.sin(t * 37) > 0.3 ? 0.35 : 1; if (k > 0) QR('rsHullE', 0, 0, 0, RM_I3, 1, 1, 1, [k * fl, k * fl * (rev ? 0.3 : 1), k * fl * (rev ? 0.25 : 1), 1], { lit: 0 });
+  for (let i = 0; i < 44; i++) { const t0 = 0.6 + i * 0.2, u0 = t - t0; if (u0 < 0 && !rev) continue; const u = rev ? 1 : u0, q1 = Math.min(1, u0 * 0.075 + u0 * u0 * 0.012), qm = 0.5 + 0.3 * _rnd(i * 9), q = rev ? Math.max(0.02, t < 3 ? qm + t * 0.02 : qm + 0.06 - (t - 3) * (0.1 + 0.05 * _rnd(i))) : q1, s0 = [300 + _rnd(i * 3) * 700, -40 - _rnd(i) * 60, -640 + _rnd(i * 7) * 900], s1 = [ex + (_rnd(i * 5) - 0.5) * 3600, ey + er * 0.36, ez + er * 0.36], x = lerp(s0[0], s1[0], q * q), y = lerp(s0[1], s1[1], q * q) - 120 * Math.min(1, u), z = lerp(s0[2], s1[2], q * q), yw = Math.atan2(s1[2] - s0[2], s1[0] - s0[0]) + (rev && t > 3 ? Math.PI * Math.min(1, (t - 3) / 0.8) : 0); if (q >= 1 || (rev && q <= 0.02)) continue;
+    QR('fnCap', x, y, z, rotMat(yw, -Math.PI / 2 + 0.25, 0, new Array(9)), 0.85, 0.85, 0.85, O); bill(x - Math.cos(yw) * 60, y + 10, z - Math.sin(yw) * 60, 150, rev && t > 3 ? [1, 0.25, 0.2, 0.75] : [0.35, 0.75, 1, 0.75]); }
+  if (o && o.last) { const u = t - 2.4, q = clamp(u * 0.05 + u * u * 0.007, 0, 1); if (u > 0 && q < 1) { const s0 = [1240, -60, 420], s1 = [420, 330, 1050], s2 = [ex + 400, ey + er * 0.4, ez + er * 0.4], B = (k, v) => (1 - v) * (1 - v) * s0[k] + 2 * v * (1 - v) * s1[k] + v * v * s2[k], x = B(0, q), y = B(1, q), z = B(2, q), yw = Math.atan2(B(2, q + 0.02) - z, B(0, q + 0.02) - x), s = o.last > 1 ? 2.1 : 1.5; QR('fnCap', x, y, z, rotMat(yw, -Math.PI / 2 + 0.25, 0, new Array(9)), s, s, s, O); bill(x - Math.cos(yw) * 90, y + 10, z - Math.sin(yw) * 90, 320, [1, 0.8, 0.45, 0.8]); bill(x, y, z, 120, [1, 0.9, 0.6, 0.35]); } }
   glFlush();
 }
 /* 2–3: Dünya, şafak */
-function fnEarth(t, asp) {
+function fnEarth(t, asp, o) { // o.tw: ilk ajan yanında (son 3, 6) · o.all: herkes (son 6)
   fnPeople(); const O = COL.white, X = RMV.tex, late = t >= 60, u = late ? t - 60 : t, k = late ? 1 : easeIO(clamp(u / 6.5, 0, 1)), cam = [lerp(260, 130, k) + (late ? u * 4 : 0), lerp(760, 118, k) + (late ? Math.min(60, u * 5) : 0), lerp(1150, 560, k) + (late ? u * 5 : 0)], lk = [lerp(-200, -50, k), lerp(520, late ? 120 + Math.min(120, u * 12) : 74, k), lerp(-500, 60, k)];
   GLX.fog[0] = 1500; GLX.fog[1] = 6500; GLX.fogCol[0] = 1; GLX.fogCol[1] = 0.76; GLX.fogCol[2] = 0.54; glBeginFrame([1, 0.74, 0.46]); glSetCamera(cam[0], cam[1], cam[2], Math.atan2(lk[2] - cam[2], lk[0] - cam[0]), Math.atan2(lk[1] - cam[1], Math.hypot(lk[0] - cam[0], lk[2] - cam[2])), 0.95, asp);
   GLX.ad = [0.62, 0.62, 0]; GLX.lc = [1, 0.9, 0.76]; { const l = [-0.45, 0.42, -0.5], n = Math.hypot(...l); for (let i = 0; i < 3; i++) GLX.light[i] = l[i] / n; }
@@ -91,20 +94,21 @@ function fnEarth(t, asp) {
   // inen kapsüller; biri indi: seninki
   const T = late ? u + 13 : u; QR('fnCap', -40, 0, 420, rotMat(-Math.PI / 2, 0, 0, new Array(9)), 1, 1, 1, O); for (let i = 0; i < 15; i++) { const a = _rnd(i * 2.9) * TAU, d = 260 + _rnd(i * 6.1) * 1500, x = Math.cos(a) * d - 100, z = Math.sin(a) * d - 500, h0 = 500 + _rnd(i * 4.7) * 2300, h = Math.max(0, h0 - T * 62), sw = h > 0 ? Math.sin(T * 0.9 + i) * 0.09 : 0, R = rotMat(i, 0, sw, new Array(9)); if (d < 520 && h < 1) continue; QR('fnCap', x, h, z, R, 1, 1, 1, O); if (h > 0) QR('fnChute', x, h, z, R, 1, 1, 1, O); else QR('fnChute', x + 130, -232, z + 60, RM_I3, 1.15, 1, 1.15, [0.95, 0.95, 0.95, 1]); }
   // insanlar: sen kapsülden çıkıp ailene koşarsın
-  FN.ppl.forEach((p, i) => { if (i === 0) { const g = clamp((T - 4.2) / 3.6, 0, 1); p.y = lerp(350, 108, g); p.ang = -Math.PI / 2; p.spd = g > 0 && g < 1 ? 190 : 0; if (g >= 1) p._emo = { e: 2, t: EMOTE_TIME - (T % 2.6) }; } else if (i < 3) { const g = clamp((T - 6.2) / 1.2, 0, 1); p.y = lerp(i === 1 ? 10 : -14, i === 1 ? 62 : 52, g); p.spd = g > 0 && g < 1 ? 120 : 0; p._emo = { e: g >= 1 ? 2 : 0, t: EMOTE_TIME - ((T + i) % 2.4) }; } else p._emo = { e: p.e, t: EMOTE_TIME - ((T + i * 0.37) % 2.6) }; if (i === 0 && T < 3.6) return; drawCharacter(p, 'ally', 1, false, T + i); Q('disc', p.x, 1.4, p.y, 0, 0, 40, 1, 40, [0, 0, 0, 0.25], { lit: 0 }); });
+  FN.ppl.forEach((p, i) => { if (p.tw) { const m = FN.ppl[0]; p.x = m.x + 46; p.y = m.y + 10; p.ang = m.ang; p.spd = m.spd; p._emo = m._emo && T > 9 ? { e: 2, t: m._emo.t } : null; } else if (i === 0) { const g = clamp((T - 4.2) / 3.6, 0, 1); p.y = lerp(350, 108, g); p.ang = -Math.PI / 2; p.spd = g > 0 && g < 1 ? 190 : 0; if (g >= 1) p._emo = { e: 2, t: EMOTE_TIME - (T % 2.6) }; } else if (i < 3) { const g = clamp((T - 6.2) / 1.2, 0, 1); p.y = lerp(i === 1 ? 10 : -14, i === 1 ? 62 : 52, g); p.spd = g > 0 && g < 1 ? 120 : 0; p._emo = { e: g >= 1 ? 2 : 0, t: EMOTE_TIME - ((T + i) % 2.4) }; } else p._emo = { e: p.e, t: EMOTE_TIME - ((T + i * 0.37) % 2.6) }; if ((i === 0 || p.tw) && T < 3.6) return; drawCharacter(p, 'ally', 1, false, T + i); if (p.tw) drawHood(p.x, p.y, p.ang, T, 1.2, true, 0); Q('disc', p.x, 1.4, p.y, 0, 0, 40, 1, 40, [0, 0, 0, 0.25], { lit: 0 }); });
+  if (o && o.all) enEarthAll(T, late, u);
   for (let i = 0; i < 12; i++) { const x = ((i * 310 + T * (34 + i)) % 3600) - 1800, y = 560 + _rnd(i) * 260, w = Math.sin(T * 8 + i) * 0.6; for (const s of [-1, 1]) QR('box', x, y + Math.abs(w) * 6, -900 - _rnd(i * 3) * 900 + s * 9, rotMat(0, 0, s * w, new Array(9)), 7, 1.4, 19, [0.2, 0.18, 0.22, 1]); } // kuşlar
   glFlush();
 }
 /* birlikte bitirdiğin arkadaşların adları */
-function fnMates() { FN.tags = []; if ((FN.i < 2 && !(FN.r && FN.r.s2 && FN.i === 1)) || !FN.ppl) return; for (const p of FN.ppl) if (p.mate) { const q = rmW2S(p.x, 96, p.y); if (q) FN.tags.push([q[0], q[1], p.mate]); } }
+function fnMates() { FN.tags = []; if ((FN.i < 2 && !(FN.r && FN.r.s2 && FN.i === 1)) || !FN.ppl || (FN.r && FN.r.e === 4)) return; for (const p of FN.ppl) if (p.mate) { const q = rmW2S(p.x, 96, p.y); if (q) FN.tags.push([q[0], q[1], p.mate]); } }
 function fnHud(dt) {
   fnMates();
-  if (ctx.reset) ctx.reset(); ctx.setTransform(HUD_DPR, 0, 0, HUD_DPR, 0, 0); ctx.clearRect(0, 0, W, H); const t = FN.t, bh = Math.round(H * 0.1), mn = fnMin(), s2 = FN.r && FN.r.s2; let f = FN.i < 3 ? Math.max(0, 1 - t / 1.1) : 0, c = FN.i === 0 ? '225,218,255' : '0,0,0'; if (FN.i < 3 && t > mn - 0.5 && !SUB.q.length && SUB.cur && SUB.t > subDur(SUB.cur) - 0.8) { f = Math.max(f, clamp(1 - (subDur(SUB.cur) - SUB.t) / 0.8, 0, 1)); c = '0,0,0'; }
+  if (ctx.reset) ctx.reset(); ctx.setTransform(HUD_DPR, 0, 0, HUD_DPR, 0, 0); ctx.clearRect(0, 0, W, H); const t = FN.t, bh = Math.round(H * 0.1), mn = fnMin(), s2 = FN.r && FN.r.s2, EN = ENDS[(FN.r && FN.r.e) || 1]; let f = FN.i < 3 ? Math.max(0, 1 - t / 1.1) : 0, c = FN.i === 0 ? '225,218,255' : '0,0,0'; if (FN.i < 3 && t > mn - 0.5 && !SUB.q.length && SUB.cur && SUB.t > subDur(SUB.cur) - 0.8) { f = Math.max(f, clamp(1 - (subDur(SUB.cur) - SUB.t) / 0.8, 0, 1)); c = '0,0,0'; }
   ctx.fillStyle = '#000'; if (FN.i < 3) { ctx.fillRect(0, 0, W, bh); ctx.fillRect(0, H - bh, W, bh); subDraw(W / 2, H - bh - 14, Math.min(W - 40, 760)); }
   for (const q of FN.tags) { ctx.font = 'bold 13px ' + FONT; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = 'rgba(40,20,10,0.6)'; ctx.fillText(q[2], q[0] + 1, q[1] + 1); ctx.fillStyle = '#fff'; ctx.fillText(q[2], q[0], q[1]); }
   if (FN.i === 3) {
-    const k = clamp(t / 1.4, 0, 1) * (FN.end ? 0 : 1), z = Math.min(W * 0.11, H * 0.2); ctx.globalAlpha = k; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.shadowColor = 'rgba(60,20,10,0.55)'; ctx.shadowBlur = 24; ctx.fillStyle = '#fff'; ctx.font = 'bold ' + Math.round(z) + 'px ' + FONT; ctx.fillText(L2('SON', 'THE END'), W / 2, H * 0.44); ctx.font = 'bold ' + Math.round(z * 0.24) + 'px ' + FONT; ctx.fillText(s2 ? L2('NOVA · HİKÂYE 2: SON DÜDÜK', 'NOVA · STORY 2: THE LAST WHISTLE') : L2('NOVA · HİKÂYE 1: SON KOPYA', 'NOVA · STORY 1: THE LAST COPY'), W / 2, H * 0.44 - z * 0.8); ctx.font = 'normal ' + Math.round(z * 0.19) + 'px ' + FONT; ctx.fillText(s2 ? L2('Kimse yalnız kalmadı.', 'Nobody was left alone.') : L2('Herkes evinde.', 'Everyone is home.'), W / 2, H * 0.44 + z * 0.78); ctx.shadowBlur = 0; ctx.globalAlpha = 1;
-    if (t > FN_END && !FN.end) { FN.end = true; gvEndUi(FN.r); }
+    const k = clamp(t / 1.4, 0, 1) * (FN.end ? 0 : 1), z = Math.min(W * 0.11, H * 0.2); ctx.globalAlpha = k; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.shadowColor = 'rgba(60,20,10,0.55)'; ctx.shadowBlur = 24; ctx.fillStyle = '#fff'; ctx.font = 'bold ' + Math.round(z) + 'px ' + FONT; const y0 = H * (EN === ENDS[6] ? 0.3 : 0.44); ctx.fillText(EN === ENDS[4] ? L2('SON?', 'THE END?') : L2('SON', 'THE END'), W / 2, y0); ctx.font = 'bold ' + Math.round(z * 0.24) + 'px ' + FONT; ctx.fillText('NOVA · ' + (EN.s < 3 ? L2('HİKÂYE {0}', 'STORY {0}', [EN.s]) + ': ' : '') + stL(EN.n), W / 2, y0 - z * 0.8); ctx.font = 'normal ' + Math.round(z * 0.19) + 'px ' + FONT; ctx.fillText(stL(EN.c), W / 2, y0 + z * 0.78); enCredits(t, y0 + z * 0.9, z); ctx.shadowBlur = 0; ctx.globalAlpha = 1;
+    if (t > FN_END && !FN.end) { FN.end = true; if (FN.r.rep) { fnStop(); endOpen(); return; } gvEndUi(FN.r); }
   }
   if (f > 0) { ctx.fillStyle = 'rgba(' + c + ',' + f.toFixed(3) + ')'; ctx.fillRect(0, 0, W, H); }
 }

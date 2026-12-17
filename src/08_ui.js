@@ -139,6 +139,7 @@ function uiShow(id) {
   rmScreen(id); // 3B lobi odası: lobi / tek oyunculu ekranı odada açılır (08w)
   if (id === 'scr-menu' && typeof progMenu === 'function') progMenu(); // seviye düğmesi + koleksiyon başarımları (08m)
   if (id === 'scr-menu' && typeof rjMenu === 'function') rjMenu(); // MAÇA GERİ DÖN bandı (08o)
+  if (id === 'scr-menu' && typeof endMenu === 'function') endMenu(); // SONLAR düğmesi (08zd)
   if (id === 'scr-menu' && typeof tuMenu === 'function') tuMenu(); // ilk kez giren: eğitim önerisi (08s)
 }
 function uiToast(msg, bad) {
@@ -265,6 +266,7 @@ function uiInit() {
   rulesInit(); // maç kuralları: oylama kutusu, menü düğmeleri (08h)
   kcInit(); // KILLCAM ayarı (07k)
   rmInit(); // 3B lobi odası + arcade (08w, 08x)
+  endsInit(); // SONLAR ekranı (08zd)
   stInit(); // gizemli kapı, görev pencereleri (08za)
   tnUiInit(); tkUiInit(); // turnuva ağaç ekranı (08u) · takas penceresi (08v)
   specInit(); // izleyici: katılma düğmesi, lobi, maç sonu LOBİYE DÖN (08j)
