@@ -2012,6 +2012,8 @@ try:
         if not rec or sb[0] is not True or sb[1] < 2 or not sb[2]: bad.append(f'kayıt {rec} / skor tablosunda gecikme {sb}')
         H.evaluate("(id) => { const q = S.pmap[id]; q.credits = 3456; q.kills = 3; q.deaths = 1; q.ms.sh = 11; q.ms.hi = 5; }", cid)
         team0 = H.evaluate(f"() => S.pmap['{cid}'].team")
+        # yeri devralan bot yürür ama kimseyi görmez: rakibe rastlayıp öldürürse para / öldürme / atış sayaçları (haklı olarak) artar, aşağıdaki "aynı değerlerle döndü" ölçümü rastgele bozulurdu
+        H.evaluate("(id) => { const o = perceive; window.perceive = (p, ai, D, dt) => { if (p.id === id) { ai.visNow = null; return; } o(p, ai, D, dt); }; }", cid)
         D.evaluate("() => { UIS.msgs.length = 0; }")
         # 1) sayfa kapanır → host'ta bot devralır, yer ayrılır, herkese uyarı
         C.close()
@@ -3210,7 +3212,7 @@ try:
         NGO = """([mi, tod]) => { const roster=[{id:'h',name:'Ben',team:0,agent:'vex'},{id:'x1',name:'Dost',team:0,agent:'mist',bot:true},{id:'y0',name:'Rakip',team:1,agent:'volt',bot:true},{id:'y1',name:'Rakip2',team:1,agent:'pulse',bot:true}];
             NET.mode='off'; G.myId='h'; launchGame(roster, {teamSize:2, fill:false, diff:'normal', map:mi, tod}); cineStop(false); S.phase='live'; S.phaseT=200; G.paused=true; if (UI.pauseOpen) togglePause(false);
             for (const p of S.players) if (p.ai) { p.ctrl='remote'; p.ai=null; }
-            let spot=null; for (let i=0;i<4000&&!spot;i++){ const x=rand(TILE*3,WW-TILE*3), y=rand(TILE*3,WH-TILE*3); if (circleHits(x,y,PR+4) || CAMMASK[Math.floor(y/TILE)*MW+Math.floor(x/TILE)]) continue; if (FLR && x < FLR.split) continue; let ok=true; for (let k=0;k<8&&ok;k++){ const a=k*Math.PI/4; if (!losClear(x,y,x+Math.cos(a)*560,y+Math.sin(a)*560)) ok=false; } if (ok) spot=[x,y]; }
+            let spot=null; for (let i=0;i<40000&&!spot;i++){ const x=rand(TILE*3,WW-TILE*3), y=rand(TILE*3,WH-TILE*3); if (circleHits(x,y,PR+4) || CAMMASK[Math.floor(y/TILE)*MW+Math.floor(x/TILE)]) continue; if (FLR && x < FLR.split) continue; let ok=true; for (let k=0;k<8&&ok;k++){ const a=k*Math.PI/4; if (!losClear(x,y,x+Math.cos(a)*560,y+Math.sin(a)*560)) ok=false; } if (ok) spot=[x,y]; }
             window.__sp = spot; const me=S.pmap.h; if (spot) setPos(me, spot[0], spot[1]); return [S.cfg.tod, nightOn(), !!spot]; }"""
         g0 = N.evaluate(NGO, [0, 1])
         N.keyboard.down('ShiftLeft'); N.wait_for_timeout(120); wk = N.evaluate("() => [S.pmap.h.input.walk, S.pmap.h.input.crouch]"); N.keyboard.up('ShiftLeft')
@@ -3279,7 +3281,7 @@ try:
         fx = N.evaluate("""() => { const me = S.pmap.h, e = S.pmap.y0, e2 = S.pmap.y1, f = S.pmap.x1, [x, y] = __sp; S.proj.length = 0; S.areas.length = 0;
             for (const p of S.players) { p.alive = true; p.hp = 100; p.armor = 0; p.st = {}; }
             setPos(me, x, y); setPos(e, x + 200, y); setPos(f, x - 150, y);
-            for (let k = 0; k < 24; k++) { const a = Math.PI / 2 + (k % 2 ? 1 : -1) * Math.floor(k / 2) * 0.13, px = x + 260 + Math.cos(a) * 228, py = y + Math.sin(a) * 228; if (!circleHits(px, py, PR) && losClear(x + 260, y, px, py, true, 20, 40)) { setPos(e2, px, py); break; } } // patlamayı açıkça gören, 228 birim uzakta
+            for (let k = 0; k < 49; k++) { const a = Math.PI / 2 + (k % 2 ? 1 : -1) * Math.floor((k + 1) / 2) * 0.13, px = x + 260 + Math.cos(a) * 228, py = y + Math.sin(a) * 228; if (!circleHits(px, py, PR) && losClear(x + 260, y, px, py, true, 20, 40)) { setPos(e2, px, py); break; } } // patlamayı açıkça gören, 228 birim uzakta (tam çember: yalnızca güney yarısında aranınca duvar dibinde bazen yer bulunmuyordu)
             nadeHE(x + 260, y, me, me.team); const he = [Math.round(e.hp), Math.round(e2.hp), Math.round(me.hp) === 100 || me.hp < 100];
             // duvarın arkası: ince duvarın iki yanı
             let thin = null; for (let ty = 2; ty < MH - 2 && !thin; ty++) for (let tx = 2; tx < MW - 3 && !thin; tx++) { const i = ty * MW + tx; if (grid[i] === T_WALL && !solidT(tx - 1, ty) && !solidT(tx + 1, ty) && !solidT(tx - 2, ty) && !solidT(tx + 2, ty) && !CAMMASK[i - 1] && !CAMMASK[i + 1]) thin = [tx, ty]; }
