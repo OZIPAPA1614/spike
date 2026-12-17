@@ -216,8 +216,8 @@ function dwFxEv(ev) {
 /* ---------- GİZLİ KAPI ---------- */
 const SD = { map: 'tapinak', x: 1760, y: 6720, nx: 0, nz: -1, w: 82, h: 92, it: null, kt: 0 }; // duvar yüzündeki ortası + normali
 function sdHere() { return !PKMAP && !DWM && !!MAPS[CUR_MAP] && MAPS[CUR_MAP].id === SD.map; }
-/* bu maçta açılır mı (dereceli, turnuva, eğitim, görev, tekrar: hayır) */
-function sdOk() { return !!S && sdHere() && !RP.on && /^(bomb|w2|kb|gg|sn|td|dm|fr)$/.test(modeOf(S.cfg.mode)) && !S.cfg.rk && !S.cfg.rkm && !S.cfg.tn && S.phase !== 'over'; }
+/* bu maçta açılır mı (dereceli, turnuva, eğitim, görev, tekrar: hayır; poligonda açılır) */
+function sdOk() { return !!S && sdHere() && !RP.on && /^(bomb|w2|kb|gg|sn|td|dm|fr|tr)$/.test(modeOf(S.cfg.mode)) && !S.cfg.rk && !S.cfg.rkm && !S.cfg.tn && S.phase !== 'over'; }
 function dwFound() { return !!gvRec().dw || profHas('t', 'sondudug'); }
 /* etkileşimli eşya olarak kapı: yüksek grafikte gerçek dekor kapısı, düşükte kendi nesnesi */
 function sdItem() {
@@ -227,19 +227,24 @@ function sdItem() {
 function sdFind(me) { if (!sdOk()) return null; const it = sdItem(); if (!it) return null; const dx = it.x - me.x, dy = it.y - me.y, d = Math.hypot(dx, dy); return d < 118 && Math.abs(angDiff(LOOK.yaw, Math.atan2(dy, dx))) < 0.9 ? it : null; }
 function sdUse() { const me = S.pmap[G.myId]; if (!me || !sdOk()) return; if (S.sd && NET.mode === 'off') { sdAsk(true); return; } if (G.mode === 'client') netSend(NET.conn, { t: 'act', a: 'sd' }); else hostSd(me); }
 function hostSd(p) {
-  if (!sdOk() || !p.alive || dist(p.x, p.y, SD.x, SD.y) > 170) return; if (!S.sd) { S.sd = 1; emit({ k: 'sd', id: p.id }); return; } if (S.vote || S.time < (S.sdT || 0)) { if (S.vote) msgTo(p, 'BAŞKA BİR OYLAMA SÜRÜYOR'); return; }
-  S.sdT = S.time + 25; voteStart({ k: 'dw', el: S.players.filter(isHuman).map(q => q.id) }, p);
+  if (!sdOk() || !p.alive || dist(p.x, p.y, SD.x, SD.y) > 170) return; if (!S.sd) { S.sd = 1; emit({ k: 'sd', id: p.id }); return; } qVote(p, 1);
+}
+/* herkes birlikte gidecek mi: hikâye q (1 → HİKÂYE 2, 3, 5) */
+function qVote(p, q) {
+  if (S.vote || S.time < (S.sdT || 0)) { if (S.vote) msgTo(p, 'BAŞKA BİR OYLAMA SÜRÜYOR'); return; }
+  S.sdT = S.time + 25; voteStart({ k: 'dw', q, el: S.players.filter(isHuman).map(q => q.id) }, p);
 }
 /* kapı açıldı (her cihazda) */
 function sdEvent(ev) { const p = S.pmap[ev.id]; S.sd = 1; const R = gvRec(); if (!R.dw) { R.dw = 1; gvRecSave(R); stModeOpts(); } const it = sdItem(); if (it) AU.play('slide', it.x, it.y, 1); stSnd('grind', 0.8); SD.ot = performance.now(); showMsg(L2('KARANLIK BİR MERDİVEN', 'A DARK STAIRCASE'), p ? L2('{0} bir kapı açtı. Arkasında duvar yok.', '{0} opened a door. There is no wall behind it.', [p.name]) : null, '#a08cff', 3); }
 /* tek oyunculu: inmek istiyor musun */
-function sdAsk(on) {
-  const e = $('stAsk'); UI.stOpen = on ? 'dw' : ''; e.classList.toggle('hidden', !on); UI.overlay = on || UI.pauseOpen || UI.buyOpen; G.paused = on || UI.pauseOpen; MOUSE.down = false; if (on) { $('stAskT').textContent = L2('MERDİVENDEN İNECEK MİSİN?', 'WILL YOU GO DOWN THE STAIRS?'); $('stAskD').textContent = L2('Aşağısı zifiri karanlık. İnersen bu maç biter.', 'It is pitch dark down there. If you go down, this match ends.'); $('stYes').textContent = L2('AŞAĞI İN', 'GO DOWN'); $('stNo').textContent = L2('KAPIYI KAPAT', 'CLOSE THE DOOR'); unlockPointer(); if (!IS_TOUCH) setTimeout(() => $('stYes').focus({ preventScroll: true }), 30); } else if (G.running && !IS_TOUCH && !padOn()) lockPointer(true); syncCursor();
+function sdAsk(on, q) { if (on) SD.q = q || 1; const A = Q_ASK[SD.q];
+  const e = $('stAsk'); UI.stOpen = on ? 'dw' : ''; e.classList.toggle('hidden', !on); UI.overlay = on || UI.pauseOpen || UI.buyOpen; G.paused = on || UI.pauseOpen; MOUSE.down = false; if (on) { $('stAskT').textContent = stL(A[0]); $('stAskD').textContent = stL(A[1]); $('stYes').textContent = stL(A[2]); $('stNo').textContent = stL(A[3]); unlockPointer(); if (!IS_TOUCH) setTimeout(() => $('stYes').focus({ preventScroll: true }), 30); } else if (G.running && !IS_TOUCH && !padOn()) lockPointer(true); syncCursor();
 }
-function sdAnswer(yes) { sdAsk(false); if (yes && S && sdOk()) dwGo(); }
+function sdAnswer(yes) { sdAsk(false); if (yes && qStartOk(SD.q)) dwGo(SD.q); }
 /* maç biter, herkes aşağı (host / tek oyunculu) */
-function dwGo() {
-  const mp = NET.mode === 'host', A = {}; for (const p of S.players) if (!p.isBot) A[p.id] = p.agent; ST.agent = A[G.myId] || ST.agent; if (mp) broadcast({ t: 'dwgo' }); stSnd('warp'); rmLoad(true, L2('KAT SIFIR', 'FLOOR ZERO')); uiEndGame(); if (mp) gvLobbyIdle(); uiShow(null); gvStart(1, A);
+function dwGo(q) {
+  q = q || 1;
+  const mp = NET.mode === 'host', A = {}; for (const p of S.players) if (!p.isBot) A[p.id] = p.agent; ST.agent = A[G.myId] || ST.agent; if (mp) broadcast({ t: 'dwgo', q }); stSnd('warp'); rmLoad(true, qTitle(q)); uiEndGame(); if (mp) gvLobbyIdle(); uiShow(null); gvStart(q, A);
 }
 /* istemci: host aşağı iniyor */
-function dwPull() { if (RP.on) rpStop(); stSnd('warp'); if (G.running) uiEndGame(); NET.sel = null; NET.full = {}; NET.npl = {}; uiShow(null); rmLoad(true, L2('KAT SIFIR', 'FLOOR ZERO')); }
+function dwPull(q) { if (RP.on) rpStop(); stSnd('warp'); if (G.running) uiEndGame(); NET.sel = null; NET.full = {}; NET.npl = {}; uiShow(null); rmLoad(true, qTitle(q)); }

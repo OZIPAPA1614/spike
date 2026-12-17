@@ -17,13 +17,13 @@ function camvToggle(on) {
   if (on && !camvCan(me)) return false;
   if (on === CAMV.on) return CAMV.on;
   CAMV.on = on;
-  if (on) { CAMV.sw0 = performance.now() / 1000; CAMV.cut = 0.3; if (CAMV.i >= CAMR.cams.length) CAMV.i = 0; if (typeof inspStop === 'function') inspStop(); }
+  if (on) { CAMV.sw0 = performance.now() / 1000; CAMV.cut = 0.3; if (CAMV.i >= CAMR.cams.length) CAMV.i = 0; if (typeof inspStop === 'function') inspStop(); Q8.seen = 0; Q8.on = false; q8Step(); }
   try { AU.play('click'); } catch (e) { }
   return CAMV.on;
 }
 function camvStep(d) {
   if (!CAMV.on || !CAMR || !CAMR.cams.length) return;
-  const n = CAMR.cams.length; CAMV.i = ((CAMV.i + d) % n + n) % n; CAMV.sw0 = performance.now() / 1000; CAMV.cut = 0.22;
+  const n = CAMR.cams.length + (Q8.on ? 1 : 0); CAMV.i = ((CAMV.i + d) % n + n) % n; q8Step(); CAMV.sw0 = performance.now() / 1000; CAMV.cut = 0.22;
   try { AU.play('click'); } catch (e) { }
 }
 /* her kare (render): çıkma koşulları + dokunmatik joystick ile kamera değiştirme */
@@ -37,6 +37,7 @@ function camvTick(dt, me) {
 }
 /* kamera "oyuncusu": render3D bunun gözünden çizer (fc: silah görünümü yok) */
 function camvViewer(me) {
+  if (q8Is() && me) return q8View(me, CAMV.obj); if (CAMV.i >= CAMR.cams.length) CAMV.i = 0; // 8. kamera (07z)
   const c = CAMR.cams[CAMV.i], o = CAMV.obj, t = performance.now() / 1000 - CAMV.sw0;
   o.x = c.x + Math.cos(c.yaw) * 26; o.y = c.y + Math.sin(c.yaw) * 26; o.jz = c.h - EYE; // merceğin önünden
   o.ang = c.yaw + Math.sin(t * 0.38) * 0.3; o.pitch = c.pitch; o.team = me ? me.team : 0; o.st = {};
@@ -46,6 +47,7 @@ function camvViewer(me) {
 function camvKey(e, act) {
   const me = S && S.pmap[G.myId];
   if (CAMV.on) {
+    if (act === 'use' && q8Use()) return true;
     if (e.code === 'Escape' || act === 'use') { camvToggle(false); return true; }
     if (act === 'left' || act === 'q' || e.code === 'ArrowLeft') { camvStep(-1); return true; }
     if (act === 'right' || act === 'e' || e.code === 'ArrowRight' || act === 'jump') { camvStep(1); return true; }
@@ -58,12 +60,12 @@ function camvKey(e, act) {
 
 /* ---------- KAMERA EKRANI (HUD) ---------- */
 function drawCamHUD(dt, me) {
-  const c = CAMR.cams[CAMV.i], n = CAMR.cams.length, t = performance.now() / 1000;
+  const e8 = q8Is(), c = CAMR.cams[e8 ? 0 : CAMV.i], n = CAMR.cams.length, t = performance.now() / 1000;
   ctx.save();
   ctx.fillStyle = 'rgba(20,60,45,0.16)'; ctx.fillRect(0, 0, W, H);                 // yeşilimsi güvenlik kamerası tonu
   ctx.fillStyle = 'rgba(0,0,0,0.13)'; for (let y = (t * 40 | 0) % 3; y < H; y += 3) ctx.fillRect(0, y, W, 1); // tarama çizgileri
   vignette('0,0,0', 0.7, 0.3);
-  const dead = camBroken(CAMV.i); UIS.camDead = dead; // vurulmuş kamera (01e): maç sonuna kadar görüntü yok
+  const dead = !e8 && camBroken(CAMV.i); UIS.camDead = dead; if (e8) q8Hud(); // vurulmuş kamera (01e): maç sonuna kadar görüntü yok
   if (dead) {
     ctx.fillStyle = '#07090b'; ctx.fillRect(0, 0, W, H);
     for (let i = 0; i < 420; i++) { const g = 40 + Math.random() * 120 | 0; ctx.fillStyle = 'rgba(' + g + ',' + g + ',' + g + ',0.5)'; ctx.fillRect(Math.random() * W, Math.random() * H, 2 + Math.random() * 18, 1 + Math.random() * 2); }
@@ -81,7 +83,7 @@ function drawCamHUD(dt, me) {
   for (const [x, y, sx, sy] of [[m, m, 1, 1], [W - m, m, -1, 1], [m, H - m, 1, -1], [W - m, H - m, -1, -1]]) { ctx.beginPath(); ctx.moveTo(x, y + sy * L); ctx.lineTo(x, y); ctx.lineTo(x + sx * L, y); ctx.stroke(); }
   if (!dead && t % 1 < 0.6) { ctx.fillStyle = '#ff3346'; ctx.beginPath(); ctx.arc(46, 48, 7, 0, TAU); ctx.fill(); }
   txt(dead ? 'OFFLINE' : 'REC', dead ? 40 : 60, 48, 16, '#ff6170', 'left');
-  txt(tl('KAMERA') + ' ' + (CAMV.i + 1) + '/' + n + '  ·  ' + tl(c.name), 40, 78, 17, '#eafff5', 'left');
+  txt(tl('KAMERA') + ' ' + (CAMV.i + 1) + '/' + n + '  ·  ' + (e8 ? '???' : tl(c.name)), 40, 78, 17, '#eafff5', 'left');
   // sağ üst: raunt süresi + skor + saat
   const sc = S.score || [0, 0], myT = me ? me.team : 0;
   txt((S.phase === 'planted' ? '💣 ' : '') + fmtTime(S.phase === 'planted' ? S.bomb.t : S.phaseT), W - 44, 48, 18, S.phase === 'planted' ? '#ff6170' : '#eafff5', 'right');
@@ -90,6 +92,7 @@ function drawCamHUD(dt, me) {
   // kamera listesi (sol alt)
   const tch = IS_TOUCH && !padOn(), lh = tch ? 15 : 18, y0 = tch ? 104 : H - 64 - n * lh; // dokunmatik: liste üstte (joystick / butonlar altta)
   for (let k = 0; k < n; k++) { const br = camBroken(k); txt((k === CAMV.i ? '▶ ' : '   ') + (k + 1) + '  ' + tl(CAMR.cams[k].name) + (br ? '  ✕ ' + tl('SİNYAL YOK') : ''), 40, y0 + k * lh, 12, br ? (k === CAMV.i ? '#ff8a94' : 'rgba(255,120,130,0.55)') : k === CAMV.i ? '#eafff5' : 'rgba(220,240,230,0.55)', 'left', k === CAMV.i ? 'bold' : 'normal'); }
+  if (Q8.on) txt((e8 ? '▶ ' : '   ') + (n + 1) + '  ???', 40, y0 + n * lh, 12, e8 ? '#ff6a6a' : 'rgba(255,120,120,0.75)', 'left');
   // ipucu (alt orta)
   const U = typeof kbLabel === 'function' ? kbLabel('use') : 'F', Lk = typeof kbLabel === 'function' ? kbLabel('left') : 'A', Rk = typeof kbLabel === 'function' ? kbLabel('right') : 'D';
   const hint = padOn() ? '[L1] [R1]  ' + tl('KAMERA DEĞİŞTİR') + '  ·  [○]  ' + tl('ÇIK')

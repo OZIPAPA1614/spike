@@ -139,6 +139,7 @@ function uiShow(id) {
   rmScreen(id); // 3B lobi odası: lobi / tek oyunculu ekranı odada açılır (08w)
   if (id === 'scr-menu' && typeof progMenu === 'function') progMenu(); // seviye düğmesi + koleksiyon başarımları (08m)
   if (id === 'scr-menu' && typeof rjMenu === 'function') rjMenu(); // MAÇA GERİ DÖN bandı (08o)
+  if (id === 'scr-menu' && typeof endMenu === 'function') endMenu(); // SONLAR düğmesi (08zd)
   if (id === 'scr-menu' && typeof tuMenu === 'function') tuMenu(); // ilk kez giren: eğitim önerisi (08s)
 }
 function uiToast(msg, bad) {
@@ -265,6 +266,7 @@ function uiInit() {
   rulesInit(); // maç kuralları: oylama kutusu, menü düğmeleri (08h)
   kcInit(); // KILLCAM ayarı (07k)
   rmInit(); // 3B lobi odası + arcade (08w, 08x)
+  endsInit(); // SONLAR ekranı (08zd)
   stInit(); // gizemli kapı, görev pencereleri (08za)
   tnUiInit(); tkUiInit(); // turnuva ağaç ekranı (08u) · takas penceresi (08v)
   specInit(); // izleyici: katılma düğmesi, lobi, maç sonu LOBİYE DÖN (08j)
@@ -957,7 +959,7 @@ function setupTouch() {
       case 'chat': chatOpen(); break;
       case 'emote': toggleEmote(); break;
       case 'cam': camCycle(); break;
-      case 'use': if (CAMV.on || camvCan(me)) { camvToggle(); break; } itUse(); TOUCH.use = true; break; // kamera odası (07m)
+      case 'use': if (q8Use()) break; if (CAMV.on || camvCan(me)) { camvToggle(); break; } itUse(); TOUCH.use = true; break; // kamera odası (07m)
       case 'scope': TOUCH.alt = !TOUCH.alt; el.classList.toggle('lit', TOUCH.alt); break;
       case 'walk': TOUCH.walk = !TOUCH.walk; el.classList.toggle('lit', TOUCH.walk); break;
       case 'crouch': TOUCH.crouch = !TOUCH.crouch; el.classList.toggle('lit', TOUCH.crouch); break;

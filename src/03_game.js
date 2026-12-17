@@ -442,6 +442,7 @@ function traceBullet0(ox, oy, a, range, team, att, wid, w, rw, pitch, eyeH, ff) 
     const t = rayCircle(ox, oy, ux, uy, ar.x, ar.y, ar.r);
     if (t !== null && t > 0 && t < end) { end = t; blockedBySphere = true; floorHit = false; }
   }
+  if (S.gv && S.gv.q && S.gv.q.mt) { const m = qMetShot(ox, oy, ux, uy, tp, eh, solid ? end : 7000, w ? w.dmg * (w.pel ? 1 : 1) : 8, att); if (m) return m; } // gökteki meteorlar (03t)
   camShot(ox, oy, ux, uy, tp, eh, Math.min(end, cpt)); // güvenlik kamerası vurulursa maç boyunca SİNYAL YOK (01e)
   const h1 = bulletHits(ox, oy, ux, uy, 0, Math.min(end, cpt), team, att, wid, w, rw, tp, eh, ff, 1);
   if (h1 && h1.hit) return h1;
@@ -499,7 +500,7 @@ function bulletHits(ox, oy, ux, uy, d0, d1, team, att, wid, w, rw, tp, eh, ff, k
     const d = rayCircle(ox, oy, ux, uy, n.x, n.y, PR + 6);
     if (d !== null && d >= d0 && d < d1) cands.push({ d, npc: n });
   }
-  if (S.gv && S.gv.boss && att && !att.isBot) { const d = rayCircle(ox, oy, ux, uy, S.gv.boss.x, S.gv.boss.y, BS_R); if (d !== null && d >= d0 && d < d1) cands.push({ d, boss: 1 }); } // CERRAH (03q)
+  if (S.gv && S.gv.boss && att && att.team === 0) { const d = rayCircle(ox, oy, ux, uy, S.gv.boss.x, S.gv.boss.y, BS_R); if (d !== null && d >= d0 && d < d1) cands.push({ d, boss: 1 }); } // CERRAH (03q)
   if (S.gv && S.gv.s2 && S.gv.E && att && !att.isBot) { // HİKÂYE 2: Sessizler + Hakem'in düdüğü (03r)
     for (const e of S.gv.E) { if (e.st === 'd' || e.st === 'k') continue; const d = rayCircle(ox, oy, ux, uy, e.x, e.y, PR + 3); if (d !== null && d >= d0 && d < d1) cands.push({ d, sil: e }); }
     const d = dwHakAim(ox, oy, ux, uy, tp, eh); if (d !== null && d >= d0 && d < d1) cands.push({ d, hak: 1 });

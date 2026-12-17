@@ -190,6 +190,7 @@ function padGame(dt) {
   if (!me && specOn()) { padSpec(dt); return; } // izleyici: oyuncu değiştir, serbest kamera (08j)
   if (CAMV.on) { // kamera ekranı (07m): L1 / R1 / sol çubuk değiştirir, ○ / ↓ çıkar
     padHold(false);
+    if (padDn(13) && q8Use()) return; // sekizinci kamera (07z)
     if (padDn(1) || padDn(13)) camvToggle(false);
     else if (padDn(5) || padDn(7) || padDn(0) || padDn(15)) camvStep(1);
     else if (padDn(4) || padDn(14)) camvStep(-1);

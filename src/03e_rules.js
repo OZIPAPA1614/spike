@@ -91,7 +91,7 @@ function voteStart(v, p) {
   v.by = p.id; v.y = [p.id]; v.n = []; v.end = S.time + VOTE_TIME; // başlatan EVET sayılır
   S.vote = v;
   const t = v.tgt ? S.pmap[v.tgt] : null;
-  emit({ k: 'vote', s: 'start', v: v.k, tm: v.team, by: p.name, tg: t ? t.name : '' });
+  emit({ k: 'vote', s: 'start', v: v.k, q: v.q, tm: v.team, by: p.name, tg: t ? t.name : '' });
   voteCheck();
 }
 function hostVote(p, yes) {
@@ -128,9 +128,9 @@ function voteEnd(pass, why) {
   const v = S.vote; if (!v) return;
   S.vote = null;
   const t = v.tgt ? S.pmap[v.tgt] : null;
-  if (why !== 'x') emit({ k: 'vote', s: pass ? 'pass' : why === 't' ? 'time' : 'fail', v: v.k, tm: v.team, tg: t ? t.name : '', y: v.y.length, n: v.el.length });
+  if (why !== 'x') emit({ k: 'vote', s: pass ? 'pass' : why === 't' ? 'time' : 'fail', v: v.k, q: v.q, tm: v.team, tg: t ? t.name : '', y: v.y.length, n: v.el.length });
   if (!pass) return;
-  if (v.k === 'dw') { setTimeout(() => { if (S && G.running && G.mode === 'host' && sdOk()) dwGo(); }, 900); return; } // gizli merdiven (03r)
+  if (v.k === 'dw') { setTimeout(() => { if (S && G.running && G.mode === 'host' && qStartOk(v.q)) dwGo(v.q); }, 900); return; } // gizli merdiven (03r)
   if (v.k === 'sur') surrenderMatch(v.team);
   else kickByVote(v.tgt);
 }
@@ -153,12 +153,12 @@ function kickByVote(id) {
 function rulesSnap() {
   const v = S.vote;
   return { ot: S.ot | 0, gd: S.gold ? 1 : 0, tm: S.tmo, tq: S.tmoQ, to: S.tmoOn || 0, sl: S.surLast, su: S.surr,
-    vo: v ? { k: v.k, tm: v.team, tg: v.tgt || '', by: v.by, el: v.el, y: v.y, n: v.n, e: r2(v.end) } : 0 };
+    vo: v ? { k: v.k, tm: v.team, tg: v.tgt || '', by: v.by, el: v.el, y: v.y, n: v.n, e: r2(v.end), q: v.q | 0 } : 0 };
 }
 function rulesApply(m) {
   if (!m || !S) return;
   S.ot = m.ot | 0; S.gold = !!m.gd; S.tmo = m.tm || [0, 0]; S.tmoQ = m.tq || [0, 0]; S.tmoOn = m.to || null;
   S.surLast = m.sl || [-99, -99]; S.surr = m.su === undefined || m.su === null ? -1 : m.su;
   const v = m.vo;
-  S.vote = v ? { k: v.k, team: v.tm, tgt: v.tg, by: v.by, el: v.el || [], y: v.y || [], n: v.n || [], end: +v.e || 0 } : null;
+  S.vote = v ? { k: v.k, team: v.tm, tgt: v.tg, by: v.by, el: v.el || [], y: v.y || [], n: v.n || [], end: +v.e || 0, q: v.q | 0 } : null;
 }

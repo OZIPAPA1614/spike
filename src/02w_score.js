@@ -123,6 +123,14 @@ const SCORE = {
     [62, 66, 69, 74, 78, 81, 86, 90].forEach((m, i) => this.bell(b, E + 0.12 + i * 0.16, m, 0.045, 5)); this.roll(b, E + 2.6, 38, 2.6, 0.03, 0.34); this.swell(b, E + 3, 2.2, 0.14); this.taiko(b, E + 5.3, 1); this.timp(b, E + 5.3, 26, 0.6, 3.4); this.cym(b, E + 5.3, 0.17, 5); [74, 81, 86, 93].forEach((m, i) => this.bell(b, E + 5.4 + i * 0.3, m, 0.03, 5));
   },
 
+  /* dans: SON ŞARKI'nın sonu — dört notalık ezgi (03t Q_NOTE: re, fa♯, la, re) nakaratta */
+  sDance(b, s, t) {
+    const sd = 60 / this.bpm / 4, bar = Math.floor(s / 16), st = s % 16, [root, ch] = [[38, [62, 66, 69]], [33, [61, 64, 69]], [35, [62, 66, 71]], [31, [59, 62, 67]]][bar % 4], full = bar > 1;
+    if (st % 4 === 0 && (bar || st > 3)) { this.taiko(b, t, 0.75); this.noise(b, t, 0.02, 'highpass', 3000, 0, 0.1, 0.7); } if (full && st % 8 === 4) this.sn(b, t, 0.3); if (st % 4 === 2) this.noise(b, t, 0.06, 'highpass', 7200, 0, 0.09, 0.7, 0.02); if (full && st % 2) this.noise(b, t, 0.03, 'highpass', 8200, 0, 0.035, 0.7, 0.01);
+    if (st % 4 === 2) this.bass(b, t, root, sd * 2, 0.3); if (st === 0) { this.str(b, t, ch, sd * 16, 0.022, 0.1, 1900 + 300 * Math.min(4, bar), 0.4); if (bar > 3) this.choir(b, t, ch, sd * 15, 0.04, 0.3, 0.4); }
+    if ([0, 3, 6, 10, 12].includes(st)) ch.forEach(m => this.pno(b, t, m + 12, 0.05, 0.5)); const ml = [[74, 0, 3], [78, 3, 3], [81, 6, 4], [86, 10, 5]]; if (full) for (const [m, p, l] of ml) if (p === st) { this.bell(b, t, m + (bar % 4 === 3 ? -2 : 0), 0.06, 1.2); this.flute(b, t, m + (bar % 4 === 3 ? -2 : 0), l * sd, 0.07); if (bar > 5) this.brass(b, t, m - 12, l * sd, 0.05, 1.1); } if (bar % 4 === 3 && st === 8) this.swell(b, t, sd * 8, 0.07);
+  },
+
   /* ---------- HİKÂYE 2 ---------- */
   /* karanlık merdiven, depo, maketler: uğultu, uzak piyano, metal sesleri */
   sDeep(b, s, t) {
@@ -139,17 +147,20 @@ const SCORE = {
   },
   /* ---------- yürütme ---------- */
   SONG: { boss: { f: 'sBoss', bpm: 146, v: 1 }, bosse: { one: 'sBossEnd', v: 1, cut: 0.12 }, calm: { f: 'sCalm', bpm: 60, v: 0.9 }, home: { f: 'sHome', bpm: 72, v: 1.05 }, fin: { one: 'sFin', v: 1.1, cut: 0.9 },
-    deep: { f: 'sDeep', bpm: 60, v: 1 }, clock: { f: 'sClock', bpm: 120, v: 1 }, calm2: { f: 'sCalm', bpm: 56, v: 0.9, tp: -2 }, home2: { f: 'sHome', bpm: 80, v: 1.05, tp: 3 }, fin2: { one: 'sFin', v: 1.1, cut: 0.9, tp: 3 } },
+    deep: { f: 'sDeep', bpm: 60, v: 1 }, clock: { f: 'sClock', bpm: 120, v: 1 }, calm2: { f: 'sCalm', bpm: 56, v: 0.9, tp: -2 }, home2: { f: 'sHome', bpm: 80, v: 1.05, tp: 3 }, fin2: { one: 'sFin', v: 1.1, cut: 0.9, tp: 3 },
+    home3: { f: 'sHome', bpm: 88, v: 1.1, tp: 5 }, fin3: { one: 'sFin', v: 1.2, cut: 0.9, tp: 5 }, dance: { f: 'sDance', bpm: 118, v: 1.15 } },
   /* şu an hangi parça */
   want() {
     if (!AU.ctx || !AU.enabled || G.bye || MUS.vol <= 0.001 || (typeof YTM !== 'undefined' && YTM.mu)) return '';
-    if (FN.on) return (FN.i < 3 ? 'home' : 'fin') + (FN.r && FN.r.s2 ? '2' : '');
+    if (FN.on && FN.ep) return FN.ep.s === 2 || FN.ep.s === 3 ? 'calm' : ''; // 10 YIL SONRA (08ze): müzik bir anda kesilir
+    if (FN.on) { const e = (FN.r && FN.r.e) || 1; return e === 5 && FN.i < 3 ? 'dance' : (FN.i < 3 ? 'home' : 'fin') + (e === 2 || e === 4 ? '2' : e > 4 ? '3' : ''); }
     if (!G.running || RP.on || !gvOn()) return ''; const V = S.gv; if (V.s2) return V.st > 3 ? 'calm2' : V.st === 3 && V.fg ? 'clock' : 'deep';
+    if (V.gf && V.st < 4) return V.q && V.q.ml ? '' : 'clock'; if (V.sk) return V.sk === 3 ? (V.st > 1 ? 'calm' : 'deep') : V.sk === 4 ? (V.st === 1 ? 'clock' : 'calm2') : V.st > 2 ? 'calm2' : '';
     if (V.st === 4 && V.boss) return V.boss.st === 'die' ? 'bosse' : 'boss'; return V.st > 4 ? V.st === 5 && this.cur === 'bosse' && AU.ctx.currentTime < this.t0 + 9 ? 'bosse' : 'calm' : '';
   },
   play(name) {
     const c = AU.ctx, now = c.currentTime, Q = this.SONG[name], o = this.bus; if (!this.n) this.n = this.build(c, AU.master);
-    if (o) { const f = Q && Q.cut || 0.8; for (const g of [o.g, o.rg]) { g.gain.cancelScheduledValues(now); g.gain.setValueAtTime(g.gain.value, now); g.gain.linearRampToValueAtTime(0, now + f); } setTimeout(() => { try { o.g.disconnect(); o.rg.disconnect(); o.d.disconnect(); } catch (e) { } }, f * 1000 + 400); }
+    if (o) { const f = FN.ep && !Q ? 0.02 : Q && Q.cut || 0.8; for (const g of [o.g, o.rg]) { g.gain.cancelScheduledValues(now); g.gain.setValueAtTime(g.gain.value, now); g.gain.linearRampToValueAtTime(0, now + f); } setTimeout(() => { try { o.g.disconnect(); o.rg.disconnect(); o.d.disconnect(); } catch (e) { } }, f * 1000 + 400); }
     this.cur = name; this.bus = null; if (!Q) return; const b = this.bus = this.mkBus(this.n, now, Q.v); this.step = 0; this.nextT = this.t0 = now + 0.06; this.bpm = Q.bpm || 100; this.tp = Q.tp || 0; this.br = 0; this.land = 0; if (Q.one) this[Q.one](b, this.t0);
   },
   /* patron yere indi / evre değişti: sıradaki ölçüye atla, çarpışma */
@@ -159,7 +170,7 @@ const SCORE = {
     const w = this.want(); if (w !== this.cur) { if (!w && !this.bus) { this.cur = ''; return; } this.play(w); } if (!this.n) return;
     const c = AU.ctx, now = c.currentTime; this.n.out.gain.setTargetAtTime(MUS.vol * 1.15 * (G.paused && G.running ? 0.45 : 1), now, 0.12); if (!this.cur) return; const Q = this.SONG[this.cur]; if (!Q.f) return;
     if (this.cur === 'boss') { const B = S.gv.boss; if (B.st !== 'in' && !this.land) { this.land = 1; this.jump(3); } const br = B.st === 'stun' ? 1 : 0; if (this.br && !br) this.jump(3 + (B.ph > 2 ? 0 : 8)); else if (br && !this.br) this.jump(Math.max(3, Math.floor(this.step / 16))); this.br = br; this.lv = B.ph; this.bpm = B.ph > 2 ? 156 : Q.bpm; }
-    else if (this.cur === 'home' || this.cur === 'home2') this.lv = FN.i; else if (this.cur === 'deep') this.lv = S.gv.st; else if (this.cur === 'clock') { this.lv = S.gv.cp; this.bpm = 120 + S.gv.cp * 8 + (S.gv.tm < 15 ? 12 : 0); }
+    else if (this.cur === 'home' || this.cur === 'home2' || this.cur === 'home3') this.lv = FN.i; else if (this.cur === 'deep') this.lv = S.gv.st; else if (this.cur === 'clock' && S.gv.sk) { this.lv = Math.min(2, S.gv.q ? S.gv.q.w >> 1 : 0); this.bpm = 112 + 5 * (S.gv.q ? Math.min(5, S.gv.q.w) : 0); } else if (this.cur === 'deep' && S.gv.sk) this.lv = 1; else if (this.cur === 'clock' && S.gv.gf) { this.lv = S.gv.st ? 2 : Math.min(1, S.gv.got.reduce((a, b) => a + b, 0)); this.bpm = 112 + this.lv * 8; } else if (this.cur === 'clock') { this.lv = S.gv.cp; this.bpm = 120 + S.gv.cp * 8 + (S.gv.tm < 15 ? 12 : 0); }
     if (this.nextT < now - 0.3) this.nextT = now + 0.03; // sekme arka plandaydıysa
     while (this.nextT < now + 0.2) { this[Q.f](this.bus, this.step, this.nextT); this.step++; this.nextT += 60 / this.bpm / 4; }
   }

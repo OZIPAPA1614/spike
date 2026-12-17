@@ -37,9 +37,9 @@ function fn2Party(t, b, L) {
 /* 08zb fnFrame: kamera + gerçek harita */
 function fn2Frame(t, dt, asp) {
   UIS.menuT += dt; const b = FN.c || { x: 0, y: 0, r: 200 }, look = (x, h, y, lx, lh, ly) => { FN.cam = [x, h, y, Math.atan2(ly - y, lx - x), Math.atan2(lh - h, Math.hypot(lx - x, ly - y))]; }; FX.length = 0; void asp;
-  if (FN.i === 0) { const C = DW_C, k = easeIO(clamp(t / 8, 0, 1)); look(C.x + 60 - k * 260, 70 + k * 190, C.y + 200 - k * 130, C.x + 420 + k * 400, 46 + k * 150, C.y); if (FN.hk) FN.hk.h = -6 + 6 * k; }
+  if (FN.camf) FN.camf(t, look); else if (FN.i === 0) { const C = DW_C, k = easeIO(clamp(t / 8, 0, 1)); look(C.x + 60 - k * 260, 70 + k * 190, C.y + 200 - k * 130, C.x + 420 + k * 400, 46 + k * 150, C.y); if (FN.hk) FN.hk.h = -6 + 6 * k; }
   else if (FN.i === 1) { const k = easeIO(clamp(t / 9, 0, 1)), a = 1.1 + t * 0.07, d = lerp(Math.min(b.r, 330), 190, k); look(b.x + Math.cos(a) * d, lerp(150, 92, k), b.y + Math.sin(a) * d, b.x, 46, b.y); }
   else { const u = FN.i === 3 ? FN.t : 0, a = 2.2 + (FN.i === 3 ? FN.t + 10 : t) * 0.06, d = Math.min(b.r, 290) + u * 9; look(b.x + Math.cos(a) * d, 120 + Math.min(u, 14) * 34, b.y + Math.sin(a) * d, b.x - Math.cos(a) * Math.min(u, 12) * 60, 60 + Math.min(u, 12) * 66, b.y - Math.sin(a) * Math.min(u, 12) * 60); }
   render3D(dt, null, null);
 }
-function fn2Stop() { FN.cam = null; FN.draw = null; FN.nt = 0; FN.c = null; FN.hk = null; FN.p2 = null; FN.nt0 = -1; if (_dwTh) { _dwTh.amb = 0.34; _dwTh.dif = 0.16; } if (DWM && !G.running) loadMap(0); }
+function fn2Stop() { FN.cam = null; FN.camf = null; FN.draw = null; FN.nt = 0; FN.c = null; FN.hk = null; FN.p2 = null; FN.nt0 = -1; if (_dwTh) { _dwTh.amb = 0.34; _dwTh.dif = 0.16; } if (DWM && !G.running) loadMap(0); }
