@@ -46,7 +46,7 @@ function bsId(k) { return S.gv.gf && GF_SAY['b' + k] ? 'G.b' + k : 'B.' + k; }
 function bsDmg(p, n) { damage(p, n * (BS_DMG[S.cfg.diff] || 1), null, 'hekim', false, false); }
 /* mermi: ışın (ox, oy, u) ile gövde / çekirdek; true = isabet */
 function bsHit(ox, oy, ux, uy, tp, eh, dmg, w, att) {
-  if (att && att.isBot) dmg *= 0.35; // BÜYÜK FİNAL: dost kopyalar
+  if (att && att.isBot) dmg *= 0.16; // BÜYÜK FİNAL: dost kopyalar
   const B = S.gv.boss, al = (B.x - ox) * ux + (B.y - oy) * uy, hz = (tp === null ? 100 : eh + tp * al) - B.h; if (hz < 4 || hz > BS_TOP) return false; if (B.st === 'in' || B.st === 'die') return true;
   const perp = Math.abs((B.x - ox) * uy - (B.y - oy) * ux), fr = Math.abs(angDiff(B.a, Math.atan2(oy - B.y, ox - B.x))) < 1.25, core = B.op > 0 && fr && perp < 24 && hz > 112 && hz < 168; if (hz > 185 && perp > 24) return false;
   bsHurt(dmg * (core ? 2 : B.op > 0 ? 1 : 0.55), core, att); return true;

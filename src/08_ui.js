@@ -959,7 +959,7 @@ function setupTouch() {
       case 'chat': chatOpen(); break;
       case 'emote': toggleEmote(); break;
       case 'cam': camCycle(); break;
-      case 'use': if (CAMV.on || camvCan(me)) { camvToggle(); break; } itUse(); TOUCH.use = true; break; // kamera odası (07m)
+      case 'use': if (q8Use()) break; if (CAMV.on || camvCan(me)) { camvToggle(); break; } itUse(); TOUCH.use = true; break; // kamera odası (07m)
       case 'scope': TOUCH.alt = !TOUCH.alt; el.classList.toggle('lit', TOUCH.alt); break;
       case 'walk': TOUCH.walk = !TOUCH.walk; el.classList.toggle('lit', TOUCH.walk); break;
       case 'crouch': TOUCH.crouch = !TOUCH.crouch; el.classList.toggle('lit', TOUCH.crouch); break;

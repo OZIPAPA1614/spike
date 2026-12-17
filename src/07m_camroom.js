@@ -47,7 +47,7 @@ function camvViewer(me) {
 function camvKey(e, act) {
   const me = S && S.pmap[G.myId];
   if (CAMV.on) {
-    if (act === 'use' && q8Is()) { camvToggle(false); qFound(3); qWant(3); return true; }
+    if (act === 'use' && q8Use()) return true;
     if (e.code === 'Escape' || act === 'use') { camvToggle(false); return true; }
     if (act === 'left' || act === 'q' || e.code === 'ArrowLeft') { camvStep(-1); return true; }
     if (act === 'right' || act === 'e' || e.code === 'ArrowRight' || act === 'jump') { camvStep(1); return true; }
@@ -83,7 +83,7 @@ function drawCamHUD(dt, me) {
   for (const [x, y, sx, sy] of [[m, m, 1, 1], [W - m, m, -1, 1], [m, H - m, 1, -1], [W - m, H - m, -1, -1]]) { ctx.beginPath(); ctx.moveTo(x, y + sy * L); ctx.lineTo(x, y); ctx.lineTo(x + sx * L, y); ctx.stroke(); }
   if (!dead && t % 1 < 0.6) { ctx.fillStyle = '#ff3346'; ctx.beginPath(); ctx.arc(46, 48, 7, 0, TAU); ctx.fill(); }
   txt(dead ? 'OFFLINE' : 'REC', dead ? 40 : 60, 48, 16, '#ff6170', 'left');
-  txt(tl('KAMERA') + ' ' + (CAMV.i + 1) + '/' + n + '  ·  ' + tl(c.name), 40, 78, 17, '#eafff5', 'left');
+  txt(tl('KAMERA') + ' ' + (CAMV.i + 1) + '/' + n + '  ·  ' + (e8 ? '???' : tl(c.name)), 40, 78, 17, '#eafff5', 'left');
   // sağ üst: raunt süresi + skor + saat
   const sc = S.score || [0, 0], myT = me ? me.team : 0;
   txt((S.phase === 'planted' ? '💣 ' : '') + fmtTime(S.phase === 'planted' ? S.bomb.t : S.phaseT), W - 44, 48, 18, S.phase === 'planted' ? '#ff6170' : '#eafff5', 'right');

@@ -216,8 +216,8 @@ function dwFxEv(ev) {
 /* ---------- GİZLİ KAPI ---------- */
 const SD = { map: 'tapinak', x: 1760, y: 6720, nx: 0, nz: -1, w: 82, h: 92, it: null, kt: 0 }; // duvar yüzündeki ortası + normali
 function sdHere() { return !PKMAP && !DWM && !!MAPS[CUR_MAP] && MAPS[CUR_MAP].id === SD.map; }
-/* bu maçta açılır mı (dereceli, turnuva, eğitim, görev, tekrar: hayır) */
-function sdOk() { return !!S && sdHere() && !RP.on && /^(bomb|w2|kb|gg|sn|td|dm|fr)$/.test(modeOf(S.cfg.mode)) && !S.cfg.rk && !S.cfg.rkm && !S.cfg.tn && S.phase !== 'over'; }
+/* bu maçta açılır mı (dereceli, turnuva, eğitim, görev, tekrar: hayır; poligonda açılır) */
+function sdOk() { return !!S && sdHere() && !RP.on && /^(bomb|w2|kb|gg|sn|td|dm|fr|tr)$/.test(modeOf(S.cfg.mode)) && !S.cfg.rk && !S.cfg.rkm && !S.cfg.tn && S.phase !== 'over'; }
 function dwFound() { return !!gvRec().dw || profHas('t', 'sondudug'); }
 /* etkileşimli eşya olarak kapı: yüksek grafikte gerçek dekor kapısı, düşükte kendi nesnesi */
 function sdItem() {

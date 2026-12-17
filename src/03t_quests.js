@@ -48,7 +48,7 @@ function qTitle(q) { return q === 1 ? L2('KAT SIFIR', 'FLOOR ZERO') : stL(ENDS[q
 function qSeen(k) { const R = gvRec(); return !!(R.f && R.f[k]) || endHas(k, R); }
 function qFound(k) { const R = gvRec(); if (R.f && R.f[k]) return; R.f = R.f || {}; R.f[k] = 1; gvRecSave(R); stModeOpts(); }
 /* bu maçtan hikâyeye geçilebilir mi (dereceli, turnuva, eğitim, görev, tekrar: hayır) */
-function qMatchOk() { return !!S && !RP.on && !PKMAP && !DWM && /^(bomb|w2|kb|gg|sn|td|dm|fr)$/.test(modeOf(S.cfg.mode)) && !S.cfg.rk && !S.cfg.rkm && !S.cfg.tn && S.phase !== 'over'; }
+function qMatchOk() { return !!S && !RP.on && !PKMAP && !DWM && /^(bomb|w2|kb|gg|sn|td|dm|fr|tr)$/.test(modeOf(S.cfg.mode)) && !S.cfg.rk && !S.cfg.rkm && !S.cfg.tn && S.phase !== 'over'; }
 function qStartOk(q) { return (q | 0) > 2 ? qMatchOk() : !!S && sdOk(); }
 /* oyuncu başlatmak istiyor: tek oyunculuda sorulur, çok oyunculuda oylanır */
 function qWant(k) { const me = S && S.pmap[G.myId]; if (!me || !qMatchOk()) return; if (NET.mode === 'off') sdAsk(true, k); else if (G.mode === 'client') netSend(NET.conn, { t: 'act', a: 'sd', q: k }); else qHostAsk(me, k); }
@@ -130,7 +130,7 @@ function qMetWave(w) {
 /* true: dalga bitti */
 function qMetTick(dt, H) {
   const V = S.gv, q = V.q, X = V.X, w = Math.min(q.w, 3), D = S.cfg.diff, kd = D === 'kolay' ? 1.2 : D === 'zor' ? 0.86 : 1, P = V.P; if (q.rs > 0) { q.rs = Math.max(0, r2(q.rs - dt)); return false; }
-  if (q.lf > 0 && (X.sp -= dt) <= 0) { if (q.w !== 4) q.lf--; X.sp = (q.w === 4 ? 2.3 : Q_WI[w]) * kd * rand(0.75, 1.2) / (1 + 0.25 * (H.length - 1)); const al = P.dm.filter((d, i) => q.dh[i] > 0), t = Math.random() < 0.82 && al.length ? pick(al) : { x: P.c.x + rand(-260, 260), y: P.c.y + rand(-260, 260) }, big = Math.random() < 0.12 + 0.05 * w; qMetAdd(t.x, t.y, Q_WT[w] * kd * rand(0.9, 1.1) * (big ? 1.3 : 1), big ? 78 : rand(38, 50), (big ? 190 : 62) * (D === 'zor' ? 1.25 : 1)); }
+  if (q.lf > 0 && (X.sp = (X.sp || 0) - dt) <= 0) { if (q.w !== 4) q.lf--; X.sp = (q.w === 4 ? 2.3 : Q_WI[w]) * kd * rand(0.75, 1.2) / (1 + 0.25 * (H.length - 1)); const al = P.dm.filter((d, i) => q.dh[i] > 0), t = Math.random() < 0.82 && al.length ? pick(al) : { x: P.c.x + rand(-260, 260), y: P.c.y + rand(-260, 260) }, big = Math.random() < 0.12 + 0.05 * w; qMetAdd(t.x, t.y, Q_WT[w] * kd * rand(0.9, 1.1) * (big ? 1.3 : 1), big ? 78 : rand(38, 50), (big ? 190 : 62) * (D === 'zor' ? 1.25 : 1)); }
   for (const m of q.mt) {
     m[1] += m[4] * dt; m[2] += m[5] * dt; m[3] += m[6] * dt; if (m[3] > m[7] * 0.4) continue; m[8] = -1; const x = m[9], y = m[10], R = m[7] > 150 ? 900 : 95 + m[7]; emitFx({ t: 'boom', x: r1(x), y: r1(y), r: Math.min(420, R) }); emitSnd(m[7] > 60 ? 'bigboom' : 'boom', x, y); gvFx({ f: 'sh', v: m[7] > 60 ? 9 : 4 });
     P.dm.forEach((d, i) => { if (q.dh[i] > 0 && dist(d.x, d.y, x, y) < R) { q.dh[i] = Math.max(0, q.dh[i] - (m[7] > 60 ? 50 : 34)); if (!q.dh[i]) emitSnd('collapse', d.x, d.y); } }); for (const p of H) { const e = dist(p.x, p.y, x, y); if (e < R + 10) { damage(p, m[7] > 60 ? 45 : 26, null, 'meteor', false, false); impulse(p, (p.x - x) / (e || 1) * 380, (p.y - y) / (e || 1) * 380, 0.3); } } if (m[7] > 150) { X.fail = 2; }

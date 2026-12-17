@@ -99,7 +99,8 @@ function gfHelp(dt) {
   const V = S.gv, B = V.boss, K = V.hk; if (!B || !K) return; if (B.st !== 'f') { if (B.st !== 'stun' && V.E.length) V.E = []; return; }
   if (!K.ok || dist(K.x, K.y, B.cx, B.cy) > 1200) { const q = gfSpot(B.cx, B.cy, Math.min(B.R, 330), rand(0, TAU)); K.x = q.x; K.y = q.y; K.ok = 1; emitFx({ t: 'rebirth', x: r1(q.x), y: r1(q.y), x2: r1(q.x), y2: r1(q.y) }); } K.a += angDiff(K.a, Math.atan2(B.y - K.y, B.x - K.x)) * Math.min(1, dt * 4); if (K.st === 'up' && (K.t -= dt) <= 0) K.st = 'down';
   if (B.grab > 0) { B.grab -= dt; B.op = Math.max(B.op, 0.3); for (const e of V.E) e.a = Math.atan2(B.y - e.y, B.x - e.x); if (B.grab <= 0) { for (const e of V.E) emitFx({ t: 'rebirth', x: r1(e.x), y: r1(e.y), x2: r1(e.x), y2: r1(e.y) }); V.E = []; B.cd = 1; } return; }
-  V.hw -= dt; V.sw -= dt; V.tw -= dt; V.bw -= dt; const tp = B.at && B.at.k === 'tp';
+  for (const k of ['hw', 'sw', 'tw', 'bw']) V[k] = (typeof V[k] === 'number' ? V[k] : rand(8, 22)) - dt; // (yeni host'ta yeniden kurulur)
+  const tp = B.at && B.at.k === 'tp';
   if (tp && B.at.w && B.at.t < 0.5 && !B.at.see) { B.at.see = 1; if (Math.random() < 0.6) { B.at = null; bsRest(3); gvFx({ f: 'g12' }); return; } }
   if (V.tw <= 0 && !tp && !B.far) { V.tw = 33 + rand(0, 8); gvFx({ f: 'gme', x: r1(B.x), y: r1(B.y) }); emitFx({ t: 'boom', x: r1(B.x), y: r1(B.y), r: 300 }); emitSnd('bigboom', B.x, B.y); gvFx({ f: 'sh', v: 9 }); bsHurt(B.max * 0.035, true, null); if (B.st !== 'f') return; }
   if (V.bw <= 0 && B.at && !tp) { V.bw = 29 + rand(0, 8); B.at = null; B.hz = []; bsRest(3.2); gvFx({ f: 'gba', x: r1(B.x), y: r1(B.y) }); return; }
