@@ -10,17 +10,27 @@ const FN_SAY = [
   [['Bütün hastalar taburcu edildi: dört bin yedi yüz on iki kişi.', 'All patients were discharged: four thousand seven hundred and twelve people.'], ['Kapsüller bir bir ayrıldı. Hepsinin rotası aynıydı: Dünya.', 'One by one the capsules left. They all had the same course: Earth.']],
   [['Herkes evine döndü.', 'Everyone came home.'], ['Sen de, {0}. Bu kez kopyan değil. Sen.', 'So did you, {0}. Not a copy this time. You.']]
 ];
-const FN_MIN = [7.5, 9, 10];
+const FN_MIN = [7.5, 9, 10], fnMin = () => (FN.r && FN.r.s2 ? FN2_MIN : FN_MIN)[FN.i] || 1e9;
 function fnStart(r) {
   FN.r = r; setTimeout(() => {
-    if (!gvOn() || !S.gv.end) return; const nm = S.pmap[G.myId].name; if (UI.pauseOpen) togglePause(false, true); uiEndGame(); Object.assign(FN, { on: true, i: 0, t: 0, nm, sn: -1, ppl: null, tt: 0, end: false, rt: 0 });
+    if (!gvOn() || !S.gv.end) return; const me = S.pmap[G.myId], nm = me ? String(me.name).replace(/ \(BOT\)$/, '') : playerName(), mp = NET.mode !== 'off'; if (UI.pauseOpen) togglePause(false, true); uiEndGame(); if (mp) gvLobbyIdle();
+    Object.assign(FN, { on: true, mp, i: 0, t: 0, nm, sn: -1, ppl: null, tt: 0, end: false, rt: 0, r });
     uiShow('scr-fin'); $('fnSkip').classList.remove('hidden'); rmBuild(); fnBuild(); fnScene(0); AU.play('win');
   }, 950);
 }
-function fnScene(i) { FN.i = i; FN.t = 0; FN.sn = -1; subClear(); if (FN_SAY[i]) subSay(FN_SAY[i], '', [FN.nm]); if (i === 2) stSnd('dawn'); if (i === 3) { $('fnSkip').classList.add('hidden'); stSnd('dawn'); } }
-function fnSkip() { if (FN.on && FN.i < 3) fnScene(3); }
-function fnStop() { FN.on = false; subClear(); }
-function fnKey(e) { if (['Escape', 'Space', 'Enter'].includes(e.code) && !e.repeat && FN.i < 3) { e.preventDefault(); fnSkip(); } }
+/* çok oyunculu: maç bitti, oda açık kalır — herkes sinematiği kendi cihazında izler, sonra odaya döner (06d hostBackToLobby'nin ekransız hâli) */
+function gvLobbyIdle() {
+  NET.sel = null; NET.selOn = false; NET.full = {}; NET.npl = {}; if (NET.mode === 'client') { netSend(NET.conn, { t: 'cos', cos: SHOP.cos() }); return; } const L = NET.lobby; if (!L) return;
+  L.inGame = false; L.autoAt = 0; L.mv = {}; L.players = L.players.filter(p => p.id === hostId() || (NET.conns[p.id] && !NET.conns[p.id]._spec)); L.specs = (L.specs || []).filter(s => NET.conns[s.id]); NET.roster = null;
+  for (const id in NET.conns) { const c = NET.conns[id]; c._snPrev = null; c._evq = []; c._last = performance.now() + 5000; } broadcastLobby(); try { PUB.beat(); } catch (e) { }
+}
+function fnScene(i) { FN.i = i; FN.t = 0; FN.sn = -1; subClear(); if (i === 3) $('fnSkip').classList.add('hidden'); if (FN.r && FN.r.s2) { dwFinScene(i); return; } if (FN_SAY[i]) subSay(FN_SAY[i], '', [FN.nm]); }
+function fnSkip() { if (FN.on && FN.i < 3) fnScene(3); else if (FN.on && FN.t > 1.5) FN.t = Math.max(FN.t, FN_END); }
+const FN_END = 9.4; // "SON": son akor oturunca (02w sFin, 8.9 sn) sonuç paneli açılır; tuş beklemeden açar
+function fnStop() { FN.on = false; subClear(); fn2Stop(); }
+/* başka ekran açıldı: sinematik ve sonuç paneli kapanır */
+function fnAbort() { fnStop(); if (UI.gvOpen) gvOvHide(); }
+function fnKey(e) { if (['Escape', 'Space', 'Enter'].includes(e.code) && !e.repeat && !FN.end) { e.preventDefault(); fnSkip(); } }
 function fnBuild() {
   if (GLX.meshes.fnGnd) return; const wh = [0.95, 0.97, 0.985], org = [0.96, 0.5, 0.18], dk = [0.2, 0.25, 0.31], R = _rnd;
   // gökyüzü kubbesi: şafak
@@ -44,10 +54,11 @@ function fnBuild() {
 /* Dünya'daki insanlar: ikişer ikişer buluşanlar, el sallayanlar; 0 = sen, 1–2 = ailen */
 function fnPeople() {
   if (FN.ppl) return; const L = [], mk = (x, y, a, e, me) => { const p = rmMk('fn' + L.length, '', me ? SHOP.cos() : cosRandomBot()); if (me) p.agent = ST.agent || p.agent; p.x = x; p.y = y; p.ang = a; p.e = e; L.push(p); return p; };
-  mk(-40, 330, -Math.PI / 2, -1, 1); mk(-70, 60, Math.PI / 2, 2); mk(0, 50, Math.PI / 2, 0); for (let i = 0; i < 7; i++) { const a = 0.5 + i * 0.82, d = 300 + _rnd(i * 4) * 170, x = Math.cos(a) * d * 1.25, y = Math.sin(a) * d - 60; if (Math.abs(x) < 150 && y > 0) continue; mk(x - 24, y, 0, [2, 5, 1, 0][i % 4]); mk(x + 24, y, Math.PI, [2, 4, 0, 1][i % 4]); } FN.ppl = L;
+  mk(-40, 330, -Math.PI / 2, -1, 1); mk(-70, 60, Math.PI / 2, 2); mk(0, 50, Math.PI / 2, 0); for (let i = 0; i < 7; i++) { const a = 0.5 + i * 0.82, d = 300 + _rnd(i * 4) * 170, x = Math.cos(a) * d * 1.25, y = Math.sin(a) * d - 60; if (Math.abs(x) < 150 && y > 0) continue; mk(x - 24, y, 0, [2, 5, 1, 0][i % 4]); mk(x + 24, y, Math.PI, [2, 4, 0, 1][i % 4]); } (FN.r && FN.r.who || []).slice(0, 9).forEach((q, i) => { const s = i % 2 ? 1 : -1, p = mk(-40 + s * (70 + 46 * (i >> 1)), 170 + 34 * (i >> 1), -Math.PI / 2, [2, 4, 5, 1][i % 4]), c = cosClean(q.cos); p.agent = q.agent || p.agent; p.csk = c.cs; p.wsk = c.ws; p.mate = q.name; }); FN.ppl = L; // birlikte bitirdiğin arkadaşların
 }
 function fnFrame(dt) {
-  FN.t += dt; RMV.t += dt; const sub = subTick(dt); if (FN.i < 3 && FN.t > FN_MIN[FN.i] && !sub) fnScene(FN.i + 1);
+  FN.t += dt; RMV.t += dt; const sub = subTick(dt); if (FN.i < 3 && FN.t > fnMin() && !sub) fnScene(FN.i + 1);
+  if (FN.r && FN.r.s2) { fn2Frame(FN.t, dt, W / H); fnHud(dt); return; } // HİKÂYE 2 (08zc)
   const t = FN.t, asp = W / H, nt = TOD.night, ad = GLX.ad, lc = GLX.lc; TOD.night = false; GLX.hl[3] = 0; GLX.fog[0] = 1e5; GLX.fog[1] = 2e5;
   try { if (FN.i === 0) fnHall(t, dt, asp); else if (FN.i === 1) fnSpace(t, asp); else fnEarth(FN.i === 3 ? 60 + t : t, asp); } finally { TOD.night = nt; GLX.ad = ad; GLX.lc = lc; }
   fnHud(dt);
@@ -84,12 +95,16 @@ function fnEarth(t, asp) {
   for (let i = 0; i < 12; i++) { const x = ((i * 310 + T * (34 + i)) % 3600) - 1800, y = 560 + _rnd(i) * 260, w = Math.sin(T * 8 + i) * 0.6; for (const s of [-1, 1]) QR('box', x, y + Math.abs(w) * 6, -900 - _rnd(i * 3) * 900 + s * 9, rotMat(0, 0, s * w, new Array(9)), 7, 1.4, 19, [0.2, 0.18, 0.22, 1]); } // kuşlar
   glFlush();
 }
+/* birlikte bitirdiğin arkadaşların adları */
+function fnMates() { FN.tags = []; if ((FN.i < 2 && !(FN.r && FN.r.s2 && FN.i === 1)) || !FN.ppl) return; for (const p of FN.ppl) if (p.mate) { const q = rmW2S(p.x, 96, p.y); if (q) FN.tags.push([q[0], q[1], p.mate]); } }
 function fnHud(dt) {
-  if (ctx.reset) ctx.reset(); ctx.setTransform(HUD_DPR, 0, 0, HUD_DPR, 0, 0); ctx.clearRect(0, 0, W, H); const t = FN.t, bh = Math.round(H * 0.1), mn = FN_MIN[FN.i] || 1e9; let f = FN.i < 3 ? Math.max(0, 1 - t / 1.1) : 0, c = FN.i === 0 ? '225,218,255' : '0,0,0'; if (FN.i < 3 && t > mn - 0.5 && !SUB.q.length && SUB.cur && SUB.t > subDur(SUB.cur) - 0.8) { f = Math.max(f, clamp(1 - (subDur(SUB.cur) - SUB.t) / 0.8, 0, 1)); c = '0,0,0'; }
+  fnMates();
+  if (ctx.reset) ctx.reset(); ctx.setTransform(HUD_DPR, 0, 0, HUD_DPR, 0, 0); ctx.clearRect(0, 0, W, H); const t = FN.t, bh = Math.round(H * 0.1), mn = fnMin(), s2 = FN.r && FN.r.s2; let f = FN.i < 3 ? Math.max(0, 1 - t / 1.1) : 0, c = FN.i === 0 ? '225,218,255' : '0,0,0'; if (FN.i < 3 && t > mn - 0.5 && !SUB.q.length && SUB.cur && SUB.t > subDur(SUB.cur) - 0.8) { f = Math.max(f, clamp(1 - (subDur(SUB.cur) - SUB.t) / 0.8, 0, 1)); c = '0,0,0'; }
   ctx.fillStyle = '#000'; if (FN.i < 3) { ctx.fillRect(0, 0, W, bh); ctx.fillRect(0, H - bh, W, bh); subDraw(W / 2, H - bh - 14, Math.min(W - 40, 760)); }
+  for (const q of FN.tags) { ctx.font = 'bold 13px ' + FONT; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = 'rgba(40,20,10,0.6)'; ctx.fillText(q[2], q[0] + 1, q[1] + 1); ctx.fillStyle = '#fff'; ctx.fillText(q[2], q[0], q[1]); }
   if (FN.i === 3) {
-    const k = clamp(t / 1.4, 0, 1) * (FN.end ? 0 : 1), z = Math.min(W * 0.11, H * 0.2); ctx.globalAlpha = k; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.shadowColor = 'rgba(60,20,10,0.55)'; ctx.shadowBlur = 24; ctx.fillStyle = '#fff'; ctx.font = 'bold ' + Math.round(z) + 'px ' + FONT; ctx.fillText(L2('SON', 'THE END'), W / 2, H * 0.44); ctx.font = 'bold ' + Math.round(z * 0.24) + 'px ' + FONT; ctx.fillText(L2('NOVA · HİKÂYE 1: SON KOPYA', 'NOVA · STORY 1: THE LAST COPY'), W / 2, H * 0.44 - z * 0.8); ctx.font = 'normal ' + Math.round(z * 0.19) + 'px ' + FONT; ctx.fillText(L2('Herkes evinde.', 'Everyone is home.'), W / 2, H * 0.44 + z * 0.78); ctx.shadowBlur = 0; ctx.globalAlpha = 1;
-    if (t > 4.2 && !FN.end) { FN.end = true; gvEndUi(FN.r); }
+    const k = clamp(t / 1.4, 0, 1) * (FN.end ? 0 : 1), z = Math.min(W * 0.11, H * 0.2); ctx.globalAlpha = k; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.shadowColor = 'rgba(60,20,10,0.55)'; ctx.shadowBlur = 24; ctx.fillStyle = '#fff'; ctx.font = 'bold ' + Math.round(z) + 'px ' + FONT; ctx.fillText(L2('SON', 'THE END'), W / 2, H * 0.44); ctx.font = 'bold ' + Math.round(z * 0.24) + 'px ' + FONT; ctx.fillText(s2 ? L2('NOVA · HİKÂYE 2: SON DÜDÜK', 'NOVA · STORY 2: THE LAST WHISTLE') : L2('NOVA · HİKÂYE 1: SON KOPYA', 'NOVA · STORY 1: THE LAST COPY'), W / 2, H * 0.44 - z * 0.8); ctx.font = 'normal ' + Math.round(z * 0.19) + 'px ' + FONT; ctx.fillText(s2 ? L2('Kimse yalnız kalmadı.', 'Nobody was left alone.') : L2('Herkes evinde.', 'Everyone is home.'), W / 2, H * 0.44 + z * 0.78); ctx.shadowBlur = 0; ctx.globalAlpha = 1;
+    if (t > FN_END && !FN.end) { FN.end = true; gvEndUi(FN.r); }
   }
   if (f > 0) { ctx.fillStyle = 'rgba(' + c + ',' + f.toFixed(3) + ')'; ctx.fillRect(0, 0, W, H); }
 }

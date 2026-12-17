@@ -8,8 +8,8 @@
           HERKESE AYNI rastgele silah (S.kw), 50 zırh, dolu yetenekler; mağaza, ekonomi, taktik mola ve teslim yok.
         bombOn() üç bomba modunda da doğrudur; dereceli yalnızca klasikte ('bomb').
    ===================================================================== */
-const MODE_IDS = ['bomb', 'w2', 'kb', 'gg', 'sn', 'td', 'dm', 'fr', 'pk', 'tr', 'tu', 'gv'];
-const MODE_NAMES = { bomb: 'KLASİK', w2: "2'YE 2", kb: 'KISA BOMBA', gg: 'SİLAH YARIŞI', sn: 'SÜPERNOVA', td: 'TAKIM DEATHMATCH', dm: 'DEATHMATCH', fr: 'SERBEST', pk: 'PARKUR', tr: 'ATIŞ POLİGONU', tu: 'EĞİTİM', gv: 'GÖREV' };
+const MODE_IDS = ['bomb', 'w2', 'kb', 'gg', 'sn', 'td', 'dm', 'fr', 'pk', 'tr', 'tu', 'gv', 'gv2'];
+const MODE_NAMES = { bomb: 'KLASİK', w2: "2'YE 2", kb: 'KISA BOMBA', gg: 'SİLAH YARIŞI', sn: 'SÜPERNOVA', td: 'TAKIM DEATHMATCH', dm: 'DEATHMATCH', fr: 'SERBEST', pk: 'PARKUR', tr: 'ATIŞ POLİGONU', tu: 'EĞİTİM', gv: 'HİKÂYE 1: SON KOPYA', gv2: 'HİKÂYE 2: SON DÜDÜK' }; // gv2: yalnızca ayarlarda; maç başlarken gv + cfg.s2 olur (modeCfgFix)
 const TD_PER = 12, W2_ROUNDS = 12, KB_ROUNDS = 7, KB_WIN = 4, KB_BUY = 8;
 const KB_POOL = ['sheriff', 'mpist', 'spectre', 'pump', 'vandal', 'phantom', 'lmg', 'dmr', 'operator'];
 function bombMode(m) { return m === 'bomb' || m === 'w2' || m === 'kb'; }
@@ -17,7 +17,11 @@ function tdOn() { return !!(S && S.cfg && S.cfg.mode === 'td'); }
 function w2On() { return !!(S && S.cfg && S.cfg.mode === 'w2'); }
 function kbOn() { return !!(S && S.cfg && S.cfg.mode === 'kb'); }
 /* lobi / tek oyunculu ayarları moda göre düzelt */
-function modeCfgFix(cfg) { if (cfg && cfg.mode === 'w2') cfg.teamSize = 2; return cfg; }
+function modeCfgFix(cfg, go) { if (cfg && cfg.mode === 'w2') cfg.teamSize = 2; if (go && cfg && (cfg.mode === 'gv' || cfg.mode === 'gv2')) { const d = cfg.diff, s2 = cfg.mode === 'gv2'; for (const k in cfg) delete cfg[k]; Object.assign(cfg, gvCfg(s2, d)); } return cfg; }
+/* hikâye görevleri: mod listesinde (çok oyunculuda 1 hep açık; tek oyunculuda bitirince · 2: gizli kapı bulununca) */
+const gvMode = m => m === 'gv' || m === 'gv2';
+const GV_SUB = { gv: 'HİKÂYE 1: SON KOPYA · NOVA-0 istasyonu: jeneratör, üç çekirdek, kaçış ve Cerrah · odadaki herkes aynı takımda, ölen yeni kopya olarak uyanır', gv2: 'HİKÂYE 2: SON DÜDÜK · karanlık merdiven, KAT SIFIR ve Hakem · odadaki herkes aynı takımda' };
+function stModeOpts() { for (const [id, m, on] of [['lbMode', 'gv2', dwFound()], ['spMode', 'gv', gvDone()], ['spMode', 'gv2', dwFound()]]) { const o = $(id) && $(id).querySelector('option[value="' + m + '"]'); if (o) { o.hidden = o.disabled = !on; } } }
 /* odanın en fazla oyuncu sayısı */
 function lobbyMax() { const L = NET.lobby; return L && L.cfg && L.cfg.mode === 'w2' ? 4 : 10; }
 /* maç başında (host / tek oyunculu): 2'ye 2'nin ve turnuva maçının açık bölgesi */

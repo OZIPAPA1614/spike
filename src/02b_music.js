@@ -4,7 +4,7 @@
    Zincir: enstrümanlar → [fade] → PA hoparlör tınısı (bant geçiren + hafif
    distorsiyon) → kuru ses (mesafe/stereo) + geri yankı (delay) + oda yankısı (reverb)
    GÖREVDE (NOVA-0, 03p): aynı parçalar ağır çekimde ve ürkütücü çalar (schedScary): kalp atışı, müzik kutusu, boğuk tını,
-   bozuk bant gibi dalgalanan ve ara sıra çöken perde (wow). Cerrah dövüşünde biraz hızlanır.
+   bozuk bant gibi dalgalanan ve ara sıra çöken perde (wow). Cerrah dövüşü ve hikâyenin sonu kendi müziğiyle çalar (02w SCORE).
    ===================================================================== */
 const MUS = {
   vol: 0.75, on: false, n: null, sc: false, dipT: 0, step: 0, nextT: 0, t0: 0, riser: false, endT: 0, BPM: 138, tr: 0,
@@ -198,13 +198,13 @@ const MUS = {
     if (on && !n.wow && c.createConstantSource) { n.wow = c.createConstantSource(); n.wow.offset.value = 0; n.wow.start(); const l = c.createOscillator(), g = c.createGain(); l.frequency.value = 0.31; g.gain.value = 38; l.connect(g); g.connect(n.wow.offset); l.start(); }
     n.lp.frequency.setTargetAtTime(on ? 2100 : 5600, now, 0.2); n.fb.gain.setTargetAtTime(on ? 0.62 : 0.36, now, 0.2); if (n.wow) { n.wow.offset.cancelScheduledValues(now); n.wow.offset.setValueAtTime(0, now); } this.dipT = now + 7;
   },
-  scaryBpm() { return this.TRACKS[this.tr].bpm * (S && S.gv && S.gv.st === 4 ? 0.6 : 0.42); },
+  scaryBpm() { return this.TRACKS[this.tr].bpm * 0.42; },
   /* müzik kutusu notası: ince, uzun sönen */
   box(n, t, m, v) { const g = this.env(n.c, t, 0.004, 0.17 * v, 1.9); g.connect(n.inp); this.osc(n.c, 'sine', this.hz(m), t, 1.9, g, (Math.random() - 0.5) * 30); const h = this.env(n.c, t, 0.003, 0.05 * v, 0.7); h.connect(n.inp); this.osc(n.c, 'triangle', this.hz(m) * 2.76, t, 0.7, h); },
   schedScary(n, s, t) {
-    const T = this.TRACKS[this.tr], prog = T.prog || this.PROG, lead = T.lead || this.LEAD, sd = 60 / this.BPM / 4, bar = Math.floor(s / 16), st = s % 16, [root, ch] = prog[bar % 4], dur = sd * 16, boss = S.gv && S.gv.st === 4;
+    const T = this.TRACKS[this.tr], prog = T.prog || this.PROG, lead = T.lead || this.LEAD, sd = 60 / this.BPM / 4, bar = Math.floor(s / 16), st = s % 16, [root, ch] = prog[bar % 4], dur = sd * 16;
     if (st === 0) { this.pad(n, t, ch.map(q => q - 12).concat(bar % 2 ? [ch[0] - 11] : []), dur * 1.05); this.reese(n, t, root - (root > 43 ? 12 : 0), dur * 0.96); } // her ikinci ölçüde yarım ses çakışan akor
-    if (st % 8 === 0) { this.kick(n, t, 0.75); this.kick(n, t + 0.26, 0.4); } else if (boss && st % 4 === 0) this.kick(n, t, 0.6); // kalp atışı
+    if (st % 8 === 0) { this.kick(n, t, 0.75); this.kick(n, t + 0.26, 0.4); } // kalp atışı
     if (st % 2 === 0) { const m = lead[(bar % 4) * 8 + st / 2]; if (m && Math.random() > 0.1) this.box(n, t, m + (Math.random() < 0.06 ? 1 : 0), 1); } // aynı ezgi, bozuk müzik kutusunda
     if (st === 8) this.nz(n.c, t, dur * 0.45, 'bandpass', 1100, 350, 0.07, n.inp, 2.4); // nefes
     if (bar % 4 === 3 && st === 12) for (const f of [1, 1.41, 2.09]) this.tone(n, t, 2.6, 'triangle', 92 * f, 0.1); // uzak çan
@@ -283,10 +283,10 @@ const MUS = {
   pump() { if (!this.on || !AU.ctx) return 0; const b = 60 / this.BPM, ph = ((AU.ctx.currentTime - this.t0) / b) % 1; return ph < 0 ? 0 : Math.exp(-ph * 7); },
   /* her karede ana döngüden çağrılır */
   update() {
-    const c = AU.ctx; if (!c) return;
+    const c = AU.ctx; if (!c) return; SCORE.update();
     const me = S && S.pmap[G.myId];
     // satın alma + raunt boyunca çalar; raunt bitince susar, sonraki mağazada yeniden başlar
-    const want = !!(G.running && S && (S.phase === 'buy' || S.phase === 'live' || S.phase === 'planted') && me && this.vol > 0.001 && AU.enabled && !G.bye);
+    const want = !!(G.running && S && (S.phase === 'buy' || S.phase === 'live' || S.phase === 'planted') && me && this.vol > 0.001 && AU.enabled && !G.bye) && !SCORE.cur; // patron dövüşü, geçit: hikâye müziği çalar (02w)
     if (want && !this.on) { if (S.phase !== 'buy' || S.phaseT > 2.5) { this.start(); this._ph = S.phase; } else return; }
     if (!want) { if (this.on) this.stop(false); this._ph = null; return; }
     if (this._ph === 'buy' && S.phase === 'live') this.drop();

@@ -51,7 +51,7 @@ function botNav() {
     }
     const ents = (st.entry && st.entry.length ? st.entry : [st.center]).map(e => [e[0], e[1]]);
     const hold = [];
-    for (const c of hc.sort(() => Math.random() - 0.5)) {
+    for (const c of shuffle(hc)) {
       if (hold.length >= 10) break;
       if (hold.some(h => td(h, c) < 3)) continue;
       let lk = null;

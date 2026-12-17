@@ -279,7 +279,7 @@ function dtFloor(K) {
 
 /* ---------- çizim ---------- */
 function dtDraw(t) {
-  if (PKMAP) return; if (DET.map !== CUR_MAP || DET.theme !== THEME || !DET.gfx) dtBuild();
+  if (PKMAP || DWM) return; if (DET.map !== CUR_MAP || DET.theme !== THEME || !DET.gfx) dtBuild();
   if (!DET.kit) return; const I3 = RM_I3, W1 = COL.white;
   QR('det', 0, 0, 0, I3, 1, 1, 1, W1); QR('detT', 0, 0, 0, I3, 1, 1, 1, W1, { tex: DET.tex, cut: 0.4 });
   QR('detE', 0, 0, 0, I3, 1, 1, 1, W1, { lit: 0 }); QR('detL', 0, 0, 0, I3, 1, 1, 1, W1, { tex: DET.tex, cut: 0.4, lit: 0 });

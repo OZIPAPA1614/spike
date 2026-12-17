@@ -16,7 +16,7 @@ const DM_KILLS = 30, DM_MAX = 10;
 Object.assign(GEM_REWARD, { dm2: 100, dm3: 70 }); // 2. ve 3. sıra (02h award)
 function dmOn() { return !!(S && S.cfg && S.cfg.mode === 'dm'); }
 /* takımsız modlar (parkur, deathmatch, poligon): telsiz yok */
-function soloOn() { return pkOn() || dmOn() || trOn() || tuOn() || gvOn(); }
+function soloOn() { return pkOn() || dmOn() || trOn() || tuOn() || (gvOn() && NET.mode === 'off'); }
 /* her oyuncu kendi takımı: takım kimliği = kadrodaki sıra (host ve istemcide aynı sıra) */
 function dmTeams(list) { list.forEach((p, i) => { p.team = i; }); }
 /* kadro: insanlar + bot doldurma (takım boyutu × 2, en fazla 10; doldurma kapalıysa en az 2 oyuncu) */

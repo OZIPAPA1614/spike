@@ -130,6 +130,7 @@ function voteEnd(pass, why) {
   const t = v.tgt ? S.pmap[v.tgt] : null;
   if (why !== 'x') emit({ k: 'vote', s: pass ? 'pass' : why === 't' ? 'time' : 'fail', v: v.k, tm: v.team, tg: t ? t.name : '', y: v.y.length, n: v.el.length });
   if (!pass) return;
+  if (v.k === 'dw') { setTimeout(() => { if (S && G.running && G.mode === 'host' && sdOk()) dwGo(); }, 900); return; } // gizli merdiven (03r)
   if (v.k === 'sur') surrenderMatch(v.team);
   else kickByVote(v.tgt);
 }

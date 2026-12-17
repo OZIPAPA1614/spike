@@ -135,7 +135,7 @@ function esc(s) { return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<'
 function uiShow(id) {
   for (const el of document.querySelectorAll('.screen')) el.classList.add('hidden');
   if (id) $(id).classList.remove('hidden');
-  UI.screen = id || 'game';
+  UI.screen = id || 'game'; if (FN.on && id !== 'scr-fin') fnAbort(); // sinematik sırasında başka ekran açıldı (yeni maç, oda kapandı)
   rmScreen(id); // 3B lobi odası: lobi / tek oyunculu ekranı odada açılır (08w)
   if (id === 'scr-menu' && typeof progMenu === 'function') progMenu(); // seviye düğmesi + koleksiyon başarımları (08m)
   if (id === 'scr-menu' && typeof rjMenu === 'function') rjMenu(); // MAÇA GERİ DÖN bandı (08o)
@@ -352,8 +352,10 @@ function uiInit() {
     $('btnSpGo').textContent = pk ? 'PARKURA BAŞLA' : dm || am === 'td' ? 'MAÇA BAŞLA' : 'AJAN SEÇİMİ';
     const i = +$('spMap').value;
     $('spMapNote').textContent = pk ? 'Elinde yalnızca kılıç var: rakipleri it, barikatları kır, boşluklardan atla. Düşersen son kontrol noktasından devam edersin.' : i >= 0 ? MAPS[i].desc : 'Her maçta ' + MAPS.length + ' haritadan biri rastgele seçilir.';
+    if (gvMode(am)) { $('spSideRow').style.display = $('spMapRow').style.display = $('spBanRow').style.display = $('spSize').parentNode.style.display = 'none'; $('spSub').textContent = GV_SUB[am]; $('btnSpGo').textContent = 'GÖREVE BAŞLA'; }
     rmBtns(); // 3B oda (08w)
   };
+  stModeOpts();
   try { const md = localStorage.getItem('spk_mode'); if (MODE_IDS.includes(md)) $('spMode').value = md; } catch (e) { }
   $('spMode').onchange = () => { try { localStorage.setItem('spk_mode', $('spMode').value); } catch (e) { } spNote(); };
   $('spRounds').onchange = () => { try { localStorage.setItem('spk_rounds', $('spRounds').value); } catch (e) { } spNote(); };
@@ -488,7 +490,7 @@ function uiRenderLobby() {
   const mv = L.cfg.map === undefined ? 0 : L.cfg.map;
   const pkm = L.cfg.mode === 'pk';
   $('lbSize').value = L.cfg.teamSize; $('lbFill').checked = L.cfg.fill; $('lbDiff').value = L.cfg.diff; $('lbMap').value = String(mv); $('lbMode').value = modeOf(L.cfg.mode);
-  $('lbBan').checked = !!L.cfg.ban;
+  $('lbBan').checked = !!L.cfg.ban; stModeOpts(); { const g = gvMode(L.cfg.mode); if (g) { for (const id of ['lbFF', 'lbSize']) $(id).parentNode.style.display = 'none'; for (const id of ['lbMapRow', 'lbBanRow']) $(id).style.display = 'none'; } } // hikâye: harita, takım, yasaklama sabit (03p)
   $('lbRounds').value = String(ROUND_OPTS.includes(+L.cfg.rounds) ? +L.cfg.rounds : 20); $('lbRounds').disabled = !host;
   $('lbRoundsRow').style.display = modeOf(L.cfg.mode) === 'bomb' ? '' : 'none'; // raunt sayısı yalnızca klasik modda
   $('lbSize').disabled = $('lbFill').disabled = $('lbDiff').disabled = $('lbMap').disabled = $('lbFF').disabled = $('lbMode').disabled = $('lbBan').disabled = !host;
@@ -497,7 +499,8 @@ function uiRenderLobby() {
   const dmm = L.cfg.mode === 'dm'; const tnk = TN_KINDS[L.cfg.tn], one = dmm || !!(tnk && tnk.ts === 1); dmLobbyUi(L, dmm ? true : one ? 'tn' : false); // deathmatch / 1'e 1 turnuva: tek oyuncu listesi, oyuncu sayısı (08l)
   evUi(); // AKŞAM MODU (07o)
   const ffv = L.cfg.ff !== false; $('lbFF').textContent = 'TAKIM ATEŞİ: ' + (ffv ? 'AÇIK' : 'KAPALI') + (host ? '  ·  tıkla' : ''); $('lbFF').classList.toggle('off', !ffv);
-  if (dmm) $('lbCfgText').textContent = 'Mod: DEATHMATCH · herkes herkese karşı · Harita: ' + mapLabel(mv) + ' · Oyuncu: ' + (L.cfg.fill ? Math.min(DM_MAX, L.cfg.teamSize * 2) + ' (botlarla)' : L.players.length) + ' · Zorluk: ' + L.cfg.diff;
+  if (gvMode(L.cfg.mode)) $('lbCfgText').textContent = 'Mod: ' + MODE_NAMES[L.cfg.mode] + ' · Zorluk: ' + L.cfg.diff;
+  else if (dmm) $('lbCfgText').textContent = 'Mod: DEATHMATCH · herkes herkese karşı · Harita: ' + mapLabel(mv) + ' · Oyuncu: ' + (L.cfg.fill ? Math.min(DM_MAX, L.cfg.teamSize * 2) + ' (botlarla)' : L.players.length) + ' · Zorluk: ' + L.cfg.diff;
   else if (pkm) $('lbCfgText').textContent = 'Mod: PARKUR · 5 parkur · takım yok, herkes kendi için yarışır · Yarışçı: ' + L.cfg.teamSize * 2 + (L.cfg.fill ? ' (botlarla)' : '') + ' · Zorluk: ' + L.cfg.diff;
   else $('lbCfgText').textContent = (modeOf(L.cfg.mode) === 'bomb' ? '' : 'Mod: ' + MODE_NAMES[modeOf(L.cfg.mode)] + ' · ') + 'Harita: ' + mapLabel(mv) + ' · Takım boyutu: ' + L.cfg.teamSize + 'v' + L.cfg.teamSize + ' · Bot doldurma: ' + (L.cfg.fill ? 'Açık' : 'Kapalı') + ' · Zorluk: ' + L.cfg.diff + ' · Takım ateşi: ' + (L.cfg.ff !== false ? 'Açık' : 'Kapalı') + (L.cfg.ban ? ' · Ajan yasaklama: Açık' : '') + (modeOf(L.cfg.mode) === 'bomb' ? ' · Raunt: ' + (ROUND_OPTS.includes(+L.cfg.rounds) ? +L.cfg.rounds : 20) : '');
   for (const team of [0, 1]) {
@@ -712,8 +715,8 @@ function uiStartGame() {
 function uiEndGame() {
   rkEndGame(); // dereceli: sonuçsuz kalan maç (06e)
   rjEnd(); // yeniden katılma kaydı: bilerek çıkış / maç sonu → silinir (06f)
-  stScene(false); G.running = false; G.paused = false; S = null; toggleEmote(false); cineStop(false); modStopAll(); npcAudioStop(); if (FRM.open) frMenuToggle(false); if (UI.trOpen) trMenu(false); rulesUiTick();
-  document.body.classList.remove('pk', 'spec'); if (PKMAP) loadMap(0); // parkurdan çıkınca menü arka planı normal haritaya döner
+  if (UI.stOpen === 'dw') sdAsk(false); stScene(false); G.running = false; G.paused = false; S = null; toggleEmote(false); cineStop(false); modStopAll(); npcAudioStop(); if (FRM.open) frMenuToggle(false); if (UI.trOpen) trMenu(false); rulesUiTick();
+  document.body.classList.remove('pk', 'spec'); if (PKMAP || DWM) loadMap(0); // parkurdan / KAT SIFIR'dan çıkınca menü arka planı normal haritaya döner
   if (CHAT.open) chatClose(false); UIS.chat.length = 0;
   document.body.classList.remove('ingame', 'ovl'); $('touch').classList.add('hidden');
   unlockPointer();
@@ -852,6 +855,7 @@ function onKeyDown(e) {
   if (e.code === 'Escape' && UI.caseOpen) { caseClose(); return; }
   if (e.code === 'Escape' && UI.ytOpen) { ytPanel(false); return; } // ♪ müzik paneli (08q)
   if (e.code === 'Escape' && UI.admOpen) { admClose(); return; }
+  if (e.code === 'Escape' && UI.stOpen === 'dw') { sdAnswer(false); return; } // gizli merdiven sorusu (03r)
   if (e.code === 'Escape' && UI.frOpen) { frMenuToggle(false); return; }
   if (e.code === 'Escape' && UI.trOpen) { trMenu(false); return; } // poligon menüsü (08k)
   if (e.code === 'Escape' && UI.setOpen) { closeSettings(); return; }

@@ -1,7 +1,8 @@
 /* =====================================================================
-   03p · GİZEMLİ KAPI: istasyondaki karanlık oda, siyah kapşonlu adam ve GÖREV (mode 'gv') — yalnızca tek oyunculu
+   03p · GİZEMLİ KAPI: istasyondaki karanlık oda, siyah kapşonlu adam ve GÖREV (mode 'gv') — tek oyunculu ya da odadaki herkes birlikte
         (final patronu CERRAH 03q, hikâyenin sonu 08zb)
-   · İSTASYON (ST): koridorun sonundaki kapı yalnızca tek oyunculu odada açılır (çok oyunculuda: "Yalnız gel."). İçeri girince kapı
+   · İSTASYON (ST): koridorun sonundaki kapı. Çok oyunculuda kapıyı oda admini açar (ST.md, {t:'rm', k:'st'}); içeri giren herkes sahneyi kendi
+     cihazında yaşar, görevi admin kabul eder ve herkes birlikte ışınlanır (ST.mgo, stPull). İçeri girince kapı
      kapanır, ışık söner (evre 'in'), adam yürüyerek gelir ama karanlıkta görünmez; hikâyeyi anlatır ('say', alt yazılar SUB), bir an
      tüpler yanar (ST.lit), sonunda GÖREV sorulur ('ask', #stAsk): kabul → ışınlanma ('tp') → gvStart · hayır → kapı açılır.
      Yaşam kanadının küçük etkileşimleri de burada: kahve, otomat, notlar, yatak, kum torbası, koşu bandı (stUse).
@@ -41,7 +42,9 @@ const ST_MEM = [
 ];
 const ST_NO = ['Peki. Kapı açık. Ama bu odayı bir kez gören, bir daha unutamaz.', 'Very well. The door is open. But whoever has seen this room once can never forget it.'];
 const ST_YES = ['Gözlerini kapat.', 'Close your eyes.'];
-const ST_ALONE = ['Kapının ardından bir ses: “Yalnız gel.”', 'A voice behind the door: “Come alone.”'];
+const ST_ALONE = ['Kapının ardından bir ses: “Bu kapıyı yalnızca oda admini açar.”', 'A voice behind the door: “Only the room admin opens this door.”'];
+const ST_OPEN = ['GİZEMLİ KAPI AÇILDI — birlikte girin', 'THE MYSTERIOUS DOOR IS OPEN — go in together'], ST_WAIT = ['Oda admininin kararı bekleniyor…', 'Waiting for the room admin to decide…'];
+const stQuiet = () => RM.sp && gvDone(); // sessiz istasyon yalnızca tek oyunculuda
 /* notlar: [başlık, gövde] — hikâyenin ipuçları */
 const ST_NOTES = [
   [['DUYURU PANOSU', 'NOTICE BOARD'], ['Yemek saati 12:00. Lütfen tek tabak alın.\n\nMutfaktan not: Dün akşam aynı kişi yedi kez sıraya girdi. Yedisinde de kendini ilk kez gelmiş gibi tanıttı.\n\nKoridorun sonundaki kapıyı temizlikçiye sormayın. O kapı planlarda yok.', 'Lunch is at 12:00. One plate per person, please.\n\nNote from the kitchen: last night the same person joined the queue seven times. All seven times he introduced himself as if it were the first.\n\nDo not ask the cleaner about the door at the end of the corridor. It is not on the plans.']],
@@ -112,12 +115,13 @@ function stBusy() { return ST.on; }
 /* konuşma sahnesi: dokunmatik düğmeler, joystick ve tuş ipuçları gizlenir (body.story) */
 function stScene(on) { if (ST.sc !== !!on) { ST.sc = !!on; document.body.classList.toggle('story', ST.sc); } }
 function stDark() { const m = RM.me; return RM.on && !!m && m.x > RMW.hx1 + 8 && m.y < RMW.ky1 + 8 && rmZone(m.x, m.y) === 5; }
-function stReset() { Object.assign(ST, { on: false, ph: '', t: 0, door: 0, dw: 0, lit: 0, told: 0, bed: -1, run: -1, runD: 0, ex: null, caf: 0 }); ST.man.on = 0; ST.bag.v = ST.bag.a = ST.bag.n = 0; subClear(); stAskUi(false); stNoteUi(null); }
+function stReset() { Object.assign(ST, { md: 0, mgo: 0, on: false, ph: '', t: 0, door: 0, dw: 0, lit: 0, told: 0, bed: -1, run: -1, runD: 0, ex: null, caf: 0 }); ST.man.on = 0; ST.bag.v = ST.bag.a = ST.bag.n = 0; subClear(); stAskUi(false); stNoteUi(null); }
 function stPhase(ph) { ST.ph = ph; ST.t = 0; }
 function stUse(u) {
   const me = RM.me, say = (a, c) => showMsg(null, stL(a), c || PAL.teal);
   if (u.k === 'gizem') {
-    if (!RM.sp) { say(ST_ALONE, PAL.red); stSnd('lock'); return; }
+    if (!RM.sp && NET.mode !== 'host') { if (!ST.md) { say(ST_ALONE, PAL.red); stSnd('lock'); } return; }
+    if (!RM.sp && !ST.md) { ST.md = 1; stCast(); say(ST_OPEN, PAL.gold); }
     if (!ST.dw) { ST.dw = 1; ST.dwT = 0; stSnd('grind'); }
   } else if (u.k === 'man' || u.k === 'cuppe') stBegin(true);
   else if (RM.sp && gvDone() && (u.k === 'kahve' || u.k === 'oto')) { say(ST_OFF[u.k === 'oto' ? 1 : 0], PAL.dim); stSnd('lock'); }
@@ -150,20 +154,33 @@ function stBegin(talk) {
   const me = RM.me; ST.on = true; ST.told = 1; ST.talk = talk ? 1 : 0; ST.cam0 = RM.cam; stPhase(talk ? 'say' : 'in'); if (!talk) { ST.dw = 0; ST.man.on = 0; }
   if (talk) stLines(); for (const k in KEYS) KEYS[k] = false; me.spd = 0;
 }
-function stLines() { const R = gvRec(); subClear(); subSay(gvDone() ? ST_MEM : R.k ? ST_AGAIN : ST_INTRO, gvDone() ? '' : undefined); R.k = (R.k | 0) + 1; gvRecSave(R); }
+function stLines() { const R = gvRec(); subClear(); subSay(stQuiet() ? ST_MEM : R.k ? ST_AGAIN : ST_INTRO, stQuiet() ? '' : undefined); R.k = (R.k | 0) + 1; gvRecSave(R); }
 /* satır atla / hepsini atla */
 function stNext() { if (!ST.on) return false; if (ST.ph === 'in' && ST.t > 1.2) ST.t = Math.max(ST.t, 5.2); else if (ST.ph === 'say' || ST.ph === 'no') subNext(); return true; }
 function stSkip() { if (!ST.on) return false; if (ST.ph === 'in') { ST.t = Math.max(ST.t, 5.2); } else if (ST.ph === 'say') subClear(); else if (ST.ph === 'ask') stAnswer(false); return true; }
 function stAnswer(yes) {
-  if (!ST.on || ST.ph !== 'ask') return; stAskUi(false); subClear(); if (!yes && gvDone()) { ST.on = false; stPhase(''); return; }
-  if (yes) { stPhase('tp'); subSay([ST_YES]); stSnd('warp'); } else { stPhase('no'); subSay([ST_NO]); ST.dw = 1; stSnd('grind'); }
+  if (!ST.on || ST.ph !== 'ask') return; stAskUi(false); subClear(); if (!yes && stQuiet()) { ST.on = false; stPhase(''); return; }
+  if (yes && !RM.sp && NET.mode !== 'host') return; // kararı oda admini verir
+  if (yes) { if (!RM.sp) { ST.mgo = 1; stCast(); } stPhase('tp'); subSay([ST_YES]); stSnd('warp'); } else { stPhase('no'); subSay([ST_NO]); ST.dw = 1; stSnd('grind'); }
+}
+/* çok oyunculu: kapı / karar herkese gider (host) · alan taraf */
+function stCast() { if (NET.mode === 'host') broadcast({ t: 'rm', k: 'st', d: ST.md ? 1 : 0, go: ST.mgo ? 1 : 0 }); }
+function stNet(d) {
+  if (d.go && !ST.mgo) { ST.mgo = 1; stPull(); return; }
+  if (!!d.d !== !!ST.md) { ST.md = d.d ? 1 : 0; if (ST.md && RM.on && !ST.on) { ST.dw = 1; ST.dwT = 0; stSnd('grind'); showMsg(null, stL(ST_OPEN), PAL.gold); } }
+}
+/* admin görevi kabul etti: nerede olursan ol ışınlanırsın */
+function stPull() {
+  if (!RM.on || !RM.me) { rmLoad(true, L2('GÖREV: NOVA-0', 'MISSION: NOVA-0')); return; }
+  if (ARC.on) arcClose(); if (RMI.chat) rmChat(false); stAskUi(false); stNoteUi(null); if (RM.panel) { RM.panel = false; rmBody(); rmBtns(); } if (ST.bed >= 0) stBed(-1); if (ST.run >= 0) stRun(-1); if (ST.ex) stEx('');
+  ST.on = true; ST.told = 1; ST.cam0 = RM.cam; stPhase('tp'); subClear(); subSay([ST_YES]); stSnd('warp');
 }
 /* her kare (rmMove) */
 function stTick(dt) {
   const me = RM.me; if (!me) return; ST.t += dt; ST.ld = (ST.ld || 0) + dt; const z = rmZone(me.x, me.y), M = ST.man;
   // kapı
   if (RM.seq.ph !== 'idle' && !ST.on) { ST.dw = 0; if (ST.bed >= 0) stBed(-1); if (ST.run >= 0) stRun(-1); if (ST.ex) stEx(''); if (z === 5) { me.x = 1200; me.y = -116; } }
-  ST.dwT += dt; if (ST.dw && !ST.on && z !== 5 && ST.door >= 1 && ST.dwT > 14 && me.x < RMW.hx1 - 70) { ST.dw = 0; stSnd('slam'); }
+  ST.dwT += dt; if (ST.md && !ST.on && RM.seq.ph === 'idle') ST.dw = 1; if (ST.dw && !ST.md && !ST.on && z !== 5 && ST.door >= 1 && ST.dwT > 14 && me.x < RMW.hx1 - 70) { ST.dw = 0; stSnd('slam'); }
   ST.door = clamp(ST.door + (ST.dw ? dt / 2 : -dt * 3), 0, 1);
   if (z !== 5 && !ST.on) { ST.told = 0; M.on = Math.max(0, M.on - dt); }
   const dn = RM.sp && gvDone(); if (dn && !ST.on && RM.seq.ph === 'idle') { ST.dw = 1; ST.dwT = 0; } // hikâye bitti: kapı açık, oda aydınlık
@@ -182,9 +199,9 @@ function stTick(dt) {
     if (ST.t > 1.6) { M.on = 1; const k = clamp((ST.t - 1.6) / 4, 0, 1); M.x = lerp(1800, 1566, k); M.y = -116; M.a = Math.PI; if (k < 1 && (ST.stepT -= dt) <= 0) { ST.stepT = 0.62; stSnd('step', 0.25 + k * 0.75); } }
     if ((ST.hb = (ST.hb || 0) - dt) <= 0) { ST.hb = 1.05; stSnd('heart'); }
     if (ST.t > 6.4) { M.on = 1; M.x = 1566; M.y = -116; stPhase('say'); stLines(); }
-  } else if (ST.ph === 'say') { if (!subTick(dt)) { stPhase('ask'); stAskUi(true); } if ((ST.hb -= dt) <= 0) { ST.hb = 1.5; stSnd('heart'); } }
+  } else if (ST.ph === 'say') { if (!subTick(dt)) { stPhase('ask'); if (RM.sp || NET.mode === 'host') stAskUi(true); } if ((ST.hb -= dt) <= 0) { ST.hb = 1.5; stSnd('heart'); } }
   else if (ST.ph === 'no') { if (!subTick(dt)) { ST.on = false; stPhase(''); } }
-  else if (ST.ph === 'tp') { subTick(dt); if (ST.t > 2.6) { ST.on = false; stPhase(''); gvStart(); } }
+  else if (ST.ph === 'tp') { subTick(dt); if (ST.t > 2.6) { ST.on = false; stPhase(''); if (RM.sp || NET.mode === 'host') gvStart(); else rmLoad(true, L2('GÖREV: NOVA-0', 'MISSION: NOVA-0')); } }
 }
 /* sesler (üretilir) */
 function stSnd(k, v) {
@@ -207,115 +224,180 @@ function stSnd(k, v) {
     else if (k === 'dawn') { [261.6, 329.6, 392, 523.3, 659.3].forEach((f, i) => { AU.tone(o, t + i * 0.35, 4.2 - i * 0.3, 'sine', f, f, 0.1, 0.5); AU.tone(o, t + i * 0.35, 4 - i * 0.3, 'triangle', f / 2, f / 2, 0.05, 0.7); }); }
     else if (k === 'lift') { AU.noise(o, t, 0.16, 'bandpass', 900, 1500, 0.1, 2); for (const f of [620, 930]) AU.tone(o, t + 0.5, 0.16, 'triangle', f, f * 0.97, 0.1); AU.noise(o, t + 0.5, 0.05, 'bandpass', 1500, 700, 0.3, 1.5); }
     else if (k === 'push') { AU.noise(o, t, 0.3, 'bandpass', 500, 900, 0.16, 1.2); AU.noise(o, t + 0.45, 0.28, 'bandpass', 800, 420, 0.12, 1.2); }
+    else if (k === 'tick' || k === 'tock') { const f = k === 'tick' ? 1900 : 1350; AU.tone(o, t, 0.035, 'square', f, f * 0.7, 0.16); AU.noise(o, t, 0.05, 'bandpass', f * 1.4, f * 0.8, 0.5, 5); AU.tone(o, t, 0.09, 'sine', 170, 90, 0.5); }
+    else if (k === 'whistle' || k === 'lastwh') { const L = k === 'whistle' ? [[0, 0.16], [0.22, 0.75]] : [[0, 0.3], [0.42, 0.3], [0.86, 2.6]], lf = c.createOscillator(), lg = c.createGain(); lf.frequency.value = 34; lg.gain.value = 190; lf.connect(lg); lf.start(t); lf.stop(t + 4); for (const [q, d] of L) for (const [f, a] of [[2900, 0.2], [3060, 0.14], [5800, 0.05]]) { const s = c.createOscillator(), g = c.createGain(); s.frequency.value = f; lg.connect(s.frequency); g.gain.setValueAtTime(0.0001, t + q); g.gain.linearRampToValueAtTime(a, t + q + 0.02); g.gain.setValueAtTime(a, t + q + d * 0.8); g.gain.exponentialRampToValueAtTime(0.0001, t + q + d); s.connect(g); g.connect(o); s.start(t + q); s.stop(t + q + d + 0.02); } AU.noise(o, t, 0.5, 'bandpass', 3000, 3000, 0.12, 4); }
+    else if (k === 'rewind') { for (let i = 0; i < 16; i++) { const q = t + 0.15 + i * 0.055; AU.tone(o, q, 0.05, 'sawtooth', 500 + i * 130 + R() * 200, 900 + i * 160, 0.09); AU.noise(o, q, 0.04, 'bandpass', 1400 + i * 260, 900, 0.3, 4); } AU.tone(o, t, 1.2, 'sine', 900, 60, 0.3); }
     else if (k === 'bag') { AU.tone(o, t, 0.14, 'sine', 130, 62, 0.9); AU.noise(o, t, 0.08, 'lowpass', 1300, 400, 0.8, 1); AU.noise(o, t + 0.12, 0.2, 'bandpass', 2600, 1800, 0.05, 3); }
   } catch (e) { }
 }
 
-/* ---------- GÖREV (mode 'gv') ---------- */
+/* ---------- GÖREV (mode 'gv'): tek oyunculu ya da odadaki herkes birlikte (host yürütür, durum 'gv' / 'gp' / 'gb' alanlarıyla gider) ---------- */
 const GV_MAP = 8, GV_POOL = 6, GV_DK = [0.3, 0.8, 0.8, 0.95, 1.15, 1.1, 1.1]; // harita: UZAY ÜSSÜ · evreye göre ışık (jeneratör çalışana kadar çok karanlık)
 function gvOn() { return !!(S && S.gv); }
-function gvStart() {
-  AU.init(); AU.resume(); if (NET.mode !== 'off') netShutdown(); NET.mode = 'off'; G.myId = 'h'; const d = $('spDiff').value, look = { agent: ST.agent = RM.me ? RM.me.agent : ST.agent || 'mist' };
-  rmLoad(true, L2('GÖREV: NOVA-0', 'MISSION: NOVA-0'));
-  setTimeout(() => { if (G.running) return; subClear(); launchGame([{ id: 'h', name: playerName(), team: 0, agent: look.agent, bot: false, cos: SHOP.cos() }], { mode: 'gv', map: GV_MAP, teamSize: 1, fill: false, diff: d, tod: 2 }); }, 1300);
+/* takım 0 = oyuncular (kopanın yerine geçen bot dahil), takım 1 = kopyalar */
+function gvHum(al) { return S.players.filter(p => p.team === 0 && !p.isBot && (!al || p.alive)); }
+function gvFoes() { return S.players.filter(p => p.team === 1 && p.alive); }
+function gvMe() { return S.pmap[G.myId] || viewer(); } // izleyicide takip edilen oyuncu
+function gvNear(x, y, al) { let b = null, bd = 1e9; for (const p of S.players) { if (p.team !== 0 || (al !== false && !p.alive)) continue; const d = dist(p.x, p.y, x, y) + (p.isBot ? 400 : 0); if (d < bd) { bd = d; b = p; } } return b; }
+/* telsiz / alt yazı herkese kendi dilinde: i = metin kimlikleri ('S.go'), c: öncekileri sil, b: konuşan (1 Cerrah, 2 Hakem), id: yalnızca o oyuncu, a: {1} */
+function gvSay(i, o) { emit(Object.assign({ k: 'gs', i: [].concat(i) }, o || {})); }
+function gvSayEv(ev) {
+  if (ev.id && ev.id !== G.myId) return; if (ev.c) subClear(); const T = { S: GV_SAY, B: BS_SAY, E: { all: GV_END }, D: DW_SAY }, me = S.pmap[G.myId];
+  for (const q of ev.i) { const [t, k] = q.split('.'), L = (T[t] || {})[k]; if (L) subSay(Array.isArray(L[0]) ? L : [L], ev.b ? stL(ev.b === 2 ? DW_N : BS_N) : ev.b === 0 ? '' : undefined, [me ? String(me.name).replace(/ \(BOT\)$/, '') : '???', ev.a === undefined ? '' : ev.a]); }
+}
+/* görev efektleri (her cihazda) */
+function gvFx(o) { emit(Object.assign({ k: 'gf' }, o)); }
+function gvFxEv(ev) {
+  const V = S.gv, mine = ev.id === G.myId; if (!V) return;
+  if (ev.f === 'sh') UIS.shake = Math.max(UIS.shake, +ev.v || 0);
+  else if (ev.f === 'wk') { if (mine) { LOOK.yaw = +ev.a || 0; LOOK.pitch = 0; G.spec = null; } }
+  else if (ev.f === 'am') { if (mine) { showMsg(null, L2('MERMİ GELDİ', 'AMMO DELIVERED'), PAL.teal); AU.play('reload'); } }
+  else if (ev.f === 'bh') { if (V.boss) V.boss.hitT = 0.12; if (mine) { UIS.hit = 0.22; UIS.hitHs = !!ev.c; AU.play(ev.c ? 'hs' : 'hit'); UIS.dmgNums.push({ x: ev.x, y: ev.y, txt: String(ev.n), c: ev.c ? '#ffd166' : ev.o ? '#ffffff' : '#93a0ad', t: 0.8, ox: rand(-26, 26) }); } }
+  else if (ev.f === 'fin') gvFinal(ev);
+  else dwFxEv(ev);
+}
+/* kadro: oyuncular + uyanacak kopyaları (aynı ad ve görünüm; istemciler kozmetiği 'start'tan alır) */
+function gvRoster(H, cfg) {
+  const L = H.map(h => Object.assign({}, h, { team: 0, bot: false })); if (cfg.s2) return L;
+  for (let i = 0, n = Math.min(12, GV_POOL + 2 * (H.length - 1)); i < n; i++) { const q = H[i % H.length]; L.push({ id: 'k' + i, name: q.name, team: 1, agent: q.agent, bot: true, cos: q.cos }); } return L;
+}
+const gvCfg = (s2, d) => ({ mode: 'gv', s2: s2 ? 1 : 0, map: s2 ? 0 : GV_MAP, teamSize: 1, fill: false, diff: d || 'normal', ff: false, tod: 2 });
+/* başlat: s2 → HİKÂYE 2 (03r) · çok oyunculuda host, lobideki herkesle */
+function gvStart(s2, AG) { // AG: maçtan inenlerin ajanları (03r dwGo)
+  AU.init(); AU.resume(); const mp = NET.mode === 'host' && NET.lobby; if (!mp) { if (NET.mode !== 'off') netShutdown(); NET.mode = 'off'; G.myId = 'h'; } const ag = ST.agent = RM.me ? RM.me.agent : ST.agent || 'mist';
+  rmLoad(true, s2 ? L2('KAT SIFIR', 'FLOOR ZERO') : L2('GÖREV: NOVA-0', 'MISSION: NOVA-0'));
+  setTimeout(() => {
+    if (G.running) return; subClear(); let H = [{ id: 'h', name: playerName(), team: 0, agent: ag, bot: false, cos: SHOP.cos() }];
+    if (mp) { if (NET.mode !== 'host' || !NET.lobby) return; ST.mgo = 0; H = NET.lobby.players.filter(p => !p.bot && (p.id === hostId() || NET.conns[p.id])).map(p => ({ id: p.id, name: p.name, team: 0, agent: (AG && AG[p.id]) || (p.id === G.myId ? ag : RM.P[p.id] && RM.P[p.id].agent) || AGENT_IDS[0], bot: false, cos: p.cos ? cosClean(p.cos) : undefined, uid: p.uid || undefined })); for (const id in NET.conns) NET.conns[id]._last = performance.now() + 20000; }
+    const c = gvCfg(s2, mp ? NET.lobby.cfg.diff : $('spDiff').value); launchGame(gvRoster(H, c), c);
+  }, 1300);
 }
 function gvPath(a, b) { const p = findPath(a.x, a.y, b.x, b.y); if (!p) return 1e9; let l = 0, q = a; for (const c of p) { l += dist(q.x, q.y, c.x, c.y); q = c; } return l; }
+function gvBlank(s2) { return { s2: s2 ? 1 : 0, st: 0, hs: [0, 0, 0], got: [0, 0, 0], n: 1, pn: {}, kc: 1, k: 0, t: 0, tm: 0, tm0: 0, wv: 6, end: false, open: 0, guard: [0, 0, 0, 0], lit: s2 ? 0.5 : 0, P: null, boom: 0 }; }
 function gvCreate(roster, cfg) {
-  loadMap(cfg.map); S = newState(cfg); HIST.length = 0;
-  for (const r of roster) { const p = makePlayer(r); S.players.push(p); S.pmap[p.id] = p; }
-  const me = S.pmap[G.myId] || S.players[0], R0 = roster[0];
-  for (let i = 0; i < GV_POOL; i++) { const p = makePlayer({ id: 'k' + i, name: R0.name, team: 1, agent: R0.agent, bot: true, cos: R0.cos }); p.alive = false; p.hp = 0; S.players.push(p); S.pmap[p.id] = p; }
-  S.round = 1; S.phase = 'live'; S.phaseT = 1e6; S.cfg.ff = false; S.cards = null; S.rb = []; S.orbs = []; S.heal = (MAPDATA.heal || []).map(h => ({ id: h.id, x: h.x, y: h.y, cd: 0 })); S.known = [{}, {}]; S.plan = makeRoundPlan();
-  S.bomb = { state: 'none', carrier: null, x: 0, y: 0, t: 0, site: null, defuser: null, prog: 0, half: false }; glReset();
+  if (cfg.s2) dwLoadMap(); else loadMap(cfg.map); S = newState(cfg); HIST.length = 0;
+  for (const r of roster) { const p = makePlayer(r); if (r.team === 1) { p.alive = false; p.hp = 0; p.base = r.name; } S.players.push(p); S.pmap[p.id] = p; }
+  if (!roster.some(r => r.team === 1) && !cfg.s2) for (const r of gvRoster(roster, cfg).slice(roster.length)) { const p = makePlayer(r); p.alive = false; p.hp = 0; p.base = r.name; S.players.push(p); S.pmap[p.id] = p; }
+  S.round = 1; S.phase = 'live'; S.phaseT = 1e6; S.cfg.ff = false; S.cards = null; S.rb = []; S.orbs = []; S.heal = (MAPDATA.heal || []).map(h => ({ id: h.id, x: h.x, y: h.y, cd: 0 })); S.known = [{}, {}]; S.plan = cfg.s2 ? null : makeRoundPlan();
+  S.bomb = { state: 'none', carrier: null, x: 0, y: 0, t: 0, site: null, defuser: null, prog: 0, half: false }; glReset(); S.gv = gvBlank(cfg.s2); for (const p of gvHum()) S.gv.pn[p.id] = 1;
+  if (cfg.s2) { dwCreate(); return; }
   const c0 = tc(...MAPDATA.spawns.atk[0]), st = findFree(c0.x, c0.y, PR), sp = mapSpots(), F = q => { // kamera odasının içine / kapısına düşmez (orada KULLAN kameraları açar)
       const f = findFree(q.x, q.y, PR), cam = (x, y) => { const X = Math.floor(x / TILE), Y = Math.floor(y / TILE); for (let a = -2; a <= 2; a++) for (let b = -2; b <= 2; b++) if (CAMMASK[(Y + b) * MW + X + a]) return true; return false; }; if (!CAMR || !cam(f.x, f.y)) return { x: f.x, y: f.y };
       let b = null, bd = 1e9; for (const s of sp) { const d = dist(s.x, s.y, f.x, f.y); if (d < bd && !cam(s.x, s.y) && !circleHits(s.x, s.y, 46)) { bd = d; b = s; } } return b ? { x: b.x, y: b.y } : { x: f.x, y: f.y }; }, sn = snSpots();
   // yerler: geçit (doğuş), jeneratör (~1500 birim ötede), çekirdekler A / orta / B, makine öbür uçta
   let gen = st, bd = 1e9; for (const q of sp) { const d = Math.abs(dist(q.x, q.y, st.x, st.y) - 1300); if (d < bd && !losClear(q.x, q.y, st.x, st.y)) { const l = gvPath(st, q); if (l < 3200 && d + (l - 1300) * 0.2 < bd) { bd = d + (l - 1300) * 0.2; gen = q; } } }
   const A = F(tc(...MAPDATA.sites.A.center)), B = F(tc(...MAPDATA.sites.B.center)), mid = F(sn[Math.min(2, sn.length - 1)]), mac = F(tc(...MAPDATA.defCenter));
-  S.gv = { st: 0, h: 0, got: [0, 0, 0], n: 1, kc: 1, k: 0, t: 0, tm: 0, tm0: 0, wv: 6, end: false, open: 0, guard: [0, 0, 0, 0], lit: 0, P: { gen: { x: gen.x, y: gen.y }, core: [A, mid, B], mac, gate: { x: st.x, y: st.y } }, boom: 0 };
-  gvPlace(me, st.x, st.y); gvArm(me); me.ang = Math.atan2(gen.y - st.y, gen.x - st.x); me.input.ang = me.ang; LOOK.yaw = me.ang; LOOK.pitch = 0;
-  subClear(); subSay([GV_SAY.go]);
+  S.gv.P = { gen: { x: gen.x, y: gen.y }, core: [A, mid, B], mac, gate: { x: st.x, y: st.y } };
+  gvHum().forEach((p, i) => { const q = gvAround(st.x, st.y, i); gvPlace(p, q.x, q.y); gvArm(p); gvLook(p, gen); }); subClear(); gvSay('S.go');
 }
+/* merkezin çevresinde i. oyuncuya yer */
+function gvAround(x, y, i) { if (!i) return { x, y }; for (const r of [52, 84, 120]) { const a = i * 1.05 + r, X = x + Math.cos(a) * r, Y = y + Math.sin(a) * r; if (!circleHits(X, Y, PR) && walkLine(x, y, X, Y, PR)) return { x: X, y: Y }; } return { x, y }; }
+function gvLook(p, m) { p.ang = Math.atan2(m.y - p.y, m.x - p.x); p.input.ang = p.ang; if (p.id === G.myId) { LOOK.yaw = p.ang; LOOK.pitch = 0; } else gvFx({ f: 'wk', id: p.id, a: r2(p.ang) }); }
 function gvPlace(p, x, y) { p.alive = true; p.hp = 100; p.st = {}; p.imp = null; p.vx = p.vy = 0; p.jz = p.jvz = 0; p.crouch = false; p.dotAcc = {}; p.fireCD = 0; p.bloom = 0; p.zoneSlow = p.zoneFire = 1; p.rebirth = null; p.respawnAt = 0; p.reloadT = 0; p.scoped = false; setPos(p, x, y); p.input = Object.assign(blankInput(), { ang: p.ang, fp: p.lastFp, jc: p.lastJc }); S.corpses = S.corpses.filter(c => c.id !== p.id); }
 function gvArm(p, wid) {
-  if (p.isBot) { const w = WEAPONS[wid]; p.primary = w.slot === 1 ? wid : null; p.secondary = w.slot === 1 ? 'classic' : wid; p.slot = w.slot; p.ammo = { classic: { mag: 12, res: 90 } }; p.ammo[wid] = { mag: w.mag, res: w.mag * 8 }; p.armor = 0; return; }
+  if (p.team === 1) { const w = WEAPONS[wid]; p.primary = w.slot === 1 ? wid : null; p.secondary = w.slot === 1 ? 'classic' : wid; p.slot = w.slot; p.ammo = { classic: { mag: 12, res: 90 } }; p.ammo[wid] = { mag: w.mag, res: w.mag * 8 }; p.armor = 0; return; }
   p.primary = p.primary || 'vandal'; p.secondary = p.secondary || 'classic'; p.slot = 1; p.armor = Math.max(p.armor, 50); p.ch = { q: 0, e: 0 }; p.ult = 0;
   for (const id of [p.primary, p.secondary]) p.ammo[id] = { mag: WEAPONS[id].mag, res: Math.max(WEAPONS[id].mag * 5, 60) };
 }
-/* kopya uyandır: (x, y) çevresinde, oyuncunun görmediği bir yerde */
+/* kopya uyandır: (x, y) çevresinde, hiçbir oyuncunun görmediği bir yerde */
 function gvSpawn(x, y, dMin, dMax) {
-  const V = S.gv, me = S.pmap[G.myId], p = S.players.find(q => q.isBot && !q.alive && S.time > (q.respawnAt || 0)); if (!p) return null; let L = [];
-  for (const q of mapSpots()) { const d = dist(q.x, q.y, x, y); if (d < dMin || d > dMax || dist(q.x, q.y, me.x, me.y) < 520) continue; if (me.alive && losClear(q.x, q.y, me.x, me.y) && dist(q.x, q.y, me.x, me.y) < 1500) continue; L.push(q); }
-  if (!L.length) return null; const s = pick(L); V.kc++; p.name = S.pmap[G.myId].name + ' #' + (V.n + V.kc); gvPlace(p, s.x, s.y); p.hp = S.cfg.diff === 'kolay' ? 55 : S.cfg.diff === 'zor' ? 90 : 70; gvArm(p, pick(V.st < 2 ? ['classic', 'spectre', 'mpist'] : ['spectre', 'vandal', 'pump'])); p.ang = rand(-3, 3); p.ai = newAI(p); p.ai.buyDone = true; p.ai.gx = { x, y };
+  const V = S.gv, H = gvHum(true), p = S.players.find(q => q.team === 1 && !q.alive && S.time > (q.respawnAt || 0)); if (!p) return null; let L = [];
+  for (const q of mapSpots()) { const d = dist(q.x, q.y, x, y); if (d < dMin || d > dMax || H.some(m => { const e = dist(q.x, q.y, m.x, m.y); return e < 520 || (e < 1500 && losClear(q.x, q.y, m.x, m.y)); })) continue; L.push(q); }
+  if (!L.length) return null; const s = pick(L); V.kc++; p.name = (p.base || 'Ajan') + ' #' + (V.n + V.kc); gvPlace(p, s.x, s.y); p.hp = S.cfg.diff === 'kolay' ? 55 : S.cfg.diff === 'zor' ? 90 : 70; gvArm(p, pick(V.st < 2 ? ['classic', 'spectre', 'mpist'] : ['spectre', 'vandal', 'pump'])); p.ang = rand(-3, 3); p.ctrl = 'bot'; p.ai = newAI(p); p.ai.buyDone = true; p.ai.gx = { x, y };
   emitFx({ t: 'rebirth', x: r1(s.x), y: r1(s.y), x2: r1(s.x), y2: r1(s.y) }); return p;
 }
-/* bot hedefi (05 arGoal): gördüğünü kovala, yoksa oyuncunun bulunduğu yere yaklaş ya da yerini koru */
+/* bot hedefi (05 arGoal): gördüğünü kovala, yoksa oyuncunun bulunduğu yere yaklaş ya da yerini koru · kopan oyuncunun botu arkadaşını izler */
 function gvGoal(p, ai) {
-  const me = S.pmap[G.myId], V = S.gv; if (ai.lk && S.time - ai.lk.t < 5) return { x: ai.lk.x, y: ai.lk.y, key: 'gk' + ((ai.lk.x / 160) | 0) + '_' + ((ai.lk.y / 160) | 0) };
-  if (!ai.gt || S.time > ai.gt) { ai.gt = S.time + rand(4, 8); const h = V.st >= 3 || Math.random() < 0.6, c = h && me.alive ? me : ai.gx || me, f = findFree(c.x + rand(-260, 260), c.y + rand(-260, 260), PR); ai.gp = { x: f.x, y: f.y, n: ((ai.gp && ai.gp.n) | 0) + 1 }; }
+  const V = S.gv; let me = gvNear(p.x, p.y); if (p.team === 0) { const H = gvHum(true); me = H[0] || p; if (dist(p.x, p.y, me.x, me.y) < 260) return { x: p.x, y: p.y, key: 'gw', hold: true }; }
+  if (ai.lk && S.time - ai.lk.t < 5) return { x: ai.lk.x, y: ai.lk.y, key: 'gk' + ((ai.lk.x / 160) | 0) + '_' + ((ai.lk.y / 160) | 0) };
+  if (!ai.gt || S.time > ai.gt) { ai.gt = S.time + rand(4, 8); const h = p.team === 0 || V.st >= 3 || Math.random() < 0.6, c = h && me ? me : ai.gx || me || p, f = findFree(c.x + rand(-260, 260), c.y + rand(-260, 260), PR); ai.gp = { x: f.x, y: f.y, n: ((ai.gp && ai.gp.n) | 0) + 1 }; }
   return { x: ai.gp.x, y: ai.gp.y, key: 'gv' + ai.gp.n, hold: dist(p.x, p.y, ai.gp.x, ai.gp.y) < 40 };
 }
-function gvOnKill(t, att) {
-  const V = S.gv; if (t.isBot) { t.respawnAt = S.time + 3; if (att && !att.isBot) V.k++; return; }
-  t.respawnAt = S.time + 3; V.h = 0; t.gn = V.n;
+function gvOnKill(t, att) { t.respawnAt = S.time + 3; if (t.team === 1 && att && att.team === 0) S.gv.k++; }
+/* şu anki işaretler: [{x, y}, hs sırası, erişim yarıçapı (yoksa GV_R)] */
+function gvMarksI() {
+  const V = S.gv; if (!V || V.end || !V.P) return []; if (V.s2) return dwMarksI(); if (V.st === 0) return [[V.P.gen, 0]]; if (V.st === 1) return V.P.core.map((c, i) => [c, i]).filter(q => !V.got[q[1]]); if (V.st === 2) return [[V.P.mac, 0]]; if (V.st === 4) return V.boss ? [[V.boss, -1]] : []; return [[V.P.gate, -1]];
 }
-/* şu anki işaret */
-function gvMarks() {
-  const V = S.gv; if (!V || V.end) return []; if (V.st === 0) return [V.P.gen]; if (V.st === 1) return V.P.core.filter((c, i) => !V.got[i]); if (V.st === 2) return [V.P.mac]; if (V.st === 4) return V.boss ? [V.boss] : []; return [V.P.gate];
-}
-function gvMark() { const me = S.pmap[G.myId]; let b = null, bd = 1e9; for (const m of gvMarks()) { const d = me ? dist(me.x, me.y, m.x, m.y) : 0; if (d < bd) { bd = d; b = m; } } return b; }
-function gvHoldT() { return [3, 2, 4][S.gv.st] || 0; }
+function gvMarks() { return gvMarksI().map(q => q[0]); }
+function gvMark(p) { const me = p || gvMe(); let b = null, bd = 1e9; for (const m of gvMarks()) { const d = me ? dist(me.x, me.y, m.x, m.y) : 0; if (d < bd) { bd = d; b = m; } } return b; }
+function gvHoldT() { return S.gv.s2 ? dwHoldT() : [3, 2, 4][S.gv.st] || 0; }
 const GV_R = 84;
-function gvStage(i) {
-  const V = S.gv, me = S.pmap[G.myId]; V.st = i; V.h = 0; V.wv = [0, 10, 12, 4, 0, 0, 0][i];
-  if (i > 0 && i < 5) { me.hp = 100; gvArm(me); }
-  if (i === 1) { subSay([GV_SAY.pow]); emitSnd('ult', me.x, me.y); }
-  else if (i === 3) { V.tm = V.tm0 = Math.round(gvPath(V.P.mac, V.P.gate) / (RUN * 0.78)) + 16; subClear(); subSay([GV_SAY.set]); emitSnd('lock', me.x, me.y); }
-  else if (i === 4) bsStart();
-  else if (i === 5) { for (const p of S.players) if (p.isBot && p.alive) { p.alive = false; p.hp = 0; emitFx({ t: 'rebirth', x: r1(p.x), y: r1(p.y), x2: r1(p.x), y2: r1(p.y) }); } subClear(); subSay(GV_END, undefined, [me.name]); V.rv = 0; }
-  else if (i === 6) { V.open = 1; emitSnd('ult', me.x, me.y); }
+/* yanımdaki işin ilerlemesi (0–1) */
+function gvMyHold() { const me = S.pmap[G.myId], T = gvHoldT(); if (!me || !T) return 0; for (const [m, i, r] of gvMarksI()) if (i >= 0 && dist(me.x, me.y, m.x, m.y) < (r || GV_R) * 1.4) return clamp(S.gv.hs[i] / T, 0, 1); return 0; }
+/* basılı tutulan işler: birden çok kişi aynı işi hızlandırır; biten işaretin sırası, yoksa −1 */
+function gvHoldTick(dt) {
+  const V = S.gv, T = gvHoldT(), H = gvHum(true); let done = -1; for (const [m, i, r] of gvMarksI()) { if (i < 0) continue; const n = H.filter(p => p.input.use && dist(p.x, p.y, m.x, m.y) < (r || GV_R)).length;
+    if (n) { V.hs[i] += dt * (1 + 0.5 * (n - 1)); if ((V.sn = (V.sn || 0) - dt) <= 0) { V.sn = 0.5; emitSnd('click2', m.x, m.y); } } else V.hs[i] = Math.max(0, V.hs[i] - dt * 2); if (V.hs[i] >= T) done = i; }
+  return done;
 }
-function gvTick(dt) {
-  const V = S.gv, me = S.pmap[G.myId]; S.time += dt; if (!me) return;
-  for (const p of S.players) if (p.ctrl === 'bot') botUpdate(p, dt);
+function gvHeal(full) { for (const p of gvHum(true)) { p.hp = full ? 100 : Math.min(100, p.hp + 40); gvArm(p); } }
+function gvDropFoes() { for (const p of gvFoes()) { p.alive = false; p.hp = 0; emitFx({ t: 'rebirth', x: r1(p.x), y: r1(p.y), x2: r1(p.x), y2: r1(p.y) }); } }
+function gvStage(i) {
+  const V = S.gv, G0 = V.P.gate; V.st = i; V.hs = [0, 0, 0]; V.wv = [0, 10, 12, 4, 0, 0, 0][i]; if (i > 0 && i < 5) gvHeal(true);
+  if (i === 1) { gvSay('S.pow'); emitSnd('ult', V.P.gen.x, V.P.gen.y); }
+  else if (i === 3) { V.tm = V.tm0 = Math.round(gvPath(V.P.mac, G0) / (RUN * 0.78)) + 16; gvSay('S.set', { c: 1 }); emitSnd('lock', V.P.mac.x, V.P.mac.y); }
+  else if (i === 4) bsStart();
+  else if (i === 5) { gvDropFoes(); V.rv = 0; gvSay('E.all', { c: 1 }); }
+  else if (i === 6) { V.open = 1; emitSnd('ult', G0.x, G0.y); }
+}
+/* ortak simülasyon adımı (görev ve HİKÂYE 2) */
+function gvSim(dt) {
+  S.time += dt; for (const p of S.players) if (p.ctrl === 'bot' && p.alive && p.ai) botUpdate(p, dt);
   updateZones(dt); for (const p of S.players) updateStatus(p, dt);
-  for (const p of S.players) if (p.alive) movePlayer(p, dt, p.input);
+  for (const p of S.players) if (p.alive) { if (p.ctrl !== 'remote') movePlayer(p, dt, p.input); else p.spd = p.netMv * RUN; }
   separatePlayers(); for (const p of S.players) updateCombat(p, dt);
   updateProjectiles(dt); updateDeps(dt); updateBeams(dt); updateTWalls(dt); glTick(); updateHeal(dt); footstepsHear(dt); recordHistory();
-  subTick(dt); V.lit += (GV_DK[V.st] - V.lit) * Math.min(1, dt * 1.4); if (V.end) return; V.t += dt;
-  if (!me.alive) { if (S.time >= me.respawnAt) gvWake(me); return; }
+  for (const p of S.players) if (p.alive) { const o = p._lp || (p._lp = { x: p.x, y: p.y, vx: 0, vy: 0 }), k = Math.min(1, dt * 9), vx = (p.x - o.x) / dt, vy = (p.y - o.y) / dt; if (Math.abs(vx) + Math.abs(vy) < 1500) { o.vx += (vx - o.vx) * k; o.vy += (vy - o.vy) * k; } o.x = p.x; o.y = p.y; } // gerçek hız (uzak oyuncularda da): Cerrah nişanı öne alır
+}
+/* her cihazda: alt yazı, ışık, sayaçların yumuşatılması (istemcide ayrıca patronun yeri) */
+function gvLocal(dt) { const V = S.gv; subTick(dt); V.lit += ((V.s2 ? dwLight() : GV_DK[V.st]) - V.lit) * Math.min(1, dt * 1.4); if (V.st === 5 && !V.s2 && SUB.cur && SUB.cur.lit) V.rv = Math.min(1, (V.rv || 0) + dt * 0.8); if (V.s2) dwLocal(dt); }
+function gvClientTick(dt) { const V = S.gv; gvLocal(dt); if (V.end) return; V.t += dt; if (V.tm > 0) V.tm = Math.max(0, V.tm - dt); if (V.boss) bsClientTick(dt); }
+function gvTick(dt) {
+  const V = S.gv; gvSim(dt); gvLocal(dt); if (V.end) return; V.t += dt; if (V.s2) { dwTick(dt); return; }
+  for (const p of S.players) if (p.team === 0 && !p.alive && S.time >= p.respawnAt) gvWake(p);
+  const H = gvHum(true), hard = S.cfg.diff === 'zor' ? 1 : S.cfg.diff === 'kolay' ? -1 : 0, ex = Math.max(0, gvHum().length - 1); if (!H.length) return;
   // kopyalar
-  const alive = S.players.filter(p => p.isBot && p.alive).length, hard = S.cfg.diff === 'zor' ? 1 : S.cfg.diff === 'kolay' ? -1 : 0;
-  if (V.st === 1) V.P.core.forEach((c, i) => { if (!V.got[i] && !V.guard[i] && dist(me.x, me.y, c.x, c.y) < 1900) { V.guard[i] = 1; for (let k = 0; k < 2 + hard; k++) gvSpawn(c.x, c.y, 60, 620); } });
-  if (V.st === 2 && !V.guard[3] && dist(me.x, me.y, V.P.mac.x, V.P.mac.y) < 1900) { V.guard[3] = 1; for (let k = 0; k < 3 + hard; k++) gvSpawn(V.P.mac.x, V.P.mac.y, 60, 620); }
-  if (V.st >= 1 && V.st <= 3 && (V.wv -= dt) <= 0) { V.wv = [0, 24, 20, 9][V.st] - hard * 3; if (alive < (V.st === 3 ? 4 : 3) + hard) gvSpawn(me.x, me.y, 700, 2200); }
-  // etkileşim
-  const m = gvMark(), near = m && dist(me.x, me.y, m.x, m.y) < GV_R;
+  const alive = gvFoes().length, any = (q, r) => H.some(p => dist(p.x, p.y, q.x, q.y) < r);
+  if (V.st === 1) V.P.core.forEach((c, i) => { if (!V.got[i] && !V.guard[i] && any(c, 1900)) { V.guard[i] = 1; for (let k = 0; k < 2 + hard + ex; k++) gvSpawn(c.x, c.y, 60, 620); } });
+  if (V.st === 2 && !V.guard[3] && any(V.P.mac, 1900)) { V.guard[3] = 1; for (let k = 0; k < 3 + hard + ex; k++) gvSpawn(V.P.mac.x, V.P.mac.y, 60, 620); }
+  if (V.st >= 1 && V.st <= 3 && (V.wv -= dt) <= 0) { V.wv = [0, 24, 20, 9][V.st] - hard * 3; const p = pick(H); if (alive < (V.st === 3 ? 4 : 3) + hard + ex) gvSpawn(p.x, p.y, 700, 2200); }
   if (V.st <= 2) {
-    if (near && me.input.use) { V.h += dt; if ((V.sn = (V.sn || 0) - dt) <= 0) { V.sn = 0.5; emitSnd('click2', m.x, m.y); } } else V.h = Math.max(0, V.h - dt * 2);
-    if (V.h >= gvHoldT()) {
-      if (V.st === 0) gvStage(1);
-      else if (V.st === 1) { const i = V.P.core.indexOf(m), n = V.got.reduce((a, b) => a + b, 0); V.got[i] = 1; V.h = 0; me.hp = Math.min(100, me.hp + 40); gvArm(me); emitSnd('orb', m.x, m.y); subSay([GV_SAY['c' + n]], undefined, [me.name]); if (n >= 2) gvStage(2); }
-      else gvStage(3);
-    }
+    const i = gvHoldTick(dt); if (i < 0) return;
+    if (V.st === 0) gvStage(1);
+    else if (V.st === 1) { const m = V.P.core[i], n = V.got.reduce((a, b) => a + b, 0); V.got[i] = 1; V.hs[i] = 0; gvHeal(); emitSnd('orb', m.x, m.y); gvSay('S.c' + n); if (n >= 2) gvStage(2); }
+    else gvStage(3);
   } else if (V.st === 3) {
-    V.tm -= dt; if (near || dist(me.x, me.y, m.x, m.y) < 230) { gvStage(4); return; }
-    if (V.tm <= 0) { V.boom = 1; emitFx({ t: 'boom', x: r1(me.x), y: r1(me.y), r: 420 }); emitSnd('boom', me.x, me.y); V.late = 1; damage(me, 999, null, 'bomb', false, true); }
+    V.tm -= dt; if (any(V.P.gate, 230)) { gvStage(4); return; }
+    if (V.tm <= 0) { V.boom = 1; V.late = 1; V.tm = V.tm0; for (const p of H) { emitFx({ t: 'boom', x: r1(p.x), y: r1(p.y), r: 420 }); damage(p, 999, null, 'bomb', false, true); } emitSnd('boom', H[0].x, H[0].y); }
   } else if (V.st === 4) bsTick(dt);
-  else if (V.st === 5) { me.hp = 100; if (SUB.cur && SUB.cur.lit) V.rv = Math.min(1, V.rv + dt * 0.8); if (!SUB.cur && !SUB.q.length) gvStage(6); }
-  else if (V.st === 6 && dist(me.x, me.y, V.P.gate.x, V.P.gate.y) < 40) gvFinish();
+  else if (V.st === 5) { for (const p of H) p.hp = 100; if (!SUB.cur && !SUB.q.length) gvStage(6); }
+  else if (V.st === 6 && any(V.P.gate, 40)) gvFinish();
 }
-/* ölen oyuncu: yeni kopya, evrenin kontrol noktasında */
-function gvWake(me) {
-  const V = S.gv; V.n++; let c = V.P.gate; if (V.st === 4) { const B = V.boss; c = { x: B.cx, y: B.cy }; } else if (V.st === 3) { c = V.P.mac; V.tm = V.tm0; }
-  else if (V.st > 0) { const a = [V.P.gen].concat(V.P.core.filter((q, i) => V.got[i])); let bd = 1e9; const m = gvMark() || c; for (const q of a) { const d = dist(q.x, q.y, m.x, m.y); if (d < bd) { bd = d; c = q; } } }
-  const L = mapSpots().filter(q => dist(q.x, q.y, c.x, c.y) < (V.st === 4 ? 760 : 420) && (V.st !== 4 || dist(q.x, q.y, V.boss.x, V.boss.y) > 330) && !S.players.some(p => p.isBot && p.alive && dist(p.x, p.y, q.x, q.y) < 480)), s = L.length ? pick(L) : c;
-  for (const p of S.players) if (p.isBot && p.alive && dist(p.x, p.y, s.x, s.y) < 380) { p.alive = false; p.hp = 0; }
-  gvPlace(me, s.x, s.y); me.armor = 0; gvArm(me); me.prot = S.time + 1.8; if (V.st === 4) bsWake(); const g = gvMark(); if (g) { me.ang = Math.atan2(g.y - s.y, g.x - s.x); me.input.ang = me.ang; LOOK.yaw = me.ang; LOOK.pitch = 0; }
-  emitFx({ t: 'rebirth', x: r1(s.x), y: r1(s.y), x2: r1(s.x), y2: r1(s.y) }); subClear(); subSay([V.late ? GV_SAY.late : GV_SAY['d' + (V.n === 2 ? 0 : V.n % 3)]], undefined, [me.name, V.n]); V.late = 0;
+/* ölen oyuncu: yeni kopya, evrenin kontrol noktasında · arkadaşı ayaktaysa onun yanında */
+function gvWake(p) {
+  const V = S.gv; V.n++; V.pn[p.id] = (V.pn[p.id] || 1) + 1; let c = V.P.gate; const mate = gvHum(true).find(q => q !== p);
+  if (V.st === 4) { const B = V.boss; c = { x: B.cx, y: B.cy }; } else if (mate) c = mate; else if (V.st === 3) { c = V.P.mac; V.tm = V.tm0; }
+  else if (V.st > 0) { const a = [V.P.gen].concat(V.P.core.filter((q, i) => V.got[i])); let bd = 1e9; const m = gvMark(p) || c; for (const q of a) { const d = dist(q.x, q.y, m.x, m.y); if (d < bd) { bd = d; c = q; } } }
+  const L = mapSpots().filter(q => dist(q.x, q.y, c.x, c.y) < (V.st === 4 ? 760 : 420) && (V.st !== 4 || dist(q.x, q.y, V.boss.x, V.boss.y) > 330) && !gvFoes().some(o => dist(o.x, o.y, q.x, q.y) < 480)), s = L.length ? pick(L) : c;
+  for (const o of gvFoes()) if (dist(o.x, o.y, s.x, s.y) < 380) { o.alive = false; o.hp = 0; }
+  gvPlace(p, s.x, s.y); p.armor = 0; gvArm(p); p.prot = S.time + 1.8; if (p.ctrl === 'bot') { p.ai = newAI(p); p.ai.buyDone = true; } if (V.st === 4) bsWake(!!mate); const g = gvMark(p); if (g) gvLook(p, g);
+  emitFx({ t: 'rebirth', x: r1(s.x), y: r1(s.y), x2: r1(s.x), y2: r1(s.y) }); const n = V.pn[p.id]; gvSay(V.late ? 'S.late' : 'S.d' + (n === 2 ? 0 : n % 3), { id: p.id, c: 1, a: n }); if (!mate || !V.late) V.late = 0;
 }
-function gvFinish() {
-  const V = S.gv, R = gvRec(); V.end = true; V.fin = performance.now(); R.n = (R.n | 0) + 1; const s = Math.round(V.t); R.nb = !R.b || s < R.b ? 1 : 0; if (R.nb) R.b = s; R.d = R.d === undefined ? V.n - 1 : Math.min(R.d, V.n - 1); const nb = R.nb; delete R.nb; gvRecSave(R);
-  V.nt = profUnlock('t', 'sonkopya', true) === 'ok'; subClear(); stSnd('warp'); fnStart({ s, n: V.n, k: V.k, nb, b: R.b, nt: V.nt });
+function gvFinish() { const V = S.gv; if (V.end) return; V.end = true; gvFx({ f: 'fin', s: Math.round(V.t), kl: V.k, pn: V.pn }); }
+/* her cihazda: kendi rekoru ve unvanı, sonra sinematik (08zb) */
+function gvFinal(ev) {
+  const V = S.gv, R = gvRec(), s2 = V.s2, A = s2 ? (R.s2 = R.s2 && typeof R.s2 === 'object' ? R.s2 : {}) : R, n = (ev.pn && ev.pn[G.myId]) || 1, s = ev.s | 0; V.end = true; if (V.fin) return; V.fin = performance.now(); subClear(); stSnd('warp');
+  const who = S.players.filter(p => p.team === 0 && p.id !== G.myId).map(p => ({ name: String(p.name).replace(/ \(BOT\)$/, ''), agent: p.agent, cos: { ws: p.wsk, cs: p.csk } })), me = S.pmap[G.myId];
+  if (!me) { fnStart({ s, n, k: ev.kl | 0, nb: 0, b: s, nt: 0, s2, who, spec: 1 }); return; } // izleyici: yalnızca sinematik
+  A.n = (A.n | 0) + 1; const nb = !A.b || s < A.b ? 1 : 0; if (nb) A.b = s; A.d = A.d === undefined ? n - 1 : Math.min(A.d, n - 1); gvRecSave(R);
+  fnStart({ s, n, k: ev.kl | 0, nb, b: A.b, nt: profUnlock('t', s2 ? 'sondudug' : 'sonkopya', true) === 'ok', s2, who });
+}
+/* ---------- AĞ: anlık görüntü alanları ---------- */
+function gvSnap() {
+  const V = S.gv; if (!V) return {}; const o = { gv: { s2: V.s2, st: V.st, hs: V.hs.map(r2), got: V.got, n: V.n, pn: V.pn, kc: V.kc, k: V.k, t: Math.floor(V.t), tm: r1(V.tm), tm0: V.tm0, wv: Math.ceil(V.wv), open: V.open, guard: V.guard, boom: V.boom, end: V.end ? 1 : 0 }, gp: V.P };
+  if (V.boss) o.gb = bsSnap(V.boss); if (V.s2) dwSnap(o); return o;
+}
+function gvApply(s, d) {
+  if (!('gv' in d || 'gp' in d || 'gb' in d || 'ge' in d)) return; const V = S.gv || (S.gv = gvBlank(S.cfg.s2));
+  if (d.gp) V.P = d.gp; if (d.gv) { const t = V.t, tm = V.tm, e = V.end; Object.assign(V, d.gv); V.end = e || !!d.gv.end; if (Math.abs(V.t - t) < 1.6) V.t = t; if (Math.abs(V.tm - tm) < 0.35) V.tm = tm; } if (d.gb) bsApply(d.gb); if (V.s2) dwApply(d);
 }

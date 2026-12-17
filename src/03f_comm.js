@@ -69,7 +69,7 @@ function hostPing(p, d) {
 function hostRadio(p, i) {
   i = i | 0; const R0 = RADIO[i];
   if (!commOk(p) || !R0) return;
-  if (dmOn() || trOn() || tuOn() || gvOn()) { commDeny(p, 'r', 'TELSİZ YOK — TAKIM YOK'); return; } // deathmatch / poligon: herkes tek
+  if (dmOn() || trOn() || tuOn() || (gvOn() && NET.mode === 'off')) { commDeny(p, 'r', 'TELSİZ YOK — TAKIM YOK'); return; } // deathmatch / poligon: herkes tek
   const t = S.time, q = p._rq || (p._rq = []);
   while (q.length && t - q[0] > RADIO_WIN) q.shift();
   if (q.length >= RADIO_MAX || (q.length && t - q[q.length - 1] < RADIO_GAP)) { commDeny(p, 'r', 'TELSİZ: BİRAZ BEKLE'); return; }

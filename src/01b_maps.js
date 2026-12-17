@@ -362,7 +362,7 @@ function genBigMap(m) {
   if (P.water > 0) {
     const pc = rooms.filter(r => r.kind === 'room' && Math.min(HW - 1, r.x + r.w) - r.x >= 9 && r.h >= 9).sort((a, b) => b.w * b.h - a.w * a.h);
     const nP = Math.max(1, Math.round(pc.length * P.water));
-    for (const r of pc.slice(0, Math.min(pc.length, nP + 2)).sort(() => R() - 0.5).slice(0, nP)) pools.add(r);
+    for (const r of shufR(pc.slice(0, Math.min(pc.length, nP + 2)), R).slice(0, nP)) pools.add(r);
   }
   for (const r of rooms) {
     if (r.kind === 'def' || r.kind === 'atk') continue;
@@ -431,12 +431,18 @@ function genBigMap(m) {
   const orb = side.length ? side[0] : midR;
   m.orbs = [[orb.cx, orb.cy], [W - 1 - orb.cx, orb.cy]];
   const names = P.names.slice(), labels = P.siteMid ? [] : [['ORTA', HW, midY - 8.5]]; // ortada bölge varsa ORTA etiketi yok
-  const named = rooms.filter(r => r.kind === 'room' && r.w >= 9 && r.h >= 9 && r.x + r.w < HW - 1).sort(() => R() - 0.5).slice(0, Math.min(14, names.length * 2));
+  const named = shufR(rooms.filter(r => r.kind === 'room' && r.w >= 9 && r.h >= 9 && r.x + r.w < HW - 1), R).slice(0, Math.min(14, names.length * 2));
   named.forEach((r, k) => { const nm = names[k % names.length] + (k >= names.length ? ' 2' : ''); labels.push(['A ' + nm, r.cx + 0.5, r.cy + 0.5], ['B ' + nm, W - 1 - r.cx + 0.5, r.cy + 0.5]); });
   m.labels = labels;
 }
 
 /* ---------- otomatik bot noktaları ---------- */
+/* tohumlu karıştırma. DİKKAT: `sort(() => R() - 0.5)` KULLANILMAZ: sıralamanın karşılaştırma sırası tarayıcıya (ve aynı tarayıcıda derleyicinin ısınmasına) göre değişir, iki oyuncu farklı harita
+   görür. Bu, o sıralamanın bugüne kadar görülen sonucunu (ikili araya ekleme) her yerde aynı verir: haritalar değişmedi. */
+function shufR(a, R) {
+  for (let k = 1; k < a.length; k++) { const p = a[k]; let l = 0, r = k; while (l < r) { const m = l + ((r - l) >> 1); if (R() < 0.5) r = m; else l = m + 1; } a.splice(k, 1); a.splice(l, 0, p); }
+  return a;
+}
 function mulberry(seed) { return function () { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 function strHash(s) { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h; }
 function bfsFrom(type) {

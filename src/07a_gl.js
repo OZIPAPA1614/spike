@@ -507,6 +507,7 @@ function poolItem() {
 }
 /* QR: dönüş matrisi R ile; (x, y=yükseklik, z=2D y) */
 function QR(mesh, x, y, z, R, sx, sy, sz, col, o) {
+  if (DWM && GLX.dw && (x !== 0 || z !== 0) && !(o && (o.vm || o.sky))) y += dwH(x, z); // KAT SIFIR (03r): merdivende yükseklik yalnızca çizimde
   if (FLR && GLX.flx && x < FLR.split && (x !== 0 || z !== 0) && !(o && (o.vm || o.sky))) { x += FLR.off; y += FLR.fl; } // iki kat (01f): üst kat alt katın üstünde görünür (statik dünya meshleri (0,0,0) zaten taşındı)
   const it = poolItem(), M = it.M;
   M[0] = R[0] * sx; M[1] = R[1] * sx; M[2] = R[2] * sx; M[3] = 0;
@@ -613,6 +614,7 @@ function glFlushViewmodel(aspect) {
 /* Dünya noktasını ekran pikseline çevir (HUD etiketleri için) */
 function worldToScreen(x, h, y) {
   if (FLR && x < FLR.split) { x += FLR.off; h += FLR.fl; } // üst kat (01f)
+  if (DWM) h += dwH(x, y);
   const m = GLX.vp;
   const cx = m[0] * x + m[4] * h + m[8] * y + m[12], cy = m[1] * x + m[5] * h + m[9] * y + m[13], cw = m[3] * x + m[7] * h + m[11] * y + m[15];
   if (cw <= 1) return null;

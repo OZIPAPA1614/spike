@@ -44,7 +44,7 @@ function rmBtns() {
   if (!RM.on) return; const t = rmBusy() ? 'KALKIŞI İPTAL ET' : 'OYUNU BAŞLAT'; $('btnSpGo').textContent = t; if (rmBusy() || !(NET.lobby && NET.lobby.cfg.tn)) $('btnLobbyStart').textContent = t;
 }
 /* başlat düğmeleri: true = odada işlendi (kalkış sürüyorsa iptal) */
-function rmStartBtn() { if (!rmBusy()) return false; rmCancel(); return true; }
+function rmStartBtn() { if (ST.mgo) return true; if (!rmBusy()) return false; rmCancel(); return true; }
 
 /* ---------- evre değişti (her cihazda) ---------- */
 function rmOnPhase(ph) {

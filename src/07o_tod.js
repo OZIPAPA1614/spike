@@ -44,7 +44,7 @@ function evInit() {
   $('lbEv').onclick = () => { if (NET.mode !== 'host' || !NET.lobby) return; NET.lobby.cfg.ev = NET.lobby.cfg.ev ? 0 : 1; broadcastLobby(); uiRenderLobby(); };
   evUi();
 }
-function nightOn() { return !!(S && !PKMAP && ((S.cfg && S.cfg.tod === 2) || THEME.alwaysNight)); }
+function nightOn() { if (!S && FN.on) return !!FN.nt; return !!(S && !PKMAP && ((S.cfg && S.cfg.tod === 2) || THEME.alwaysNight)); }
 const todMix = (a, b, k) => { const A = hexRGB(a), B = hexRGB(b), h = v => Math.round(clamp(v, 0, 1) * 255).toString(16).padStart(2, '0'); return '#' + h(A[0] + (B[0] - A[0]) * k) + h(A[1] + (B[1] - A[1]) * k) + h(A[2] + (B[2] - A[2]) * k); };
 /* gündüz görünümü: güneşi olmayan temalara güneş eklenir */
 function todDayOf(th) {
@@ -76,6 +76,7 @@ function todFrame() {
   GLX.light[0] = L[0] / l; GLX.light[1] = L[1] / l; GLX.light[2] = L[2] / l;
   GLX.ad = [V.amb, V.dif, 0]; GLX.lc = V.lc;
   GLX.hl[3] = 0; TOD.glare = null;
+  if (gvOn() && S.gv.s2) { const k = S.gv.lit, F = dwFog(); GLX.ad = [V.amb * k, V.dif * k, 0]; return Object.assign({}, V, { fog: F, fogCol: S.gv.st > 3 ? '#0d0c12' : '#020307' }); } // KAT SIFIR (03r): bölgeye göre
   if (gvOn()) { const k = S.gv.lit, f = 0.45 + 0.55 * Math.min(1, k); GLX.ad = [V.amb * k, V.dif * k, 0]; return Object.assign({}, V, { fog: [V.fog[0] * f, V.fog[1] * f], fogCol: todMix(V.fogCol, '#020308', 1 - Math.min(1, k)) }); } // görev: jeneratör çalışana kadar çok karanlık (03p)
   return V;
 }

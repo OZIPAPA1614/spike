@@ -7,7 +7,7 @@
    ===================================================================== */
 const IT = { D: [], P: [], ch: new Set(), near: null, nt: 0, useT: 0 };
 const IT_K = { // tür: [ad (TR), ateş edilince, kullanınca, parça rengi]
-  win: ['PENCERE', 'glass', 'knock', [0.8, 0.94, 1]], door: ['KAPI', 'ping', 'open', [0.8, 0.8, 0.8]], sign: ['TABELA', 'fall', 'fall', [0.9, 0.9, 0.9]], vent: ['HAVALANDIRMA', 'ping', 'knock', [0.8, 0.8, 0.85]],
+  win: ['PENCERE', 'glass', 'knock', [0.8, 0.94, 1]], door: ['KAPI', 'ping', 'open', [0.8, 0.8, 0.8]], dark: ['KARANLIK MERDİVENDEN İN', 'ping', 'open', [0.8, 0.8, 0.8]], sign: ['TABELA', 'fall', 'fall', [0.9, 0.9, 0.9]], vent: ['HAVALANDIRMA', 'ping', 'knock', [0.8, 0.8, 0.85]],
   ebox: ['ELEKTRİK PANOSU', 'power', 'power', [1, 0.85, 0.3]], lamp: ['LAMBA', 'dark', 'toggle', [1, 0.9, 0.6]], plant: ['BİTKİ', 'leaf', 'leaf', [0.3, 0.7, 0.3]], flowerbox: ['ÇİÇEKLER', 'leaf', 'leaf', [1, 0.6, 0.75]],
   cloth: ['PERDE', 'fall', 'fall', [0.8, 0.4, 0.3]], ac: ['KLİMA', 'dark', 'knock', [0.8, 0.85, 0.9]], chain: ['ZİNCİR', 'ping', 'knock', [0.7, 0.7, 0.72]], torch: ['MEŞALE', 'smoke', 'toggle', [0.4, 0.4, 0.4]],
   gear: ['ÇARK', 'fall', 'fall', [0.8, 0.55, 0.35]], ring: ['HALKA', 'fall', 'fall', [0.9, 0.9, 0.9]], drain: ['BORU', 'gas', 'knock', [0.85, 0.9, 0.95]], neon: ['IŞIK', 'dark', 'toggle', [1, 0.5, 0.9]], scr: ['EKRAN', 'dark', 'toggle', [0.4, 0.9, 1]],
@@ -87,13 +87,14 @@ function itShot(x0, y0, x, y, h0, h) {
 function itFind(me) {
   if (!me || !me.alive || PKMAP || !S || S.phase === 'over' || UI.overlay || CINE.on || (KC && KC.on)) return null;
   if (bombOn() && (me.hasBomb && siteAt(me.x, me.y) || S.bomb && S.bomb.state === 'planted' && dist(me.x, me.y, S.bomb.x, S.bomb.y) < 90)) return null; // bomba öncelikli
+  { const q = sdFind(me); if (q) return q; } // gizli kapı (03r)
   let best = null, bs = 1e9; const eh = eyeOf(me), a = LOOK.yaw;
   for (const Q of [IT.D, IT.P]) for (const it of Q) { if (!IT_K[it.k][2] || it.st === 'gone') continue; const dx = it.x - me.x, dy = it.y - me.y, d = Math.hypot(dx, dy); if (d > 112 || flU(it.x) !== flU(me.x)) continue; const q = Math.abs(angDiff(a, Math.atan2(dy, dx))); if (q > 0.75 && d > 34) continue; const s = d + q * 60 + Math.abs(Math.atan2(it.h - eh, d) - LOOK.pitch) * 40; if (s < bs) { bs = s; best = it; } }
   return best;
 }
 function itNear(me) { const n = performance.now(); if (n > IT.nt) { IT.nt = n + 90; IT.near = itFind(me); } return IT.near; }
 function itUse() {
-  const me = S && S.pmap[G.myId], n = performance.now(); if (!me || n < IT.useT) return false; const it = itFind(me); if (!it) return false; IT.useT = n + 260; const i = itIdx(it);
+  const me = S && S.pmap[G.myId], n = performance.now(); if (!me || n < IT.useT) return false; const it = itFind(me); if (!it) return false; IT.useT = n + 260; if (it.sd && sdOk()) { sdUse(); return true; } const i = itIdx(it);
   if (G.mode === 'client') netSend(NET.conn, { t: 'act', a: 'dec', i }); else hostDecor(me, i); return true;
 }
 function hostDecor(p, i) { i = i | 0; if (!p.alive || i < 0 || i > 9999 || S.time < (p._decT || 0)) return; p._decT = S.time + 0.2; emit({ k: 'dec', i, id: p.id }); }

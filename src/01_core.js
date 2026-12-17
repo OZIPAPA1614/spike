@@ -84,6 +84,7 @@ function setMapSize(w, h) {
   AS_g = new Float32Array(MW * MH); AS_came = new Int32Array(MW * MH); AS_closed = new Uint8Array(MW * MH);
   CAMR = null; CAMMASK = new Uint8Array(MW * MH); // kamera odası (01e) loadMap'te yeniden oyulur
   FLR = null; // iki katlı harita (01f): genFloors yeniden kurar
+  DWM = null; // KAT SIFIR (03r)
 }
 function carve(x, y, w, h, t) { for (let j = y; j < y + h; j++) for (let i = x; i < x + w; i++) if (i >= 0 && j >= 0 && i < MW && j < MH) grid[j * MW + i] = (t === undefined ? T_FLOOR : t); }
 function carveSym(x, y, w, h, t, t2) { carve(x, y, w, h, t); carve(MW - x - w, y, w, h, t2 === undefined ? t : t2); }

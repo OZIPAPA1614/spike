@@ -113,6 +113,7 @@ const AU = {
   }
 };
 const SFX = {
+  moan(o, t) { const f = 92 + Math.random() * 26; AU.tone(o, t, 1.1, 'sawtooth', f, f * 0.7, 0.2, 0.18); AU.tone(o, t, 1.1, 'sine', f * 2.01, f * 1.3, 0.25, 0.2); AU.noise(o, t, 0.9, 'bandpass', 420, 260, 0.6, 3); },
   tink(o, t) { AU.tone(o, t, 0.12, 'triangle', 2100 + Math.random() * 500, 1500, 0.3); AU.noise(o, t, 0.04, 'bandpass', 3200, 0, 0.5, 2); },
   clang(o, t) { for (const f of [310, 468, 742, 1130]) AU.tone(o, t, 0.42, 'triangle', f, f * 0.96, 0.2); AU.noise(o, t, 0.09, 'bandpass', 900, 400, 0.9, 1); AU.noise(o, t + 0.16, 0.05, 'bandpass', 1300, 600, 0.4, 1); },
   crack(o, t) { AU.noise(o, t, 0.07, 'bandpass', 1500, 600, 1.1, 1.2); for (let i = 0; i < 4; i++) AU.noise(o, t + 0.05 + i * 0.04, 0.05, 'bandpass', 1900 + Math.random() * 900, 900, 0.5, 2); },

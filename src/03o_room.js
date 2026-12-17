@@ -48,7 +48,7 @@ function rmCan() { return RM.en && GLX.ok; }
 function rmPh() { return RM.seq.ph; }
 function rmT() { return (performance.now() - RM.seq.t0) / 1000; }
 /* kalkış başladı (yeni oyuncu alınmaz, ayar / takas / oylama kapalı) */
-function rmBusy() { return RM.on && RM.seq.ph !== 'idle'; }
+function rmBusy() { return RM.on && (RM.seq.ph !== 'idle' || !!ST.mgo); } // ST.mgo: görev kabul edildi, herkes ışınlanıyor (03p)
 /* yürünüyor mu (kurallar ekranı, ajan seçimi, arcade ya da başka pencere açık değil) */
 function rmWalk() { return RM.on && !RM.panel && !G.running && (UI.screen === 'scr-lobby' || UI.screen === 'scr-sp'); }
 function rmInCaps(x, y) { return x > RMG.cx0 + 4 && y > RMG.cy0 && y < RMG.cy1; }
@@ -182,7 +182,7 @@ function rmTick() {
   if (!RM.on) return;
   if (!G.running) rmNet();
   if (!rmHostSide()) return;
-  if (RM.seq.ph === 'idle') { if (NET.mode === 'host' && performance.now() - (RM.castT || 0) > 3000) { rmCastSeq(); broadcast({ t: 'rm', k: 'b', b: RM.best }); } return; } // yeni gelen de evreyi ve rekorları bilsin
+  if (RM.seq.ph === 'idle') { if (NET.mode === 'host' && performance.now() - (RM.castT || 0) > 3000) { rmCastSeq(); if (ST.md) stCast(); broadcast({ t: 'rm', k: 'b', b: RM.best }); } return; } // yeni gelen de evreyi ve rekorları bilsin
   const t = rmT(), ph = RM.seq.ph;
   if (ph === 'board') {
     const n = rmCount(); if (n.join() !== RM.n.join()) { RM.n = n; rmCastSeq(); }
@@ -226,7 +226,7 @@ function rmNet() {
 function rmNum(v, a, b) { v = +v; return isFinite(v) ? clamp(v, a, b) : a; }
 function rmPos(id, a) {
   const p = RM.P[id]; if (!p || p.rb || !Array.isArray(a)) return;
-  const x = rmNum(a[0], 0, RMG.cx1), y = rmNum(a[1], RMW.ry0, RMG.D), first = !p.got;
+  const x = rmNum(a[0], 0, RMW.kx1), y = rmNum(a[1], RMW.ry0, RMG.D), first = !p.got;
   p.tx = x; p.ty = y; p.ta = rmNum(a[2], -99, 99); p.tz = rmNum(a[3], 0, 90); p.mv = a[4] ? 1 : 0; p.arc = clamp(a[5] | 0, -1, 9); p.got = performance.now(); p.na = [Math.round(x), Math.round(y), r2(p.ta), Math.round(p.tz), p.mv, p.arc];
   if (first || Math.hypot(x - p.x, y - p.y) > 260) { p.x = x; p.y = y; p.ang = p.ta; }
 }
@@ -246,7 +246,8 @@ function rmRecv(d) {
     RM.seq = { ph, t0: performance.now() - rmNum(d.el, 0, 600) * 1000 }; if (Array.isArray(d.n)) RM.n = [d.n[0] | 0, d.n[1] | 0];
     if (ch) rmOnPhase(ph);
     if (d.s && ph === 'drift') rmSelDone();
-  } else if (d.k === 's' && d.p && typeof d.p === 'object') { for (const id in d.p) if (id !== G.myId) rmPos(id, d.p[id]); }
+  } else if (d.k === 'st') stNet(d); // gizemli kapı (03p)
+  else if (d.k === 's' && d.p && typeof d.p === 'object') { for (const id in d.p) if (id !== G.myId) rmPos(id, d.p[id]); }
   else if (d.k === 'e') rmEmoteShow(String(d.id), clamp(d.e | 0, 0, EMOTES.length - 1));
   else if (d.k === 'b' && d.b && typeof d.b === 'object') { RM.best = {}; for (const g in d.b) if (d.b[g]) RM.best[g | 0] = { n: String(d.b[g].n || '').slice(0, 16), s: d.b[g].s | 0 }; }
   else if (d.k === 'g') { const m = arcNetClean(d.m); if (m) arcNet(String(d.id).slice(0, 12), m); }

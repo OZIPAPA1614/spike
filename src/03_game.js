@@ -231,6 +231,7 @@ function playerSpeed(p, inp) {
   if (p.st.lock > 0) s *= 0.55;
   if (p.st.slow > 0) s *= (1 - (p.slowAmt || 0.3));
   if (p.pill) { const K = npcKind(p.pill); if (K) s = (K.spd || 300) * (inp.walk ? 0.5 : 1); } // pill: NPC'nin hızı
+  if (DWM && dwStairs(p.x, p.y)) s *= 0.82; // karanlık merdiven (03r)
   if (p.admSpd > 1) s *= p.admSpd; // admin: hız çarpanı
   if (p.modSpd) s *= p.modSpd; // JavaScript modu: hız (08d)
   return s;
@@ -407,7 +408,7 @@ function swingSword(p, heavy) {
     if (d > w.reach + PR || Math.abs(angDiff(p.ang, Math.atan2(t.y - p.y, t.x - p.x))) > 0.8 || !losClear(p.x, p.y, t.x, t.y, true)) continue;
     if (d < bd) { bd = d; best = t; }
   }
-  if (!best && S.gv && S.gv.boss && !p.isBot) bsSword(p, heavy ? w.heavy : w.dmg, w.reach);
+  if (!best && S.gv && S.gv.boss && !p.isBot) bsSword(p, heavy ? w.heavy : w.dmg, w.reach); else if (!best && S.gv && S.gv.s2) dwSword(p, heavy ? w.heavy : w.dmg, w.reach);
   emit({ k: 'sw', id: p.id, h: heavy ? 1 : 0, hit: best ? 1 : 0, x: r1(p.x), y: r1(p.y) });
   botsHear(p.x, p.y, p.team, 320);
   if (!best) {
@@ -499,6 +500,10 @@ function bulletHits(ox, oy, ux, uy, d0, d1, team, att, wid, w, rw, tp, eh, ff, k
     if (d !== null && d >= d0 && d < d1) cands.push({ d, npc: n });
   }
   if (S.gv && S.gv.boss && att && !att.isBot) { const d = rayCircle(ox, oy, ux, uy, S.gv.boss.x, S.gv.boss.y, BS_R); if (d !== null && d >= d0 && d < d1) cands.push({ d, boss: 1 }); } // CERRAH (03q)
+  if (S.gv && S.gv.s2 && S.gv.E && att && !att.isBot) { // HİKÂYE 2: Sessizler + Hakem'in düdüğü (03r)
+    for (const e of S.gv.E) { if (e.st === 'd' || e.st === 'k') continue; const d = rayCircle(ox, oy, ux, uy, e.x, e.y, PR + 3); if (d !== null && d >= d0 && d < d1) cands.push({ d, sil: e }); }
+    const d = dwHakAim(ox, oy, ux, uy, tp, eh); if (d !== null && d >= d0 && d < d1) cands.push({ d, hak: 1 });
+  }
   if (!cands.length) return null;
   cands.sort((A, B) => A.d - B.d);
   let pierced = 0;
@@ -513,7 +518,9 @@ function bulletHits(ox, oy, ux, uy, d0, d1, team, att, wid, w, rw, tp, eh, ff, k
         if (w && w.pierce) { pierced++; continue; }
         return { x: ox + ux * c.d, y: oy + uy * c.d, z: hz, hit: true };
       }
-      if (c.boss) { const q = bsHit(ox, oy, ux, uy, tp, eh, (w ? falloff(w, c.d) : 8) * k, w); if (!q) continue; return { x: ox + ux * c.d, y: oy + uy * c.d, z: hz, hit: true }; }
+      if (c.sil) { if (hz > 80 || hz < 0) continue; dwHurt(c.sil, (w ? falloff(w, c.d) : 8) * k * (hz > 58 ? 2 : 1), att); if (w && w.pierce) { pierced++; continue; } return { x: ox + ux * c.d, y: oy + uy * c.d, z: hz, hit: true }; }
+      if (c.hak) { dwHakHit((w ? falloff(w, c.d) : 8) * k, att); return { x: ox + ux * c.d, y: oy + uy * c.d, z: hz, hit: true }; }
+      if (c.boss) { const q = bsHit(ox, oy, ux, uy, tp, eh, (w ? falloff(w, c.d) : 8) * k, w, att); if (!q) continue; return { x: ox + ux * c.d, y: oy + uy * c.d, z: hz, hit: true }; }
       if (c.dep) {
         if (tp !== null && (hz > 40 || hz < 0)) continue;
         damageDep(c.dep, (w ? falloff(w, c.d) : 8) * k);

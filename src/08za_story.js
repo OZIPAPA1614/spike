@@ -49,13 +49,13 @@ function stGateShip(c, x, y, s, k) {
 /* ---------- karanlık oda: pencereler ---------- */
 function stAskUi(on) {
   const e = $('stAsk'); if (!e) return; if (!on) { if (UI.stOpen === 'ask') UI.stOpen = ''; if (!e.classList.contains('hidden')) { e.classList.add('hidden'); if (RM.on && rmWalk() && !IS_TOUCH && !padOn()) lockPointer(true); } return; }
-  const R = gvRec(); $('stAskT').textContent = L2('GÖREVİ KABUL EDİYOR MUSUN?', 'DO YOU ACCEPT THE MISSION?'); $('stAskD').textContent = L2('NOVA-0 · kopya makinesini yok et. Tek başına, karanlıkta.', 'NOVA-0 · destroy the copy machine. Alone, in the dark.') + (R.n ? ' ' + L2('En iyi süren: {0}', 'Your best time: {0}', [fmtTime(R.b)]) : ''); UI.stOpen = 'ask'; unlockPointer(); e.classList.remove('hidden'); if (!IS_TOUCH) setTimeout(() => $('stYes').focus({ preventScroll: true }), 30);
+  const R = gvRec(); $('stYes').textContent = L2('GÖREVİ KABUL ET', 'ACCEPT THE MISSION'); $('stNo').textContent = L2('GERİ DÖN', 'GO BACK'); $('stAskT').textContent = L2('GÖREVİ KABUL EDİYOR MUSUN?', 'DO YOU ACCEPT THE MISSION?'); const n = RM.sp ? 1 : NET.lobby ? NET.lobby.players.length : 1; $('stAskD').textContent = (n > 1 ? L2('NOVA-0 · kopya makinesini yok edin. Odadaki {0} kişi birlikte gider.', 'NOVA-0 · destroy the copy machine. All {0} of you go together.', [n]) : L2('NOVA-0 · kopya makinesini yok et. Tek başına, karanlıkta.', 'NOVA-0 · destroy the copy machine. Alone, in the dark.')) + (R.n ? ' ' + L2('En iyi süren: {0}', 'Your best time: {0}', [fmtTime(R.b)]) : ''); UI.stOpen = 'ask'; unlockPointer(); e.classList.remove('hidden'); if (!IS_TOUCH) setTimeout(() => $('stYes').focus({ preventScroll: true }), 30);
 }
 function stNoteUi(i) {
   const e = $('stNote'); if (!e) return; if (i === null) { if (UI.stOpen === 'note') UI.stOpen = ''; if (!e.classList.contains('hidden')) { e.classList.add('hidden'); if (RM.on && rmWalk() && !IS_TOUCH && !padOn()) lockPointer(true); } return; }
-  const n = (RM.sp && gvDone() ? ST_NOTES2 : ST_NOTES)[i]; $('stNoteT').textContent = stL(n[0]); $('stNoteB').textContent = stL(n[1]); UI.stOpen = 'note'; unlockPointer(); e.classList.remove('hidden'); AU.play('rustle'); if (!IS_TOUCH) setTimeout(() => $('stNoteX').focus({ preventScroll: true }), 30);
+  const n = (stQuiet() ? ST_NOTES2 : ST_NOTES)[i]; $('stNoteT').textContent = stL(n[0]); $('stNoteB').textContent = stL(n[1]); UI.stOpen = 'note'; unlockPointer(); e.classList.remove('hidden'); AU.play('rustle'); if (!IS_TOUCH) setTimeout(() => $('stNoteX').focus({ preventScroll: true }), 30);
 }
-function stOvEsc() { if (UI.stOpen === 'note') stNoteUi(null); else if (UI.stOpen === 'ask') stAnswer(false); }
+function stOvEsc() { if (UI.stOpen === 'dw') { sdAnswer(false); return; } if (UI.stOpen === 'note') stNoteUi(null); else if (UI.stOpen === 'ask') stAnswer(false); }
 /* alt yazı: konuşan + yazı makinesi; y: panelin alt kenarı */
 function subDraw(cx, y, mw, top) {
   const c = SUB.cur; if (!c) return; const z = IS_TOUCH ? 15 : 18; ctx.font = 'normal ' + z + 'px ' + FONT; const L = wrapText(c.s, mw - 36), n = SUB.t * SUB_CPS, lh = z * 1.36, h = L.length * lh + 34, y0 = top ? y : y - h; let w = 0; for (const s of L) w = Math.max(w, ctx.measureText(s).width); w = Math.max(w + 40, 180);
@@ -69,6 +69,7 @@ function stHud(dt) {
   const bh = ST.on ? Math.round(H * 0.085 * Math.min(1, ST.ph === 'in' ? ST.t / 1.2 : 1)) : 0; if (bh) { ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, bh); ctx.fillRect(0, H - bh, W, bh); }
   subDraw(W / 2, H - bh - (IS_TOUCH ? 14 : 26), Math.min(W - 40, 720)); drawCenterMsgs(dt);
   if (ST.ph === 'say' && SUB.cur) { const s = padOn() ? '✕ ' + L2('devam', 'next') + ' · ○ ' + L2('atla', 'skip') : IS_TOUCH ? L2('Dokun: devam · Basılı tut: atla', 'Tap: next · Hold: skip') : L2('BOŞLUK: devam · ESC: atla', 'SPACE: next · ESC: skip'); ctx.font = 'normal 12px ' + FONT; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = 'rgba(200,210,222,0.6)'; ctx.fillText(s, W / 2, H - bh / 2); }
+  if (ST.ph === 'ask' && !RM.sp && NET.mode !== 'host') { txt(stL(ST_WAIT), W / 2, H * 0.5, 18, PAL.gold, 'center'); ctx.font = 'normal 12px ' + FONT; ctx.fillStyle = 'rgba(200,210,222,0.7)'; ctx.fillText(padOn() ? '○ ' + L2('çık', 'leave') : IS_TOUCH ? L2('Basılı tut: çık', 'Hold: leave') : L2('ESC: çık', 'ESC: leave'), W / 2, H * 0.5 + 24); }
   if (ST.ph === 'tp') { const k = clamp((ST.t - 1.1) / 1.4, 0, 1); ctx.fillStyle = 'rgba(214,204,255,' + (k * k).toFixed(3) + ')'; ctx.fillRect(0, 0, W, H); }
   const u = rmNear(); RM.near = u; if (u) { const s = kbHintFix('[F] ' + tl(u.n)); ctx.font = 'bold 15px ' + FONT; const q = ctx.measureText(s).width + 34, y = H * 0.68; panel(W / 2 - q / 2, y, q, 34, 0.86); txt('[F] ' + tl(u.n), W / 2, y + 17, 15, PAL.white, 'center'); }
   return true;
@@ -76,14 +77,14 @@ function stHud(dt) {
 
 /* ---------- görev paneli ---------- */
 function gvTopBar(me) {
-  stScene(S.gv.st === 5 && !S.gv.end); const V = S.gv, o = GV_OBJ[V.st], ww = IS_TOUCH ? Math.min(380, W - 420) : 440, w = Math.max(320, ww), x = W / 2 - w / 2, y = IS_TOUCH ? tT(46) : 10, col = V.st === 3 || V.st === 4 ? PAL.red : V.st >= 5 ? '#a08cff' : PAL.gold; if (V.st === 4 && V.boss && V.boss.st !== 'in') { const bh = bsBar(x, y, w); UIS.topR = x + w; UIS.topB = y + bh + 6; gvOver(me, x, y, w, bh, PAL.red); return; }
+  const V = S.gv; stScene(V.s2 ? dwScene() : V.st === 5 && !V.end); if (!V.P) return; if (V.s2) { dwTopBar(me); return; } const o = GV_OBJ[V.st], ww = IS_TOUCH ? Math.min(380, W - 420) : 440, w = Math.max(320, ww), x = W / 2 - w / 2, y = IS_TOUCH ? tT(46) : 10, col = V.st === 3 || V.st === 4 ? PAL.red : V.st >= 5 ? '#a08cff' : PAL.gold; if (V.st === 4 && V.boss && V.boss.st !== 'in') { const bh = bsBar(x, y, w); UIS.topR = x + w; UIS.topB = y + bh + 6; gvOver(me, x, y, w, bh, PAL.red); return; }
   ctx.font = 'normal 14px ' + FONT; const key = tl(ctlKey('use', 'KULLAN')), L = wrapText(stL(o[1], key), w - 28), h = 56 + L.length * 18;
   panel(x, y, w, h, 0.9); ctx.fillStyle = col; ctx.fillRect(x, y, w, 3); ctx.textBaseline = 'middle'; ctx.textAlign = 'left'; ctx.font = 'bold 11px ' + FONT; ctx.fillStyle = col; ctx.fillText(L2('GÖREV', 'MISSION') + ' · NOVA-0', x + 14, y + 16);
-  ctx.textAlign = 'right'; ctx.fillStyle = PAL.dim; ctx.fillText((me ? me.name : '') + ' #' + V.n + '  ·  ' + fmtTime(V.t), x + w - 14, y + 16);
+  ctx.textAlign = 'right'; ctx.fillStyle = PAL.dim; ctx.fillText((me ? me.name + ' #' + (V.pn[me.id] || 1) : '') + '  ·  ' + fmtTime(V.t), x + w - 14, y + 16);
   ctx.textAlign = 'left'; ctx.font = 'bold 18px ' + FONT; ctx.fillStyle = PAL.white; ctx.fillText(stL(o[0]) + (V.st === 1 ? '  ' + V.got.reduce((a, b) => a + b, 0) + ' / 3' : ''), x + 14, y + 35);
   if (V.st === 3) { ctx.textAlign = 'right'; ctx.font = 'bold 24px ' + FONT; ctx.fillStyle = V.tm < 10 && Math.sin(S.time * 12) > 0 ? PAL.white : PAL.red; ctx.fillText(fmtTime(V.tm), x + w - 14, y + 37); }
   ctx.font = 'normal 14px ' + FONT; ctx.textAlign = 'left'; ctx.fillStyle = '#d5dbe2'; L.forEach((s, i) => ctx.fillText(s, x + 14, y + 55 + i * 18)); UIS.topR = x + w; UIS.topB = y + h + 6;
-  if (V.h > 0 && gvHoldT()) { const bw = 240, f = clamp(V.h / gvHoldT(), 0, 1), bx = W / 2 - bw / 2, by = H * 0.6; panel(bx - 8, by - 24, bw + 16, 42, 0.82); ctx.textAlign = 'center'; ctx.font = 'bold 13px ' + FONT; ctx.fillStyle = PAL.white; ctx.fillText(stL([['ÇALIŞTIRILIYOR', 'STARTING'], ['ÇEKİRDEK ALINIYOR', 'TAKING THE CORE'], ['PATLAYICI KURULUYOR', 'SETTING THE CHARGE']][V.st]), W / 2, by - 11); ctx.fillStyle = 'rgba(255,255,255,0.14)'; ctx.fillRect(bx, by, bw, 9); ctx.fillStyle = col; ctx.fillRect(bx, by, bw * f, 9); }
+  const hp = gvMyHold(); if (hp > 0) { const bw = 240, f = hp, bx = W / 2 - bw / 2, by = H * 0.6; panel(bx - 8, by - 24, bw + 16, 42, 0.82); ctx.textAlign = 'center'; ctx.font = 'bold 13px ' + FONT; ctx.fillStyle = PAL.white; ctx.fillText(stL([['ÇALIŞTIRILIYOR', 'STARTING'], ['ÇEKİRDEK ALINIYOR', 'TAKING THE CORE'], ['PATLAYICI KURULUYOR', 'SETTING THE CHARGE']][V.st]), W / 2, by - 11); ctx.fillStyle = 'rgba(255,255,255,0.14)'; ctx.fillRect(bx, by, bw, 9); ctx.fillStyle = col; ctx.fillRect(bx, by, bw * f, 9); }
   gvOver(me, x, y, w, h, col);
 }
 /* yön oku, alt yazı, bitiş parlaması */
@@ -99,20 +100,29 @@ function gvArrow(me, m, col) {
 }
 /* hikâyenin sonu: sonuç paneli (sinematiğin 3. sahnesinin üstünde, 08zb) */
 function gvEndUi(r) {
-  UI.gvOpen = true; unlockPointer(); const d = r.n - 1, rk = d === 0 ? L2('ORİJİNAL', 'ORIGINAL') : d <= 3 ? L2('SAĞLAM KOPYA', 'SOLID COPY') : L2('YIPRANMIŞ KOPYA', 'WORN-OUT COPY');
-  $('gvT').textContent = L2('HİKÂYE 1 TAMAMLANDI', 'STORY 1 COMPLETE'); $('gvS').textContent = L2('Cerrah yenildi, NOVA istasyonu kapandı, herkes Dünya’ya, evine döndü.', 'The Surgeon is defeated, NOVA station is closed, and everyone is back home on Earth.');
-  const row = (a, b) => '<div><span>' + esc(a) + '</span><b>' + esc(b) + '</b></div>'; $('gvR').innerHTML = row(L2('SÜRE', 'TIME'), fmtTime(r.s) + (r.nb ? ' ★' : '')) + row(L2('EN İYİ SÜRE', 'BEST TIME'), fmtTime(r.b)) + row(L2('UYANAN KOPYAN', 'COPIES OF YOU USED'), String(r.n)) + row(L2('İNDİRİLEN KOPYA', 'COPIES TAKEN DOWN'), String(r.k)) + row(L2('NOTUN', 'YOUR GRADE'), rk) + (r.nt ? '<p>' + esc(tl('YENİ UNVAN AÇILDI: ') + tl('Son Kopya')) + '</p>' : '');
-  $('gvBack').textContent = L2('İSTASYONA DÖN', 'BACK TO THE STATION'); $('gvAgain').textContent = L2('TEKRAR OYNA', 'PLAY AGAIN'); $('gvOv').classList.remove('hidden'); AU.play('win');
+  UI.gvOpen = true; unlockPointer(); const d = r.n - 1, rk = d === 0 ? L2('ORİJİNAL', 'ORIGINAL') : d <= 3 ? L2('SAĞLAM KOPYA', 'SOLID COPY') : L2('YIPRANMIŞ KOPYA', 'WORN-OUT COPY'), mp = NET.mode !== 'off', cl = NET.mode === 'client';
+  $('gvT').textContent = r.s2 ? L2('HİKÂYE 2 TAMAMLANDI', 'STORY 2 COMPLETE') : L2('HİKÂYE 1 TAMAMLANDI', 'STORY 1 COMPLETE'); $('gvS').textContent = r.s2 ? L2('Son düdük çaldı. Sayaç durdu, maç bitti ve kimse yalnız kalmadı.', 'The last whistle has blown. The clock stopped, the match is over and nobody was left alone.') : L2('Cerrah yenildi, NOVA istasyonu kapandı, herkes Dünya’ya, evine döndü.', 'The Surgeon is defeated, NOVA station is closed, and everyone is back home on Earth.');
+  const row = (a, b) => '<div><span>' + esc(a) + '</span><b>' + esc(b) + '</b></div>'; $('gvR').innerHTML = row(L2('SÜRE', 'TIME'), fmtTime(r.s) + (r.nb ? ' ★' : '')) + row(L2('EN İYİ SÜRE', 'BEST TIME'), fmtTime(r.b)) + (r.who && r.who.length ? row(L2('EKİP', 'TEAM'), r.who.map(q => q.name).concat(FN.nm).join(', ')) : '') + (r.s2 ? row(L2('BAŞTAN BAŞLAYAN RAUNT', 'ROUNDS RESTARTED'), String(d)) : row(L2('UYANAN KOPYAN', 'COPIES OF YOU USED'), String(r.n)) + row(L2('İNDİRİLEN KOPYA', 'COPIES TAKEN DOWN'), String(r.k)) + row(L2('NOTUN', 'YOUR GRADE'), rk)) + (r.nt ? '<p>' + esc(tl('YENİ UNVAN AÇILDI: ') + tl(r.s2 ? 'Son Düdük' : 'Son Kopya')) + '</p>' : '') + (!r.s2 && !dwFound() ? '<p class="gvh">' + esc(stL(DW_HINT)) + '</p>' : '');
+  $('gvBack').textContent = mp ? L2('ODAYA DÖN', 'BACK TO THE ROOM') : L2('İSTASYONA DÖN', 'BACK TO THE STATION'); $('gvAgain').textContent = L2('TEKRAR OYNA', 'PLAY AGAIN'); $('gvAgain').classList.toggle('hidden', cl); $('gvOv').classList.remove('hidden'); AU.play('win');
 }
-function gvClose(go) { UI.gvOpen = false; $('gvOv').classList.add('hidden'); fnStop(); uiShow('scr-menu'); if (go === 'st') stGate(); else if (go === 'again') gvStart(); }
+function gvClose(go) {
+  const s2 = FN.r && FN.r.s2; gvOvHide(); fnStop();
+  if (NET.mode !== 'off' && NET.lobby && go) { uiShow('scr-lobby'); uiRenderLobby(); if (go === 'again' && NET.mode === 'host') gvStart(s2); return; } // oda açık: herkes aynı odada
+  if (NET.mode !== 'off') netShutdown(); uiShow('scr-menu'); if (go === 'st') stGate(); else if (go === 'again') gvStart(s2);
+}
+function gvOvHide() { UI.gvOpen = false; $('gvOv').classList.add('hidden'); }
 function stInit() {
-  $('stYes').onclick = () => stAnswer(true); $('stNo').onclick = () => stAnswer(false); $('stNoteX').onclick = () => stNoteUi(null); $('stNote').addEventListener('pointerdown', e => { if (e.target === $('stNote')) stNoteUi(null); });
+  $('stYes').onclick = () => UI.stOpen === 'dw' ? sdAnswer(true) : stAnswer(true); $('stNo').onclick = () => UI.stOpen === 'dw' ? sdAnswer(false) : stAnswer(false); $('stNoteX').onclick = () => stNoteUi(null); $('stNote').addEventListener('pointerdown', e => { if (e.target === $('stNote')) stNoteUi(null); });
   $('gvBack').onclick = () => gvClose('st'); $('gvAgain').onclick = () => gvClose('again'); $('gvMenu').onclick = () => gvClose(''); $('fnSkip').onclick = () => fnSkip();
   try { PAD_OV.splice(PAD_OV.indexOf('settings'), 0, 'stAsk', 'stNote', 'gvOv'); PAD_FIRST.stAsk = ['#stYes']; PAD_FIRST.stNote = ['#stNoteX']; PAD_FIRST.gvOv = ['#gvBack']; PAD_NEW.stAsk = PAD_NEW.stNote = PAD_NEW.gvOv = 1; } catch (e) { } // kol (08f)
 }
 Object.assign(EN_EXACT, {
   'GÖREV': 'MISSION', 'Son Kopya': 'The Last Copy', 'Gizemli kapının ardındaki görevi bitir': 'Finish the mission behind the mysterious door', 'YAŞAM KANADI': 'LIVING QUARTERS', 'ANA SALON': 'MAIN HALL', 'KAFETERYA': 'CAFETERIA', 'YATAKHANE': 'DORMITORY', 'SPOR SALONU': 'GYM', 'GİZEMLİ KAPI': 'MYSTERIOUS DOOR',
   'KAHVE AL': 'GET COFFEE', 'OTOMAT': 'VENDING MACHINE', 'DUYURU PANOSU': 'NOTICE BOARD', 'UZAN': 'LIE DOWN', 'KALK': 'GET UP', 'DUR': 'STOP', 'GÜNLÜK': 'DIARY', 'KUM TORBASI': 'PUNCHING BAG', 'KOŞU BANDI': 'TREADMILL', 'DOLAP NOTU': 'LOCKER NOTE', 'KONUŞ': 'TALK', 'KAYDI DİNLE': 'PLAY THE RECORDING', 'BENCH PRESS': 'BENCH PRESS', 'HALTER': 'DUMBBELLS', 'BARFİKS': 'PULL-UPS', 'ŞINAV': 'PUSH-UPS', 'TEKRAR YAP': 'DO A REP', 'Bırakmak için yürü': 'Walk away to stop', 'ISINDIN!': 'WARMED UP!', 'GÜÇLENİYORSUN!': 'GETTING STRONGER!', 'DURDURULAMAZSIN!': 'UNSTOPPABLE!', 'ATLA': 'SKIP', 'Cerrah': 'The Surgeon', 'İstasyon sessiz. Herkes Dünya’ya döndü': 'The station is silent. Everyone went back to Earth', 'GÜNÜN MENÜSÜ': "TODAY'S MENU", 'Uzay çorbası': 'Space soup', 'Yıldız makarna': 'Star pasta', 'Ay keki': 'Moon cake', 'Kahve (sınırsız)': 'Coffee (unlimited)',
+  'HİKÂYE 1: SON KOPYA': 'STORY 1: THE LAST COPY', 'HİKÂYE 2: SON DÜDÜK': 'STORY 2: THE LAST WHISTLE', 'HİKÂYE 1: SON KOPYA · birlikte görev': 'STORY 1: THE LAST COPY · co-op mission', 'HİKÂYE 2: SON DÜDÜK · birlikte görev': 'STORY 2: THE LAST WHISTLE · co-op mission', 'HİKÂYE 1: SON KOPYA · görev': 'STORY 1: THE LAST COPY · mission', 'HİKÂYE 2: SON DÜDÜK · görev': 'STORY 2: THE LAST WHISTLE · mission',
+  [GV_SUB.gv]: 'STORY 1: THE LAST COPY · NOVA-0 station: generator, three cores, the escape and the Surgeon · everyone in the room is on one team, the fallen wake up as a new copy', [GV_SUB.gv2]: 'STORY 2: THE LAST WHISTLE · the dark stairs, FLOOR ZERO and the Referee · everyone in the room is on one team',
+  'GÖREVE BAŞLA': 'START THE MISSION', 'KARANLIK MERDİVENDEN İN': 'GO DOWN THE DARK STAIRS', 'Sessiz': 'Silent One', 'Son Düdük': 'The Last Whistle', 'Yüzlerce kapıdan yalnızca biri aşağı iner: onu bul ve son düdüğü çal': 'Only one door in hundreds leads down: find it and blow the last whistle',
   'GÖREVİ KABUL ET': 'ACCEPT THE MISSION', 'GERİ DÖN': 'GO BACK', 'KAPAT': 'CLOSE'
 });
+Object.assign(EN_FRAG, { 'Mod: HİKÂYE 1: SON KOPYA': 'Mode: STORY 1: THE LAST COPY', 'Mod: HİKÂYE 2: SON DÜDÜK': 'Mode: STORY 2: THE LAST WHISTLE' });
 try { _EN_RE = null; _EN_CACHE.clear(); } catch (e) { }

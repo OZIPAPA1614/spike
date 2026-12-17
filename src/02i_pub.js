@@ -13,7 +13,7 @@
    · BÖLGE (6a, 02o): kayıtta rg (host'un bölgesi). Hızlı katılma önce kendi / komşu bölgedeki odaları sıralar, en iyi 3 adayın
      gecikmesini ölçer (pubProbe) ve en düşük gecikmeli odaya girer (eşit sayılırsa kalabalık olan); ölçülemeyenler sonra denenir.
    ===================================================================== */
-const GAME_VER = 19; // 15: yeniden katılma + bölge / gecikme (6a) · 16: host göçü (6b) · 17: yeni silahlar · 18: 3B lobi odası
+const GAME_VER = 20; // 15: yeniden katılma + bölge / gecikme (6a) · 16: host göçü (6b) · 17: yeni silahlar · 18: 3B lobi odası · 20: hikâye çok oyunculu (gv), ikinci hikâye, Cerrah
 const PUB = {
   on: false, code: null, timer: null, autoTimer: null, skew: 0, skewOk: false, searching: false, cancelled: false, rk: false,
   async req(method, path, body, keep) {

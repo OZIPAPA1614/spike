@@ -222,6 +222,7 @@ function hostRecv(conn, d) {
       else if (d.a === 'req') requestBomb(p);
       else if (d.a === 'emote') hostEmote(p, d.e);
       else if (d.a === 'dec') hostDecor(p, d.i); // dekorla etkileşim (07v)
+      else if (d.a === 'sd') hostSd(p); // gizli kapı (03r)
       else if (d.a === 'gls') hostGlass(p, d.i); // koşarak kırılan vitrin camı (01g)
       else if (d.a === 'tmo') hostTimeout(p); // maç kuralları (03e): taktik mola, teslim / atma oylaması, oy
       else if (d.a === 'vsur') hostSurrender(p);
@@ -260,7 +261,7 @@ function hostKick(id, why) { if (NET.rj) NET.rj.ban[id] = 1; /* atılan geri dö
 /* ---------------- AJAN SEÇİMİ (host/tek oyunculu ortak) ---------------- */
 function selStart(players, cfg) {
   cfg = Object.assign({}, cfg); delete cfg.bans;
-  modeCfgFix(cfg); players = w2Fit(players, cfg); // 2'ye 2: takım başına en fazla 2 insan (03l)
+  modeCfgFix(cfg, true); players = w2Fit(players, cfg); // 2'ye 2: takım başına en fazla 2 insan (03l)
   players = mgSelPlayers(players); // host göçünden sonra henüz dönmeyen oyuncu kadroya girmez (06g)
   rkPrep(players, cfg); // DERECELİ: puana göre takımlar + puanlar + maç kimliği (06e)
   if (cfg.map === MAP_VOTE && cfg.mode !== 'pk') { const L = NET.lobby, m = mapVotePick(L); cfg.mapVote = mvCounts(L)[m]; cfg.map = m; } // harita oylaması (06c)
@@ -279,7 +280,7 @@ function selStart(players, cfg) {
     else selBroadcast();
   }, 250);
   selBroadcast();
-  if (cfg.mode === 'pk' || cfg.mode === 'dm' || cfg.mode === 'td') { clearInterval(NET.selTimer); NET.selTimer = null; selFinish(); } // parkurda ve deathmatch'te ajan seçimi yok (yetenek yok: karakter görünüşü rastgele)
+  if (cfg.mode === 'pk' || cfg.mode === 'dm' || cfg.mode === 'td' || cfg.mode === 'gv') { clearInterval(NET.selTimer); NET.selTimer = null; selFinish(); } // parkurda ve deathmatch'te ajan seçimi yok (yetenek yok: karakter görünüşü rastgele)
 }
 function selTaken(team, agent, exceptId) {
   if (banBanned(agent)) return true; // yasaklı ajanı kimse alamaz (06c)
@@ -320,6 +321,7 @@ function selFinish() {
 const BOT_NAMES = ['Kuzgun', 'Atlas', 'Ege', 'Poyraz', 'Kor', 'Demir', 'Yıldız', 'Tufan', 'Alaz', 'Bora', 'Kaya', 'Sarp'];
 function buildRoster(humans, cfg) {
   if (cfg.mode === 'dm') return dmRoster(humans, cfg); // herkes kendi takımı (03h)
+  if (cfg.mode === 'gv') return gvRoster(humans, cfg); // görev: herkes aynı takımda + kopyalar (03p)
   if (cfg.mode === 'tr') return humans.map(h => Object.assign({}, h, { team: 0 })); // poligon: hedefler oyunun içinde (03g)
   const roster = humans.map(h => Object.assign({}, h));
   const names = shuffle(BOT_NAMES.slice());
@@ -362,7 +364,7 @@ function snapP(p) {
   };
 }
 function makeSnapshot() {
-  return {
+  return Object.assign(gvSnap(), { // + görev / hikâye durumu: gv, gp, gb, ge (03p)
     tm: r2(S.time), ph: S.phase, pt: r2(S.phaseT), rd: S.round, ff: ffOn() ? 1 : 0, td: S.cfg.tod | 0, sc: S.score, sw: S.swapped ? 1 : 0, mw: S.matchWinner, res: S.lastResult,
     pl: S.players.map(snapP),
     pj: S.proj.map(pr => { const o = { id: pr.id, type: pr.type, x: r1(pr.x), y: r1(pr.y), vx: r1(pr.vx), vy: r1(pr.vy), team: pr.team, r: pr.r, trav: r1(pr.trav), maxD: r1(pr.maxD), gh: pr.ghost ? 1 : 0 };
@@ -380,9 +382,10 @@ function makeSnapshot() {
     sy: spraySnap(), // duvardaki spreyler (03f): geç gelen anlık görüntüde de görünür
     gl: S.gl || undefined, // kırık vitrin camları (01g)
     cb: S.cb | 0, // vurulan güvenlik kameraları (01e): maç boyunca SİNYAL YOK
+    sd: S.sd | 0, // gizli kapı açıldı (03r)
     sv: specCount(), // izleyici sayısı (skor tablosu, 06d)
     pg: NET.pg || 0 // host'un ölçtüğü gecikmeler (06f): 2 sn'de bir değişir
-  };
+  });
 }
 function netHostUpdate(dt) {
   if (NET.mode !== 'host') { S.evq.length = 0; return; }
@@ -555,6 +558,7 @@ function netDiag(done) {
 function clientLost() {
   if (NET.mode !== 'client') return;
   if (RP.on) rpStop(); // maç tekrarı izlenirken bağlantı koptu (07r)
+  if (FN.on) { FN.mp = false; netShutdown(true); return; } // hikâyenin sonu izlenirken oda kapandı: sinematik sürer (08zb)
   if (mgLost()) return; // HOST GÖÇÜ: ardıla bağlan / yeni host ol (06g)
   const why = NET.denyWhy; NET.denyWhy = null; // host çıkardıysa (ör. atma oylaması) sebebi
   if (!why && rjCanAuto()) { rjAutoStart(); return; } // maç sürerken bağlantı koptu: oyun donar, yeniden bağlanmayı dener (06f)
@@ -574,6 +578,7 @@ function clientRecv(d) {
     case 'lnote': uiToast(String(d.m || '').slice(0, 120), true); break;
     case 'rm': rmRecv(d); break; // 3B lobi odası + kalkış evreleri (03o)
     case 'tr': tkRecv(d); break; // takas (02s)
+    case 'dwgo': dwPull(); break; // gizli merdiven: host aşağı iniyor (03r)
     case 'rjt': rjGotToken(d); break; // yeniden katılma anahtarı (06f)
     case 'hp': netSend(NET.conn, { t: 'hq', c: d.c }); break; // host gecikmeyi ölçüyor (06f)
     case 'pg': NET.pg = d.p && typeof d.p === 'object' ? d.p : {}; if (typeof uiLobbyPing === 'function') uiLobbyPing(); break;
@@ -584,8 +589,8 @@ function clientRecv(d) {
       MG.roster = d.roster; // yeni host olursam geç gelenlere gönderilir (06g)
       NET.sel = null; NET.selOn = false; G.mode = 'client'; G.cfg = d.cfg; NET.spec = !d.roster.some(r => r.id === G.myId); // kadroda değilsem izleyiciyim
       kcReset();
-      if (d.cfg.mode === 'pk') pkLoadMap(1, d.cfg.pkSeed); else loadMap(d.cfg.map || 0);
-      S = newState(d.cfg);
+      if (d.cfg.mode === 'pk') pkLoadMap(1, d.cfg.pkSeed); else if (d.cfg.s2) dwLoadMap(); else loadMap(d.cfg.map || 0);
+      S = newState(d.cfg); if (d.cfg.mode === 'gv') { S.gv = gvBlank(d.cfg.s2); subClear(); } // görev (03p)
       if (d.cfg.mode === 'pk') S.pk = { bk: (PKMAP.brk || []).map(() => 3), fin: {}, winner: null, champ: null, t0: 0, ord: [] };
       for (const r of d.roster) { const p = makePlayer(r); p.ctrl = r.id === G.myId ? 'local' : (r.bot ? 'bot' : 'remote'); p.ai = null; S.players.push(p); S.pmap[p.id] = p; }
       NET.haveOff = false; NET.lastSnap = performance.now(); NET.full = {}; NET.npl = {};
@@ -643,6 +648,7 @@ function clientApplySnap(d) {
       if (hist.length > 24) hist.shift();
     }
   }
+  gvApply(s, d); // görev / hikâye (03p)
   if (hasPj) { // mermiler: snapshot konumuna ışınlanmak yerine yumuşakça yaklaş (titreme olmasın)
     const old = {}; for (const pr of S.proj || []) old[pr.id] = pr;
     const age = clamp(clientServerNow() - s.tm, 0, 0.25);
@@ -670,6 +676,7 @@ function clientApplySnap(d) {
   if (hasTw) { S.twalls = s.tw; tgrid.fill(0); for (const w of S.twalls) for (const i of w.tiles) tgrid[i] = w.id; }
   if ('sy' in d) sprayApply(s.sy); // spreyler (03f)
   if ('gl' in d) { S.gl = Array.isArray(d.gl) ? d.gl : null; glApply(); } // vitrin camları (01g)
+  if ('sd' in d) S.sd = d.sd | 0;
   if ('cb' in d) S.cb = d.cb | 0; // vurulan kameralar (01e)
   kcRecord(); // killcam tamponu: bu anlık görüntünün konumları (07k)
   for (const ev of s.ev) handleEvent(ev);
@@ -704,7 +711,7 @@ function clientUpdate(dt) {
   const me = S.pmap[G.myId];
   if (NET.lastSnap && performance.now() - NET.lastSnap > MG_SNAP && mgSuspect()) return; // ~3 sn anlık görüntü yok: host gitmiş olabilir (06g)
   if (NET.lastSnap && performance.now() - NET.lastSnap > 10000) { clientLost(); return; }
-  clientInterp();
+  clientInterp(); if (S.gv) gvClientTick(dt); // görev: alt yazı, patron, sayaçlar (03p)
   for (const pr of S.proj) {
     if (pr.tx === undefined) { pr.tx = pr.x; pr.ty = pr.y; pr.ox = 0; pr.oy = 0; }
     const nx = pr.tx + pr.vx * dt, ny = pr.ty + pr.vy * dt;

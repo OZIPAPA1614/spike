@@ -10,7 +10,7 @@ const UI = { overlay: false, buyOpen: false, pauseOpen: false, board: false, scr
 const KEYS = {}, MOUSE = { x: 640, y: 360, down: false, right: false, fp: 0 };
 const LOOK = { yaw: 0, pitch: 0 };
 const FONT = '"Bahnschrift","DIN Alternate","Arial Narrow","Roboto Condensed","Segoe UI",Arial,sans-serif';
-const SRC_NAMES = { hekim: 'Cerrah', npc: 'NPC', pill: 'Pill', mod: 'Mod', sword: 'Kılıç', blade: 'Karanlık Kesik', fire: 'Ateş Duvarı', poison: 'Zehir Sisi', mine: 'Tuzak Mayını', turret: 'Mini Taret', shock: 'Şok Oku', orbital: 'Yörünge Lazeri', quake: 'Sarsıntı Dalgası', rift: 'Tektonik Yarık', chain: 'Zincir Yük', overload: 'Aşırı Yük', wolf: 'Gölge Kurdu', bomb: 'BOMBA', nightmare: 'Kabus Alanı', tcollapse: 'Zaman Çöküşü', railgun: 'Railgun', he: 'El Bombası', molo: 'Molotof' };
+const SRC_NAMES = { hekim: 'Cerrah', sessiz: 'Sessiz', npc: 'NPC', pill: 'Pill', mod: 'Mod', sword: 'Kılıç', blade: 'Karanlık Kesik', fire: 'Ateş Duvarı', poison: 'Zehir Sisi', mine: 'Tuzak Mayını', turret: 'Mini Taret', shock: 'Şok Oku', orbital: 'Yörünge Lazeri', quake: 'Sarsıntı Dalgası', rift: 'Tektonik Yarık', chain: 'Zincir Yük', overload: 'Aşırı Yük', wolf: 'Gölge Kurdu', bomb: 'BOMBA', nightmare: 'Kabus Alanı', tcollapse: 'Zaman Çöküşü', railgun: 'Railgun', he: 'El Bombası', molo: 'Molotof' };
 const REASONS = { elim: 'Rakip takım elendi', time: 'Süre doldu', bomb: 'Bomba patladı', defuse: 'Bomba imha edildi', arena: '' };
 
 function initRender() {
@@ -201,6 +201,9 @@ function handleEvent(ev) {
       break;
     case 'ping': case 'spr': commEvent(ev, me); break; // ping / sprey (07j)
     case 'dec': itEvent(ev); break; // dekorla etkileşim (07v)
+    case 'sd': sdEvent(ev); break; // gizli kapı (03r)
+    case 'gs': gvSayEv(ev); break; // görev: telsiz / alt yazı, efekt (03p)
+    case 'gf': gvFxEv(ev); break;
     case 'gls': glassFx(ev); break; // vitrin camı kırıldı (07u)
     case 'camx': camBreakFx(ev); break; // güvenlik kamerası vuruldu (07m)
     case 'heal':
@@ -402,6 +405,7 @@ function drawTopBar(me) {
 /* Büyük haritalarda mini harita oyuncuyu merkeze alan yakın bir görünüm gösterir (TAB: tüm harita) */
 function miniDims() { const mw = IS_TOUCH ? Math.min(170, W * 0.2) : Math.min(250, W * 0.2); return { mw, mh: Math.round(mw * 0.78) }; }
 function drawMinimap(me, v) {
+  if (DWM) return; // KAT SIFIR'ın planı yok (03r)
   const { mw, mh } = miniDims(), x0 = 14, y0 = IS_TOUCH ? tT(48) : 14;
   const full = !!UI.board; // TAB basılıyken tüm harita
   const fc = (v && v.alive) ? v : me;
@@ -699,6 +703,7 @@ function drawHints(me) {
     const c = S.pmap[sp.carrier]; if (c && c.team === me.team && (!IS_TOUCH || padOn()) && S.phase !== 'buy') h = 'BOMBA: ' + c.name + ' · [T] İSTE';
   }
   if (!h && me.alive && me.prot > S.time && S.phase === 'live' && dmOn()) h = 'DOĞUŞ KORUMASI';
+  { const q = itNear(me); if (q && q.sd && S.sd) h = '[F] ' + tl(IT_K.dark[0]); } // gizli merdiven (03r): bomba ipucundan önce
   if (!h || S.phase === 'buy') { const it = !camvCan(me) && itNear(me); if (it) h = (h && S.phase === 'buy' ? tl(h) + ' · ' : '') + '[F] ' + tl(IT_K[it.k][0]); } // etkileşimli dekor (07v)
   if (!h && camvCan(me)) h = '[F] KAMERALAR · KAMERA ODASI: ÇATIŞMA YOK'; // kamera odası (07m) // deathmatch: yeniden doğunca kısa koruma (03h)
   if (h) { ctx.font = 'bold 14px ' + FONT; const tw = ctx.measureText(kbHintFix(tl(h))).width + 30; panel(W / 2 - tw / 2, H - 140, tw, 26, 0.8); txt(h, W / 2, H - 127, 14, PAL.gold, 'center'); }

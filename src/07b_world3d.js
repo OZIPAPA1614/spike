@@ -16,6 +16,7 @@ function addFx(f) { if (FX.length < 700) FX.push(f); }
 /* ---------- statik harita ---------- */
 function buildWorldMeshes() {
   if (PKMAP) { buildPkWorld(); return; } // parkur pisti (07e)
+  if (DWM) { dwBuild(); return; } // KAT SIFIR (07y)
   for (const id of AGENT_IDS) AGCOL[id] = hexRGB(AGENTS[id].color);
   let g = GB();
   if (FLR) flFloorMesh(g); // iki kat (01f): karo karo, merdiven boşlukları açık
@@ -303,7 +304,7 @@ function buildProps() {
 function onMapLoaded() {
   FX.length = 0;
   if (GLX.ok) {
-    buildThemeTextures(THEME);
+    if (!DWM) buildThemeTextures(THEME);
     buildWorldMeshes();
     const L = THEME.light, l = Math.hypot(L[0], L[1], L[2]);
     GLX.light = [L[0] / l, L[1] / l, L[2] / l]; GLX.ad = [THEME.amb, THEME.dif, 0]; GLX.lc = THEME.lc;
@@ -1210,11 +1211,12 @@ function render3D(dt, me, v) {
       if (s > 0) { yaw += Math.PI; pitch = -pitch; }
       CAM.on = true;
     } else CAM.on = false;
+  } else if (FN.on && FN.cam) { ex = FN.cam[0]; ey = FN.cam[1]; ez = FN.cam[2]; yaw = FN.cam[3]; pitch = FN.cam[4]; // hikâyenin sonu (08zc)
   } else {
     const k = t * 0.06, vx0 = FLR ? FLR.off : 0, vw = WW - vx0; ex = vx0 + vw / 2 + Math.cos(k) * vw * 0.28; ez = WH / 2 + Math.sin(k * 1.3) * WH * 0.22; ey = WALL_H + 330 + (FLR ? FLR.fl : 0); yaw = k * 1.6 + 2; pitch = -0.45;
   }
   if (FLR && ex < FLR.split) { ex += FLR.off; ey += FLR.fl; } // iki kat (01f): üst kattaki göz alt katın üstünde
-  GLX.flx = !!FLR;
+  GLX.flx = !!FLR; if (DWM) { ey += dwH(ex, ez); GLX.dw = true; } // KAT SIFIR (03r)
   // GÖRÜŞ AÇISI (08g); sinematik ve menü varsayılan açıda
   const fovY = cc || !S ? clamp(2 * Math.atan(Math.tan((scoped ? 32 : fovDef()) * Math.PI / 360) / asp), 0.35, 1.45) : camFovY(asp, scoped);
   // sis: yakın görüş / karanlık örtü · gündüz / gece (07o): ışık, sis, gökyüzü bu maçın zamanına göre
@@ -1232,7 +1234,7 @@ function render3D(dt, me, v) {
     const sr = 7500 * MS * 0.9; QR(TOD.night ? 'skyN' : 'sky', ex, ey, ez, I3, sr, sr, sr, COL.white, { lit: 0, sky: true });
   }
   if (TOD.night) { // GECE: kafa lambası — izlenen oyuncunun başından baktığı yöne (3. şahısta da), yoksa kameradan
-    if (S && v && v.alive && !cc && !v.fc) { const lh = eyeOf(v), sh = FLR && v.x < FLR.split; todLampSet(v.x + (sh ? FLR.off : 0), lh + (sh ? FLR.fl : 0), v.y, v === me ? LOOK.yaw : v.ang, v === me ? LOOK.pitch : (v.pitch || 0)); }
+    if (S && v && v.alive && !cc && !v.fc) { const lh = eyeOf(v), sh = FLR && v.x < FLR.split; todLampSet(v.x + (sh ? FLR.off : 0), lh + (sh ? FLR.fl : 0) + (DWM ? dwH(v.x, v.y) : 0), v.y, v === me ? LOOK.yaw : v.ang, v === me ? LOOK.pitch : (v.pitch || 0)); }
     else todLampSet(ex, ey, ez, yaw, pitch);
   } else if (S && !cc) todSunGlare(TV, v, ex, ey, ez, yaw, pitch, dt); // GÜNDÜZ: güneşe bakınca hafif parlama (HUD)
   QR('floor', 0, 0, 0, I3, 1, 1, 1, COL.floor, { tex: GLX.tex.floor, det: SETTINGS.gfx === 'low' ? null : GLX.tex.det, detS: THEME.pack && THEME.pack.detS || 1 / 160 });
@@ -1245,6 +1247,7 @@ function render3D(dt, me, v) {
   QR('props', 0, 0, 0, I3, 1, 1, 1, COL.white, { tex: GLX.tex.props });
   if (!lowQ) { QR('decorEm', 0, 0, 0, I3, 1, 1, 1, COL.white, { lit: 0 }); QR('propsE', 0, 0, 0, I3, 1, 1, 1, COL.white, { lit: 0 }); } itTick();
   if (!lowQ) { QR('houses', 0, 0, 0, I3, 1, 1, 1, COL.wall); QR('housesEm', 0, 0, 0, I3, 1, 1, 1, COL.white, { lit: 0 }); } // çevredeki evler (07l): diğer dekorlar gibi düşük grafikte çizilmez (zayıf cihazlar)
+  if (DWM) dwWorld(t); else sdDraw(t); // KAT SIFIR · TAPINAK'taki gizli kapı (07y)
   shDraw(t); // PLAZA mağazaları ve çevresi (07u)
   if (!lowQ) dtDraw(t); // harita detayları (07t)
   camRoomDraw3D(t, v); // kamera odası: ekranlar, kameraların ışıkları (07m)
@@ -1275,7 +1278,8 @@ function render3D(dt, me, v) {
     if (v.alive && !CAM.on && !v.fc) drawViewmodel(v, dt, t); // serbest izleyici kamerasında silah yok
   }
   if (FLR) flDraw3D(t); // alt katın tavanı + merdivenler (07n)
+  if (!S && FN.on && FN.draw) FN.draw(t); // hikâyenin sonu (08zc)
   glFlush();
-  GLX.flx = false;
+  GLX.flx = false; GLX.dw = false;
   if (S && v.alive && !v.fc) glFlushViewmodel(asp);
 }
