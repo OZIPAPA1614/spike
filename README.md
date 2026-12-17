@@ -2,7 +2,7 @@
 
 Tarayıcıda oynanan 3D taktik FPS (5v5, ajanlar, bomba kur/imha et).
 
-**Oyna:** https://ozipapa1614.github.io/nova/
+**Oyna:** https://ozipapa1614.github.io/spike/
 
 - Tek oyunculu (botlara karşı), çok oyunculu odalar ve herkese açık sunucular (rastgele eşleşme)
 - Hesaplar, arkadaş listesi, sesli ve yazılı sohbet
@@ -15,6 +15,8 @@ Tarayıcıda oynanan 3D taktik FPS (5v5, ajanlar, bomba kur/imha et).
 - **3B LOBİ ODASI:** uzay istasyonunda, beyaz ve ferah, içinde yürünen lobi · duvarda oda kuralları, 4 arcade oyunu, sesli sohbet · oyun başlayınca kapsüle binilir, uzayda sürüklenip savaş alanına inilir
 - **HİKÂYE 1 · SON KOPYA:** istasyondaki gizemli kapının ardında, tek başına ya da odadaki herkesle birlikte oynanan görev, patron CERRAH ve uzun bir son
 - **HİKÂYE 2 · SON DÜDÜK:** haritalardaki yüzlerce süs kapısından yalnızca biri gerçekten açılır; arkasında karanlık, çok uzun bir merdiven var (tek ya da çok oyunculu)
+- **HİKÂYE 3 · 8. KAMERA** (gizlilik), **HİKÂYE 4 · YILDIZ YAĞMURU** (savunma) ve **HİKÂYE 5 · SON ŞARKI** (keşif): her biri oyunun içinde saklı, kendi haritasında, kendi sonu olan ayrı bir görev
+- **SONLAR ve BÜYÜK FİNAL:** görülen sonlar ana menüdeki SONLAR bölümünde toplanır; beşi tamamlanınca bütün hikâyeleri birleştiren BÜYÜK FİNAL açılır, ardından "10 YIL SONRA" (hepsi tek başına ya da odadaki herkesle)
 - **AKŞAM MODU:** oda admini odada ya da maç içinde açar: oda kararır, maç gece ve kafa lambalarıyla oynanır
 - **Diller:** İngilizce, Türkçe, Fransızca, İspanyolca, Rusça, Çince (yeni oyuncuya kayıttan sonra sorulur)
 - **Eğitim:** yeni hesapta kendiliğinden başlar; bitince BÜTÜN TUŞLAR ekranı her tuşun ne yaptığını öğretir
