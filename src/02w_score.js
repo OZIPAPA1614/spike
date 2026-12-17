@@ -152,6 +152,7 @@ const SCORE = {
   /* şu an hangi parça */
   want() {
     if (!AU.ctx || !AU.enabled || G.bye || MUS.vol <= 0.001 || (typeof YTM !== 'undefined' && YTM.mu)) return '';
+    if (FN.on && FN.ep) return FN.ep.s === 2 || FN.ep.s === 3 ? 'calm' : ''; // 10 YIL SONRA (08ze): müzik bir anda kesilir
     if (FN.on) { const e = (FN.r && FN.r.e) || 1; return e === 5 && FN.i < 3 ? 'dance' : (FN.i < 3 ? 'home' : 'fin') + (e === 2 || e === 4 ? '2' : e > 4 ? '3' : ''); }
     if (!G.running || RP.on || !gvOn()) return ''; const V = S.gv; if (V.s2) return V.st > 3 ? 'calm2' : V.st === 3 && V.fg ? 'clock' : 'deep';
     if (V.gf && V.st < 4) return V.q && V.q.ml ? '' : 'clock'; if (V.sk) return V.sk === 3 ? (V.st > 1 ? 'calm' : 'deep') : V.sk === 4 ? (V.st === 1 ? 'clock' : 'calm2') : V.st > 2 ? 'calm2' : '';
@@ -159,7 +160,7 @@ const SCORE = {
   },
   play(name) {
     const c = AU.ctx, now = c.currentTime, Q = this.SONG[name], o = this.bus; if (!this.n) this.n = this.build(c, AU.master);
-    if (o) { const f = Q && Q.cut || 0.8; for (const g of [o.g, o.rg]) { g.gain.cancelScheduledValues(now); g.gain.setValueAtTime(g.gain.value, now); g.gain.linearRampToValueAtTime(0, now + f); } setTimeout(() => { try { o.g.disconnect(); o.rg.disconnect(); o.d.disconnect(); } catch (e) { } }, f * 1000 + 400); }
+    if (o) { const f = FN.ep && !Q ? 0.02 : Q && Q.cut || 0.8; for (const g of [o.g, o.rg]) { g.gain.cancelScheduledValues(now); g.gain.setValueAtTime(g.gain.value, now); g.gain.linearRampToValueAtTime(0, now + f); } setTimeout(() => { try { o.g.disconnect(); o.rg.disconnect(); o.d.disconnect(); } catch (e) { } }, f * 1000 + 400); }
     this.cur = name; this.bus = null; if (!Q) return; const b = this.bus = this.mkBus(this.n, now, Q.v); this.step = 0; this.nextT = this.t0 = now + 0.06; this.bpm = Q.bpm || 100; this.tp = Q.tp || 0; this.br = 0; this.land = 0; if (Q.one) this[Q.one](b, this.t0);
   },
   /* patron yere indi / evre değişti: sıradaki ölçüye atla, çarpışma */

@@ -25,12 +25,12 @@ function gvLobbyIdle() {
   for (const id in NET.conns) { const c = NET.conns[id]; c._snPrev = null; c._evq = []; c._last = performance.now() + 5000; } broadcastLobby(); try { PUB.beat(); } catch (e) { }
 }
 function fnScene(i) { FN.i = i; FN.t = 0; FN.sn = -1; subClear(); if (i === 3) $('fnSkip').classList.add('hidden'); if (FN.r && FN.r.e > 2) { enScene(i); return; } if (FN.r && FN.r.s2) { dwFinScene(i); return; } if (FN_SAY[i]) subSay(FN_SAY[i], '', [FN.nm]); }
-function fnSkip() { if (FN.on && FN.i < 3) fnScene(3); else if (FN.on && FN.t > 1.5) FN.t = Math.max(FN.t, FN_END); }
+function fnSkip() { if (FN.ep) { epSkip(); return; } if (FN.on && FN.i < 3) fnScene(3); else if (FN.on && FN.t > 1.5) FN.t = Math.max(FN.t, FN_END); }
 const FN_END = 9.4; // "SON": son akor oturunca (02w sFin, 8.9 sn) sonuç paneli açılır; tuş beklemeden açar
-function fnStop() { FN.on = false; subClear(); fn2Stop(); FN.camf = FN.sl = FN.bs = null; FN.man = null; }
+function fnStop() { FN.on = false; FN.ep = null; { const b = $('epBack'); if (b) b.classList.add('hidden'); } subClear(); fn2Stop(); FN.camf = FN.sl = FN.bs = null; FN.man = null; }
 /* başka ekran açıldı: sinematik ve sonuç paneli kapanır */
 function fnAbort() { fnStop(); if (UI.gvOpen) gvOvHide(); }
-function fnKey(e) { if (['Escape', 'Space', 'Enter'].includes(e.code) && !e.repeat && !FN.end) { e.preventDefault(); fnSkip(); } }
+function fnKey(e) { if (FN.ep && FN.ep.s === 6) return; if (['Escape', 'Space', 'Enter'].includes(e.code) && !e.repeat && (!FN.end || FN.ep)) { e.preventDefault(); fnSkip(); } }
 function fnBuild() {
   if (GLX.meshes.fnGnd) return; const wh = [0.95, 0.97, 0.985], org = [0.96, 0.5, 0.18], dk = [0.2, 0.25, 0.31], R = _rnd;
   // gökyüzü kubbesi: şafak
@@ -57,6 +57,7 @@ function fnPeople() {
   mk(-40, 330, -Math.PI / 2, -1, 1); mk(-70, 60, Math.PI / 2, 2); mk(0, 50, Math.PI / 2, 0); for (let i = 0; i < 7; i++) { const a = 0.5 + i * 0.82, d = 300 + _rnd(i * 4) * 170, x = Math.cos(a) * d * 1.25, y = Math.sin(a) * d - 60; if (Math.abs(x) < 150 && y > 0) continue; mk(x - 24, y, 0, [2, 5, 1, 0][i % 4]); mk(x + 24, y, Math.PI, [2, 4, 0, 1][i % 4]); } (FN.r && FN.r.who || []).slice(0, 9).forEach((q, i) => { const s = i % 2 ? 1 : -1, p = mk(-40 + s * (70 + 46 * (i >> 1)), 170 + 34 * (i >> 1), -Math.PI / 2, [2, 4, 5, 1][i % 4]), c = cosClean(q.cos); p.agent = q.agent || p.agent; p.csk = c.cs; p.wsk = c.ws; p.mate = q.name; }); if (FN.r && FN.r.e === 6) { const p = mk(8, 330, -Math.PI / 2, 2, 1); p.tw = 1; } if (FN.r && FN.r.e === 6) for (let i = 0; i < 6; i++) mk(150 + (i % 3) * 52, 170 + Math.floor(i / 3) * 56, -2.4, [1, 2, 4, 5, 2, 1][i], i < 3); FN.ppl = L; // birlikte bitirdiğin arkadaşların
 }
 function fnFrame(dt) {
+  if (FN.ep) { epFrame(dt); return; } // 10 YIL SONRA (08ze)
   FN.t += dt; RMV.t += dt; const sub = subTick(dt); if (FN.i < 3 && FN.t > fnMin() && !sub) fnScene(FN.i + 1);
   if (FN.r && FN.r.e > 2) { enFrame(FN.t, dt, W / H); fnHud(dt); return; } // 3–6 (08zd)
   if (FN.r && FN.r.s2) { fn2Frame(FN.t, dt, W / H); fnHud(dt); return; } // HİKÂYE 2 (08zc)
@@ -108,7 +109,7 @@ function fnHud(dt) {
   for (const q of FN.tags) { ctx.font = 'bold 13px ' + FONT; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = 'rgba(40,20,10,0.6)'; ctx.fillText(q[2], q[0] + 1, q[1] + 1); ctx.fillStyle = '#fff'; ctx.fillText(q[2], q[0], q[1]); }
   if (FN.i === 3) {
     const k = clamp(t / 1.4, 0, 1) * (FN.end ? 0 : 1), z = Math.min(W * 0.11, H * 0.2); ctx.globalAlpha = k; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.shadowColor = 'rgba(60,20,10,0.55)'; ctx.shadowBlur = 24; ctx.fillStyle = '#fff'; ctx.font = 'bold ' + Math.round(z) + 'px ' + FONT; const y0 = H * (EN === ENDS[6] ? 0.3 : 0.44); ctx.fillText(L2('SON', 'THE END'), W / 2, y0); ctx.font = 'bold ' + Math.round(z * 0.24) + 'px ' + FONT; ctx.fillText('NOVA · ' + (EN.s < 6 ? L2('HİKÂYE {0}', 'STORY {0}', [EN.s]) + ': ' : '') + stL(EN.n), W / 2, y0 - z * 0.8); ctx.font = 'normal ' + Math.round(z * 0.19) + 'px ' + FONT; ctx.fillText(stL(EN.c), W / 2, y0 + z * 0.78); enCredits(t, y0 + z * 0.9, z); ctx.shadowBlur = 0; ctx.globalAlpha = 1;
-    if (t > FN_END && !FN.end) { FN.end = true; if (FN.r.rep) { fnStop(); endOpen(); return; } gvEndUi(FN.r); }
+    if (t > FN_END && !FN.end) { FN.end = true; if (FN.r.rep) { if (FN.r.e === 6) { epStart(endOpen); return; } fnStop(); endOpen(); return; } gvEndUi(FN.r); }
   }
   if (f > 0) { ctx.fillStyle = 'rgba(' + c + ',' + f.toFixed(3) + ')'; ctx.fillRect(0, 0, W, H); }
 }

@@ -120,7 +120,7 @@ function endPlay(e) {
   if (G.running || NET.mode !== 'off') return; try { AU.init(); AU.resume(); } catch (x) { } const s2 = e === 2 ? 1 : 0; if (!ST.agent) ST.agent = 'mist';
   Object.assign(FN, { on: true, mp: false, i: 0, t: 0, nm: playerName(), sn: -1, ppl: null, tt: 0, end: false, rt: 0, enK: '', r: { e, s2, gf: e === 6 ? 1 : 0, who: [], rep: 1 } }); uiShow('scr-fin'); $('fnSkip').classList.remove('hidden'); rmBuild(); fnBuild(); fnScene(0);
 }
-function endsInit() { $('btnEnds').onclick = () => { try { AU.init(); AU.play('click'); } catch (e) { } endOpen(); }; try { PAD_FIRST['scr-ends'] = ['#enF .enc:not(:disabled)', '#enG .enc:not(:disabled)', '#scr-ends [data-back]']; } catch (e) { } }
+function endsInit() { $('epBack').onclick = () => { AU.play('click'); epEnd(); }; $('btnEnds').onclick = () => { try { AU.init(); AU.play('click'); } catch (e) { } endOpen(); }; try { PAD_FIRST['scr-ends'] = ['#enF .enc:not(:disabled)', '#enG .enc:not(:disabled)', '#scr-ends [data-back]']; } catch (e) { } }
 Object.assign(EN_EXACT, {
   'SONLAR': 'ENDINGS', 'BÜYÜK FİNAL': 'GRAND FINALE', 'BÜYÜK FİNAL · bütün hikâyeler tek görevde': 'GRAND FINALE · all the stories in one mission', 'HİKÂYE 3: 8. KAMERA': 'STORY 3: CAMERA EIGHT', 'HİKÂYE 4: YILDIZ YAĞMURU': 'STORY 4: METEOR SHOWER', 'HİKÂYE 5: SON ŞARKI': 'STORY 5: THE LAST SONG',
   'HİKÂYE 3: 8. KAMERA · gizlilik': 'STORY 3: CAMERA EIGHT · stealth', 'HİKÂYE 4: YILDIZ YAĞMURU · savunma': 'STORY 4: METEOR SHOWER · defence', 'HİKÂYE 5: SON ŞARKI · keşif': 'STORY 5: THE LAST SONG · exploration',

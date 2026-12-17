@@ -108,6 +108,7 @@ function gvEndUi(r) {
 /* sonuç panelinde: kaç son bulundu, ne açıldı (03s) */
 function endNote(r) { if (r.spec || r.e === 6) return ''; const q = r.q === undefined ? endCount() : r.q; return '<p><b>' + esc(L2('SONLAR: {0} / 5', 'ENDINGS: {0} / 5', [q])) + '</b>' + (q >= 5 && (r.q0 | 0) < 5 && r.fr ? '<br>' + esc(L2('BÜYÜK FİNAL AÇILDI! Ana menüde SONLAR bölümünden başlat.', 'GRAND FINALE UNLOCKED! Start it from ENDINGS in the main menu.')) : r.fr && q === 1 ? '<br>' + esc(L2('Ana menüde SONLAR bölümü açıldı.', 'The ENDINGS section is now open in the main menu.')) : '') + '</p>'; }
 function gvClose(go) {
+  if (go === 'st' && FN.r && FN.r.e === 6 && !FN.r.epd) { FN.r.epd = 1; const r = FN.r; epStart(() => { FN.r = r; gvClose('st'); }); return; } // BÜYÜK FİNAL bitti: 10 yıl sonra (08ze)
   const s2 = FN.r ? FN.r.sk || (FN.r.gf ? 2 : FN.r.s2 ? 1 : 0) : 0; gvOvHide(); fnStop();
   if (NET.mode !== 'off' && NET.lobby && go) { uiShow('scr-lobby'); uiRenderLobby(); if (go === 'again' && NET.mode === 'host') gvStart(s2); return; } // oda açık: herkes aynı odada
   if (NET.mode !== 'off') netShutdown(); uiShow('scr-menu'); if (go === 'st') stGate(); else if (go === 'again') gvStart(s2);

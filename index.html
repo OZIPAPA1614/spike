@@ -727,6 +727,7 @@ button.ends{border-color:rgba(160,140,255,.55);color:#cfc4ff} button.ends:hover:
 .enpanel{width:min(1020px,96vw)} .enpanel:before{background:#a08cff!important} #enG{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin:12px 0} button.enc{display:flex;flex-direction:column;align-items:stretch;padding:0;margin:0;text-align:left;overflow:hidden;width:100%;white-space:normal;text-transform:none;letter-spacing:0;border-color:rgba(160,140,255,.4)} button.enc canvas{width:100%;display:block;aspect-ratio:2/1} .ent{padding:9px 11px;display:flex;flex-direction:column;gap:3px;flex:1} .ent b{font-size:15px;color:#fff;line-height:1.15} .ent small{font-size:11px;color:#b9aaff;font-weight:700} .ent p{margin:2px 0 4px;font-size:13px;line-height:1.35;color:#c9d2dc;font-weight:400} .ent i{font-style:normal;font-size:12px;font-weight:700;color:var(--gold);margin-top:auto}
 button.enc.no{opacity:1;border-color:rgba(236,232,225,.14);cursor:default} button.enc.no .ent b{color:#8d99a6} button.enc.no .ent p{color:#93a0ad} button.enc.gf{flex-direction:row;border-color:rgba(245,196,81,.6)} button.enc.gf canvas{width:min(264px,38%);flex:none} button.enc.gf.no{border-color:rgba(236,232,225,.14)} button.enc.gf .ent{justify-content:center;padding:10px 16px} button.enc.gf .ent b{font-size:20px} button.enc.gf .ent i{margin-top:4px;font-size:14px} .enr{margin-top:8px;padding:8px}
 @media (max-width:760px){#enG{grid-template-columns:repeat(2,1fr)}} @media (max-height:500px){#enG{grid-template-columns:repeat(5,1fr);gap:6px;margin:8px 0} .ent{padding:6px 7px} .ent b{font-size:12px} .ent p{font-size:11px;line-height:1.25} .enpanel h2{font-size:18px;margin:0} button.enc.gf .ent b{font-size:16px} button.enc.gf canvas{width:150px}}
+#epBack{position:fixed;left:50%;bottom:12%;transform:translateX(-50%);width:auto;min-width:260px;padding:14px 34px;pointer-events:auto;margin:0}
 #scr-fin{pointer-events:none} #fnSkip{position:fixed;right:18px;top:14px;width:auto;margin:0;padding:8px 20px;pointer-events:auto;background:rgba(0,0,0,.4)}
 @media (max-height:500px){.stp{padding:10px 18px} .stp h2{font-size:18px;margin:0 0 2px} .stp .sub{font-size:12px;margin:0} #gvR{grid-template-columns:1fr 1fr;gap:4px;margin:6px 0 2px} #gvR div{padding:4px 9px;font-size:12px} #gvR p{grid-column:1/-1;margin:2px 0;font-size:12.5px} .stp button{margin-top:5px;padding:8px 12px}}
 body.story #touch .tb,body.story #tjoy,body.story #rmTouch .rmb,body.story #rmJoy{display:none!important}
@@ -939,8 +940,7 @@ button.mvc.top .mvn{color:var(--teal)}
     <div id="tuBan" class="tuban hidden"><span>İlk kez mi oynuyorsun? 3 dakikalık eğitimle başla.</span><button id="tuGo" class="primary">BAŞLA</button><button id="tuNo" class="ghost" aria-label="Kapat">✕</button></div>
     <button id="btnPlay" class="primary big">OYNA</button>
     <div class="mrow"><button id="btnStore" class="store big">💎 MAĞAZA</button><button id="btnProf" class="big prof">👤 PROFİL</button></div>
-    <button id="btnProg" class="big prog" title="Seviye, görevler, battle pass, başarımlar, istatistik"><span class="lvb" id="pgMLv">1</span><span class="pgt">⭐ İLERLEME</span><i id="pgMN" class="pgn hidden">0</i></button>
-    <button id="btnEnds" class="big ends hidden" data-noi18n>🎬 SONLAR</button>
+    <div class="mrow"><button id="btnProg" class="big prog" title="Seviye, görevler, battle pass, başarımlar, istatistik"><span class="lvb" id="pgMLv">1</span><span class="pgt">⭐ İLERLEME</span><i id="pgMN" class="pgn hidden">0</i></button><button id="btnEnds" class="big ends hidden" data-noi18n>🎬 SONLAR</button></div>
     <div class="mrow"><button id="btnSettings" class="big">AYARLAR</button><button id="btnTut" class="big tut">🎓 EĞİTİM</button></div>
     <button id="btnAdmin" class="big adm hidden">🛡 ADMİN</button>
   </div>
@@ -1516,7 +1516,7 @@ button.mvc.top .mvn{color:var(--teal)}
     <button data-back class="ghost">GERİ</button>
   </div>
 </div>
-<div id="scr-fin" class="screen hidden"><button id="fnSkip" class="ghost">ATLA</button></div>
+<div id="scr-fin" class="screen hidden"><button id="fnSkip" class="ghost">ATLA</button><button id="epBack" class="primary hidden" data-noi18n>İSTASYONA DÖN</button></div>
 <div id="stIn" class="hidden" data-noi18n><canvas id="stInC"></canvas><div id="stInX"><b id="stInT"></b><small id="stInS"></small><i><u id="stInB"></u></i><p id="stInTip"></p></div></div>
 <div id="stAsk" class="overlay hidden"><div class="panel stp"><h2 id="stAskT" data-noi18n></h2><div class="sub" id="stAskD" data-noi18n></div><button id="stYes" class="primary">GÖREVİ KABUL ET</button><button id="stNo" class="ghost">GERİ DÖN</button></div></div>
 <div id="stNote" class="overlay hidden"><div class="stn" data-noi18n><h3 id="stNoteT"></h3><p id="stNoteB"></p><button id="stNoteX" class="primary">✕</button></div></div>
@@ -11096,6 +11096,16 @@ L10N.es = {
 "METEOR oyununda 40 yıllık rekoru kır, sonra gerçeğini durdur": "Bate el récord de 40 años en METEOR y luego detén los de verdad",
 "Doğuş hoparlörünü dinle ve kırık şarkıyı tamamla": "Escucha el altavoz inicial y completa la canción rota",
 "Beş sonu bul ve BÜYÜK FİNALİ bitir": "Encuentra los cinco finales y termina el GRAN FINAL",
+"On yıldır her sabah aynı yüz. Ve hâlâ benim yüzüm.": "Diez años, la misma cara cada mañana. Y sigue siendo la mía.",
+"Ben işe gidiyorum! Akşama görüşürüz!": "¡Me voy a trabajar! ¡Hasta la noche!",
+"Yemeğe geç kalma, tamam mı?": "No llegues tarde a cenar, ¿vale?",
+"Görüşürüz baba!": "¡Adiós, papá!",
+"…ve şimdi çok eski bir şarkı. Kimse susmasın.": "…y ahora una canción muy antigua. Que nadie se calle.",
+"Üzgünüm {0}, ama sana ihtiyacım var…": "Lo siento, {0}, pero te necesito…",
+"EŞİN": "TU ESPOSA",
+"ÇOCUKLAR": "LOS NIÑOS",
+"RADYO": "LA RADIO",
+"10 YIL SONRA": "10 AÑOS DESPUÉS",
 "Vizite… bitti…": "La consulta… ha terminado…",
 "Sana mermi ve sargı gönderdim. Çekirdeği açıldığında vur!": "Te envío munición y vendas. ¡Dispara cuando se abra su núcleo!",
 "Son evre. Dayan. Yukarıdaki herkes seni bekliyor.": "Última fase. Aguanta. Todos los de arriba cuentan contigo.",
@@ -13889,6 +13899,16 @@ L10N.fr = {
 "METEOR oyununda 40 yıllık rekoru kır, sonra gerçeğini durdur": "Bats le record de 40 ans à METEOR, puis arrête les vrais",
 "Doğuş hoparlörünü dinle ve kırık şarkıyı tamamla": "Écoute le haut-parleur de départ et complète la chanson brisée",
 "Beş sonu bul ve BÜYÜK FİNALİ bitir": "Trouve les cinq fins et termine la GRANDE FINALE",
+"On yıldır her sabah aynı yüz. Ve hâlâ benim yüzüm.": "Dix ans que je vois ce visage chaque matin. Et c'est toujours le mien.",
+"Ben işe gidiyorum! Akşama görüşürüz!": "Je pars au travail ! À ce soir !",
+"Yemeğe geç kalma, tamam mı?": "Ne sois pas en retard pour le dîner, d'accord ?",
+"Görüşürüz baba!": "À ce soir, papa !",
+"…ve şimdi çok eski bir şarkı. Kimse susmasın.": "…et maintenant, une très vieille chanson. Que personne ne se taise.",
+"Üzgünüm {0}, ama sana ihtiyacım var…": "Je suis désolé, {0}, mais j'ai besoin de toi…",
+"EŞİN": "TA FEMME",
+"ÇOCUKLAR": "LES ENFANTS",
+"RADYO": "LA RADIO",
+"10 YIL SONRA": "10 ANS PLUS TARD",
 "Vizite… bitti…": "La consultation… est terminée…",
 "Sana mermi ve sargı gönderdim. Çekirdeği açıldığında vur!": "Je t'envoie des munitions et des bandages. Tire quand son cœur s'ouvre !",
 "Son evre. Dayan. Yukarıdaki herkes seni bekliyor.": "Dernière phase. Tiens bon. Là-haut, tout le monde compte sur toi.",
@@ -16682,6 +16702,16 @@ L10N.ru = {
 "METEOR oyununda 40 yıllık rekoru kır, sonra gerçeğini durdur": "Побей 40-летний рекорд в METEOR, а потом останови настоящие",
 "Doğuş hoparlörünü dinle ve kırık şarkıyı tamamla": "Послушай динамик на старте и собери разбитую песню",
 "Beş sonu bul ve BÜYÜK FİNALİ bitir": "Найди все пять концовок и пройди БОЛЬШОЙ ФИНАЛ",
+"On yıldır her sabah aynı yüz. Ve hâlâ benim yüzüm.": "Десять лет каждое утро одно и то же лицо. И оно всё ещё моё.",
+"Ben işe gidiyorum! Akşama görüşürüz!": "Я на работу! До вечера!",
+"Yemeğe geç kalma, tamam mı?": "Не опоздай к ужину, ладно?",
+"Görüşürüz baba!": "Пока, папа!",
+"…ve şimdi çok eski bir şarkı. Kimse susmasın.": "…а теперь очень старая песня. Пусть никто не молчит.",
+"Üzgünüm {0}, ama sana ihtiyacım var…": "Прости, {0}, но ты мне нужен…",
+"EŞİN": "ТВОЯ ЖЕНА",
+"ÇOCUKLAR": "ДЕТИ",
+"RADYO": "РАДИО",
+"10 YIL SONRA": "10 ЛЕТ СПУСТЯ",
 "Vizite… bitti…": "Приём… окончен…",
 "Sana mermi ve sargı gönderdim. Çekirdeği açıldığında vur!": "Я отправил патроны и бинты. Стреляй, когда откроется ядро!",
 "Son evre. Dayan. Yukarıdaki herkes seni bekliyor.": "Последняя фаза. Держись. Все наверху надеются на тебя.",
@@ -19475,6 +19505,16 @@ L10N.zh = {
 "METEOR oyununda 40 yıllık rekoru kır, sonra gerçeğini durdur": "在 METEOR 中打破四十年纪录，再挡住真正的流星",
 "Doğuş hoparlörünü dinle ve kırık şarkıyı tamamla": "聆听出生点音箱，补全破碎的歌",
 "Beş sonu bul ve BÜYÜK FİNALİ bitir": "找到五个结局并完成大结局",
+"On yıldır her sabah aynı yüz. Ve hâlâ benim yüzüm.": "十年来，每天早上都是同一张脸。而它仍然是我的脸。",
+"Ben işe gidiyorum! Akşama görüşürüz!": "我去上班了！晚上见！",
+"Yemeğe geç kalma, tamam mı?": "晚饭别迟到，好吗？",
+"Görüşürüz baba!": "爸爸再见！",
+"…ve şimdi çok eski bir şarkı. Kimse susmasın.": "……接下来是一首很老的歌。谁也别沉默。",
+"Üzgünüm {0}, ama sana ihtiyacım var…": "对不起，{0}，但我需要你……",
+"EŞİN": "你的妻子",
+"ÇOCUKLAR": "孩子们",
+"RADYO": "收音机",
+"10 YIL SONRA": "十年后",
 "Vizite… bitti…": "门诊……结束了……",
 "Sana mermi ve sargı gönderdim. Çekirdeği açıldığında vur!": "我给你送了弹药和绷带。他的核心打开时就开火！",
 "Son evre. Dayan. Yukarıdaki herkes seni bekliyor.": "最后阶段。坚持住。上面的所有人都指望着你。",
@@ -19704,6 +19744,7 @@ const SCORE = {
   /* şu an hangi parça */
   want() {
     if (!AU.ctx || !AU.enabled || G.bye || MUS.vol <= 0.001 || (typeof YTM !== 'undefined' && YTM.mu)) return '';
+    if (FN.on && FN.ep) return FN.ep.s === 2 || FN.ep.s === 3 ? 'calm' : ''; // 10 YIL SONRA (08ze): müzik bir anda kesilir
     if (FN.on) { const e = (FN.r && FN.r.e) || 1; return e === 5 && FN.i < 3 ? 'dance' : (FN.i < 3 ? 'home' : 'fin') + (e === 2 || e === 4 ? '2' : e > 4 ? '3' : ''); }
     if (!G.running || RP.on || !gvOn()) return ''; const V = S.gv; if (V.s2) return V.st > 3 ? 'calm2' : V.st === 3 && V.fg ? 'clock' : 'deep';
     if (V.gf && V.st < 4) return V.q && V.q.ml ? '' : 'clock'; if (V.sk) return V.sk === 3 ? (V.st > 1 ? 'calm' : 'deep') : V.sk === 4 ? (V.st === 1 ? 'clock' : 'calm2') : V.st > 2 ? 'calm2' : '';
@@ -19711,7 +19752,7 @@ const SCORE = {
   },
   play(name) {
     const c = AU.ctx, now = c.currentTime, Q = this.SONG[name], o = this.bus; if (!this.n) this.n = this.build(c, AU.master);
-    if (o) { const f = Q && Q.cut || 0.8; for (const g of [o.g, o.rg]) { g.gain.cancelScheduledValues(now); g.gain.setValueAtTime(g.gain.value, now); g.gain.linearRampToValueAtTime(0, now + f); } setTimeout(() => { try { o.g.disconnect(); o.rg.disconnect(); o.d.disconnect(); } catch (e) { } }, f * 1000 + 400); }
+    if (o) { const f = FN.ep && !Q ? 0.02 : Q && Q.cut || 0.8; for (const g of [o.g, o.rg]) { g.gain.cancelScheduledValues(now); g.gain.setValueAtTime(g.gain.value, now); g.gain.linearRampToValueAtTime(0, now + f); } setTimeout(() => { try { o.g.disconnect(); o.rg.disconnect(); o.d.disconnect(); } catch (e) { } }, f * 1000 + 400); }
     this.cur = name; this.bus = null; if (!Q) return; const b = this.bus = this.mkBus(this.n, now, Q.v); this.step = 0; this.nextT = this.t0 = now + 0.06; this.bpm = Q.bpm || 100; this.tp = Q.tp || 0; this.br = 0; this.land = 0; if (Q.one) this[Q.one](b, this.t0);
   },
   /* patron yere indi / evre değişti: sıradaki ölçüye atla, çarpışma */
@@ -23287,6 +23328,11 @@ function stSnd(k, v) {
     else if (k === 'tick' || k === 'tock') { const f = k === 'tick' ? 1900 : 1350; AU.tone(o, t, 0.035, 'square', f, f * 0.7, 0.16); AU.noise(o, t, 0.05, 'bandpass', f * 1.4, f * 0.8, 0.5, 5); AU.tone(o, t, 0.09, 'sine', 170, 90, 0.5); }
     else if (k === 'whistle' || k === 'lastwh') { const L = k === 'whistle' ? [[0, 0.16], [0.22, 0.75]] : [[0, 0.3], [0.42, 0.3], [0.86, 2.6]], lf = c.createOscillator(), lg = c.createGain(); lf.frequency.value = 34; lg.gain.value = 190; lf.connect(lg); lf.start(t); lf.stop(t + 4); for (const [q, d] of L) for (const [f, a] of [[2900, 0.2], [3060, 0.14], [5800, 0.05]]) { const s = c.createOscillator(), g = c.createGain(); s.frequency.value = f; lg.connect(s.frequency); g.gain.setValueAtTime(0.0001, t + q); g.gain.linearRampToValueAtTime(a, t + q + 0.02); g.gain.setValueAtTime(a, t + q + d * 0.8); g.gain.exponentialRampToValueAtTime(0.0001, t + q + d); s.connect(g); g.connect(o); s.start(t + q); s.stop(t + q + d + 0.02); } AU.noise(o, t, 0.5, 'bandpass', 3000, 3000, 0.12, 4); }
     else if (k === 'rewind') { for (let i = 0; i < 16; i++) { const q = t + 0.15 + i * 0.055; AU.tone(o, q, 0.05, 'sawtooth', 500 + i * 130 + R() * 200, 900 + i * 160, 0.09); AU.noise(o, q, 0.04, 'bandpass', 1400 + i * 260, 900, 0.3, 4); } AU.tone(o, t, 1.2, 'sine', 900, 60, 0.3); }
+    else if (k === 'birds') { for (let i = 0; i < 14; i++) { const q = t + 0.2 + i * 0.75 + R() * 0.4, f = 2400 + R() * 1500; for (let j = 0; j < 2 + (R() * 3 | 0); j++) AU.tone(o, q + j * 0.11, 0.08, 'sine', f, f * (1.1 + R() * 0.3), 0.07); } }
+    else if (k === 'door') { AU.noise(o, t, 0.09, 'lowpass', 900, 300, 0.9, 1); AU.tone(o, t, 0.16, 'sine', 120, 62, 0.8); AU.noise(o, t + 0.12, 0.1, 'bandpass', 1500, 900, 0.2, 2); }
+    else if (k === 'engine') { AU.tone(o, t, 0.95, 'sawtooth', 58, 64, 0.16, 0.12); AU.tone(o, t, 0.95, 'triangle', 116, 127, 0.1, 0.12); AU.noise(o, t, 0.95, 'lowpass', 240, 300, 0.32, 0.7, 0.1); }
+    else if (k === 'brake') { AU.noise(o, t, 1.5, 'bandpass', 2600, 1300, 0.55, 5, 0.06); AU.tone(o, t, 1.4, 'sawtooth', 1250, 720, 0.07, 0.05); AU.noise(o, t + 1.45, 0.25, 'lowpass', 500, 120, 0.9, 0.8); }
+    else if (k === 'drone') { for (const f of [41, 61.5, 82.6]) AU.tone(o, t, 11, 'sawtooth', f, f * 0.98, 0.11, 2.5); AU.noise(o, t, 11, 'lowpass', 180, 420, 0.22, 0.8, 3); }
     else if (k === 'beep') { AU.tone(o, t, 0.07, 'sine', 760, 760, 0.5); AU.tone(o, t, 0.05, 'triangle', 1520, 1500, 0.14); }
     else if (k === 'bag') { AU.tone(o, t, 0.14, 'sine', 130, 62, 0.9); AU.noise(o, t, 0.08, 'lowpass', 1300, 400, 0.8, 1); AU.noise(o, t + 0.12, 0.2, 'bandpass', 2600, 1800, 0.05, 3); }
   } catch (e) { }
@@ -23976,7 +24022,8 @@ function gfHelp(dt) {
   const V = S.gv, B = V.boss, K = V.hk; if (!B || !K) return; if (B.st !== 'f') { if (B.st !== 'stun' && V.E.length) V.E = []; return; }
   if (!K.ok || dist(K.x, K.y, B.cx, B.cy) > 1200) { const q = gfSpot(B.cx, B.cy, Math.min(B.R, 330), rand(0, TAU)); K.x = q.x; K.y = q.y; K.ok = 1; emitFx({ t: 'rebirth', x: r1(q.x), y: r1(q.y), x2: r1(q.x), y2: r1(q.y) }); } K.a += angDiff(K.a, Math.atan2(B.y - K.y, B.x - K.x)) * Math.min(1, dt * 4); if (K.st === 'up' && (K.t -= dt) <= 0) K.st = 'down';
   if (B.grab > 0) { B.grab -= dt; B.op = Math.max(B.op, 0.3); for (const e of V.E) e.a = Math.atan2(B.y - e.y, B.x - e.x); if (B.grab <= 0) { for (const e of V.E) emitFx({ t: 'rebirth', x: r1(e.x), y: r1(e.y), x2: r1(e.x), y2: r1(e.y) }); V.E = []; B.cd = 1; } return; }
-  V.hw -= dt; V.sw -= dt; V.tw -= dt; V.bw -= dt; const tp = B.at && B.at.k === 'tp';
+  for (const k of ['hw', 'sw', 'tw', 'bw']) V[k] = (typeof V[k] === 'number' ? V[k] : rand(8, 22)) - dt; // (yeni host'ta yeniden kurulur)
+  const tp = B.at && B.at.k === 'tp';
   if (tp && B.at.w && B.at.t < 0.5 && !B.at.see) { B.at.see = 1; if (Math.random() < 0.6) { B.at = null; bsRest(3); gvFx({ f: 'g12' }); return; } }
   if (V.tw <= 0 && !tp && !B.far) { V.tw = 33 + rand(0, 8); gvFx({ f: 'gme', x: r1(B.x), y: r1(B.y) }); emitFx({ t: 'boom', x: r1(B.x), y: r1(B.y), r: 300 }); emitSnd('bigboom', B.x, B.y); gvFx({ f: 'sh', v: 9 }); bsHurt(B.max * 0.035, true, null); if (B.st !== 'f') return; }
   if (V.bw <= 0 && B.at && !tp) { V.bw = 29 + rand(0, 8); B.at = null; B.hz = []; bsRest(3.2); gvFx({ f: 'gba', x: r1(B.x), y: r1(B.y) }); return; }
@@ -24133,7 +24180,7 @@ function qMetWave(w) {
 /* true: dalga bitti */
 function qMetTick(dt, H) {
   const V = S.gv, q = V.q, X = V.X, w = Math.min(q.w, 3), D = S.cfg.diff, kd = D === 'kolay' ? 1.2 : D === 'zor' ? 0.86 : 1, P = V.P; if (q.rs > 0) { q.rs = Math.max(0, r2(q.rs - dt)); return false; }
-  if (q.lf > 0 && (X.sp -= dt) <= 0) { if (q.w !== 4) q.lf--; X.sp = (q.w === 4 ? 2.3 : Q_WI[w]) * kd * rand(0.75, 1.2) / (1 + 0.25 * (H.length - 1)); const al = P.dm.filter((d, i) => q.dh[i] > 0), t = Math.random() < 0.82 && al.length ? pick(al) : { x: P.c.x + rand(-260, 260), y: P.c.y + rand(-260, 260) }, big = Math.random() < 0.12 + 0.05 * w; qMetAdd(t.x, t.y, Q_WT[w] * kd * rand(0.9, 1.1) * (big ? 1.3 : 1), big ? 78 : rand(38, 50), (big ? 190 : 62) * (D === 'zor' ? 1.25 : 1)); }
+  if (q.lf > 0 && (X.sp = (X.sp || 0) - dt) <= 0) { if (q.w !== 4) q.lf--; X.sp = (q.w === 4 ? 2.3 : Q_WI[w]) * kd * rand(0.75, 1.2) / (1 + 0.25 * (H.length - 1)); const al = P.dm.filter((d, i) => q.dh[i] > 0), t = Math.random() < 0.82 && al.length ? pick(al) : { x: P.c.x + rand(-260, 260), y: P.c.y + rand(-260, 260) }, big = Math.random() < 0.12 + 0.05 * w; qMetAdd(t.x, t.y, Q_WT[w] * kd * rand(0.9, 1.1) * (big ? 1.3 : 1), big ? 78 : rand(38, 50), (big ? 190 : 62) * (D === 'zor' ? 1.25 : 1)); }
   for (const m of q.mt) {
     m[1] += m[4] * dt; m[2] += m[5] * dt; m[3] += m[6] * dt; if (m[3] > m[7] * 0.4) continue; m[8] = -1; const x = m[9], y = m[10], R = m[7] > 150 ? 900 : 95 + m[7]; emitFx({ t: 'boom', x: r1(x), y: r1(y), r: Math.min(420, R) }); emitSnd(m[7] > 60 ? 'bigboom' : 'boom', x, y); gvFx({ f: 'sh', v: m[7] > 60 ? 9 : 4 });
     P.dm.forEach((d, i) => { if (q.dh[i] > 0 && dist(d.x, d.y, x, y) < R) { q.dh[i] = Math.max(0, q.dh[i] - (m[7] > 60 ? 50 : 34)); if (!q.dh[i]) emitSnd('collapse', d.x, d.y); } }); for (const p of H) { const e = dist(p.x, p.y, x, y); if (e < R + 10) { damage(p, m[7] > 60 ? 45 : 26, null, 'meteor', false, false); impulse(p, (p.x - x) / (e || 1) * 380, (p.y - y) / (e || 1) * 380, 0.3); } } if (m[7] > 150) { X.fail = 2; }
@@ -32729,7 +32776,7 @@ function camvViewer(me) {
 function camvKey(e, act) {
   const me = S && S.pmap[G.myId];
   if (CAMV.on) {
-    if (act === 'use' && q8Is()) { camvToggle(false); qFound(3); qWant(3); return true; }
+    if (act === 'use' && q8Use()) return true;
     if (e.code === 'Escape' || act === 'use') { camvToggle(false); return true; }
     if (act === 'left' || act === 'q' || e.code === 'ArrowLeft') { camvStep(-1); return true; }
     if (act === 'right' || act === 'e' || e.code === 'ArrowRight' || act === 'jump') { camvStep(1); return true; }
@@ -32765,7 +32812,7 @@ function drawCamHUD(dt, me) {
   for (const [x, y, sx, sy] of [[m, m, 1, 1], [W - m, m, -1, 1], [m, H - m, 1, -1], [W - m, H - m, -1, -1]]) { ctx.beginPath(); ctx.moveTo(x, y + sy * L); ctx.lineTo(x, y); ctx.lineTo(x + sx * L, y); ctx.stroke(); }
   if (!dead && t % 1 < 0.6) { ctx.fillStyle = '#ff3346'; ctx.beginPath(); ctx.arc(46, 48, 7, 0, TAU); ctx.fill(); }
   txt(dead ? 'OFFLINE' : 'REC', dead ? 40 : 60, 48, 16, '#ff6170', 'left');
-  txt(tl('KAMERA') + ' ' + (CAMV.i + 1) + '/' + n + '  ·  ' + tl(c.name), 40, 78, 17, '#eafff5', 'left');
+  txt(tl('KAMERA') + ' ' + (CAMV.i + 1) + '/' + n + '  ·  ' + (e8 ? '???' : tl(c.name)), 40, 78, 17, '#eafff5', 'left');
   // sağ üst: raunt süresi + skor + saat
   const sc = S.score || [0, 0], myT = me ? me.team : 0;
   txt((S.phase === 'planted' ? '💣 ' : '') + fmtTime(S.phase === 'planted' ? S.bomb.t : S.phaseT), W - 44, 48, 18, S.phase === 'planted' ? '#ff6170' : '#eafff5', 'right');
@@ -34995,6 +35042,8 @@ function qScreenFx() {
 /* ---------- SEKİZİNCİ KAMERA (07m): bütün kameralara bakınca listeye eklenir, seni arkandan gösterir ---------- */
 const Q8 = { seen: 0, on: false };
 function q8Step() { if (CAMV.i < CAMR.cams.length) Q8.seen |= 1 << CAMV.i; Q8.on = qMatchOk() && Q8.seen === (1 << CAMR.cams.length) - 1; }
+/* KULLAN (klavye, dokunmatik, kol): true = sekizinci kameranın kablosu */
+function q8Use() { if (!CAMV.on || !q8Is()) return false; camvToggle(false); qFound(3); qWant(3); return true; }
 const q8Is = () => Q8.on && !!CAMR && CAMV.i === CAMR.cams.length;
 function q8View(me, o) { const a = me.ang + Math.PI + Math.sin(performance.now() / 2600) * 0.25, d = Math.min(150, raycast(me.x, me.y, Math.cos(a), Math.sin(a), 160).d - 14); o.x = me.x + Math.cos(a) * d; o.y = me.y + Math.sin(a) * d; o.jz = 34; o.ang = a + Math.PI; o.pitch = -0.2; o.team = me.team; o.st = {}; return o; }
 function q8Hud() { const t = performance.now() / 1000, h = Math.random() < 0.06 ? 0.5 : 0.12; for (let i = 0; i < 120; i++) { const g = Math.random() * 200 | 0; ctx.fillStyle = 'rgba(' + g + ',' + g + ',' + g + ',' + h + ')'; ctx.fillRect(Math.random() * W, Math.random() * H, 6 + Math.random() * 70, 1 + Math.random() * 2); } ctx.fillStyle = 'rgba(0,0,0,0.55)'; ctx.fillRect(W / 2 - 250, H * 0.2 - 30, 500, 84); txt(L2('KAMERA 08', 'CAMERA 08'), W / 2, H * 0.2 - 4, 30, t % 1 < 0.7 ? '#ff6a6a' : '#b04848', 'center'); txt(L2('KAYITLARDA BÖYLE BİR KAMERA YOK', 'THERE IS NO SUCH CAMERA ON RECORD'), W / 2, H * 0.2 + 28, 14, '#eafff5', 'center'); const s = kbHintFix('[F] ') + L2('KABLOYU TAKİP ET', 'FOLLOW THE CABLE'); ctx.font = 'bold 15px ' + FONT; const w = ctx.measureText(s).width + 34; panel(W / 2 - w / 2, H * 0.66, w, 34, 0.86); txt(s, W / 2, H * 0.66 + 18, 15, PAL.gold, 'center'); }
@@ -35960,7 +36009,7 @@ function setupTouch() {
       case 'chat': chatOpen(); break;
       case 'emote': toggleEmote(); break;
       case 'cam': camCycle(); break;
-      case 'use': if (CAMV.on || camvCan(me)) { camvToggle(); break; } itUse(); TOUCH.use = true; break; // kamera odası (07m)
+      case 'use': if (q8Use()) break; if (CAMV.on || camvCan(me)) { camvToggle(); break; } itUse(); TOUCH.use = true; break; // kamera odası (07m)
       case 'scope': TOUCH.alt = !TOUCH.alt; el.classList.toggle('lit', TOUCH.alt); break;
       case 'walk': TOUCH.walk = !TOUCH.walk; el.classList.toggle('lit', TOUCH.walk); break;
       case 'crouch': TOUCH.crouch = !TOUCH.crouch; el.classList.toggle('lit', TOUCH.crouch); break;
@@ -37132,6 +37181,7 @@ function padGame(dt) {
   if (!me && specOn()) { padSpec(dt); return; } // izleyici: oyuncu değiştir, serbest kamera (08j)
   if (CAMV.on) { // kamera ekranı (07m): L1 / R1 / sol çubuk değiştirir, ○ / ↓ çıkar
     padHold(false);
+    if (padDn(13) && q8Use()) return; // sekizinci kamera (07z)
     if (padDn(1) || padDn(13)) camvToggle(false);
     else if (padDn(5) || padDn(7) || padDn(0) || padDn(15)) camvStep(1);
     else if (padDn(4) || padDn(14)) camvStep(-1);
@@ -40797,6 +40847,7 @@ function gvEndUi(r) {
 /* sonuç panelinde: kaç son bulundu, ne açıldı (03s) */
 function endNote(r) { if (r.spec || r.e === 6) return ''; const q = r.q === undefined ? endCount() : r.q; return '<p><b>' + esc(L2('SONLAR: {0} / 5', 'ENDINGS: {0} / 5', [q])) + '</b>' + (q >= 5 && (r.q0 | 0) < 5 && r.fr ? '<br>' + esc(L2('BÜYÜK FİNAL AÇILDI! Ana menüde SONLAR bölümünden başlat.', 'GRAND FINALE UNLOCKED! Start it from ENDINGS in the main menu.')) : r.fr && q === 1 ? '<br>' + esc(L2('Ana menüde SONLAR bölümü açıldı.', 'The ENDINGS section is now open in the main menu.')) : '') + '</p>'; }
 function gvClose(go) {
+  if (go === 'st' && FN.r && FN.r.e === 6 && !FN.r.epd) { FN.r.epd = 1; const r = FN.r; epStart(() => { FN.r = r; gvClose('st'); }); return; } // BÜYÜK FİNAL bitti: 10 yıl sonra (08ze)
   const s2 = FN.r ? FN.r.sk || (FN.r.gf ? 2 : FN.r.s2 ? 1 : 0) : 0; gvOvHide(); fnStop();
   if (NET.mode !== 'off' && NET.lobby && go) { uiShow('scr-lobby'); uiRenderLobby(); if (go === 'again' && NET.mode === 'host') gvStart(s2); return; } // oda açık: herkes aynı odada
   if (NET.mode !== 'off') netShutdown(); uiShow('scr-menu'); if (go === 'st') stGate(); else if (go === 'again') gvStart(s2);
@@ -40845,12 +40896,12 @@ function gvLobbyIdle() {
   for (const id in NET.conns) { const c = NET.conns[id]; c._snPrev = null; c._evq = []; c._last = performance.now() + 5000; } broadcastLobby(); try { PUB.beat(); } catch (e) { }
 }
 function fnScene(i) { FN.i = i; FN.t = 0; FN.sn = -1; subClear(); if (i === 3) $('fnSkip').classList.add('hidden'); if (FN.r && FN.r.e > 2) { enScene(i); return; } if (FN.r && FN.r.s2) { dwFinScene(i); return; } if (FN_SAY[i]) subSay(FN_SAY[i], '', [FN.nm]); }
-function fnSkip() { if (FN.on && FN.i < 3) fnScene(3); else if (FN.on && FN.t > 1.5) FN.t = Math.max(FN.t, FN_END); }
+function fnSkip() { if (FN.ep) { epSkip(); return; } if (FN.on && FN.i < 3) fnScene(3); else if (FN.on && FN.t > 1.5) FN.t = Math.max(FN.t, FN_END); }
 const FN_END = 9.4; // "SON": son akor oturunca (02w sFin, 8.9 sn) sonuç paneli açılır; tuş beklemeden açar
-function fnStop() { FN.on = false; subClear(); fn2Stop(); FN.camf = FN.sl = FN.bs = null; FN.man = null; }
+function fnStop() { FN.on = false; FN.ep = null; { const b = $('epBack'); if (b) b.classList.add('hidden'); } subClear(); fn2Stop(); FN.camf = FN.sl = FN.bs = null; FN.man = null; }
 /* başka ekran açıldı: sinematik ve sonuç paneli kapanır */
 function fnAbort() { fnStop(); if (UI.gvOpen) gvOvHide(); }
-function fnKey(e) { if (['Escape', 'Space', 'Enter'].includes(e.code) && !e.repeat && !FN.end) { e.preventDefault(); fnSkip(); } }
+function fnKey(e) { if (FN.ep && FN.ep.s === 6) return; if (['Escape', 'Space', 'Enter'].includes(e.code) && !e.repeat && (!FN.end || FN.ep)) { e.preventDefault(); fnSkip(); } }
 function fnBuild() {
   if (GLX.meshes.fnGnd) return; const wh = [0.95, 0.97, 0.985], org = [0.96, 0.5, 0.18], dk = [0.2, 0.25, 0.31], R = _rnd;
   // gökyüzü kubbesi: şafak
@@ -40877,6 +40928,7 @@ function fnPeople() {
   mk(-40, 330, -Math.PI / 2, -1, 1); mk(-70, 60, Math.PI / 2, 2); mk(0, 50, Math.PI / 2, 0); for (let i = 0; i < 7; i++) { const a = 0.5 + i * 0.82, d = 300 + _rnd(i * 4) * 170, x = Math.cos(a) * d * 1.25, y = Math.sin(a) * d - 60; if (Math.abs(x) < 150 && y > 0) continue; mk(x - 24, y, 0, [2, 5, 1, 0][i % 4]); mk(x + 24, y, Math.PI, [2, 4, 0, 1][i % 4]); } (FN.r && FN.r.who || []).slice(0, 9).forEach((q, i) => { const s = i % 2 ? 1 : -1, p = mk(-40 + s * (70 + 46 * (i >> 1)), 170 + 34 * (i >> 1), -Math.PI / 2, [2, 4, 5, 1][i % 4]), c = cosClean(q.cos); p.agent = q.agent || p.agent; p.csk = c.cs; p.wsk = c.ws; p.mate = q.name; }); if (FN.r && FN.r.e === 6) { const p = mk(8, 330, -Math.PI / 2, 2, 1); p.tw = 1; } if (FN.r && FN.r.e === 6) for (let i = 0; i < 6; i++) mk(150 + (i % 3) * 52, 170 + Math.floor(i / 3) * 56, -2.4, [1, 2, 4, 5, 2, 1][i], i < 3); FN.ppl = L; // birlikte bitirdiğin arkadaşların
 }
 function fnFrame(dt) {
+  if (FN.ep) { epFrame(dt); return; } // 10 YIL SONRA (08ze)
   FN.t += dt; RMV.t += dt; const sub = subTick(dt); if (FN.i < 3 && FN.t > fnMin() && !sub) fnScene(FN.i + 1);
   if (FN.r && FN.r.e > 2) { enFrame(FN.t, dt, W / H); fnHud(dt); return; } // 3–6 (08zd)
   if (FN.r && FN.r.s2) { fn2Frame(FN.t, dt, W / H); fnHud(dt); return; } // HİKÂYE 2 (08zc)
@@ -40928,7 +40980,7 @@ function fnHud(dt) {
   for (const q of FN.tags) { ctx.font = 'bold 13px ' + FONT; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = 'rgba(40,20,10,0.6)'; ctx.fillText(q[2], q[0] + 1, q[1] + 1); ctx.fillStyle = '#fff'; ctx.fillText(q[2], q[0], q[1]); }
   if (FN.i === 3) {
     const k = clamp(t / 1.4, 0, 1) * (FN.end ? 0 : 1), z = Math.min(W * 0.11, H * 0.2); ctx.globalAlpha = k; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.shadowColor = 'rgba(60,20,10,0.55)'; ctx.shadowBlur = 24; ctx.fillStyle = '#fff'; ctx.font = 'bold ' + Math.round(z) + 'px ' + FONT; const y0 = H * (EN === ENDS[6] ? 0.3 : 0.44); ctx.fillText(L2('SON', 'THE END'), W / 2, y0); ctx.font = 'bold ' + Math.round(z * 0.24) + 'px ' + FONT; ctx.fillText('NOVA · ' + (EN.s < 6 ? L2('HİKÂYE {0}', 'STORY {0}', [EN.s]) + ': ' : '') + stL(EN.n), W / 2, y0 - z * 0.8); ctx.font = 'normal ' + Math.round(z * 0.19) + 'px ' + FONT; ctx.fillText(stL(EN.c), W / 2, y0 + z * 0.78); enCredits(t, y0 + z * 0.9, z); ctx.shadowBlur = 0; ctx.globalAlpha = 1;
-    if (t > FN_END && !FN.end) { FN.end = true; if (FN.r.rep) { fnStop(); endOpen(); return; } gvEndUi(FN.r); }
+    if (t > FN_END && !FN.end) { FN.end = true; if (FN.r.rep) { if (FN.r.e === 6) { epStart(endOpen); return; } fnStop(); endOpen(); return; } gvEndUi(FN.r); }
   }
   if (f > 0) { ctx.fillStyle = 'rgba(' + c + ',' + f.toFixed(3) + ')'; ctx.fillRect(0, 0, W, H); }
 }
@@ -41101,7 +41153,7 @@ function endPlay(e) {
   if (G.running || NET.mode !== 'off') return; try { AU.init(); AU.resume(); } catch (x) { } const s2 = e === 2 ? 1 : 0; if (!ST.agent) ST.agent = 'mist';
   Object.assign(FN, { on: true, mp: false, i: 0, t: 0, nm: playerName(), sn: -1, ppl: null, tt: 0, end: false, rt: 0, enK: '', r: { e, s2, gf: e === 6 ? 1 : 0, who: [], rep: 1 } }); uiShow('scr-fin'); $('fnSkip').classList.remove('hidden'); rmBuild(); fnBuild(); fnScene(0);
 }
-function endsInit() { $('btnEnds').onclick = () => { try { AU.init(); AU.play('click'); } catch (e) { } endOpen(); }; try { PAD_FIRST['scr-ends'] = ['#enF .enc:not(:disabled)', '#enG .enc:not(:disabled)', '#scr-ends [data-back]']; } catch (e) { } }
+function endsInit() { $('epBack').onclick = () => { AU.play('click'); epEnd(); }; $('btnEnds').onclick = () => { try { AU.init(); AU.play('click'); } catch (e) { } endOpen(); }; try { PAD_FIRST['scr-ends'] = ['#enF .enc:not(:disabled)', '#enG .enc:not(:disabled)', '#scr-ends [data-back]']; } catch (e) { } }
 Object.assign(EN_EXACT, {
   'SONLAR': 'ENDINGS', 'BÜYÜK FİNAL': 'GRAND FINALE', 'BÜYÜK FİNAL · bütün hikâyeler tek görevde': 'GRAND FINALE · all the stories in one mission', 'HİKÂYE 3: 8. KAMERA': 'STORY 3: CAMERA EIGHT', 'HİKÂYE 4: YILDIZ YAĞMURU': 'STORY 4: METEOR SHOWER', 'HİKÂYE 5: SON ŞARKI': 'STORY 5: THE LAST SONG',
   'HİKÂYE 3: 8. KAMERA · gizlilik': 'STORY 3: CAMERA EIGHT · stealth', 'HİKÂYE 4: YILDIZ YAĞMURU · savunma': 'STORY 4: METEOR SHOWER · defence', 'HİKÂYE 5: SON ŞARKI · keşif': 'STORY 5: THE LAST SONG · exploration',
@@ -41114,6 +41166,140 @@ Object.assign(EN_EXACT, {
   'Doğuş hoparlörünü dinle ve kırık şarkıyı tamamla': 'Listen to the spawn speaker and complete the broken song', 'Beş sonu bul ve BÜYÜK FİNALİ bitir': 'Find all five endings and finish the GRAND FINALE'
 });
 Object.assign(EN_FRAG, { 'Mod: BÜYÜK FİNAL': 'Mode: GRAND FINALE', 'Mod: HİKÂYE 3: 8. KAMERA': 'Mode: STORY 3: CAMERA EIGHT', 'Mod: HİKÂYE 4: YILDIZ YAĞMURU': 'Mode: STORY 4: METEOR SHOWER', 'Mod: HİKÂYE 5: SON ŞARKI': 'Mode: STORY 5: THE LAST SONG' });
+
+/* =====================================================================
+   08ze · SON SÖZ ("10 YIL SONRA"): BÜYÜK FİNAL'in sonuç panelinde İSTASYONA DÖN (odada: ODAYA DÖN) denince başlar (08za gvClose → epStart).
+   · Müzik bir anda kesilir, siyah ekran → 10 YIL SONRA → aynanın önünde ajan maskesini çıkarır, altından gerçek bir yüz çıkar (rafta beş hikâyeden eşyalar) →
+     eşine ve çocuklarına el sallar, işe gider → sisli yolda kara bir araç önünü keser → "sana ihtiyacım var…" → kesilir → THANK YOU FOR PLAYING / NOVA 2 SOON.
+   · Akış: FN.on açık kalır, FN.ep = { s sahne, t sahne süresi, next } (08zb fnFrame → epFrame). Her oyuncu kendi cihazında izler, sonra odasına / istasyona döner.
+   · İnsanlar: epHead (kafes yüz: burun, göz çukuru, dudak, çene; saç ayrı mesh) + silindir uzuvlar. Yüzler kurgudur.
+   ===================================================================== */
+const EP_D = [3, 4.4, 12.5, 14, 9.6, 1e9, 1e9];
+const EP_SAY = {
+  m: [['On yıldır her sabah aynı yüz. Ve hâlâ benim yüzüm.', 'Ten years, the same face every morning. And it is still mine.']], bye: [['Ben işe gidiyorum! Akşama görüşürüz!', 'I am off to work! See you tonight!']], w: [['Yemeğe geç kalma, tamam mı?', 'Do not be late for dinner, all right?']], k: [['Görüşürüz baba!', 'Bye, dad!']],
+  r: [['…ve şimdi çok eski bir şarkı. Kimse susmasın.', '…and now a very old song. Nobody go quiet.']], x: [['Üzgünüm {0}, ama sana ihtiyacım var…', 'I am sorry, {0}, but I need you…']]
+};
+const EP_N = { w: ['EŞİN', 'YOUR WIFE'], k: ['ÇOCUKLAR', 'THE KIDS'], r: ['RADYO', 'THE RADIO'] };
+function epStart(next) {
+  gvOvHide(); epBuild(); Object.assign(FN, { on: true, i: 3, t: 0, end: true, tags: [], ep: { s: 0, t: 0, next, sn: -1, f: 0, c: 0 } }); if (!FN.nm) FN.nm = playerName(); subClear(); uiShow('scr-fin'); $('fnSkip').classList.add('hidden'); $('epBack').classList.add('hidden'); unlockPointer();
+}
+function epScene(s) { const E = FN.ep; E.s = s; E.t = 0; E.f = 0; subClear(); $('fnSkip').classList.toggle('hidden', s < 1 || s > 5); if (s === 6) stSnd('slam', 1); }
+function epSkip() { const E = FN.ep; if (E.s < 6) { epScene(6); E.t = 1.2; } }
+function epEnd() { const n = FN.ep && FN.ep.next; FN.ep = null; $('epBack').classList.add('hidden'); fnStop(); if (n) n(); else uiShow('scr-menu'); }
+/* sahnede bir kez: u saniyesine gelince */
+function epAt(u, f) { const E = FN.ep, k = 'a' + u; if (E.t >= u && E.f < u) { f(); } void k; }
+
+/* ---------- YÜZ ---------- */
+const EP_P = { // ten, saç, dudak, çene daralması, sakal gölgesi, göz rengi, kadın / çocuk
+  man: { skin: [0.87, 0.67, 0.54], hair: [0.16, 0.11, 0.08], lip: [0.72, 0.44, 0.4], jaw: 0.2, stub: 0.16, eye: [0.28, 0.42, 0.3], sh: [0.2, 0.27, 0.38], leg: [0.16, 0.17, 0.21] }, wife: { skin: [0.92, 0.73, 0.61], hair: [0.36, 0.2, 0.11], lip: [0.78, 0.33, 0.35], jaw: 0.31, eye: [0.34, 0.24, 0.15], fem: 1, sh: [0.75, 0.36, 0.32], leg: [0.24, 0.32, 0.46] },
+  boy: { skin: [0.9, 0.7, 0.57], hair: [0.2, 0.13, 0.09], lip: [0.8, 0.5, 0.46], jaw: 0.24, eye: [0.28, 0.4, 0.3], kid: 1, sh: [0.95, 0.72, 0.22], leg: [0.22, 0.3, 0.5] }, girl: { skin: [0.93, 0.75, 0.63], hair: [0.4, 0.23, 0.12], lip: [0.84, 0.46, 0.46], jaw: 0.28, eye: [0.34, 0.24, 0.15], kid: 1, fem: 1, sh: [0.6, 0.45, 0.85], leg: [0.35, 0.28, 0.45] }
+};
+const epS = (a, b, v) => { const q = clamp((v - a) / (b - a), 0, 1); return q * q * (3 - 2 * q); };
+function epSurf(o, y, z, d0) { // birim küre yönü → [x, y, z, dudak, ağız çizgisi, göz çukuru, yanak]
+  const S = epS, az = Math.abs(z), f = S(0, 0.55, d0), G = (y0, z0, sy, sz) => Math.exp(-(((y - y0) / sy) ** 2) - ((az - z0) / sz) ** 2) * f, kid = o.kid ? 1 : 0; let rx = 11.6, rz = 10.4 + 0.5 * kid; const ry = 15 - 0.9 * kid;
+  if (y < 0.1) { const k = S(0, 1, 0.1 - y); rz *= 1 - o.jaw * k; rx *= 1 - 0.1 * k; } if (d0 < 0 && y > -0.2) rx *= 1.1; const a = clamp((0.3 - y) / 0.48, 0, 1), nose = (4.1 - 1.5 * kid - (o.fem ? 0.5 : 0)) * Math.pow(a, 1.25) * S(-0.31, -0.2, y) * Math.exp(-((z / (0.085 + 0.1 * a)) ** 2)) * f;
+  const yl = y - 0.3 * az * az, lu = Math.exp(-(((yl + 0.395) / 0.05) ** 2)) * Math.exp(-((z / 0.25) ** 2)) * f, ll = Math.exp(-(((yl + 0.5) / 0.055) ** 2)) * Math.exp(-((z / 0.21) ** 2)) * f, fem = o.fem ? 1.25 : 1; let dx = nose + 0.9 * G(-0.195, 0.135, 0.06, 0.06) - 1.7 * G(0.15, 0.4, 0.14, 0.2) + (o.fem || kid ? 0.35 : 0.9) * G(0.32, 0.38, 0.08, 0.28) + (0.7 + 0.5 * kid) * G(-0.12, 0.52, 0.2, 0.2) + 0.95 * fem * lu + 1.15 * fem * ll - 0.55 * Math.exp(-(((yl + 0.448) / 0.022) ** 2)) * Math.exp(-((z / 0.26) ** 2)) * f + (o.fem || kid ? 0.6 : 1.5) * Math.exp(-(((y + 0.82) / 0.15) ** 2)) * Math.exp(-((z / 0.26) ** 2)) * f - 0.8 * Math.exp(-(((y + 0.63) / 0.06) ** 2)) * Math.exp(-((z / 0.3) ** 2)) * f;
+  return [d0 * rx + dx, y * ry, z * rz, f > 0.4 ? S(0, 0.03, 0.098 - az * 0.24 - Math.abs(yl + 0.448)) * S(0.31, 0.25, az) : 0, f > 0.4 ? Math.exp(-(((yl + 0.448) / 0.015) ** 2)) * S(0.3, 0.2, az) : 0, G(0.13, 0.4, 0.14, 0.22), G(-0.14, 0.52, 0.17, 0.17)];
+}
+function epHead(name) {
+  const o = EP_P[name], N = 84, M = 100, V = [], g = GB(), h = GB(), C = v => v.map(q => clamp(q, 0, 1)), L3 = (a, b, k) => a.map((v, i) => lerp(v, b[i], k)); for (let j = 0; j <= M; j++) { const f0 = TAU * 0.56, th = j / M * Math.PI - 0.28 * (Math.sin(j / M * TAU - f0) + Math.sin(f0)), R = []; for (let i = 0; i <= N; i++) { const q = i / N * TAU, ph = q - 0.6 * Math.sin(q); R.push([...epSurf(o, Math.cos(th), Math.sin(th) * Math.sin(ph), Math.sin(th) * Math.cos(ph)), Math.cos(th), Math.sin(th) * Math.sin(ph), Math.sin(th) * Math.cos(ph), ph / TAU * N]); } V.push(R); }
+  const nrm = (T, j, i) => { const a = T[Math.max(0, j - 1)][i], b = T[Math.min(M, j + 1)][i], c = T[j][(i + N - 1) % N], d = T[j][(i + 1) % N], u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], v = [d[0] - c[0], d[1] - c[1], d[2] - c[2]]; let n = v3n([u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]]); if (n[0] * T[j][i][0] + n[1] * T[j][i][1] + n[2] * T[j][i][2] < 0) n = n.map(q => -q); return n; };
+  const col = p => { let c = o.skin.slice(); const y = p[7], z = p[8], d = p[9]; c = L3(c, [0.93, 0.5, 0.44], 0.26 * p[6] * (o.kid || o.fem ? 1.3 : 0.8)); c = L3(c, c.map(q => q * 0.72), 0.5 * p[5]); if (o.stub && y < -0.2 && d > -0.15) { const k = clamp((-0.2 - y) / 0.2, 0, 1) * (Math.abs(z) < 0.12 && y > -0.36 ? 0.5 : 1); c = L3(c, [0.42, 0.36, 0.34], o.stub * 1.9 * k); } if (d > 0.4) { const k = Math.exp(-(((y + 0.238) / 0.02) ** 2) - ((Math.abs(z) - 0.095) / 0.032) ** 2); c = c.map(q => q * (1 - 0.7 * k)); } c = L3(c, o.lip, 0.85 * p[3]); c = L3(c, o.lip.map(q => q * 0.4), 0.9 * p[4]); return C(c); };
+  const tri = (T, G, j, i, cf) => { const A = [[j, i], [j + 1, i], [j + 1, i + 1], [j, i + 1]].map(([a, b]) => [T[a][b], nrm(T, a, b % N)]); for (const k of [0, 1, 2, 0, 2, 3]) { const [p, n] = A[k]; gv(G, p[0], p[1], p[2], n[0], n[1], n[2], cf(p), 0, 0); } }; for (let j = 0; j < M; j++) for (let i = 0; i < N; i++) tri(V, g, j, i, col); mkMesh('epH_' + name, g);
+  // saç: kafatasını saran, önde alın çizgisi bırakan kabuk
+  const hl = p => { const y = p[7], z = Math.abs(p[8]), d = p[9]; return d > 0.05 ? y > 0.56 - (o.fem ? 0.2 : 0.16) * z - (d < 0.45 ? (0.45 - d) * (o.fem ? 2.4 : 1.2) : 0) : o.fem ? y > -0.85 : y > -0.42 + 0.35 * clamp(d + 0.4, 0, 1); }, H2 = V.map((R, j) => R.map((p, n0) => { const i = p[10] % N; const y = p[7], w = 1.1 + (o.fem ? 0.7 : 0) + (y > 0.4 ? 1.1 : 0) + (p[9] > 0.1 && y > 0.45 ? 0.9 : 0) + 0.45 * Math.sin(i * TAU * 26 / N + Math.sin(j * 0.35) * 2.2) + 0.25 * _rnd(i * 3.1 + j), n = nrm(V, j, n0 % N); return [p[0] + n[0] * w, p[1] + n[1] * w * 0.8, p[2] + n[2] * w, 0, 0, 0, 0, p[7], p[8], p[9], 0.82 + 0.3 * _rnd(i * 7.7)]; }));
+  for (let j = 0; j < M; j++) for (let i = 0; i < N; i++) if ([[j, i], [j + 1, i], [j + 1, i + 1], [j, i + 1]].every(([a, b]) => hl(V[a][b]))) tri(H2, h, j, i, p => C(o.hair.map(q => q * p[10])));
+  for (const s of [-1, 1]) { const P = (q, e, w) => { const az = lerp(o.fem ? 0.17 : 0.14, 0.6, q), y = 0.335 + 0.055 * Math.sin(Math.PI * Math.min(1, q * 0.86 + 0.04)) + e * (o.fem ? 0.019 : o.kid ? 0.022 : 0.032) * (1 - 0.62 * q) * Math.min(1, 0.55 + q * 5), v = epSurf(o, y, s * az, Math.sqrt(Math.max(0, 1 - y * y - az * az))), n = v3n([v[0], v[1] * 0.4, v[2]]); return [0, 1, 2].map(c => v[c] + n[c] * w); }; for (let i = 0; i < 18; i++) for (const e of [-1, 1]) { const a = i / 18, b = (i + 1) / 18, m = P(a, 0, 0); gquad(h, P(a, e, 0.05), P(b, e, 0.05), P(b, 0, 0.5), P(a, 0, 0.5), v3n([m[0], m[1] + e * 5, m[2]]), o.hair.map(q => q * 1.1 + 0.03)); } } // kaşlar
+  if (o.fem) for (let k = 0; k < 34; k++) { const a = 1.75 + k / 33 * (TAU - 3.5), L = (o.kid ? 14 : 24) + 5 * _rnd(k * 3), c = o.hair.map(q => q * (0.8 + 0.35 * _rnd(k))); gAppend(h, 'cylLo', Math.cos(a) * 11.6, 3 - L / 2, Math.sin(a) * 10.6, 0, 3.4, L, 3.4, c); gAppend(h, 'sphLo', Math.cos(a) * 11.2, 3 - L, Math.sin(a) * 10.2, 0, 3.6, 5, 3.6, c); } mkMesh('epB_' + name, h);
+}
+/* göz kapağı: kutupları göz köşelerinde olan küre dilimi; baş matrisiyle döndürülerek açılır / kapanır (kenar koyu) */
+function epLidMesh(nm, s, ed, dk) { const g = GB(), P = (f, q) => [Math.cos(f) * Math.sin(q), s * Math.sin(f) * Math.sin(q), Math.cos(q)], F = [0, ed, 0.35, 0.8, 1.3, 1.9]; for (let i = 0; i + 1 < F.length; i++) for (let j = 0; j < 14; j++) { const A = [[F[i], j], [F[i + 1], j], [F[i + 1], j + 1], [F[i], j + 1]].map(([f, q]) => P(f, q / 14 * Math.PI)), k = i ? 1 : dk; for (const q of [0, 1, 2, 0, 2, 3]) gv(g, ...A[q], ...A[q], [k, k, k], 0, 0); } mkMesh(nm, g); }
+const epRz = (R, f) => { const c = Math.cos(f), s = Math.sin(f), o = new Array(9); for (let i = 0; i < 3; i++) { o[i] = R[i] * c + R[3 + i] * s; o[3 + i] = R[3 + i] * c - R[i] * s; o[6 + i] = R[6 + i]; } return o; };
+/* ışıma: kameraya dönük yumuşak parıltı */
+function epGlow(x, y, z, s, col) { const c = GLX.cam, h = Math.hypot(c[0] - x, c[2] - z); Q('rmQ', x, y, z, Math.atan2(c[2] - z, c[0] - x), Math.atan2(c[1] - y, h), s, s, s, col, { tex: RMV.tex.glow, add: true, lit: 0 }); }
+function epExt(g, P, z0, z1, col, cz) { // yan profil → kalıp
+  const c = cz || 0; for (let i = 0; i < P.length; i++) { const a = P[i], b = P[(i + 1) % P.length], n = v3n([b[1] - a[1], a[0] - b[0], 0]), k = n[1] > 0 ? 1 : 0.82; gquad(g, [a[0], a[1], z0 + c], [b[0], b[1], z0 + c], [b[0], b[1], z1 - c], [a[0], a[1], z1 - c], [-n[0], -n[1], 0].map(v => -v), col.map(v => v * k)); } const m = P.reduce((s, p) => [s[0] + p[0] / P.length, s[1] + p[1] / P.length], [0, 0]); for (const [z, s] of [[z0 + c, -1], [z1 - c, 1]]) for (let i = 0; i < P.length; i++) { const a = P[i], b = P[(i + 1) % P.length]; for (const q of [m, a, b]) gv(g, q[0], q[1], z, 0, 0, s, col, 0, 0); }
+}
+function epBuild() {
+  rmBuild(); fnBuild(); if (GLX.meshes.epH_man) return; for (const k in EP_P) epHead(k); epLidMesh('epLidU', 1, 0.07, 0.35); epLidMesh('epLidF', 1, 0.2, 0.1); epLidMesh('epLidL', -1, 0.06, 0.62); const wh = [0.96, 0.96, 0.96]; let g = GB();
+  // otomobil (beyaz; rengi çizerken verilir), camlar ayrı
+  epExt(g, [[-108, 16], [-112, 32], [-104, 44], [-62, 47], [62, 47], [104, 41], [113, 30], [111, 16]], -40, 40, wh); epExt(g, [[-58, 70], [-46, 74], [20, 75], [28, 72], [20, 72.5], [-46, 71.5]], -32, 32, wh); for (const z of [-33, 31]) for (const [a, b, c, d] of [[-74, 47, -50, 73], [26, 73, 60, 47], [-42, 47, -40, 73]]) { const w = 4; gquad(g, [a, b, z], [a + w, b, z], [c + w, d, z], [c, d, z], [0, 0, z > 0 ? 1 : -1], wh); gquad(g, [a, b, z + 2], [a + w, b, z + 2], [c + w, d, z + 2], [c, d, z + 2], [0, 0, 1], wh); } gAppend(g, 'box', 0, 18, 0, 0, 216, 7, 84, [0.12, 0.12, 0.13]); gAppend(g, 'box', 112, 33, 0, 0, 4, 9, 44, [0.1, 0.1, 0.11]);
+  for (const x of [-68, 70]) for (const z of [-36, 36]) { gAppend(g, 'cyl', x, 17, z, Math.PI / 2, 34, 13, 34, [0.09, 0.09, 0.1], Math.PI / 2); gAppend(g, 'cyl', x, 17, z, Math.PI / 2, 19, 13.6, 19, [0.62, 0.64, 0.68], Math.PI / 2); } for (const z of [-17, 17]) { gAppend(g, 'box', -22, 40, z, 0, 30, 10, 26, [0.2, 0.19, 0.19]); gAppend(g, 'box', -36, 54, z, 0, 8, 30, 26, [0.2, 0.19, 0.19], 0.15); } gAppend(g, 'box', 42, 48, 0, 0, 22, 8, 62, [0.14, 0.14, 0.15]); mkMesh('epCar', g);
+  g = GB(); const gl = [0.45, 0.62, 0.72]; gquad(g, [60, 47, -31], [60, 47, 31], [30, 73, 29], [30, 73, -29], [0.7, 0.7, 0], gl); gquad(g, [-74, 47, -31], [-74, 47, 31], [-50, 73, 29], [-50, 73, -29], [-0.7, 0.7, 0], gl); for (const z of [-32, 32]) gquad(g, [-72, 47, z], [58, 47, z], [28, 73, z * 0.94], [-48, 73, z * 0.94], [0, 0.2, z > 0 ? 1 : -1], gl); mkMesh('epCarG', g);
+  // oda: duvar, pencere, raf, ahşap zemin
+  g = GB(); let e = GB(); const wl = [0.82, 0.79, 0.73]; for (let i = 0; i < 12; i++) gAppend(g, 'box', -200 + i * 36, -1, 0, 0, 34, 2, 460, [0.5, 0.35, 0.22].map(v => v * (0.85 + 0.3 * _rnd(i)))); gAppend(g, 'box', -120, 75, 0, 0, 6, 150, 460, wl); gAppend(g, 'box', 40, 75, -180, 0, 330, 150, 6, wl.map(v => v * 0.92)); gAppend(g, 'box', 40, 75, 190, 0, 330, 150, 6, wl.map(v => v * 0.96)); gAppend(g, 'box', -116, 5, 0, 0, 3, 10, 460, [0.95, 0.94, 0.9]);
+  gAppend(e, 'box', -115.5, 88, -92, 0, 2, 74, 62, [1, 0.93, 0.78]); for (const z of [-124, -60]) gAppend(g, 'box', -114, 88, z, 0, 5, 80, 5, [0.97, 0.96, 0.93]); for (const h of [49, 88, 127]) gAppend(g, 'box', -114, h, -92, 0, 5, 4, 68, [0.97, 0.96, 0.93]); for (const z of [-140, -46]) for (let i = 0; i < 5; i++) gAppend(g, 'cylLo', -111, 84, z - 8 + i * 4, 0, 5, 96, 5, [0.36, 0.48, 0.6].map(v => v * (0.9 + 0.12 * (i % 2)))); gAppend(g, 'box', -104, 62, 62, 0, 26, 4, 132, [0.42, 0.28, 0.17]); gAppend(g, 'box', -104, 102, 62, 0, 22, 3, 112, [0.42, 0.28, 0.17]); gAppend(g, 'box', -115, 122, 62, 0, 2, 30, 52, [0.3, 0.2, 0.12]); gAppend(g, 'box', -114, 122, 62, 0, 2, 25, 47, [0.55, 0.74, 0.86]); for (let i = 0; i < 4; i++) { gAppend(g, 'sphLo', -112.6, 122 - (i > 1 ? 4 : 0), 46 + i * 10, 0, 2, 6, 6, EP_P.man.skin); gAppend(g, 'box', -112.6, 115 - (i > 1 ? 4 : 0), 46 + i * 10, 0, 1.6, 9, 8, [EP_P.man, EP_P.wife, EP_P.boy, EP_P.girl][i].sh); } mkMesh('epRoom', g); mkMesh('epRoomE', e);
+  // yol + çam ormanı
+  g = GB(); gquad(g, [-5200, -0.6, 2600], [5200, -0.6, 2600], [5200, -0.6, -2600], [-5200, -0.6, -2600], [0, 1, 0], [0.22, 0.3, 0.2]); gquad(g, [-5200, 0, 120], [5200, 0, 120], [5200, 0, -120], [-5200, 0, -120], [0, 1, 0], [0.24, 0.245, 0.26]); for (const z of [-108, 108]) gquad(g, [-5200, 0.4, z + 3], [5200, 0.4, z + 3], [5200, 0.4, z - 3], [-5200, 0.4, z - 3], [0, 1, 0], [0.82, 0.82, 0.8]); for (let x = -5200; x < 5200; x += 150) gquad(g, [x, 0.4, 3], [x + 76, 0.4, 3], [x + 76, 0.4, -3], [x, 0.4, -3], [0, 1, 0], [0.86, 0.84, 0.76]);
+  for (let i = 0; i < 360; i++) { const x = -5000 + i * 28 + _rnd(i) * 20, s = i % 2 ? 1 : -1, z = s * (210 + _rnd(i * 3.3) * 640), q = 1.3 + _rnd(i * 7) * 1.5; gAppend(g, 'cylLo', x, 30 * q, z, 0, 12 * q, 60 * q, 12 * q, [0.22, 0.17, 0.13]); for (let k = 0; k < 3; k++) gAppend(g, 'cone', x, (74 + k * 44) * q, z, i, (104 - k * 26) * q, 80 * q, (104 - k * 26) * q, [0.1 + 0.015 * k, 0.21 + 0.03 * k, 0.15]); } mkMesh('epRoad', g);
+}
+
+/* ---------- İNSAN ---------- */
+/* o: { arm: [sol, sağ] el hedefleri (yerel x, h, z) ya da yok, sit, look [yan, yukarı], blink, sc, smile } */
+function epMan(k, x, h, y, a, t, o) {
+  o = o || {}; const P = EP_P[k], sc = (o.sc || 1) * (P.kid ? 0.68 : 1), R = rotMat(a, 0, 0, new Array(9)), br = Math.sin(t * 1.7) * 0.25, pt = (u, v, w) => { const q = xf(R, u * sc, v * sc, w * sc); return [x + q[0], h + q[1], y + q[2]]; }, cl = v => [v[0], v[1], v[2], 1], ball = (p, r, c, q) => Q('sphere', p[0], p[1], p[2], a, 0, r * 2 * sc, (q || r) * 2 * sc, r * 2 * sc, cl(c));
+  const seg = (p, q, r, c) => { const dx = q[0] - p[0], dy = q[1] - p[1], dz = q[2] - p[2], l = Math.hypot(dx, dz), L = Math.hypot(l, dy); QR('cylLo', (p[0] + q[0]) / 2, (p[1] + q[1]) / 2, (p[2] + q[2]) / 2, rotMat(Math.atan2(dz, dx), Math.atan2(dy, l) - Math.PI / 2, 0, new Array(9)), r * 2 * sc, L, r * 2 * sc, cl(c)); }, w = o.walk ? Math.sin(t * 8.5) : 0, sh = P.sh, dk = sh.map(v => v * 0.82), hip = o.sit ? 30 : 37;
+  for (const s of [-1, 1]) { const H0 = pt(0, hip, s * 3.6), K = o.sit ? pt(14, hip + 1, s * 4.6) : pt(1.5 + w * s * 6, 20, s * 4), F = o.sit ? pt(15, hip - 15, s * 4.8) : pt(w * s * 9 - 1, 2.6 + Math.max(0, w * s) * 3, s * 4.2); seg(H0, K, 3.7, P.leg); seg(K, F, 2.9, P.leg); ball(K, 3.2, P.leg); const f = xf(R, 2.6 * sc, -0.6 * sc, 0); QR('box', F[0] + f[0], F[1] + f[1], F[2] + f[2], R, 10 * sc, 4.4 * sc, 4.8 * sc, [0.14, 0.12, 0.12, 1]); }
+  { const tw = (v, rx, rz, c) => { const p = pt(0, v, 0); QR('sphere', p[0], p[1], p[2], R, rx * 2 * sc, rx * 1.9 * sc, rz * 2 * sc, cl(c)); }, b = pt(0, hip + 11, 0); tw(hip + 2, 5.4, 6.6, P.leg); QR('cyl', b[0], b[1] + br * 0.4, b[2], R, 10.4 * sc, 18 * sc, (P.fem ? 12.4 : 14.4) * sc, cl(sh)); tw(hip + 20 + br, 5.6, P.fem ? 7.2 : 8.4, sh); tw(hip + 12, 5.5, P.fem ? 6.4 : 7.3, sh); }
+  const S0 = hip + 22.5 + br; for (const s of [-1, 1]) { const j = s < 0 ? 0 : 1, A = pt(0, S0, s * (P.fem ? 7.4 : 8.8)), E = (o.arm && o.arm[j]) || [2 - w * s * 5, hip - 1, s * 10.4], W = pt(E[0], E[1], E[2]), mx = [(A[0] + W[0]) / 2, (A[1] + W[1]) / 2, (A[2] + W[2]) / 2], q = xf(R, -2.2 * sc, -3.6 * sc, s * 3 * sc), B = [mx[0] + q[0], mx[1] + q[1], mx[2] + q[2]]; ball(A, 3.6, sh); seg(A, B, 2.8, sh); ball(B, 2.6, dk); seg(B, W, 2.2, sh); ball(W, 2.1, P.skin); for (let f = -1; f <= 1; f++) { const d = v3n([W[0] - B[0], W[1] - B[1], W[2] - B[2]]), z = xf(R, 0, 0, f * 1.1 * sc); seg([W[0] + z[0], W[1], W[2] + z[2]], [W[0] + z[0] + d[0] * 4 * sc, W[1] + d[1] * 4 * sc, W[2] + z[2] + d[2] * 4 * sc], 0.65, P.skin); } }
+  // boyun + baş
+  const ly = (o.look && o.look[0]) || 0, lp = (o.look && o.look[1]) || 0, HC = pt(0.8, hip + 34.4 + br, 0), hk = (P.kid ? 0.5 : 0.365) * sc, RH = rotMat(a + ly, lp, (o.look && o.look[2]) || 0, new Array(9)), hp = (u, v, z) => { const q = xf(RH, u * hk, v * hk, z * hk); return [HC[0] + q[0], HC[1] + q[1], HC[2] + q[2]]; }; seg(pt(0, hip + 22, 0), pt(0.4, hip + 32, 0), 2.5, P.skin.map(v => v * 0.9)); if (!P.fem) { const c = pt(0.6, hip + 25.4 + br, 0); QR('cyl', c[0], c[1], c[2], R, 7.4 * sc, 3 * sc, 8.4 * sc, cl(dk)); }
+  QR('epH_' + k, HC[0], HC[1], HC[2], RH, hk, hk, hk, COL.white); if (!o.mask || o.mask > 0.02) QR('epB_' + k, HC[0], HC[1], HC[2], RH, hk, hk, hk, COL.white); for (const s of [-1, 1]) { const e = hp(0.2, -0.4, s * 10.1); QR('sphere', e[0], e[1], e[2], RH, 4.2 * hk, 6.6 * hk, 1.8 * hk, cl(P.skin.map(v => v * 0.95))); }
+  const bl = o.blink !== undefined ? o.blink : Math.pow(Math.max(0, Math.sin(t * 1.15 + (P.kid ? 1 : 0))), 90), er = P.kid ? 2.35 : 2.1, gx = (o.eye && o.eye[0]) || 0, gy = (o.eye && o.eye[1]) || 0, lu = P.kid ? 0.62 : P.fem ? 0.56 : 0.46, ll = P.kid ? 0.52 : 0.44; for (const s of [-1, 1]) { const B = (u, v, z, r, c, ry, opt) => { const p = hp(u, v, z); QR('sphere', p[0], p[1], p[2], RH, r * 2 * hk, (ry || r) * 2 * hk, r * 2 * hk, cl(c), opt); }, X = 7.75, Y = 2.1, Z = s * 4.2, c = hp(X, Y, Z), L = (n, f, r, c2) => QR(n, c[0], c[1], c[2], epRz(RH, f), r * hk, r * hk, r * 1.16 * hk, cl(c2)); B(X, Y, Z, er, [0.95, 0.95, 0.94]); B(X + er * 0.5, Y + gy, Z + gx, er * 0.585, P.eye); B(X + er * 0.79, Y + gy * 1.25, Z + gx * 1.25, er * 0.33, [0.02, 0.02, 0.02]); B(X + er * 1.05, Y + gy + er * 0.2, Z + gx + er * 0.16, er * 0.08, [1, 1, 1], 0, { lit: 0 }); L(P.fem ? 'epLidF' : 'epLidU', lerp(lu + gy * 0.2, -0.36, bl), er * 1.13, P.skin.map(v => v * 0.93)); L('epLidL', lerp(-ll, -0.34, bl), er * 1.11, P.skin.map(v => v * 0.95)); }
+  return { hp, RH, hk, pt };
+}
+/* ajan maskesi: oyundaki köşeli yüz */
+function epMask(p, R, s, agent) { const c = AGCOL[agent] || [0.5, 0.4, 0.8], b = (u, v, z, sx, sy, sz, col, o) => { const q = xf(R, u * s, v * s, z * s); QR('box', p[0] + q[0], p[1] + q[1], p[2] + q[2], R, sx * s, sy * s, sz * s, col, o); }; b(0, 0, 0, 12.4, 14, 12, [0.94, 0.79, 0.63, 1]); b(0.3, 1.6, 0, 12.6, 3.6, 12.4, [0.12, 0.13, 0.17, 1]); b(5.9, 1.6, 0, 1.6, 2.6, 10.4, [0.4, 1, 1, 1], { lit: 0 }); b(-0.2, 6.6, 0, 13, 3, 12.8, [c[0], c[1], c[2], 1]); b(5.4, 5.6, 0, 4.4, 1.2, 12, [c[0] * 0.8, c[1] * 0.8, c[2] * 0.8, 1]); }
+function epCar(x, y, a, c, t, o) { const R = rotMat(a, 0, 0, new Array(9)), p = (u, v, w) => { const q = xf(R, u, v, w); return [x + q[0], q[1], y + q[2]]; }, add = { add: true, lit: 0 }; QR('epCar', x, (o && o.bob) || 0, y, R, 1, 1, 1, [c[0], c[1], c[2], 1]); const on = !o || o.li !== 0; for (const s of [-1, 1]) { let q = p(112, 34, s * 29); Q('sphere', q[0], q[1], q[2], 0, 0, 10, 8, 10, on ? [1, 0.96, 0.82, 1] : [0.7, 0.72, 0.75, 1], { lit: 0 }); if (on) { epGlow(q[0], q[1], q[2], 92, [1, 0.9, 0.65, 0.75]); q = p(330, 24, s * 34); QR('cone', q[0], q[1], q[2], rotMat(a, Math.PI / 2, 0, new Array(9)), 150, 430, 90, [1, 0.94, 0.75, 0.06], add); } q = p(-111, 36, s * 30); Q('sphere', q[0], q[1], q[2], 0, 0, 7, 7, 11, o && o.brk ? [1, 0.12, 0.08, 1] : [0.5, 0.06, 0.05, 1], { lit: 0 }); if (o && o.brk) epGlow(q[0], q[1], q[2], 96, [1, 0.1, 0.06, 0.8]); } Q('disc', x, 1, y, a, 0, 240, 1, 110, [0, 0, 0, 0.4], { lit: 0 }); if (!o || !o.ng) QR('epCarG', x, 0, y, R, 1, 1, 1, [1, 1, 1, 0.22], { lit: 0 }); }
+
+/* ---------- KARE ---------- */
+function epFrame(dt) {
+  const E = FN.ep; RMV.t += dt; const sub = subTick(dt), p0 = E.t; E.t += dt; if (E.s < 5 && E.t > EP_D[E.s] && !sub) { epScene(E.s + 1); } const s = E.s, u = E.t, at = (k, f) => { if (u >= k && (E.f < k || E.f === 0 && k === 0)) f(); }; void p0;
+  const nt = TOD.night, ad = GLX.ad, lc = GLX.lc, asp = W / H; TOD.night = false; GLX.hl[3] = 0; const me = [playerNameEp()]; try {
+    if (s === 2) { at(0.2, () => stSnd('birds', 0.5)); at(3.4, () => AU.play('rustle')); at(4.4, () => stSnd('lift', 0.4)); at(6.4, () => AU.play('click')); at(7.3, () => subSay(EP_SAY.m, FN.nm)); epRoomScene(u, asp); }
+    else if (s === 3) { at(0.1, () => stSnd('birds', 0.7)); at(0.8, () => subSay(EP_SAY.bye, FN.nm)); at(0.81, () => { subSay(EP_SAY.w, stL(EP_N.w)); subSay(EP_SAY.k, stL(EP_N.k)); }); at(7.6, () => stSnd('door', 0.8)); at(8.6, () => stSnd('engine', 0.6)); at(10.2, () => stSnd('engine', 0.8)); epHomeScene(u, asp); }
+    else if (s === 4) { E.en = (E.en || 0) - dt; if (E.en <= 0 && u < 7.6) { E.en = 0.8; stSnd('engine', 0.5); } at(0.6, () => subSay(EP_SAY.r, stL(EP_N.r))); if (u > 0.8 && u < 6 && Math.floor(u / 0.42) !== E.no) { E.no = Math.floor(u / 0.42); qFxNote([0, 1, 2, 3, 2, 1][E.no % 6], 0.09); } at(6.6, () => stSnd('brake', 0.9)); epRoadScene(u, asp, 0); }
+    else if (s === 5) { at(0.2, () => stSnd('drone', 0.8)); at(0.9, () => stSnd('slam', 0.35)); at(5.6, () => subSay(EP_SAY.x, '???', me)); epRoadScene(u, asp, 1); if (u > 7 && SUB.cur && SUB.t > SUB.cur.s.length / SUB_CPS + 0.8) { subClear(); E.f = u; epScene(6); } }
+  } finally { TOD.night = nt; GLX.ad = ad; GLX.lc = lc; } if (FN.ep && FN.ep.s === s) E.f = u; epHud(s, u);
+}
+const playerNameEp = () => FN.nm || playerName();
+function epLight(amb, dif, col, dir, fog, f0, f1) { GLX.ad = [amb, dif, 0]; GLX.lc = col; const n = Math.hypot(...dir); for (let i = 0; i < 3; i++) GLX.light[i] = dir[i] / n; GLX.fog[0] = f0; GLX.fog[1] = f1; for (let i = 0; i < 3; i++) GLX.fogCol[i] = fog[i]; }
+function epCam(c, l, fov, asp, bg) { glBeginFrame(bg); glSetCamera(c[0], c[1], c[2], Math.atan2(l[2] - c[2], l[0] - c[0]), Math.atan2(l[1] - c[1], Math.hypot(l[0] - c[0], l[2] - c[2])), fov, asp); }
+/* 2: aynanın önünde maske */
+function epRoomScene(u, asp) {
+  epLight(0.5, 0.72, [1, 0.94, 0.84], [0.7, 0.45, -0.42], [0.5, 0.45, 0.4], 2000, 4000); const k = easeIO(clamp(u / 11, 0, 1)), up = easeIO(clamp((u - 2.3) / 1.2, 0, 1)), off = easeIO(clamp((u - 3.9) / 1.5, 0, 1)), dn = easeIO(clamp((u - 5.6) / 1.4, 0, 1)); epCam([lerp(64, 36, k), 73, lerp(20, 9, k)], [-6, lerp(70, 71.6, k), lerp(2, 0, k)], lerp(0.62, 0.5, k), asp, [0.3, 0.27, 0.24]);
+  QR('epRoom', 0, 0, 0, RM_I3, 1, 1, 1, COL.white); QR('epRoomE', 0, 0, 0, RM_I3, 1, 1, 1, COL.white, { lit: 0 }); Q('cone', -60, 60, -70, 0, 0, 1, 1, 1, [1, 1, 1, 0.01], { add: true, lit: 0 });
+  // raf: düdük, plak, kamera, göktaşı, sönmüş çekirdek
+  QR('hkWh', -102, 69, 12, rotMat(0.5, 0, 0, new Array(9)), 0.55, 0.55, 0.55, COL.white); QR('cyl', -108, 76, 36, rotMat(0, Math.PI / 2 - 0.15, 0, new Array(9)), 24, 1.2, 24, [0.06, 0.06, 0.08, 1]); QR('cyl', -107.2, 76, 36, rotMat(0, Math.PI / 2 - 0.15, 0, new Array(9)), 8, 1.4, 8, [1, 0.75, 0.25, 1]); Q('box', -102, 68, 62, 0.3, 0, 15, 8, 9, [0.82, 0.85, 0.88, 1]); Q('sphere', -94.5, 68, 64, 0, 0, 5, 5, 5, [0.1, 0.1, 0.14, 1]); QR('sphLo', -102, 69, 86, rotMat(1, 0.4, 0, new Array(9)), 13, 11, 12, [0.36, 0.27, 0.22, 1]); Q('sphere', -102, 70, 108, 0, 0, 11, 13, 11, [0.3, 0.1, 0.1, 1]);
+  // eller maskeye gider, kaldırır, yana indirir
+  const hip = 37, HY = hip + 34.4, hd = s => { const g0 = [3, hip - 2, s * 10.2], g1 = [4.6, HY - 1.5, s * 6.6], g2 = [11, HY + 9, s * 6.6], g3 = s > 0 ? [10, hip + 11, 12] : [2, hip - 1, -10.4], m = (a, b, q) => a.map((v, i) => lerp(v, b[i], q)); return m(m(m(g0, g1, up), g2, off), g3, dn); }, look = [lerp(0.1, 0, up) + 0.05 * Math.sin(u * 0.7), lerp(-0.06, 0, off)]; const r = epMan('man', 0, 0, 0, 0, u, { arm: [hd(-1), hd(1)], look, blink: u < 5.6 ? 1 : u < 6.5 ? 1 - clamp((u - 5.6) / 0.5, 0, 1) : undefined, mask: off, eye: [0.15 * Math.sin(u * 0.8), 0] });
+  const a = r.hp(0, 0, 0), b = r.pt(11, HY + 11, 0), c = r.pt(13, hip + 12, 7), m = (p, q, v) => p.map((z, i) => lerp(z, q[i], v)), M = m(m(a, b, off), c, dn); epMask(M, rotMat(look[0] * (1 - off) + dn * 0.5, off * 0.35 - dn * 0.9, 0, new Array(9)), 0.98, ST.agent || 'mist'); glFlush();
+}
+/* 3: evin önünde vedalaşma: vedalaşır → arabaya yürür, dönüp el sallar → direksiyonda → uzaklaşır */
+function epHomeScene(u, asp) {
+  epLight(0.62, 0.6, [1, 0.95, 0.86], [0.34, 0.62, 0.55], [0.78, 0.86, 0.95], 1800, 7000); const X = 0, Y = 120, go = easeIO(clamp((u - 2.9) / 3.2, 0, 1)), inn = u > 7.4, dr = Math.max(0, u - 9.4), cx = X - dr * dr * 30, sh = u < 2.9 ? 0 : u < 7.4 ? 1 : u < 9.4 ? 2 : 3;
+  const C = [[[X + 128 + u * 5, 58, Y + 196], [X + 146, 50, Y + 18], 0.6], [[X + 74, 70, Y + 330 - (u - 2.9) * 12], [X + 70, 46, Y + 20], 0.66], [[X - 92 + (u - 7.4) * 8, 66, Y + 150], [X + 62, 54, Y + 6], 0.62], [[X + 318, 92, Y + 128], [X - 60, 34, Y - 14], 0.8]][sh]; epCam(C[0], C[1], C[2], asp, [0.62, 0.78, 0.95]);
+  QR('fnSky', C[0][0], 0, C[0][2], RM_I3, 9000, 9000, 9000, [0.7, 1.05, 1.35, 1], { lit: 0, sky: true }); QR('fnGnd', 0, 0, 0, RM_I3, 1, 1, 1, COL.white); QR('fnGndE', 0, 0, 0, RM_I3, 1, 1, 1, COL.white, { lit: 0 });
+  const px = lerp(X + 122, X + 26, go), py = lerp(Y + 34, Y + 58, go), shd = (x, y) => Q('disc', x, 1.6, y, 0, 0, 30, 1, 30, [0, 0, 0, 0.3], { lit: 0 }), wv = (h, v) => [5, h + Math.abs(Math.sin(u * 7 + v)) * 2, 11 + Math.sin(u * 7 + v) * 4], tx = inn ? cx + 20 : px, ty = inn ? Y + 17 : py;
+  for (const [k, x, y, i] of [['wife', X + 178, Y + 6, 0], ['boy', X + 150, Y + 44, 1], ['girl', X + 182, Y + 50, 2]]) { const on = u > 3.5 + i * 0.35; epMan(k, x, 0, y, Math.atan2(ty - y, tx - x) + (sh === 0 ? 0.35 : 0), u + i, { arm: [null, on ? wv(k === 'wife' ? 72 : 74, i) : null], look: [sh === 0 ? -0.3 : 0, sh === 0 && k !== 'wife' ? 0.3 : 0.05] }); shd(x, y); }
+  if (!inn) { const wk = go > 0 && go < 1, bk = go >= 1; epMan('man', px, 0, py, sh === 0 ? 0.2 : wk ? Math.atan2(24, -96) : 0.1, u, { walk: wk, arm: [bk ? [6, 80 + Math.abs(Math.sin(u * 7)) * 2, -13 + Math.sin(u * 7) * 4] : null, sh === 0 && u < 2.3 ? [16, 46 + Math.sin(u * 6) * 0.6, 4] : null], look: [sh === 0 ? (u < 1.5 ? 0 : -0.35) : 0, sh === 0 && u < 1.5 ? -0.3 : 0] }); shd(px, py); }
+  else epMan('man', cx + 22, 14, Y + 17, Math.PI, u, { sit: 1, sc: 0.84, arm: [u < 9.2 ? [-5, 64 + Math.sin(u * 8) * 2, -24 + Math.sin(u * 8) * 2] : [17, 46, -5], [17, 46, 5]], look: [u < 9.2 ? -1.75 : 0, 0], eye: [0, 0] }); epCar(cx, Y, Math.PI, [0.42, 0.64, 0.86], u, { li: 0, bob: u > 8.8 ? Math.sin(u * 40) * 0.2 : 0 }); glFlush();
+}
+/* 4: yol · 5: yolu kesen araç */
+function epRoadScene(u, asp, stop) {
+  epLight(0.46, 0.4, [0.82, 0.88, 1], [-0.3, 0.8, 0.35], [0.56, 0.6, 0.65], stop ? 260 : 380, stop ? 1500 : 2100); const bg = [0.56, 0.6, 0.65], v = 420, b = clamp((u - 6.5) / 2, 0, 1), x = stop ? 0 : -(6.5 - Math.min(u, 6.5)) * v - v * (1 - b) * (1 - b) * 1, VX = 330, van = stop || u > 4.6, Z = 48, dir = [x - 22, 14, Z - 17]; let cam, lk, f = 0.8; const cl = stop && u > 2.7 && u < 5.4, low = stop && u >= 5.4;
+  if (!stop && u < 4.4) { cam = [x + 230 - u * 14, 56 + u * 3, Z + 190]; lk = [x - 6, 48, Z]; } else if (!stop) { cam = [x - 300, 128, Z - 60]; lk = [x + 260, 36, Z - 10]; } else if (cl) { const k = (u - 2.7) / 2.7; cam = [x + 34 - k * 6, 72, Z - 70 + k * 6]; lk = [x - 16, 67.5, Z - 17]; f = 0.4; } else if (low) { cam = [x - 10, 64, Z - 22]; lk = [x + 11, 70, Z - 84]; f = 0.8; } else { cam = [x - 190, 86, Z - 196]; lk = [VX - 150, 44, 6]; f = 0.76; }
+  if (cl || low) epLight(0.6, 0.5, [0.86, 0.9, 1], [0.4, 0.5, -0.75], bg, 260, 1500); epCam(cam, lk, f, asp, bg); QR('epRoad', 0, 0, 0, RM_I3, 1, 1, 1, COL.white); const H = easeIO(clamp((u - 0.8) / 3.2, 0, 1)), sx = low ? x + 14 : lerp(VX - 70, x + 34, H), sy = low ? Z - 84 : lerp(-46, Z - 82, H);
+  if (van) { epCar(VX, 4, Math.PI / 2 + 0.12, [0.07, 0.07, 0.09], u, { li: 1 }); epCar(VX - 30, -150, Math.PI - 0.35, [0.06, 0.06, 0.08], u, { li: 1 }); } if (stop) { const a = Math.atan2(Z - 17 - sy, x - 22 - sx); drawHood(sx, sy, a, u, 0.5, false, 0); if (!low && !cl) drawHood(VX - 60, -84, Math.PI, u + 2, 0.4, false, 0); epGlow(sx - Math.cos(a) * 60, 84, sy - Math.sin(a) * 60, low ? 420 : 360, [0.8, 0.88, 1, 0.5]); if (low) for (const z of [-44, 44]) epGlow(sx + 20 + z, 50, sy - 150, 150, [1, 0.94, 0.8, 0.9]); }
+  const look = stop ? (cl ? [lerp(0, -1.1, easeIO(clamp((u - 3) / 1, 0, 1))), lerp(0, 0.16, clamp((u - 3) / 1, 0, 1))] : [-1.1, 0.16]) : [0.04 * Math.sin(u), 0]; if (!low) epMan('man', dir[0], dir[1], dir[2], 0, u, { sit: 1, sc: 0.84, arm: [[17, 46, -5], [17, 46, 5]], look, eye: cl && u > 3.6 ? [-0.2, 0.25] : [0, 0] }); epCar(x, Z, 0, [0.42, 0.64, 0.86], u, { li: 1, brk: stop || u > 6.4 ? 1 : 0, ng: cl || low ? 1 : 0, bob: !stop && u < 8 ? Math.sin(u * 37) * 0.35 : 0 }); glFlush();
+}
+function epHud(s, u) {
+  if (ctx.reset) ctx.reset(); ctx.setTransform(HUD_DPR, 0, 0, HUD_DPR, 0, 0); ctx.clearRect(0, 0, W, H); const bh = Math.round(H * 0.1), z = Math.min(W * 0.075, H * 0.14), black = k => { if (k > 0) { ctx.fillStyle = 'rgba(0,0,0,' + clamp(k, 0, 1).toFixed(3) + ')'; ctx.fillRect(0, 0, W, H); } }; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  if (s === 0) { black(1); return; }
+  if (s === 1) { black(1); const k = clamp(u / 1.1, 0, 1) * clamp((4.3 - u) / 0.9, 0, 1); ctx.globalAlpha = k; ctx.fillStyle = '#fff'; ctx.font = 'bold ' + Math.round(z) + 'px ' + FONT; ctx.fillText(L2('10 YIL SONRA', '10 YEARS LATER'), W / 2, H / 2); ctx.globalAlpha = 1; return; }
+  if (s === 6) { black(1); const T = 'THANK YOU FOR PLAYING'; ctx.fillStyle = '#fff'; ctx.globalAlpha = clamp((u - 1.8) / 1.4, 0, 1); let f = Math.round(z * 0.92); ctx.font = 'bold ' + f + 'px ' + FONT; const w = ctx.measureText(T).width; if (w > W * 0.86) { f = Math.floor(f * W * 0.86 / w); ctx.font = 'bold ' + f + 'px ' + FONT; } ctx.fillText(T, W / 2, H * 0.36); ctx.globalAlpha = clamp((u - 4) / 1.4, 0, 1); ctx.fillStyle = '#ff4655'; ctx.font = 'bold ' + Math.round(z * 0.95) + 'px ' + FONT; ctx.fillText('NOVA 2', W / 2, H * 0.55); ctx.fillStyle = '#c9d2dc'; ctx.font = 'bold ' + Math.round(z * 0.4) + 'px ' + FONT; ctx.fillText('S O O N', W / 2, H * 0.55 + z * 0.82); ctx.globalAlpha = 1; if (u > 5.6) { const b = $('epBack'); if (b.classList.contains('hidden')) { b.textContent = FN.ep.next && NET.mode !== 'off' ? L2('ODAYA DÖN', 'BACK TO THE ROOM') : L2('İSTASYONA DÖN', 'BACK TO THE STATION'); b.classList.remove('hidden'); if (!IS_TOUCH) b.focus({ preventScroll: true }); } } return; }
+  ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, bh); ctx.fillRect(0, H - bh, W, bh); subDraw(W / 2, H - bh - 14, Math.min(W - 40, 760)); black(Math.max(1 - u / (s === 5 ? 0.25 : 1.2), s < 4 ? (u - EP_D[s] + 0.7) / 0.7 * (SUB.cur ? 0 : 1) : 0));
+}
 
 </script>
 </body>
