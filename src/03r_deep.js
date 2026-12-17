@@ -30,8 +30,6 @@ const DW_SAY = {
   map: ['Tanıdın mı? Oynadığın bütün haritalar. Yukarıdakiler yalnızca kopyaları.', 'Do you recognise them? Every map you have ever played. The ones up there are only copies.'],
   pz: ['Üç maket yanıyor, üzerinde raunt sayıları var. Kabloları küçük sayıdan büyüğe doğru tak.', 'Three models are lit, each with a round number. Plug the wires in from the smallest number to the largest.'],
   no: ['Yanlış sıra! Düdük çaldı, sayılar değişti.', 'Wrong order! The whistle blew and the numbers changed.'], ok: ['Doğru. Son kapı açılıyor.', 'Correct. The last gate is opening.'],
-  z1: ['Onlar mı? Maçı yarıda bıraktılar. Arkalarından düdük çaldım ama bir kez bile adlarını seslenmedim.', 'Them? They left in the middle of the match. I blew my whistle after them, but I never once called their names.'],
-  z2: ['Al, düdüğü depoya, onların yanına götür. Görmezler ama duyarlar.', 'Take the whistle to the depot, to where they are. They cannot see, but they can hear.'],
   h1: ['DUR! Maç devam ediyor. Kimse sahadan çıkamaz.', 'STOP! The match is still on. Nobody leaves the field.'],
   h2: ['O bomba ilk maçta kuruldu. Hiç patlamadı, hiç sökülmedi. Maç o yüzden hiç bitmedi.', 'That bomb was planted in the very first match. It never exploded and was never defused. That is why the match never ended.'],
   t: ['Bombayı sök! Hakem düdüğünü kaldırınca düdüğe ateş et, yoksa raunt baştan başlar.', 'Defuse the bomb! When the Referee raises his whistle, shoot it, or the round starts over.'],
@@ -48,8 +46,7 @@ const DW_OBJ = [
   [['KABLOLARI TAK', 'PLUG IN THE WIRES'], ['Yanan üç maketi bul. En küçük raunt sayısından başla, {0} tuşunu basılı tut.', 'Find the three lit models. Start with the smallest round number and hold {0}.']],
   [['İLK BOMBAYI SÖK', 'DEFUSE THE FIRST BOMB'], ['Bombanın yanında {0} tuşunu basılı tut. Hakem düdüğü kaldırınca DÜDÜĞE ATEŞ ET.', 'Hold {0} next to the bomb. When the Referee raises his whistle, SHOOT THE WHISTLE.']],
   [['HAKEM’İ DİNLE', 'LISTEN TO THE REFEREE'], ['Artık kimse koşmuyor.', 'Nobody is running any more.']],
-  [['SON DÜDÜĞÜ ÇAL', 'BLOW THE LAST WHISTLE'], ['Düdüğün yanına git, {0} tuşunu basılı tut. Hakem’in de söyleyecekleri var gibi.', 'Go to the whistle and hold {0}. The Referee seems to have something to say, too.']],
-  [['DÜDÜĞÜ SESSİZLER’E GÖTÜR', 'TAKE THE WHISTLE TO THE SILENT ONES'], ['Bomba deposuna dön. Onların arasında {0} tuşunu basılı tut.', 'Go back to the bomb depot. Hold {0} in the middle of them.']]
+  [['SON DÜDÜĞÜ ÇAL', 'BLOW THE LAST WHISTLE'], ['Düdüğün yanına git, {0} tuşunu basılı tut.', 'Go to the whistle and hold {0}.']]
 ];
 
 /* ---------- yükseklik (yalnızca çizim): merdiven kolu i, sütun 2 + 4i; çift kollar güneye, tekler kuzeye iner ---------- */
@@ -83,7 +80,7 @@ const dwPt = (x, y) => ({ x: (x + 0.5) * TILE, y: (y + 0.5) * TILE });
 /* ---------- başlangıç ---------- */
 const DW_EHP = { kolay: 80, normal: 120, zor: 170 };
 function dwCreate() {
-  const V = S.gv, W = shuffle([[59, 9], [59, 34], [36, 34], [36, 9], [48, 34], [48, 9]]).slice(0, 3); V.P = { w: W.map(q => dwPt(q[0], q[1])), bomb: { x: DW_C.x, y: DW_C.y }, wh: dwPt(114, 22), g1: dwPt(63, 22), g2: dwPt(90, 22), sz: dwPt(48, 22) };
+  const V = S.gv, W = shuffle([[59, 9], [59, 34], [36, 34], [36, 9], [48, 34], [48, 9]]).slice(0, 3); V.P = { w: W.map(q => dwPt(q[0], q[1])), bomb: { x: DW_C.x, y: DW_C.y }, wh: dwPt(114, 22), g1: dwPt(63, 22), g2: dwPt(90, 22) };
   Object.assign(V, { E: [], df: 0, cp: 0, fg: 0, pz: null, ln: 0, hk: null, n: 0 }); for (const id in V.pn) V.pn[id] = 1; gvHum().forEach((p, i) => { gvPlace(p, (2.6 + (i % 3) * 0.9) * TILE, (2.7 + Math.floor(i / 3) * 0.5) * TILE); gvArm(p); p.ang = Math.PI / 2; p.input.ang = p.ang; if (p.id === G.myId) { LOOK.yaw = p.ang; LOOK.pitch = -0.2; } else gvFx({ f: 'wk', id: p.id, a: 1.57 }); });
   subClear(); gvSay('D.in', { b: 0 }); stSnd('slam');
 }
@@ -169,7 +166,7 @@ function dwTick(dt) {
   } else if (V.st === 3) {
     if (!V.fg) { if (any(92.6)) { V.fg = 1; V.tm = DW_TM; V.wv = 9; V.hk = { x: DW_C.x + 520, y: DW_C.y, h: 330, a: Math.PI, st: 'idle', t: 13, hp: 1, ta: 0, n: 0 }; gvSay(['D.h1', 'D.h2'], { b: 2, c: 1 }); gvSay('D.t'); for (const p of gvHum(true)) if (p.x < 91 * TILE) { const q = gvAround(93.6 * TILE, 22.5 * TILE, 1); gvPlace(p, q.x, q.y); gvArm(p); gvLook(p, V.P.bomb); } } } else dwFight(dt);
   } else if (V.st === 4) { for (const p of H) p.hp = 100; const K = V.hk, f = dwPt(115.4, 22); K.x += (f.x - K.x) * Math.min(1, dt * 1.6); K.y += (f.y - K.y) * Math.min(1, dt * 1.6); K.h += (0 - K.h) * Math.min(1, dt * 1.6); const m = gvNear(K.x, K.y); if (m) K.a += angDiff(K.a, Math.atan2(m.y - K.y, m.x - K.x)) * Math.min(1, dt * 3); K.t += dt; if (K.t > 2 && !SUB.cur && !SUB.q.length) dwStage(5); }
-  else if (V.st === 5) { const K = V.hk, f = dwPt(118.4, 22); if (!V.wc) { const k = Math.min(1, dt * 1.2); K.x += (f.x - K.x) * k; K.y += (f.y - K.y) * k; } K.h += (0 - K.h) * Math.min(1, dt * 1.6); const i = gvHoldTick(dt); if (i === 1) dwAsk(); else if (i >= 0) { if (i === 2) for (const e of V.E) { e.st = 'i'; e.t = 9; } gvFx({ f: 'lw' }); gvFinish(i === 2 ? 5 : 2); return; } } // 03s: düdüğü Sessizler'e götürmek
+  else if (V.st === 5 && gvHoldTick(dt) >= 0) { gvFx({ f: 'lw' }); gvFinish(); return; }
   if (V.st < 4) dwFoeTick(dt);
 }
 /* ölen oyuncu: kontrol noktası (arkadaşı ayaktaysa yanında) */
@@ -180,9 +177,9 @@ function dwWake(p) {
 /* işaretler (03p gvMarksI) */
 function dwMarksI() {
   const V = S.gv, P = V.P, me = gvMe(); if (V.st === 1) return P.w.map((q, i) => [q, i]).filter(q => !V.got[q[1]]); if (V.st === 2) { if (!V.pz || !me || dwZone(me.x) < 2) return [[P.g1, -1]]; return V.pz.m.map((t, i) => [dwTabPt(t), i, 180]).filter(q => !V.pz.d[q[1]]); }
-  if (V.st === 3) return V.fg ? [[P.bomb, -1]] : [[P.g2, -1]]; if (V.st === 4) return V.hk ? [[V.hk, -1]] : []; if (V.st === 5) return dwWhMarks(); return [];
+  if (V.st === 3) return V.fg ? [[P.bomb, -1]] : [[P.g2, -1]]; if (V.st === 4) return V.hk ? [[V.hk, -1]] : []; if (V.st === 5) return [[P.wh, 0]]; return [];
 }
-function dwHoldT(i) { return S.gv.st === 5 && i === 1 ? 0.7 : [0, 2, 1.2, 0, 0, 2.2][S.gv.st] || 0; }
+function dwHoldT() { return [0, 2, 1.2, 0, 0, 2.2][S.gv.st] || 0; }
 function dwScene() { const V = S.gv; return V.st === 4 && !V.end; }
 /* viewer'ın bulunduğu bölgeye göre ışık */
 function dwLight() { const V = S.gv, me = gvMe(), z = me ? dwZone(me.x) : 0; return V.st >= 4 ? 2.5 : [0.5, 1.15, 1.6, 2][z]; }
@@ -191,7 +188,7 @@ function dwFog() { const me = gvMe(), z = me ? dwZone(me.x) : 0, f = [[180, 1500
 
 /* ---------- ağ ---------- */
 function dwSnap(o) {
-  const V = S.gv; Object.assign(o.gv, { df: r1(V.df), cp: V.cp, fg: V.fg, pz: V.pz, ln: V.ln, hd: V.hd | 0, wc: V.wc ? r1(V.wc) : 0 }); o.ge = (V.E || []).map(e => [e.i, Math.round(e.x), Math.round(e.y), r2(e.a), e.st, r1(e.t), e.w, e.dead | 0]);
+  const V = S.gv; Object.assign(o.gv, { df: r1(V.df), cp: V.cp, fg: V.fg, pz: V.pz, ln: V.ln, hd: V.hd | 0 }); o.ge = (V.E || []).map(e => [e.i, Math.round(e.x), Math.round(e.y), r2(e.a), e.st, r1(e.t), e.w, e.dead | 0]);
   const K = V.hk; o.gh = K ? [r1(K.x), r1(K.y), Math.round(K.h), r2(K.a), K.st, r1(K.t), Math.ceil(K.hp), K.t0 || 0, K.n | 0, K.ta || 0] : 0;
 }
 function dwApply(d) {
@@ -230,19 +227,24 @@ function sdItem() {
 function sdFind(me) { if (!sdOk()) return null; const it = sdItem(); if (!it) return null; const dx = it.x - me.x, dy = it.y - me.y, d = Math.hypot(dx, dy); return d < 118 && Math.abs(angDiff(LOOK.yaw, Math.atan2(dy, dx))) < 0.9 ? it : null; }
 function sdUse() { const me = S.pmap[G.myId]; if (!me || !sdOk()) return; if (S.sd && NET.mode === 'off') { sdAsk(true); return; } if (G.mode === 'client') netSend(NET.conn, { t: 'act', a: 'sd' }); else hostSd(me); }
 function hostSd(p) {
-  if (!sdOk() || !p.alive || dist(p.x, p.y, SD.x, SD.y) > 170) return; if (!S.sd) { S.sd = 1; emit({ k: 'sd', id: p.id }); return; } if (S.vote || S.time < (S.sdT || 0)) { if (S.vote) msgTo(p, 'BAŞKA BİR OYLAMA SÜRÜYOR'); return; }
-  S.sdT = S.time + 25; voteStart({ k: 'dw', el: S.players.filter(isHuman).map(q => q.id) }, p);
+  if (!sdOk() || !p.alive || dist(p.x, p.y, SD.x, SD.y) > 170) return; if (!S.sd) { S.sd = 1; emit({ k: 'sd', id: p.id }); return; } qVote(p, 1);
+}
+/* herkes birlikte gidecek mi: hikâye q (1 → HİKÂYE 2, 3, 5) */
+function qVote(p, q) {
+  if (S.vote || S.time < (S.sdT || 0)) { if (S.vote) msgTo(p, 'BAŞKA BİR OYLAMA SÜRÜYOR'); return; }
+  S.sdT = S.time + 25; voteStart({ k: 'dw', q, el: S.players.filter(isHuman).map(q => q.id) }, p);
 }
 /* kapı açıldı (her cihazda) */
 function sdEvent(ev) { const p = S.pmap[ev.id]; S.sd = 1; const R = gvRec(); if (!R.dw) { R.dw = 1; gvRecSave(R); stModeOpts(); } const it = sdItem(); if (it) AU.play('slide', it.x, it.y, 1); stSnd('grind', 0.8); SD.ot = performance.now(); showMsg(L2('KARANLIK BİR MERDİVEN', 'A DARK STAIRCASE'), p ? L2('{0} bir kapı açtı. Arkasında duvar yok.', '{0} opened a door. There is no wall behind it.', [p.name]) : null, '#a08cff', 3); }
 /* tek oyunculu: inmek istiyor musun */
-function sdAsk(on) {
-  const e = $('stAsk'); UI.stOpen = on ? 'dw' : ''; e.classList.toggle('hidden', !on); UI.overlay = on || UI.pauseOpen || UI.buyOpen; G.paused = on || UI.pauseOpen; MOUSE.down = false; if (on) { $('stAskT').textContent = L2('MERDİVENDEN İNECEK MİSİN?', 'WILL YOU GO DOWN THE STAIRS?'); $('stAskD').textContent = L2('Aşağısı zifiri karanlık. İnersen bu maç biter.', 'It is pitch dark down there. If you go down, this match ends.'); $('stYes').textContent = L2('AŞAĞI İN', 'GO DOWN'); $('stNo').textContent = L2('KAPIYI KAPAT', 'CLOSE THE DOOR'); unlockPointer(); if (!IS_TOUCH) setTimeout(() => $('stYes').focus({ preventScroll: true }), 30); } else if (G.running && !IS_TOUCH && !padOn()) lockPointer(true); syncCursor();
+function sdAsk(on, q) { if (on) SD.q = q || 1; const A = Q_ASK[SD.q];
+  const e = $('stAsk'); UI.stOpen = on ? 'dw' : ''; e.classList.toggle('hidden', !on); UI.overlay = on || UI.pauseOpen || UI.buyOpen; G.paused = on || UI.pauseOpen; MOUSE.down = false; if (on) { $('stAskT').textContent = stL(A[0]); $('stAskD').textContent = stL(A[1]); $('stYes').textContent = stL(A[2]); $('stNo').textContent = stL(A[3]); unlockPointer(); if (!IS_TOUCH) setTimeout(() => $('stYes').focus({ preventScroll: true }), 30); } else if (G.running && !IS_TOUCH && !padOn()) lockPointer(true); syncCursor();
 }
-function sdAnswer(yes) { sdAsk(false); if (yes && S && sdOk()) dwGo(); }
+function sdAnswer(yes) { sdAsk(false); if (yes && qStartOk(SD.q)) dwGo(SD.q); }
 /* maç biter, herkes aşağı (host / tek oyunculu) */
-function dwGo() {
-  const mp = NET.mode === 'host', A = {}; for (const p of S.players) if (!p.isBot) A[p.id] = p.agent; ST.agent = A[G.myId] || ST.agent; if (mp) broadcast({ t: 'dwgo' }); stSnd('warp'); rmLoad(true, L2('KAT SIFIR', 'FLOOR ZERO')); uiEndGame(); if (mp) gvLobbyIdle(); uiShow(null); gvStart(1, A);
+function dwGo(q) {
+  q = q || 1;
+  const mp = NET.mode === 'host', A = {}; for (const p of S.players) if (!p.isBot) A[p.id] = p.agent; ST.agent = A[G.myId] || ST.agent; if (mp) broadcast({ t: 'dwgo', q }); stSnd('warp'); rmLoad(true, qTitle(q)); uiEndGame(); if (mp) gvLobbyIdle(); uiShow(null); gvStart(q, A);
 }
 /* istemci: host aşağı iniyor */
-function dwPull() { if (RP.on) rpStop(); stSnd('warp'); if (G.running) uiEndGame(); NET.sel = null; NET.full = {}; NET.npl = {}; uiShow(null); rmLoad(true, L2('KAT SIFIR', 'FLOOR ZERO')); }
+function dwPull(q) { if (RP.on) rpStop(); stSnd('warp'); if (G.running) uiEndGame(); NET.sel = null; NET.full = {}; NET.npl = {}; uiShow(null); rmLoad(true, qTitle(q)); }

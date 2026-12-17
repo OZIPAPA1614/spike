@@ -35,7 +35,7 @@ function myVote() {
   return { v, el, done, can: el && !done, need: v.k === 'sur' ? v.el.length : Math.floor(v.el.length / 2) + 1, left: Math.max(0, Math.ceil(v.end - S.time)) };
 }
 function voteTitle(v) {
-  if (v.k === 'dw') return L2('KARANLIK MERDİVEN — HEP BİRLİKTE İNELİM Mİ?', 'DARK STAIRCASE — SHALL WE ALL GO DOWN?');
+  if (v.k === 'dw') return (v.q | 0) > 2 ? L2('{0} — HEP BİRLİKTE GİDELİM Mİ?', '{0} — SHALL WE ALL GO?', [qTitle(v.q)]) : L2('KARANLIK MERDİVEN — HEP BİRLİKTE İNELİM Mİ?', 'DARK STAIRCASE — SHALL WE ALL GO DOWN?');
   if (v.k === 'sur') return tl('TESLİM OYLAMASI');
   if (v.tgt === G.myId) return tl('SENİ ATMA OYLAMASI');
   const t = S.pmap[v.tgt]; return tl('OYUNCU ATMA') + ': ' + (t ? t.name : '?');
@@ -77,7 +77,7 @@ function rulesKey(act) {
 /* ---------- olaylar (host anında, istemci anlık görüntüyle) ---------- */
 function rulesEvent(ev, me) {
   if (ev.k === 'tmo') { AU.play('lockbeep'); return; }
-  if (ev.v === 'dw') { if (ev.s === 'start') { AU.play('request'); showMsg(null, L2('{0} karanlık merdivenden inmek istiyor (maç biter)', '{0} wants to go down the dark stairs (the match ends)', [ev.by]), '#a08cff'); } else showMsg(null, ev.s === 'pass' ? L2('HERKES AŞAĞI İNİYOR', 'EVERYONE IS GOING DOWN') : L2('ŞİMDİLİK KİMSE İNMİYOR', 'NOBODY IS GOING DOWN FOR NOW'), ev.s === 'pass' ? '#a08cff' : PAL.dim); return; }
+  if (ev.v === 'dw') { if (ev.s === 'start') { AU.play('request'); showMsg(null, ev.q > 2 ? L2('{0} bir hikâye buldu: {1} (kabul edilirse maç biter)', '{0} found a story: {1} (the match ends if you agree)', [ev.by, qTitle(ev.q)]) : L2('{0} karanlık merdivenden inmek istiyor (maç biter)', '{0} wants to go down the dark stairs (the match ends)', [ev.by]), '#a08cff'); } else showMsg(null, ev.s === 'pass' ? ev.q > 2 ? L2('HERKES GELİYOR', 'EVERYONE IS COMING') : L2('HERKES AŞAĞI İNİYOR', 'EVERYONE IS GOING DOWN') : ev.q > 2 ? L2('ŞİMDİLİK MAÇA DEVAM', 'BACK TO THE MATCH FOR NOW') : L2('ŞİMDİLİK KİMSE İNMİYOR', 'NOBODY IS GOING DOWN FOR NOW'), ev.s === 'pass' ? '#a08cff' : PAL.dim); return; }
   const mine = !!me && (me.team === ev.tm || ev.tm === -1); // atma oylaması hedefin takımında (parkurda herkes)
   if (ev.s === 'start') {
     if (!mine) return;

@@ -8,8 +8,8 @@
           HERKESE AYNI rastgele silah (S.kw), 50 zırh, dolu yetenekler; mağaza, ekonomi, taktik mola ve teslim yok.
         bombOn() üç bomba modunda da doğrudur; dereceli yalnızca klasikte ('bomb').
    ===================================================================== */
-const MODE_IDS = ['bomb', 'w2', 'kb', 'gg', 'sn', 'td', 'dm', 'fr', 'pk', 'tr', 'tu', 'gv', 'gv2', 'gv3'];
-const MODE_NAMES = { bomb: 'KLASİK', w2: "2'YE 2", kb: 'KISA BOMBA', gg: 'SİLAH YARIŞI', sn: 'SÜPERNOVA', td: 'TAKIM DEATHMATCH', dm: 'DEATHMATCH', fr: 'SERBEST', pk: 'PARKUR', tr: 'ATIŞ POLİGONU', tu: 'EĞİTİM', gv: 'HİKÂYE 1: SON KOPYA', gv2: 'HİKÂYE 2: SON DÜDÜK', gv3: 'BÜYÜK FİNAL' }; // gv2, gv3: yalnızca ayarlarda; maç başlarken gv + cfg.s2 / cfg.gf olur (modeCfgFix)
+const MODE_IDS = ['bomb', 'w2', 'kb', 'gg', 'sn', 'td', 'dm', 'fr', 'pk', 'tr', 'tu', 'gv', 'gv2', 'gv3', 'gv4', 'gv5', 'gv6'];
+const MODE_NAMES = { bomb: 'KLASİK', w2: "2'YE 2", kb: 'KISA BOMBA', gg: 'SİLAH YARIŞI', sn: 'SÜPERNOVA', td: 'TAKIM DEATHMATCH', dm: 'DEATHMATCH', fr: 'SERBEST', pk: 'PARKUR', tr: 'ATIŞ POLİGONU', tu: 'EĞİTİM', gv: 'HİKÂYE 1: SON KOPYA', gv2: 'HİKÂYE 2: SON DÜDÜK', gv3: 'HİKÂYE 3: 8. KAMERA', gv4: 'HİKÂYE 4: YILDIZ YAĞMURU', gv5: 'HİKÂYE 5: SON ŞARKI', gv6: 'BÜYÜK FİNAL' }; // gv2–gv6: yalnızca ayarlarda; maç başlarken gv + cfg.s2 / cfg.sk / cfg.gf olur (modeCfgFix)
 const TD_PER = 12, W2_ROUNDS = 12, KB_ROUNDS = 7, KB_WIN = 4, KB_BUY = 8;
 const KB_POOL = ['sheriff', 'mpist', 'spectre', 'pump', 'vandal', 'phantom', 'lmg', 'dmr', 'operator'];
 function bombMode(m) { return m === 'bomb' || m === 'w2' || m === 'kb'; }
@@ -17,11 +17,11 @@ function tdOn() { return !!(S && S.cfg && S.cfg.mode === 'td'); }
 function w2On() { return !!(S && S.cfg && S.cfg.mode === 'w2'); }
 function kbOn() { return !!(S && S.cfg && S.cfg.mode === 'kb'); }
 /* lobi / tek oyunculu ayarları moda göre düzelt */
-function modeCfgFix(cfg, go) { if (cfg && cfg.mode === 'w2') cfg.teamSize = 2; if (go && cfg && gvMode(cfg.mode)) { const d = cfg.diff, s2 = { gv2: 1, gv3: 2 }[cfg.mode] || (cfg.mode === 'gv' && (cfg.gf ? 2 : cfg.s2 ? 1 : 0)) || 0; for (const k in cfg) delete cfg[k]; Object.assign(cfg, gvCfg(s2, d)); } return cfg; }
+function modeCfgFix(cfg, go) { if (cfg && cfg.mode === 'w2') cfg.teamSize = 2; if (go && cfg && gvMode(cfg.mode)) { const d = cfg.diff, s2 = { gv2: 1, gv3: 3, gv4: 4, gv5: 5, gv6: 2 }[cfg.mode] || (cfg.mode === 'gv' && (cfg.sk || (cfg.gf ? 2 : cfg.s2 ? 1 : 0))) || 0; for (const k in cfg) delete cfg[k]; Object.assign(cfg, gvCfg(s2, d)); } return cfg; }
 /* hikâye görevleri: mod listesinde (çok oyunculuda 1 hep açık; tek oyunculuda bitirince · 2: gizli kapı bulununca) */
-const gvMode = m => m === 'gv' || m === 'gv2' || m === 'gv3';
-const GV_SUB = { gv: 'HİKÂYE 1: SON KOPYA · NOVA-0 istasyonu: jeneratör, üç çekirdek, kaçış ve Cerrah · odadaki herkes aynı takımda, ölen yeni kopya olarak uyanır', gv2: 'HİKÂYE 2: SON DÜDÜK · karanlık merdiven, KAT SIFIR ve Hakem · odadaki herkes aynı takımda', gv3: 'BÜYÜK FİNAL · beş sonun hepsi tek rauntta: topladığın herkesi çağır, yeni Cerrah’ı yen · odadaki herkes aynı takımda' };
-function stModeOpts() { for (const [id, m, on] of [['lbMode', 'gv2', dwFound()], ['spMode', 'gv', gvDone()], ['spMode', 'gv2', dwFound()], ['lbMode', 'gv3', endAll()], ['spMode', 'gv3', endAll()]]) { const o = $(id) && $(id).querySelector('option[value="' + m + '"]'); if (o) { o.hidden = o.disabled = !on; } } }
+const gvMode = m => /^gv[2-6]?$/.test(m);
+const GV_SUB = { gv: 'HİKÂYE 1: SON KOPYA · NOVA-0 istasyonu: jeneratör, üç çekirdek, kaçış ve Cerrah · odadaki herkes aynı takımda, ölen yeni kopya olarak uyanır', gv2: 'HİKÂYE 2: SON DÜDÜK · karanlık merdiven, KAT SIFIR ve Hakem · odadaki herkes aynı takımda', gv3: 'HİKÂYE 3: 8. KAMERA · gizlilik: kamera ışıklarına yakalanma, seni izleyeni bul · odadaki herkes aynı takımda', gv4: 'HİKÂYE 4: YILDIZ YAĞMURU · gökten düşen meteorları vur, sığınakları koru · odadaki herkes aynı takımda', gv5: 'HİKÂYE 5: SON ŞARKI · kırık plağı sesinden bul, melodiyi çal · odadaki herkes aynı takımda', gv6: 'BÜYÜK FİNAL · beş hikâyenin hepsi tek görevde: tanıdığın herkesi çağır · odadaki herkes aynı takımda' };
+function stModeOpts() { for (const [id, m, on] of [['lbMode', 'gv2', dwFound()], ['spMode', 'gv', gvDone()], ['spMode', 'gv2', dwFound()], ['lbMode', 'gv6', endAll()], ['spMode', 'gv6', endAll()], ...[3, 4, 5].flatMap(k => [['lbMode', 'gv' + k, qSeen(k)], ['spMode', 'gv' + k, qSeen(k)]])]) { const o = $(id) && $(id).querySelector('option[value="' + m + '"]'); if (o) { o.hidden = o.disabled = !on; } } }
 /* odanın en fazla oyuncu sayısı */
 function lobbyMax() { const L = NET.lobby; return L && L.cfg && L.cfg.mode === 'w2' ? 4 : 10; }
 /* maç başında (host / tek oyunculu): 2'ye 2'nin ve turnuva maçının açık bölgesi */

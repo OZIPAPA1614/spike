@@ -27,8 +27,8 @@ const PTITLES = [
   { id: 'sampiyon', n: 'Turnuva Şampiyonu', lock: 'Bir turnuva kazan (en az 2 oyuncuyla)' }, // 03n
   { id: 'sonkopya', n: 'Son Kopya', lock: 'Gizemli kapının ardındaki görevi bitir' }, // 03p
   { id: 'sondudug', n: 'Son Düdük', lock: 'Yüzlerce kapıdan yalnızca biri aşağı iner: onu bul ve son düdüğü çal' }, // 03r
-  { id: 'yoldas', n: 'Yol Arkadaşı', lock: 'Hikâye 1: eve tek başına dönme' }, { id: 'yenicerrah', n: 'Yeni Cerrah', lock: 'Hikâye 1: almaman gereken şeyi al' }, // 03s: diğer sonlar
-  { id: 'geridonen', n: 'Geri Dönen', lock: 'Hikâye 2: yarım bırakanları geri çağır' }, { id: 'sonraunt', n: 'Son Raunt', lock: 'Beş sonu bul ve BÜYÜK FİNALİ bitir' }
+  { id: 'sekiz', n: 'Sekizinci Kamera', lock: 'Kamera odasında listede olmayan kamerayı bul ve izini sür' }, { id: 'yildiz', n: 'Yıldız Avcısı', lock: 'METEOR oyununda 40 yıllık rekoru kır, sonra gerçeğini durdur' }, // 03t
+  { id: 'sonsarki', n: 'Son Plak', lock: 'Doğuş hoparlörünü dinle ve kırık şarkıyı tamamla' }, { id: 'sonraunt', n: 'Son Raunt', lock: 'Beş sonu bul ve BÜYÜK FİNALİ bitir' }
 ];
 const PSPRAYS = [
   { id: 'gg', n: 'GG' }, { id: 'ez', n: 'EZ' }, { id: 'skull', n: 'Kuru Kafa' }, { id: 'fire', n: 'Alev' }, { id: 'heart', n: 'Kalp' },

@@ -71,8 +71,6 @@ const GV_SAY = {
   late: ['Geç kaldın. Ama makine seni bir kez daha uyandırdı.', 'Too late. But the machine woke you up one more time.'],
   d0: ['Bir kopya daha uyandı: {0} #{1}. Devam et.', 'One more copy woke up: {0} #{1}. Keep going.'],
   d1: ['Üzülme. Önceki de aynı köşede düştü.', 'Do not be sad. The one before you fell at the same corner.'],
-  m6: ['Git hadi. Ben alıştım karanlığa. Kırk yıldır kimse beni beklemedi.', 'Go on. I am used to the dark. Nobody has waited for me in forty years.'],
-  k6: ['Ona dokunma. O da ilk gün yalnızca bir kişiyi kurtarmak istemişti.', 'Do not touch it. On the first day, he only wanted to save one person too.'],
   d2: ['Acımadı, değil mi? İşte bunu hiçbiri sormuyor.', 'It did not hurt, did it? That is what none of them ever asks.']
 };
 const GV_END = [
@@ -88,7 +86,7 @@ const GV_OBJ = [
   [['GEÇİDE KAÇ', 'RUN TO THE GATE'], ['Patlamadan önce ilk uyandığın yere dön.', 'Get back to where you first woke up before it explodes.']],
   [['CERRAH’I YEN', 'DEFEAT THE SURGEON'], ['Göğsündeki çekirdek açılınca ona ateş et. Yerdeki halkalardan kaç, şok dalgasının üstünden zıpla.', 'When the core in his chest opens, shoot it. Stay out of the circles, jump over the shock wave.']],
   [['ADAMI DİNLE', 'LISTEN TO THE MAN'], ['O burada.', 'He is here.']],
-  [['GEÇİTTEN GEÇ', 'WALK THROUGH THE GATE'], ['Işığa yürü. Ya da önce etrafına bir bak: geride ne bırakıyorsun?', 'Walk into the light. Or look around first: what are you leaving behind?']]
+  [['GEÇİTTEN GEÇ', 'WALK THROUGH THE GATE'], ['Işığa yürü.', 'Walk into the light.']]
 ];
 const stL = (a, ...k) => L2(a[0], a[1], k.length ? k : null);
 
@@ -110,7 +108,7 @@ function gvRec() { try { const o = JSON.parse(localStorage.getItem('spk_gv') || 
 function gvRecSave(o) { try { localStorage.setItem('spk_gv', JSON.stringify(o)); } catch (e) { } }
 
 /* hikâyenin sonu görüldü mü (hesapta unvan olarak da saklanır: başka cihazda da sessiz istasyon) */
-function gvDone() { return (gvRec().n | 0) > 0 || profHas('t', 'sonkopya') || profHas('t', 'yoldas'); }
+function gvDone() { return (gvRec().n | 0) > 0 || profHas('t', 'sonkopya'); }
 /* ---------- İSTASYON: kapı ve karanlık oda ---------- */
 /* hikâye sürüyor: yürüme, kurallar ekranı, emote kapalı */
 function stBusy() { return ST.on; }
@@ -229,6 +227,7 @@ function stSnd(k, v) {
     else if (k === 'tick' || k === 'tock') { const f = k === 'tick' ? 1900 : 1350; AU.tone(o, t, 0.035, 'square', f, f * 0.7, 0.16); AU.noise(o, t, 0.05, 'bandpass', f * 1.4, f * 0.8, 0.5, 5); AU.tone(o, t, 0.09, 'sine', 170, 90, 0.5); }
     else if (k === 'whistle' || k === 'lastwh') { const L = k === 'whistle' ? [[0, 0.16], [0.22, 0.75]] : [[0, 0.3], [0.42, 0.3], [0.86, 2.6]], lf = c.createOscillator(), lg = c.createGain(); lf.frequency.value = 34; lg.gain.value = 190; lf.connect(lg); lf.start(t); lf.stop(t + 4); for (const [q, d] of L) for (const [f, a] of [[2900, 0.2], [3060, 0.14], [5800, 0.05]]) { const s = c.createOscillator(), g = c.createGain(); s.frequency.value = f; lg.connect(s.frequency); g.gain.setValueAtTime(0.0001, t + q); g.gain.linearRampToValueAtTime(a, t + q + 0.02); g.gain.setValueAtTime(a, t + q + d * 0.8); g.gain.exponentialRampToValueAtTime(0.0001, t + q + d); s.connect(g); g.connect(o); s.start(t + q); s.stop(t + q + d + 0.02); } AU.noise(o, t, 0.5, 'bandpass', 3000, 3000, 0.12, 4); }
     else if (k === 'rewind') { for (let i = 0; i < 16; i++) { const q = t + 0.15 + i * 0.055; AU.tone(o, q, 0.05, 'sawtooth', 500 + i * 130 + R() * 200, 900 + i * 160, 0.09); AU.noise(o, q, 0.04, 'bandpass', 1400 + i * 260, 900, 0.3, 4); } AU.tone(o, t, 1.2, 'sine', 900, 60, 0.3); }
+    else if (k === 'beep') { AU.tone(o, t, 0.07, 'sine', 760, 760, 0.5); AU.tone(o, t, 0.05, 'triangle', 1520, 1500, 0.14); }
     else if (k === 'bag') { AU.tone(o, t, 0.14, 'sine', 130, 62, 0.9); AU.noise(o, t, 0.08, 'lowpass', 1300, 400, 0.8, 1); AU.noise(o, t + 0.12, 0.2, 'bandpass', 2600, 1800, 0.05, 3); }
   } catch (e) { }
 }
@@ -244,8 +243,8 @@ function gvNear(x, y, al) { let b = null, bd = 1e9; for (const p of S.players) {
 /* telsiz / alt yazı herkese kendi dilinde: i = metin kimlikleri ('S.go'), c: öncekileri sil, b: konuşan (1 Cerrah, 2 Hakem), id: yalnızca o oyuncu, a: {1} */
 function gvSay(i, o) { emit(Object.assign({ k: 'gs', i: [].concat(i) }, o || {})); }
 function gvSayEv(ev) {
-  if (ev.id && ev.id !== G.myId) return; if (ev.c) subClear(); const T = { S: GV_SAY, B: BS_SAY, E: { all: GV_END }, D: DW_SAY, G: GF_SAY }, me = S.pmap[G.myId];
-  for (const q of ev.i) { const [t, k] = q.split('.'), L = (T[t] || {})[k]; if (L) subSay(Array.isArray(L[0]) ? L : [L], ev.b ? stL(ev.b === 2 ? DW_N : S.gv && S.gv.gf ? GF_N : BS_N) : ev.b === 0 ? '' : undefined, [me ? String(me.name).replace(/ \(BOT\)$/, '') : '???', ev.a === undefined ? '' : ev.a]); }
+  if (ev.id && ev.id !== G.myId) return; if (ev.c) subClear(); const T = { S: GV_SAY, B: BS_SAY, E: { all: GV_END }, D: DW_SAY, G: GF_SAY, Q: Q_SAY }, me = S.pmap[G.myId];
+  for (const q of ev.i) { const [t, k] = q.split('.'), L = (T[t] || {})[k]; if (L) subSay(Array.isArray(L[0]) ? L : [L], ev.b ? stL(ev.b === 2 ? DW_N : ev.b > 2 ? Q_N[ev.b] : S.gv && S.gv.gf ? GF_N : BS_N) : ev.b === 0 ? '' : undefined, [me ? String(me.name).replace(/ \(BOT\)$/, '') : '???', ev.a === undefined ? '' : ev.a]); }
 }
 /* görev efektleri (her cihazda) */
 function gvFx(o) { emit(Object.assign({ k: 'gf' }, o)); }
@@ -257,18 +256,18 @@ function gvFxEv(ev) {
   else if (ev.f === 'am') { if (mine) { showMsg(null, L2('MERMİ GELDİ', 'AMMO DELIVERED'), PAL.teal); AU.play('reload'); } }
   else if (ev.f === 'bh') { if (V.boss) V.boss.hitT = 0.12; if (mine) { UIS.hit = 0.22; UIS.hitHs = !!ev.c; AU.play(ev.c ? 'hs' : 'hit'); UIS.dmgNums.push({ x: ev.x, y: ev.y, txt: String(ev.n), c: ev.c ? '#ffd166' : ev.o ? '#ffffff' : '#93a0ad', t: 0.8, ox: rand(-26, 26) }); } }
   else if (ev.f === 'fin') gvFinal(ev);
-  else if (!gfFxEv(ev)) dwFxEv(ev);
+  else if (!gfFxEv(ev) && !qFxEv(ev)) dwFxEv(ev);
 }
 /* kadro: oyuncular + uyanacak kopyaları (aynı ad ve görünüm; istemciler kozmetiği 'start'tan alır) */
 function gvRoster(H, cfg) {
-  const L = H.map(h => Object.assign({}, h, { team: 0, bot: false })); if (cfg.s2) return L; if (cfg.gf) L.push(...gfRoster(H));
+  const L = H.map(h => Object.assign({}, h, { team: 0, bot: false })); if (cfg.s2 || cfg.sk) return L; if (cfg.gf) L.push(...gfRoster(H));
   for (let i = 0, n = Math.min(12, GV_POOL + 2 * (H.length - 1)); i < n; i++) { const q = H[i % H.length]; L.push({ id: 'k' + i, name: q.name, team: 1, agent: q.agent, bot: true, cos: q.cos }); } return L;
 }
-const gvCfg = (k, d) => ({ mode: 'gv', s2: +k === 1 ? 1 : 0, gf: +k === 2 ? 1 : 0, map: +k === 1 ? 0 : GV_MAP, teamSize: 1, fill: false, diff: d || 'normal', ff: false, tod: 2 });
-/* başlat: k 0 HİKÂYE 1 · 1 HİKÂYE 2 (03r) · 2 BÜYÜK FİNAL (03s) · çok oyunculuda host, lobideki herkesle */
+const gvCfg = (k, d) => ({ mode: 'gv', s2: +k === 1 ? 1 : 0, gf: +k === 2 ? 1 : 0, sk: +k > 2 ? +k : 0, map: +k === 1 ? 0 : +k > 2 ? qMap(+k) : GV_MAP, teamSize: 1, fill: false, diff: d || 'normal', ff: false, tod: 2 });
+/* başlat: k 0 HİKÂYE 1 · 1 HİKÂYE 2 (03r) · 2 BÜYÜK FİNAL (03s) · 3–5 HİKÂYE 3–5 (03t) · çok oyunculuda host, lobideki herkesle */
 function gvStart(k, AG) { // AG: maçtan inenlerin ajanları (03r dwGo)
   AU.init(); AU.resume(); const mp = NET.mode === 'host' && NET.lobby; if (!mp) { if (NET.mode !== 'off') netShutdown(); NET.mode = 'off'; G.myId = 'h'; } const ag = ST.agent = RM.me ? RM.me.agent : ST.agent || 'mist';
-  k = +k || 0; rmLoad(true, k === 2 ? L2('BÜYÜK FİNAL', 'GRAND FINALE') : k === 1 ? L2('KAT SIFIR', 'FLOOR ZERO') : L2('GÖREV: NOVA-0', 'MISSION: NOVA-0'));
+  k = +k || 0; rmLoad(true, k > 2 ? stL(ENDS[k].n) : k === 2 ? L2('BÜYÜK FİNAL', 'GRAND FINALE') : k === 1 ? L2('KAT SIFIR', 'FLOOR ZERO') : L2('GÖREV: NOVA-0', 'MISSION: NOVA-0'));
   setTimeout(() => {
     if (G.running) return; subClear(); let H = [{ id: 'h', name: playerName(), team: 0, agent: ag, bot: false, cos: SHOP.cos() }];
     if (mp) { if (NET.mode !== 'host' || !NET.lobby) return; ST.mgo = 0; H = NET.lobby.players.filter(p => !p.bot && (p.id === hostId() || NET.conns[p.id])).map(p => ({ id: p.id, name: p.name, team: 0, agent: (AG && AG[p.id]) || (p.id === G.myId ? ag : RM.P[p.id] && RM.P[p.id].agent) || AGENT_IDS[0], bot: false, cos: p.cos ? cosClean(p.cos) : undefined, uid: p.uid || undefined })); for (const id in NET.conns) NET.conns[id]._last = performance.now() + 20000; }
@@ -276,14 +275,14 @@ function gvStart(k, AG) { // AG: maçtan inenlerin ajanları (03r dwGo)
   }, 1300);
 }
 function gvPath(a, b) { const p = findPath(a.x, a.y, b.x, b.y); if (!p) return 1e9; let l = 0, q = a; for (const c of p) { l += dist(q.x, q.y, c.x, c.y); q = c; } return l; }
-function gvBlank(s2, gf) { return { s2: s2 ? 1 : 0, gf: gf ? 1 : 0, wc: 0, st: 0, hs: [0, 0, 0], got: [0, 0, 0], n: 1, pn: {}, kc: 1, k: 0, t: 0, tm: 0, tm0: 0, wv: 6, end: false, open: 0, guard: [0, 0, 0, 0], lit: s2 ? 0.5 : gf ? 0.7 : 0, P: null, boom: 0 }; }
+function gvBlank(c) { const s2 = c.s2, gf = c.gf; return { s2: s2 ? 1 : 0, gf: gf ? 1 : 0, sk: c.sk | 0, q: null, ct: 0, st: 0, hs: [0, 0, 0], got: [0, 0, 0], n: 1, pn: {}, kc: 1, k: 0, t: 0, tm: 0, tm0: 0, wv: 6, end: false, open: 0, guard: [0, 0, 0, 0], lit: s2 ? 0.5 : gf || c.sk ? 0.7 : 0, P: null, boom: 0 }; }
 function gvCreate(roster, cfg) {
   if (cfg.s2) dwLoadMap(); else loadMap(cfg.map); S = newState(cfg); HIST.length = 0;
   for (const r of roster) { const p = makePlayer(r); if (r.team === 1) { p.alive = false; p.hp = 0; p.base = r.name; } S.players.push(p); S.pmap[p.id] = p; }
-  if (!roster.some(r => r.team === 1) && !cfg.s2) for (const r of gvRoster(roster, cfg).slice(roster.length)) { const p = makePlayer(r); p.alive = false; p.hp = 0; p.base = r.name; S.players.push(p); S.pmap[p.id] = p; }
-  S.round = 1; S.phase = 'live'; S.phaseT = 1e6; S.cfg.ff = false; S.cards = null; S.rb = []; S.orbs = []; S.heal = (MAPDATA.heal || []).map(h => ({ id: h.id, x: h.x, y: h.y, cd: 0 })); S.known = [{}, {}]; S.plan = cfg.s2 ? null : makeRoundPlan();
-  S.bomb = { state: 'none', carrier: null, x: 0, y: 0, t: 0, site: null, defuser: null, prog: 0, half: false }; glReset(); S.gv = gvBlank(cfg.s2, cfg.gf); for (const p of gvHum()) S.gv.pn[p.id] = 1;
-  if (cfg.s2) { dwCreate(); return; }
+  if (!roster.some(r => r.team === 1) && !cfg.s2 && !cfg.sk) for (const r of gvRoster(roster, cfg).slice(roster.length)) { const p = makePlayer(r); p.alive = false; p.hp = 0; p.base = r.name; S.players.push(p); S.pmap[p.id] = p; }
+  S.round = 1; S.phase = 'live'; S.phaseT = 1e6; S.cfg.ff = false; S.cards = null; S.rb = []; S.orbs = []; S.heal = (MAPDATA.heal || []).map(h => ({ id: h.id, x: h.x, y: h.y, cd: 0 })); S.known = [{}, {}]; S.plan = cfg.s2 || cfg.sk ? null : makeRoundPlan();
+  S.bomb = { state: 'none', carrier: null, x: 0, y: 0, t: 0, site: null, defuser: null, prog: 0, half: false }; glReset(); S.gv = gvBlank(cfg); for (const p of gvHum()) S.gv.pn[p.id] = 1;
+  if (cfg.s2) { dwCreate(); return; } if (cfg.sk) { qCreate(); return; }
   const c0 = tc(...MAPDATA.spawns.atk[0]), st = findFree(c0.x, c0.y, PR), sp = mapSpots(), F = q => { // kamera odasının içine / kapısına düşmez (orada KULLAN kameraları açar)
       const f = findFree(q.x, q.y, PR), cam = (x, y) => { const X = Math.floor(x / TILE), Y = Math.floor(y / TILE); for (let a = -2; a <= 2; a++) for (let b = -2; b <= 2; b++) if (CAMMASK[(Y + b) * MW + X + a]) return true; return false; }; if (!CAMR || !cam(f.x, f.y)) return { x: f.x, y: f.y };
       let b = null, bd = 1e9; for (const s of sp) { const d = dist(s.x, s.y, f.x, f.y); if (d < bd && !cam(s.x, s.y) && !circleHits(s.x, s.y, 46)) { bd = d; b = s; } } return b ? { x: b.x, y: b.y } : { x: f.x, y: f.y }; }, sn = snSpots();
@@ -319,13 +318,13 @@ function gvGoal(p, ai) {
 function gvOnKill(t, att) { t.respawnAt = S.time + 3; if (t.team === 1 && att && att.team === 0) S.gv.k++; }
 /* şu anki işaretler: [{x, y}, hs sırası, erişim yarıçapı (yoksa GV_R)] */
 function gvMarksI() {
-  const V = S.gv; if (!V || V.end || !V.P) return []; if (V.s2) return dwMarksI(); if (V.gf) return gfMarksI(); if (V.st === 0) return [[V.P.gen, 0]]; if (V.st === 1) return V.P.core.map((c, i) => [c, i]).filter(q => !V.got[q[1]]); if (V.st === 2) return [[V.P.mac, 0]]; if (V.st === 4) return V.boss ? [[V.boss, -1]] : []; return endMarksI();
+  const V = S.gv; if (!V || V.end || !V.P) return []; if (V.s2) return dwMarksI(); if (V.gf) return gfMarksI(); if (V.sk) return qMarksI(); if (V.st === 0) return [[V.P.gen, 0]]; if (V.st === 1) return V.P.core.map((c, i) => [c, i]).filter(q => !V.got[q[1]]); if (V.st === 2) return [[V.P.mac, 0]]; if (V.st === 4) return V.boss ? [[V.boss, -1]] : []; return [[V.P.gate, -1]];
 }
 function gvMarks() { return gvMarksI().filter(q => !q[3]).map(q => q[0]); }
 /* oyuncunun yanında durduğu işaret (birden çoksa en yakını) */
 function gvMarkAt(p, x) { let b = null, bd = 1e9; for (const q of gvMarksI()) { const d = dist(p.x, p.y, q[0].x, q[0].y); if (q[1] >= 0 && d < (q[2] || GV_R) * (x || 1) && d < bd) { bd = d; b = q; } } return b; }
 function gvMark(p) { const me = p || gvMe(); let b = null, bd = 1e9; for (const m of gvMarks()) { const d = me ? dist(me.x, me.y, m.x, m.y) : 0; if (d < bd) { bd = d; b = m; } } return b; }
-function gvHoldT(i) { const V = S.gv; return V.s2 ? dwHoldT(i) : V.gf ? gfHoldT() : V.st === 6 ? [2.2, 3.6][i | 0] : [3, 2, 4][V.st] || 0; }
+function gvHoldT(i) { const V = S.gv; return V.s2 ? dwHoldT(i) : V.gf ? gfHoldT() : V.sk ? qHoldT() : [3, 2, 4][V.st] || 0; }
 const GV_R = 84;
 /* yanımdaki işin ilerlemesi (0–1) */
 function gvMyHold() { const me = S.pmap[G.myId], q = me && gvMarkAt(me, 1.4), T = q ? gvHoldT(q[1]) : 0; return T ? clamp(S.gv.hs[q[1]] / T, 0, 1) : 0; }
@@ -355,10 +354,10 @@ function gvSim(dt) {
   for (const p of S.players) if (p.alive) { const o = p._lp || (p._lp = { x: p.x, y: p.y, vx: 0, vy: 0 }), k = Math.min(1, dt * 9), vx = (p.x - o.x) / dt, vy = (p.y - o.y) / dt; if (Math.abs(vx) + Math.abs(vy) < 1500) { o.vx += (vx - o.vx) * k; o.vy += (vy - o.vy) * k; } o.x = p.x; o.y = p.y; } // gerçek hız (uzak oyuncularda da): Cerrah nişanı öne alır
 }
 /* her cihazda: alt yazı, ışık, sayaçların yumuşatılması (istemcide ayrıca patronun yeri) */
-function gvLocal(dt) { const V = S.gv; subTick(dt); V.lit += ((V.s2 ? dwLight() : V.gf ? 1.05 : GV_DK[V.st]) - V.lit) * Math.min(1, dt * 1.4); if (V.st === 5 && !V.s2 && SUB.cur && SUB.cur.lit) V.rv = Math.min(1, (V.rv || 0) + dt * 0.8); if (V.s2) dwLocal(dt); if (V.gf && G.mode === 'client') { const K = V.hk, k = Math.min(1, dt * 12); for (const e of V.E || []) if (e.nx !== undefined) { e.x = e.nx; e.y = e.ny; e.a = e.na; } if (K && K.nx !== undefined) { K.x = K.nx; K.y = K.ny; K.h = K.nh; K.a += angDiff(K.a, K.na) * k; K.t -= dt; } } }
+function gvLocal(dt) { const V = S.gv; subTick(dt); V.lit += ((V.s2 ? dwLight() : V.gf ? 1.05 : V.sk ? qLight() : GV_DK[V.st]) - V.lit) * Math.min(1, dt * 1.4); if (V.st === 5 && !V.s2 && SUB.cur && SUB.cur.lit) V.rv = Math.min(1, (V.rv || 0) + dt * 0.8); if (V.s2) dwLocal(dt); if (V.q) qLocal(dt); if (V.gf && G.mode === 'client') { const K = V.hk, k = Math.min(1, dt * 12); for (const e of V.E || []) if (e.nx !== undefined) { e.x = e.nx; e.y = e.ny; e.a = e.na; } if (K && K.nx !== undefined) { K.x = K.nx; K.y = K.ny; K.h = K.nh; K.a += angDiff(K.a, K.na) * k; K.t -= dt; } } }
 function gvClientTick(dt) { const V = S.gv; gvLocal(dt); if (V.end) return; V.t += dt; if (V.tm > 0) V.tm = Math.max(0, V.tm - dt); if (V.boss) bsClientTick(dt); }
 function gvTick(dt) {
-  const V = S.gv; gvSim(dt); gvLocal(dt); if (V.end) return; V.t += dt; if (V.s2) { dwTick(dt); return; }
+  const V = S.gv; gvSim(dt); gvLocal(dt); if (V.end) return; V.t += dt; if (V.s2) { dwTick(dt); return; } if (V.sk) { qTick(dt); return; }
   for (const p of S.players) if (p.team === 0 && !p.alive && S.time >= p.respawnAt && !(gfAlly(p) && !V.got[+p.id[1]])) gvWake(p);
   const H = gvHum(true), hard = S.cfg.diff === 'zor' ? 1 : S.cfg.diff === 'kolay' ? -1 : 0, ex = Math.max(0, gvHum().length - 1); if (!H.length) return;
   // kopyalar
@@ -376,7 +375,7 @@ function gvTick(dt) {
     if (V.tm <= 0) { V.boom = 1; V.late = 1; V.tm = V.tm0; for (const p of H) { emitFx({ t: 'boom', x: r1(p.x), y: r1(p.y), r: 420 }); damage(p, 999, null, 'bomb', false, true); } emitSnd('boom', H[0].x, H[0].y); }
   } else if (V.st === 4) bsTick(dt);
   else if (V.st === 5) { for (const p of H) p.hp = 100; if (!SUB.cur && !SUB.q.length) gvStage(6); }
-  else if (V.st === 6) { if (any(V.P.gate, 40)) { gvFinish(); return; } endNear(H); const i = gvHoldTick(dt); if (i >= 0) gvFinish(i ? 4 : 3); } // yan yollar (03s)
+  else if (V.st === 6 && any(V.P.gate, 40)) gvFinish();
 }
 /* ölen oyuncu: yeni kopya, evrenin kontrol noktasında · arkadaşı ayaktaysa onun yanında */
 function gvWake(p) {
@@ -389,21 +388,21 @@ function gvWake(p) {
   emitFx({ t: 'rebirth', x: r1(s.x), y: r1(s.y), x2: r1(s.x), y2: r1(s.y) }); if (al) return; const n = V.pn[p.id]; gvSay(V.late ? 'S.late' : 'S.d' + (n === 2 ? 0 : n % 3), { id: p.id, c: 1, a: n }); if (!mate || !V.late) V.late = 0;
 }
 /* e: hangi son (03s ENDS; yoksa yolun kendi sonu) */
-function gvFinish(e) { const V = S.gv; if (V.end) return; V.end = true; gvFx({ f: 'fin', e: e || (V.gf ? 6 : V.s2 ? 2 : 1), s: Math.round(V.t), kl: V.k, pn: V.pn }); }
+function gvFinish(e) { const V = S.gv; if (V.end) return; V.end = true; gvFx({ f: 'fin', e: e || V.sk || (V.gf ? 6 : V.s2 ? 2 : 1), s: Math.round(V.t), kl: V.k, pn: V.pn }); }
 /* her cihazda: kendi rekoru ve unvanı, sonra sinematik (08zb) */
 function gvFinal(ev) {
-  const V = S.gv, R = gvRec(), s2 = V.s2, gf = V.gf, e = clamp(ev.e | 0 || (gf ? 6 : s2 ? 2 : 1), 1, 6), E0 = endRec(R), q0 = endCount(), k2 = gf ? 's3' : 's2', A = s2 || gf ? (R[k2] = R[k2] && typeof R[k2] === 'object' ? R[k2] : {}) : R, n = (ev.pn && ev.pn[G.myId]) || 1, s = ev.s | 0; V.end = true; if (V.fin) return; V.fin = performance.now(); subClear(); stSnd('warp');
+  const V = S.gv, R = gvRec(), s2 = V.s2, gf = V.gf, sk = V.sk, e = clamp(ev.e | 0 || sk || (gf ? 6 : s2 ? 2 : 1), 1, 6), E0 = endRec(R), q0 = endCount(), k2 = e > 2 ? 'q' + e : 's2', A = e > 1 ? (R[k2] = R[k2] && typeof R[k2] === 'object' ? R[k2] : {}) : R, n = (ev.pn && ev.pn[G.myId]) || 1, s = ev.s | 0; V.end = true; if (V.fin) return; V.fin = performance.now(); subClear(); stSnd('warp');
   const who = S.players.filter(p => p.team === 0 && p.id !== G.myId && !gfAlly(p)).map(p => ({ name: String(p.name).replace(/ \(BOT\)$/, ''), agent: p.agent, cos: { ws: p.wsk, cs: p.csk } })), me = S.pmap[G.myId];
-  if (!me) { fnStart({ s, n, k: ev.kl | 0, nb: 0, b: s, nt: 0, s2, gf, e, who, spec: 1 }); return; } // izleyici: yalnızca sinematik
-  const fr = !E0[e]; E0[e] = 1; if (e !== 4) A.n = (A.n | 0) + 1; /* kötü son istasyonu kapatmaz */ const nb = !A.b || s < A.b ? 1 : 0; if (nb) A.b = s; ST.agent = me.agent; A.d = A.d === undefined ? n - 1 : Math.min(A.d, n - 1); gvRecSave(R);
-  fnStart({ s, n, k: ev.kl | 0, nb, b: A.b, nt: profUnlock('t', ENDS[e].t, true) === 'ok', s2, gf, e, who, fr, q0, q: endCount() });
+  if (!me) { fnStart({ s, n, k: ev.kl | 0, nb: 0, b: s, nt: 0, s2, gf, sk, e, who, spec: 1 }); return; } // izleyici: yalnızca sinematik
+  const fr = !E0[e]; E0[e] = 1; A.n = (A.n | 0) + 1; const nb = !A.b || s < A.b ? 1 : 0; if (nb) A.b = s; ST.agent = me.agent; A.d = A.d === undefined ? n - 1 : Math.min(A.d, n - 1); gvRecSave(R);
+  fnStart({ s, n, k: ev.kl | 0, nb, b: A.b, nt: profUnlock('t', ENDS[e].t, true) === 'ok', s2, gf, sk, e, who, fr, q0, q: endCount() });
 }
 /* ---------- AĞ: anlık görüntü alanları ---------- */
 function gvSnap() {
   const V = S.gv; if (!V) return {}; const o = { gv: { s2: V.s2, st: V.st, hs: V.hs.map(r2), got: V.got, n: V.n, pn: V.pn, kc: V.kc, k: V.k, t: Math.floor(V.t), tm: r1(V.tm), tm0: V.tm0, wv: Math.ceil(V.wv), open: V.open, guard: V.guard, boom: V.boom, end: V.end ? 1 : 0 }, gp: V.P };
-  if (V.boss) o.gb = bsSnap(V.boss); if (V.s2 || V.gf) dwSnap(o); return o;
+  if (V.boss) o.gb = bsSnap(V.boss); if (V.s2 || V.gf) dwSnap(o); if (V.q) { o.gq = qSnap(V.q); o.gc = r2(V.ct); } return o;
 }
 function gvApply(s, d) {
-  if (!('gv' in d || 'gp' in d || 'gb' in d || 'ge' in d)) return; const V = S.gv || (S.gv = gvBlank(S.cfg.s2, S.cfg.gf));
-  if (d.gp) V.P = d.gp; if (d.gv) { const t = V.t, tm = V.tm, e = V.end; Object.assign(V, d.gv); V.end = e || !!d.gv.end; if (Math.abs(V.t - t) < 1.6) V.t = t; if (Math.abs(V.tm - tm) < 0.35) V.tm = tm; } if (d.gb) bsApply(d.gb); if (V.s2 || V.gf) dwApply(d);
+  if (!('gv' in d || 'gp' in d || 'gb' in d || 'ge' in d || 'gq' in d || 'gc' in d)) return; const V = S.gv || (S.gv = gvBlank(S.cfg));
+  if (d.gp) V.P = d.gp; if (d.gv) { const t = V.t, tm = V.tm, e = V.end; Object.assign(V, d.gv); V.end = e || !!d.gv.end; if (Math.abs(V.t - t) < 1.6) V.t = t; if (Math.abs(V.tm - tm) < 0.35) V.tm = tm; } if (d.gb) bsApply(d.gb); if (V.s2 || V.gf) dwApply(d); if (d.gq) V.q = d.gq; if (d.gc !== undefined && Math.abs(d.gc - V.ct) > 0.12) V.ct = d.gc;
 }

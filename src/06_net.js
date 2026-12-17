@@ -222,7 +222,7 @@ function hostRecv(conn, d) {
       else if (d.a === 'req') requestBomb(p);
       else if (d.a === 'emote') hostEmote(p, d.e);
       else if (d.a === 'dec') hostDecor(p, d.i); // dekorla etkileşim (07v)
-      else if (d.a === 'sd') hostSd(p); // gizli kapı (03r)
+      else if (d.a === 'sd') { if (d.q) qHostAsk(p, d.q | 0); else hostSd(p); } // gizli kapı (03r)
       else if (d.a === 'gls') hostGlass(p, d.i); // koşarak kırılan vitrin camı (01g)
       else if (d.a === 'tmo') hostTimeout(p); // maç kuralları (03e): taktik mola, teslim / atma oylaması, oy
       else if (d.a === 'vsur') hostSurrender(p);
@@ -578,7 +578,7 @@ function clientRecv(d) {
     case 'lnote': uiToast(String(d.m || '').slice(0, 120), true); break;
     case 'rm': rmRecv(d); break; // 3B lobi odası + kalkış evreleri (03o)
     case 'tr': tkRecv(d); break; // takas (02s)
-    case 'dwgo': dwPull(); break; // gizli merdiven: host aşağı iniyor (03r)
+    case 'dwgo': dwPull(+d.q || 1); break; // gizli merdiven: host aşağı iniyor (03r)
     case 'rjt': rjGotToken(d); break; // yeniden katılma anahtarı (06f)
     case 'hp': netSend(NET.conn, { t: 'hq', c: d.c }); break; // host gecikmeyi ölçüyor (06f)
     case 'pg': NET.pg = d.p && typeof d.p === 'object' ? d.p : {}; if (typeof uiLobbyPing === 'function') uiLobbyPing(); break;
@@ -590,7 +590,7 @@ function clientRecv(d) {
       NET.sel = null; NET.selOn = false; G.mode = 'client'; G.cfg = d.cfg; NET.spec = !d.roster.some(r => r.id === G.myId); // kadroda değilsem izleyiciyim
       kcReset();
       if (d.cfg.mode === 'pk') pkLoadMap(1, d.cfg.pkSeed); else if (d.cfg.s2) dwLoadMap(); else loadMap(d.cfg.map || 0);
-      S = newState(d.cfg); if (d.cfg.mode === 'gv') { S.gv = gvBlank(d.cfg.s2, d.cfg.gf); subClear(); } // görev (03p)
+      S = newState(d.cfg); if (d.cfg.mode === 'gv') { S.gv = gvBlank(d.cfg); subClear(); } // görev (03p)
       if (d.cfg.mode === 'pk') S.pk = { bk: (PKMAP.brk || []).map(() => 3), fin: {}, winner: null, champ: null, t0: 0, ord: [] };
       for (const r of d.roster) { const p = makePlayer(r); p.ctrl = r.id === G.myId ? 'local' : (r.bot ? 'bot' : 'remote'); p.ai = null; S.players.push(p); S.pmap[p.id] = p; }
       NET.haveOff = false; NET.lastSnap = performance.now(); NET.full = {}; NET.npl = {};

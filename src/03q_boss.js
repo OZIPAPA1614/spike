@@ -61,7 +61,7 @@ function bsPhase() {
   const B = S.gv.boss; B.ph++; B.st = 'stun'; B.t = 0; B.at = null; B.hz = []; B.op = 2.4; B.tc = Math.max(B.tc || 0, 7); gvFx({ f: 'sh', v: 9 }); emitSnd('collapse', B.x, B.y); emitFx({ t: 'boom', x: r1(B.x), y: r1(B.y), r: 160 });
   for (const p of gvHum(true)) { p.hp = 100; gvArm(p); emitFx({ t: 'rebirth', x: r1(p.x), y: r1(p.y), x2: r1(p.x), y2: r1(p.y) }); } gvSay(bsId('p' + B.ph), { b: 1, c: 1 }); gvSay(bsId('h' + B.ph));
 }
-function bsDie() { const B = S.gv.boss; B.st = 'die'; B.t = 0; B.at = null; B.hz = []; B.op = 9; B.bo = 0; emitSnd('collapse', B.x, B.y); gvDropFoes(); endCore(); gvSay(bsId('die'), { b: 1, c: 1 }); } // çekirdeği düştüğü yerde kalır (03s)
+function bsDie() { const B = S.gv.boss; B.st = 'die'; B.t = 0; B.at = null; B.hz = []; B.op = 9; B.bo = 0; emitSnd('collapse', B.x, B.y); gvDropFoes(); if (S.gv.gf) gfCore(); gvSay(bsId('die'), { b: 1, c: 1 }); }
 /* oyuncu öldü, yeni kopya uyandı: patron biraz toparlanır (arkadaşı ayaktaysa saldırısı sürer) */
 function bsWake(mate) { const B = S.gv.boss; if (!B || B.st === 'die') return; if (!mate) { B.at = null; B.hz = []; B.cd = 2; B.op = 0; } const top = B.max * (1 - (B.ph - 1) / 3); B.hp = Math.min(top, B.hp + B.max * (mate ? 0.015 : 0.05)); }
 /* hedefin t saniye sonraki yeri: duvarın içine taşmaz */

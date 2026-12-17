@@ -12,7 +12,7 @@ const FN_SAY = [
 ];
 const FN_MIN = [7.5, 9, 10], fnMin = () => (FN.r && FN.r.e > 2 ? EN_FIN[FN.r.e].min : FN.r && FN.r.s2 ? FN2_MIN : FN_MIN)[FN.i] || 1e9;
 function fnStart(r) { // r.e: hangi son (03s)
-  if (!r.e) r.e = r.gf ? 6 : r.s2 ? 2 : 1; FN.r = r; FN.enK = ''; setTimeout(() => {
+  if (!r.e) r.e = r.sk || (r.gf ? 6 : r.s2 ? 2 : 1); FN.r = r; FN.enK = ''; setTimeout(() => {
     if (!gvOn() || !S.gv.end) return; const me = S.pmap[G.myId], nm = me ? String(me.name).replace(/ \(BOT\)$/, '') : playerName(), mp = NET.mode !== 'off'; if (UI.pauseOpen) togglePause(false, true); uiEndGame(); if (mp) gvLobbyIdle();
     Object.assign(FN, { on: true, mp, i: 0, t: 0, nm, sn: -1, ppl: null, tt: 0, end: false, rt: 0, r });
     uiShow('scr-fin'); $('fnSkip').classList.remove('hidden'); rmBuild(); fnBuild(); fnScene(0); AU.play('win');

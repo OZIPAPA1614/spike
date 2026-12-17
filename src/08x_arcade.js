@@ -89,13 +89,13 @@ function arcOpen(g) {
 }
 function arcClose() {
   if (!ARC.on) return; arcSave(); if (ARC.peer) rmSend({ k: 'g', m: { k: 'l' } }, ARC.peer);
-  ARC.on = false; ARC.peer = ''; RM.arc = -1; $('arcOv').classList.add('hidden'); rmBody();
+  ARC.on = false; ARC.peer = ''; RM.arc = -1; $('arcOv').classList.add('hidden'); rmBody(); qArcAsk();
 }
 function arcNew() { ARC.A = ARC_G[ARC.g].init(); ARC.acc = 0; arcInfo(); }
 function arcSave() {
   const A = ARC.A, g = ARC.g; if (!A || A.sv || ARC.peer || A.duel) return; A.sv = 1;
   if (A.s > ARC.rec[g]) { ARC.rec[g] = A.s; A.nb = A.s > 0; try { localStorage.setItem('spk_arc', JSON.stringify(ARC.rec)); } catch (e) { } }
-  if (A.s > 0) rmSend({ k: 'a', g, s: A.s }); arcInfo();
+  if (A.s > 0) rmSend({ k: 'a', g, s: A.s }); arcInfo(); if (g === 2) qArcRec(A.s); // YILDIZ YAĞMURU (03t)
 }
 function arcInfo() { const b = RM.best[ARC.g]; $('arcR').innerHTML = '<span>REKORUN</span> <b>' + arcBest(ARC.g) + '</b>' + (RM.sp ? '' : ' · <span>ODA REKORU</span> <b data-noi18n>' + (b ? esc(b.n) + ' ' + b.s : '—') + '</b>'); ARC.infS = (b ? b.n + b.s : '') + arcBest(ARC.g); }
 function arcInput(dt) {
@@ -112,6 +112,7 @@ function arcFrame(dt) {
   if (ARC.g === 3) arcNetTick();
   const B = ARC.A; c.fillStyle = '#05070c'; c.fillRect(0, 0, AW, AH); G0.draw(c, B);
   c.fillStyle = 'rgba(255,255,255,0.06)'; c.fillRect(0, 0, AW, 15); arcT(c, tl('PUAN') + '  ' + B.s, AW / 2, 8, 11, G0.c); c.fillStyle = 'rgba(0,0,0,0.13)'; for (let y = 0; y < AH; y += 3) c.fillRect(0, y, AW, 1);
+  if (ARC.g === 2 && !B.over) arcT(c, B.s >= Q_REC ? L2('★ 40 YILLIK REKOR KIRILDI', '★ 40-YEAR RECORD BROKEN') : L2('40 YILLIK REKOR: {0}', '40-YEAR RECORD: {0}', [Q_REC]), AW / 2, 24, 8, B.s >= Q_REC ? '#f5c451' : 'rgba(255,255,255,0.45)');
   if (B.over) { c.fillStyle = 'rgba(5,7,12,0.78)'; c.fillRect(0, 88, AW, 96); const w = ARC.peer || B.duel ? (B.win === (ARC.hst ? 0 : 1) ? 'KAZANDIN!' : 'KAYBETTİN') : 'OYUN BİTTİ'; arcT(c, tl(w), AW / 2, 112, 24, G0.c); arcT(c, B.nb ? '★ ' + tl('YENİ REKOR') + ': ' + B.s : tl('PUAN') + ': ' + B.s, AW / 2, 138, 14, '#f5c451'); arcT(c, tl(ARC.peer && !ARC.hst ? 'Rakibin yeniden başlatmasını bekle' : IS_TOUCH && !padOn() ? 'Tekrar oynamak için dokun' : padOn() ? '✕: tekrar oyna' : 'BOŞLUK: tekrar oyna'), AW / 2, 164, 12, '#cfd8e0'); }
   const b = RM.best[ARC.g], s = (b ? b.n + b.s : '') + arcBest(ARC.g); if (s !== ARC.infS) arcInfo();
 }

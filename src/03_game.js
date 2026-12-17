@@ -442,6 +442,7 @@ function traceBullet0(ox, oy, a, range, team, att, wid, w, rw, pitch, eyeH, ff) 
     const t = rayCircle(ox, oy, ux, uy, ar.x, ar.y, ar.r);
     if (t !== null && t > 0 && t < end) { end = t; blockedBySphere = true; floorHit = false; }
   }
+  if (S.gv && S.gv.q && S.gv.q.mt) { const m = qMetShot(ox, oy, ux, uy, tp, eh, solid ? end : 7000, w ? w.dmg * (w.pel ? 1 : 1) : 8, att); if (m) return m; } // gökteki meteorlar (03t)
   camShot(ox, oy, ux, uy, tp, eh, Math.min(end, cpt)); // güvenlik kamerası vurulursa maç boyunca SİNYAL YOK (01e)
   const h1 = bulletHits(ox, oy, ux, uy, 0, Math.min(end, cpt), team, att, wid, w, rw, tp, eh, ff, 1);
   if (h1 && h1.hit) return h1;
