@@ -68,6 +68,11 @@ subprocess.run([sys.executable, os.path.join(ROOT, 'tools', 'build.py'), os.path
 chk = subprocess.run(['node', '--check', built + '.js'], capture_output=True, text=True)
 if chk.returncode: fail('src/ JavaScript sözdizimi hatası: ' + chk.stderr[:600])
 else: ok('src/ derlendi, sözdizimi temiz')
+_fn = {}  # aynı adlı iki genel fonksiyon: dosyalar birleştirildiği için sonraki öncekini sessizce ezer
+for _l in open(built + '.js', encoding='utf-8'):
+    _m = re.match(r'(?:async )?function\*? ([A-Za-z_$][\w$]*)', _l)
+    if _m: _fn[_m[1]] = _fn.get(_m[1], 0) + 1
+if [k for k, v in _fn.items() if v > 1]: fail('src/ içinde aynı adlı fonksiyonlar (biri ötekini eziyor): ' + ', '.join(k for k, v in _fn.items() if v > 1))
 if open(built, encoding='utf-8').read() != open(os.path.join(ROOT, 'index.html'), encoding='utf-8').read():
     fail('index.html, src/ derlemesiyle AYNI DEĞİL (biri index.html\'i elle değiştirmiş ya da derlemeyi unutmuş). '
          'Farkı src/ içine işle, sonra: python3 tools/build.py src index.html')

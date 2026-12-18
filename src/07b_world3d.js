@@ -99,7 +99,7 @@ function buildWorldMeshes() {
   buildSkyMesh();
   buildDecor();
   buildHouses(); // harita çevresindeki evler (07l)
-  stReset(); // STADYUM: tribünler ilk çizimde kurulur (07zs)
+  stdReset(); // STADYUM: tribünler ilk çizimde kurulur (07zs)
   dtReset(); // harita detayları ilk çizimde kurulur (07t; düşük grafikte hiç)
   flBuildMeshes(); // iki kat (01f / 07n): alt katın tavanı + merdivenler
   camRoomBuildMesh(); // kamera odası dekoru + dünyadaki kameralar (07m)

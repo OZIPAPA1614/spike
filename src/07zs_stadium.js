@@ -63,7 +63,7 @@ function stTextures() {
 }
 
 /* ---------- kuruluş ---------- */
-function stReset() { STD.map = -1; if (!stOn() && STD.tex.fan) for (const n of ['stBowl', 'stRoof', 'stRoofE', 'stCeil', 'stCeilE', 'stLine', 'stLed', 'stAd', 'stGoal', 'stNet', 'stCube', 'stScr', 'stLow', 'stPh0', 'stPh1'].concat(...Array.from({ length: ST_NS }, (_, i) => ['stC' + i + '_0', 'stC' + i + '_1']))) mkMesh(n, GB()); }
+function stdReset() { STD.map = -1; if (!stOn() && STD.tex.fan) for (const n of ['stBowl', 'stRoof', 'stRoofE', 'stCeil', 'stCeilE', 'stLine', 'stLed', 'stAd', 'stGoal', 'stNet', 'stCube', 'stScr', 'stLow', 'stPh0', 'stPh1'].concat(...Array.from({ length: ST_NS }, (_, i) => ['stC' + i + '_0', 'stC' + i + '_1']))) mkMesh(n, GB()); }
 function stBuild() {
   STD.map = CUR_MAP; STD.gfx = SETTINGS.gfx; STD.sg = ''; stTextures(); const low = SETTINGS.gfx === 'low', r = stRect(), cx = (r.x0 + r.x1) / 2, cz = (r.z0 + r.z1) / 2, H = WALL_H, R = mulberry(strHash('stadyum:seyirci')), wh = [0.92, 0.94, 0.96];
   const nl = 12, ns = 8, na = 6, ring = d => stRing(d, nl, ns, na), seat = [[0.16, 0.28, 0.52], [0.2, 0.34, 0.6]], conc = [0.5, 0.53, 0.57];
