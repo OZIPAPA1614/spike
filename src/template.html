@@ -547,7 +547,6 @@ button.store:hover:not(:disabled){background:rgba(94,242,255,.12);border-color:#
 .lbcrow{display:flex;gap:6px} .lbcrow input{flex:1;margin:0;padding:8px 10px;font-size:14px}
 .lbcrow button{margin:0;width:auto;padding:8px 10px;font-size:11px}
 #lbMic.on{background:rgba(30,227,207,.25);border-color:var(--teal);color:var(--teal)}
-.setpanel{width:min(620px,94vw);max-height:92vh;overflow:auto}
 .setpanel h4{margin:16px 0 6px;font-size:12px;letter-spacing:.2em;color:var(--teal)}
 .setrow{display:flex;align-items:center;gap:10px;margin:6px 0;font-size:13px;letter-spacing:.08em}
 .setrow>span{flex:0 0 190px;color:var(--white)}
@@ -907,6 +906,41 @@ body.lql #scr-menu button,body.lql #scr-play .menu-col button{-webkit-backdrop-f
 #gemBar{border-radius:999px;border-color:rgba(255,255,255,.22);padding:8px 18px;background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,.03) 45%,rgba(255,255,255,.1)),rgba(70,225,255,.1);-webkit-backdrop-filter:blur(8px) saturate(1.6);backdrop-filter:blur(8px) saturate(1.6);box-shadow:0 8px 22px rgba(0,0,0,.28),inset 0 1px 1px rgba(255,255,255,.5)} body.lql #gemBar{-webkit-backdrop-filter:none;backdrop-filter:none;background-color:rgba(30,42,54,.75)}
 @media (max-height:560px){#scr-menu button,#scr-play .menu-col button{border-radius:22px}#scr-menu button.ytnote{border-radius:50%}}
 @media (prefers-reduced-motion:reduce){#scr-menu button,#scr-play .menu-col button{transition:none}}
+body.tdead #tjoy,body.tdead #tbFire,body.tdead .tb.ab,body.tdead #tbReload,body.tdead #tbSwap,body.tdead #tbUse,body.tdead #tbScope,body.tdead #tbWalk,body.tdead #tbCrouch,body.tdead #tbJump,body.tdead #tbPing{display:none!important}
+body.touch .toast.ach{flex-direction:row;display:flex;align-items:center;gap:8px;padding:5px 12px;font-size:11px} body.touch .toast.ach b{font-size:10px;letter-spacing:.04em} body.touch .toast.ach .an{font-size:12px;margin:0} body.touch .toast.ach small{margin:0;font-size:11px} /* telefonda başarım bildirimi tek satır */
+/* ---------- AYARLAR: beş sekme, açıklamalar ⓘ arkasında ---------- */
+.setpanel{display:flex;flex-direction:column;width:min(640px,94vw);height:min(600px,92vh);overflow:hidden;padding-bottom:14px} .seth{display:flex;align-items:center;justify-content:space-between;gap:12px} .seth h2{margin:0} .seth button{width:auto;margin:0;padding:9px 24px;font-size:13px}
+#setTabs{margin:12px 0 6px;flex-wrap:nowrap;gap:6px} #setTabs button{min-width:0;padding:11px 4px;font-size:12px;letter-spacing:.03em;white-space:nowrap}
+.setp{flex:1;min-height:0;overflow-y:auto;padding:4px 6px 8px 0} .setp .setrow{text-align:left;margin:0;padding:9px 0 9px 30px;position:relative;border-top:1px solid rgba(255,255,255,.06)} .setp>.setrow:first-child,#setMenuOnly .setrow{border-top:0} .setp .setlinks{margin-top:14px} .setp .setrow button.tog{width:auto;min-width:76px;padding:8px 9px;flex:none} .setp .setrow>b{width:auto;min-width:58px} .setp .setrow input[type=range]{min-width:40px}
+.setpanel .setrow>.seti{flex:none;width:20px;height:20px;min-width:0;margin:0;padding:0;position:absolute;left:2px;top:50%;transform:translateY(-50%);border-radius:50%;font-size:11px;line-height:18px;letter-spacing:0;clip-path:none;border:1px solid rgba(236,232,225,.3);color:var(--dim);background:none;text-transform:none} .setpanel .setrow>.seti.on{border-color:var(--teal);color:var(--teal)}
+.setpanel .note.sn{display:none;margin:0 0 8px 30px} .setpanel .note.sn.on{display:block}
+.setd{border-top:1px solid rgba(255,255,255,.06)} .setd>summary{cursor:pointer;padding:12px 0;font-size:13px;font-weight:700;letter-spacing:.08em;color:var(--teal);list-style:none;display:flex;align-items:center;gap:8px} .setd>summary::-webkit-details-marker{display:none} .setd>summary::before{content:'▸';transition:transform .15s} .setd[open]>summary::before{transform:rotate(90deg)}
+@media (max-width:620px),(max-height:500px){.setpanel{height:94vh;padding:12px 16px 8px} .seth h2{font-size:18px} #setTabs{margin:8px 0 2px} #setTabs button{padding:9px 2px;font-size:11px;letter-spacing:0} .setp .setrow{padding:6px 0 6px 30px}}
+/* ---------- MENÜ KÖŞESİ (08zh): sağ üstte üç küçük simge (arkadaşlar, günlük, yenilikler) + tek teklif kartı ---------- */
+#mTop{position:absolute;top:max(14px,2.6vh);right:calc(max(16px,2.6vw) + 58px);display:flex;gap:12px;z-index:5}
+#scr-menu button.hbi{position:relative;width:46px;height:46px;min-width:0;margin:0;padding:0;border-radius:50%;font-size:20px;line-height:1;letter-spacing:0;display:flex;align-items:center;justify-content:center}
+.hbi i{position:absolute;top:-4px;right:-4px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--red);color:#fff;font-style:normal;font-size:11px;font-weight:800;line-height:18px;text-align:center;text-shadow:none} .hbi i.ok{background:#1fa85a}
+.hbc{--hc:#ffc23a;position:absolute;right:max(16px,2.6vw);top:calc(max(14px,2.6vh) + 64px);width:270px;height:172px;overflow:hidden;padding:12px 14px;border-radius:22px;cursor:pointer;color:#eef2f5;display:flex;flex-direction:column;gap:6px;transition:transform .3s cubic-bezier(.2,1.6,.4,1),box-shadow .25s;
+ background:linear-gradient(180deg,rgba(255,255,255,.15),rgba(255,255,255,.03) 36%,rgba(255,255,255,.07)),color-mix(in srgb,var(--hc) 12%,rgba(14,24,36,.34));-webkit-backdrop-filter:blur(12px) saturate(1.6);backdrop-filter:blur(12px) saturate(1.6);box-shadow:0 10px 26px rgba(0,0,0,.3),inset 0 1px 1px rgba(255,255,255,.5),inset 0 -1px 1px rgba(255,255,255,.18),inset 0 0 0 1px rgba(255,255,255,.12)}
+body.lql .hbc{-webkit-backdrop-filter:none;backdrop-filter:none;background-color:rgba(24,34,46,.86)}
+.hbc:hover{transform:translateY(-2px);box-shadow:0 16px 34px rgba(0,0,0,.38),0 0 22px color-mix(in srgb,var(--hc) 30%,transparent),inset 0 1px 1px rgba(255,255,255,.65),inset 0 0 0 1px rgba(255,255,255,.22)}
+.hbh{display:flex;align-items:center;gap:8px;font-size:12px;letter-spacing:.08em} .hbh b{font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hbo{margin-left:auto;background:#ff4655;color:#fff;font-weight:900;font-size:14px;padding:2px 9px;border-radius:99px;letter-spacing:0} #hbDlC{width:100%;flex:1;min-height:0;object-fit:contain;filter:drop-shadow(0 6px 10px rgba(0,0,0,.45))}
+.hbs{display:flex;align-items:baseline;justify-content:space-between;gap:8px;font-weight:800;font-size:13px;letter-spacing:.02em} .hbs>span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap} .hbs>span{white-space:nowrap} .hbs s{color:#a9b3bd;font-weight:500;font-size:12px} .hbs b{color:#7cf3ff}
+.hbp{width:min(620px,94vw);max-height:90vh;overflow:auto} .dyg{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;margin:12px 0} .dyc{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 2px;border-radius:14px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);font-size:13px} .dyc small{font-size:10px;color:var(--dim)} .dyc b{font-size:20px} .dyc.on{background:rgba(30,227,207,.14);border-color:rgba(30,227,207,.5)} .dyc.nx{border-color:#ffc23a;background:rgba(255,194,58,.16);box-shadow:0 0 18px rgba(255,194,58,.3)} .dyc.big b{font-size:24px}
+.hbp h4{margin:16px 0 8px;font-size:12px;letter-spacing:.18em;color:var(--gold)} #dyGo,#dyAll{width:100%} #dyAll{margin-top:10px} .hbq{display:flex;align-items:center;gap:12px;padding:8px 0;border-top:1px solid rgba(255,255,255,.07);font-size:14px} .hbq>div{flex:1;min-width:0} .hbq .bar{height:4px;border-radius:3px;background:rgba(255,255,255,.1);margin-top:5px;overflow:hidden} .hbq .bar u{display:block;height:100%;background:#3ec1ff} .hbq em{font-style:normal;color:var(--dim);font-size:12px} .hbq button{width:auto;margin:0;padding:8px 12px;font-size:12px;letter-spacing:.02em} .hbq.cl{opacity:.5}
+.nwr{display:flex;gap:14px;padding:14px 0;border-top:1px solid rgba(255,255,255,.08)} .nwr:first-child{border:0} .nwi{font-size:28px;line-height:1} .nwr h3{margin:0;font-size:16px;letter-spacing:.06em} .nwr small{color:var(--dim);font-size:11px} .nwr p{margin:5px 0 8px;font-size:14px;line-height:1.5;color:#c9c5bd} .nwr button{width:auto;margin:0;padding:8px 14px;font-size:12px}
+/* MAĞAZA · günlük teklifler */
+.st-tabs button.dltab{border-color:rgba(255,120,60,.7);color:#ffb088} .st-tabs button.dltab.on{background:#d8531c;border-color:#ff9a5a;color:#fff}
+.dlh{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--dim)} .dlh b{color:#ffb088;font-variant-numeric:tabular-nums}
+.dlc{grid-column:1/-1;display:grid;grid-template-columns:1fr 190px;gap:4px 16px;align-items:center;padding:12px 14px;border-radius:14px;border:1px solid color-mix(in srgb,var(--hc) 55%,transparent);background:linear-gradient(100deg,color-mix(in srgb,var(--hc) 20%,transparent),rgba(255,255,255,.03) 60%)}
+.dlt{grid-column:1/-1;display:flex;align-items:center;gap:10px;font-size:16px;letter-spacing:.1em} .dlt b{color:var(--hc)} .dlt i{font-style:normal;background:#ff4655;color:#fff;font-weight:900;padding:2px 10px;border-radius:99px;letter-spacing:0}
+.dli{grid-row:2/4;display:flex;gap:10px;min-width:0} .dle{flex:1 1 0;min-width:0;max-width:170px;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px;border-radius:10px;background:rgba(0,0,0,.25);border-bottom:3px solid var(--rc);font-size:12px;text-align:center} .dle canvas{width:100%;height:auto} .dle span{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%} .dle small{color:#7cf3ff;font-size:11px} .dle.own{opacity:.55}
+.dlp{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:flex-end;gap:2px 10px;font-size:13px} .dlp s{color:var(--dim)} .dlp b{font-size:21px;color:#7cf3ff} .dlp em{font-style:normal;color:#8dff9c;font-size:12px;width:100%;text-align:right} .dlc>button{margin:0;width:100%;padding:11px 8px;font-size:14px}
+@media (max-width:760px){.hbc{display:none} .dlc{grid-template-columns:1fr} .dli{grid-row:auto} .dlp{justify-content:flex-start} .dlp em{text-align:left;width:auto}}
+@media (max-height:560px){.hbc{width:210px;height:58px;padding:8px 12px;border-radius:16px;gap:2px} #hbDlC{display:none} .hbh{font-size:11px;letter-spacing:.02em} .hbs{font-size:11px} .hbs s{display:none} .hbo{font-size:11px;padding:1px 7px}
+ .dyg{gap:5px;margin:8px 0} .dyc{padding:6px 1px} .dyc b{font-size:15px} .hbp{padding:12px 18px;max-height:94vh} .dlc{padding:8px 10px} .dle{padding:3px} .hbq{padding:5px 0}}
+body.touch.ingame #toasts{bottom:8px} body.touch.ingame.tdead #toasts{bottom:72px}
 </style>
 </head>
 <body>
@@ -970,6 +1004,12 @@ body.lql #scr-menu button,body.lql #scr-play .menu-col button{-webkit-backdrop-f
   </div>
   <div class="brand"><svg class="logoSvg" viewBox="0 0 640 230" role="img" aria-label="NOVA"><use href="#novaLogo" width="640" height="230"/></svg><div class="sub2">3D TAKTİK FPS</div></div>
   <div id="gemBar" title="Maç bittikçe gems kazanırsın"><span class="gi">💎</span> <b id="gemN">0</b> <span>GEMS</span></div>
+  <div id="mTop">
+    <button id="hbFr" class="hbi" title="ARKADAŞLAR" aria-label="ARKADAŞLAR"><span>👥</span><i id="hbFrN" class="hidden" data-noi18n></i></button>
+    <button id="hbDay" class="hbi" title="GÜNLÜK" aria-label="GÜNLÜK"><span>🎁</span><i id="hbDayN" class="hidden" data-noi18n></i></button>
+    <button id="hbNw" class="hbi" title="YENİLİKLER" aria-label="YENİLİKLER"><span>📰</span><i id="hbNwN" class="hidden" data-noi18n>•</i></button>
+  </div>
+  <div id="hbDl" class="hbc" role="button" tabindex="0"><div class="hbh"><b>🔥 GÜNLÜK TEKLİF</b><span id="hbDlOff" class="hbo" data-noi18n></span></div><canvas id="hbDlC" width="520" height="150"></canvas><div class="hbs"><span id="hbDlN"></span><span id="hbDlP"></span></div></div>
   <button id="btnYt" class="ytnote" title="Maçta müzik (YouTube)" aria-label="Maçta müzik (YouTube)">♪</button>
 </div>
 
@@ -1358,7 +1398,7 @@ body.lql #scr-menu button,body.lql #scr-play .menu-col button{-webkit-backdrop-f
   <div class="panel" style="width:min(980px,96vw)">
     <div class="st-head"><h2>MAĞAZA</h2><div class="gems"><span class="gi">💎</span> <b id="stGems">0</b> <span>GEMS</span></div></div>
     <div class="sub">Maç bittikçe gems kazanırsın: galibiyet 150 · beraberlik 70 · yenilgi 30 · öldürme başına +5 · Silah skinleri mermiye de renk ve iz verir</div>
-    <div id="stTabs" class="st-tabs"><button data-tab="sw" class="on">KILIÇLAR</button><button data-tab="ws">SİLAH SKİNLERİ</button><button data-tab="cs">KARAKTER SKİNLERİ</button><button data-tab="kf">ÖLDÜRME EFEKTLERİ</button><button data-tab="cr" class="crtab">🎁 KASALAR</button></div>
+    <div id="stTabs" class="st-tabs"><button data-tab="dl" class="dltab">🔥 GÜNLÜK TEKLİFLER</button><button data-tab="sw" class="on">KILIÇLAR</button><button data-tab="ws">SİLAH SKİNLERİ</button><button data-tab="cs">KARAKTER SKİNLERİ</button><button data-tab="kf">ÖLDÜRME EFEKTLERİ</button><button data-tab="cr" class="crtab">🎁 KASALAR</button></div>
     <div id="stGrid" class="st-grid"></div>
     <div id="stCase" class="hidden"></div>
     <div class="row-btn"><button data-back class="primary">GERİ</button></div>
@@ -1400,6 +1440,10 @@ body.lql #scr-menu button,body.lql #scr-play .menu-col button{-webkit-backdrop-f
     <div class="note">Arkadaş eklemek için çok oyunculu bir odada oyuncunun adının yanındaki <b>+ ARKADAŞ</b> düğmesine bas. Arkadaşın bir odadaysa adına tıklayıp <b>OYUNA KATIL</b> diyebilirsin. Çevrimiçi görünmek için oyunun açık olması gerekir.</div>
     <div class="row-btn"><button data-back class="primary">GERİ</button></div>
   </div>
+</div>
+
+<div id="hbOv" class="overlay hidden">
+  <div class="panel hbp"><h2 id="hbT">GÜNLÜK</h2><div id="hbB"></div><div class="row-btn"><button id="hbX" class="ghost">KAPAT</button></div></div>
 </div>
 
 <div id="ytOv" class="overlay hidden">
@@ -1582,36 +1626,30 @@ body.lql #scr-menu button,body.lql #scr-play .menu-col button{-webkit-backdrop-f
 
 <div id="settings" class="overlay hidden">
   <div class="panel setpanel">
-    <h2>AYARLAR</h2>
+    <div class="seth"><h2>AYARLAR</h2><button id="btnSetBack" class="primary">KAPAT</button></div>
+    <div id="setTabs" class="st-tabs"><button data-tab="gen" class="on">🎮 GENEL</button><button data-tab="gor">🖥 GÖRÜNTÜ</button><button data-tab="ses">🔊 SES</button><button data-tab="xh">🎯 NİŞANGAH</button><button data-tab="knt">⌨ KONTROL</button></div>
+    <div class="setp" data-p="gen">
     <div id="setMenuOnly">
-      <div class="setlinks">
+      <div class="setrow"><span>OYUNCU ADI</span><input id="inName" maxlength="16" placeholder="Adını yaz" autocomplete="off" style="flex:1"></div>
+    </div>
+    <div class="setrow"><span>DİL / LANGUAGE</span><div class="seg lgseg" id="stLang" data-noi18n></div></div>
+    <div class="setrow"><span>BÖLGE</span><select id="stRegion" class="rgsel"></select></div>
+    <div class="note">Açık sunucu ararken önce kendi bölgendeki odalar seçilir, sonra gecikmesi (ping) en düşük olana girilir. Otomatik: cihazının saat diliminden bulunur.</div>
+    <div class="setrow"><span>KILLCAM (ÖLDÜRENİN GÖZÜNDEN TEKRAR)</span><button id="stKc" class="tog">AÇIK</button></div>
+    <div class="note">Ölünce seni öldürenin gözünden son saniyelerin kısa tekrarı. Herhangi bir tuş, tık, dokunuş ya da kolda ✕ / ○ atlar.</div>
+    <div class="setrow"><span>3B LOBİ ODASI</span><button id="stRoom" class="tog">AÇIK</button></div>
+    <div class="note">Lobide uzay istasyonundaki odada dolaşırsın; maç başlayınca kapsülle kalkılır. Kapalıyken eski lobi ekranı gelir (zayıf cihazlar için).</div>
+    <div class="setrow"><span>KÜFÜR FİLTRESİ</span><button id="stPf" class="tog">AÇIK</button></div>
+    <div class="note">Küfür filtresi sohbetteki küfürleri *** olarak gösterir. Oyuncuları lobide adının yanındaki ⋯ ile ya da maçta menüdeki OYUNCULAR bölümünden sessize alabilir, engelleyebilir ve şikayet edebilirsin.</div>
+    <div class="setrow"><span>ENGELLENEN OYUNCULAR</span><button id="stBlk" class="ghost sfblk">LİSTE</button></div>
+    <div id="setMenuOnly2" class="setlinks">
         <button id="btnFriends">ARKADAŞLAR</button>
         <button id="btnHelp" class="ghost">KONTROLLER &amp; KURALLAR</button>
         <button id="btnNetCfg" class="ghost">BAĞLANTI AYARLARI</button>
         <button id="btnExit" class="ghost exit">OYUNDAN ÇIK</button>
-      </div>
-      <h4>OYUNCU</h4>
-      <div class="setrow"><span>OYUNCU ADI</span><input id="inName" maxlength="16" placeholder="Adını yaz" autocomplete="off" style="flex:1"></div>
     </div>
-    <h4>SES</h4>
-    <div class="setrow"><span>OYUN SESİ</span><button id="stSound" class="tog">AÇIK</button></div>
-    <div class="setrow"><span>ANA SES</span><input type="range" id="volM" min="0" max="1" step="0.05" value="1"><b id="volMV">100%</b></div>
-    <div class="setrow"><span>SİLAH SESLERİ</span><input type="range" id="volW" min="0" max="1" step="0.05" value="1"><b id="volWV">100%</b></div>
-    <div class="setrow"><span>AYAK SESLERİ</span><input type="range" id="volS" min="0" max="1" step="0.05" value="1"><b id="volSV">100%</b></div>
-    <div class="setrow"><span>YETENEK VE EFEKTLER</span><input type="range" id="volF" min="0" max="1" step="0.05" value="1"><b id="volFV">100%</b></div>
-    <div class="setrow"><span>ARAYÜZ SESLERİ</span><input type="range" id="volU" min="0" max="1" step="0.05" value="1"><b id="volUV">100%</b></div>
-    <div class="setrow"><span>MAĞAZA MÜZİĞİ</span><button id="stMus" class="tog">AÇIK</button><input type="range" id="musR" min="0" max="1" step="0.05" value="0.75"><b id="musRV">75%</b></div>
-    <div class="note">Ana ses her şeyi ayarlar (müzik ve sesli sohbet dahil). Oyun sesi kapalıyken efektler ve müzik susar.</div>
-    <h4>SESLİ SOHBET</h4>
-    <div class="setrow"><span>DİĞER OYUNCULARI DUY</span><button id="stVc" class="tog">AÇIK</button><input type="range" id="vcR" min="0" max="1" step="0.05" value="1"><b id="vcRV">100%</b></div>
-    <div class="note">Konuşmak için BAS-KONUŞ tuşuna (V) basılı tut; kısa dokunursan mikrofon açık kalır, tekrar dokununca kapanır. Uzaklaştıkça sesin azalır ve belli bir mesafeden sonra duyulmaz. Doğuş alanındayken seni yalnızca takımın duyar. Sohbet için ENTER tuşu.</div>
-    <h4>SOHBET VE GÜVENLİK</h4>
-    <div class="setrow"><span>KÜFÜR FİLTRESİ</span><button id="stPf" class="tog">AÇIK</button></div>
-    <div class="setrow"><span>ENGELLENEN OYUNCULAR</span><button id="stBlk" class="ghost sfblk">LİSTE</button></div>
-    <div class="note">Küfür filtresi sohbetteki küfürleri *** olarak gösterir. Oyuncuları lobide adının yanındaki ⋯ ile ya da maçta menüdeki OYUNCULAR bölümünden sessize alabilir, engelleyebilir ve şikayet edebilirsin.</div>
-    <h4>GÖRÜNTÜ</h4>
-    <div class="setrow"><span>3B LOBİ ODASI</span><button id="stRoom" class="tog">AÇIK</button></div>
-    <div class="note">Lobide uzay istasyonundaki odada dolaşırsın; maç başlayınca kapsülle kalkılır. Kapalıyken eski lobi ekranı gelir (zayıf cihazlar için).</div>
+    </div>
+    <div class="setp hidden" data-p="gor">
     <div class="setrow"><span>KALİTE</span><div class="seg" id="stGfx"><button data-v="low">DÜŞÜK</button><button data-v="mid">ORTA</button><button data-v="high">YÜKSEK</button><button data-v="ultra">ULTRA</button></div></div>
     <div class="note">Düşük: daha akıcı (düşük çözünürlük, dekor yok) · Yüksek: en net görüntü</div>
     <div class="note">Ultra: yeni dokular, kabartma, yansıma, hacimli bulut, ışık huzmesi — güçlü ekran kartı ister</div>
@@ -1620,13 +1658,27 @@ body.lql #scr-menu button,body.lql #scr-play .menu-col button{-webkit-backdrop-f
     <div class="setrow"><span>GÜNEŞ IŞIĞI VE GÖLGELER</span><button id="stSun" class="tog">AÇIK</button></div>
     <div class="note">Gündüz maçlarında duvarlar, ağaçlar ve oyuncular gerçek gölge düşürür. Oyun yavaşlarsa kapat.</div>
     <div class="setrow"><span>GÖRÜŞ AÇISI</span><input type="range" id="fovR" min="75" max="115" step="1" value="100"><b id="fovV">100°</b></div>
-    <div class="setrow"><span>KILLCAM (ÖLDÜRENİN GÖZÜNDEN TEKRAR)</span><button id="stKc" class="tog">AÇIK</button></div>
-    <div class="note">Ölünce seni öldürenin gözünden son saniyelerin kısa tekrarı. Herhangi bir tuş, tık, dokunuş ya da kolda ✕ / ○ atlar.</div>
     <div class="setrow"><span>HUD BOYUTU</span><input type="range" id="hudR" min="0.75" max="1.3" step="0.05" value="1"><b id="hudV">100%</b></div>
     <div class="setrow"><span>RENK KÖRLÜĞÜ MODU</span><div class="seg cbseg" id="stCb"><button data-v="">KAPALI</button><button data-v="d">KIRMIZI-YEŞİL<small>DÖTERANOPİ</small></button><button data-v="p">KIRMIZI-YEŞİL<small>PROTANOPİ</small></button><button data-v="t">MAVİ-SARI<small>TRİTANOPİ</small></button></div></div>
     <div class="note cbnote"><span><b>TAKIMIN</b><i class="cbA"></i></span><span><b>RAKİP</b><i class="cbE"></i></span><span>Rakip ve takım renkleri: karakter şeridi, isimler, mini harita, öldürme akışı, skor.</span></div>
+    </div>
+    <div class="setp hidden" data-p="ses">
+    <div class="setrow"><span>OYUN SESİ</span><button id="stSound" class="tog">AÇIK</button></div>
+    <div class="setrow"><span>ANA SES</span><input type="range" id="volM" min="0" max="1" step="0.05" value="1"><b id="volMV">100%</b></div>
+    <div class="note">Ana ses her şeyi ayarlar (müzik ve sesli sohbet dahil). Oyun sesi kapalıyken efektler ve müzik susar.</div>
+    <div class="setrow"><span>MENÜ MÜZİĞİ</span><button id="stMm" class="tog">AÇIK</button></div>
+    <div class="setrow"><span>MAĞAZA MÜZİĞİ</span><button id="stMus" class="tog">AÇIK</button><input type="range" id="musR" min="0" max="1" step="0.05" value="0.75"><b id="musRV">75%</b></div>
+    <div class="setrow"><span>DİĞER OYUNCULARI DUY</span><button id="stVc" class="tog">AÇIK</button><input type="range" id="vcR" min="0" max="1" step="0.05" value="1"><b id="vcRV">100%</b></div>
+    <div class="note">Konuşmak için BAS-KONUŞ tuşuna (V) basılı tut; kısa dokunursan mikrofon açık kalır, tekrar dokununca kapanır. Uzaklaştıkça sesin azalır ve belli bir mesafeden sonra duyulmaz. Doğuş alanındayken seni yalnızca takımın duyar. Sohbet için ENTER tuşu.</div>
+    <details class="setd"><summary>AYRINTILI SES</summary>
+    <div class="setrow"><span>SİLAH SESLERİ</span><input type="range" id="volW" min="0" max="1" step="0.05" value="1"><b id="volWV">100%</b></div>
+    <div class="setrow"><span>AYAK SESLERİ</span><input type="range" id="volS" min="0" max="1" step="0.05" value="1"><b id="volSV">100%</b></div>
+    <div class="setrow"><span>YETENEK VE EFEKTLER</span><input type="range" id="volF" min="0" max="1" step="0.05" value="1"><b id="volFV">100%</b></div>
+    <div class="setrow"><span>ARAYÜZ SESLERİ</span><input type="range" id="volU" min="0" max="1" step="0.05" value="1"><b id="volUV">100%</b></div>
+    </details>
+    </div>
+    <div class="setp hidden" data-p="xh">
     <div id="xhSec">
-      <h4>NİŞANGAH</h4>
       <div class="xhprev"><canvas id="xhPrev"></canvas></div>
       <div class="setrow"><span>STİL</span><div class="seg xhst" id="xhSt"><button data-v="cr">ARTI</button><button data-v="dt">NOKTA</button><button data-v="ci">DAİRE</button><button data-v="cd">ARTI + NOKTA</button></div></div>
       <div class="setrow"><span>RENK <small id="xhColV" class="xhcn">CAMGÖBEĞİ</small></span><div class="seg xhcol" id="xhCol"></div></div>
@@ -1639,26 +1691,20 @@ body.lql #scr-menu button,body.lql #scr-play .menu-col button{-webkit-backdrop-f
       <div class="note">Hareketle açılsın: koşarken, zıplarken ve seri atışta çizgiler açılır; merminin dağılacağı alanı gösterir. Kapalıyken nişangah hep aynı kalır.</div>
       <button id="xhReset" class="ghost wide">NİŞANGAHI VARSAYILANA DÖNDÜR</button>
     </div>
-    <h4>DİL / LANGUAGE</h4>
-    <div class="setrow"><span>DİL / LANGUAGE</span><div class="seg lgseg" id="stLang" data-noi18n></div></div>
-    <h4>ÇOK OYUNCULU</h4>
-    <div class="setrow"><span>BÖLGE</span><select id="stRegion" class="rgsel"></select></div>
-    <div class="note">Açık sunucu ararken önce kendi bölgendeki odalar seçilir, sonra gecikmesi (ping) en düşük olana girilir. Otomatik: cihazının saat diliminden bulunur.</div>
-    <h4>KONTROLLER</h4>
+    </div>
+    <div class="setp hidden" data-p="knt">
     <div class="setrow"><span>FARE HASSASİYETİ</span><input type="range" id="sensR2" min="0.2" max="3" step="0.05" value="1"><b id="sensV2">1.00</b></div>
     <div id="setTouch" class="hidden">
       <button id="btnTouchEdit" class="wide">✥ DOKUNMATİK DÜZENİ DÜZENLE</button>
       <div class="note">Butonları sürükleyerek istediğin yere taşı, seçtiğin butonu büyüt ya da küçült. Joystick de taşınır.</div>
     </div>
     <button id="btnKeys" class="wide">🎓 BÜTÜN TUŞLARI ÖĞREN</button>
-    <div id="setKeys">
-      <h4>TUŞ ATAMALARI</h4>
+    <div id="setKeys"><details class="setd"><summary>TUŞ ATAMALARI</summary>
       <div class="note">Değiştirmek istediğin eyleme tıkla, sonra yeni tuşa bas (ESC: vazgeç). Tuş başka bir eylemdeyse ikisi yer değiştirir. Ateş: sol tık · Nişan: sağ tık · Menü: ESC.</div>
       <div id="keyList" class="keylist"></div>
       <button id="btnKeyReset" class="ghost wide">TUŞLARI VARSAYILANA DÖNDÜR</button>
-    </div>
-    <div id="setPad">
-      <h4>OYUN KOLU</h4>
+    </details></div>
+    <div id="setPad"><details class="setd" id="padDet"><summary>OYUN KOLU</summary>
       <div class="note padst" id="padStat">Kol bağlı değil — kolu Bluetooth ile bağla ve bir tuşa bas</div>
       <div class="setrow"><span>KOL HASSASİYETİ</span><input type="range" id="padSens" min="0.3" max="3" step="0.05" value="1"><b id="padSensV">1.00</b></div>
       <div class="setrow"><span>ÖLÜ BÖLGE</span><input type="range" id="padDz" min="0.05" max="0.35" step="0.01" value="0.15"><b id="padDzV">15%</b></div>
@@ -1672,8 +1718,8 @@ body.lql #scr-menu button,body.lql #scr-play .menu-col button{-webkit-backdrop-f
       <div id="padMap" class="padmap"></div>
       <div class="note">Menülerde: yön tuşları ya da sol çubuk ile gez · ✕ seç · ○ geri · L1 / R1 sekme değiştir · sağ çubuk kaydırır</div>
       <div class="note">Telefonda da çalışır (Android Chrome, iPhone Safari). Kolu kullanınca ekrandaki dokunmatik butonlar gizlenir, ekrana dokununca geri gelir.</div>
+    </details></div>
     </div>
-    <div class="row-btn"><button id="btnSetBack" class="primary">GERİ</button></div>
   </div>
 </div>
 

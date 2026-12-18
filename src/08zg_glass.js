@@ -37,7 +37,7 @@ function lqFit(b) {
 function lqLight() { LQ.raf = 0; for (const b of LQ.el) { const r = b.getBoundingClientRect(); if (!r.width) continue; b.style.setProperty('--mx', (LQ.x - r.left).toFixed(0) + 'px'); b.style.setProperty('--my', (LQ.y - r.top).toFixed(0) + 'px'); } }
 function lqMode() { document.body.classList.toggle('lql', SETTINGS.gfx === 'low'); document.body.classList.toggle('lqr', LQ.on && SETTINGS.gfx !== 'low'); }
 function lqInit() {
-  LQ.el = [...document.querySelectorAll('#scr-menu button, #scr-play .menu-col button')]; LQ.on = lqOk(); lqMode();
+  LQ.el = [...document.querySelectorAll('#scr-menu button:not(.hbt), #scr-play .menu-col button')]; LQ.on = lqOk(); lqMode();
   if (!IS_TOUCH) addEventListener('pointermove', e => { if (UI.screen !== 'scr-menu' && UI.screen !== 'scr-play') return; LQ.x = e.clientX; LQ.y = e.clientY; if (!LQ.raf) LQ.raf = requestAnimationFrame(lqLight); }, { passive: true });
   if (!LQ.on) return; LQ.ro = new ResizeObserver(L => { try { for (const e of L) lqFit(e.target); } catch (x) { LQ.on = false; lqMode(); } }); for (const b of LQ.el) LQ.ro.observe(b);
 }

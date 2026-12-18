@@ -145,6 +145,7 @@ function uiShow(id) {
   if (id === 'scr-menu' && typeof progMenu === 'function') progMenu(); // seviye düğmesi + koleksiyon başarımları (08m)
   if (id === 'scr-menu' && typeof rjMenu === 'function') rjMenu(); // MAÇA GERİ DÖN bandı (08o)
   if (id === 'scr-menu' && typeof endMenu === 'function') endMenu(); // SONLAR düğmesi (08zd)
+  if (id === 'scr-menu' && typeof hubRender === 'function') hubRender(); // vitrin, günlük, arkadaşlar, yenilikler (08zh)
   if (id === 'scr-menu' && typeof tuMenu === 'function') tuMenu(); // ilk kez giren: eğitim önerisi (08s)
 }
 function uiToast(msg, bad) {
@@ -239,7 +240,7 @@ function uiInit() {
   const seg = (id, v) => { for (const b of $(id).querySelectorAll('button')) b.classList.toggle('sel', b.dataset.v === v); };
   window.uiSettingsRefresh = () => {
     tog('stSound', AU.enabled);
-    tog('stMus', MUS.vol > 0.001); $('musR').value = MUS.vol; $('musRV').textContent = pct(MUS.vol);
+    tog('stMus', MUS.vol > 0.001); tog('stMm', mmPref()); $('musR').value = MUS.vol; $('musRV').textContent = pct(MUS.vol);
     tog('stVc', VC.hear); $('vcR').value = VC.vol; $('vcRV').textContent = pct(VC.vol);
     seg('stGfx', ultraPref() ? 'ultra' : SETTINGS.gfx); tog('stSun', sunPref()); tog('stTex', texPref()); langUi(); // güneş ışığı (07zt)
     $('sensR2').value = SETTINGS.sens; $('sensV2').textContent = SETTINGS.sens.toFixed(2);
@@ -412,6 +413,8 @@ function uiInit() {
   };
   // TAKIM ATEŞİ: tek tıkla aç/kapa (lobide host, maçta host veya tek oyunculu)
   $('lbFF').onclick = () => { if (NET.mode !== 'host' || !NET.lobby) return; NET.lobby.cfg.ff = NET.lobby.cfg.ff === false; broadcastLobby(); uiRenderLobby(); };
+  setNotesInit(); // ayar sekmeleri
+  hubInit(); // menü köşesi: vitrin, günlük ödül, arkadaşlar, yenilikler (08zh)
   lqInit(); // ana menü: liquid glass düğmeler (08zg)
   evInit(); // AKŞAM MODU düğmeleri (07o)
   $('btnFF').onclick = () => { if (!S || G.mode === 'client') return; setFF(!ffOn()); uiFFBtn(); };
@@ -570,6 +573,7 @@ function uiRenderLobbyChat() {
 function uiFriendsChanged() {
   const b = $('btnFriends'); if (b) { const on = FR.onlineCount(), rq = FR.reqIn.length; b.innerHTML = esc('ARKADAŞLAR') + (on ? ' · ' + on + ' ' + esc('ÇEVRİMİÇİ') : '') + (rq ? '<b>' + rq + '</b>' : ''); }
   const sb = $('btnSettings'); if (sb) { const rq = FR.reqIn.length; sb.innerHTML = esc('AYARLAR') + (rq ? '<b>' + rq + '</b>' : ''); }
+  if (UI.screen === 'scr-menu') hubFriends(); // menü köşesi (08zh)
   if (UI.screen === 'scr-friends') uiRenderFriends();
   if (UI.screen === 'scr-lobby' && NET.lobby) uiRenderLobby();
 }
@@ -755,7 +759,14 @@ function doEmote(i) {
   if (G.mode === 'client') netSend(NET.conn, { t: 'act', a: 'emote', e: i }); else hostEmote(me, i);
 }
 function openSettings() { UI.setOpen = true; $('settings').classList.remove('hidden'); if (typeof ytSetUi === 'function') ytSetUi(); // maçta müzik bölümü (08q)
-  $('setMenuOnly').classList.toggle('hidden', !!G.running); UI.overlay = true; MOUSE.down = false; if (window.uiSettingsRefresh) uiSettingsRefresh(); if (G.running) unlockPointer(); }
+  $('setMenuOnly').classList.toggle('hidden', !!G.running); $('setMenuOnly2').classList.toggle('hidden', !!G.running); setTab(); UI.overlay = true; MOUSE.down = false; if (window.uiSettingsRefresh) uiSettingsRefresh(); if (G.running) unlockPointer(); }
+Object.assign(EN_EXACT, { '🎮 GENEL': '🎮 GENERAL', '🖥 GÖRÜNTÜ': '🖥 DISPLAY', '🔊 SES': '🔊 SOUND', '🎯 NİŞANGAH': '🎯 CROSSHAIR', '⌨ KONTROL': '⌨ CONTROLS', 'AYRINTILI SES': 'SOUND DETAILS' });
+/* AYARLAR sekmeleri (son açılan hatırlanır) + uzun açıklamalar: satırın başındaki ⓘ açar */
+function setTab(k) { if (k) UI.setTab = k; k = UI.setTab || 'gen'; for (const b of $('setTabs').children) b.classList.toggle('on', b.dataset.tab === k); for (const p of document.querySelectorAll('#settings .setp')) p.classList.toggle('hidden', p.dataset.p !== k); if (k === 'knt' && typeof PAD !== 'undefined' && PAD.on) $('padDet').open = true; }
+function setNotesInit() {
+  for (const b of $('setTabs').children) b.onclick = () => setTab(b.dataset.tab);
+  for (const r of document.querySelectorAll('#settings .setrow')) { const N = []; let n = r.nextElementSibling; while (n && n.classList.contains('note') && !n.id && !n.classList.contains('cbnote')) { N.push(n); n = n.nextElementSibling; } if (!N.length) continue; const b = document.createElement('button'); b.type = 'button'; b.className = 'seti'; b.textContent = 'i'; b.setAttribute('aria-label', 'Açıklama'); b.dataset.noi18n = ''; r.insertBefore(b, r.firstChild); for (const q of N) q.classList.add('sn'); b.onclick = () => { const on = b.classList.toggle('on'); for (const q of N) q.classList.toggle('on', on); }; }
+}
 function closeSettings() { if (UI.sfOpen) sfClose(); UI.setOpen = false; $('settings').classList.add('hidden'); UI.overlay = UI.pauseOpen || UI.buyOpen; }
 function togglePause(force, noRelock) {
   if (RP.on) return; // maç tekrarında duraklatma menüsü yok (07r)
@@ -1039,7 +1050,7 @@ function setupTouch() {
 function updateTouchButtons() {
   if (!IS_TOUCH || !S) return;
   tbApplyMode(); // yalnızca bu modda işe yarayan butonlar (08e)
-  const me = S.pmap[G.myId]; if (!me) return;
+  const me = S.pmap[G.myId]; document.body.classList.toggle('tdead', !!me && !me.alive && !arOn() && !KC.on); if (!me) return; // raunt modunda ölünce dövüş düğmeleri gizlenir (ekrana dokun: izlenen oyuncu değişir)
   const ag = AGENTS[me.agent];
   for (const k of ['q', 'e', 'x']) {
     const el = $('tb' + k.toUpperCase());

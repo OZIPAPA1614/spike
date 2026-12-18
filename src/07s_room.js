@@ -134,7 +134,7 @@ function rmBuild() {
   mkMesh('rcDoor', P);
   // ---- İSTASYONUN DIŞI (uzaklaşırken) ----
   P = GB(); E = GB(); const hl = [0.5, 0.53, 0.58];
-  rmBx(P, 0, -50, 0, M.W + 10, M.H + 40, M.D, hl); rmBx(P, RMW.hx0 - 16, -40, RMW.ry0 - 16, RMW.hx1 + 16, RMW.rh + 30, 0, hl.map(v => v * 0.94)); rmBx(P, RMW.kx0, -60, RMW.ky0 - 16, RMW.kx1 + 20, RMW.kh + 20, RMW.ky1 + 12, hl.map(v => v * 0.6)); rmBx(P, 200, M.H + 40, 200, 860, M.H + 150, 560, [0.42, 0.45, 0.5]); rmBx(P, 300, -170, 250, 760, -50, 510, [0.36, 0.39, 0.44]);
+  for (const b of RM_HULL) rmBx(P, b[0], b[1], b[2], b[3], b[4], b[5], hl.map(v => v * b[6])); rmBx(P, 200, M.H + 40, 200, 860, M.H + 150, 560, [0.42, 0.45, 0.5]); rmHullWest(P, E, hl); rmBx(P, 300, -170, 250, 760, -50, 510, [0.36, 0.39, 0.44]);
   gAppend(P, 'cyl', M.W + 22, 70, 380, 0, 230, 44, 230, gold.map(v => v * 0.7), Math.PI / 2); gAppend(P, 'cyl', M.W + 34, 70, 380, 0, 180, 30, 180, dk, Math.PI / 2);
   for (const s of [-1, 1]) { gAppend(P, 'box', 520, 120, 380 + s * 900, 0, 40, 30, 1100, dk); for (let i = 0; i < 4; i++) { gAppend(P, 'box', 520, 130, 380 + s * (640 + i * 210), 0, 620, 6, 190, [0.1, 0.16, 0.36]); for (let k = 0; k < 5; k++) gAppend(P, 'box', 280 + k * 120, 134, 380 + s * (640 + i * 210), 0, 4, 3, 190, [0.5, 0.55, 0.65]); } }
   for (let i = 0; i < 70; i++) { const a = _rnd(i * 3.9), b = _rnd(i * 7.3 + 1), c = _rnd(i * 5.1 + 2), k = 0.36 + 0.2 * c, col = [k, k * 1.05, k * 1.12], s = 14 + c * 46; if (i < 34) rmBx(P, 20 + a * 1060, M.H + 38, 20 + b * 700, 20 + a * 1060 + s, M.H + 46 + c * 22, 20 + b * 700 + s * 0.7, col); else if (i < 52) rmBx(P, 30 + a * 1040, -44 + b * 70, M.D - 2, 30 + a * 1040 + s, -30 + b * 70 + s * 0.3, M.D + 5 + c * 8, col); else rmBx(P, RMW.hx0 + a * 1100, RMW.rh + 28, RMW.ry0 + b * 560, RMW.hx0 + a * 1100 + s, RMW.rh + 36 + c * 16, RMW.ry0 + b * 560 + s, col); } // gövde ayrıntıları
@@ -160,6 +160,19 @@ function rmBuild() {
   // ekran dörtgeni: +X'e bakar, u sağa (bakana göre), v aşağı
   { const g = GB(); gquad(g, [0, -0.5, 0.5], [0, -0.5, -0.5], [0, 0.5, -0.5], [0, 0.5, 0.5], [1, 0, 0], null, null, [0, 1, 1, 1, 1, 0, 0, 0]); mkMesh('rmQ', g); }
   rmTextures(); rwBuild(); // yaşam kanadı + karanlık oda (07w)
+}
+/* batı kanadının dışı: üst kat, köprü, iki katlı kapsül güvertesi (42 kapak), reaktör ve depo modülleri */
+function rmHullWest(P, E, hl) {
+  const X = RMX, c = k => hl.map(v => v * k), dk = [0.2, 0.22, 0.26], wa = [0.95, 0.85, 0.6], teal = [0.12, 0.89, 0.81], gold = [0.96, 0.77, 0.32], o = 16;
+  rmBx(P, X.x0 + 90, 236, 800, -110, 262, 1110, c(0.8));
+  rmBx(P, X.gx0 + 60, X.gh + 30, 20, X.gx1 - 60, X.gh + 84, 500, c(0.78)); rmBx(P, X.mx0 + 60, -22, -130, X.mx1 - 70, 16, 210, c(0.72)); rmBx(P, X.mx0 + 60, -22, 320, X.mx1 - 70, 4, 640, c(0.76));
+  rmBx(P, X.x0, X.fd + 40, 120, -60, -40, 620, c(0.68)); for (const y of [40, 440]) gAppend(P, 'cyl', X.mx0 - 40, -150, y, 0, 190, 90, 190, dk, Math.PI / 2); for (const y of [40, 440]) gAppend(E, 'cyl', X.mx0 - 86, -150, y, 0, 140, 6, 140, [0.35, 0.8, 1], Math.PI / 2); // itki çanları
+  for (const b of RM_BAY) { const z = b.y + b.s * 16; gAppend(P, 'cyl', b.x, b.h, z + b.s * 3, Math.PI / 2, 96, 10, 96, gold.map(v => v * 0.62), Math.PI / 2); gAppend(P, 'cyl', b.x, b.h, z + b.s * 5, Math.PI / 2, 82, 10, 82, dk, Math.PI / 2); gAppend(E, 'cyl', b.x, b.h, z + b.s * 7, Math.PI / 2, 58, 8, 58, [0.5, 0.78, 0.9], Math.PI / 2); rmBx(E, b.x - 6, b.h + 50, Math.min(z, z + b.s * 4), b.x + 6, b.h + 55, Math.max(z, z + b.s * 4), teal); }
+  rmBx(E, X.x0 + 34, 46, 1156, -50, 150, 1158, wa); for (let i = 0; i < 8; i++) rmBx(P, X.x0 + 28 + i * 101, 40, 1156, X.x0 + 38 + i * 101, 156, 1161, c(0.7)); // köprünün büyük camı
+  for (const [a, b] of [[-330, -20], [-760, -440]]) rmBx(E, a, 60, X.ry0 - o - 2, b, 160, X.ry0 - o, wa); rmBx(E, X.gx0 - o - 2, 10, -60, X.gx0 - o, 146, 580, wa);
+  for (let i = 0; i < 60; i++) { const a = _rnd(i * 4.3 + 5), b = _rnd(i * 6.9 + 2), k = 0.36 + 0.2 * _rnd(i * 2.2), s = 16 + _rnd(i * 8.8) * 44, col = [k, k * 1.05, k * 1.12]; if (i < 26) rmBx(P, X.x0 + a * 740, 219, -600 + b * 1300, X.x0 + a * 740 + s, 226 + k * 22, -600 + b * 1300 + s * 0.8, col); else if (i < 44) rmBx(P, X.gx0 + a * 830, X.gh + 28, X.gy0 + b * 900, X.gx0 + a * 830 + s, X.gh + 36 + k * 20, X.gy0 + b * 900 + s, col); else { const y = -34 + b * 62; rmBx(P, X.x0 + a * 740, y, 755, X.x0 + a * 740 + s, y + 10, 1157 + k * 8, col); } }
+  for (let i = 0; i < 22; i++) { const q = _rnd(i * 5.3 + 4), z = _rnd(i * 3.7 + 6); rmBx(E, X.mx0 + 30 + q * 420, X.fd + 10 + z * 170, X.gy1 + o, X.mx0 + 52 + q * 420, X.fd + 20 + z * 170, X.gy1 + o + 2, i % 4 ? wa : teal); }
+  gAppend(P, 'cylLo', -1300, X.gh + 190, 260, 0, 12, 240, 12, dk); gAppend(E, 'sphLo', -1300, X.gh + 312, 260, 0, 30, 30, 30, [1, 0.27, 0.33]);
 }
 function _rnd(x) { const s = Math.sin(x * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); }
 

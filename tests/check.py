@@ -44,6 +44,8 @@ Kullanım (depo kökünden):  python3 tests/check.py [--quick] [--only=11,12]  (
   26) STADYUM: kilit (SON DÜDÜK'ten sonra), saha, tribün, bağırarak söylenen şarkı ve tepkiler, gece, 2 tarayıcı (oda kurucusunun kilidi, oylama), telefon, İngilizce
   27) IŞIK / ULTRA: güneş ışığı düğmesi (gölge ölçümü, gece / düşükte kapalı, yavaş cihazda kendiliğinden kapanır), ULTRA grafik 13 haritada gündüz + gece, doku üretimi, bellek, hata → YÜKSEK, telefon, 6 dil
   28) LIQUID GLASS: ana menü ve OYNA ekranı düğmeleri (mercek, kalite, fare ışığı, kol odağı, telefon, 6 dil)
+  29) MENÜ KÖŞESİ / GÜNLÜK: giriş ödülü (seri, iki cihaz), günlük paketler (fiyat, tekrar, gece yarısı), simgeler ve rozetler, yenilikler, menü müziği, telefon, 6 dil
+  30) SADE AYARLAR + TELEFONDA ÖLÜM BİLGİSİ: beş sekme, ⓘ açıklamalar, kol, telefon, 6 dil · ölünce tek ince şerit, dövüş düğmeleri gizli, akış en çok 3 satır
   25) SONLAR BİRLİKTE: aynı dört görev 3 tarayıcıda, maçtan oylamayla geçiş, finalde host göçü, herkese son ve kapanış
   19) 3B LOBİ ODASI: yürüme, terminal, arcade, kapsül → uzay → YÜKLENİYOR → sinematik, 3 tarayıcı, kol, telefon, İngilizce (1–18. bölümler klasik lobi ekranıyla: spk_room 0)
   20) DİLLER (6 dil, kayıttan sonra dil → eğitim), AKŞAM MODU (oda + maç, 2 tarayıcı), HARİTA DETAYLARI (12 harita), telefon
@@ -457,7 +459,7 @@ try:
         if not until(pg, "() => !!(G.running && S)", 40): raise Exception(mode + ' maçı başlamadı')
         pg.evaluate("() => { cineStop(false); S.phase = 'live'; S.phaseT = 200; if (UI.pauseOpen) togglePause(false); updateTouchButtons(); }"); pg.wait_for_timeout(200)
     try:
-        K1.click('#btnSettings'); K1.wait_for_timeout(200)
+        K1.click('#btnSettings'); K1.wait_for_timeout(200); K1.click('#setTabs [data-tab=knt]'); K1.click('#setKeys summary')
         K1.click('#keyList button[data-k=fwd]'); K1.keyboard.press('KeyI')
         K1.click('#keyList button[data-k=jump]'); K1.keyboard.press('KeyR')
         K1.click('#keyList button[data-k=chat]'); K1.keyboard.press('Escape'); K1.wait_for_timeout(100)
@@ -484,7 +486,7 @@ try:
     T1 = page(ctx, 'DOKUNMATİK', errs, 'Dokuncu'); T1.goto(URL + '?touch=1'); T1.wait_for_timeout(700)
     try:
         if T1.is_visible('#accOv'): T1.click('#accGuest'); T1.wait_for_timeout(200)
-        T1.click('#btnSettings'); T1.wait_for_timeout(200); T1.click('#btnTouchEdit'); T1.wait_for_timeout(300)
+        T1.click('#btnSettings'); T1.wait_for_timeout(200); T1.click('#setTabs [data-tab=knt]'); T1.click('#btnTouchEdit'); T1.wait_for_timeout(300)
         FR_ = "() => { const r = $('tbFire').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2, r.width]; }"
         r0 = T1.evaluate(FR_)
         T1.mouse.move(r0[0], r0[1]); T1.mouse.down(); T1.mouse.move(r0[0] - 150, r0[1] - 110, steps=8); T1.mouse.up()
@@ -532,10 +534,10 @@ try:
         for i in (13, 13, 13, 13): ptap(G1, i)
         f1 = pfoc(G1); ptap(G1, 0)
         st = G1.evaluate("() => [UI.setOpen, !!document.querySelector('#settings .padfoc'), $('padStat').textContent]")
-        G1.evaluate("() => padSetFoc($('padSens'))"); ptap(G1, 15)
+        G1.evaluate("() => { setTab('knt'); padSetFoc($('padSens')); }"); ptap(G1, 15)
         sens = G1.evaluate("() => [PAD.cfg.sens, JSON.parse(localStorage.getItem('spk_pad') || '{}').s]")
         ptap(G1, 1); f2 = pfoc(G1); so = G1.evaluate("() => UI.setOpen")
-        en = G1.evaluate("() => { setLang('en'); const t = [$('setPad').querySelector('h4').textContent, $('padStat').textContent, $('padMap').textContent.includes('Switch weapon')]; setLang('tr'); return t; }")
+        en = G1.evaluate("() => { setLang('en'); const t = [$('setPad').querySelector('summary').textContent, $('padStat').textContent, $('padMap').textContent.includes('Switch weapon')]; setLang('tr'); return t; }")
         ptap(G1, 12); ptap(G1, 12); G1.evaluate("() => { SHOP.prof.gems = 5000; SHOP.save(); }"); ptap(G1, 0); ptap(G1, 5)
         stv = G1.evaluate("() => [UI.screen, STORE.tab]")
         # kasa: R1 ×3 → KASALAR · ↓ kasa · ✕ seç · ✕ aç · ✕ atla → odak KAPAT'ta (✕'e basmaya devam eden yanlışlıkla yeni kasa almasın) · ○ kapat → odak kasada
@@ -646,18 +648,18 @@ try:
         D1.click('#btnSettings'); D1.wait_for_timeout(200)
         bad = []
         # kol menüde yeni denetimlere ulaşır, kaydırıcıyı → ile değiştirir (08f padList / padRange)
-        reach = D1.evaluate("""() => { const L = padList($('settings')), ids = ['xhSz', 'xhTh', 'xhGp', 'xhOl', 'xhDy', 'xhReset', 'fovR', 'hudR', 'volM', 'volW', 'volS', 'volF', 'volU'];
+        reach = D1.evaluate("""() => { const L = []; for (const t of ['gen', 'gor', 'ses', 'xh', 'knt']) { setTab(t); document.querySelectorAll('#settings details').forEach(d => d.open = true); L.push(...padList($('settings'))); } const ids = ['xhSz', 'xhTh', 'xhGp', 'xhOl', 'xhDy', 'xhReset', 'fovR', 'hudR', 'volM', 'volW', 'volS', 'volF', 'volU'];
             const miss = ids.filter(i => !L.includes($(i))); for (const q of ['#xhSt [data-v=dt]', '#xhCol [data-v=re]', '#stCb [data-v=d]']) if (!L.includes(document.querySelector(q))) miss.push(q);
             const f0 = PREF.fov || fovDef(); padRange($('fovR'), 1); const f1 = PREF.fov; padRange($('fovR'), -1); return [miss, f1 - f0, PREF.fov]; }""")
         if reach[0] or reach[1] <= 0: bad.append(f'oyun kolu yeni ayarlara ulaşamıyor / kaydırıcı değişmiyor {reach}')
         # nişangah: arayüzden stil / renk / boyut / hareketle açılma
-        D1.click('#xhSt button[data-v=dt]'); D1.click('#xhCol button[data-v=re]'); D1.evaluate(RNG, ['xhSz', 20]); D1.click('#xhDy')
+        D1.click('#setTabs [data-tab=xh]'); D1.click('#xhSt button[data-v=dt]'); D1.click('#xhCol button[data-v=re]'); D1.evaluate(RNG, ['xhSz', 20]); D1.click('#xhDy')
         xs = D1.evaluate("() => [JSON.parse(localStorage.getItem('spk_xh') || '{}'), PREF.xh, $('xhColV').textContent, $('xhSzV').textContent]")
         if [xs[0].get(k) for k in ('st', 'c', 'sz', 'dy', 'ol')] != ['dt', 're', 20, False, True] or xs[1] != xs[0] or xs[2] != 'KIRMIZI' or xs[3] != '20': bad.append(f'nişangah ayarı kaydedilmedi {xs}')
         pv = D1.evaluate("() => { const c = $('xhPrev'); xhPrevDraw(0); const d = c.getContext('2d').getImageData(Math.round(c.width / 4), Math.round(c.height / 2), 1, 1).data; return [d[0], d[1], d[2]]; }")
         if not near(pv, [255, 70, 85]): bad.append(f'nişangah önizlemesi seçilen rengi göstermiyor {pv}')
         # görüş açısı, HUD boyutu, renk körlüğü
-        D1.evaluate(RNG, ['fovR', 80]); D1.evaluate(RNG, ['hudR', 1.2]); D1.click('#stCb button[data-v=d]')
+        D1.evaluate(RNG, ['fovR', 80]); D1.evaluate(RNG, ['hudR', 1.2]); D1.click('#setTabs [data-tab=gor]'); D1.click('#stCb button[data-v=d]')
         dv = D1.evaluate("() => [PREF.fov, PREF.hud, PREF.cb, localStorage.getItem('spk_fov'), localStorage.getItem('spk_hud'), localStorage.getItem('spk_cb'), teamCol(false), teamCol(true), COL.enemy.slice(0, 3).map(v => Math.round(v * 255)), getComputedStyle(document.documentElement).getPropertyValue('--enemy').trim(), $('fovV').textContent]")
         if dv[:6] != [80, 1.2, 'd', '80', '1.2', 'd'] or dv[6] == '#ff4655' or dv[6] == dv[7] or dv[8] != [255, 106, 0] or dv[9] != dv[6] or dv[10] != '80°': bad.append(f'görüş açısı / HUD / renk körlüğü ayarı hatalı {dv}')
         cbs = D1.evaluate("() => { const out = {}; for (const m of ['', 'd', 'p', 't']) { PREF.cb = m; cbApply(); out[m || 'off'] = [teamCol(true), teamCol(false)]; } PREF.cb = 'd'; cbApply(); return out; }")
@@ -671,11 +673,11 @@ try:
               cat: ['vandal', 'reload', 'step', 'land', 'click', 'win', 'heal', 'kpop'].map(k => AU.catOf(k)), mutedPlayed: nu, played: n, lbl: $('volUV').textContent }; }""")
         if au['gain'] != [0.9, 0.2, 0.35, 0.5, 0] or au['saved'] != {'m': 0.9, 'w': 0.2, 's': 0.35, 'f': 0.5, 'u': 0} or au['cat'] != ['w', 'w', 's', 's', 'u', 'u', 'f', 'f'] or au['mutedPlayed'] != 0 or au['played'] != 2 or au['lbl'] != 'KAPALI':
             bad.append(f'ses kategorileri hatalı {au}')
-        D1.click('#stSound'); m0 = D1.evaluate("() => [AU.enabled, AU.master.gain.value, localStorage.getItem('spk_snd')]"); D1.click('#stSound')
+        D1.click('#setTabs [data-tab=ses]'); D1.click('#stSound'); m0 = D1.evaluate("() => [AU.enabled, AU.master.gain.value, localStorage.getItem('spk_snd')]"); D1.click('#stSound')
         m1 = D1.evaluate("() => [AU.enabled, Math.round(AU.master.gain.value * 100) / 100, localStorage.getItem('spk_snd')]")
         if m0 != [False, 0, '0'] or m1 != [True, 0.55, '1']: bad.append(f'OYUN SESİ aç/kapa bozuldu {m0} {m1}')
-        en = D1.evaluate("() => { setLang('en'); const t = [$('xhSec').querySelector('h4').textContent, $('volW').closest('.setrow').querySelector('span').textContent, $('xhColV').textContent, $('stCb').querySelector('[data-v=t]').textContent]; setLang('tr'); return t; }")
-        if en != ['CROSSHAIR', 'WEAPON SOUNDS', 'RED', 'BLUE-YELLOWTRITANOPIA']: bad.append(f'İngilizce çeviri {en}')
+        en = D1.evaluate("() => { setLang('en'); const t = [$('setTabs').querySelector('[data-tab=xh]').textContent, $('volW').closest('.setrow').querySelector('span').textContent, $('xhColV').textContent, $('stCb').querySelector('[data-v=t]').textContent]; setLang('tr'); return t; }")
+        if en != ['🎯 CROSSHAIR', 'WEAPON SOUNDS', 'RED', 'BLUE-YELLOWTRITANOPIA']: bad.append(f'İngilizce çeviri {en}')
         # yeniden yükle: hepsi kalır
         D1.reload(); D1.wait_for_timeout(800)
         if D1.is_visible('#accOv'): D1.click('#accGuest'); D1.wait_for_timeout(200)
@@ -709,7 +711,7 @@ try:
     try:
         if D2.is_visible('#accOv'): D2.click('#accGuest'); D2.wait_for_timeout(200)
         D2.evaluate(SP_GO)
-        r = D2.evaluate("""() => { UIS.feed.push({ a: 'h', v: 'y1', w: 'vandal', hs: true, t: 9 }, { a: 'y2', v: 'x2', w: 'operator', t: 9 }); let top = null; const o = drawTopBar;
+        r = D2.evaluate("""() => { for (const p of S.players) p.name = 'WWWWWWWWWW'; /* geniş satır: üst çubuğun hizasına girer, altına inmeli */ UIS.feed.push({ a: 'h', v: 'y1', w: 'vandal', hs: true, t: 9 }, { a: 'y2', v: 'x2', w: 'operator', t: 9 }); let top = null; const o = drawTopBar;
             window.drawTopBar = m => { top = [Math.round(ctx.getTransform().d / HUD_DPR * 100) / 100, Math.round(tT(46) * HUD_K)]; o(m); }; render(1/60); window.drawTopBar = o; const k = 1.3, bt = $('tbPause').getBoundingClientRect().bottom;
             return { k: top[0], fov: PREF.fov || fovDef(), topY: top[1], topBpx: Math.round(UIS.topB * k), feedBpx: Math.round(UIS.feedB * k), feedOk: UIS.feedB > UIS.topB, btn: Math.round(bt), h: innerHeight, cb: teamCol(false) }; }""")
         if r['k'] != 1.3 or r['fov'] != 96 or r['topY'] < r['btn'] or not r['feedOk'] or r['feedBpx'] > r['h'] or r['cb'] != '#ffe14a': fail(f'telefonda HUD %130 / görüş açısı / renk körlüğü {r}')

@@ -19,6 +19,14 @@ const RMW = {
   R: [{ k: 'kaf', n: 'KAFETERYA', x0: 60, x1: 480, d0: 210, d1: 330 }, { k: 'yat', n: 'YATAKHANE', x0: 500, x1: 860, d0: 620, d1: 740 }, { k: 'spo', n: 'SPOR SALONU', x0: 880, x1: 1240, d0: 1000, d1: 1120 }],
   my0: -170, my1: -62, kx0: 1256, kx1: 1856, ky0: -416, ky1: 184, kh: 250
 };
+/* BATI KANADI (RMX): salonun ve koridorun batısı. Düz planda üst üste binme yok: yükseklik rmFloor(x, y) ile tek değerlidir.
+   Kapsül güvertesi (taban fd) üst kattan (0) iki kat aşağıda başlar, tavanı üst katla birdir: balkondan bütün kapılar görünür. */
+const RMX = { x0: -800, fd: -240, bx0: -966, bx1: -816, gx0: -1700, gx1: -982, gy0: -216, gy1: 740, gh: 176, sx0: -1286, sy0: 182, sy1: 342, mx0: -2200, mx1: -1716, ry0: -640, ry1: -232 };
+/* kaçış kapsülleri: güvertenin kuzey (s −1) ve güney (s 1) duvarında 7 × 3 yuvarlak kapı; alt sıra tabandan açılır. i: kapsül no − 1 */
+const RM_BAY = []; for (let i = 0; i < 42; i++) { const s = i % 2 ? 1 : -1, k = (i >> 1) % 7, t = Math.floor((i >> 1) / 7); RM_BAY.push({ i, s, t, x: RMX.gx0 + 51 + k * 102.6, h: RMX.fd + 56 + t * 136, y: s < 0 ? RMX.gy0 : RMX.gy1 }); }
+/* istasyonun dış gövdesi [x0, h0, y0, x1, h1, y1, ton]: 07s çizer, sonlardaki kapsüllerin yolu bunlara değmez (08zb fnCapPath) */
+const RM_HULL = [[0, -50, 0, RMG.W + 10, RMG.H + 40, RMG.D, 1], [RMW.hx0 - 16, -40, RMW.ry0 - 16, RMW.hx1 + 16, RMW.rh + 30, 0, 0.94], [RMW.kx0, -60, RMW.ky0 - 16, RMW.kx1 + 20, RMW.kh + 20, RMW.ky1 + 12, 0.6],
+  [RMX.x0 - 16, -40, RMX.ry0 - 16, RMW.hx0 - 16, RMW.rh + 30, 0, 0.94], [RMX.x0 - 16, -40, 0, 0, 220, 756, 0.9], [RMX.x0 - 16, -46, 756, 0, 236, 1156, 1.02], [RMX.gx0 - 16, RMX.fd - 46, RMX.gy0 - 16, RMX.bx1 + 16, RMX.gh + 30, RMX.gy1 + 16, 0.97], [RMX.mx0 - 16, RMX.fd - 46, RMX.gy0 - 16, RMX.gx0 - 16, -22, RMX.gy1 + 16, 0.86]];
 /* kapı geçitleri: [eksen, açıklık a0–a1, derinlik p0–p1, koşul] */
 const RM_PASS = [['y', RMW.d0, RMW.d1, RMW.hy1, 0]].concat(RMW.R.map(q => ['y', q.d0, q.d1, RMW.ry1, RMW.hy0]), [['x', RMW.my0, RMW.my1, RMW.hx1, RMW.kx0, () => ST.door > 0.55]]);
 const RM_RECT = [[RMW.hx0, RMW.hy0, RMW.hx1, RMW.hy1]].concat(RMW.R.map(q => [q.x0, RMW.ry0, q.x1, RMW.ry1]), [[RMW.kx0, RMW.ky0, RMW.kx1, RMW.ky1]]);
