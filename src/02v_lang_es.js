@@ -351,6 +351,8 @@ L10N.es = {
 "Gündüz maçlarında duvarlar, ağaçlar ve oyuncular gerçek gölge düşürür. Oyun yavaşlarsa kapat.": "En las partidas de día, las paredes, los árboles y los jugadores proyectan sombras reales. Desactívala si el juego va lento.",
   "Ultra: yeni dokular, kabartma, yansıma, hacimli bulut, ışık huzmesi — güçlü ekran kartı ister": "Ultra: texturas nuevas, relieve, reflejos, nubes volumétricas, rayos de luz — necesita una tarjeta gráfica potente",
   "ULTRA GRAFİK BU CİHAZDA ÇALIŞMADI — YÜKSEK KALİTEYE DÖNÜLDÜ": "EL MODO ULTRA NO FUNCIONÓ EN ESTE DISPOSITIVO — SE VOLVIÓ A CALIDAD ALTA",
+"YENİ DOKULAR": "TEXTURAS NUEVAS",
+"Duvar, kasa, siper ve zemin için yeni dokular. ULTRA’da kendiliğinden açılır; öteki kalitelerde de açabilir, ULTRA’da kapatabilirsin.": "Texturas nuevas para muros, cajas, coberturas y suelos. ULTRA las activa solas; también puedes activarlas en las otras calidades o quitarlas en ULTRA.",
 "Her maçta 12 haritadan biri rastgele seçilir.": "En cada partida se elige al azar uno de los 12 mapas.",
 "Karbon Fiber": "Fibra de carbono",
 "Bakır Pas": "Óxido de cobre",

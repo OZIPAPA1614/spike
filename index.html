@@ -1592,6 +1592,8 @@ button.mvc.lock{opacity:.5;filter:saturate(.3)}
     <div class="setrow"><span>KALİTE</span><div class="seg" id="stGfx"><button data-v="low">DÜŞÜK</button><button data-v="mid">ORTA</button><button data-v="high">YÜKSEK</button><button data-v="ultra">ULTRA</button></div></div>
     <div class="note">Düşük: daha akıcı (düşük çözünürlük, dekor yok) · Yüksek: en net görüntü</div>
     <div class="note">Ultra: yeni dokular, kabartma, yansıma, hacimli bulut, ışık huzmesi — güçlü ekran kartı ister</div>
+    <div class="setrow"><span>YENİ DOKULAR</span><button id="stTex" class="tog">KAPALI</button></div>
+    <div class="note">Duvar, kasa, siper ve zemin için yeni dokular. ULTRA’da kendiliğinden açılır; öteki kalitelerde de açabilir, ULTRA’da kapatabilirsin.</div>
     <div class="setrow"><span>GÜNEŞ IŞIĞI VE GÖLGELER</span><button id="stSun" class="tog">AÇIK</button></div>
     <div class="note">Gündüz maçlarında duvarlar, ağaçlar ve oyuncular gerçek gölge düşürür. Oyun yavaşlarsa kapat.</div>
     <div class="setrow"><span>GÖRÜŞ AÇISI</span><input type="range" id="fovR" min="75" max="115" step="1" value="100"><b id="fovV">100°</b></div>
@@ -8814,6 +8816,8 @@ L10N.es = {
 "Gündüz maçlarında duvarlar, ağaçlar ve oyuncular gerçek gölge düşürür. Oyun yavaşlarsa kapat.": "En las partidas de día, las paredes, los árboles y los jugadores proyectan sombras reales. Desactívala si el juego va lento.",
   "Ultra: yeni dokular, kabartma, yansıma, hacimli bulut, ışık huzmesi — güçlü ekran kartı ister": "Ultra: texturas nuevas, relieve, reflejos, nubes volumétricas, rayos de luz — necesita una tarjeta gráfica potente",
   "ULTRA GRAFİK BU CİHAZDA ÇALIŞMADI — YÜKSEK KALİTEYE DÖNÜLDÜ": "EL MODO ULTRA NO FUNCIONÓ EN ESTE DISPOSITIVO — SE VOLVIÓ A CALIDAD ALTA",
+"YENİ DOKULAR": "TEXTURAS NUEVAS",
+"Duvar, kasa, siper ve zemin için yeni dokular. ULTRA’da kendiliğinden açılır; öteki kalitelerde de açabilir, ULTRA’da kapatabilirsin.": "Texturas nuevas para muros, cajas, coberturas y suelos. ULTRA las activa solas; también puedes activarlas en las otras calidades o quitarlas en ULTRA.",
 "Her maçta 12 haritadan biri rastgele seçilir.": "En cada partida se elige al azar uno de los 12 mapas.",
 "Karbon Fiber": "Fibra de carbono",
 "Bakır Pas": "Óxido de cobre",
@@ -11635,6 +11639,8 @@ L10N.fr = {
 "Gündüz maçlarında duvarlar, ağaçlar ve oyuncular gerçek gölge düşürür. Oyun yavaşlarsa kapat.": "Dans les matchs de jour, les murs, les arbres et les joueurs projettent de vraies ombres. Désactive-la si le jeu ralentit.",
   "Ultra: yeni dokular, kabartma, yansıma, hacimli bulut, ışık huzmesi — güçlü ekran kartı ister": "Ultra : nouvelles textures, relief, reflets, nuages volumétriques, rayons de lumière — demande une carte graphique puissante",
   "ULTRA GRAFİK BU CİHAZDA ÇALIŞMADI — YÜKSEK KALİTEYE DÖNÜLDÜ": "LE MODE ULTRA N’A PAS FONCTIONNÉ SUR CET APPAREIL — RETOUR À LA QUALITÉ ÉLEVÉE",
+"YENİ DOKULAR": "NOUVELLES TEXTURES",
+"Duvar, kasa, siper ve zemin için yeni dokular. ULTRA’da kendiliğinden açılır; öteki kalitelerde de açabilir, ULTRA’da kapatabilirsin.": "Nouvelles textures pour les murs, les caisses, les abris et les sols. ULTRA les active automatiquement ; tu peux aussi les activer dans les autres qualités ou les couper en ULTRA.",
 "Her maçta 12 haritadan biri rastgele seçilir.": "À chaque match, une des 12 cartes est tirée au hasard.",
 "Karbon Fiber": "Fibre de carbone",
 "Bakır Pas": "Rouille de cuivre",
@@ -14456,6 +14462,8 @@ L10N.ru = {
 "Gündüz maçlarında duvarlar, ağaçlar ve oyuncular gerçek gölge düşürür. Oyun yavaşlarsa kapat.": "В дневных матчах стены, деревья и игроки отбрасывают настоящие тени. Выключи, если игра тормозит.",
   "Ultra: yeni dokular, kabartma, yansıma, hacimli bulut, ışık huzmesi — güçlü ekran kartı ister": "Ультра: новые текстуры, рельеф, отражения, объёмные облака, лучи света — нужна мощная видеокарта",
   "ULTRA GRAFİK BU CİHAZDA ÇALIŞMADI — YÜKSEK KALİTEYE DÖNÜLDÜ": "УЛЬТРА НЕ ЗАРАБОТАЛА НА ЭТОМ УСТРОЙСТВЕ — ВОЗВРАЩЕНО ВЫСОКОЕ КАЧЕСТВО",
+"YENİ DOKULAR": "НОВЫЕ ТЕКСТУРЫ",
+"Duvar, kasa, siper ve zemin için yeni dokular. ULTRA’da kendiliğinden açılır; öteki kalitelerde de açabilir, ULTRA’da kapatabilirsin.": "Новые текстуры стен, ящиков, укрытий и пола. В УЛЬТРА включаются сами; их можно включить и при другом качестве или выключить в УЛЬТРА.",
 "Her maçta 12 haritadan biri rastgele seçilir.": "В каждом матче случайно выбирается одна из 12 карт.",
 "Karbon Fiber": "Карбон",
 "Bakır Pas": "Медная ржавчина",
@@ -17277,6 +17285,8 @@ L10N.zh = {
 "Gündüz maçlarında duvarlar, ağaçlar ve oyuncular gerçek gölge düşürür. Oyun yavaşlarsa kapat.": "白天的比赛中，墙壁、树木和玩家会投下真实的影子。如果游戏变慢，请关闭。",
   "Ultra: yeni dokular, kabartma, yansıma, hacimli bulut, ışık huzmesi — güçlü ekran kartı ister": "极致:全新材质、立体凹凸、反射、体积云、光束——需要性能强的显卡",
   "ULTRA GRAFİK BU CİHAZDA ÇALIŞMADI — YÜKSEK KALİTEYE DÖNÜLDÜ": "极致画质无法在此设备上运行——已恢复为高画质",
+"YENİ DOKULAR": "新材质",
+"Duvar, kasa, siper ve zemin için yeni dokular. ULTRA’da kendiliğinden açılır; öteki kalitelerde de açabilir, ULTRA’da kapatabilirsin.": "墙壁、箱子、掩体和地面的新材质。极致画质会自动开启;其他画质也可以开启,极致画质下也可以关闭。",
 "Her maçta 12 haritadan biri rastgele seçilir.": "每场比赛会从 12 张地图中随机选择一张。",
 "Karbon Fiber": "碳纤维",
 "Bakır Pas": "铜锈",
@@ -28166,11 +28176,11 @@ precision highp float;
 precision mediump float;
 #endif
 varying vec3 vN; varying vec3 vC; varying vec2 vT; varying vec3 vP;
-uniform vec3 uCam; uniform vec4 uCol; uniform vec3 uEm; uniform float uLit; uniform float uCut; uniform float uTE; uniform vec2 uTO; uniform sampler2D uTex; uniform sampler2D uDet; uniform float uDetS; uniform vec2 uDetO; uniform vec3 uFogC; uniform vec2 uFog; uniform vec3 uL; uniform vec3 uAD; uniform vec3 uLC; uniform vec4 uHL; uniform vec4 uHD;
+uniform vec3 uCam; uniform vec4 uCol; uniform vec3 uEm; uniform float uLit; uniform float uCut; uniform float uTE; uniform float uTS; uniform vec2 uTO; uniform sampler2D uTex; uniform sampler2D uDet; uniform float uDetS; uniform vec2 uDetO; uniform vec3 uFogC; uniform vec2 uFog; uniform vec3 uL; uniform vec3 uAD; uniform vec3 uLC; uniform vec4 uHL; uniform vec4 uHD;
 #ifdef SUN
 ${SUN_GLSL}#endif
 void main(){
-  vec4 tx = texture2D(uTex, vT + uTO); // uTO: akan desen
+  vec4 tx = texture2D(uTex, vT * abs(uTS) + uTO); float tG = uTS < 0.0 ? tx.a : 1.0; // uTO: akan desen · uTS: doku ölçeği (yeni dokular 07zu; eksi: alfa = ışıyan yer)
   if (tx.a < uCut) discard; // saydam resimli NPC'ler (kesme)
   if (uDetS > 0.0) tx.rgb *= texture2D(uDet, vP.xz * uDetS + uDetO).rgb * 2.0;
   float vD = distance(vP, uCam); // mesafe parça başına (dev zemin üçgenlerinde doğru sis)
@@ -28180,10 +28190,10 @@ void main(){
   vec3 sN = normalize(vN); float sS = (d > 0.0 && uLit > 0.5) ? sunSh(vP, sN) * smoothstep(0.0, 0.12, d) : 0.0;
   vec3 sA = uAD.x * mix(vec3(1.0, 0.96, 0.91), vec3(0.92, 0.985, 1.1), sN.y * 0.5 + 0.5); // gölgede gök mavisi, alttan yerin sıcak yansıması
   vec3 sV = normalize(uCam - vP);
-  vec3 c = mix(base, base * min(sA + uAD.y * d * sS * uSC, vec3(1.26)) * uLC, uLit) + uEm + base * uTE;
+  vec3 c = mix(base, base * min(sA + uAD.y * d * sS * uSC, vec3(1.26)) * uLC, uLit) + uEm + base * (uTE * tG);
   c += uSC * (pow(max(dot(sN, normalize(uL + sV)), 0.0), 42.0) * 0.09 * sS * uLit); // hafif parıltı
 #else
-  vec3 c = mix(base, base * (uAD.x + uAD.y * d) * uLC, uLit) + uEm + base * uTE; // uTE: desenin parlak yerleri ışık verir
+  vec3 c = mix(base, base * (uAD.x + uAD.y * d) * uLC, uLit) + uEm + base * (uTE * tG); // uTE: desenin parlak yerleri ışık verir
 #endif
   if (uHL.w > 0.0) { // GECE: kafa lambası (07o) — yalnızca önündeki koni, mesafeyle söner
     vec3 lv = vP - uHL.xyz; float dl = max(length(lv), 0.001); vec3 ld = lv / dl;
@@ -28247,8 +28257,8 @@ function glInit(canvas) {
   gl.linkProgram(pr);
   if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(pr));
   gl.useProgram(pr);
-  for (const u of ['uVP', 'uM', 'uR', 'uCam', 'uCol', 'uEm', 'uLit', 'uCut', 'uTE', 'uTO', 'uTex', 'uDet', 'uDetS', 'uDetO', 'uFogC', 'uFog', 'uL', 'uAD', 'uLC', 'uHL', 'uHD', 'uSh', 'uSd', 'uS0', 'uS1', 'uS2', 'uSN', 'uSC', 'uNt', 'uNM', 'uMt', 'uTm', 'uK0', 'uK1', 'uKg', 'uKs', 'uPL', 'uPC']) L[u] = gl.getUniformLocation(pr, u);
-  gl.uniform4fv(L.uHL, [0, 0, 0, 0]); gl.uniform4fv(L.uHD, [1, 0, 0, 0.88]); gl.uniform1i(L.uTex, 0); gl.uniform1i(L.uDet, 1); gl.uniform1f(L.uDetS, 0); gl.uniform1f(L.uCut, 0); gl.uniform1f(L.uTE, 0); gl.uniform2fv(L.uTO, [0, 0]); return { pr, L }; };
+  for (const u of ['uVP', 'uM', 'uR', 'uCam', 'uCol', 'uEm', 'uLit', 'uCut', 'uTE', 'uTS', 'uTO', 'uTex', 'uDet', 'uDetS', 'uDetO', 'uFogC', 'uFog', 'uL', 'uAD', 'uLC', 'uHL', 'uHD', 'uSh', 'uSd', 'uS0', 'uS1', 'uS2', 'uSN', 'uSC', 'uNt', 'uNM', 'uMt', 'uTm', 'uK0', 'uK1', 'uKg', 'uKs', 'uPL', 'uPC']) L[u] = gl.getUniformLocation(pr, u);
+  gl.uniform4fv(L.uHL, [0, 0, 0, 0]); gl.uniform4fv(L.uHD, [1, 0, 0, 0.88]); gl.uniform1i(L.uTex, 0); gl.uniform1i(L.uDet, 1); gl.uniform1f(L.uDetS, 0); gl.uniform1f(L.uCut, 0); gl.uniform1f(L.uTE, 0); gl.uniform1f(L.uTS, 1); gl.uniform2fv(L.uTO, [0, 0]); return { pr, L }; };
   GLX.shc = sh; GLX.mkProg = prog; GLX.base = prog(''); GLX.cur = null; glUse(GLX.base); // güneşli program (07zt) ilk gerektiğinde derlenir
   for (let i = 0; i < 4; i++) gl.enableVertexAttribArray(i);
   gl.enable(gl.DEPTH_TEST); gl.disable(gl.CULL_FACE);
@@ -28682,7 +28692,7 @@ function QR(mesh, x, y, z, R, sx, sy, sz, col, o) {
   it.mesh = mesh; it.col = col; it.em = (o && o.em) || ZERO3; it.lit = (o && o.lit === 0) ? 0 : 1; it.tex = (o && o.tex) || null;
   it.add = !!(o && o.add); it.xray = !!(o && o.xray); it.vm = !!(o && o.vm); it.sky = !!(o && o.sky);
   it.det = (o && o.det) || null; it.detS = (o && o.detS) || 0; it.detO = (o && o.detO) || null; it.cut = (o && o.cut) || 0;
-  it.te = (o && o.te) || 0; it.to = (o && o.to) || null;
+  it.te = (o && o.te) || 0; it.ts = (o && o.ts) || 1; it.to = (o && o.to) || null;
   const tr = col[3] < 0.999 || it.add || it.xray;
   if (tr) { it.dist = (x - GLX.cam[0]) ** 2 + (y - GLX.cam[1]) ** 2 + (z - GLX.cam[2]) ** 2; GLX.tq.push(it); } else GLX.oq.push(it);
   return it;
@@ -28696,9 +28706,9 @@ function Qline(x1, y1, z1, x2, y2, z2, w, col, o) {
   QR('box', (x1 + x2) / 2, (y1 + y2) / 2, (z1 + z2) / 2, rotMat(Math.atan2(dz, dx), Math.atan2(dy, hl), 0, _R), l, w, w, col, o);
 }
 let _boundTex = null;
-let _detOn = true, _cut = 0, _te = 0, _toOn = false;
+let _detOn = true, _cut = 0, _te = 0, _ts = 1, _toOn = false;
 /* programı değiştir (temel / güneşli): her programın kendi uniform değerleri vardır, önbellek sıfırlanır */
-function glUse(P) { if (GLX.cur === P) return; GLX.cur = P; GLX.L = P.L; GLX.gl.useProgram(P.pr); _boundTex = null; _detOn = true; _toOn = true; _cut = -1; _te = -1; }
+function glUse(P) { if (GLX.cur === P) return; GLX.cur = P; GLX.L = P.L; GLX.gl.useProgram(P.pr); _boundTex = null; _detOn = true; _toOn = true; _cut = -1; _te = -1; _ts = 0; }
 function glBindMesh(gl, b) {
   gl.bindBuffer(gl.ARRAY_BUFFER, b);
   gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 44, 0); gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 44, 12);
@@ -28720,6 +28730,7 @@ function glDrawItem(it) {
   if (tx !== _boundTex) { gl.bindTexture(gl.TEXTURE_2D, tx); _boundTex = tx; }
   if ((it.cut || 0) !== _cut) { _cut = it.cut || 0; gl.uniform1f(L.uCut, _cut); }
   if (it.te !== _te) { _te = it.te; gl.uniform1f(L.uTE, _te); }
+  if (it.ts !== _ts) { _ts = it.ts; gl.uniform1f(L.uTS, _ts); }
   if (it.to || _toOn) { gl.uniform2fv(L.uTO, it.to || ZERO2); _toOn = !!it.to; }
   if (m.ch) { for (const c of m.ch) if (c.vis) { glBindMesh(gl, c.b); gl.drawArrays(gl.TRIANGLES, 0, c.n); GLX.stV += c.n; } }
   else { gl.drawArrays(gl.TRIANGLES, 0, m.n); GLX.stV += m.n; }
@@ -30032,11 +30043,12 @@ function render3D(dt, me, v) {
   } else if (S && !cc) todSunGlare(TV, v, ex, ey, ez, yaw, pitch, dt); // GÜNDÜZ: güneşe bakınca hafif parlama (HUD)
   sunFrame(TV, ex, ez, dt, S && !cc ? v : null); // GÜNEŞ IŞIĞI: ışık yönü güneşten (07zt)
   ulFrame(TV, ex, ey, ez, yaw, pitch, fovY, asp, t, S && !cc ? v : null, dt); // ULTRA GRAFİK (07zv)
-  QR('floor', 0, 0, 0, I3, 1, 1, 1, COL.floor, { tex: GLX.tex.floor, det: SETTINGS.gfx === 'low' ? null : GLX.tex.det, detS: THEME.pack && THEME.pack.detS || 1 / 160 });
-  QR('walls', 0, 0, 0, I3, 1, 1, 1, COL.wall, { tex: GLX.tex.wall });
+  const XT = txSet(); // YENİ DOKULAR (07zv): ULTRA dışında da açılabilir; kapalıysa boş
+  QR('floor', 0, 0, 0, I3, 1, 1, 1, COL.floor, XT.floor ? { tex: GLX.tex.floor, det: XT.floor.a, detS: XT.floor.s } : { tex: GLX.tex.floor, det: SETTINGS.gfx === 'low' ? null : GLX.tex.det, detS: THEME.pack && THEME.pack.detS || 1 / 160 });
+  QR('walls', 0, 0, 0, I3, 1, 1, 1, COL.wall, txOpt(XT.wall, GLX.tex.wall));
   if (THEME.trim) { const tr = THEME.trim; QR('trim', 0, 0, 0, I3, 1, 1, 1, [tr[0], tr[1], tr[2], 1], { lit: 0, em: [tr[0] * 0.25, tr[1] * 0.25, tr[2] * 0.25] }); }
-  QR('crates', 0, 0, 0, I3, 1, 1, 1, COL.wall, { tex: GLX.tex.crate });
-  QR('lows', 0, 0, 0, I3, 1, 1, 1, COL.wall, { tex: GLX.tex.low });
+  QR('crates', 0, 0, 0, I3, 1, 1, 1, COL.wall, txOpt(XT.crate, GLX.tex.crate));
+  QR('lows', 0, 0, 0, I3, 1, 1, 1, COL.wall, txOpt(XT.low, GLX.tex.low));
   const lowQ = SETTINGS.gfx === 'low';
   if (!lowQ) QR('decor', 0, 0, 0, I3, 1, 1, 1, COL.wall);
   QR('props', 0, 0, 0, I3, 1, 1, 1, COL.white, { tex: GLX.tex.props });
@@ -35740,14 +35752,23 @@ const ULT_SET = {
    · Gökyüzü tam ekran shader'dır: hacimli bulut, güneş, yıldızlar, samanyolu, ay, gezegen.
    · Kare HDR tuvale çizilir (ulBegin) → glFlush ortasında (ulMid) köşe gölgesi (SSAO), ıslak / cilalı zemin ve suda ekran içi yansıma (SSR), güneş huzmesi →
      sonda (ulEnd) ışık taşması (bloom), ton eşleme, renk, kenar yumuşatma (FXAA) + keskinlik.
+   · YENİ DOKULAR düğmesi (spk_tex, texPref): malzemelerin renk dokusu YÜKSEK / ORTA / DÜŞÜK'te eski shader'la da kullanılabilir (txSet → 07b render3D), ULTRA'da kapatılabilir.
    · Destek yoksa ya da hata olursa ULT.bad → kendiliğinden YÜKSEK'e döner. Yalnızca görüntü: çarpışma, görüş, isabet değişmez; HUD ayrı tuvaldir.
    ===================================================================== */
 const ULT = { on: false, bad: false, why: '', Ps: null, Pn: null, sky: null, pp: null, q: [], mt: null, th: null, N: 0, t: null, hf: 0, ext: false, lod: false, gen: 0, nb: null, det: null, w: 0, h: 0, op: 0, water: 0, in: 0, pl: new Float32Array(16), pc: new Float32Array(12), cam: null };
 function ultraPref() { try { return localStorage.getItem('spk_ultra') === '1' && SETTINGS.gfx === 'high'; } catch (e) { return false; } }
-function ultraSet(on) { try { localStorage.setItem('spk_ultra', on ? '1' : '0'); } catch (e) { } if (on) { ULT.bad = false; ULT.why = ''; } else ulFree(); }
+function ultraSet(on) { try { localStorage.setItem('spk_ultra', on ? '1' : '0'); } catch (e) { } if (on) { if (ULT.bad || ULT.tbad) ulMatFree(); ULT.bad = ULT.tbad = false; ULT.why = ''; } else if (GLX.ok) ulFree(); }
+/* YENİ DOKULAR (spk_tex): seçilmemişse ULTRA'da açık, ötekilerde kapalı; '1' her kalitede açık, '0' ULTRA'da da kapalı (eski dokular, yeni ışık) */
+function texPref() { let v = null; try { v = localStorage.getItem('spk_tex'); } catch (e) { } return v === '1' || v !== '0' && ultraPref(); }
+function texSet(on) { try { localStorage.setItem('spk_tex', on ? '1' : '0'); } catch (e) { } if (!on || ULT.tbad) ulMatFree(); ULT.tbad = false; }
+/* bu karede kullanılacak malzemeler (ULTRA dışında; ULTRA kendi seçer: ulItem) */
+const TX_NO = {};
+function txSet() { if (ULT.on) return TX_NO; if (!texPref() || ULT.tbad || PKMAP || DWM || FN.on && !S || !GLX.ok) return TX_NO; try { ulMats(); } catch (e) { ULT.tbad = true; console.warn('yeni dokular kapatıldı:', e); GLX.gl.bindFramebuffer(GLX.gl.FRAMEBUFFER, null); GLX.gl.enable(GLX.gl.DEPTH_TEST); GLX.gl.depthMask(true); GLX.gl.viewport(0, 0, GLX.cv.width, GLX.cv.height); } glUse(GLX.base); return ULT.mt && !ULT.tbad ? (ULT.mt.floor && ULT.mt.floor.w > 1 ? { wall: ULT.mt.wall, crate: ULT.mt.crate, low: ULT.mt.low } : ULT.mt) : TX_NO; }
+const txOpt = (m, t) => m ? { tex: m.a, ts: m.g ? -m.s : m.s, te: m.g ? 0.75 : 0 } : { tex: t };
+function ulMatFree() { const gl = GLX.gl, dm = m => { if (m && m.n) { gl.deleteTexture(m.a); gl.deleteTexture(m.n); } }; if (!gl) return; if (ULT.mt) for (const k in ULT.mt) dm(ULT.mt[k]); dm(ULT.det); ULT.det = null; ULT.mt = null; ULT.th = null; ULT.N = 0; ULT.q = []; _boundTex = null; }
 /* kapatılınca ekran kartı belleği boşalır */
 function ulFree() {
-  const gl = GLX.gl, T = ULT.t, dm = m => { if (m && m.n) { gl.deleteTexture(m.a); gl.deleteTexture(m.n); } }; if (!gl || ULT.on) return; if (T) { for (const k of T.all) { gl.deleteTexture(k.t); gl.deleteFramebuffer(k.f); } gl.deleteTexture(T.d); ULT.t = null; } if (ULT.mt) for (const k in ULT.mt) dm(ULT.mt[k]); dm(ULT.det); ULT.det = null; ULT.mt = null; ULT.th = null; ULT.q = []; _boundTex = null;
+  const gl = GLX.gl, T = ULT.t; if (!gl || ULT.on) return; if (T) { for (const k of T.all) { gl.deleteTexture(k.t); gl.deleteFramebuffer(k.f); } gl.deleteTexture(T.d); ULT.t = null; } ulMatFree();
 }
 function ultraOn() { return !ULT.bad && GLX.ok && ultraPref() && !PKMAP && !DWM && !(FN.on && !S); }
 
@@ -35821,6 +35842,7 @@ void main(){
     else if (md < -0.5) { vec3 an = abs(gN); vec2 q = an.y > 0.6 ? vP.xz : an.x > an.z ? vP.zy : vP.xy; vec3 T = an.x > an.z && an.y <= 0.6 ? vec3(0.0, 0.0, 1.0) : vec3(1.0, 0.0, 0.0), B = an.y > 0.6 ? vec3(0.0, 0.0, 1.0) : vec3(0.0, 1.0, 0.0); vec4 nt = texture2D(uNt, q / 130.0); vec2 n = (nt.rg * 2.0 - 1.0) * uNM.z; N = normalize(gN + T * n.x + B * n.y); base *= 0.8 + 0.4 * nt.a; base *= 0.9 + 0.2 * vn(q / 170.0);
       if (uMt.w > 0.5 && max(an.x, max(an.y, an.z)) < 0.992 && (vC.g > vC.r * 1.08 && vC.g > vC.b * 1.12 || uMt.w > 1.5 && vC.r > 0.75 && vC.b > 0.5 && vC.r > vC.g * 1.12)) { float a = vn3(vP * 0.16), b = vn3(vP * 0.42 + 9.0), l = a * 0.55 + b * 0.45, k = 1.0 - smoothstep(1500.0, 4200.0, vD); if (abs(dot(V, gN)) < 0.62 * l * k) discard; float s = smoothstep(0.25, 0.7, l); base *= mix(1.0, 0.45 + 0.95 * s, 0.35 + 0.65 * k); vec3 e = vec3(vn3(vP * 0.42 + vec3(9.6, 9.0, 9.0)), vn3(vP * 0.42 + vec3(9.0, 9.6, 9.0)), vn3(vP * 0.42 + vec3(9.0, 9.0, 9.6))) - b; N = normalize(gN - e * 2.2 * k); ro = 0.8; } } // ağaç: yaprak kümeleri, tırtıklı kenar
     if (uMt.z > 0.0) { vec2 dx = dFdx(vT), dy = dFdy(vT); float h0 = lum(tx.rgb), hx = lum(texture2D(uTex, vT + uTO + dx).rgb) - h0, hy = lum(texture2D(uTex, vT + uTO + dy).rgb) - h0; vec3 r1 = cross(py, N), r2 = cross(N, px); float de = dot(px, r1); vec3 g = sign(de) * (hx * r1 + hy * r2) * uMt.z; N = normalize(abs(de) * N - g); }
+    if (md > -0.5 && uMt.w > 0.5 && uMt.w < 1.5) { vec2 q = vP.xz * uNM.y; vec3 m = texture2D(uDet, q).rgb; float h0 = lum(m), hx = lum(texture2D(uDet, q + dFdx(q)).rgb) - h0, hy = lum(texture2D(uDet, q + dFdy(q)).rgb) - h0; base *= m * 2.0; vec3 r1 = cross(py, gN), r2 = cross(gN, px); float de = dot(px, r1); N = normalize(abs(de) * gN - sign(de) * (hx * r1 + hy * r2) * 1.6); } // eski zemin fotoğrafı
     if (md > -0.5 && uMt.w > 3.5) { float t = uTm.x; vec3 q = vP * 0.026 + vec3(0.0, -t * 0.12, t * 0.05); q += (vec3(vn3(q * 1.7), vn3(q * 1.7 + 11.0), vn3(q * 1.7 + 23.0)) - 0.5) * 1.3; float n = vn3(q) * 0.46 + vn3(q * 2.3 + 4.0) * 0.28 + vn3(q * 4.9) * 0.16 + vn3(q * 10.3) * 0.1; base *= (0.5 + 1.1 * smoothstep(0.22, 0.8, n)) * (0.85 + 0.35 * gN.y); if (al < 0.5) al *= smoothstep(0.38, 0.62, n) * 1.8 * smoothstep(0.0, 0.5, abs(dot(V, gN))); } // duman: kıvrımlı, üstü aydınlık
     else if (md > -0.5 && uMt.w > 2.8) { float t = uTm.x, n = vn3(vP * vec3(0.075, 0.05, 0.075) + vec3(0.0, -t * 3.4, t * 0.6)) * 0.65 + vn3(vP * 0.17 + vec3(4.0, -t * 5.5, 0.0)) * 0.35, y = clamp(vT.y, 0.0, 1.0), k = smoothstep(0.02, 0.34, n + 0.16 - y * 0.72) * pow(abs(dot(V, gN)), 1.4); al *= k * 1.5; base = mix(base, vec3(1.0, 0.82, 0.42) * max(base.r, base.g), k * (1.0 - y) * 0.6) * 1.7; } // alev dili
     else if (md > -0.5 && uMt.w > 2.4) base *= 1.45; // ateş, ışın, namlu: parlaklık taşar
@@ -35941,7 +35963,6 @@ function ulInit() {
   const gl = GLX.gl; if (!gl.getExtension('OES_standard_derivatives')) throw new Error('türev uzantısı yok'); if (!gl.getExtension('WEBGL_depth_texture')) throw new Error('derinlik dokusu yok');
   const hf = gl.getExtension('OES_texture_half_float'); gl.getExtension('OES_texture_half_float_linear'); gl.getExtension('EXT_color_buffer_half_float'); ULT.hf = hf ? hf.HALF_FLOAT_OES : 0; ULT.lod = !!gl.getExtension('EXT_shader_texture_lod');
   ULT.def = '#extension GL_OES_standard_derivatives : enable\n' + (ULT.lod ? '#extension GL_EXT_shader_texture_lod : enable\n#define LOD\n' : '');
-  const g = GB(); gv(g, -1, -1, 0, 0, 0, 1, [1, 1, 1], 0, 0); gv(g, 3, -1, 0, 0, 0, 1, [1, 1, 1], 0, 0); gv(g, -1, 3, 0, 0, 0, 1, [1, 1, 1], 0, 0); ULT.nb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, ULT.nb); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(g.v), gl.STATIC_DRAW);
   const C = ['uZ', 'uCam', 'uF', 'uX', 'uY', 'uNF', 'uD', 'uA', 'uB', 'uC', 'uPx', 'uT2', 'uK0', 'uK1', 'uW', 'uSp', 'uTh', 'uK', 'uG', 'uSc'];
   ULT.sky = ulProg(UL_SKY, ['uZ', 'uF', 'uX', 'uY', 'uK0', 'uK1', 'uSd', 'uSc', 'uSk', 'uCc', 'uCs', 'uMo', 'uPn', 'uPa', 'uPb', 'uPr', 'uHz']);
   ULT.pp = { ao: ulProg(UL_AO, C), aob: ulProg(UL_AOB, C), ssr: ulProg(UL_SSR, C), add: ulProg(UL_ADD, C), ray: ulProg(UL_RAY, C), dn: ulProg(UL_DN, C), up: ulProg(UL_UP, C), fin: ulProg(UL_FIN, C), aa: ulProg(UL_AA, C) };
@@ -35965,14 +35986,14 @@ function ulTargets(w, h) {
 /* ---------- doku üretimi ---------- */
 function ulBake(q) { // q: { k: malzeme, A, B, C, str: kabartma (doku birimi başına) } → { a: renk, n: kabartma }
   const gl = GLX.gl, n = ULT.N, body = ULM[q.k], P = ulProg(ULM_LIB + 'uniform float uN;\n' + body + '\nvoid main(){ vec3 c; vec4 m = M(vU, c); if (uPass < 0.5) { gl_FragColor = vec4(clamp(c * mix(1.0, m.z, 0.6), 0.0, 1.0), clamp(m.w, 0.0, 1.0)); } else { float e = 1.0 / uN; vec3 t; vec2 g = vec2(M(vU + vec2(e, 0.0), t).x - m.x, M(vU + vec2(0.0, e), t).x - m.x) * uStr / e; vec3 k = normalize(vec3(-g, 1.0)); gl_FragColor = vec4(k.xy * 0.5 + 0.5, clamp(m.y, 0.04, 1.0), clamp(m.x, 0.0, 1.0)); } }', ['uA', 'uB', 'uC', 'uPass', 'uStr', 'uN', 'uZ']);
-  gl.useProgram(P.pr); GLX.cur = null; const hx = s => s ? hexRGB(s).slice(0, 3) : ZERO3; gl.uniform3fv(P.L.uA, hx(q.A)); gl.uniform3fv(P.L.uB, hx(q.B)); gl.uniform3fv(P.L.uC, hx(q.C)); gl.uniform1f(P.L.uStr, q.str); gl.uniform1f(P.L.uN, n); gl.uniform1f(P.L.uZ, 0); gl.disable(gl.DEPTH_TEST); gl.disable(gl.BLEND); gl.depthMask(false); gl.viewport(0, 0, n, n); glBindMesh(gl, ULT.nb);
+  gl.useProgram(P.pr); GLX.cur = null; const hx = s => s ? hexRGB(s).slice(0, 3) : ZERO3; gl.uniform3fv(P.L.uA, hx(q.A)); gl.uniform3fv(P.L.uB, hx(q.B)); gl.uniform3fv(P.L.uC, hx(q.C)); gl.uniform1f(P.L.uStr, q.str); gl.uniform1f(P.L.uN, n); gl.uniform1f(P.L.uZ, 0); gl.disable(gl.DEPTH_TEST); gl.disable(gl.BLEND); gl.depthMask(false); gl.viewport(0, 0, n, n); glBindMesh(gl, ulNb());
   const out = []; for (let i = 0; i < 2; i++) { const T = ulTex(n, n, false); gl.uniform1f(P.L.uPass, i); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.deleteFramebuffer(T.f); gl.bindTexture(gl.TEXTURE_2D, T.t); gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.REPEAT); if (GLX.aniso) gl.texParameterf(gl.TEXTURE_2D, GLX.aniso.TEXTURE_MAX_ANISOTROPY_EXT, Math.min(16, gl.getParameter(GLX.aniso.MAX_TEXTURE_MAX_ANISOTROPY_EXT))); out.push(T.t); }
   gl.deleteProgram(P.pr); gl.enable(gl.DEPTH_TEST); gl.depthMask(true); gl.viewport(0, 0, GLX.cv.width, GLX.cv.height); _boundTex = null; ULT.gen++; return { a: out[0], n: out[1] };
 }
 /* bu haritanın malzemeleri: sıraya koy, kare başına bir tane üret */
 function ulMats() {
+  const N = Math.min(window.__ultN || (SETTINGS.gfx === 'low' ? 512 : IS_TOUCH || !ultraPref() ? 1024 : 2048), GLX.gl.getParameter(GLX.gl.MAX_TEXTURE_SIZE)); if (ULT.N !== N) { ulMatFree(); ULT.N = N; }
   if (ULT.th !== THEME) { const gl = GLX.gl; if (ULT.mt) for (const k in ULT.mt) { const m = ULT.mt[k]; if (m && m.n) { gl.deleteTexture(m.a); gl.deleteTexture(m.n); } } ULT.mt = {}; ULT.q = []; ULT.th = THEME; const k = Object.keys(THEMES).find(k => THEMES[k] === THEME); ULT.leaf = { tapinak: 1, sakura: 2, ada: 1, buzul: 1, merkez: 1, col: 1 }[k] || 0; const set = ULT_SET[k]; if (set) for (const s of ['wall', 'floor', 'crate', 'low']) if (set[s]) ULT.q.push([s, set[s]]); if (!ULT.det) ULT.q.push(['det', null]); }
-  if (!ULT.N) ULT.N = Math.min(window.__ultN || (IS_TOUCH ? 1024 : 2048), GLX.gl.getParameter(GLX.gl.MAX_TEXTURE_SIZE));
   const j = ULT.q.shift(); if (!j) return; const [s, d] = j;
   if (s === 'det') { ULT.det = ulBake({ k: 'beton2', A: '#808080', str: 0.02 }); return; }
   if (s === 'floor') { const W = 1 / d[1], D = d[2] * 0.42, m = ulBake({ k: d[0], A: '#8c8c8c', B: '#666666', C: '#000000', str: D * 1.5 / W }); m.s = d[1]; m.d = D; m.w = d[3] || 0; ULT.mt.floor = m; return; }
@@ -35983,7 +36004,7 @@ function ulMats() {
 function ulFrame(V, ex, ey, ez, yaw, pitch, fovY, asp, t, v, dt) {
   ULT.on = false; if (!ultraOn()) return; const ins = !!v && v.x !== undefined && (stCover(v.x, v.y) || inCamRoom(v.x, v.y) || !!FLR && flCeilAt(v.x, v.y) < 1e8) ? 1 : 0; ULT.in += (ins - ULT.in) * Math.min(1, (dt || 0.016) * 2.5);
   try {
-    const gl = GLX.gl; if (!ULT.pp) ulInit(); ulMats(); gl.bindFramebuffer(gl.FRAMEBUFFER, null); const cp = Math.cos(pitch), T = Math.tan(fovY / 2), cy = Math.cos(yaw), sy = Math.sin(yaw), sp = Math.sin(pitch);
+    const gl = GLX.gl; if (!ULT.pp) ulInit(); if (texPref()) ulMats(); gl.bindFramebuffer(gl.FRAMEBUFFER, null); const cp = Math.cos(pitch), T = Math.tan(fovY / 2), cy = Math.cos(yaw), sy = Math.sin(yaw), sp = Math.sin(pitch);
     ULT.cam = { p: [ex, ey, ez], f: [cy * cp, sp, sy * cp], x: [-sy * T * asp, 0, cy * T * asp], y: [-cy * sp * T, cp * T, -sy * sp * T], t2: [T * asp, T], nf: [3, 7500 * MS] }; ULT.V = V; ULT.time = t; { const we = THEME.floor.waterEm; ULT.water = GLX.meshes.water && !(we && we[0] > we[1]) ? 1 : 0; } ULT.on = true;
     const k0 = hexRGB(V.sky[1]), k1 = hexRGB(V.sky[0]), F = THEME.floor, g = hexRGB((F.grass || F.floor)[0]), nt = TOD.night, m1 = Math.max(k1[0], k1[1], k1[2], 0.05), gm = Math.max(g[0], g[1], g[2], 0.05), mx = (a, b, k) => a.map((v, i) => v + (b[i] - v) * k);
     ULT.k0 = k0.slice(0, 3); ULT.k1 = k1.slice(0, 3); ULT.ks = mx([1.04, 1.04, 1.06], k1.slice(0, 3).map(v => v / m1 * 1.12), nt ? 0.12 : 0.32); ULT.kg = mx([0.74, 0.74, 0.74], g.slice(0, 3).map(v => v / gm * 0.86), (F.grass ? 0.32 : 0.5) * (1 - 0.9 * ULT.in)); ULT.ks = mx(ULT.ks, [0.98, 0.97, 0.95], ULT.in * 0.8);
@@ -36015,7 +36036,7 @@ function ulItem(it, L) {
   else if (it.lit && sunFix(it.M)) {
     const n = it.mesh, m = n === 'walls' ? A.wall : n === 'crates' ? A.crate : n === 'lows' ? A.low : n === 'floor' ? A.floor : null;
     if (m) { md = n === 'floor' ? 2 : 1; sc = m.s; dp = m.d; gw = m.g || 0; nt = m.n; if (md === 2) { fw = m.w; gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, m.a); gl.activeTexture(gl.TEXTURE0); } else tx = m.a; }
-    else if (ULT.det && n !== 'floor') { md = -1; dp = it.tex ? 0.35 : 0.8; nt = ULT.det.n; ro = 0.78; fw = it.tex || n !== 'decor' && n !== 'houses' ? 0 : ULT.leaf; bp = it.tex ? (UL_ST[n] === undefined ? 0.4 : UL_ST[n]) * 2 : 0; } else bp = 1.5;
+    else if (ULT.det && n !== 'floor') { md = -1; dp = it.tex ? 0.35 : 0.8; nt = ULT.det.n; ro = 0.78; fw = it.tex || n !== 'decor' && n !== 'houses' ? 0 : ULT.leaf; bp = it.tex ? (UL_ST[n] === undefined ? 0.4 : UL_ST[n]) * 2 : 0; } else if (n === 'floor' && it.det) { fw = 1; sc = it.detS; gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, it.det); gl.activeTexture(gl.TEXTURE0); } else bp = !it.tex || n === 'floor' ? 0 : UL_ST[n] === undefined ? 1.2 : UL_ST[n];
   }
   else if (it.add) fw = it.mesh === 'cone' && it.col[3] > 0.2 && it.M[5] > 12 ? 3 : 2.5; else if (!it.lit && it.mesh === 'sphere' && it.col[3] < 0.999 && it.M[5] > 90) fw = 4;
   else if (it.lit) { ro = 0.62; bp = it.tex ? 0.5 : 0; if (ULT.det) { md = -2; sc = 0.35; dp = 0.5; nt = ULT.det.n; } }
@@ -36031,7 +36052,8 @@ function ulPass(P, F, t0, t1, t4) {
   const gl = GLX.gl; gl.bindFramebuffer(gl.FRAMEBUFFER, F ? F.f : null); gl.viewport(0, 0, F ? F.w : GLX.cv.width, F ? F.h : GLX.cv.height); gl.useProgram(P.pr); GLX.cur = null; const b = (u, t) => { if (!t) return; gl.activeTexture(gl.TEXTURE0 + u); gl.bindTexture(gl.TEXTURE_2D, t); }; b(1, t1); b(4, t4); b(0, t0); gl.activeTexture(gl.TEXTURE0); _boundTex = null; return P.L;
 }
 function ulUnb() { const gl = GLX.gl; for (const u of [1, 4]) { gl.activeTexture(gl.TEXTURE0 + u); gl.bindTexture(gl.TEXTURE_2D, GLX.tex.white); } gl.activeTexture(gl.TEXTURE0); ULT.cn = null; } // tuvalin kendi dokuları birimlerde kalmasın (geri besleme)
-function ulTri() { const gl = GLX.gl; glBindMesh(gl, ULT.nb); gl.drawArrays(gl.TRIANGLES, 0, 3); }
+function ulNb() { if (ULT.nb) return ULT.nb; const gl = GLX.gl, g = GB(); gv(g, -1, -1, 0, 0, 0, 1, [1, 1, 1], 0, 0); gv(g, 3, -1, 0, 0, 0, 1, [1, 1, 1], 0, 0); gv(g, -1, 3, 0, 0, 0, 1, [1, 1, 1], 0, 0); ULT.nb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, ULT.nb); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(g.v), gl.STATIC_DRAW); return ULT.nb; } // tüm ekranı kaplayan üçgen
+function ulTri() { const gl = GLX.gl; glBindMesh(gl, ulNb()); gl.drawArrays(gl.TRIANGLES, 0, 3); }
 function ulCam(L) { const gl = GLX.gl, C = ULT.cam; gl.uniform3fv(L.uCam, C.p); gl.uniform3fv(L.uF, C.f); gl.uniform3fv(L.uX, C.x); gl.uniform3fv(L.uY, C.y); gl.uniform2fv(L.uNF, C.nf); gl.uniform2fv(L.uT2, C.t2); }
 /* gökyüzü: boş kalan piksellere (derinlik 1) */
 function ulSky() {
@@ -36065,7 +36087,7 @@ function ulEnd() {
   L = ulPass(p.aa, null, T.ldr.t); gl.uniform2f(L.uPx, 1 / T.w, 1 / T.h); ulTri();
   gl.enable(gl.DEPTH_TEST); gl.depthMask(true); GLX.cur = null; glUse(GLX.base); ULT.on = false;
 }
-Object.assign(EN_EXACT, { 'Ultra: yeni dokular, kabartma, yansıma, hacimli bulut, ışık huzmesi — güçlü ekran kartı ister': 'Ultra: new textures, depth, reflections, volumetric clouds, light shafts — needs a strong graphics card', 'ULTRA GRAFİK BU CİHAZDA ÇALIŞMADI — YÜKSEK KALİTEYE DÖNÜLDÜ': 'ULTRA GRAPHICS DID NOT WORK ON THIS DEVICE — BACK TO HIGH QUALITY' });
+Object.assign(EN_EXACT, { 'YENİ DOKULAR': 'NEW TEXTURES', 'Duvar, kasa, siper ve zemin için yeni dokular. ULTRA’da kendiliğinden açılır; öteki kalitelerde de açabilir, ULTRA’da kapatabilirsin.': 'New textures for walls, crates, cover and floors. ULTRA turns them on by itself; you can also turn them on at the other qualities or off in ULTRA.', 'Ultra: yeni dokular, kabartma, yansıma, hacimli bulut, ışık huzmesi — güçlü ekran kartı ister': 'Ultra: new textures, depth, reflections, volumetric clouds, light shafts — needs a strong graphics card', 'ULTRA GRAFİK BU CİHAZDA ÇALIŞMADI — YÜKSEK KALİTEYE DÖNÜLDÜ': 'ULTRA GRAPHICS DID NOT WORK ON THIS DEVICE — BACK TO HIGH QUALITY' });
 try { _EN_RE = null; _EN_CACHE.clear(); } catch (e) { }
 
 /* =====================================================================
@@ -36311,7 +36333,7 @@ function uiInit() {
     tog('stSound', AU.enabled);
     tog('stMus', MUS.vol > 0.001); $('musR').value = MUS.vol; $('musRV').textContent = pct(MUS.vol);
     tog('stVc', VC.hear); $('vcR').value = VC.vol; $('vcRV').textContent = pct(VC.vol);
-    seg('stGfx', ultraPref() ? 'ultra' : SETTINGS.gfx); tog('stSun', sunPref()); langUi(); // güneş ışığı (07zt)
+    seg('stGfx', ultraPref() ? 'ultra' : SETTINGS.gfx); tog('stSun', sunPref()); tog('stTex', texPref()); langUi(); // güneş ışığı (07zt)
     $('sensR2').value = SETTINGS.sens; $('sensV2').textContent = SETTINGS.sens.toFixed(2);
     $('btnMute').textContent = AU.enabled ? 'SESİ KAPAT' : 'SESİ AÇ';
     padUiRefresh(); // oyun kolu (08f)
@@ -36325,6 +36347,7 @@ function uiInit() {
   $('vcR').oninput = () => { VC.setVol(+$('vcR').value); LS('spk_vcv', VC.vol); uiSettingsRefresh(); };
   for (const b of $('stGfx').querySelectorAll('button')) b.onclick = () => { const u = b.dataset.v === 'ultra'; SETTINGS.gfx = u ? 'high' : b.dataset.v; LS('spk_gfx', SETTINGS.gfx); ultraSet(u); resize(); uiSettingsRefresh(); };
   $('stSun').onclick = () => { sunSet(!sunPref()); uiSettingsRefresh(); };
+  $('stTex').onclick = () => { texSet(!texPref()); uiSettingsRefresh(); }; // yeni dokular (07zv)
   langInit(); // DİL düğmeleri: ayarlar, hesap ekranı, kayıt sonrası soru (08y)
   $('sensR2').oninput = () => { SETTINGS.sens = +$('sensR2').value; $('sensR').value = SETTINGS.sens; $('sensV').textContent = SETTINGS.sens.toFixed(2); LS('spk_sens', SETTINGS.sens); uiSettingsRefresh(); };
   $('btnSettings').onclick = () => openSettings();

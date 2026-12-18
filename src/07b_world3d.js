@@ -1242,11 +1242,12 @@ function render3D(dt, me, v) {
   } else if (S && !cc) todSunGlare(TV, v, ex, ey, ez, yaw, pitch, dt); // GÜNDÜZ: güneşe bakınca hafif parlama (HUD)
   sunFrame(TV, ex, ez, dt, S && !cc ? v : null); // GÜNEŞ IŞIĞI: ışık yönü güneşten (07zt)
   ulFrame(TV, ex, ey, ez, yaw, pitch, fovY, asp, t, S && !cc ? v : null, dt); // ULTRA GRAFİK (07zv)
-  QR('floor', 0, 0, 0, I3, 1, 1, 1, COL.floor, { tex: GLX.tex.floor, det: SETTINGS.gfx === 'low' ? null : GLX.tex.det, detS: THEME.pack && THEME.pack.detS || 1 / 160 });
-  QR('walls', 0, 0, 0, I3, 1, 1, 1, COL.wall, { tex: GLX.tex.wall });
+  const XT = txSet(); // YENİ DOKULAR (07zv): ULTRA dışında da açılabilir; kapalıysa boş
+  QR('floor', 0, 0, 0, I3, 1, 1, 1, COL.floor, XT.floor ? { tex: GLX.tex.floor, det: XT.floor.a, detS: XT.floor.s } : { tex: GLX.tex.floor, det: SETTINGS.gfx === 'low' ? null : GLX.tex.det, detS: THEME.pack && THEME.pack.detS || 1 / 160 });
+  QR('walls', 0, 0, 0, I3, 1, 1, 1, COL.wall, txOpt(XT.wall, GLX.tex.wall));
   if (THEME.trim) { const tr = THEME.trim; QR('trim', 0, 0, 0, I3, 1, 1, 1, [tr[0], tr[1], tr[2], 1], { lit: 0, em: [tr[0] * 0.25, tr[1] * 0.25, tr[2] * 0.25] }); }
-  QR('crates', 0, 0, 0, I3, 1, 1, 1, COL.wall, { tex: GLX.tex.crate });
-  QR('lows', 0, 0, 0, I3, 1, 1, 1, COL.wall, { tex: GLX.tex.low });
+  QR('crates', 0, 0, 0, I3, 1, 1, 1, COL.wall, txOpt(XT.crate, GLX.tex.crate));
+  QR('lows', 0, 0, 0, I3, 1, 1, 1, COL.wall, txOpt(XT.low, GLX.tex.low));
   const lowQ = SETTINGS.gfx === 'low';
   if (!lowQ) QR('decor', 0, 0, 0, I3, 1, 1, 1, COL.wall);
   QR('props', 0, 0, 0, I3, 1, 1, 1, COL.white, { tex: GLX.tex.props });

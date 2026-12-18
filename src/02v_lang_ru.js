@@ -351,6 +351,8 @@ L10N.ru = {
 "Gündüz maçlarında duvarlar, ağaçlar ve oyuncular gerçek gölge düşürür. Oyun yavaşlarsa kapat.": "В дневных матчах стены, деревья и игроки отбрасывают настоящие тени. Выключи, если игра тормозит.",
   "Ultra: yeni dokular, kabartma, yansıma, hacimli bulut, ışık huzmesi — güçlü ekran kartı ister": "Ультра: новые текстуры, рельеф, отражения, объёмные облака, лучи света — нужна мощная видеокарта",
   "ULTRA GRAFİK BU CİHAZDA ÇALIŞMADI — YÜKSEK KALİTEYE DÖNÜLDÜ": "УЛЬТРА НЕ ЗАРАБОТАЛА НА ЭТОМ УСТРОЙСТВЕ — ВОЗВРАЩЕНО ВЫСОКОЕ КАЧЕСТВО",
+"YENİ DOKULAR": "НОВЫЕ ТЕКСТУРЫ",
+"Duvar, kasa, siper ve zemin için yeni dokular. ULTRA’da kendiliğinden açılır; öteki kalitelerde de açabilir, ULTRA’da kapatabilirsin.": "Новые текстуры стен, ящиков, укрытий и пола. В УЛЬТРА включаются сами; их можно включить и при другом качестве или выключить в УЛЬТРА.",
 "Her maçta 12 haritadan biri rastgele seçilir.": "В каждом матче случайно выбирается одна из 12 карт.",
 "Karbon Fiber": "Карбон",
 "Bakır Pas": "Медная ржавчина",

@@ -351,6 +351,8 @@ L10N.fr = {
 "Gündüz maçlarında duvarlar, ağaçlar ve oyuncular gerçek gölge düşürür. Oyun yavaşlarsa kapat.": "Dans les matchs de jour, les murs, les arbres et les joueurs projettent de vraies ombres. Désactive-la si le jeu ralentit.",
   "Ultra: yeni dokular, kabartma, yansıma, hacimli bulut, ışık huzmesi — güçlü ekran kartı ister": "Ultra : nouvelles textures, relief, reflets, nuages volumétriques, rayons de lumière — demande une carte graphique puissante",
   "ULTRA GRAFİK BU CİHAZDA ÇALIŞMADI — YÜKSEK KALİTEYE DÖNÜLDÜ": "LE MODE ULTRA N’A PAS FONCTIONNÉ SUR CET APPAREIL — RETOUR À LA QUALITÉ ÉLEVÉE",
+"YENİ DOKULAR": "NOUVELLES TEXTURES",
+"Duvar, kasa, siper ve zemin için yeni dokular. ULTRA’da kendiliğinden açılır; öteki kalitelerde de açabilir, ULTRA’da kapatabilirsin.": "Nouvelles textures pour les murs, les caisses, les abris et les sols. ULTRA les active automatiquement ; tu peux aussi les activer dans les autres qualités ou les couper en ULTRA.",
 "Her maçta 12 haritadan biri rastgele seçilir.": "À chaque match, une des 12 cartes est tirée au hasard.",
 "Karbon Fiber": "Fibre de carbone",
 "Bakır Pas": "Rouille de cuivre",

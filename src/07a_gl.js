@@ -39,11 +39,11 @@ precision highp float;
 precision mediump float;
 #endif
 varying vec3 vN; varying vec3 vC; varying vec2 vT; varying vec3 vP;
-uniform vec3 uCam; uniform vec4 uCol; uniform vec3 uEm; uniform float uLit; uniform float uCut; uniform float uTE; uniform vec2 uTO; uniform sampler2D uTex; uniform sampler2D uDet; uniform float uDetS; uniform vec2 uDetO; uniform vec3 uFogC; uniform vec2 uFog; uniform vec3 uL; uniform vec3 uAD; uniform vec3 uLC; uniform vec4 uHL; uniform vec4 uHD;
+uniform vec3 uCam; uniform vec4 uCol; uniform vec3 uEm; uniform float uLit; uniform float uCut; uniform float uTE; uniform float uTS; uniform vec2 uTO; uniform sampler2D uTex; uniform sampler2D uDet; uniform float uDetS; uniform vec2 uDetO; uniform vec3 uFogC; uniform vec2 uFog; uniform vec3 uL; uniform vec3 uAD; uniform vec3 uLC; uniform vec4 uHL; uniform vec4 uHD;
 #ifdef SUN
 ${SUN_GLSL}#endif
 void main(){
-  vec4 tx = texture2D(uTex, vT + uTO); // uTO: akan desen
+  vec4 tx = texture2D(uTex, vT * abs(uTS) + uTO); float tG = uTS < 0.0 ? tx.a : 1.0; // uTO: akan desen · uTS: doku ölçeği (yeni dokular 07zu; eksi: alfa = ışıyan yer)
   if (tx.a < uCut) discard; // saydam resimli NPC'ler (kesme)
   if (uDetS > 0.0) tx.rgb *= texture2D(uDet, vP.xz * uDetS + uDetO).rgb * 2.0;
   float vD = distance(vP, uCam); // mesafe parça başına (dev zemin üçgenlerinde doğru sis)
@@ -53,10 +53,10 @@ void main(){
   vec3 sN = normalize(vN); float sS = (d > 0.0 && uLit > 0.5) ? sunSh(vP, sN) * smoothstep(0.0, 0.12, d) : 0.0;
   vec3 sA = uAD.x * mix(vec3(1.0, 0.96, 0.91), vec3(0.92, 0.985, 1.1), sN.y * 0.5 + 0.5); // gölgede gök mavisi, alttan yerin sıcak yansıması
   vec3 sV = normalize(uCam - vP);
-  vec3 c = mix(base, base * min(sA + uAD.y * d * sS * uSC, vec3(1.26)) * uLC, uLit) + uEm + base * uTE;
+  vec3 c = mix(base, base * min(sA + uAD.y * d * sS * uSC, vec3(1.26)) * uLC, uLit) + uEm + base * (uTE * tG);
   c += uSC * (pow(max(dot(sN, normalize(uL + sV)), 0.0), 42.0) * 0.09 * sS * uLit); // hafif parıltı
 #else
-  vec3 c = mix(base, base * (uAD.x + uAD.y * d) * uLC, uLit) + uEm + base * uTE; // uTE: desenin parlak yerleri ışık verir
+  vec3 c = mix(base, base * (uAD.x + uAD.y * d) * uLC, uLit) + uEm + base * (uTE * tG); // uTE: desenin parlak yerleri ışık verir
 #endif
   if (uHL.w > 0.0) { // GECE: kafa lambası (07o) — yalnızca önündeki koni, mesafeyle söner
     vec3 lv = vP - uHL.xyz; float dl = max(length(lv), 0.001); vec3 ld = lv / dl;
@@ -120,8 +120,8 @@ function glInit(canvas) {
   gl.linkProgram(pr);
   if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(pr));
   gl.useProgram(pr);
-  for (const u of ['uVP', 'uM', 'uR', 'uCam', 'uCol', 'uEm', 'uLit', 'uCut', 'uTE', 'uTO', 'uTex', 'uDet', 'uDetS', 'uDetO', 'uFogC', 'uFog', 'uL', 'uAD', 'uLC', 'uHL', 'uHD', 'uSh', 'uSd', 'uS0', 'uS1', 'uS2', 'uSN', 'uSC', 'uNt', 'uNM', 'uMt', 'uTm', 'uK0', 'uK1', 'uKg', 'uKs', 'uPL', 'uPC']) L[u] = gl.getUniformLocation(pr, u);
-  gl.uniform4fv(L.uHL, [0, 0, 0, 0]); gl.uniform4fv(L.uHD, [1, 0, 0, 0.88]); gl.uniform1i(L.uTex, 0); gl.uniform1i(L.uDet, 1); gl.uniform1f(L.uDetS, 0); gl.uniform1f(L.uCut, 0); gl.uniform1f(L.uTE, 0); gl.uniform2fv(L.uTO, [0, 0]); return { pr, L }; };
+  for (const u of ['uVP', 'uM', 'uR', 'uCam', 'uCol', 'uEm', 'uLit', 'uCut', 'uTE', 'uTS', 'uTO', 'uTex', 'uDet', 'uDetS', 'uDetO', 'uFogC', 'uFog', 'uL', 'uAD', 'uLC', 'uHL', 'uHD', 'uSh', 'uSd', 'uS0', 'uS1', 'uS2', 'uSN', 'uSC', 'uNt', 'uNM', 'uMt', 'uTm', 'uK0', 'uK1', 'uKg', 'uKs', 'uPL', 'uPC']) L[u] = gl.getUniformLocation(pr, u);
+  gl.uniform4fv(L.uHL, [0, 0, 0, 0]); gl.uniform4fv(L.uHD, [1, 0, 0, 0.88]); gl.uniform1i(L.uTex, 0); gl.uniform1i(L.uDet, 1); gl.uniform1f(L.uDetS, 0); gl.uniform1f(L.uCut, 0); gl.uniform1f(L.uTE, 0); gl.uniform1f(L.uTS, 1); gl.uniform2fv(L.uTO, [0, 0]); return { pr, L }; };
   GLX.shc = sh; GLX.mkProg = prog; GLX.base = prog(''); GLX.cur = null; glUse(GLX.base); // güneşli program (07zt) ilk gerektiğinde derlenir
   for (let i = 0; i < 4; i++) gl.enableVertexAttribArray(i);
   gl.enable(gl.DEPTH_TEST); gl.disable(gl.CULL_FACE);
@@ -555,7 +555,7 @@ function QR(mesh, x, y, z, R, sx, sy, sz, col, o) {
   it.mesh = mesh; it.col = col; it.em = (o && o.em) || ZERO3; it.lit = (o && o.lit === 0) ? 0 : 1; it.tex = (o && o.tex) || null;
   it.add = !!(o && o.add); it.xray = !!(o && o.xray); it.vm = !!(o && o.vm); it.sky = !!(o && o.sky);
   it.det = (o && o.det) || null; it.detS = (o && o.detS) || 0; it.detO = (o && o.detO) || null; it.cut = (o && o.cut) || 0;
-  it.te = (o && o.te) || 0; it.to = (o && o.to) || null;
+  it.te = (o && o.te) || 0; it.ts = (o && o.ts) || 1; it.to = (o && o.to) || null;
   const tr = col[3] < 0.999 || it.add || it.xray;
   if (tr) { it.dist = (x - GLX.cam[0]) ** 2 + (y - GLX.cam[1]) ** 2 + (z - GLX.cam[2]) ** 2; GLX.tq.push(it); } else GLX.oq.push(it);
   return it;
@@ -569,9 +569,9 @@ function Qline(x1, y1, z1, x2, y2, z2, w, col, o) {
   QR('box', (x1 + x2) / 2, (y1 + y2) / 2, (z1 + z2) / 2, rotMat(Math.atan2(dz, dx), Math.atan2(dy, hl), 0, _R), l, w, w, col, o);
 }
 let _boundTex = null;
-let _detOn = true, _cut = 0, _te = 0, _toOn = false;
+let _detOn = true, _cut = 0, _te = 0, _ts = 1, _toOn = false;
 /* programı değiştir (temel / güneşli): her programın kendi uniform değerleri vardır, önbellek sıfırlanır */
-function glUse(P) { if (GLX.cur === P) return; GLX.cur = P; GLX.L = P.L; GLX.gl.useProgram(P.pr); _boundTex = null; _detOn = true; _toOn = true; _cut = -1; _te = -1; }
+function glUse(P) { if (GLX.cur === P) return; GLX.cur = P; GLX.L = P.L; GLX.gl.useProgram(P.pr); _boundTex = null; _detOn = true; _toOn = true; _cut = -1; _te = -1; _ts = 0; }
 function glBindMesh(gl, b) {
   gl.bindBuffer(gl.ARRAY_BUFFER, b);
   gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 44, 0); gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 44, 12);
@@ -593,6 +593,7 @@ function glDrawItem(it) {
   if (tx !== _boundTex) { gl.bindTexture(gl.TEXTURE_2D, tx); _boundTex = tx; }
   if ((it.cut || 0) !== _cut) { _cut = it.cut || 0; gl.uniform1f(L.uCut, _cut); }
   if (it.te !== _te) { _te = it.te; gl.uniform1f(L.uTE, _te); }
+  if (it.ts !== _ts) { _ts = it.ts; gl.uniform1f(L.uTS, _ts); }
   if (it.to || _toOn) { gl.uniform2fv(L.uTO, it.to || ZERO2); _toOn = !!it.to; }
   if (m.ch) { for (const c of m.ch) if (c.vis) { glBindMesh(gl, c.b); gl.drawArrays(gl.TRIANGLES, 0, c.n); GLX.stV += c.n; } }
   else { gl.drawArrays(gl.TRIANGLES, 0, m.n); GLX.stV += m.n; }

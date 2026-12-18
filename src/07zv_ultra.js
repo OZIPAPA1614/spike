@@ -6,14 +6,23 @@
    · Gökyüzü tam ekran shader'dır: hacimli bulut, güneş, yıldızlar, samanyolu, ay, gezegen.
    · Kare HDR tuvale çizilir (ulBegin) → glFlush ortasında (ulMid) köşe gölgesi (SSAO), ıslak / cilalı zemin ve suda ekran içi yansıma (SSR), güneş huzmesi →
      sonda (ulEnd) ışık taşması (bloom), ton eşleme, renk, kenar yumuşatma (FXAA) + keskinlik.
+   · YENİ DOKULAR düğmesi (spk_tex, texPref): malzemelerin renk dokusu YÜKSEK / ORTA / DÜŞÜK'te eski shader'la da kullanılabilir (txSet → 07b render3D), ULTRA'da kapatılabilir.
    · Destek yoksa ya da hata olursa ULT.bad → kendiliğinden YÜKSEK'e döner. Yalnızca görüntü: çarpışma, görüş, isabet değişmez; HUD ayrı tuvaldir.
    ===================================================================== */
 const ULT = { on: false, bad: false, why: '', Ps: null, Pn: null, sky: null, pp: null, q: [], mt: null, th: null, N: 0, t: null, hf: 0, ext: false, lod: false, gen: 0, nb: null, det: null, w: 0, h: 0, op: 0, water: 0, in: 0, pl: new Float32Array(16), pc: new Float32Array(12), cam: null };
 function ultraPref() { try { return localStorage.getItem('spk_ultra') === '1' && SETTINGS.gfx === 'high'; } catch (e) { return false; } }
-function ultraSet(on) { try { localStorage.setItem('spk_ultra', on ? '1' : '0'); } catch (e) { } if (on) { ULT.bad = false; ULT.why = ''; } else ulFree(); }
+function ultraSet(on) { try { localStorage.setItem('spk_ultra', on ? '1' : '0'); } catch (e) { } if (on) { if (ULT.bad || ULT.tbad) ulMatFree(); ULT.bad = ULT.tbad = false; ULT.why = ''; } else if (GLX.ok) ulFree(); }
+/* YENİ DOKULAR (spk_tex): seçilmemişse ULTRA'da açık, ötekilerde kapalı; '1' her kalitede açık, '0' ULTRA'da da kapalı (eski dokular, yeni ışık) */
+function texPref() { let v = null; try { v = localStorage.getItem('spk_tex'); } catch (e) { } return v === '1' || v !== '0' && ultraPref(); }
+function texSet(on) { try { localStorage.setItem('spk_tex', on ? '1' : '0'); } catch (e) { } if (!on || ULT.tbad) ulMatFree(); ULT.tbad = false; }
+/* bu karede kullanılacak malzemeler (ULTRA dışında; ULTRA kendi seçer: ulItem) */
+const TX_NO = {};
+function txSet() { if (ULT.on) return TX_NO; if (!texPref() || ULT.tbad || PKMAP || DWM || FN.on && !S || !GLX.ok) return TX_NO; try { ulMats(); } catch (e) { ULT.tbad = true; console.warn('yeni dokular kapatıldı:', e); GLX.gl.bindFramebuffer(GLX.gl.FRAMEBUFFER, null); GLX.gl.enable(GLX.gl.DEPTH_TEST); GLX.gl.depthMask(true); GLX.gl.viewport(0, 0, GLX.cv.width, GLX.cv.height); } glUse(GLX.base); return ULT.mt && !ULT.tbad ? (ULT.mt.floor && ULT.mt.floor.w > 1 ? { wall: ULT.mt.wall, crate: ULT.mt.crate, low: ULT.mt.low } : ULT.mt) : TX_NO; }
+const txOpt = (m, t) => m ? { tex: m.a, ts: m.g ? -m.s : m.s, te: m.g ? 0.75 : 0 } : { tex: t };
+function ulMatFree() { const gl = GLX.gl, dm = m => { if (m && m.n) { gl.deleteTexture(m.a); gl.deleteTexture(m.n); } }; if (!gl) return; if (ULT.mt) for (const k in ULT.mt) dm(ULT.mt[k]); dm(ULT.det); ULT.det = null; ULT.mt = null; ULT.th = null; ULT.N = 0; ULT.q = []; _boundTex = null; }
 /* kapatılınca ekran kartı belleği boşalır */
 function ulFree() {
-  const gl = GLX.gl, T = ULT.t, dm = m => { if (m && m.n) { gl.deleteTexture(m.a); gl.deleteTexture(m.n); } }; if (!gl || ULT.on) return; if (T) { for (const k of T.all) { gl.deleteTexture(k.t); gl.deleteFramebuffer(k.f); } gl.deleteTexture(T.d); ULT.t = null; } if (ULT.mt) for (const k in ULT.mt) dm(ULT.mt[k]); dm(ULT.det); ULT.det = null; ULT.mt = null; ULT.th = null; ULT.q = []; _boundTex = null;
+  const gl = GLX.gl, T = ULT.t; if (!gl || ULT.on) return; if (T) { for (const k of T.all) { gl.deleteTexture(k.t); gl.deleteFramebuffer(k.f); } gl.deleteTexture(T.d); ULT.t = null; } ulMatFree();
 }
 function ultraOn() { return !ULT.bad && GLX.ok && ultraPref() && !PKMAP && !DWM && !(FN.on && !S); }
 
@@ -87,6 +96,7 @@ void main(){
     else if (md < -0.5) { vec3 an = abs(gN); vec2 q = an.y > 0.6 ? vP.xz : an.x > an.z ? vP.zy : vP.xy; vec3 T = an.x > an.z && an.y <= 0.6 ? vec3(0.0, 0.0, 1.0) : vec3(1.0, 0.0, 0.0), B = an.y > 0.6 ? vec3(0.0, 0.0, 1.0) : vec3(0.0, 1.0, 0.0); vec4 nt = texture2D(uNt, q / 130.0); vec2 n = (nt.rg * 2.0 - 1.0) * uNM.z; N = normalize(gN + T * n.x + B * n.y); base *= 0.8 + 0.4 * nt.a; base *= 0.9 + 0.2 * vn(q / 170.0);
       if (uMt.w > 0.5 && max(an.x, max(an.y, an.z)) < 0.992 && (vC.g > vC.r * 1.08 && vC.g > vC.b * 1.12 || uMt.w > 1.5 && vC.r > 0.75 && vC.b > 0.5 && vC.r > vC.g * 1.12)) { float a = vn3(vP * 0.16), b = vn3(vP * 0.42 + 9.0), l = a * 0.55 + b * 0.45, k = 1.0 - smoothstep(1500.0, 4200.0, vD); if (abs(dot(V, gN)) < 0.62 * l * k) discard; float s = smoothstep(0.25, 0.7, l); base *= mix(1.0, 0.45 + 0.95 * s, 0.35 + 0.65 * k); vec3 e = vec3(vn3(vP * 0.42 + vec3(9.6, 9.0, 9.0)), vn3(vP * 0.42 + vec3(9.0, 9.6, 9.0)), vn3(vP * 0.42 + vec3(9.0, 9.0, 9.6))) - b; N = normalize(gN - e * 2.2 * k); ro = 0.8; } } // ağaç: yaprak kümeleri, tırtıklı kenar
     if (uMt.z > 0.0) { vec2 dx = dFdx(vT), dy = dFdy(vT); float h0 = lum(tx.rgb), hx = lum(texture2D(uTex, vT + uTO + dx).rgb) - h0, hy = lum(texture2D(uTex, vT + uTO + dy).rgb) - h0; vec3 r1 = cross(py, N), r2 = cross(N, px); float de = dot(px, r1); vec3 g = sign(de) * (hx * r1 + hy * r2) * uMt.z; N = normalize(abs(de) * N - g); }
+    if (md > -0.5 && uMt.w > 0.5 && uMt.w < 1.5) { vec2 q = vP.xz * uNM.y; vec3 m = texture2D(uDet, q).rgb; float h0 = lum(m), hx = lum(texture2D(uDet, q + dFdx(q)).rgb) - h0, hy = lum(texture2D(uDet, q + dFdy(q)).rgb) - h0; base *= m * 2.0; vec3 r1 = cross(py, gN), r2 = cross(gN, px); float de = dot(px, r1); N = normalize(abs(de) * gN - sign(de) * (hx * r1 + hy * r2) * 1.6); } // eski zemin fotoğrafı
     if (md > -0.5 && uMt.w > 3.5) { float t = uTm.x; vec3 q = vP * 0.026 + vec3(0.0, -t * 0.12, t * 0.05); q += (vec3(vn3(q * 1.7), vn3(q * 1.7 + 11.0), vn3(q * 1.7 + 23.0)) - 0.5) * 1.3; float n = vn3(q) * 0.46 + vn3(q * 2.3 + 4.0) * 0.28 + vn3(q * 4.9) * 0.16 + vn3(q * 10.3) * 0.1; base *= (0.5 + 1.1 * smoothstep(0.22, 0.8, n)) * (0.85 + 0.35 * gN.y); if (al < 0.5) al *= smoothstep(0.38, 0.62, n) * 1.8 * smoothstep(0.0, 0.5, abs(dot(V, gN))); } // duman: kıvrımlı, üstü aydınlık
     else if (md > -0.5 && uMt.w > 2.8) { float t = uTm.x, n = vn3(vP * vec3(0.075, 0.05, 0.075) + vec3(0.0, -t * 3.4, t * 0.6)) * 0.65 + vn3(vP * 0.17 + vec3(4.0, -t * 5.5, 0.0)) * 0.35, y = clamp(vT.y, 0.0, 1.0), k = smoothstep(0.02, 0.34, n + 0.16 - y * 0.72) * pow(abs(dot(V, gN)), 1.4); al *= k * 1.5; base = mix(base, vec3(1.0, 0.82, 0.42) * max(base.r, base.g), k * (1.0 - y) * 0.6) * 1.7; } // alev dili
     else if (md > -0.5 && uMt.w > 2.4) base *= 1.45; // ateş, ışın, namlu: parlaklık taşar
@@ -207,7 +217,6 @@ function ulInit() {
   const gl = GLX.gl; if (!gl.getExtension('OES_standard_derivatives')) throw new Error('türev uzantısı yok'); if (!gl.getExtension('WEBGL_depth_texture')) throw new Error('derinlik dokusu yok');
   const hf = gl.getExtension('OES_texture_half_float'); gl.getExtension('OES_texture_half_float_linear'); gl.getExtension('EXT_color_buffer_half_float'); ULT.hf = hf ? hf.HALF_FLOAT_OES : 0; ULT.lod = !!gl.getExtension('EXT_shader_texture_lod');
   ULT.def = '#extension GL_OES_standard_derivatives : enable\n' + (ULT.lod ? '#extension GL_EXT_shader_texture_lod : enable\n#define LOD\n' : '');
-  const g = GB(); gv(g, -1, -1, 0, 0, 0, 1, [1, 1, 1], 0, 0); gv(g, 3, -1, 0, 0, 0, 1, [1, 1, 1], 0, 0); gv(g, -1, 3, 0, 0, 0, 1, [1, 1, 1], 0, 0); ULT.nb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, ULT.nb); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(g.v), gl.STATIC_DRAW);
   const C = ['uZ', 'uCam', 'uF', 'uX', 'uY', 'uNF', 'uD', 'uA', 'uB', 'uC', 'uPx', 'uT2', 'uK0', 'uK1', 'uW', 'uSp', 'uTh', 'uK', 'uG', 'uSc'];
   ULT.sky = ulProg(UL_SKY, ['uZ', 'uF', 'uX', 'uY', 'uK0', 'uK1', 'uSd', 'uSc', 'uSk', 'uCc', 'uCs', 'uMo', 'uPn', 'uPa', 'uPb', 'uPr', 'uHz']);
   ULT.pp = { ao: ulProg(UL_AO, C), aob: ulProg(UL_AOB, C), ssr: ulProg(UL_SSR, C), add: ulProg(UL_ADD, C), ray: ulProg(UL_RAY, C), dn: ulProg(UL_DN, C), up: ulProg(UL_UP, C), fin: ulProg(UL_FIN, C), aa: ulProg(UL_AA, C) };
@@ -231,14 +240,14 @@ function ulTargets(w, h) {
 /* ---------- doku üretimi ---------- */
 function ulBake(q) { // q: { k: malzeme, A, B, C, str: kabartma (doku birimi başına) } → { a: renk, n: kabartma }
   const gl = GLX.gl, n = ULT.N, body = ULM[q.k], P = ulProg(ULM_LIB + 'uniform float uN;\n' + body + '\nvoid main(){ vec3 c; vec4 m = M(vU, c); if (uPass < 0.5) { gl_FragColor = vec4(clamp(c * mix(1.0, m.z, 0.6), 0.0, 1.0), clamp(m.w, 0.0, 1.0)); } else { float e = 1.0 / uN; vec3 t; vec2 g = vec2(M(vU + vec2(e, 0.0), t).x - m.x, M(vU + vec2(0.0, e), t).x - m.x) * uStr / e; vec3 k = normalize(vec3(-g, 1.0)); gl_FragColor = vec4(k.xy * 0.5 + 0.5, clamp(m.y, 0.04, 1.0), clamp(m.x, 0.0, 1.0)); } }', ['uA', 'uB', 'uC', 'uPass', 'uStr', 'uN', 'uZ']);
-  gl.useProgram(P.pr); GLX.cur = null; const hx = s => s ? hexRGB(s).slice(0, 3) : ZERO3; gl.uniform3fv(P.L.uA, hx(q.A)); gl.uniform3fv(P.L.uB, hx(q.B)); gl.uniform3fv(P.L.uC, hx(q.C)); gl.uniform1f(P.L.uStr, q.str); gl.uniform1f(P.L.uN, n); gl.uniform1f(P.L.uZ, 0); gl.disable(gl.DEPTH_TEST); gl.disable(gl.BLEND); gl.depthMask(false); gl.viewport(0, 0, n, n); glBindMesh(gl, ULT.nb);
+  gl.useProgram(P.pr); GLX.cur = null; const hx = s => s ? hexRGB(s).slice(0, 3) : ZERO3; gl.uniform3fv(P.L.uA, hx(q.A)); gl.uniform3fv(P.L.uB, hx(q.B)); gl.uniform3fv(P.L.uC, hx(q.C)); gl.uniform1f(P.L.uStr, q.str); gl.uniform1f(P.L.uN, n); gl.uniform1f(P.L.uZ, 0); gl.disable(gl.DEPTH_TEST); gl.disable(gl.BLEND); gl.depthMask(false); gl.viewport(0, 0, n, n); glBindMesh(gl, ulNb());
   const out = []; for (let i = 0; i < 2; i++) { const T = ulTex(n, n, false); gl.uniform1f(P.L.uPass, i); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.deleteFramebuffer(T.f); gl.bindTexture(gl.TEXTURE_2D, T.t); gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.REPEAT); if (GLX.aniso) gl.texParameterf(gl.TEXTURE_2D, GLX.aniso.TEXTURE_MAX_ANISOTROPY_EXT, Math.min(16, gl.getParameter(GLX.aniso.MAX_TEXTURE_MAX_ANISOTROPY_EXT))); out.push(T.t); }
   gl.deleteProgram(P.pr); gl.enable(gl.DEPTH_TEST); gl.depthMask(true); gl.viewport(0, 0, GLX.cv.width, GLX.cv.height); _boundTex = null; ULT.gen++; return { a: out[0], n: out[1] };
 }
 /* bu haritanın malzemeleri: sıraya koy, kare başına bir tane üret */
 function ulMats() {
+  const N = Math.min(window.__ultN || (SETTINGS.gfx === 'low' ? 512 : IS_TOUCH || !ultraPref() ? 1024 : 2048), GLX.gl.getParameter(GLX.gl.MAX_TEXTURE_SIZE)); if (ULT.N !== N) { ulMatFree(); ULT.N = N; }
   if (ULT.th !== THEME) { const gl = GLX.gl; if (ULT.mt) for (const k in ULT.mt) { const m = ULT.mt[k]; if (m && m.n) { gl.deleteTexture(m.a); gl.deleteTexture(m.n); } } ULT.mt = {}; ULT.q = []; ULT.th = THEME; const k = Object.keys(THEMES).find(k => THEMES[k] === THEME); ULT.leaf = { tapinak: 1, sakura: 2, ada: 1, buzul: 1, merkez: 1, col: 1 }[k] || 0; const set = ULT_SET[k]; if (set) for (const s of ['wall', 'floor', 'crate', 'low']) if (set[s]) ULT.q.push([s, set[s]]); if (!ULT.det) ULT.q.push(['det', null]); }
-  if (!ULT.N) ULT.N = Math.min(window.__ultN || (IS_TOUCH ? 1024 : 2048), GLX.gl.getParameter(GLX.gl.MAX_TEXTURE_SIZE));
   const j = ULT.q.shift(); if (!j) return; const [s, d] = j;
   if (s === 'det') { ULT.det = ulBake({ k: 'beton2', A: '#808080', str: 0.02 }); return; }
   if (s === 'floor') { const W = 1 / d[1], D = d[2] * 0.42, m = ulBake({ k: d[0], A: '#8c8c8c', B: '#666666', C: '#000000', str: D * 1.5 / W }); m.s = d[1]; m.d = D; m.w = d[3] || 0; ULT.mt.floor = m; return; }
@@ -249,7 +258,7 @@ function ulMats() {
 function ulFrame(V, ex, ey, ez, yaw, pitch, fovY, asp, t, v, dt) {
   ULT.on = false; if (!ultraOn()) return; const ins = !!v && v.x !== undefined && (stCover(v.x, v.y) || inCamRoom(v.x, v.y) || !!FLR && flCeilAt(v.x, v.y) < 1e8) ? 1 : 0; ULT.in += (ins - ULT.in) * Math.min(1, (dt || 0.016) * 2.5);
   try {
-    const gl = GLX.gl; if (!ULT.pp) ulInit(); ulMats(); gl.bindFramebuffer(gl.FRAMEBUFFER, null); const cp = Math.cos(pitch), T = Math.tan(fovY / 2), cy = Math.cos(yaw), sy = Math.sin(yaw), sp = Math.sin(pitch);
+    const gl = GLX.gl; if (!ULT.pp) ulInit(); if (texPref()) ulMats(); gl.bindFramebuffer(gl.FRAMEBUFFER, null); const cp = Math.cos(pitch), T = Math.tan(fovY / 2), cy = Math.cos(yaw), sy = Math.sin(yaw), sp = Math.sin(pitch);
     ULT.cam = { p: [ex, ey, ez], f: [cy * cp, sp, sy * cp], x: [-sy * T * asp, 0, cy * T * asp], y: [-cy * sp * T, cp * T, -sy * sp * T], t2: [T * asp, T], nf: [3, 7500 * MS] }; ULT.V = V; ULT.time = t; { const we = THEME.floor.waterEm; ULT.water = GLX.meshes.water && !(we && we[0] > we[1]) ? 1 : 0; } ULT.on = true;
     const k0 = hexRGB(V.sky[1]), k1 = hexRGB(V.sky[0]), F = THEME.floor, g = hexRGB((F.grass || F.floor)[0]), nt = TOD.night, m1 = Math.max(k1[0], k1[1], k1[2], 0.05), gm = Math.max(g[0], g[1], g[2], 0.05), mx = (a, b, k) => a.map((v, i) => v + (b[i] - v) * k);
     ULT.k0 = k0.slice(0, 3); ULT.k1 = k1.slice(0, 3); ULT.ks = mx([1.04, 1.04, 1.06], k1.slice(0, 3).map(v => v / m1 * 1.12), nt ? 0.12 : 0.32); ULT.kg = mx([0.74, 0.74, 0.74], g.slice(0, 3).map(v => v / gm * 0.86), (F.grass ? 0.32 : 0.5) * (1 - 0.9 * ULT.in)); ULT.ks = mx(ULT.ks, [0.98, 0.97, 0.95], ULT.in * 0.8);
@@ -281,7 +290,7 @@ function ulItem(it, L) {
   else if (it.lit && sunFix(it.M)) {
     const n = it.mesh, m = n === 'walls' ? A.wall : n === 'crates' ? A.crate : n === 'lows' ? A.low : n === 'floor' ? A.floor : null;
     if (m) { md = n === 'floor' ? 2 : 1; sc = m.s; dp = m.d; gw = m.g || 0; nt = m.n; if (md === 2) { fw = m.w; gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, m.a); gl.activeTexture(gl.TEXTURE0); } else tx = m.a; }
-    else if (ULT.det && n !== 'floor') { md = -1; dp = it.tex ? 0.35 : 0.8; nt = ULT.det.n; ro = 0.78; fw = it.tex || n !== 'decor' && n !== 'houses' ? 0 : ULT.leaf; bp = it.tex ? (UL_ST[n] === undefined ? 0.4 : UL_ST[n]) * 2 : 0; } else bp = 1.5;
+    else if (ULT.det && n !== 'floor') { md = -1; dp = it.tex ? 0.35 : 0.8; nt = ULT.det.n; ro = 0.78; fw = it.tex || n !== 'decor' && n !== 'houses' ? 0 : ULT.leaf; bp = it.tex ? (UL_ST[n] === undefined ? 0.4 : UL_ST[n]) * 2 : 0; } else if (n === 'floor' && it.det) { fw = 1; sc = it.detS; gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, it.det); gl.activeTexture(gl.TEXTURE0); } else bp = !it.tex || n === 'floor' ? 0 : UL_ST[n] === undefined ? 1.2 : UL_ST[n];
   }
   else if (it.add) fw = it.mesh === 'cone' && it.col[3] > 0.2 && it.M[5] > 12 ? 3 : 2.5; else if (!it.lit && it.mesh === 'sphere' && it.col[3] < 0.999 && it.M[5] > 90) fw = 4;
   else if (it.lit) { ro = 0.62; bp = it.tex ? 0.5 : 0; if (ULT.det) { md = -2; sc = 0.35; dp = 0.5; nt = ULT.det.n; } }
@@ -297,7 +306,8 @@ function ulPass(P, F, t0, t1, t4) {
   const gl = GLX.gl; gl.bindFramebuffer(gl.FRAMEBUFFER, F ? F.f : null); gl.viewport(0, 0, F ? F.w : GLX.cv.width, F ? F.h : GLX.cv.height); gl.useProgram(P.pr); GLX.cur = null; const b = (u, t) => { if (!t) return; gl.activeTexture(gl.TEXTURE0 + u); gl.bindTexture(gl.TEXTURE_2D, t); }; b(1, t1); b(4, t4); b(0, t0); gl.activeTexture(gl.TEXTURE0); _boundTex = null; return P.L;
 }
 function ulUnb() { const gl = GLX.gl; for (const u of [1, 4]) { gl.activeTexture(gl.TEXTURE0 + u); gl.bindTexture(gl.TEXTURE_2D, GLX.tex.white); } gl.activeTexture(gl.TEXTURE0); ULT.cn = null; } // tuvalin kendi dokuları birimlerde kalmasın (geri besleme)
-function ulTri() { const gl = GLX.gl; glBindMesh(gl, ULT.nb); gl.drawArrays(gl.TRIANGLES, 0, 3); }
+function ulNb() { if (ULT.nb) return ULT.nb; const gl = GLX.gl, g = GB(); gv(g, -1, -1, 0, 0, 0, 1, [1, 1, 1], 0, 0); gv(g, 3, -1, 0, 0, 0, 1, [1, 1, 1], 0, 0); gv(g, -1, 3, 0, 0, 0, 1, [1, 1, 1], 0, 0); ULT.nb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, ULT.nb); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(g.v), gl.STATIC_DRAW); return ULT.nb; } // tüm ekranı kaplayan üçgen
+function ulTri() { const gl = GLX.gl; glBindMesh(gl, ulNb()); gl.drawArrays(gl.TRIANGLES, 0, 3); }
 function ulCam(L) { const gl = GLX.gl, C = ULT.cam; gl.uniform3fv(L.uCam, C.p); gl.uniform3fv(L.uF, C.f); gl.uniform3fv(L.uX, C.x); gl.uniform3fv(L.uY, C.y); gl.uniform2fv(L.uNF, C.nf); gl.uniform2fv(L.uT2, C.t2); }
 /* gökyüzü: boş kalan piksellere (derinlik 1) */
 function ulSky() {
@@ -331,5 +341,5 @@ function ulEnd() {
   L = ulPass(p.aa, null, T.ldr.t); gl.uniform2f(L.uPx, 1 / T.w, 1 / T.h); ulTri();
   gl.enable(gl.DEPTH_TEST); gl.depthMask(true); GLX.cur = null; glUse(GLX.base); ULT.on = false;
 }
-Object.assign(EN_EXACT, { 'Ultra: yeni dokular, kabartma, yansıma, hacimli bulut, ışık huzmesi — güçlü ekran kartı ister': 'Ultra: new textures, depth, reflections, volumetric clouds, light shafts — needs a strong graphics card', 'ULTRA GRAFİK BU CİHAZDA ÇALIŞMADI — YÜKSEK KALİTEYE DÖNÜLDÜ': 'ULTRA GRAPHICS DID NOT WORK ON THIS DEVICE — BACK TO HIGH QUALITY' });
+Object.assign(EN_EXACT, { 'YENİ DOKULAR': 'NEW TEXTURES', 'Duvar, kasa, siper ve zemin için yeni dokular. ULTRA’da kendiliğinden açılır; öteki kalitelerde de açabilir, ULTRA’da kapatabilirsin.': 'New textures for walls, crates, cover and floors. ULTRA turns them on by itself; you can also turn them on at the other qualities or off in ULTRA.', 'Ultra: yeni dokular, kabartma, yansıma, hacimli bulut, ışık huzmesi — güçlü ekran kartı ister': 'Ultra: new textures, depth, reflections, volumetric clouds, light shafts — needs a strong graphics card', 'ULTRA GRAFİK BU CİHAZDA ÇALIŞMADI — YÜKSEK KALİTEYE DÖNÜLDÜ': 'ULTRA GRAPHICS DID NOT WORK ON THIS DEVICE — BACK TO HIGH QUALITY' });
 try { _EN_RE = null; _EN_CACHE.clear(); } catch (e) { }
