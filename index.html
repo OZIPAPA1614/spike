@@ -884,6 +884,29 @@ button.mvc.lock{opacity:.5;filter:saturate(.3)}
 .agent.banned .bx{display:block;position:absolute;left:4%;right:4%;top:40%;font-style:normal;font-weight:900;font-size:11px;letter-spacing:.2em;color:#fff;background:rgba(255,70,85,.9);transform:rotate(-12deg);padding:2px 0}
 #scr-select.ban .agent.sel{border-color:var(--red);box-shadow:0 0 0 2px var(--red) inset}
 #scr-select.ban #selTimer,#scr-select.ban #selH{color:var(--red)}
+/* ---------- LIQUID GLASS: ana menü ve OYNA ekranının düğmeleri (mercek: 08zg) · --t = cam rengi (r,g,b), --ta = yoğunluğu ---------- */
+#scr-menu button,#scr-play .menu-col button{--t:255,255,255;--ta:.05;--mx:50%;--my:-40px;--lq:blur(0px);clip-path:none;border:0;border-radius:30px;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.55);letter-spacing:.14em;isolation:isolate;
+ background:radial-gradient(150px 90px at var(--mx) var(--my),rgba(255,255,255,.26),rgba(255,255,255,0) 70%),linear-gradient(180deg,rgba(255,255,255,.17),rgba(255,255,255,.03) 34%,rgba(255,255,255,.01) 66%,rgba(255,255,255,.1)),rgba(var(--t),var(--ta));
+ -webkit-backdrop-filter:blur(9px) saturate(1.7) brightness(1.12);backdrop-filter:blur(9px) saturate(1.7) brightness(1.12);
+ box-shadow:0 10px 26px rgba(0,0,0,.3),0 2px 5px rgba(0,0,0,.22),inset 0 1px 1px rgba(255,255,255,.55),inset 0 -1px 1px rgba(255,255,255,.22),inset 0 0 14px rgba(255,255,255,.1),inset 0 -10px 18px rgba(var(--t),.12);
+ transition:transform .38s cubic-bezier(.2,1.7,.4,1),box-shadow .25s,filter .25s,background-color .25s}
+body.lqr #scr-menu button,body.lqr #scr-play .menu-col button{backdrop-filter:blur(1px) var(--lq) saturate(1.7) brightness(1.2)}
+body.lql #scr-menu button,body.lql #scr-play .menu-col button{-webkit-backdrop-filter:none;backdrop-filter:none;background-color:rgba(40,52,64,.72)}
+/* kenar ışığı: sol üst ve sağ altta parlak, arada sönük ince çizgi */
+#scr-menu button::before,#scr-play .menu-col button::before{content:'';position:absolute;inset:0;border-radius:inherit;padding:1.3px;pointer-events:none;background:radial-gradient(130px 80px at var(--mx) var(--my),rgba(255,255,255,.95),rgba(255,255,255,0) 75%),linear-gradient(135deg,rgba(255,255,255,.9),rgba(255,255,255,.16) 30%,rgba(255,255,255,.08) 62%,rgba(255,255,255,.7));
+ -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+#scr-menu button:hover:not(:disabled),#scr-play .menu-col button:hover:not(:disabled){transform:scale(1.025);filter:brightness(1.12);box-shadow:0 14px 34px rgba(0,0,0,.36),0 0 26px rgba(var(--t),.22),inset 0 1px 1px rgba(255,255,255,.7),inset 0 -1px 1px rgba(255,255,255,.3),inset 0 0 18px rgba(255,255,255,.16),inset 0 -10px 18px rgba(var(--t),.18)}
+#scr-menu button:active:not(:disabled),#scr-play .menu-col button:active:not(:disabled){transform:scale(.965,.95);transition-duration:.09s}
+#scr-menu button.primary,#scr-play .menu-col button.primary{--t:255,44,66;--ta:.5}
+#scr-menu button.store{--t:70,225,255;--ta:.11;color:#c9faff} #scr-menu button.prof{--t:255,196,70;--ta:.11;color:#ffe3a0} #scr-menu button.prog{--t:62,160,255;--ta:.13;color:#cfe9ff} #scr-menu button.ends{--t:150,120,255;--ta:.13;color:#e2dbff} #scr-menu button.adm{--t:255,120,60;--ta:.13}
+#scr-play .menu-col button.pub{--t:30,227,207;--ta:.11;color:#b9fff6} #scr-menu button.ghost,#scr-play .menu-col button.ghost{color:#e9e6df}
+#scr-menu .mrow button.big{font-size:17px;letter-spacing:.07em} #scr-menu .rjban button,#scr-menu .tuban button{border-radius:18px}
+#scr-menu button.prog{gap:8px} #scr-play .pubrk input{width:auto;flex:none} /* onay kutusu satırı doldurmasın */
+#scr-menu button.prog:after{left:8%;bottom:5px;border-radius:3px;width:calc(var(--xpf,0%)*.84)}
+#scr-menu button.ytnote{border-radius:50%;letter-spacing:0;color:var(--gold);--t:255,196,70;--ta:.1}
+#gemBar{border-radius:999px;border-color:rgba(255,255,255,.22);padding:8px 18px;background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,.03) 45%,rgba(255,255,255,.1)),rgba(70,225,255,.1);-webkit-backdrop-filter:blur(8px) saturate(1.6);backdrop-filter:blur(8px) saturate(1.6);box-shadow:0 8px 22px rgba(0,0,0,.28),inset 0 1px 1px rgba(255,255,255,.5)} body.lql #gemBar{-webkit-backdrop-filter:none;backdrop-filter:none;background-color:rgba(30,42,54,.75)}
+@media (max-height:560px){#scr-menu button,#scr-play .menu-col button{border-radius:22px}#scr-menu button.ytnote{border-radius:50%}}
+@media (prefers-reduced-motion:reduce){#scr-menu button,#scr-play .menu-col button{transition:none}}
 </style>
 </head>
 <body>
@@ -36345,7 +36368,7 @@ function uiInit() {
   $('musR').oninput = () => { MUS.setVol(+$('musR').value); if (MUS.vol > 0.001) MUS._last = MUS.vol; LS('spk_mus', MUS.vol); uiSettingsRefresh(); };
   $('stVc').onclick = () => { VC.hear = !VC.hear; LS('spk_vch', VC.hear ? '1' : '0'); uiSettingsRefresh(); };
   $('vcR').oninput = () => { VC.setVol(+$('vcR').value); LS('spk_vcv', VC.vol); uiSettingsRefresh(); };
-  for (const b of $('stGfx').querySelectorAll('button')) b.onclick = () => { const u = b.dataset.v === 'ultra'; SETTINGS.gfx = u ? 'high' : b.dataset.v; LS('spk_gfx', SETTINGS.gfx); ultraSet(u); resize(); uiSettingsRefresh(); };
+  for (const b of $('stGfx').querySelectorAll('button')) b.onclick = () => { const u = b.dataset.v === 'ultra'; SETTINGS.gfx = u ? 'high' : b.dataset.v; LS('spk_gfx', SETTINGS.gfx); ultraSet(u); lqMode(); resize(); uiSettingsRefresh(); };
   $('stSun').onclick = () => { sunSet(!sunPref()); uiSettingsRefresh(); };
   $('stTex').onclick = () => { texSet(!texPref()); uiSettingsRefresh(); }; // yeni dokular (07zv)
   langInit(); // DİL düğmeleri: ayarlar, hesap ekranı, kayıt sonrası soru (08y)
@@ -36504,6 +36527,7 @@ function uiInit() {
   };
   // TAKIM ATEŞİ: tek tıkla aç/kapa (lobide host, maçta host veya tek oyunculu)
   $('lbFF').onclick = () => { if (NET.mode !== 'host' || !NET.lobby) return; NET.lobby.cfg.ff = NET.lobby.cfg.ff === false; broadcastLobby(); uiRenderLobby(); };
+  lqInit(); // ana menü: liquid glass düğmeler (08zg)
   evInit(); // AKŞAM MODU düğmeleri (07o)
   $('btnFF').onclick = () => { if (!S || G.mode === 'client') return; setFF(!ffOn()); uiFFBtn(); };
   $('btnLock').onclick = () => {
@@ -42445,6 +42469,50 @@ function epFaceBits() {
   const g = GB(), n = 20; for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) { const p = (a, b) => { const th = a / n * Math.PI, ph = (b / n - 0.5) * Math.PI; return [Math.sin(th) * Math.cos(ph), Math.cos(th), Math.sin(th) * Math.sin(ph)]; }; for (const [a, b] of [[i, j], [i + 1, j], [i + 1, j + 1], [i, j], [i + 1, j + 1], [i, j + 1]]) { const v = p(a, b); gv(g, ...v, ...v, [1, 1, 1], 0.5 + v[2] * 0.5, 0.5 - v[1] * 0.5); } } mkMesh('epEye', g); for (const k in EP_P) EP_P[k].et = epEyeTex(EP_P[k].eye);
   // boyun: çene altında gölge, gırtlak
   const b = GB(), rw = 14; for (let i = 0; i < rw; i++) for (let j = 0; j < 28; j++) { const p = (a, q) => { const t = a / rw, f = q / 28 * TAU, r = 1 + 0.16 * (1 - t) ** 2 + 0.1 * t * t + 0.07 * Math.exp(-(((t - 0.55) / 0.12) ** 2)) * Math.exp(-((Math.atan2(Math.sin(f), Math.cos(f)) / 0.28) ** 2)); return [[Math.cos(f) * r, t, Math.sin(f) * r * 0.96], [Math.cos(f), 0, Math.sin(f)], 1 - 0.55 * epS(0.35, 0.95, t)]; }; for (const [a, q] of [[i, j], [i + 1, j], [i + 1, j + 1], [i, j], [i + 1, j + 1], [i, j + 1]]) { const [v, m, k] = p(a, q); gv(b, ...v, ...m, [k, k * 0.96, k * 0.94], 0, 0); } } mkMesh('epNk', b);
+}
+
+/* =====================================================================
+   08zg · LIQUID GLASS: ana menünün (ve OYNA ekranının) bütün düğmeleri sıvı cam — biçim ve renkler template.html'de (#scr-menu / #scr-play)
+   · Kırılma: her düğmenin boyutuna göre bir mercek haritası çizilir (kenara yakın yerde arkadaki görüntü içeri doğru bükülür, kırmızı / mavi hafif ayrılır) ve
+     SVG süzgeci olarak backdrop-filter'a verilir. Bunu yalnızca Chromium çizer (body.lqr); öteki tarayıcılar ve telefon bulanık cam görür, DÜŞÜK kalitede
+     (body.lql) arka plan süzgeci hiç yoktur.
+   · Işık: kenar parıltısı fareyi izler (--mx / --my), basınca düğme esner.
+   ===================================================================== */
+const LQ = { n: 0, on: false, sv: null, el: [], raf: 0, x: 0, y: 0, ro: null };
+const lqOk = () => !IS_TOUCH && !!window.chrome && typeof ResizeObserver === 'function' && !!window.CSS && CSS.supports('backdrop-filter', 'url(#a) blur(1px)');
+/* w × h, köşe r: kenardan b piksel içeri doğru azalan bükülme; R = x, G = y kayması (0,5 = yok) */
+function lqMap(w, h, r) {
+  return canvasOf(w, h, c => {
+    const im = c.createImageData(w, h), d = im.data, b = Math.min(h * 0.48, 30), hx = w / 2, hy = h / 2;
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      const px = x + 0.5 - hx, py = y + 0.5 - hy, qx = Math.abs(px) - hx + r, qy = Math.abs(py) - hy + r, l = Math.hypot(Math.max(qx, 0), Math.max(qy, 0)), dist = -(l + Math.min(Math.max(qx, qy), 0) - r);
+      let nx = 0, ny = 0; if (qx > 0 && qy > 0 && l > 0.001) { nx = qx / l; ny = qy / l; } else if (qx > qy) nx = 1; else ny = 1; if (px < 0) nx = -nx; if (py < 0) ny = -ny;
+      const t = clamp(1 - dist / b, 0, 1), m = 1 - Math.sqrt(Math.max(0, 1 - t * t)), k = (y * w + x) * 4; // daire kesitli cam kenarı
+      d[k] = 127.5 - nx * m * 127.5; d[k + 1] = 127.5 - ny * m * 127.5; d[k + 2] = 128; d[k + 3] = 255;
+    }
+    c.putImageData(im, 0, 0);
+  }).toDataURL();
+}
+function lqFilter(id, w, h, r) {
+  const S = 'http://www.w3.org/2000/svg', mk = (n, a, p) => { const e = document.createElementNS(S, n); for (const k in a) e.setAttribute(k, a[k]); p.appendChild(e); return e; };
+  if (!LQ.sv) { LQ.sv = document.createElementNS(S, 'svg'); LQ.sv.setAttribute('width', 0); LQ.sv.setAttribute('height', 0); LQ.sv.style.cssText = 'position:absolute;pointer-events:none'; LQ.sv.setAttribute('aria-hidden', 'true'); document.body.appendChild(LQ.sv); }
+  const old = document.getElementById(id); if (old) old.remove(); const f = mk('filter', { id, x: 0, y: 0, width: w, height: h, filterUnits: 'userSpaceOnUse', primitiveUnits: 'userSpaceOnUse', 'color-interpolation-filters': 'sRGB' }, LQ.sv), s = Math.min(h * 1.15, 72);
+  mk('feImage', { href: lqMap(w, h, r), x: 0, y: 0, width: w, height: h, preserveAspectRatio: 'none', result: 'm' }, f);
+  const CH = [[1.1, '1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0', 'r'], [1, '0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0', 'g'], [0.9, '0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0', 'b']]; // renkler biraz farklı kırılır
+  for (const [k, v, n] of CH) { mk('feDisplacementMap', { in: 'SourceGraphic', in2: 'm', scale: (s * k).toFixed(1), xChannelSelector: 'R', yChannelSelector: 'G', result: 'd' + n }, f); mk('feColorMatrix', { in: 'd' + n, type: 'matrix', values: v, result: n }, f); }
+  mk('feBlend', { in: 'r', in2: 'g', mode: 'screen', result: 'rg' }, f); mk('feBlend', { in: 'rg', in2: 'b', mode: 'screen' }, f);
+}
+/* düğmenin boyutu değişti (dil, pencere, gizli → görünür): merceği yeniden çiz */
+function lqFit(b) {
+  const w = Math.round(b.offsetWidth), h = Math.round(b.offsetHeight); if (w < 8 || h < 8 || b._lq === w + 'x' + h) return; b._lq = w + 'x' + h;
+  const id = 'lq' + (b._lqi || (b._lqi = ++LQ.n)), r = Math.min(parseFloat(getComputedStyle(b).borderTopLeftRadius) || 0, h / 2, w / 2); lqFilter(id, w, h, r); b.style.setProperty('--lq', 'url(#' + id + ')');
+}
+function lqLight() { LQ.raf = 0; for (const b of LQ.el) { const r = b.getBoundingClientRect(); if (!r.width) continue; b.style.setProperty('--mx', (LQ.x - r.left).toFixed(0) + 'px'); b.style.setProperty('--my', (LQ.y - r.top).toFixed(0) + 'px'); } }
+function lqMode() { document.body.classList.toggle('lql', SETTINGS.gfx === 'low'); document.body.classList.toggle('lqr', LQ.on && SETTINGS.gfx !== 'low'); }
+function lqInit() {
+  LQ.el = [...document.querySelectorAll('#scr-menu button, #scr-play .menu-col button')]; LQ.on = lqOk(); lqMode();
+  if (!IS_TOUCH) addEventListener('pointermove', e => { if (UI.screen !== 'scr-menu' && UI.screen !== 'scr-play') return; LQ.x = e.clientX; LQ.y = e.clientY; if (!LQ.raf) LQ.raf = requestAnimationFrame(lqLight); }, { passive: true });
+  if (!LQ.on) return; LQ.ro = new ResizeObserver(L => { try { for (const e of L) lqFit(e.target); } catch (x) { LQ.on = false; lqMode(); } }); for (const b of LQ.el) LQ.ro.observe(b);
 }
 
 </script>

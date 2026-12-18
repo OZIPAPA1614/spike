@@ -43,6 +43,7 @@ Kullanım (depo kökünden):  python3 tests/check.py [--quick] [--only=11,12]  (
   24) SONLAR: ışınlanan Cerrah, gizli girişler, HİKÂYE 3–5 ve BÜYÜK FİNAL baştan sona, SONLAR ekranı, 10 YIL SONRA kapanışı (tek oyunculu) · telefon, İngilizce, Rusça
   26) STADYUM: kilit (SON DÜDÜK'ten sonra), saha, tribün, bağırarak söylenen şarkı ve tepkiler, gece, 2 tarayıcı (oda kurucusunun kilidi, oylama), telefon, İngilizce
   27) IŞIK / ULTRA: güneş ışığı düğmesi (gölge ölçümü, gece / düşükte kapalı, yavaş cihazda kendiliğinden kapanır), ULTRA grafik 13 haritada gündüz + gece, doku üretimi, bellek, hata → YÜKSEK, telefon, 6 dil
+  28) LIQUID GLASS: ana menü ve OYNA ekranı düğmeleri (mercek, kalite, fare ışığı, kol odağı, telefon, 6 dil)
   25) SONLAR BİRLİKTE: aynı dört görev 3 tarayıcıda, maçtan oylamayla geçiş, finalde host göçü, herkese son ve kapanış
   19) 3B LOBİ ODASI: yürüme, terminal, arcade, kapsül → uzay → YÜKLENİYOR → sinematik, 3 tarayıcı, kol, telefon, İngilizce (1–18. bölümler klasik lobi ekranıyla: spk_room 0)
   20) DİLLER (6 dil, kayıttan sonra dil → eğitim), AKŞAM MODU (oda + maç, 2 tarayıcı), HARİTA DETAYLARI (12 harita), telefon

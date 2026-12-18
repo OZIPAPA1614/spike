@@ -1586,4 +1586,40 @@ def s27(b, T):
     else: T.ok('IŞIK / ULTRA (telefon 844×390, İngilizce): dört düğme sığar, yazılar altı dilde, ULTRA hatasız çizer')
     T.report_errs(errs, 'ışık / ultra (telefon)'); c.close()
 
-SECTIONS = {'11': s11, '12': s12, '13': s13, '14': s14, '15': s15, '16': s16, '17': s17, '18': s18, '19': s19, '20': s20, '21': s21, '22': s22, '23': s23, '24': s24, '25': s25, '26': s26, '27': s27}
+# ---------- 28) LIQUID GLASS: ana menü + OYNA ekranının bütün düğmeleri cam (kırılma merceği boyuta göre), düşük kalitede süzgeçsiz, fare ışığı, kol odağı, telefon ----------
+def s28(b, T):
+    G = """() => { const B = [...document.querySelectorAll('#scr-menu button, #scr-play .menu-col button')].filter(e => e.offsetWidth), o = B.map(e => { const c = getComputedStyle(e), q = getComputedStyle(e, '::before'); return { id: e.id || e.textContent, r: parseFloat(c.borderTopLeftRadius), clip: c.clipPath, bf: c.backdropFilter, rim: q.content, sh: c.boxShadow !== 'none', w: e.offsetWidth, h: e.offsetHeight, f: e.style.getPropertyValue('--lq') }; }); return o; }"""
+    errs = []; bad = []; c = b.new_context(viewport={'width': 1000, 'height': 640})
+    try:
+        P = T.page(c, 'CAM', errs, 'Camcı', init="try{localStorage.setItem('spk_gfx','high');localStorage.setItem('spk_gv',JSON.stringify({n:1,e:{1:1,2:1}}))}catch(e){}"); P.evaluate("() => { $('btnAdmin').classList.remove('hidden'); $('rjBan').classList.remove('hidden'); $('tuBan').classList.remove('hidden'); }"); P.wait_for_timeout(400)
+        g = P.evaluate(G); ok = lambda e: e['r'] >= 16 and e['clip'] == 'none' and e['rim'] != 'none' and e['sh'] and 'url(' in e['bf'] and 'lq' in e['f']
+        if len(g) < 13 or not all(ok(e) for e in g): bad.append(f'menü {len(g)} {[e for e in g if not ok(e)]}')
+        m = P.evaluate("() => [...document.querySelectorAll('#scr-menu button')].filter(e => e.offsetWidth).map(e => { const f = document.getElementById(e.style.getPropertyValue('--lq').slice(5, -1)); return !!f && +f.getAttribute('width') === e.offsetWidth && +f.getAttribute('height') === e.offsetHeight && f.querySelectorAll('feDisplacementMap').length === 3 && f.querySelector('feImage').getAttribute('href').startsWith('data:image/png'); }).every(Boolean)")
+        if not m: bad.append('mercek boyutu')
+        P.hover('#btnStore'); P.wait_for_timeout(600); h = P.evaluate("() => { const e = $('btnStore'), r = e.getBoundingClientRect(); return [Math.abs(parseFloat(e.style.getPropertyValue('--mx')) - r.width / 2) < 8, Math.abs(parseFloat(e.style.getPropertyValue('--my')) - r.height / 2) < 8, r.width > e.offsetWidth * 1.01, $('btnProf').style.getPropertyValue('--mx') !== '']; }")
+        if h != [True] * 4: bad.append(f'fare ışığı {h}')
+        l = P.evaluate("async () => { const w = $('btnRejoin').offsetWidth, a = $('btnTut').style.getPropertyValue('--lq'); $('btnTut').style.width = '170px'; $('btnTut').style.flex = 'none'; await new Promise(r => setTimeout(r, 300)); const f = document.getElementById(a.slice(5, -1)); const r = +f.getAttribute('width'); $('btnTut').style.width = $('btnTut').style.flex = ''; return r; }")
+        if l != 170: bad.append(f'boyut değişimi {l}')
+        q = P.evaluate("() => { openSettings(); const B = v => $('stGfx').querySelector('[data-v=\"' + v + '\"]').click(), f = () => getComputedStyle($('btnPlay')).backdropFilter; B('low'); const a = f(); B('mid'); const b = f(); B('high'); const d = f(); $('settings').classList.add('hidden'); UI.setOpen = false; return [a, b.includes('url('), d.includes('url(')]; }")
+        if q != ['none', True, True]: bad.append(f'kalite {q}')
+        P.evaluate("() => uiShow('scr-play')"); P.wait_for_timeout(400); g = P.evaluate(G)
+        if len(g) != 5 or not all(ok(e) for e in g): bad.append(f'OYNA ekranı {g}')
+        P.click('#scr-play [data-back]'); P.wait_for_timeout(200); k = P.evaluate("() => UI.screen")
+        if k != 'scr-menu': bad.append(f'tıklama {k}')
+        f = P.evaluate("() => { const e = $('btnPlay'); e.classList.add('padfoc'); const c = getComputedStyle(e), r = [c.outlineStyle, parseFloat(c.outlineWidth)]; e.classList.remove('padfoc'); return r; }")
+        if f != ['solid', 3]: bad.append(f'kol odağı {f}')
+    except Exception as e: bad.append(at(e) + str(e)[:500])
+    errs2 = []; c2 = b.new_context(**TOUCH)
+    try:
+        F = T.page(c2, 'CAM-TELEFON', errs2, 'Camcı', init="try{localStorage.setItem('spk_gfx','high')}catch(e){}")
+        for lang in ('tr', 'en', 'fr', 'es', 'ru', 'zh'):
+            F.evaluate("l => setLang(l)", lang); F.wait_for_timeout(120)
+            for scr in ('scr-menu', 'scr-play'):
+                F.evaluate("s => uiShow(s)", scr); t = F.evaluate("() => { const B = [...document.querySelectorAll('#' + UI.screen + ' .menu-col button')].filter(e => e.offsetWidth); return [B.every(e => e.scrollWidth <= e.clientWidth + 1 && getComputedStyle(e).backdropFilter.startsWith('blur(') && !getComputedStyle(e).backdropFilter.includes('url(')), document.documentElement.scrollWidth <= innerWidth + 1, document.body.classList.contains('lqr')]; }")
+                if t != [True, True, False]: bad.append(f'telefon {lang} {scr} {t}')
+    except Exception as e: bad.append(at(e) + str(e)[:500])
+    if bad: T.fail('LIQUID GLASS: ' + ' · '.join(bad))
+    else: T.ok('LIQUID GLASS: ana menü ve OYNA ekranının bütün düğmeleri cam · mercek her düğmenin boyutunda (dil / pencere değişince yenilenir), fareyi izleyen ışık, düşük kalitede süzgeçsiz, kol odağı görünür · telefonda 6 dilde sığar')
+    T.report_errs(errs + errs2, 'liquid glass'); c.close(); c2.close()
+
+SECTIONS = {'11': s11, '12': s12, '13': s13, '14': s14, '15': s15, '16': s16, '17': s17, '18': s18, '19': s19, '20': s20, '21': s21, '22': s22, '23': s23, '24': s24, '25': s25, '26': s26, '27': s27, '28': s28}

@@ -253,7 +253,7 @@ function uiInit() {
   $('musR').oninput = () => { MUS.setVol(+$('musR').value); if (MUS.vol > 0.001) MUS._last = MUS.vol; LS('spk_mus', MUS.vol); uiSettingsRefresh(); };
   $('stVc').onclick = () => { VC.hear = !VC.hear; LS('spk_vch', VC.hear ? '1' : '0'); uiSettingsRefresh(); };
   $('vcR').oninput = () => { VC.setVol(+$('vcR').value); LS('spk_vcv', VC.vol); uiSettingsRefresh(); };
-  for (const b of $('stGfx').querySelectorAll('button')) b.onclick = () => { const u = b.dataset.v === 'ultra'; SETTINGS.gfx = u ? 'high' : b.dataset.v; LS('spk_gfx', SETTINGS.gfx); ultraSet(u); resize(); uiSettingsRefresh(); };
+  for (const b of $('stGfx').querySelectorAll('button')) b.onclick = () => { const u = b.dataset.v === 'ultra'; SETTINGS.gfx = u ? 'high' : b.dataset.v; LS('spk_gfx', SETTINGS.gfx); ultraSet(u); lqMode(); resize(); uiSettingsRefresh(); };
   $('stSun').onclick = () => { sunSet(!sunPref()); uiSettingsRefresh(); };
   $('stTex').onclick = () => { texSet(!texPref()); uiSettingsRefresh(); }; // yeni dokular (07zv)
   langInit(); // DİL düğmeleri: ayarlar, hesap ekranı, kayıt sonrası soru (08y)
@@ -412,6 +412,7 @@ function uiInit() {
   };
   // TAKIM ATEŞİ: tek tıkla aç/kapa (lobide host, maçta host veya tek oyunculu)
   $('lbFF').onclick = () => { if (NET.mode !== 'host' || !NET.lobby) return; NET.lobby.cfg.ff = NET.lobby.cfg.ff === false; broadcastLobby(); uiRenderLobby(); };
+  lqInit(); // ana menü: liquid glass düğmeler (08zg)
   evInit(); // AKŞAM MODU düğmeleri (07o)
   $('btnFF').onclick = () => { if (!S || G.mode === 'client') return; setFF(!ffOn()); uiFFBtn(); };
   $('btnLock').onclick = () => {
