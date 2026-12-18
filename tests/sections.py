@@ -1705,4 +1705,27 @@ def s30(b, T):
     else: T.ok('SADE AYARLAR / TELEFONDA ÖLÜM: beş sekme (hiçbir ayar kaybolmadı, son sekme hatırlanır), açıklamalar ⓘ arkasında, 6 dilde sığar · telefonda öldürünce tek satır, ölünce altta tek ince şerit, ekranın ortası boş, dövüş düğmeleri gizlenir')
     T.report_errs(errs + errs2, 'sade ayarlar'); c.close(); c2.close()
 
-SECTIONS = {'11': s11, '12': s12, '13': s13, '14': s14, '15': s15, '16': s16, '17': s17, '18': s18, '19': s19, '20': s20, '21': s21, '22': s22, '23': s23, '24': s24, '25': s25, '26': s26, '27': s27, '28': s28, '29': s29, '30': s30}
+# ------------------------------------------------------------------ 31: SON SAHNELERİ (hiçbir şey bir şeyin içinden geçmez)
+def s31(b, T):
+    errs = []; bad = []; c = b.new_context(viewport={'width': 960, 'height': 540})
+    try:
+        P = T.page(c, 'SON-SAHNE', errs, 'Sonlu', init="try{localStorage.setItem('spk_gfx','high')}catch(e){}"); P.evaluate("() => { rmBuild(); fnBuild(); }")
+        a = P.evaluate("""() => { const o = { in: 0, out: 0, last: 0, near: 0 }, hit = (p, m) => RM_HULL.some(h => p[0] > h[0] - m && p[0] < h[3] + m && p[1] > h[1] - m && p[1] < h[4] + m && p[2] > h[2] - m && p[2] < h[5] + m);
+            for (let i = 0; i <= 42; i++) { const L = i === 42, K = L ? fnCapPath(13, 1) : fnCapPath(i), b = RM_BAY[L ? 13 : i]; for (let k = 0; k <= 2000; k++) { const p = fnBez(K, k / 2000), d = (p[2] - b.y) * b.s; if (k && hit(p, d < 160 ? 2 : 70)) { o[L ? 'last' : 'in']++; break; } } const p = fnBez(K, 1); if (Math.hypot(p[0] - FN_ER[0], p[1] - FN_ER[1], p[2] - FN_ER[2]) > FN_ER[3] / 2 + 900) o.out++; const q = fnBez(K, 0.02); if ((q[2] - b.y) * b.s < 60) o.near++; } return [o, RM_BAY.length, new Set(RM_BAY.map(b => b.x + ',' + b.h + ',' + b.y)).size]; }""")
+        if a != [{'in': 0, 'out': 0, 'last': 0, 'near': 0}, 42, 42]: bad.append(f'uzayda kapsül yolu {a}')
+        a = P.evaluate("""() => { const L = fnLand(), o = []; if (L.filter(q => !fnRoof(q[0], q[1])).length < 3) o.push('görünen iniş az'); for (const [x, y, w, h0, v] of L) { const k = fnRoof(x, y); if (k && h0 - v * 24 < 118 + k * Math.hypot(x - 130, y - 560)) o.push('çatının arkasında'); const cx = x + Math.cos(w) * 150, cy = y + Math.sin(w) * 150; for (const h of FN_HS) if (Math.hypot(x - h[0], y - h[1]) < 225 || Math.hypot(cx - h[0], cy - h[1]) < 340) o.push('ev'); for (const t of FN_TR) if (Math.hypot(x - t[0], y - t[1]) < 44 + 62 * t[2]) o.push('ağaç'); for (const q of L) if (q[0] !== x && Math.hypot(x - q[0], y - q[1]) < 300) o.push('kapsül'); }
+            FN.r = { e: 6, who: [] }; FN.ppl = null; fnPeople(); for (const p of FN.ppl) for (const h of FN_HS) { const d = Math.hypot(p.x - h[0], p.y - h[1]); if (d < 150) o.push('insan evde ' + Math.round(p.x) + ',' + Math.round(p.y)); } for (const p of FN.ppl) for (const [x, y] of L) if (Math.hypot(p.x - x, p.y - y) < 110) o.push('insan kapsülde'); FN.ppl = null; FN.r = null; return [L.length, o]; }""")
+        if a != [16, []]: bad.append(f'iniş yerleri {a}')
+        a = P.evaluate("""() => { const o = [], T = EP_ST, road = (x, y) => (x > T.x0 - 4 && x < T.x1 + 4) || (y > T.y0 - 2 && y < T.y1 + 2 && x < 330 && x > T.x0); let pr = null, turn = 0; for (let s = 0; s < 1500; s += 5) { const [x, y, a] = epDrive(s), f = [Math.cos(a), Math.sin(a)]; for (const u of [-112, 112]) for (const v of [-40, 40]) { const X = x + f[0] * u - f[1] * v, Y = y + f[1] * u + f[0] * v; if (!road(X, Y)) o.push('yol dışı ' + s); for (const h of EP_HS) if (Math.hypot(X - h[0], Y - h[1]) < 150) o.push('ev ' + s); for (const t of EP_TR) if (Math.hypot(X - t[0], Y - t[1]) < 45 * t[2]) o.push('ağaç ' + s); }
+              const rx = x - f[0] * 68, ry = y - f[1] * 68; if (pr) { const d = Math.hypot(rx - pr[0], ry - pr[1]), dir = Math.atan2(ry - pr[1], rx - pr[0]); if (Math.abs(d - 5) > 0.3 || Math.abs(angDiff(dir, a)) > 0.08) o.push('yana kayıyor ' + s); turn += angDiff(pr[2], a); } pr = [rx, ry, a]; } return [[...new Set(o)].slice(0, 6), Math.round(turn * 100)]; }""")
+        if a[0] or abs(abs(a[1]) - 157) > 2: bad.append(f'son sözdeki araba {a}')
+        a = P.evaluate("""() => { const o = []; epBuild(); while (EPB.length) EPB.shift()(); const M = GLX.meshes; if (!M.epSt || !M.epStE) o.push('mahalle yok'); let n = 0; for (let i = 0; i < 360; i++) { const x = -5000 + i * 28 + _rnd(i) * 20, s = i % 2 ? 1 : -1, q = 1.3 + _rnd(i * 7) * 1.5, z = 152 + 56 * q + _rnd(i * 3.3) * 600; if (z - 52 * q < 122) n++; } o.push(n); return o; }""")
+        if a != [0]: bad.append(f'orman yolu {a}')
+    except Exception as e: bad.append(at(e) + str(e)[:500])
+    if bad: T.fail('SON SAHNELERİ: ' + ' · '.join(bad))
+    else: T.ok('son sahneleri: 42 kapsül kendi kapısından çıkar, yolu istasyona değmez, Dünya’da biter · 16 iniş yeri evlerden, ağaçlardan, insanlardan ve birbirinden uzak · son sözde araba araç yolundan sokağa kayarak değil dönerek çıkar, eve / ağaca girmez · orman ağaçları yola taşmaz')
+    T.report_errs(errs, 'son sahneleri')
+    c.close()
+
+
+SECTIONS = {'11': s11, '12': s12, '13': s13, '14': s14, '15': s15, '16': s16, '17': s17, '18': s18, '19': s19, '20': s20, '21': s21, '22': s22, '23': s23, '24': s24, '25': s25, '26': s26, '27': s27, '28': s28, '29': s29, '30': s30, '31': s31}

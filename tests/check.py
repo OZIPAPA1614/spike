@@ -711,7 +711,7 @@ try:
     try:
         if D2.is_visible('#accOv'): D2.click('#accGuest'); D2.wait_for_timeout(200)
         D2.evaluate(SP_GO)
-        r = D2.evaluate("""() => { UIS.feed.push({ a: 'h', v: 'y1', w: 'vandal', hs: true, t: 9 }, { a: 'y2', v: 'x2', w: 'operator', t: 9 }); let top = null; const o = drawTopBar;
+        r = D2.evaluate("""() => { for (const p of S.players) p.name = 'WWWWWWWWWW'; /* geniş satır: üst çubuğun hizasına girer, altına inmeli */ UIS.feed.push({ a: 'h', v: 'y1', w: 'vandal', hs: true, t: 9 }, { a: 'y2', v: 'x2', w: 'operator', t: 9 }); let top = null; const o = drawTopBar;
             window.drawTopBar = m => { top = [Math.round(ctx.getTransform().d / HUD_DPR * 100) / 100, Math.round(tT(46) * HUD_K)]; o(m); }; render(1/60); window.drawTopBar = o; const k = 1.3, bt = $('tbPause').getBoundingClientRect().bottom;
             return { k: top[0], fov: PREF.fov || fovDef(), topY: top[1], topBpx: Math.round(UIS.topB * k), feedBpx: Math.round(UIS.feedB * k), feedOk: UIS.feedB > UIS.topB, btn: Math.round(bt), h: innerHeight, cb: teamCol(false) }; }""")
         if r['k'] != 1.3 or r['fov'] != 96 or r['topY'] < r['btn'] or not r['feedOk'] or r['feedBpx'] > r['h'] or r['cb'] != '#ffe14a': fail(f'telefonda HUD %130 / görüş açısı / renk körlüğü {r}')
