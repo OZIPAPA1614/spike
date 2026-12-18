@@ -1240,6 +1240,8 @@ function render3D(dt, me, v) {
     if (S && v && v.alive && !cc && !v.fc) { const lh = eyeOf(v), sh = FLR && v.x < FLR.split; todLampSet(v.x + (sh ? FLR.off : 0), lh + (sh ? FLR.fl : 0) + (DWM ? dwH(v.x, v.y) : 0), v.y, v === me ? LOOK.yaw : v.ang, v === me ? LOOK.pitch : (v.pitch || 0)); }
     else todLampSet(ex, ey, ez, yaw, pitch);
   } else if (S && !cc) todSunGlare(TV, v, ex, ey, ez, yaw, pitch, dt); // GÜNDÜZ: güneşe bakınca hafif parlama (HUD)
+  sunFrame(TV, ex, ez, dt, S && !cc ? v : null); // GÜNEŞ IŞIĞI: ışık yönü güneşten (07zt)
+  ulFrame(TV, ex, ey, ez, yaw, pitch, fovY, asp, t, S && !cc ? v : null, dt); // ULTRA GRAFİK (07zv)
   QR('floor', 0, 0, 0, I3, 1, 1, 1, COL.floor, { tex: GLX.tex.floor, det: SETTINGS.gfx === 'low' ? null : GLX.tex.det, detS: THEME.pack && THEME.pack.detS || 1 / 160 });
   QR('walls', 0, 0, 0, I3, 1, 1, 1, COL.wall, { tex: GLX.tex.wall });
   if (THEME.trim) { const tr = THEME.trim; QR('trim', 0, 0, 0, I3, 1, 1, 1, [tr[0], tr[1], tr[2], 1], { lit: 0, em: [tr[0] * 0.25, tr[1] * 0.25, tr[2] * 0.25] }); }
@@ -1258,7 +1260,8 @@ function render3D(dt, me, v) {
   if (GLX.meshes.water) {
     const wv = 0.04 + Math.sin(t * 2) * 0.015, wc = hexRGB(THEME.floor.water), we = THEME.floor.waterEm;
     // dokulu, iki katmanı ters yönlere akan su (lav/zehirli atık: kendi ışığıyla parlar, yavaş akar)
-    if (we) { const p = 0.75 + Math.sin(t * 1.3) * 0.25; QR('water', 0, 0, 0, I3, 1, 1, 1, [wc[0] * 1.5, wc[1] * 1.5, wc[2] * 1.5, 0.96], { lit: 0, em: [we[0] * p, we[1] * p, we[2] * p], tex: GLX.tex.water, det: GLX.tex.water, detS: 1 / 260, detO: [t * 0.006, -t * 0.004] }); }
+    if (we) { const p = 0.75 + Math.sin(t * 1.3) * 0.25; QR('water', 0, 0, 0, I3, 1, 1, 1, [wc[0] * 1.5, wc[1] * 1.5, wc[2] * 1.5, ULT.on ? 1 : 0.96], { lit: 0, em: [we[0] * p, we[1] * p, we[2] * p], tex: GLX.tex.water, det: GLX.tex.water, detS: 1 / 260, detO: [t * 0.006, -t * 0.004] }); }
+    else if (ULT.on) QR('water', 0, 0, 0, I3, 1, 1, 1, [wc[0], wc[1], wc[2], 1]);
     else QR('water', 0, 0, 0, I3, 1, 1, 1, [wc[0] * 2.3, wc[1] * 2.3, wc[2] * 2.4, 0.82], { lit: 0, em: [wv, wv * 1.4, wv * 1.8], tex: GLX.tex.water, det: GLX.tex.water, detS: 1 / 210, detO: [t * 0.021, -t * 0.013] });
   }
   if (S) {
@@ -1283,7 +1286,10 @@ function render3D(dt, me, v) {
   }
   if (FLR) flDraw3D(t); // alt katın tavanı + merdivenler (07n)
   if (!S && FN.on && FN.draw) FN.draw(t); // hikâyenin sonu (08zc)
-  glFlush();
+  sunBegin(); // gölge haritaları + güneşli shader (07zt; kapalıysa hiçbir şey yapmaz)
+  ulBegin(); // ULTRA: HDR tuval + malzeme shader'ı (07zv)
+  glFlush(); if (ULT.on) ulUni(ULT.Pn, true); else glUse(GLX.base);
   GLX.flx = false; GLX.dw = false;
   if (S && v.alive && !v.fc) glFlushViewmodel(asp);
+  ulEnd();
 }

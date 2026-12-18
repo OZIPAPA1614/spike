@@ -94,7 +94,7 @@ function todLamp(p, A, top, alpha, R) {
   Q('sphere', x + fx * 2, h + fy * 2, z + fz * 2, 0, 0, 9, 9, 9, [1, 0.92, 0.7, 0.2 * alpha], { add: true, lit: 0 });
   if (SETTINGS.gfx === 'low') return;
   const L = 400;
-  Q('cone', x + fx * L / 2, h + fy * L / 2, z + fz * L / 2, A, pit + Math.PI / 2, 210, L, 210, [1, 0.94, 0.78, 0.035 * alpha], { add: true, lit: 0 });
+  Q('cone', x + fx * L / 2, h + fy * L / 2, z + fz * L / 2, A, pit + Math.PI / 2, 210, L, 210, [1, 0.94, 0.78, (ULT.on ? 0.018 : 0.035) * alpha], { add: true, lit: 0 });
 }
 /* gündüz: güneşin ekrandaki yeri ve görünürlüğü (render3D kamerası kurulunca) */
 function todSunGlare(V, v, ex, ey, ez, yaw, pitch, dt) {

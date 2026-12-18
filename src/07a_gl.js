@@ -14,6 +14,25 @@ const VS_SRC = `attribute vec3 aP; attribute vec3 aN; attribute vec3 aC; attribu
 uniform mat4 uVP; uniform mat4 uM; uniform mat3 uR; uniform vec3 uCam;
 varying vec3 vN; varying vec3 vC; varying vec2 vT; varying vec3 vP;
 void main(){ vec4 w = uM * vec4(aP, 1.0); gl_Position = uVP * w; vN = uR * aN; vC = aC; vT = aT; vP = w.xyz; }`;
+const SUN_GLSL = `// GÜNEŞ IŞIĞI (07zt): gölge haritası güneş yönünde yere izdüşümdür; her texelde ışının geçtiği en yüksek nokta saklanır
+uniform sampler2D uSh; uniform sampler2D uSd; uniform vec4 uS0; uniform vec4 uS1; uniform vec4 uS2; uniform vec4 uSN; uniform vec3 uSC;
+float upk(vec4 c){ return dot(c, vec4(1.0, 0.00392156863, 1.53787005e-5, 6.03086294e-8)); }
+float tap(sampler2D t, vec2 uv, float n, float h){ // 2 × 2 yumuşatılmış karşılaştırma
+  vec2 q = uv * n - 0.5, f = fract(q), b = (floor(q) + 0.5) / n; float e = 1.0 / n;
+  vec4 s = vec4(step(upk(texture2D(t, b)), h), step(upk(texture2D(t, b + vec2(e, 0.0))), h), step(upk(texture2D(t, b + vec2(0.0, e))), h), step(upk(texture2D(t, b + vec2(e, e))), h));
+  return mix(mix(s.x, s.y, f.x), mix(s.z, s.w, f.x), f.y);
+}
+float lit01(vec2 uv){ vec2 a = step(vec2(0.003), uv) * step(uv, vec2(0.997)); return a.x * a.y; }
+float sunSh(vec3 P, vec3 N){
+  vec3 p = P + N * uSN.w; float h = (p.y - uS0.z) * uS0.w + 0.00035, s = 1.0; vec2 g = p.xz - p.y * uS0.xy, uv = (g - uS1.xy) * uS1.zw;
+  if (lit01(uv) > 0.5) {
+    if (uSN.z > 0.5) { float r = 0.85 / uSN.x; s = 0.25 * (tap(uSh, uv + vec2(r, r * 0.4), uSN.x, h) + tap(uSh, uv + vec2(-r * 0.4, r), uSN.x, h) + tap(uSh, uv + vec2(-r, -r * 0.4), uSN.x, h) + tap(uSh, uv + vec2(r * 0.4, -r), uSN.x, h)); }
+    else s = tap(uSh, uv, uSN.x, h);
+  }
+  if (uSN.y > 0.5 && s > 0.0) { p = P + N * 1.6; h = (p.y - uS0.z) * uS0.w + 0.0005; uv = (p.xz - p.y * uS0.xy - uS2.xy) * uS2.zw; if (lit01(uv) > 0.5) s = min(s, tap(uSd, uv, uSN.y, h)); } // oyuncular
+  return s;
+}
+`;
 const FS_SRC = `#ifdef GL_FRAGMENT_PRECISION_HIGH
 precision highp float;
 #else
@@ -21,6 +40,8 @@ precision mediump float;
 #endif
 varying vec3 vN; varying vec3 vC; varying vec2 vT; varying vec3 vP;
 uniform vec3 uCam; uniform vec4 uCol; uniform vec3 uEm; uniform float uLit; uniform float uCut; uniform float uTE; uniform vec2 uTO; uniform sampler2D uTex; uniform sampler2D uDet; uniform float uDetS; uniform vec2 uDetO; uniform vec3 uFogC; uniform vec2 uFog; uniform vec3 uL; uniform vec3 uAD; uniform vec3 uLC; uniform vec4 uHL; uniform vec4 uHD;
+#ifdef SUN
+${SUN_GLSL}#endif
 void main(){
   vec4 tx = texture2D(uTex, vT + uTO); // uTO: akan desen
   if (tx.a < uCut) discard; // saydam resimli NPC'ler (kesme)
@@ -28,14 +49,27 @@ void main(){
   float vD = distance(vP, uCam); // mesafe parça başına (dev zemin üçgenlerinde doğru sis)
   vec3 base = vC * uCol.rgb * tx.rgb;
   float d = max(dot(normalize(vN), uL), 0.0);
+#ifdef SUN
+  vec3 sN = normalize(vN); float sS = (d > 0.0 && uLit > 0.5) ? sunSh(vP, sN) * smoothstep(0.0, 0.12, d) : 0.0;
+  vec3 sA = uAD.x * mix(vec3(1.0, 0.96, 0.91), vec3(0.92, 0.985, 1.1), sN.y * 0.5 + 0.5); // gölgede gök mavisi, alttan yerin sıcak yansıması
+  vec3 sV = normalize(uCam - vP);
+  vec3 c = mix(base, base * min(sA + uAD.y * d * sS * uSC, vec3(1.26)) * uLC, uLit) + uEm + base * uTE;
+  c += uSC * (pow(max(dot(sN, normalize(uL + sV)), 0.0), 42.0) * 0.09 * sS * uLit); // hafif parıltı
+#else
   vec3 c = mix(base, base * (uAD.x + uAD.y * d) * uLC, uLit) + uEm + base * uTE; // uTE: desenin parlak yerleri ışık verir
+#endif
   if (uHL.w > 0.0) { // GECE: kafa lambası (07o) — yalnızca önündeki koni, mesafeyle söner
     vec3 lv = vP - uHL.xyz; float dl = max(length(lv), 0.001); vec3 ld = lv / dl;
     float sp = smoothstep(uHD.w, uHD.w + 0.07, dot(ld, uHD.xyz)), at = clamp(1.0 - dl / 980.0, 0.0, 1.0);
     c += base * (uHL.w * sp * at * at * mix(0.5, 1.0, max(dot(normalize(vN), -ld), 0.0)) * uLit) * vec3(1.0, 0.95, 0.84);
   }
   float f = clamp((vD - uFog.x) / (uFog.y - uFog.x), 0.0, 1.0);
+#ifdef SUN
+  vec3 fC = uFogC * mix(vec3(1.0), vec3(1.14, 1.03, 0.86), pow(max(dot(-sV, uL), 0.0), 5.0) * 0.8); // güneşe doğru pus ısınır
+  gl_FragColor = vec4(mix(c, fC, f), uCol.a * tx.a);
+#else
   gl_FragColor = vec4(mix(c, uFogC, f), uCol.a * tx.a);
+#endif
 }`;
 
 /* ---------- matris yardımcıları (sütun öncelikli) ---------- */
@@ -80,16 +114,17 @@ function glInit(canvas) {
   if (!gl) return false;
   GLX.gl = gl;
   const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; };
-  const pr = gl.createProgram();
-  gl.attachShader(pr, sh(gl.VERTEX_SHADER, VS_SRC)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FS_SRC));
+  const prog = (def, fs) => { const pr = gl.createProgram(), L = {};
+  gl.attachShader(pr, sh(gl.VERTEX_SHADER, VS_SRC)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, def + (fs || FS_SRC)));
   gl.bindAttribLocation(pr, 0, 'aP'); gl.bindAttribLocation(pr, 1, 'aN'); gl.bindAttribLocation(pr, 2, 'aC'); gl.bindAttribLocation(pr, 3, 'aT');
   gl.linkProgram(pr);
   if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(pr));
   gl.useProgram(pr);
-  for (const u of ['uVP', 'uM', 'uR', 'uCam', 'uCol', 'uEm', 'uLit', 'uCut', 'uTE', 'uTO', 'uTex', 'uDet', 'uDetS', 'uDetO', 'uFogC', 'uFog', 'uL', 'uAD', 'uLC', 'uHL', 'uHD']) GLX.L[u] = gl.getUniformLocation(pr, u);
+  for (const u of ['uVP', 'uM', 'uR', 'uCam', 'uCol', 'uEm', 'uLit', 'uCut', 'uTE', 'uTO', 'uTex', 'uDet', 'uDetS', 'uDetO', 'uFogC', 'uFog', 'uL', 'uAD', 'uLC', 'uHL', 'uHD', 'uSh', 'uSd', 'uS0', 'uS1', 'uS2', 'uSN', 'uSC', 'uNt', 'uNM', 'uMt', 'uTm', 'uK0', 'uK1', 'uKg', 'uKs', 'uPL', 'uPC']) L[u] = gl.getUniformLocation(pr, u);
+  gl.uniform4fv(L.uHL, [0, 0, 0, 0]); gl.uniform4fv(L.uHD, [1, 0, 0, 0.88]); gl.uniform1i(L.uTex, 0); gl.uniform1i(L.uDet, 1); gl.uniform1f(L.uDetS, 0); gl.uniform1f(L.uCut, 0); gl.uniform1f(L.uTE, 0); gl.uniform2fv(L.uTO, [0, 0]); return { pr, L }; };
+  GLX.shc = sh; GLX.mkProg = prog; GLX.base = prog(''); GLX.cur = null; glUse(GLX.base); // güneşli program (07zt) ilk gerektiğinde derlenir
   for (let i = 0; i < 4; i++) gl.enableVertexAttribArray(i);
   gl.enable(gl.DEPTH_TEST); gl.disable(gl.CULL_FACE);
-  gl.uniform4fv(GLX.L.uHL, [0, 0, 0, 0]); gl.uniform4fv(GLX.L.uHD, [1, 0, 0, 0.88]); gl.uniform1i(GLX.L.uTex, 0); gl.uniform1i(GLX.L.uDet, 1); gl.uniform1f(GLX.L.uDetS, 0); gl.uniform1f(GLX.L.uCut, 0); gl.uniform1f(GLX.L.uTE, 0); gl.uniform2fv(GLX.L.uTO, [0, 0]);
   GLX.aniso = gl.getExtension('EXT_texture_filter_anisotropic') || gl.getExtension('WEBKIT_EXT_texture_filter_anisotropic');
   buildPrimitives();
   loadTexPack();
@@ -535,6 +570,8 @@ function Qline(x1, y1, z1, x2, y2, z2, w, col, o) {
 }
 let _boundTex = null;
 let _detOn = true, _cut = 0, _te = 0, _toOn = false;
+/* programı değiştir (temel / güneşli): her programın kendi uniform değerleri vardır, önbellek sıfırlanır */
+function glUse(P) { if (GLX.cur === P) return; GLX.cur = P; GLX.L = P.L; GLX.gl.useProgram(P.pr); _boundTex = null; _detOn = true; _toOn = true; _cut = -1; _te = -1; }
 function glBindMesh(gl, b) {
   gl.bindBuffer(gl.ARRAY_BUFFER, b);
   gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 44, 0); gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 44, 12);
@@ -550,8 +587,8 @@ function glDrawItem(it) {
   } else glBindMesh(gl, m.b);
   gl.uniformMatrix4fv(L.uM, false, it.M); gl.uniformMatrix3fv(L.uR, false, it.R);
   gl.uniform4fv(L.uCol, it.col); gl.uniform3fv(L.uEm, it.em); gl.uniform1f(L.uLit, it.lit);
-  const tx = it.tex || GLX.tex.white;
-  if (it.det) { gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, it.det); gl.activeTexture(gl.TEXTURE0); gl.uniform1f(L.uDetS, it.detS); gl.uniform2fv(L.uDetO, it.detO || ZERO2); _detOn = true; }
+  const ul = GLX.cur.ul, tx = ul ? ulItem(it, L) : it.tex || GLX.tex.white; // ULTRA (07zv): malzeme dokuları
+  if (it.det && !ul) { gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, it.det); gl.activeTexture(gl.TEXTURE0); gl.uniform1f(L.uDetS, it.detS); gl.uniform2fv(L.uDetO, it.detO || ZERO2); _detOn = true; }
   else if (_detOn) { gl.uniform1f(L.uDetS, 0); _detOn = false; }
   if (tx !== _boundTex) { gl.bindTexture(gl.TEXTURE_2D, tx); _boundTex = tx; }
   if ((it.cut || 0) !== _cut) { _cut = it.cut || 0; gl.uniform1f(L.uCut, _cut); }
@@ -584,10 +621,11 @@ function glFlush() {
   // (derinlik testiyle) — ekranın büyük kısmında gökyüzü boşuna boyanmaz
   gl.uniform2fv(L.uFog, GLX.fog);
   gl.disable(gl.BLEND); gl.depthMask(true); gl.enable(gl.DEPTH_TEST);
-  for (const it of GLX.oq) if (!it.vm && !it.sky) glDrawItem(it);
+  if (ULT.on) ulOpaque(); else for (const it of GLX.oq) if (!it.vm && !it.sky) glDrawItem(it);
   gl.uniform2fv(L.uFog, [1e6, 2e6]); gl.depthMask(false); gl.enable(gl.BLEND);
-  for (const it of GLX.oq) if (it.sky) { gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); glDrawItem(it); }
+  if (ULT.on) ulSky(); else for (const it of GLX.oq) if (it.sky) { gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); glDrawItem(it); }
   for (const it of GLX.tq) if (it.sky) { if (it.add) gl.blendFunc(gl.SRC_ALPHA, gl.ONE); else gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); glDrawItem(it); }
+  if (ULT.on) ulMid(); // ULTRA: köşe gölgesi, yansıma, güneş huzmesi (saydamlardan önce)
   gl.uniform2fv(L.uFog, GLX.fog); gl.disable(gl.BLEND); gl.depthMask(true);
   GLX.tq.sort((a, b) => b.dist - a.dist);
   gl.enable(gl.BLEND); gl.depthMask(false);

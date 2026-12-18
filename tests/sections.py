@@ -1512,4 +1512,71 @@ def s26(b, T):
     else: T.ok('STADYUM (telefon 844×390, İngilizce): ikişerli seyirci, hafif sahne, yazılar çevrili')
     T.report_errs(errs, 'stadyum (telefon)'); c.close()
 
-SECTIONS = {'11': s11, '12': s12, '13': s13, '14': s14, '15': s15, '16': s16, '17': s17, '18': s18, '19': s19, '20': s20, '21': s21, '22': s22, '23': s23, '24': s24, '25': s25, '26': s26}
+# ---------- 27) IŞIK VE ULTRA GRAFİK: GÜNEŞ IŞIĞI düğmesi (gölge ölçümü, kapalı = eski shader, düşükte / gece kapalı, yavaş cihazda kendiliğinden kapanır) ·
+#            ULTRA: ayar, kayıt, 13 haritada gündüz / gece hatasız çizim, doku üretimi, çözünürlük değişimi, hata olursa YÜKSEK'e dönüş, parkurda kapalı · telefon, İngilizce ----------
+def s27(b, T):
+    INI = "window.__ultN=128;try{localStorage.setItem('spk_gfx','high');localStorage.setItem('spk_gv',JSON.stringify({n:1,e:{1:1,2:1}}))}catch(e){}"
+    GO = """([map, tod, mode]) => { const A = ['vex', 'ignis', 'mist'], r = []; A.forEach((a, j) => r.push({ id: j ? 'x' + j : 'h', name: a, team: 0, agent: a, bot: j > 0 })); ['chrono', 'terra', 'vital'].forEach((a, j) => r.push({ id: 'y' + j, name: a, team: 1, agent: a, bot: true }));
+        NET.mode = 'off'; G.myId = 'h'; launchGame(r, { teamSize: 3, fill: true, diff: 'kolay', map, mode: mode || 'bomb', rounds: 12, tod }); cineStop(false); G.freeMouse = true; G.paused = true; S.phase = 'live'; S.phaseT = 80; dynRes = () => { }; return 1; }"""
+    WARN = []
+    def watch(P): P.on('console', lambda m: WARN.append(m.text[:200]) if m.type == 'warning' and ('GL_INVALID' in m.text or 'WebGL: ' in m.text or 'kapatıldı' in m.text) else None)
+    errs = []; bad = []; c = b.new_context(viewport={'width': 640, 'height': 400})
+    try:
+        P = T.page(c, 'IŞIK', errs, 'Işıkçı', init=INI); watch(P)
+        # ayarlar: varsayılan güneş açık, ULTRA kapalı; düğmeler, kayıt
+        a0 = P.evaluate("""() => { const sel = () => [...$('stGfx').querySelectorAll('button.sel')].map(b => b.dataset.v).join(), o = [sunPref(), ultraPref(), ULT.pp === null]; openSettings(); o.push(sel(), $('stSun').textContent); $('stSun').click(); o.push(sunPref(), $('stSun').textContent, localStorage.getItem('spk_sun')); $('stSun').click(); o.push(sunPref());
+            const B = v => $('stGfx').querySelector('[data-v="' + v + '"]').click(); B('ultra'); o.push(sel(), SETTINGS.gfx, ultraPref(), localStorage.getItem('spk_ultra')); B('low'); o.push(sel(), ultraPref(), localStorage.getItem('spk_ultra')); localStorage.removeItem('spk_sun'); o.push(sunPref()); B('high'); o.push(sel(), sunPref(), ultraPref()); return o; }""")
+        if a0 != [True, False, True, 'high', 'AÇIK', False, 'KAPALI', '0', True, 'ultra', 'high', True, '1', 'low', False, '0', False, 'high', True, False]: bad.append(f'ayarlar {a0}')
+        # gölge: duvarın ardında kalan zemin noktaları güneşli olanlardan koyu (kapalıyken fark yok)
+        P.evaluate(GO, [0, 1, 'bomb'])
+        sh = P.evaluate("""() => { const me = S.pmap.h, gl = GLX.gl, o = []; for (const p of S.players) if (p !== me) { p.alive = false; } UIS.shake = 0;
+            const meas = () => { const D = todDayOf(THEME).sun.dir, h = Math.hypot(D[0], D[2]), y = Math.max(D[1], h * 0.58), sx = D[0] / y, sz = D[2] / y; let L = [0, 0], G = [0, 0];
+              const shade = (x, z) => { for (let q = 4; q < WALL_H; q += 4) { const t = tileAt(Math.floor((x + sx * q) / TILE), Math.floor((z + sz * q) / TILE)); if (t === T_WALL || (t === T_BOX && q < BOX_H)) return true; } return false; };
+              for (let k = 0; k < 8; k++) { LOOK.yaw = me.ang = k * 0.785; LOOK.pitch = -0.35; render(0.016); const px = new Uint8Array(GLX.cv.width * GLX.cv.height * 4); render3D(0.016, me, me); gl.readPixels(0, 0, GLX.cv.width, GLX.cv.height, gl.RGBA, gl.UNSIGNED_BYTE, px);
+                for (let i = 0; i < 160; i++) { const a = me.ang + (i % 16 - 8) * 0.05, d = 90 + (i >> 4) * 40, x = me.x + Math.cos(a) * d, z = me.y + Math.sin(a) * d, tx = Math.floor(x / TILE), ty = Math.floor(z / TILE); if (solidT(tx, ty) || !losClear(me.x, me.y, x, z, true, EYE, 1)) continue; const s = worldToScreen(x, 0, z); if (!s || s[0] < 4 || s[1] < 4 || s[0] > W - 4 || s[1] > H * 0.62) continue;
+                  const X = Math.round(s[0] / W * GLX.cv.width), Y = Math.round((1 - s[1] / H) * GLX.cv.height), j = (Y * GLX.cv.width + X) * 4, v = px[j] + px[j + 1] + px[j + 2], g = shade(x, z) ? 1 : 0, g2 = shade(x + 12, z) === shade(x - 12, z) && shade(x, z + 12) === shade(x, z - 12); if (!g2) continue; L[g] += v; G[g]++; } }
+              return [L[0] / Math.max(1, G[0]), L[1] / Math.max(1, G[1]), G[0], G[1]]; };
+            let best = null; const R = mulberry(7); for (let i = 0; i < 400; i++) { const x = 2 + Math.floor(R() * (MW - 4)), y = 2 + Math.floor(R() * (MH - 4)); if (solidT(x, y) || CAMMASK[y * MW + x]) continue; let n = 0; for (let k = 0; k < 8; k++) { const r = raycast((x + .5) * TILE, (y + .5) * TILE, Math.cos(k * 0.785), Math.sin(k * 0.785), 900); n += r.hit ? r.d : 900; } if (!best || n > best[0]) best = [n, x, y]; } setPos(me, (best[1] + .5) * TILE, (best[2] + .5) * TILE);
+            sunSet(false); render3D(0.016, me, me); o.push(SUN.on, GLX.cur === GLX.base); const A = meas(); sunSet(true); const B = meas(); o.push(SUN.on, SUN.bad, !!(SUN.st && SUN.dy || SUN.st), A[2] > 15 && A[3] > 15, A[1] / A[0], B[1] / B[0]);
+            S.cfg.tod = 2; render3D(0.016, me, me); o.push(SUN.on); S.cfg.tod = 1; render3D(0.016, me, me); o.push(SUN.on);
+            localStorage.removeItem('spk_sun'); const ds = DYN.s; DYN.s = 0.8; G.running = true; for (let i = 0; i < 260; i++) sunFrame(todCur(), 0, 0, 0.04, me); o.push(SUN.off, sunPref()); sunSet(true); for (let i = 0; i < 260; i++) sunFrame(todCur(), 0, 0, 0.04, me); o.push(SUN.off, sunPref()); DYN.s = ds; localStorage.removeItem('spk_sun'); return o; }""")
+        if sh[:6] != [False, True, True, False, True, True] or not (0.8 < sh[6] < 1.2) or not sh[7] < sh[6] * 0.82 or sh[8:] != [False, True, True, False, False, True]: bad.append(f'gölge {sh}')
+        # ULTRA: 13 harita, gündüz + gece
+        P.evaluate("() => { SETTINGS.gfx = 'high'; ultraSet(true); }"); res = []
+        n = P.evaluate("() => MAPS.length")
+        for m in range(n):
+            for tod in (1, 2):
+                P.evaluate(GO, [m, tod, 'bomb'])
+                r = P.evaluate("""() => { const me = S.pmap.h, gl = GLX.gl; for (let i = 0; i < 7; i++) render3D(0.016, me, me); const w = GLX.cv.width, h = GLX.cv.height, px = new Uint8Array(w * h * 4); render3D(0.016, me, me); const on = !!ULT.t && GLX.cur === GLX.base && !ULT.on; gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, px); let s = 0, q = 0, k = 0; for (let i = 0; i < px.length; i += 148) { const v = px[i] + px[i + 1] + px[i + 2]; s += v; q += v * v; k++; } s /= k; const sd = Math.sqrt(q / k - s * s), M = ULT.mt, set = ULT_SET[Object.keys(THEMES).find(k => THEMES[k] === THEME)];
+                    return [MAPS[CUR_MAP].id, on && !ULT.bad && !!set && ['wall', 'crate', 'low', 'floor'].every(z => !set[z] || M[z] && gl.isTexture(M[z].a) && gl.isTexture(M[z].n)) && ULT.q.length === 0 && ULT.t.w === w, gl.getError(), s > 30 && s < 640 && sd > 25, ULT.why]; }""")
+                if r[1:] != [True, 0, True, '']: res.append([tod] + r)
+        if res: bad.append(f'ULTRA haritalar {res}')
+        # aynı kare: ULTRA YÜKSEK'ten farklı; kapatınca bellek boşalır; pencere boyutu değişince tuval yenilenir; parkurda kapalı; hata → geri dönüş
+        u = P.evaluate("""() => { const me = S.pmap.h, gl = GLX.gl, o = [], w = GLX.cv.width, h = GLX.cv.height, shot = () => { const px = new Uint8Array(w * h * 4); render3D(0.016, me, me); gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, px); return px; }; UIS.shake = 0; const a = shot(); const T0 = ULT.t; ultraSet(false); o.push(ULT.t === null && ULT.mt === null, !gl.isTexture(T0.d)); const b = shot(); let d = 0; for (let i = 0; i < a.length; i += 97) d += Math.abs(a[i] - b[i]); o.push(d / (a.length / 97) > 4, ULT.t === null);
+            ultraSet(true); GLX.cv.width = w - 64; GLX.cv.height = h - 40; render3D(0.016, me, me); o.push(ULT.t.w === w - 64, gl.getError()); GLX.cv.width = w; GLX.cv.height = h; render3D(0.016, me, me);
+            const un = ulTargets, cw = console.warn; let wn = 0; console.warn = () => wn++; ulTargets = () => { throw new Error('deneme'); }; render3D(0.016, me, me); ulTargets = un; o.push(ULT.bad, ULT.why, wn, ultraOn()); render3D(0.016, me, me); console.warn = cw; o.push(gl.getError(), GLX.cur === GLX.base); ultraSet(true); render3D(0.016, me, me); o.push(ULT.bad, !!ULT.t); return o; }""")
+        if u != [True, True, True, True, True, 0, True, 'deneme', 1, False, 0, True, False, True]: bad.append(f'ULTRA davranış {u}')
+        P.evaluate(GO, [0, 1, 'pk']); k = P.evaluate("() => { render3D(0.016, S.pmap.h, S.pmap.h); const a = [!!PKMAP, ultraOn()]; uiBackToMenu(); return a; }")
+        if k != [True, False]: bad.append(f'parkur {k}')
+        P.reload(); P.wait_for_timeout(700); k = P.evaluate("() => [ultraPref(), SETTINGS.gfx]")
+        if k != [True, 'high']: bad.append(f'yeniden açılış {k}')
+    except Exception as e: bad.append(at(e) + str(e)[:500])
+    if WARN: bad.append(f'WebGL uyarıları {WARN[:4]}')
+    if bad: T.fail('IŞIK / ULTRA: ' + ' · '.join(bad))
+    else: T.ok('IŞIK / ULTRA: güneş düğmesi (gölge ölçüldü, kapalıyken eski shader, düşükte / gece kapalı, yavaş cihazda kendiliğinden kapanır) · ULTRA 13 haritada gündüz + gece hatasız, dokular üretildi, kapanınca bellek boşalır, boyut değişir, hata olursa YÜKSEK kaliteye döner, parkurda kapalı, kayıt')
+    T.report_errs(errs, 'ışık / ultra'); c.close()
+    errs = []; bad = []; c = b.new_context(**TOUCH)
+    try:
+        F = T.page(c, 'IŞIK-TELEFON', errs, 'Telefoncu', init=INI + "try{localStorage.setItem('spk_lang','en')}catch(e){}"); watch(F)
+        f = F.evaluate("""() => { openSettings(); const B = [...$('stGfx').querySelectorAll('button')], R = $('stGfx').getBoundingClientRect(), fit = B.every(b => { const r = b.getBoundingClientRect(); return r.width > 30 && r.left >= R.left - 1 && r.right <= R.right + 1 && b.scrollWidth <= b.clientWidth + 1; }), tx = $('stGfx').closest('.setrow').parentElement.textContent; B[3].click(); return [B.length, fit, tx.includes('SUNLIGHT AND SHADOWS'), tx.includes('needs a strong graphics card'), ultraPref(), document.documentElement.scrollWidth <= innerWidth + 1]; }""")
+        F.evaluate(GO, [1, 1, 'bomb']); g = F.evaluate("() => { const me = S.pmap.h; for (let i = 0; i < 8; i++) render3D(0.016, me, me); return [!!ULT.t, ULT.bad, ULT.why, GLX.gl.getError()]; }")
+        if f != [4, True, True, True, True, True] or g != [True, False, '', 0]: bad.append(f'{f} {g}')
+        L = F.evaluate("() => ['fr', 'es', 'ru', 'zh'].map(l => { setLang(l); return ['GÜNEŞ IŞIĞI VE GÖLGELER', 'Ultra: yeni dokular, kabartma, yansıma, hacimli bulut, ışık huzmesi — güçlü ekran kartı ister', 'ULTRA GRAFİK BU CİHAZDA ÇALIŞMADI — YÜKSEK KALİTEYE DÖNÜLDÜ'].every(t => tl(t) !== t && tl(t) !== EN_EXACT[t]); })")
+        if L != [True] * 4: bad.append(f'diller {L}')
+    except Exception as e: bad.append(at(e) + str(e)[:500])
+    if WARN and not bad: bad.append(f'WebGL uyarıları {WARN[:4]}')
+    if bad: T.fail('IŞIK / ULTRA (telefon): ' + ' · '.join(bad))
+    else: T.ok('IŞIK / ULTRA (telefon 844×390, İngilizce): dört düğme sığar, yazılar altı dilde, ULTRA hatasız çizer')
+    T.report_errs(errs, 'ışık / ultra (telefon)'); c.close()
+
+SECTIONS = {'11': s11, '12': s12, '13': s13, '14': s14, '15': s15, '16': s16, '17': s17, '18': s18, '19': s19, '20': s20, '21': s21, '22': s22, '23': s23, '24': s24, '25': s25, '26': s26, '27': s27}
