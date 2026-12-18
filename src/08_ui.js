@@ -241,7 +241,7 @@ function uiInit() {
     tog('stSound', AU.enabled);
     tog('stMus', MUS.vol > 0.001); $('musR').value = MUS.vol; $('musRV').textContent = pct(MUS.vol);
     tog('stVc', VC.hear); $('vcR').value = VC.vol; $('vcRV').textContent = pct(VC.vol);
-    seg('stGfx', SETTINGS.gfx); langUi();
+    seg('stGfx', ultraPref() ? 'ultra' : SETTINGS.gfx); tog('stSun', sunPref()); tog('stTex', texPref()); langUi(); // güneş ışığı (07zt)
     $('sensR2').value = SETTINGS.sens; $('sensV2').textContent = SETTINGS.sens.toFixed(2);
     $('btnMute').textContent = AU.enabled ? 'SESİ KAPAT' : 'SESİ AÇ';
     padUiRefresh(); // oyun kolu (08f)
@@ -253,7 +253,9 @@ function uiInit() {
   $('musR').oninput = () => { MUS.setVol(+$('musR').value); if (MUS.vol > 0.001) MUS._last = MUS.vol; LS('spk_mus', MUS.vol); uiSettingsRefresh(); };
   $('stVc').onclick = () => { VC.hear = !VC.hear; LS('spk_vch', VC.hear ? '1' : '0'); uiSettingsRefresh(); };
   $('vcR').oninput = () => { VC.setVol(+$('vcR').value); LS('spk_vcv', VC.vol); uiSettingsRefresh(); };
-  for (const b of $('stGfx').querySelectorAll('button')) b.onclick = () => { SETTINGS.gfx = b.dataset.v; LS('spk_gfx', SETTINGS.gfx); resize(); uiSettingsRefresh(); };
+  for (const b of $('stGfx').querySelectorAll('button')) b.onclick = () => { const u = b.dataset.v === 'ultra'; SETTINGS.gfx = u ? 'high' : b.dataset.v; LS('spk_gfx', SETTINGS.gfx); ultraSet(u); resize(); uiSettingsRefresh(); };
+  $('stSun').onclick = () => { sunSet(!sunPref()); uiSettingsRefresh(); };
+  $('stTex').onclick = () => { texSet(!texPref()); uiSettingsRefresh(); }; // yeni dokular (07zv)
   langInit(); // DİL düğmeleri: ayarlar, hesap ekranı, kayıt sonrası soru (08y)
   $('sensR2').oninput = () => { SETTINGS.sens = +$('sensR2').value; $('sensR').value = SETTINGS.sens; $('sensV').textContent = SETTINGS.sens.toFixed(2); LS('spk_sens', SETTINGS.sens); uiSettingsRefresh(); };
   $('btnSettings').onclick = () => openSettings();

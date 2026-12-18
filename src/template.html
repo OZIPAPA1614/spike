@@ -1589,8 +1589,13 @@ button.mvc.lock{opacity:.5;filter:saturate(.3)}
     <h4>GÖRÜNTÜ</h4>
     <div class="setrow"><span>3B LOBİ ODASI</span><button id="stRoom" class="tog">AÇIK</button></div>
     <div class="note">Lobide uzay istasyonundaki odada dolaşırsın; maç başlayınca kapsülle kalkılır. Kapalıyken eski lobi ekranı gelir (zayıf cihazlar için).</div>
-    <div class="setrow"><span>KALİTE</span><div class="seg" id="stGfx"><button data-v="low">DÜŞÜK</button><button data-v="mid">ORTA</button><button data-v="high">YÜKSEK</button></div></div>
+    <div class="setrow"><span>KALİTE</span><div class="seg" id="stGfx"><button data-v="low">DÜŞÜK</button><button data-v="mid">ORTA</button><button data-v="high">YÜKSEK</button><button data-v="ultra">ULTRA</button></div></div>
     <div class="note">Düşük: daha akıcı (düşük çözünürlük, dekor yok) · Yüksek: en net görüntü</div>
+    <div class="note">Ultra: yeni dokular, kabartma, yansıma, hacimli bulut, ışık huzmesi — güçlü ekran kartı ister</div>
+    <div class="setrow"><span>YENİ DOKULAR</span><button id="stTex" class="tog">KAPALI</button></div>
+    <div class="note">Duvar, kasa, siper ve zemin için yeni dokular. ULTRA’da kendiliğinden açılır; öteki kalitelerde de açabilir, ULTRA’da kapatabilirsin.</div>
+    <div class="setrow"><span>GÜNEŞ IŞIĞI VE GÖLGELER</span><button id="stSun" class="tog">AÇIK</button></div>
+    <div class="note">Gündüz maçlarında duvarlar, ağaçlar ve oyuncular gerçek gölge düşürür. Oyun yavaşlarsa kapat.</div>
     <div class="setrow"><span>GÖRÜŞ AÇISI</span><input type="range" id="fovR" min="75" max="115" step="1" value="100"><b id="fovV">100°</b></div>
     <div class="setrow"><span>KILLCAM (ÖLDÜRENİN GÖZÜNDEN TEKRAR)</span><button id="stKc" class="tog">AÇIK</button></div>
     <div class="note">Ölünce seni öldürenin gözünden son saniyelerin kısa tekrarı. Herhangi bir tuş, tık, dokunuş ya da kolda ✕ / ○ atlar.</div>

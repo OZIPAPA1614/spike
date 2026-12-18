@@ -16,6 +16,9 @@ Tarayıcıda oynanan 3D taktik FPS (5v5, ajanlar, bomba kur/imha et).
 - **HİKÂYE 1 · SON KOPYA:** istasyondaki gizemli kapının ardında, tek başına ya da odadaki herkesle birlikte oynanan görev, patron CERRAH ve uzun bir son
 - **HİKÂYE 2 · SON DÜDÜK:** haritalardaki yüzlerce süs kapısından yalnızca biri gerçekten açılır; arkasında karanlık, çok uzun bir merdiven var (tek ya da çok oyunculu)
 - **STADYUM haritası:** SON DÜDÜK bitince açılır · Dünya'da dolu bir futbol stadı; hoparlör yok, şarkıyı tribünler bağırarak söyler, öldürmeye, bombaya ve raunt sonuna tepki verir
+- **ULTRA grafik (AYARLAR → KALİTE):** 13 haritanın her yüzeyine kodla üretilen kabartmalı yeni dokular, suda ve ıslak zeminde yansıma, hacimli bulut ve gerçek gökyüzü, yumuşak gölge, ışık huzmesi, ışık taşması · güçlü ekran kartı ister, varsayılan kapalı
+- **Yeni dokular düğmesi:** ULTRA'da kendiliğinden açık, öteki kalitelerde de açılabilir, istenirse kapatılır
+- **Güneş ışığı ve gölgeler:** gündüz maçlarında gerçek gölgeler, ayarlardan açılıp kapanır
 - **HİKÂYE 3 · 8. KAMERA** (gizlilik), **HİKÂYE 4 · YILDIZ YAĞMURU** (savunma) ve **HİKÂYE 5 · SON ŞARKI** (keşif): her biri oyunun içinde saklı, kendi haritasında, kendi sonu olan ayrı bir görev
 - **SONLAR ve BÜYÜK FİNAL:** görülen sonlar ana menüdeki SONLAR bölümünde toplanır; beşi tamamlanınca bütün hikâyeleri birleştiren BÜYÜK FİNAL açılır, ardından "10 YIL SONRA" (hepsi tek başına ya da odadaki herkesle)
 - **AKŞAM MODU:** oda admini odada ya da maç içinde açar: oda kararır, maç gece ve kafa lambalarıyla oynanır
