@@ -484,21 +484,27 @@ function drawMinimap(me, v) {
   commMinimap(P, x0, y0, mw, mh); // takımın pingleri (07j)
   ctx.restore();
 }
+/* telefonda öldürme akışı, öldürme ve ölüm bilgisi küçük ve tek satır: ekranın ortası açık kalır */
+const cutName = s => (s = String(s || '?')).length > 13 ? s.slice(0, 12) + '…' : s;
 function drawFeed(dt) {
-  let y = IS_TOUCH ? tT(50) : 16;
+  if (!IS_TOUCH) { feedDraw(dt, 1, 0); return; } const k = 0.78, y0 = tT(50); ctx.save(); ctx.translate(W * (1 - k), y0 * (1 - k)); ctx.scale(k, k); feedDraw(dt, k, y0); ctx.restore(); UIS.feedB = y0 + (UIS.feedB - y0) * k; // sağ üst köşeye göre küçültülür
+}
+function feedDraw(dt, k, y0) {
+  let y = IS_TOUCH ? tT(50) : 16; const n = IS_TOUCH ? 3 : 6; let i0 = 0;
   for (let i = UIS.feed.length - 1; i >= 0; i--) { UIS.feed[i].t -= dt; if (UIS.feed[i].t <= 0) UIS.feed.splice(i, 1); }
   const mt = myTeam();
   UIS.feedB = y;
   for (const f of UIS.feed) {
+    if (i0++ >= n) break;
     if (f.tx) { y = feedPingLine(f, y) + 28; UIS.feedB = y; continue; } // ping satırı (07j)
     const a = S.pmap[f.a], v = S.pmap[f.v];
-    const an = a ? nmT(a) : '', vn = v ? nmT(v) : '?'; // + klan etiketi (02r)
+    const an = a ? (IS_TOUCH ? cutName(nmT(a)) : nmT(a)) : '', vn = v ? (IS_TOUCH ? cutName(nmT(v)) : nmT(v)) : '?'; // + klan etiketi (02r)
     const wn = WEAPONS[f.w] ? WEAPONS[f.w].name : (SRC_NAMES[f.w] || f.w);
     ctx.font = 'bold 13px ' + FONT;
     const mid = '  [' + wn + (f.hs ? ' ✦' : '') + (f.wb ? ' · DUVARDAN' : '') + ']  ';
     const w1 = ctx.measureText(an).width, w2 = ctx.measureText(tl(mid)).width, w3 = ctx.measureText(vn).width, tw = w1 + w2 + w3 + 20;
     const x = W - 14 - tw - (typeof YTM !== 'undefined' && YTM.vis ? (YTM.feedOff || 0) / (HUD_K || 1) : 0); // telefonda sağ üstteki müzik oynatıcısının solunda (08q)
-    if (x < UIS.topR + 8 && y < UIS.topB) y = UIS.topB + 4; // üst çubuğun üstüne binmesin
+    if (W - (W - x) * k < UIS.topR + 8 && y0 + (y - y0) * k < UIS.topB) y = y0 + (UIS.topB + 4 - y0) / k; // üst çubuğun üstüne binmesin
     ctx.save(); ctx.globalAlpha = Math.min(1, f.t);
     const mine = f.a === G.myId || f.v === G.myId;
     panel(x, y, tw, 24, mine ? 0.95 : 0.75);
@@ -631,6 +637,10 @@ function drawKillRep(dt, me) {
   k.t -= dt; if (k.t <= 0) { UIS.killRep = null; return; }
   if (me && !me.alive && UIS.deathRep) return; // ölünce ölüm raporu öncelikli
   const v = S.pmap[k.v], r = k.rec, oth = r && r.zd[3] > 0;
+  if (IS_TOUCH) { // telefon: tek satır
+    const a = tl('ÖLDÜRDÜN') + ' ', b = cutName(v && v.name) + ' ', c = r && r.d ? '−' + r.d : ''; ctx.font = 'bold 11px ' + FONT; const wa = ctx.measureText(a).width, wb = ctx.measureText(b).width, tw = wa + wb + ctx.measureText(c).width + 16, x = W - 14 - tw, y = (UIS.feedB || tT(50)) + 2;
+    ctx.save(); ctx.globalAlpha = Math.min(1, k.t / 0.6); panel(x, y, tw, 18, 0.8); txt(a, x + 8, y + 9, 11, PAL.gold); txt(b, x + 8 + wa, y + 9, 11, TC.e); txt(c, x + 8 + wa + wb, y + 9, 11, PAL.gold); ctx.restore(); return;
+  }
   const w = 268, h = 128 + (oth ? 20 : 0), x = W - 14 - w, y = (UIS.feedB || (IS_TOUCH ? tT(50) : 16)) + 6;
   ctx.save(); ctx.globalAlpha = Math.min(1, k.t / 0.6, (k.dur - k.t) / 0.15);
   panel(x, y, w, h, 0.9); ctx.fillStyle = PAL.gold; ctx.fillRect(x, y, 3, h);
@@ -646,7 +656,7 @@ function drawKillRep(dt, me) {
 }
 /* ölünce: ölüm panelinin üstünde, yeniden doğana / raunt bitene kadar */
 function drawDeathRep(me) {
-  const d = UIS.deathRep; if (!d) return;
+  const d = UIS.deathRep; if (!d || IS_TOUCH) return; // telefonda ölüm şeridi yeter (drawDeathPanel)
   const k = S.pmap[d.a], r = d.rec, oth = r && r.zd[3] > 0, mi = d.mine, os = d.others.slice(0, 3);
   const band = bombOn() && !!k && k.team !== me.team, o = band ? 18 : 0; // klasik: "SENİ ÖLDÜREN" kartı başlık olur (07j)
   const w = Math.min(360, W - 20), h = 168 + o + (oth ? 18 : 0) + (os.length ? 18 : 0), x = -w / 2, y = -h;
@@ -672,8 +682,20 @@ function drawDeathRep(me) {
   if (os.length) txt('SANA VURAN DİĞERLERİ · ' + os.map(o => ((S.pmap[o.a] || {}).name || '?') + ' ' + o.d).join(' · '), x + 14, yy, 11, PAL.dim, 'left', 'normal');
   ctx.restore();
 }
+/* telefon: altta iki satırlık ince şerit (ateş düğmeleri ölüyken gizli: body.tdead) */
+function drawDeathStrip(me, v, killer) {
+  const d = UIS.deathRep, rsp = me.respawnAt || me.rsp, w = Math.min(330, W - 24), x = W / 2 - w / 2, y = H - 46, card = (S.cards || []).find(c => c.owner === me.id);
+  panel(x, y, w, 38, 0.78); ctx.fillStyle = PAL.red; ctx.fillRect(x, y, 3, 38);
+  txt('ÖLDÜN' + (killer ? ' — ' + cutName(killer.name) : ''), x + 12, y + 12, 13, PAL.red);
+  if (d) txt(srcName(d.w) + (d.hs ? ' ✦' : '') + (d.hp ? ' · ♥ ' + d.hp : ''), x + w - 10, y + 12, 11, PAL.white, 'right', 'normal');
+  if (arOn() && rsp && S.phase === 'live') txt('YENİDEN DOĞUŞ: ' + Math.max(0, Math.ceil(rsp - S.time)) + ' sn', x + 12, y + 28, 11, PAL.gold);
+  else if (v && v !== me) { txt((v.team !== me.team ? 'İZLENİYOR (RAKİP): ' : 'İZLENİYOR: ') + cutName(v.name), x + 12, y + 28, 11, v.team !== me.team ? TC.e : PAL.white, 'left', 'normal'); txt('DOKUN: DEĞİŞTİR', x + w - 10, y + 28, 10, PAL.dim, 'right', 'normal'); }
+  else txt('Takımında hayatta kimse kalmadı', x + 12, y + 28, 11, PAL.dim, 'left', 'normal');
+  if (card && (S.phase === 'live' || S.phase === 'planted')) { const t = card.carrier ? 'KARTIN TAŞINIYOR' : 'KARTIN YERDE'; ctx.font = 'bold 10px ' + FONT; const tw = ctx.measureText(tl(t)).width + 16; panel(W / 2 - tw / 2, y - 20, tw, 17, 0.75); txt(t, W / 2, y - 11, 10, PAL.teal, 'center'); }
+}
 function drawDeathPanel(me, v) {
   const killer = S.pmap[UIS.deathBy];
+  if (IS_TOUCH) { drawDeathStrip(me, v, killer); return; }
   panel(W / 2 - 180, H - 96, 360, 70, 0.9);
   txt('ÖLDÜN' + (killer ? ' — ' + killer.name + ' (' + AGENTS[killer.agent].name + ')' : ''), W / 2, H - 76, 16, PAL.red, 'center');
   const rsp = me.respawnAt || me.rsp;

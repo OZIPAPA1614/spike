@@ -35,6 +35,7 @@ const EN_EXACT = {
   'İNSANA DÖN': 'BACK TO HUMAN', 'RESİM SEÇ': 'PICK IMAGE', 'KAYDET VE AÇ': 'SAVE & ENABLE', 'ÖRNEK MOD': 'EXAMPLE MOD', 'LİNKTEN AL': 'LOAD URL', 'DÜZENLE': 'EDIT',
   'SPAWN': 'SPAWN', 'HAZIRLAN': 'GET READY', 'YENİ MOD': 'NEW MOD', 'MOD GÜNLÜĞÜ': 'MOD LOG',
   'ÖLDÜRDÜN': 'ELIMINATED', 'SEN ONA': 'YOU DEALT', 'ÖLDÜN': 'YOU DIED',
+  'DOKUN: DEĞİŞTİR': 'TAP TO SWITCH', 'KARTIN TAŞINIYOR': 'YOUR CARD IS BEING CARRIED', 'KARTIN YERDE': 'YOUR CARD IS ON THE GROUND',
   'AÇIK': 'ON', 'KAPALI': 'OFF', 'DÜŞÜK': 'LOW', 'ORTA': 'MEDIUM', 'YÜKSEK': 'HIGH', 'TÜRKÇE': 'TÜRKÇE', 'ENGLISH': 'ENGLISH', 'AYARLAR': 'SETTINGS'
 };
 /* parça çevirileri (birleştirilmiş metinlerin içinde de geçerli; uzunlar önce denenir) */
@@ -309,7 +310,7 @@ function applyLang() {
 function setLang(l) {
   LANG = LANGS.some(x => x[0] === l) ? l : 'en'; _EN_CACHE.clear();
   try { localStorage.setItem('spk_lang', LANG); } catch (e) { }
-  applyLang();
+  applyLang(); try { hubRender(); if (HUB.ov) hbRender(); } catch (e) { } // menü köşesi (08zh)
 }
 function i18nObserve() {
   if (typeof MutationObserver === 'undefined') return;

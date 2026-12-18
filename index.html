@@ -547,7 +547,6 @@ button.store:hover:not(:disabled){background:rgba(94,242,255,.12);border-color:#
 .lbcrow{display:flex;gap:6px} .lbcrow input{flex:1;margin:0;padding:8px 10px;font-size:14px}
 .lbcrow button{margin:0;width:auto;padding:8px 10px;font-size:11px}
 #lbMic.on{background:rgba(30,227,207,.25);border-color:var(--teal);color:var(--teal)}
-.setpanel{width:min(620px,94vw);max-height:92vh;overflow:auto}
 .setpanel h4{margin:16px 0 6px;font-size:12px;letter-spacing:.2em;color:var(--teal)}
 .setrow{display:flex;align-items:center;gap:10px;margin:6px 0;font-size:13px;letter-spacing:.08em}
 .setrow>span{flex:0 0 190px;color:var(--white)}
@@ -907,6 +906,41 @@ body.lql #scr-menu button,body.lql #scr-play .menu-col button{-webkit-backdrop-f
 #gemBar{border-radius:999px;border-color:rgba(255,255,255,.22);padding:8px 18px;background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,.03) 45%,rgba(255,255,255,.1)),rgba(70,225,255,.1);-webkit-backdrop-filter:blur(8px) saturate(1.6);backdrop-filter:blur(8px) saturate(1.6);box-shadow:0 8px 22px rgba(0,0,0,.28),inset 0 1px 1px rgba(255,255,255,.5)} body.lql #gemBar{-webkit-backdrop-filter:none;backdrop-filter:none;background-color:rgba(30,42,54,.75)}
 @media (max-height:560px){#scr-menu button,#scr-play .menu-col button{border-radius:22px}#scr-menu button.ytnote{border-radius:50%}}
 @media (prefers-reduced-motion:reduce){#scr-menu button,#scr-play .menu-col button{transition:none}}
+body.tdead #tjoy,body.tdead #tbFire,body.tdead .tb.ab,body.tdead #tbReload,body.tdead #tbSwap,body.tdead #tbUse,body.tdead #tbScope,body.tdead #tbWalk,body.tdead #tbCrouch,body.tdead #tbJump,body.tdead #tbPing{display:none!important}
+body.touch .toast.ach{flex-direction:row;display:flex;align-items:center;gap:8px;padding:5px 12px;font-size:11px} body.touch .toast.ach b{font-size:10px;letter-spacing:.04em} body.touch .toast.ach .an{font-size:12px;margin:0} body.touch .toast.ach small{margin:0;font-size:11px} /* telefonda başarım bildirimi tek satır */
+/* ---------- AYARLAR: beş sekme, açıklamalar ⓘ arkasında ---------- */
+.setpanel{display:flex;flex-direction:column;width:min(640px,94vw);height:min(600px,92vh);overflow:hidden;padding-bottom:14px} .seth{display:flex;align-items:center;justify-content:space-between;gap:12px} .seth h2{margin:0} .seth button{width:auto;margin:0;padding:9px 24px;font-size:13px}
+#setTabs{margin:12px 0 6px;flex-wrap:nowrap;gap:6px} #setTabs button{min-width:0;padding:11px 4px;font-size:12px;letter-spacing:.03em;white-space:nowrap}
+.setp{flex:1;min-height:0;overflow-y:auto;padding:4px 6px 8px 0} .setp .setrow{text-align:left;margin:0;padding:9px 0 9px 30px;position:relative;border-top:1px solid rgba(255,255,255,.06)} .setp>.setrow:first-child,#setMenuOnly .setrow{border-top:0} .setp .setlinks{margin-top:14px} .setp .setrow button.tog{width:auto;min-width:76px;padding:8px 9px;flex:none} .setp .setrow>b{width:auto;min-width:58px} .setp .setrow input[type=range]{min-width:40px}
+.setpanel .setrow>.seti{flex:none;width:20px;height:20px;min-width:0;margin:0;padding:0;position:absolute;left:2px;top:50%;transform:translateY(-50%);border-radius:50%;font-size:11px;line-height:18px;letter-spacing:0;clip-path:none;border:1px solid rgba(236,232,225,.3);color:var(--dim);background:none;text-transform:none} .setpanel .setrow>.seti.on{border-color:var(--teal);color:var(--teal)}
+.setpanel .note.sn{display:none;margin:0 0 8px 30px} .setpanel .note.sn.on{display:block}
+.setd{border-top:1px solid rgba(255,255,255,.06)} .setd>summary{cursor:pointer;padding:12px 0;font-size:13px;font-weight:700;letter-spacing:.08em;color:var(--teal);list-style:none;display:flex;align-items:center;gap:8px} .setd>summary::-webkit-details-marker{display:none} .setd>summary::before{content:'▸';transition:transform .15s} .setd[open]>summary::before{transform:rotate(90deg)}
+@media (max-width:620px),(max-height:500px){.setpanel{height:94vh;padding:12px 16px 8px} .seth h2{font-size:18px} #setTabs{margin:8px 0 2px} #setTabs button{padding:9px 2px;font-size:11px;letter-spacing:0} .setp .setrow{padding:6px 0 6px 30px}}
+/* ---------- MENÜ KÖŞESİ (08zh): sağ üstte üç küçük simge (arkadaşlar, günlük, yenilikler) + tek teklif kartı ---------- */
+#mTop{position:absolute;top:max(14px,2.6vh);right:calc(max(16px,2.6vw) + 58px);display:flex;gap:12px;z-index:5}
+#scr-menu button.hbi{position:relative;width:46px;height:46px;min-width:0;margin:0;padding:0;border-radius:50%;font-size:20px;line-height:1;letter-spacing:0;display:flex;align-items:center;justify-content:center}
+.hbi i{position:absolute;top:-4px;right:-4px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--red);color:#fff;font-style:normal;font-size:11px;font-weight:800;line-height:18px;text-align:center;text-shadow:none} .hbi i.ok{background:#1fa85a}
+.hbc{--hc:#ffc23a;position:absolute;right:max(16px,2.6vw);top:calc(max(14px,2.6vh) + 64px);width:270px;height:172px;overflow:hidden;padding:12px 14px;border-radius:22px;cursor:pointer;color:#eef2f5;display:flex;flex-direction:column;gap:6px;transition:transform .3s cubic-bezier(.2,1.6,.4,1),box-shadow .25s;
+ background:linear-gradient(180deg,rgba(255,255,255,.15),rgba(255,255,255,.03) 36%,rgba(255,255,255,.07)),color-mix(in srgb,var(--hc) 12%,rgba(14,24,36,.34));-webkit-backdrop-filter:blur(12px) saturate(1.6);backdrop-filter:blur(12px) saturate(1.6);box-shadow:0 10px 26px rgba(0,0,0,.3),inset 0 1px 1px rgba(255,255,255,.5),inset 0 -1px 1px rgba(255,255,255,.18),inset 0 0 0 1px rgba(255,255,255,.12)}
+body.lql .hbc{-webkit-backdrop-filter:none;backdrop-filter:none;background-color:rgba(24,34,46,.86)}
+.hbc:hover{transform:translateY(-2px);box-shadow:0 16px 34px rgba(0,0,0,.38),0 0 22px color-mix(in srgb,var(--hc) 30%,transparent),inset 0 1px 1px rgba(255,255,255,.65),inset 0 0 0 1px rgba(255,255,255,.22)}
+.hbh{display:flex;align-items:center;gap:8px;font-size:12px;letter-spacing:.08em} .hbh b{font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hbo{margin-left:auto;background:#ff4655;color:#fff;font-weight:900;font-size:14px;padding:2px 9px;border-radius:99px;letter-spacing:0} #hbDlC{width:100%;flex:1;min-height:0;object-fit:contain;filter:drop-shadow(0 6px 10px rgba(0,0,0,.45))}
+.hbs{display:flex;align-items:baseline;justify-content:space-between;gap:8px;font-weight:800;font-size:13px;letter-spacing:.02em} .hbs>span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap} .hbs>span{white-space:nowrap} .hbs s{color:#a9b3bd;font-weight:500;font-size:12px} .hbs b{color:#7cf3ff}
+.hbp{width:min(620px,94vw);max-height:90vh;overflow:auto} .dyg{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;margin:12px 0} .dyc{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 2px;border-radius:14px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);font-size:13px} .dyc small{font-size:10px;color:var(--dim)} .dyc b{font-size:20px} .dyc.on{background:rgba(30,227,207,.14);border-color:rgba(30,227,207,.5)} .dyc.nx{border-color:#ffc23a;background:rgba(255,194,58,.16);box-shadow:0 0 18px rgba(255,194,58,.3)} .dyc.big b{font-size:24px}
+.hbp h4{margin:16px 0 8px;font-size:12px;letter-spacing:.18em;color:var(--gold)} #dyGo,#dyAll{width:100%} #dyAll{margin-top:10px} .hbq{display:flex;align-items:center;gap:12px;padding:8px 0;border-top:1px solid rgba(255,255,255,.07);font-size:14px} .hbq>div{flex:1;min-width:0} .hbq .bar{height:4px;border-radius:3px;background:rgba(255,255,255,.1);margin-top:5px;overflow:hidden} .hbq .bar u{display:block;height:100%;background:#3ec1ff} .hbq em{font-style:normal;color:var(--dim);font-size:12px} .hbq button{width:auto;margin:0;padding:8px 12px;font-size:12px;letter-spacing:.02em} .hbq.cl{opacity:.5}
+.nwr{display:flex;gap:14px;padding:14px 0;border-top:1px solid rgba(255,255,255,.08)} .nwr:first-child{border:0} .nwi{font-size:28px;line-height:1} .nwr h3{margin:0;font-size:16px;letter-spacing:.06em} .nwr small{color:var(--dim);font-size:11px} .nwr p{margin:5px 0 8px;font-size:14px;line-height:1.5;color:#c9c5bd} .nwr button{width:auto;margin:0;padding:8px 14px;font-size:12px}
+/* MAĞAZA · günlük teklifler */
+.st-tabs button.dltab{border-color:rgba(255,120,60,.7);color:#ffb088} .st-tabs button.dltab.on{background:#d8531c;border-color:#ff9a5a;color:#fff}
+.dlh{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--dim)} .dlh b{color:#ffb088;font-variant-numeric:tabular-nums}
+.dlc{grid-column:1/-1;display:grid;grid-template-columns:1fr 190px;gap:4px 16px;align-items:center;padding:12px 14px;border-radius:14px;border:1px solid color-mix(in srgb,var(--hc) 55%,transparent);background:linear-gradient(100deg,color-mix(in srgb,var(--hc) 20%,transparent),rgba(255,255,255,.03) 60%)}
+.dlt{grid-column:1/-1;display:flex;align-items:center;gap:10px;font-size:16px;letter-spacing:.1em} .dlt b{color:var(--hc)} .dlt i{font-style:normal;background:#ff4655;color:#fff;font-weight:900;padding:2px 10px;border-radius:99px;letter-spacing:0}
+.dli{grid-row:2/4;display:flex;gap:10px;min-width:0} .dle{flex:1 1 0;min-width:0;max-width:170px;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px;border-radius:10px;background:rgba(0,0,0,.25);border-bottom:3px solid var(--rc);font-size:12px;text-align:center} .dle canvas{width:100%;height:auto} .dle span{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%} .dle small{color:#7cf3ff;font-size:11px} .dle.own{opacity:.55}
+.dlp{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:flex-end;gap:2px 10px;font-size:13px} .dlp s{color:var(--dim)} .dlp b{font-size:21px;color:#7cf3ff} .dlp em{font-style:normal;color:#8dff9c;font-size:12px;width:100%;text-align:right} .dlc>button{margin:0;width:100%;padding:11px 8px;font-size:14px}
+@media (max-width:760px){.hbc{display:none} .dlc{grid-template-columns:1fr} .dli{grid-row:auto} .dlp{justify-content:flex-start} .dlp em{text-align:left;width:auto}}
+@media (max-height:560px){.hbc{width:210px;height:58px;padding:8px 12px;border-radius:16px;gap:2px} #hbDlC{display:none} .hbh{font-size:11px;letter-spacing:.02em} .hbs{font-size:11px} .hbs s{display:none} .hbo{font-size:11px;padding:1px 7px}
+ .dyg{gap:5px;margin:8px 0} .dyc{padding:6px 1px} .dyc b{font-size:15px} .hbp{padding:12px 18px;max-height:94vh} .dlc{padding:8px 10px} .dle{padding:3px} .hbq{padding:5px 0}}
+body.touch.ingame #toasts{bottom:8px} body.touch.ingame.tdead #toasts{bottom:72px}
 </style>
 </head>
 <body>
@@ -970,6 +1004,12 @@ body.lql #scr-menu button,body.lql #scr-play .menu-col button{-webkit-backdrop-f
   </div>
   <div class="brand"><svg class="logoSvg" viewBox="0 0 640 230" role="img" aria-label="NOVA"><use href="#novaLogo" width="640" height="230"/></svg><div class="sub2">3D TAKTİK FPS</div></div>
   <div id="gemBar" title="Maç bittikçe gems kazanırsın"><span class="gi">💎</span> <b id="gemN">0</b> <span>GEMS</span></div>
+  <div id="mTop">
+    <button id="hbFr" class="hbi" title="ARKADAŞLAR" aria-label="ARKADAŞLAR"><span>👥</span><i id="hbFrN" class="hidden" data-noi18n></i></button>
+    <button id="hbDay" class="hbi" title="GÜNLÜK" aria-label="GÜNLÜK"><span>🎁</span><i id="hbDayN" class="hidden" data-noi18n></i></button>
+    <button id="hbNw" class="hbi" title="YENİLİKLER" aria-label="YENİLİKLER"><span>📰</span><i id="hbNwN" class="hidden" data-noi18n>•</i></button>
+  </div>
+  <div id="hbDl" class="hbc" role="button" tabindex="0"><div class="hbh"><b>🔥 GÜNLÜK TEKLİF</b><span id="hbDlOff" class="hbo" data-noi18n></span></div><canvas id="hbDlC" width="520" height="150"></canvas><div class="hbs"><span id="hbDlN"></span><span id="hbDlP"></span></div></div>
   <button id="btnYt" class="ytnote" title="Maçta müzik (YouTube)" aria-label="Maçta müzik (YouTube)">♪</button>
 </div>
 
@@ -1358,7 +1398,7 @@ body.lql #scr-menu button,body.lql #scr-play .menu-col button{-webkit-backdrop-f
   <div class="panel" style="width:min(980px,96vw)">
     <div class="st-head"><h2>MAĞAZA</h2><div class="gems"><span class="gi">💎</span> <b id="stGems">0</b> <span>GEMS</span></div></div>
     <div class="sub">Maç bittikçe gems kazanırsın: galibiyet 150 · beraberlik 70 · yenilgi 30 · öldürme başına +5 · Silah skinleri mermiye de renk ve iz verir</div>
-    <div id="stTabs" class="st-tabs"><button data-tab="sw" class="on">KILIÇLAR</button><button data-tab="ws">SİLAH SKİNLERİ</button><button data-tab="cs">KARAKTER SKİNLERİ</button><button data-tab="kf">ÖLDÜRME EFEKTLERİ</button><button data-tab="cr" class="crtab">🎁 KASALAR</button></div>
+    <div id="stTabs" class="st-tabs"><button data-tab="dl" class="dltab">🔥 GÜNLÜK TEKLİFLER</button><button data-tab="sw" class="on">KILIÇLAR</button><button data-tab="ws">SİLAH SKİNLERİ</button><button data-tab="cs">KARAKTER SKİNLERİ</button><button data-tab="kf">ÖLDÜRME EFEKTLERİ</button><button data-tab="cr" class="crtab">🎁 KASALAR</button></div>
     <div id="stGrid" class="st-grid"></div>
     <div id="stCase" class="hidden"></div>
     <div class="row-btn"><button data-back class="primary">GERİ</button></div>
@@ -1400,6 +1440,10 @@ body.lql #scr-menu button,body.lql #scr-play .menu-col button{-webkit-backdrop-f
     <div class="note">Arkadaş eklemek için çok oyunculu bir odada oyuncunun adının yanındaki <b>+ ARKADAŞ</b> düğmesine bas. Arkadaşın bir odadaysa adına tıklayıp <b>OYUNA KATIL</b> diyebilirsin. Çevrimiçi görünmek için oyunun açık olması gerekir.</div>
     <div class="row-btn"><button data-back class="primary">GERİ</button></div>
   </div>
+</div>
+
+<div id="hbOv" class="overlay hidden">
+  <div class="panel hbp"><h2 id="hbT">GÜNLÜK</h2><div id="hbB"></div><div class="row-btn"><button id="hbX" class="ghost">KAPAT</button></div></div>
 </div>
 
 <div id="ytOv" class="overlay hidden">
@@ -1582,36 +1626,30 @@ body.lql #scr-menu button,body.lql #scr-play .menu-col button{-webkit-backdrop-f
 
 <div id="settings" class="overlay hidden">
   <div class="panel setpanel">
-    <h2>AYARLAR</h2>
+    <div class="seth"><h2>AYARLAR</h2><button id="btnSetBack" class="primary">KAPAT</button></div>
+    <div id="setTabs" class="st-tabs"><button data-tab="gen" class="on">🎮 GENEL</button><button data-tab="gor">🖥 GÖRÜNTÜ</button><button data-tab="ses">🔊 SES</button><button data-tab="xh">🎯 NİŞANGAH</button><button data-tab="knt">⌨ KONTROL</button></div>
+    <div class="setp" data-p="gen">
     <div id="setMenuOnly">
-      <div class="setlinks">
+      <div class="setrow"><span>OYUNCU ADI</span><input id="inName" maxlength="16" placeholder="Adını yaz" autocomplete="off" style="flex:1"></div>
+    </div>
+    <div class="setrow"><span>DİL / LANGUAGE</span><div class="seg lgseg" id="stLang" data-noi18n></div></div>
+    <div class="setrow"><span>BÖLGE</span><select id="stRegion" class="rgsel"></select></div>
+    <div class="note">Açık sunucu ararken önce kendi bölgendeki odalar seçilir, sonra gecikmesi (ping) en düşük olana girilir. Otomatik: cihazının saat diliminden bulunur.</div>
+    <div class="setrow"><span>KILLCAM (ÖLDÜRENİN GÖZÜNDEN TEKRAR)</span><button id="stKc" class="tog">AÇIK</button></div>
+    <div class="note">Ölünce seni öldürenin gözünden son saniyelerin kısa tekrarı. Herhangi bir tuş, tık, dokunuş ya da kolda ✕ / ○ atlar.</div>
+    <div class="setrow"><span>3B LOBİ ODASI</span><button id="stRoom" class="tog">AÇIK</button></div>
+    <div class="note">Lobide uzay istasyonundaki odada dolaşırsın; maç başlayınca kapsülle kalkılır. Kapalıyken eski lobi ekranı gelir (zayıf cihazlar için).</div>
+    <div class="setrow"><span>KÜFÜR FİLTRESİ</span><button id="stPf" class="tog">AÇIK</button></div>
+    <div class="note">Küfür filtresi sohbetteki küfürleri *** olarak gösterir. Oyuncuları lobide adının yanındaki ⋯ ile ya da maçta menüdeki OYUNCULAR bölümünden sessize alabilir, engelleyebilir ve şikayet edebilirsin.</div>
+    <div class="setrow"><span>ENGELLENEN OYUNCULAR</span><button id="stBlk" class="ghost sfblk">LİSTE</button></div>
+    <div id="setMenuOnly2" class="setlinks">
         <button id="btnFriends">ARKADAŞLAR</button>
         <button id="btnHelp" class="ghost">KONTROLLER &amp; KURALLAR</button>
         <button id="btnNetCfg" class="ghost">BAĞLANTI AYARLARI</button>
         <button id="btnExit" class="ghost exit">OYUNDAN ÇIK</button>
-      </div>
-      <h4>OYUNCU</h4>
-      <div class="setrow"><span>OYUNCU ADI</span><input id="inName" maxlength="16" placeholder="Adını yaz" autocomplete="off" style="flex:1"></div>
     </div>
-    <h4>SES</h4>
-    <div class="setrow"><span>OYUN SESİ</span><button id="stSound" class="tog">AÇIK</button></div>
-    <div class="setrow"><span>ANA SES</span><input type="range" id="volM" min="0" max="1" step="0.05" value="1"><b id="volMV">100%</b></div>
-    <div class="setrow"><span>SİLAH SESLERİ</span><input type="range" id="volW" min="0" max="1" step="0.05" value="1"><b id="volWV">100%</b></div>
-    <div class="setrow"><span>AYAK SESLERİ</span><input type="range" id="volS" min="0" max="1" step="0.05" value="1"><b id="volSV">100%</b></div>
-    <div class="setrow"><span>YETENEK VE EFEKTLER</span><input type="range" id="volF" min="0" max="1" step="0.05" value="1"><b id="volFV">100%</b></div>
-    <div class="setrow"><span>ARAYÜZ SESLERİ</span><input type="range" id="volU" min="0" max="1" step="0.05" value="1"><b id="volUV">100%</b></div>
-    <div class="setrow"><span>MAĞAZA MÜZİĞİ</span><button id="stMus" class="tog">AÇIK</button><input type="range" id="musR" min="0" max="1" step="0.05" value="0.75"><b id="musRV">75%</b></div>
-    <div class="note">Ana ses her şeyi ayarlar (müzik ve sesli sohbet dahil). Oyun sesi kapalıyken efektler ve müzik susar.</div>
-    <h4>SESLİ SOHBET</h4>
-    <div class="setrow"><span>DİĞER OYUNCULARI DUY</span><button id="stVc" class="tog">AÇIK</button><input type="range" id="vcR" min="0" max="1" step="0.05" value="1"><b id="vcRV">100%</b></div>
-    <div class="note">Konuşmak için BAS-KONUŞ tuşuna (V) basılı tut; kısa dokunursan mikrofon açık kalır, tekrar dokununca kapanır. Uzaklaştıkça sesin azalır ve belli bir mesafeden sonra duyulmaz. Doğuş alanındayken seni yalnızca takımın duyar. Sohbet için ENTER tuşu.</div>
-    <h4>SOHBET VE GÜVENLİK</h4>
-    <div class="setrow"><span>KÜFÜR FİLTRESİ</span><button id="stPf" class="tog">AÇIK</button></div>
-    <div class="setrow"><span>ENGELLENEN OYUNCULAR</span><button id="stBlk" class="ghost sfblk">LİSTE</button></div>
-    <div class="note">Küfür filtresi sohbetteki küfürleri *** olarak gösterir. Oyuncuları lobide adının yanındaki ⋯ ile ya da maçta menüdeki OYUNCULAR bölümünden sessize alabilir, engelleyebilir ve şikayet edebilirsin.</div>
-    <h4>GÖRÜNTÜ</h4>
-    <div class="setrow"><span>3B LOBİ ODASI</span><button id="stRoom" class="tog">AÇIK</button></div>
-    <div class="note">Lobide uzay istasyonundaki odada dolaşırsın; maç başlayınca kapsülle kalkılır. Kapalıyken eski lobi ekranı gelir (zayıf cihazlar için).</div>
+    </div>
+    <div class="setp hidden" data-p="gor">
     <div class="setrow"><span>KALİTE</span><div class="seg" id="stGfx"><button data-v="low">DÜŞÜK</button><button data-v="mid">ORTA</button><button data-v="high">YÜKSEK</button><button data-v="ultra">ULTRA</button></div></div>
     <div class="note">Düşük: daha akıcı (düşük çözünürlük, dekor yok) · Yüksek: en net görüntü</div>
     <div class="note">Ultra: yeni dokular, kabartma, yansıma, hacimli bulut, ışık huzmesi — güçlü ekran kartı ister</div>
@@ -1620,13 +1658,27 @@ body.lql #scr-menu button,body.lql #scr-play .menu-col button{-webkit-backdrop-f
     <div class="setrow"><span>GÜNEŞ IŞIĞI VE GÖLGELER</span><button id="stSun" class="tog">AÇIK</button></div>
     <div class="note">Gündüz maçlarında duvarlar, ağaçlar ve oyuncular gerçek gölge düşürür. Oyun yavaşlarsa kapat.</div>
     <div class="setrow"><span>GÖRÜŞ AÇISI</span><input type="range" id="fovR" min="75" max="115" step="1" value="100"><b id="fovV">100°</b></div>
-    <div class="setrow"><span>KILLCAM (ÖLDÜRENİN GÖZÜNDEN TEKRAR)</span><button id="stKc" class="tog">AÇIK</button></div>
-    <div class="note">Ölünce seni öldürenin gözünden son saniyelerin kısa tekrarı. Herhangi bir tuş, tık, dokunuş ya da kolda ✕ / ○ atlar.</div>
     <div class="setrow"><span>HUD BOYUTU</span><input type="range" id="hudR" min="0.75" max="1.3" step="0.05" value="1"><b id="hudV">100%</b></div>
     <div class="setrow"><span>RENK KÖRLÜĞÜ MODU</span><div class="seg cbseg" id="stCb"><button data-v="">KAPALI</button><button data-v="d">KIRMIZI-YEŞİL<small>DÖTERANOPİ</small></button><button data-v="p">KIRMIZI-YEŞİL<small>PROTANOPİ</small></button><button data-v="t">MAVİ-SARI<small>TRİTANOPİ</small></button></div></div>
     <div class="note cbnote"><span><b>TAKIMIN</b><i class="cbA"></i></span><span><b>RAKİP</b><i class="cbE"></i></span><span>Rakip ve takım renkleri: karakter şeridi, isimler, mini harita, öldürme akışı, skor.</span></div>
+    </div>
+    <div class="setp hidden" data-p="ses">
+    <div class="setrow"><span>OYUN SESİ</span><button id="stSound" class="tog">AÇIK</button></div>
+    <div class="setrow"><span>ANA SES</span><input type="range" id="volM" min="0" max="1" step="0.05" value="1"><b id="volMV">100%</b></div>
+    <div class="note">Ana ses her şeyi ayarlar (müzik ve sesli sohbet dahil). Oyun sesi kapalıyken efektler ve müzik susar.</div>
+    <div class="setrow"><span>MENÜ MÜZİĞİ</span><button id="stMm" class="tog">AÇIK</button></div>
+    <div class="setrow"><span>MAĞAZA MÜZİĞİ</span><button id="stMus" class="tog">AÇIK</button><input type="range" id="musR" min="0" max="1" step="0.05" value="0.75"><b id="musRV">75%</b></div>
+    <div class="setrow"><span>DİĞER OYUNCULARI DUY</span><button id="stVc" class="tog">AÇIK</button><input type="range" id="vcR" min="0" max="1" step="0.05" value="1"><b id="vcRV">100%</b></div>
+    <div class="note">Konuşmak için BAS-KONUŞ tuşuna (V) basılı tut; kısa dokunursan mikrofon açık kalır, tekrar dokununca kapanır. Uzaklaştıkça sesin azalır ve belli bir mesafeden sonra duyulmaz. Doğuş alanındayken seni yalnızca takımın duyar. Sohbet için ENTER tuşu.</div>
+    <details class="setd"><summary>AYRINTILI SES</summary>
+    <div class="setrow"><span>SİLAH SESLERİ</span><input type="range" id="volW" min="0" max="1" step="0.05" value="1"><b id="volWV">100%</b></div>
+    <div class="setrow"><span>AYAK SESLERİ</span><input type="range" id="volS" min="0" max="1" step="0.05" value="1"><b id="volSV">100%</b></div>
+    <div class="setrow"><span>YETENEK VE EFEKTLER</span><input type="range" id="volF" min="0" max="1" step="0.05" value="1"><b id="volFV">100%</b></div>
+    <div class="setrow"><span>ARAYÜZ SESLERİ</span><input type="range" id="volU" min="0" max="1" step="0.05" value="1"><b id="volUV">100%</b></div>
+    </details>
+    </div>
+    <div class="setp hidden" data-p="xh">
     <div id="xhSec">
-      <h4>NİŞANGAH</h4>
       <div class="xhprev"><canvas id="xhPrev"></canvas></div>
       <div class="setrow"><span>STİL</span><div class="seg xhst" id="xhSt"><button data-v="cr">ARTI</button><button data-v="dt">NOKTA</button><button data-v="ci">DAİRE</button><button data-v="cd">ARTI + NOKTA</button></div></div>
       <div class="setrow"><span>RENK <small id="xhColV" class="xhcn">CAMGÖBEĞİ</small></span><div class="seg xhcol" id="xhCol"></div></div>
@@ -1639,26 +1691,20 @@ body.lql #scr-menu button,body.lql #scr-play .menu-col button{-webkit-backdrop-f
       <div class="note">Hareketle açılsın: koşarken, zıplarken ve seri atışta çizgiler açılır; merminin dağılacağı alanı gösterir. Kapalıyken nişangah hep aynı kalır.</div>
       <button id="xhReset" class="ghost wide">NİŞANGAHI VARSAYILANA DÖNDÜR</button>
     </div>
-    <h4>DİL / LANGUAGE</h4>
-    <div class="setrow"><span>DİL / LANGUAGE</span><div class="seg lgseg" id="stLang" data-noi18n></div></div>
-    <h4>ÇOK OYUNCULU</h4>
-    <div class="setrow"><span>BÖLGE</span><select id="stRegion" class="rgsel"></select></div>
-    <div class="note">Açık sunucu ararken önce kendi bölgendeki odalar seçilir, sonra gecikmesi (ping) en düşük olana girilir. Otomatik: cihazının saat diliminden bulunur.</div>
-    <h4>KONTROLLER</h4>
+    </div>
+    <div class="setp hidden" data-p="knt">
     <div class="setrow"><span>FARE HASSASİYETİ</span><input type="range" id="sensR2" min="0.2" max="3" step="0.05" value="1"><b id="sensV2">1.00</b></div>
     <div id="setTouch" class="hidden">
       <button id="btnTouchEdit" class="wide">✥ DOKUNMATİK DÜZENİ DÜZENLE</button>
       <div class="note">Butonları sürükleyerek istediğin yere taşı, seçtiğin butonu büyüt ya da küçült. Joystick de taşınır.</div>
     </div>
     <button id="btnKeys" class="wide">🎓 BÜTÜN TUŞLARI ÖĞREN</button>
-    <div id="setKeys">
-      <h4>TUŞ ATAMALARI</h4>
+    <div id="setKeys"><details class="setd"><summary>TUŞ ATAMALARI</summary>
       <div class="note">Değiştirmek istediğin eyleme tıkla, sonra yeni tuşa bas (ESC: vazgeç). Tuş başka bir eylemdeyse ikisi yer değiştirir. Ateş: sol tık · Nişan: sağ tık · Menü: ESC.</div>
       <div id="keyList" class="keylist"></div>
       <button id="btnKeyReset" class="ghost wide">TUŞLARI VARSAYILANA DÖNDÜR</button>
-    </div>
-    <div id="setPad">
-      <h4>OYUN KOLU</h4>
+    </details></div>
+    <div id="setPad"><details class="setd" id="padDet"><summary>OYUN KOLU</summary>
       <div class="note padst" id="padStat">Kol bağlı değil — kolu Bluetooth ile bağla ve bir tuşa bas</div>
       <div class="setrow"><span>KOL HASSASİYETİ</span><input type="range" id="padSens" min="0.3" max="3" step="0.05" value="1"><b id="padSensV">1.00</b></div>
       <div class="setrow"><span>ÖLÜ BÖLGE</span><input type="range" id="padDz" min="0.05" max="0.35" step="0.01" value="0.15"><b id="padDzV">15%</b></div>
@@ -1672,8 +1718,8 @@ body.lql #scr-menu button,body.lql #scr-play .menu-col button{-webkit-backdrop-f
       <div id="padMap" class="padmap"></div>
       <div class="note">Menülerde: yön tuşları ya da sol çubuk ile gez · ✕ seç · ○ geri · L1 / R1 sekme değiştir · sağ çubuk kaydırır</div>
       <div class="note">Telefonda da çalışır (Android Chrome, iPhone Safari). Kolu kullanınca ekrandaki dokunmatik butonlar gizlenir, ekrana dokununca geri gelir.</div>
+    </details></div>
     </div>
-    <div class="row-btn"><button id="btnSetBack" class="primary">GERİ</button></div>
   </div>
 </div>
 
@@ -4316,6 +4362,7 @@ const EN_EXACT = {
   'İNSANA DÖN': 'BACK TO HUMAN', 'RESİM SEÇ': 'PICK IMAGE', 'KAYDET VE AÇ': 'SAVE & ENABLE', 'ÖRNEK MOD': 'EXAMPLE MOD', 'LİNKTEN AL': 'LOAD URL', 'DÜZENLE': 'EDIT',
   'SPAWN': 'SPAWN', 'HAZIRLAN': 'GET READY', 'YENİ MOD': 'NEW MOD', 'MOD GÜNLÜĞÜ': 'MOD LOG',
   'ÖLDÜRDÜN': 'ELIMINATED', 'SEN ONA': 'YOU DEALT', 'ÖLDÜN': 'YOU DIED',
+  'DOKUN: DEĞİŞTİR': 'TAP TO SWITCH', 'KARTIN TAŞINIYOR': 'YOUR CARD IS BEING CARRIED', 'KARTIN YERDE': 'YOUR CARD IS ON THE GROUND',
   'AÇIK': 'ON', 'KAPALI': 'OFF', 'DÜŞÜK': 'LOW', 'ORTA': 'MEDIUM', 'YÜKSEK': 'HIGH', 'TÜRKÇE': 'TÜRKÇE', 'ENGLISH': 'ENGLISH', 'AYARLAR': 'SETTINGS'
 };
 /* parça çevirileri (birleştirilmiş metinlerin içinde de geçerli; uzunlar önce denenir) */
@@ -4590,7 +4637,7 @@ function applyLang() {
 function setLang(l) {
   LANG = LANGS.some(x => x[0] === l) ? l : 'en'; _EN_CACHE.clear();
   try { localStorage.setItem('spk_lang', LANG); } catch (e) { }
-  applyLang();
+  applyLang(); try { hubRender(); if (HUB.ov) hbRender(); } catch (e) { } // menü köşesi (08zh)
 }
 function i18nObserve() {
   if (typeof MutationObserver === 'undefined') return;
@@ -5216,7 +5263,7 @@ const SHOP = {
       p[k] = Array.isArray(p[k]) ? p[k].filter((id, i, a) => K.map[id] && a.indexOf(id) === i) : [];
       if (p[K.eq] && !p[k].includes(p[K.eq])) p[K.eq] = '';
     }
-    p.bl = sfListClean(p.bl); tkFix(p); // engellenenler (02q) · takas kayıtları (02s)
+    p.bl = sfListClean(p.bl); tkFix(p); dyFix(p); // engellenenler (02q) · takas kayıtları (02s)
     return rkFix(progFix(profFix(p))); // kart / unvan / sprey (02l) · ilerleme (02m) · dereceli (02n)
   },
   owns(kind, id) { const p = this.prof || this.load(); return !!(p[kind] && p[kind].includes(id)); },
@@ -5256,6 +5303,7 @@ const SHOP = {
     try { if (rkMerge(W, L)) ch = true; } catch (e) { } // dereceli: çok maç oynamış taraf (02n)
     try { if (sfMerge(W, L, cp)) ch = true; } catch (e) { } // engellenenler: iki liste birleşir (02q)
     try { if (tkMerge(W, L)) ch = true; } catch (e) { } // takaslar: verilen eşya eski profilden geri gelmez (02s)
+    try { if (dyMerge(W, L)) ch = true; } catch (e) { } // giriş ödülü: öteki cihazda alınan daha yeni gün (02y)
     if (cw) this.prof = W;
     if (ch) { W.v = Math.max(cp.v, L.v) + 1; this.save(); } // birleşen hâl buluta da yazılır
     else if (cw) this.save(false);
@@ -5492,6 +5540,7 @@ function uiStoreRender() {
   for (const b of document.querySelectorAll('#stTabs button')) b.classList.toggle('on', b.dataset.tab === tab);
   uiGemsChanged();
   const det = document.getElementById('stCase'); if (det) det.classList.toggle('hidden', tab !== 'cr');
+  if (tab === 'dl') { dlRender(grid); return; } // GÜNLÜK TEKLİFLER (02y / 08zh)
   if (tab === 'cr') { if (typeof uiCaseRender === 'function') uiCaseRender(); return; } // KASALAR (02j)
   const cards = [];
   const card = (o) => '<div class="sc' + (o.eq ? ' eq' : '') + (o.lock ? ' lock' : '') + '" data-k="' + o.k + '" data-id="' + o.id + '"' + (o.anim ? ' data-anim="1"' : '') + (o.rc ? ' style="--rc:' + o.rc + '"' : '') + '>' +
@@ -8841,6 +8890,45 @@ L10N.es = {
   "ULTRA GRAFİK BU CİHAZDA ÇALIŞMADI — YÜKSEK KALİTEYE DÖNÜLDÜ": "EL MODO ULTRA NO FUNCIONÓ EN ESTE DISPOSITIVO — SE VOLVIÓ A CALIDAD ALTA",
 "YENİ DOKULAR": "TEXTURAS NUEVAS",
 "Duvar, kasa, siper ve zemin için yeni dokular. ULTRA’da kendiliğinden açılır; öteki kalitelerde de açabilir, ULTRA’da kapatabilirsin.": "Texturas nuevas para muros, cajas, coberturas y suelos. ULTRA las activa solas; también puedes activarlas en las otras calidades o quitarlas en ULTRA.",
+"GÜNLÜK TEKLİFLER": "OFERTAS DEL DÍA",
+"🔥 GÜNLÜK TEKLİFLER": "🔥 OFERTAS DEL DÍA",
+"BAŞLANGIÇ PAKETİ": "PACK INICIAL",
+"USTA PAKETİ": "PACK MAESTRO",
+"EFSANE PAKETİ": "PACK LEYENDA",
+"PAKETİ AL": "COMPRAR PACK",
+"KAZANÇ": "DE AHORRO",
+"Her gece yarısı üç yeni paket": "Tres packs nuevos cada medianoche",
+"Bu paketin hepsi sende": "Ya tienes todo este pack",
+"Teklifler yenilendi": "Las ofertas han cambiado",
+"GÜN": "DÍA",
+"GİRİŞ ÖDÜLÜ": "RECOMPENSA DE ENTRADA",
+"YARINKİ ÖDÜL": "PRÓXIMA RECOMPENSA",
+"Her gün gir, ödülün büyüsün. Bir gün atlarsan seri başa döner.": "Entra cada día y la recompensa crece. Si faltas un día, la racha vuelve a empezar.",
+"BUGÜNÜN GÖREVLERİ": "MISIONES DE HOY",
+"BÜTÜN GÖREVLER": "TODAS LAS MISIONES",
+"YENİLİKLER": "NOVEDADES",
+"MENÜ MÜZİĞİ": "MÚSICA DEL MENÚ",
+"Mağazada her gün üç yeni paket: %30, %40 ve %50 ucuz. Sahip olduğun eşyanın parası alınmaz.": "Tres packs nuevos cada día en la tienda: 30 %, 40 % y 50 % más baratos. Nunca pagas lo que ya tienes.",
+"MAĞAZAYA GİT": "IR A LA TIENDA",
+"YENİ ANA MENÜ": "NUEVO MENÚ PRINCIPAL",
+"ULTRA GRAFİK": "GRÁFICOS ULTRA",
+"Yeni dokular, suda ve zeminde yansımalar, hacimli bulutlar, gerçek gölgeler. AYARLAR → KALİTE → ULTRA.": "Texturas nuevas, reflejos en el agua y el suelo, nubes volumétricas, sombras reales. AJUSTES → CALIDAD → ULTRA.",
+"AYARLARI AÇ": "ABRIR AJUSTES",
+"YENİ HARİTA: STADYUM": "NUEVO MAPA: ESTADIO",
+"Dolu bir futbol stadı. Hoparlör yok: şarkıyı tribünler söylüyor. SON DÜDÜK hikâyesini bitirince açılır.": "Un estadio de fútbol lleno. Sin altavoces: canta la grada. Se abre al terminar la historia ÚLTIMO SILBATO.",
+"ALTI GİZLİ SON": "SEIS FINALES SECRETOS",
+"Haritalara gizlenmiş hikâyeleri bul, altı sonu da gör. Hepsi arkadaşlarınla birlikte de oynanır.": "Encuentra las historias escondidas en los mapas y descubre los seis finales. También se juegan con amigos.",
+"DOKUN: DEĞİŞTİR": "TOCA PARA CAMBIAR",
+"KARTIN TAŞINIYOR": "LLEVAN TU TARJETA",
+"KARTIN YERDE": "TU TARJETA ESTÁ EN EL SUELO",
+"🎮 GENEL": "🎮 GENERAL",
+"🖥 GÖRÜNTÜ": "🖥 IMAGEN",
+"🔊 SES": "🔊 SONIDO",
+"🎯 NİŞANGAH": "🎯 MIRA",
+"⌨ KONTROL": "⌨ CONTROLES",
+"AYRINTILI SES": "SONIDO DETALLADO",
+"🔥 GÜNLÜK TEKLİF": "🔥 OFERTA DEL DÍA",
+"Cam düğmeler, menü müziği, giriş ödülü ve sekmelere ayrılmış sade ayarlar.": "Botones de cristal, música en el menú, recompensa de entrada y ajustes más simples, en pestañas.",
 "Her maçta 12 haritadan biri rastgele seçilir.": "En cada partida se elige al azar uno de los 12 mapas.",
 "Karbon Fiber": "Fibra de carbono",
 "Bakır Pas": "Óxido de cobre",
@@ -11664,6 +11752,45 @@ L10N.fr = {
   "ULTRA GRAFİK BU CİHAZDA ÇALIŞMADI — YÜKSEK KALİTEYE DÖNÜLDÜ": "LE MODE ULTRA N’A PAS FONCTIONNÉ SUR CET APPAREIL — RETOUR À LA QUALITÉ ÉLEVÉE",
 "YENİ DOKULAR": "NOUVELLES TEXTURES",
 "Duvar, kasa, siper ve zemin için yeni dokular. ULTRA’da kendiliğinden açılır; öteki kalitelerde de açabilir, ULTRA’da kapatabilirsin.": "Nouvelles textures pour les murs, les caisses, les abris et les sols. ULTRA les active automatiquement ; tu peux aussi les activer dans les autres qualités ou les couper en ULTRA.",
+"GÜNLÜK TEKLİFLER": "OFFRES DU JOUR",
+"🔥 GÜNLÜK TEKLİFLER": "🔥 OFFRES DU JOUR",
+"BAŞLANGIÇ PAKETİ": "PACK DÉBUTANT",
+"USTA PAKETİ": "PACK EXPERT",
+"EFSANE PAKETİ": "PACK LÉGENDE",
+"PAKETİ AL": "ACHETER LE PACK",
+"KAZANÇ": "D’ÉCONOMIE",
+"Her gece yarısı üç yeni paket": "Trois nouveaux packs chaque jour à minuit",
+"Bu paketin hepsi sende": "Tu possèdes déjà tout ce pack",
+"Teklifler yenilendi": "Les offres ont changé",
+"GÜN": "JOUR",
+"GİRİŞ ÖDÜLÜ": "RÉCOMPENSE DE CONNEXION",
+"YARINKİ ÖDÜL": "PROCHAINE RÉCOMPENSE",
+"Her gün gir, ödülün büyüsün. Bir gün atlarsan seri başa döner.": "Connecte-toi chaque jour et la récompense grandit. Un jour manqué et la série repart de zéro.",
+"BUGÜNÜN GÖREVLERİ": "MISSIONS DU JOUR",
+"BÜTÜN GÖREVLER": "TOUTES LES MISSIONS",
+"YENİLİKLER": "NOUVEAUTÉS",
+"MENÜ MÜZİĞİ": "MUSIQUE DU MENU",
+"Mağazada her gün üç yeni paket: %30, %40 ve %50 ucuz. Sahip olduğun eşyanın parası alınmaz.": "Trois nouveaux packs chaque jour dans la boutique : −30 %, −40 % et −50 %. Tu ne paies jamais ce que tu possèdes déjà.",
+"MAĞAZAYA GİT": "ALLER À LA BOUTIQUE",
+"YENİ ANA MENÜ": "NOUVEAU MENU PRINCIPAL",
+"ULTRA GRAFİK": "GRAPHISMES ULTRA",
+"Yeni dokular, suda ve zeminde yansımalar, hacimli bulutlar, gerçek gölgeler. AYARLAR → KALİTE → ULTRA.": "Nouvelles textures, reflets sur l’eau et les sols, nuages volumétriques, vraies ombres. RÉGLAGES → QUALITÉ → ULTRA.",
+"AYARLARI AÇ": "OUVRIR LES RÉGLAGES",
+"YENİ HARİTA: STADYUM": "NOUVELLE CARTE : STADE",
+"Dolu bir futbol stadı. Hoparlör yok: şarkıyı tribünler söylüyor. SON DÜDÜK hikâyesini bitirince açılır.": "Un stade de football plein. Pas de haut-parleurs : ce sont les tribunes qui chantent. S’ouvre après l’histoire DERNIER COUP DE SIFFLET.",
+"ALTI GİZLİ SON": "SIX FINS SECRÈTES",
+"Haritalara gizlenmiş hikâyeleri bul, altı sonu da gör. Hepsi arkadaşlarınla birlikte de oynanır.": "Trouve les histoires cachées dans les cartes et vois les six fins. Tout se joue aussi entre amis.",
+"DOKUN: DEĞİŞTİR": "TOUCHER : CHANGER",
+"KARTIN TAŞINIYOR": "TA CARTE EST TRANSPORTÉE",
+"KARTIN YERDE": "TA CARTE EST AU SOL",
+"🎮 GENEL": "🎮 GÉNÉRAL",
+"🖥 GÖRÜNTÜ": "🖥 AFFICHAGE",
+"🔊 SES": "🔊 SON",
+"🎯 NİŞANGAH": "🎯 VISEUR",
+"⌨ KONTROL": "⌨ TOUCHES",
+"AYRINTILI SES": "SON DÉTAILLÉ",
+"🔥 GÜNLÜK TEKLİF": "🔥 OFFRE DU JOUR",
+"Cam düğmeler, menü müziği, giriş ödülü ve sekmelere ayrılmış sade ayarlar.": "Boutons en verre, musique du menu, récompense de connexion et réglages plus simples, rangés par onglets.",
 "Her maçta 12 haritadan biri rastgele seçilir.": "À chaque match, une des 12 cartes est tirée au hasard.",
 "Karbon Fiber": "Fibre de carbone",
 "Bakır Pas": "Rouille de cuivre",
@@ -14487,6 +14614,45 @@ L10N.ru = {
   "ULTRA GRAFİK BU CİHAZDA ÇALIŞMADI — YÜKSEK KALİTEYE DÖNÜLDÜ": "УЛЬТРА НЕ ЗАРАБОТАЛА НА ЭТОМ УСТРОЙСТВЕ — ВОЗВРАЩЕНО ВЫСОКОЕ КАЧЕСТВО",
 "YENİ DOKULAR": "НОВЫЕ ТЕКСТУРЫ",
 "Duvar, kasa, siper ve zemin için yeni dokular. ULTRA’da kendiliğinden açılır; öteki kalitelerde de açabilir, ULTRA’da kapatabilirsin.": "Новые текстуры стен, ящиков, укрытий и пола. В УЛЬТРА включаются сами; их можно включить и при другом качестве или выключить в УЛЬТРА.",
+"GÜNLÜK TEKLİFLER": "ПРЕДЛОЖЕНИЯ ДНЯ",
+"🔥 GÜNLÜK TEKLİFLER": "🔥 ПРЕДЛОЖЕНИЯ ДНЯ",
+"BAŞLANGIÇ PAKETİ": "НАБОР НОВИЧКА",
+"USTA PAKETİ": "НАБОР МАСТЕРА",
+"EFSANE PAKETİ": "ЛЕГЕНДАРНЫЙ НАБОР",
+"PAKETİ AL": "КУПИТЬ НАБОР",
+"KAZANÇ": "ВЫГОДА",
+"Her gece yarısı üç yeni paket": "Три новых набора каждую полночь",
+"Bu paketin hepsi sende": "У тебя уже есть весь этот набор",
+"Teklifler yenilendi": "Предложения обновились",
+"GÜN": "ДЕНЬ",
+"GİRİŞ ÖDÜLÜ": "НАГРАДА ЗА ВХОД",
+"YARINKİ ÖDÜL": "СЛЕДУЮЩАЯ НАГРАДА",
+"Her gün gir, ödülün büyüsün. Bir gün atlarsan seri başa döner.": "Заходи каждый день, и награда растёт. Пропустишь день — серия начнётся заново.",
+"BUGÜNÜN GÖREVLERİ": "ЗАДАНИЯ НА СЕГОДНЯ",
+"BÜTÜN GÖREVLER": "ВСЕ ЗАДАНИЯ",
+"YENİLİKLER": "ЧТО НОВОГО",
+"MENÜ MÜZİĞİ": "МУЗЫКА В МЕНЮ",
+"Mağazada her gün üç yeni paket: %30, %40 ve %50 ucuz. Sahip olduğun eşyanın parası alınmaz.": "Каждый день в магазине три новых набора: дешевле на 30, 40 и 50 %. За то, что уже есть, платить не нужно.",
+"MAĞAZAYA GİT": "В МАГАЗИН",
+"YENİ ANA MENÜ": "НОВОЕ ГЛАВНОЕ МЕНЮ",
+"ULTRA GRAFİK": "УЛЬТРА-ГРАФИКА",
+"Yeni dokular, suda ve zeminde yansımalar, hacimli bulutlar, gerçek gölgeler. AYARLAR → KALİTE → ULTRA.": "Новые текстуры, отражения на воде и полу, объёмные облака, настоящие тени. НАСТРОЙКИ → КАЧЕСТВО → УЛЬТРА.",
+"AYARLARI AÇ": "ОТКРЫТЬ НАСТРОЙКИ",
+"YENİ HARİTA: STADYUM": "НОВАЯ КАРТА: СТАДИОН",
+"Dolu bir futbol stadı. Hoparlör yok: şarkıyı tribünler söylüyor. SON DÜDÜK hikâyesini bitirince açılır.": "Полный футбольный стадион. Колонок нет: песню поют трибуны. Открывается после истории «ПОСЛЕДНИЙ СВИСТОК».",
+"ALTI GİZLİ SON": "ШЕСТЬ ТАЙНЫХ КОНЦОВОК",
+"Haritalara gizlenmiş hikâyeleri bul, altı sonu da gör. Hepsi arkadaşlarınla birlikte de oynanır.": "Найди истории, спрятанные на картах, и увидь все шесть концовок. Всё можно пройти и с друзьями.",
+"DOKUN: DEĞİŞTİR": "НАЖМИ: СМЕНИТЬ",
+"KARTIN TAŞINIYOR": "ТВОЮ КАРТУ НЕСУТ",
+"KARTIN YERDE": "ТВОЯ КАРТА НА ЗЕМЛЕ",
+"🎮 GENEL": "🎮 ОБЩЕЕ",
+"🖥 GÖRÜNTÜ": "🖥 ЭКРАН",
+"🔊 SES": "🔊 ЗВУК",
+"🎯 NİŞANGAH": "🎯 ПРИЦЕЛ",
+"⌨ KONTROL": "⌨ КЛАВИШИ",
+"AYRINTILI SES": "ЗВУК ПОДРОБНО",
+"🔥 GÜNLÜK TEKLİF": "🔥 НАБОР ДНЯ",
+"Cam düğmeler, menü müziği, giriş ödülü ve sekmelere ayrılmış sade ayarlar.": "Стеклянные кнопки, музыка в меню, награда за вход и простые настройки по вкладкам.",
 "Her maçta 12 haritadan biri rastgele seçilir.": "В каждом матче случайно выбирается одна из 12 карт.",
 "Karbon Fiber": "Карбон",
 "Bakır Pas": "Медная ржавчина",
@@ -17310,6 +17476,45 @@ L10N.zh = {
   "ULTRA GRAFİK BU CİHAZDA ÇALIŞMADI — YÜKSEK KALİTEYE DÖNÜLDÜ": "极致画质无法在此设备上运行——已恢复为高画质",
 "YENİ DOKULAR": "新材质",
 "Duvar, kasa, siper ve zemin için yeni dokular. ULTRA’da kendiliğinden açılır; öteki kalitelerde de açabilir, ULTRA’da kapatabilirsin.": "墙壁、箱子、掩体和地面的新材质。极致画质会自动开启;其他画质也可以开启,极致画质下也可以关闭。",
+"GÜNLÜK TEKLİFLER": "每日特惠",
+"🔥 GÜNLÜK TEKLİFLER": "🔥 每日特惠",
+"BAŞLANGIÇ PAKETİ": "新手礼包",
+"USTA PAKETİ": "大师礼包",
+"EFSANE PAKETİ": "传奇礼包",
+"PAKETİ AL": "购买礼包",
+"KAZANÇ": "已省",
+"Her gece yarısı üç yeni paket": "每天零点更新三个礼包",
+"Bu paketin hepsi sende": "此礼包的物品你已全部拥有",
+"Teklifler yenilendi": "特惠已更新",
+"GÜN": "天",
+"GİRİŞ ÖDÜLÜ": "登录奖励",
+"YARINKİ ÖDÜL": "下次奖励",
+"Her gün gir, ödülün büyüsün. Bir gün atlarsan seri başa döner.": "每天登录,奖励会越来越多。断一天则重新开始。",
+"BUGÜNÜN GÖREVLERİ": "今日任务",
+"BÜTÜN GÖREVLER": "全部任务",
+"YENİLİKLER": "最新动态",
+"MENÜ MÜZİĞİ": "菜单音乐",
+"Mağazada her gün üç yeni paket: %30, %40 ve %50 ucuz. Sahip olduğun eşyanın parası alınmaz.": "商店每天三个新礼包:便宜 30%、40% 和 50%。已拥有的物品不收费。",
+"MAĞAZAYA GİT": "前往商店",
+"YENİ ANA MENÜ": "全新主菜单",
+"ULTRA GRAFİK": "极致画质",
+"Yeni dokular, suda ve zeminde yansımalar, hacimli bulutlar, gerçek gölgeler. AYARLAR → KALİTE → ULTRA.": "全新材质、水面与地面反射、体积云、真实阴影。设置 → 画质 → 极致。",
+"AYARLARI AÇ": "打开设置",
+"YENİ HARİTA: STADYUM": "新地图:体育场",
+"Dolu bir futbol stadı. Hoparlör yok: şarkıyı tribünler söylüyor. SON DÜDÜK hikâyesini bitirince açılır.": "座无虚席的足球场。没有音箱:看台观众来唱歌。完成“最后的哨声”故事后解锁。",
+"ALTI GİZLİ SON": "六个隐藏结局",
+"Haritalara gizlenmiş hikâyeleri bul, altı sonu da gör. Hepsi arkadaşlarınla birlikte de oynanır.": "找出藏在地图里的故事,看遍六个结局。也可以和好友一起游玩。",
+"DOKUN: DEĞİŞTİR": "点击切换",
+"KARTIN TAŞINIYOR": "你的卡正被携带",
+"KARTIN YERDE": "你的卡在地上",
+"🎮 GENEL": "🎮 常规",
+"🖥 GÖRÜNTÜ": "🖥 画面",
+"🔊 SES": "🔊 声音",
+"🎯 NİŞANGAH": "🎯 准星",
+"⌨ KONTROL": "⌨ 操作",
+"AYRINTILI SES": "详细声音",
+"🔥 GÜNLÜK TEKLİF": "🔥 今日特惠",
+"Cam düğmeler, menü müziği, giriş ödülü ve sekmelere ayrılmış sade ayarlar.": "玻璃按钮、菜单音乐、登录奖励,以及按标签分类的简洁设置。",
 "Her maçta 12 haritadan biri rastgele seçilir.": "每场比赛会从 12 张地图中随机选择一张。",
 "Karbon Fiber": "碳纤维",
 "Bakır Pas": "铜锈",
@@ -19911,6 +20116,20 @@ const SCORE = {
     if ([0, 3, 6, 10, 12].includes(st)) ch.forEach(m => this.pno(b, t, m + 12, 0.05, 0.5)); const ml = [[74, 0, 3], [78, 3, 3], [81, 6, 4], [86, 10, 5]]; if (full) for (const [m, p, l] of ml) if (p === st) { this.bell(b, t, m + (bar % 4 === 3 ? -2 : 0), 0.06, 1.2); this.flute(b, t, m + (bar % 4 === 3 ? -2 : 0), l * sd, 0.07); if (bar > 5) this.brass(b, t, m - 12, l * sd, 0.05, 1.1); } if (bar % 4 === 3 && st === 8) this.swell(b, t, sd * 8, 0.07);
   },
 
+  /* ---------- ANA MENÜ: "NOVA" — dört bölüm, 32 ölçüde bir döner: sis → ezgi → ritim → nefes ---------- */
+  MENU: {
+    ch: [[38, [57, 60, 64, 69]], [34, [58, 62, 65, 69]], [41, [57, 60, 64, 67]], [36, [55, 60, 64, 67]], [38, [57, 60, 64, 69]], [34, [58, 62, 65, 69]], [43, [58, 62, 65, 70]], [33, [57, 62, 64, 69]]], // rem9 · si♭7 · fa7 · do · rem9 · si♭7 · solm7 · la4
+    ml: [[[0, 74, 3], [3, 77, 1], [4, 76, 2], [6, 69, 2]], [[0, 74, 6], [6, 72, 2]], [[0, 72, 3], [3, 76, 1], [4, 77, 2], [6, 81, 2]], [[0, 79, 8]], [[0, 81, 3], [3, 84, 1], [4, 81, 2], [6, 77, 2]], [[0, 77, 5], [5, 76, 1], [6, 74, 2]], [[0, 74, 2], [2, 77, 2], [4, 82, 3], [7, 81, 1]], [[0, 76, 4], [4, 73, 4]]]
+  },
+  sMenu(b, s, t) {
+    const M = this.MENU, sd = 60 / this.bpm / 4, bar = Math.floor(s / 16), st = s % 16, c = bar % 32, [root, ch] = M.ch[bar % 8], dur = sd * 16, sec = c >> 3, mel = sec === 1 || sec === 2;
+    if (st === 0) { this.str(b, t, [root + 12, ...ch.slice(0, 3)], dur, sec === 2 ? 0.02 : 0.016, 1.1, sec === 3 ? 900 : 1300, 1.5); if (sec) this.bass(b, t, root, dur * 0.9, sec === 2 ? 0.16 : 0.1); if (sec === 3 || c === 0) this.choir(b, t, ch.slice(1), dur * 0.9, 0.022, 1.4, 1.4); }
+    if (st % 2 === 0) { const A = [ch[0], ch[2], ch[3], ch[1] + 12, ch[3], ch[2], ch[1] + 12, ch[3]], i = st / 2; if (sec !== 3 || i % 2 === 0) this.pno(b, t + (i % 2 ? 0.014 : 0), A[i] + (sec === 2 && i === 4 ? 12 : 0), (i ? 0.045 : 0.075) * (0.8 + 0.4 * Math.random()), 2.2); } // kırık akor
+    if (sec === 2) { if (st === 0 || st === 10) this.taiko(b, t, st ? 0.2 : 0.32); if (st === 4 || st === 12) this.noise(b, t, 0.15, 'bandpass', 2100, 1300, 0.05, 0.7); if (st % 2 === 0) this.noise(b, t, 0.035, 'highpass', 7600, 0, st % 4 ? 0.02 : 0.011, 0.6); } else if (sec === 1 && st % 4 === 2) this.noise(b, t, 0.05, 'highpass', 7000, 0, 0.011, 0.6, 0.02);
+    if (mel && st % 2 === 0) for (const [p, m, l] of M.ml[bar % 8]) if (p === st / 2) { const d = l * sd * 2; if (sec === 1) this.flute(b, t, m, d, 0.035); else { this.str(b, t, [m, m - 12], d, 0.02, 0.1, 3200, 0.5); this.bell(b, t, m + 12, 0.014, 2); } }
+    if (c % 8 === 7 && st === 8 && sec < 3) this.swell(b, t, sd * 8, 0.03); if (st === 0 && (c === 16 || c === 24)) this.cym(b, t, 0.05, 3); if (sec === 3 && st === 8 && bar % 2) this.bell(b, t, ch[3] + 12, 0.025, 4);
+  },
+
   /* ---------- HİKÂYE 2 ---------- */
   /* karanlık merdiven, depo, maketler: uğultu, uzak piyano, metal sesleri */
   sDeep(b, s, t) {
@@ -19928,12 +20147,13 @@ const SCORE = {
   /* ---------- yürütme ---------- */
   SONG: { boss: { f: 'sBoss', bpm: 146, v: 1 }, bosse: { one: 'sBossEnd', v: 1, cut: 0.12 }, calm: { f: 'sCalm', bpm: 60, v: 0.9 }, home: { f: 'sHome', bpm: 72, v: 1.05 }, fin: { one: 'sFin', v: 1.1, cut: 0.9 },
     deep: { f: 'sDeep', bpm: 60, v: 1 }, clock: { f: 'sClock', bpm: 120, v: 1 }, calm2: { f: 'sCalm', bpm: 56, v: 0.9, tp: -2 }, home2: { f: 'sHome', bpm: 80, v: 1.05, tp: 3 }, fin2: { one: 'sFin', v: 1.1, cut: 0.9, tp: 3 },
-    home3: { f: 'sHome', bpm: 88, v: 1.1, tp: 5 }, fin3: { one: 'sFin', v: 1.2, cut: 0.9, tp: 5 }, dance: { f: 'sDance', bpm: 118, v: 1.15 } },
+    home3: { f: 'sHome', bpm: 88, v: 1.1, tp: 5 }, fin3: { one: 'sFin', v: 1.2, cut: 0.9, tp: 5 }, dance: { f: 'sDance', bpm: 118, v: 1.15 }, menu: { f: 'sMenu', bpm: 92, v: 0.72, cut: 1.4 } },
   /* şu an hangi parça */
   want() {
     if (!AU.ctx || !AU.enabled || G.bye || MUS.vol <= 0.001 || (typeof YTM !== 'undefined' && YTM.mu)) return '';
     if (FN.on && FN.ep) return FN.ep.s === 2 || FN.ep.s === 3 ? 'calm' : ''; // 10 YIL SONRA (08ze): müzik bir anda kesilir
     if (FN.on) { const e = (FN.r && FN.r.e) || 1; return e === 5 && FN.i < 3 ? 'dance' : (FN.i < 3 ? 'home' : 'fin') + (e === 2 || e === 4 ? '2' : e > 4 ? '3' : ''); }
+    if (mmWant()) return 'menu'; // ana menü (08zh)
     if (!G.running || RP.on || !gvOn()) return ''; const V = S.gv; if (V.s2) return V.st > 3 ? 'calm2' : V.st === 3 && V.fg ? 'clock' : 'deep';
     if (V.gf && V.st < 4) return V.q && V.q.ml ? '' : 'clock'; if (V.sk) return V.sk === 3 ? (V.st > 1 ? 'calm' : 'deep') : V.sk === 4 ? (V.st === 1 ? 'clock' : 'calm2') : V.st > 2 ? 'calm2' : '';
     if (V.st === 4 && V.boss) return V.boss.st === 'die' ? 'bosse' : 'boss'; return V.st > 4 ? V.st === 5 && this.cur === 'bosse' && AU.ctx.currentTime < this.t0 + 9 ? 'bosse' : 'calm' : '';
@@ -20102,6 +20322,52 @@ const CROWD = {
     return { b, e: Math.min(1.4, (ph === 'buy' ? 0.95 : ph === 'live' ? 0.72 - 0.6 * this.hush : ph === 'planted' ? 0.75 + 0.5 * this.pl : ph === 'end' || ph === 'over' ? 1.1 : 0.55) + this.up * 0.6), w: w >= 0 && w < ST_NS * 1.15 ? w % ST_NS : -1 };
   }
 };
+
+/* =====================================================================
+   02y · GÜNLÜK: giriş ödülü (7 günlük seri) + mağazanın günlük paketleri (mantık; ekran: 08zh menü köşesi, 02h mağaza sekmesi 'dl')
+   · Profil alanı dy = { d: son ödül günü ('2026-12-19'), n: serinin kaçıncı günü (1–7) }. Bir gün atlanırsa seri başa döner; 7. günden sonra yeni seri.
+     Bulut birleştirme (dyMerge, SHOP.cloud): öteki cihazda alınmış daha yeni günün gems'i kazanan profile eklenir, aynı gün iki kez verilmez.
+   · Paketler: her gün 3 tane, tarihe göre herkeste aynı (dealsFor). Her havuz karıştırılıp sırayla gezilir: hepsi bitmeden aynı eşya yeniden gelmez.
+     Yalnızca mağazada satılan eşyalar (kasa / battle pass eşyası yok). Sahip olunan eşyanın parası alınmaz: fiyat = eksik eşyaların toplamı × (1 − indirim).
+   ===================================================================== */
+const DY_R = [25, 30, 40, 50, 60, 75, 150];
+const DL_P = { // havuzlar: [tür, en az, en çok fiyat]
+  ws0: ['ws', 0, 400], ws1: ['ws', 450, 1300], ws2: ['ws', 1500, 1e9], cs0: ['cs', 0, 450], cs1: ['cs', 500, 1500], cs2: ['cs', 1600, 1e9], kf0: ['kf', 0, 2000], kf1: ['kf', 2200, 1e9]
+};
+const DEALS = [
+  { k: 'a', n: 'BAŞLANGIÇ PAKETİ', off: 30, it: [['ws0', 1], ['cs0', 1]], c: '#4b9dff' },
+  { k: 'b', n: 'USTA PAKETİ', off: 40, it: [['ws1', 1], ['cs1', 1], ['kf0', 1]], c: '#c45bff' },
+  { k: 'c', n: 'EFSANE PAKETİ', off: 50, it: [['ws2', 2], ['cs2', 1], ['kf1', 1]], c: '#ffc23a' }
+];
+function dayNum(t) { const d = new Date(t); return Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5); }
+function dayLeft(t) { const d = new Date(t); d.setHours(24, 0, 0, 0); return Math.max(0, d.getTime() - t); }
+const _dlC = {};
+/* havuzun c. turundaki sıra: önceki turun son e eşyası bu turun başına gelmez (ortadakilerle yer değiştirir) */
+function dealRow(pl, L, c, e) { const R = msShuffle(L, 'dl' + pl + c), P = msShuffle(L, 'dl' + pl + (c - 1)).slice(-e); for (let i = 0, m = e; i < e && i < R.length; i++) if (P.includes(R[i])) { while (m < R.length - e && P.includes(R[m])) m++; if (m < R.length - e) { const x = R[i]; R[i] = R[m]; R[m++] = x; } } return R; }
+/* havuzdan günün n eşyası: karışık listede sırayla ilerler */
+function dealPick(pl, n, day) {
+  const [kind, lo, hi] = DL_P[pl], L = _dlC[pl] || (_dlC[pl] = SHOP_KIND[kind].list.filter(s => !s.ex && !s.bp && s.price >= lo && s.price <= hi).map(s => s.id)), out = [];
+  for (let j = 0; out.length < n && j < n + L.length; j++) { const i = day * n + j, id = dealRow(pl, L, Math.floor(i / L.length), n * 2)[i % L.length]; if (!out.includes(id)) out.push(id); }
+  return out.map(id => [kind, id]);
+}
+function dealsFor(day) { return DEALS.map(D => ({ k: D.k, n: D.n, off: D.off, c: D.c, day, it: D.it.reduce((a, [p, n]) => a.concat(dealPick(p, n, day)), []) })); }
+/* bu oyuncuya göre fiyat: { full eksiklerin toplamı, pr indirimli, left eksik eşyalar } */
+function dealPrice(D) { const p = SHOP.prof || SHOP.load(), left = D.it.filter(([k, id]) => !p[k].includes(id)), full = left.reduce((a, [k, id]) => a + SHOP_KIND[k].map[id].price, 0); return { left, full, pr: Math.ceil(full * (100 - D.off) / 100 / 5) * 5 }; }
+/* paketi al: bütün eşyalar profile girer, her türün ilki kuşanılır */
+function dealBuy(k, day) {
+  const now = dayNum(progNow()); if (day !== now) return 'late'; // gece yarısı geçti: liste değişti
+  const D = dealsFor(now).find(d => d.k === k); if (!D) return 'bad'; const q = dealPrice(D), p = SHOP.prof; if (!q.left.length) return 'owned'; if (p.gems < q.pr) return 'gems';
+  p.gems -= q.pr; const eq = {}; for (const [t, id] of q.left) { p[t].push(id); if (!eq[t]) { eq[t] = 1; p[SHOP_KIND[t].eq] = id; } } SHOP.bump(); return 'ok';
+}
+/* ---------- GİRİŞ ÖDÜLÜ ---------- */
+function dyFix(p) { const d = p.dy && typeof p.dy === 'object' ? p.dy : {}; p.dy = { d: typeof d.d === 'string' && /^\d{4}-\d\d-\d\d$/.test(d.d) ? d.d : '', n: clamp(d.n | 0, 0, 7) }; return p; }
+/* can: bugün alınabilir · i: sıradaki gün (0–6) · n: alınmış gün sayısı (bu seride) */
+function dyState() {
+  const p = SHOP.prof || SHOP.load(), y = p.dy, now = progNow(), today = dayKey(now), d = new Date(now); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() - 1); const run = y.d === today || y.d === dayKey(d.getTime());
+  if (y.d >= today) return { can: false, i: y.n % 7, n: y.n }; const n = run ? y.n % 7 : 0; return { can: true, i: n, n };
+}
+function dyClaim() { const s = dyState(); if (!s.can) return 0; const p = SHOP.prof, g = DY_R[s.i]; p.gems += g; p.dy = { d: dayKey(progNow()), n: s.i + 1 }; SHOP.bump(); return g; }
+function dyMerge(W, L) { if (!L.dy || !L.dy.d || L.dy.d <= W.dy.d) return false; W.gems += DY_R[clamp(L.dy.n, 1, 7) - 1]; W.dy = { d: L.dy.d, n: L.dy.n }; return true; }
 
 /* =====================================================================
    03 · OYUN DURUMU, RAUNT/EKONOMİ, BOMBA, HAREKET, SİLAH, HASAR
@@ -30605,21 +30871,27 @@ function drawMinimap(me, v) {
   commMinimap(P, x0, y0, mw, mh); // takımın pingleri (07j)
   ctx.restore();
 }
+/* telefonda öldürme akışı, öldürme ve ölüm bilgisi küçük ve tek satır: ekranın ortası açık kalır */
+const cutName = s => (s = String(s || '?')).length > 13 ? s.slice(0, 12) + '…' : s;
 function drawFeed(dt) {
-  let y = IS_TOUCH ? tT(50) : 16;
+  if (!IS_TOUCH) { feedDraw(dt, 1, 0); return; } const k = 0.78, y0 = tT(50); ctx.save(); ctx.translate(W * (1 - k), y0 * (1 - k)); ctx.scale(k, k); feedDraw(dt, k, y0); ctx.restore(); UIS.feedB = y0 + (UIS.feedB - y0) * k; // sağ üst köşeye göre küçültülür
+}
+function feedDraw(dt, k, y0) {
+  let y = IS_TOUCH ? tT(50) : 16; const n = IS_TOUCH ? 3 : 6; let i0 = 0;
   for (let i = UIS.feed.length - 1; i >= 0; i--) { UIS.feed[i].t -= dt; if (UIS.feed[i].t <= 0) UIS.feed.splice(i, 1); }
   const mt = myTeam();
   UIS.feedB = y;
   for (const f of UIS.feed) {
+    if (i0++ >= n) break;
     if (f.tx) { y = feedPingLine(f, y) + 28; UIS.feedB = y; continue; } // ping satırı (07j)
     const a = S.pmap[f.a], v = S.pmap[f.v];
-    const an = a ? nmT(a) : '', vn = v ? nmT(v) : '?'; // + klan etiketi (02r)
+    const an = a ? (IS_TOUCH ? cutName(nmT(a)) : nmT(a)) : '', vn = v ? (IS_TOUCH ? cutName(nmT(v)) : nmT(v)) : '?'; // + klan etiketi (02r)
     const wn = WEAPONS[f.w] ? WEAPONS[f.w].name : (SRC_NAMES[f.w] || f.w);
     ctx.font = 'bold 13px ' + FONT;
     const mid = '  [' + wn + (f.hs ? ' ✦' : '') + (f.wb ? ' · DUVARDAN' : '') + ']  ';
     const w1 = ctx.measureText(an).width, w2 = ctx.measureText(tl(mid)).width, w3 = ctx.measureText(vn).width, tw = w1 + w2 + w3 + 20;
     const x = W - 14 - tw - (typeof YTM !== 'undefined' && YTM.vis ? (YTM.feedOff || 0) / (HUD_K || 1) : 0); // telefonda sağ üstteki müzik oynatıcısının solunda (08q)
-    if (x < UIS.topR + 8 && y < UIS.topB) y = UIS.topB + 4; // üst çubuğun üstüne binmesin
+    if (W - (W - x) * k < UIS.topR + 8 && y0 + (y - y0) * k < UIS.topB) y = y0 + (UIS.topB + 4 - y0) / k; // üst çubuğun üstüne binmesin
     ctx.save(); ctx.globalAlpha = Math.min(1, f.t);
     const mine = f.a === G.myId || f.v === G.myId;
     panel(x, y, tw, 24, mine ? 0.95 : 0.75);
@@ -30752,6 +31024,10 @@ function drawKillRep(dt, me) {
   k.t -= dt; if (k.t <= 0) { UIS.killRep = null; return; }
   if (me && !me.alive && UIS.deathRep) return; // ölünce ölüm raporu öncelikli
   const v = S.pmap[k.v], r = k.rec, oth = r && r.zd[3] > 0;
+  if (IS_TOUCH) { // telefon: tek satır
+    const a = tl('ÖLDÜRDÜN') + ' ', b = cutName(v && v.name) + ' ', c = r && r.d ? '−' + r.d : ''; ctx.font = 'bold 11px ' + FONT; const wa = ctx.measureText(a).width, wb = ctx.measureText(b).width, tw = wa + wb + ctx.measureText(c).width + 16, x = W - 14 - tw, y = (UIS.feedB || tT(50)) + 2;
+    ctx.save(); ctx.globalAlpha = Math.min(1, k.t / 0.6); panel(x, y, tw, 18, 0.8); txt(a, x + 8, y + 9, 11, PAL.gold); txt(b, x + 8 + wa, y + 9, 11, TC.e); txt(c, x + 8 + wa + wb, y + 9, 11, PAL.gold); ctx.restore(); return;
+  }
   const w = 268, h = 128 + (oth ? 20 : 0), x = W - 14 - w, y = (UIS.feedB || (IS_TOUCH ? tT(50) : 16)) + 6;
   ctx.save(); ctx.globalAlpha = Math.min(1, k.t / 0.6, (k.dur - k.t) / 0.15);
   panel(x, y, w, h, 0.9); ctx.fillStyle = PAL.gold; ctx.fillRect(x, y, 3, h);
@@ -30767,7 +31043,7 @@ function drawKillRep(dt, me) {
 }
 /* ölünce: ölüm panelinin üstünde, yeniden doğana / raunt bitene kadar */
 function drawDeathRep(me) {
-  const d = UIS.deathRep; if (!d) return;
+  const d = UIS.deathRep; if (!d || IS_TOUCH) return; // telefonda ölüm şeridi yeter (drawDeathPanel)
   const k = S.pmap[d.a], r = d.rec, oth = r && r.zd[3] > 0, mi = d.mine, os = d.others.slice(0, 3);
   const band = bombOn() && !!k && k.team !== me.team, o = band ? 18 : 0; // klasik: "SENİ ÖLDÜREN" kartı başlık olur (07j)
   const w = Math.min(360, W - 20), h = 168 + o + (oth ? 18 : 0) + (os.length ? 18 : 0), x = -w / 2, y = -h;
@@ -30793,8 +31069,20 @@ function drawDeathRep(me) {
   if (os.length) txt('SANA VURAN DİĞERLERİ · ' + os.map(o => ((S.pmap[o.a] || {}).name || '?') + ' ' + o.d).join(' · '), x + 14, yy, 11, PAL.dim, 'left', 'normal');
   ctx.restore();
 }
+/* telefon: altta iki satırlık ince şerit (ateş düğmeleri ölüyken gizli: body.tdead) */
+function drawDeathStrip(me, v, killer) {
+  const d = UIS.deathRep, rsp = me.respawnAt || me.rsp, w = Math.min(330, W - 24), x = W / 2 - w / 2, y = H - 46, card = (S.cards || []).find(c => c.owner === me.id);
+  panel(x, y, w, 38, 0.78); ctx.fillStyle = PAL.red; ctx.fillRect(x, y, 3, 38);
+  txt('ÖLDÜN' + (killer ? ' — ' + cutName(killer.name) : ''), x + 12, y + 12, 13, PAL.red);
+  if (d) txt(srcName(d.w) + (d.hs ? ' ✦' : '') + (d.hp ? ' · ♥ ' + d.hp : ''), x + w - 10, y + 12, 11, PAL.white, 'right', 'normal');
+  if (arOn() && rsp && S.phase === 'live') txt('YENİDEN DOĞUŞ: ' + Math.max(0, Math.ceil(rsp - S.time)) + ' sn', x + 12, y + 28, 11, PAL.gold);
+  else if (v && v !== me) { txt((v.team !== me.team ? 'İZLENİYOR (RAKİP): ' : 'İZLENİYOR: ') + cutName(v.name), x + 12, y + 28, 11, v.team !== me.team ? TC.e : PAL.white, 'left', 'normal'); txt('DOKUN: DEĞİŞTİR', x + w - 10, y + 28, 10, PAL.dim, 'right', 'normal'); }
+  else txt('Takımında hayatta kimse kalmadı', x + 12, y + 28, 11, PAL.dim, 'left', 'normal');
+  if (card && (S.phase === 'live' || S.phase === 'planted')) { const t = card.carrier ? 'KARTIN TAŞINIYOR' : 'KARTIN YERDE'; ctx.font = 'bold 10px ' + FONT; const tw = ctx.measureText(tl(t)).width + 16; panel(W / 2 - tw / 2, y - 20, tw, 17, 0.75); txt(t, W / 2, y - 11, 10, PAL.teal, 'center'); }
+}
 function drawDeathPanel(me, v) {
   const killer = S.pmap[UIS.deathBy];
+  if (IS_TOUCH) { drawDeathStrip(me, v, killer); return; }
   panel(W / 2 - 180, H - 96, 360, 70, 0.9);
   txt('ÖLDÜN' + (killer ? ' — ' + killer.name + ' (' + AGENTS[killer.agent].name + ')' : ''), W / 2, H - 76, 16, PAL.red, 'center');
   const rsp = me.respawnAt || me.rsp;
@@ -32931,7 +33219,7 @@ function drawKillcamHUD(dt, me) {
   // "seni öldüren" kartı (3a): isim, unvan, silah, kalan can
   if (k) {
     const w = Math.min(430, W - 24), h = 62, x = W / 2 - w / 2, y = H - bb - h - (IS_TOUCH ? 8 : 14);
-    panel(x, y, w, h, 0.9); drawKillerBand(x, y, w, h, k, d);
+    const q = IS_TOUCH ? 0.74 : 1; ctx.save(); ctx.translate(W / 2 * (1 - q), (y + h) * (1 - q)); ctx.scale(q, q); panel(x, y, w, h, 0.9); drawKillerBand(x, y, w, h, k, d); ctx.restore(); // telefonda küçük
   }
   UIS.topR = W; UIS.topB = bh + 2; // öldürme akışı şeridin altından başlar
   drawFeed(dt); drawCenterMsgs(dt); drawChat(dt, me);
@@ -36260,6 +36548,7 @@ function uiShow(id) {
   if (id === 'scr-menu' && typeof progMenu === 'function') progMenu(); // seviye düğmesi + koleksiyon başarımları (08m)
   if (id === 'scr-menu' && typeof rjMenu === 'function') rjMenu(); // MAÇA GERİ DÖN bandı (08o)
   if (id === 'scr-menu' && typeof endMenu === 'function') endMenu(); // SONLAR düğmesi (08zd)
+  if (id === 'scr-menu' && typeof hubRender === 'function') hubRender(); // vitrin, günlük, arkadaşlar, yenilikler (08zh)
   if (id === 'scr-menu' && typeof tuMenu === 'function') tuMenu(); // ilk kez giren: eğitim önerisi (08s)
 }
 function uiToast(msg, bad) {
@@ -36354,7 +36643,7 @@ function uiInit() {
   const seg = (id, v) => { for (const b of $(id).querySelectorAll('button')) b.classList.toggle('sel', b.dataset.v === v); };
   window.uiSettingsRefresh = () => {
     tog('stSound', AU.enabled);
-    tog('stMus', MUS.vol > 0.001); $('musR').value = MUS.vol; $('musRV').textContent = pct(MUS.vol);
+    tog('stMus', MUS.vol > 0.001); tog('stMm', mmPref()); $('musR').value = MUS.vol; $('musRV').textContent = pct(MUS.vol);
     tog('stVc', VC.hear); $('vcR').value = VC.vol; $('vcRV').textContent = pct(VC.vol);
     seg('stGfx', ultraPref() ? 'ultra' : SETTINGS.gfx); tog('stSun', sunPref()); tog('stTex', texPref()); langUi(); // güneş ışığı (07zt)
     $('sensR2').value = SETTINGS.sens; $('sensV2').textContent = SETTINGS.sens.toFixed(2);
@@ -36527,6 +36816,8 @@ function uiInit() {
   };
   // TAKIM ATEŞİ: tek tıkla aç/kapa (lobide host, maçta host veya tek oyunculu)
   $('lbFF').onclick = () => { if (NET.mode !== 'host' || !NET.lobby) return; NET.lobby.cfg.ff = NET.lobby.cfg.ff === false; broadcastLobby(); uiRenderLobby(); };
+  setNotesInit(); // ayar sekmeleri
+  hubInit(); // menü köşesi: vitrin, günlük ödül, arkadaşlar, yenilikler (08zh)
   lqInit(); // ana menü: liquid glass düğmeler (08zg)
   evInit(); // AKŞAM MODU düğmeleri (07o)
   $('btnFF').onclick = () => { if (!S || G.mode === 'client') return; setFF(!ffOn()); uiFFBtn(); };
@@ -36685,6 +36976,7 @@ function uiRenderLobbyChat() {
 function uiFriendsChanged() {
   const b = $('btnFriends'); if (b) { const on = FR.onlineCount(), rq = FR.reqIn.length; b.innerHTML = esc('ARKADAŞLAR') + (on ? ' · ' + on + ' ' + esc('ÇEVRİMİÇİ') : '') + (rq ? '<b>' + rq + '</b>' : ''); }
   const sb = $('btnSettings'); if (sb) { const rq = FR.reqIn.length; sb.innerHTML = esc('AYARLAR') + (rq ? '<b>' + rq + '</b>' : ''); }
+  if (UI.screen === 'scr-menu') hubFriends(); // menü köşesi (08zh)
   if (UI.screen === 'scr-friends') uiRenderFriends();
   if (UI.screen === 'scr-lobby' && NET.lobby) uiRenderLobby();
 }
@@ -36870,7 +37162,14 @@ function doEmote(i) {
   if (G.mode === 'client') netSend(NET.conn, { t: 'act', a: 'emote', e: i }); else hostEmote(me, i);
 }
 function openSettings() { UI.setOpen = true; $('settings').classList.remove('hidden'); if (typeof ytSetUi === 'function') ytSetUi(); // maçta müzik bölümü (08q)
-  $('setMenuOnly').classList.toggle('hidden', !!G.running); UI.overlay = true; MOUSE.down = false; if (window.uiSettingsRefresh) uiSettingsRefresh(); if (G.running) unlockPointer(); }
+  $('setMenuOnly').classList.toggle('hidden', !!G.running); $('setMenuOnly2').classList.toggle('hidden', !!G.running); setTab(); UI.overlay = true; MOUSE.down = false; if (window.uiSettingsRefresh) uiSettingsRefresh(); if (G.running) unlockPointer(); }
+Object.assign(EN_EXACT, { '🎮 GENEL': '🎮 GENERAL', '🖥 GÖRÜNTÜ': '🖥 DISPLAY', '🔊 SES': '🔊 SOUND', '🎯 NİŞANGAH': '🎯 CROSSHAIR', '⌨ KONTROL': '⌨ CONTROLS', 'AYRINTILI SES': 'SOUND DETAILS' });
+/* AYARLAR sekmeleri (son açılan hatırlanır) + uzun açıklamalar: satırın başındaki ⓘ açar */
+function setTab(k) { if (k) UI.setTab = k; k = UI.setTab || 'gen'; for (const b of $('setTabs').children) b.classList.toggle('on', b.dataset.tab === k); for (const p of document.querySelectorAll('#settings .setp')) p.classList.toggle('hidden', p.dataset.p !== k); if (k === 'knt' && typeof PAD !== 'undefined' && PAD.on) $('padDet').open = true; }
+function setNotesInit() {
+  for (const b of $('setTabs').children) b.onclick = () => setTab(b.dataset.tab);
+  for (const r of document.querySelectorAll('#settings .setrow')) { const N = []; let n = r.nextElementSibling; while (n && n.classList.contains('note') && !n.id && !n.classList.contains('cbnote')) { N.push(n); n = n.nextElementSibling; } if (!N.length) continue; const b = document.createElement('button'); b.type = 'button'; b.className = 'seti'; b.textContent = 'i'; b.setAttribute('aria-label', 'Açıklama'); b.dataset.noi18n = ''; r.insertBefore(b, r.firstChild); for (const q of N) q.classList.add('sn'); b.onclick = () => { const on = b.classList.toggle('on'); for (const q of N) q.classList.toggle('on', on); }; }
+}
 function closeSettings() { if (UI.sfOpen) sfClose(); UI.setOpen = false; $('settings').classList.add('hidden'); UI.overlay = UI.pauseOpen || UI.buyOpen; }
 function togglePause(force, noRelock) {
   if (RP.on) return; // maç tekrarında duraklatma menüsü yok (07r)
@@ -37154,7 +37453,7 @@ function setupTouch() {
 function updateTouchButtons() {
   if (!IS_TOUCH || !S) return;
   tbApplyMode(); // yalnızca bu modda işe yarayan butonlar (08e)
-  const me = S.pmap[G.myId]; if (!me) return;
+  const me = S.pmap[G.myId]; document.body.classList.toggle('tdead', !!me && !me.alive && !arOn() && !KC.on); if (!me) return; // raunt modunda ölünce dövüş düğmeleri gizlenir (ekrana dokun: izlenen oyuncu değişir)
   const ag = AGENTS[me.agent];
   for (const k of ['q', 'e', 'x']) {
     const el = $('tb' + k.toUpperCase());
@@ -38104,7 +38403,7 @@ const PAD_SEL = 'button, a[href], input:not([type=hidden]):not([type=file]), sel
 const PAD_FIRST = { pause: ['#btnResume'], 'scr-menu': ['#btnPlay'], 'scr-play': ['#btnSP'], 'scr-sp': ['#btnSpGo'], 'scr-store': ['#stTabs button.on'], 'scr-prog': ['#pgTabs button.on'], end: ['#btnEndLobby:not(.hidden)', '#btnEndMenu'],
   'scr-select': ['#selGrid .agent.sel', '#selGrid .agent:not(.taken):not(.banned)'], 'scr-lobby': ['#btnLobbyStart'], 'scr-tn': ['#tnGo:not(.hidden)', '#tnLeave'], frPop: ['#frPopYes'], frOv: ['#frTabs button.on'], trOv: ['#trAgain', '#trDrills button.on', '#trDrills button'],
   buy: ['#buyBody .item:not(.no):not(.owned)', '#buyBody .item'], 'scr-help': ['[data-back]'], bye: ['#btnBye'], caseOv: ['#caseSkip', '#caseClose'],
-  emoteBox: ['.eg:not(.hidden) button:not(:disabled)'], sfOv: ['#sfB button:not(:disabled)'], tkOv: ['#tkGo:not(.hidden):not(:disabled)', '#tkInv .tki', '#tkNo'], tuOv: ['#tuGoSp'], 'scr-prof': ['#prTabs button.on'] };
+  emoteBox: ['.eg:not(.hidden) button:not(:disabled)'], sfOv: ['#sfB button:not(:disabled)'], tkOv: ['#tkGo:not(.hidden):not(:disabled)', '#tkInv .tki', '#tkNo'], tuOv: ['#tuGoSp'], 'scr-prof': ['#prTabs button.on'], settings: ['#setTabs button.on'] };
 const PAD_NEW = { pause: 1, caseOv: 1, end: 1, frPop: 1, bye: 1, emoteBox: 1, trOv: 1, sfOv: 1 }; // her açılışta ilk odaktan başlar (son odak hatırlanmaz)
 /* üstten alta: açık pencereler (ilk görünen menüyü kol yönetir) */
 const PAD_OV = ['bye', 'frPop', 'sfOv', 'tkOv', 'accOv', 'ytOv', 'tedBar', 'settings', 'caseOv', 'admOv', 'frOv', 'trOv', 'tuOv', 'end', 'pause', 'buy', 'emoteBox'];
@@ -42510,10 +42809,91 @@ function lqFit(b) {
 function lqLight() { LQ.raf = 0; for (const b of LQ.el) { const r = b.getBoundingClientRect(); if (!r.width) continue; b.style.setProperty('--mx', (LQ.x - r.left).toFixed(0) + 'px'); b.style.setProperty('--my', (LQ.y - r.top).toFixed(0) + 'px'); } }
 function lqMode() { document.body.classList.toggle('lql', SETTINGS.gfx === 'low'); document.body.classList.toggle('lqr', LQ.on && SETTINGS.gfx !== 'low'); }
 function lqInit() {
-  LQ.el = [...document.querySelectorAll('#scr-menu button, #scr-play .menu-col button')]; LQ.on = lqOk(); lqMode();
+  LQ.el = [...document.querySelectorAll('#scr-menu button:not(.hbt), #scr-play .menu-col button')]; LQ.on = lqOk(); lqMode();
   if (!IS_TOUCH) addEventListener('pointermove', e => { if (UI.screen !== 'scr-menu' && UI.screen !== 'scr-play') return; LQ.x = e.clientX; LQ.y = e.clientY; if (!LQ.raf) LQ.raf = requestAnimationFrame(lqLight); }, { passive: true });
   if (!LQ.on) return; LQ.ro = new ResizeObserver(L => { try { for (const e of L) lqFit(e.target); } catch (x) { LQ.on = false; lqMode(); } }); for (const b of LQ.el) LQ.ro.observe(b);
 }
+
+/* =====================================================================
+   08zh · MENÜ KÖŞESİ: ana menünün sağ üstünde üç küçük simge (#mTop) — ARKADAŞLAR (çevrimiçi / istek rozeti), GÜNLÜK (giriş ödülü + bugünün görevleri),
+        YENİLİKLER (son güncellemeler) — ve tek teklif kartı (#hbDl, günün paketleri sırayla). Kendiliğinden hiçbir pencere açılmaz; ayrıntı #hbOv'da (seri / haberler).
+        Mağazanın GÜNLÜK TEKLİFLER sekmesi (dlRender) ve menü müziği düğmesi de burada. Mantık: 02y (günlük), 02f (arkadaş), 02m (görev).
+   Yeni haber: NEWS'in başına ekle (metnin İngilizcesi + 4 sözlük); menüde YENİ rozeti kendiliğinden çıkar (spk_news = görülen son haber).
+   ===================================================================== */
+const NEWS = [
+  { id: 'n5', d: '2026-12-19', ic: '🔥', t: 'GÜNLÜK TEKLİFLER', s: 'Mağazada her gün üç yeni paket: %30, %40 ve %50 ucuz. Sahip olduğun eşyanın parası alınmaz.', go: 'dl', b: 'MAĞAZAYA GİT' },
+  { id: 'n4', d: '2026-12-19', ic: '💧', t: 'YENİ ANA MENÜ', s: 'Cam düğmeler, menü müziği, giriş ödülü ve sekmelere ayrılmış sade ayarlar.' },
+  { id: 'n3', d: '2026-12-19', ic: '✨', t: 'ULTRA GRAFİK', s: 'Yeni dokular, suda ve zeminde yansımalar, hacimli bulutlar, gerçek gölgeler. AYARLAR → KALİTE → ULTRA.', go: 'set', b: 'AYARLARI AÇ' },
+  { id: 'n2', d: '2026-12-18', ic: '🏟', t: 'YENİ HARİTA: STADYUM', s: 'Dolu bir futbol stadı. Hoparlör yok: şarkıyı tribünler söylüyor. SON DÜDÜK hikâyesini bitirince açılır.' },
+  { id: 'n1', d: '2026-12-10', ic: '🎬', t: 'ALTI GİZLİ SON', s: 'Haritalara gizlenmiş hikâyeleri bul, altı sonu da gör. Hepsi arkadaşlarınla birlikte de oynanır.' }
+];
+const HUB = { deal: 0, t: 0, iv: 0, ov: '' };
+function newsSeen() { try { return localStorage.getItem('spk_news') === NEWS[0].id; } catch (e) { return true; } }
+/* menü müziği (02w 'menu' parçası) açık mı */
+function mmPref() { try { return localStorage.getItem('spk_mm') !== '0'; } catch (e) { return true; } }
+const MM_SCR = { 'scr-menu': 1, 'scr-play': 1, 'scr-store': 1, 'scr-prof': 1, 'scr-prog': 1, 'scr-friends': 1, 'scr-ends': 1, 'scr-help': 1, 'scr-join': 1, 'scr-pub': 1 };
+function mmWant() { return !G.running && !S && !RM.on && !document.hidden && !UI.caseOpen && !!MM_SCR[UI.screen] && mmPref(); }
+function hubLeft() { const s = Math.ceil(dayLeft(progNow()) / 1000), f = v => String(v).padStart(2, '0'); return f(Math.floor(s / 3600)) + ':' + f(Math.floor(s / 60) % 60) + ':' + f(s % 60); }
+/* paket önizlemesi: eşyalar yan yana */
+function dealDraw(cv, D, t) {
+  const g = cv.getContext('2d'), n = D.it.length, w = cv.width / n, one = dealDraw.c || (dealDraw.c = document.createElement('canvas')); g.clearRect(0, 0, cv.width, cv.height);
+  D.it.forEach(([k, id], i) => { one.width = 180; one.height = 96; previewItem(one, k, id, k === 'kf' ? (t ? t : -1) : t || 0); const s = k === 'cs' ? Math.min(2.5, cv.height / 62) : Math.min((w + 8) / 168, cv.height / 92); g.save(); g.beginPath(); g.rect(w * i, 0, w, cv.height); g.clip(); g.drawImage(one, w * (i + 0.5) - 90 * s, (cv.height - 96 * s) / 2, 180 * s, 96 * s); g.restore(); });
+}
+function hubRender() {
+  if (!$('hbDl') || !SHOP.prof || UI.screen !== 'scr-menu') return; const L = dealsFor(dayNum(progNow())), D = L[HUB.deal % L.length], q = dealPrice(D), key = D.day + D.k;
+  $('hbDlN').textContent = tl(D.n); $('hbDl').style.setProperty('--hc', D.c); $('hbDlOff').textContent = q.left.length ? '−' + D.off + '%' : '✓'; $('hbDlP').innerHTML = q.left.length ? '<s>' + fmtN(q.full) + '</s> <b>💎 ' + fmtN(q.pr) + '</b>' : '<b>' + esc(tl('SAHİPSİN')) + '</b>'; if (HUB.dk !== key) { HUB.dk = key; dealDraw($('hbDlC'), D, 0); }
+  const n = (dyState().can ? 1 : 0) + hubReady(); $('hbDayN').textContent = n; $('hbDayN').classList.toggle('hidden', !n); $('hbNwN').classList.toggle('hidden', newsSeen()); hubFriends(); // rozetler: alınacak ödül · okunmamış haber
+}
+/* alınabilir günlük görev sayısı */
+function hubReady() { const P = SHOP.prof.pg, M = progEnsure(); return M.dl.filter((id, i) => MSD[id] && M.dp[i] >= MSD[id].g && !P.cl.includes(msKey('d', M, id))).length; }
+/* arkadaş simgesi: bekleyen istek kırmızı, çevrimiçi sayısı yeşil */
+function hubFriends() { const b = $('hbFrN'); if (!b) return; const on = FR.acc ? FR.onlineCount() : 0, rq = FR.acc ? FR.reqIn.length : 0; b.textContent = rq || on; b.classList.toggle('ok', !rq); b.classList.toggle('hidden', !rq && !on); }
+/* ---------- ayrıntı penceresi ---------- */
+function hbOpen(k) { HUB.ov = k; hbRender(); $('hbOv').classList.remove('hidden'); if (k === 'nw') { try { localStorage.setItem('spk_news', NEWS[0].id); } catch (e) { } hubRender(); } }
+function hbClose() { HUB.ov = ''; $('hbOv').classList.add('hidden'); hubRender(); }
+function hbRender() {
+  const B = $('hbB'); $('hbT').textContent = tl(HUB.ov === 'nw' ? 'YENİLİKLER' : 'GÜNLÜK');
+  if (HUB.ov === 'nw') { B.innerHTML = NEWS.map(n => '<div class="nwr"><div class="nwi">' + n.ic + '</div><div><h3>' + esc(tl(n.t)) + '</h3><small data-noi18n>' + new Date(n.d + 'T12:00').toLocaleDateString(langLoc(), { day: 'numeric', month: 'long', year: 'numeric' }) + '</small><p>' + esc(tl(n.s)) + '</p>' + (n.go ? '<button data-go="' + n.go + '">' + esc(tl(n.b)) + '</button>' : '') + '</div></div>').join(''); for (const b of B.querySelectorAll('[data-go]')) b.onclick = () => { hbClose(); if (b.dataset.go === 'dl') hubStore(); else openSettings(); }; return; }
+  const s = dyState(), P = SHOP.prof.pg, M = progEnsure();
+  B.innerHTML = '<div class="sub">' + esc(tl('Her gün gir, ödülün büyüsün. Bir gün atlarsan seri başa döner.')) + '</div><div class="dyg">' + DY_R.map((g, i) => '<div class="dyc' + (i < s.n ? ' on' : s.can && i === s.i ? ' nx' : '') + (i === 6 ? ' big' : '') + '"><small>' + (i + 1) + '. ' + esc(tl('GÜN')) + '</small><b>' + (i < s.n ? '✓' : '💎') + '</b><span>+' + g + '</span></div>').join('') + '</div>' +
+    '<button id="dyGo" class="primary"' + (s.can ? '' : ' disabled') + '>' + (s.can ? esc(tl('ÖDÜLÜ AL')) + ' · +' + DY_R[s.i] + ' 💎' : esc(tl('YARINKİ ÖDÜL')) + ' · <span class="hbLeft">' + hubLeft() + '</span>') + '</button><h4>' + esc(tl('BUGÜNÜN GÖREVLERİ')) + '</h4>' +
+    M.dl.map((id, i) => { const d = MSD[id], v = Math.min(d.g, M.dp[i] | 0), cl = P.cl.includes(msKey('d', M, id)), ok = v >= d.g && !cl; return '<div class="hbq' + (cl ? ' cl' : '') + '"><div><span>' + esc(tl(d.n)) + '</span><div class="bar"><u style="width:' + (v / d.g * 100).toFixed(0) + '%"></u></div></div><em>' + (cl ? '✓' : ok ? '' : fmtN(v) + '/' + fmtN(d.g)) + '</em>' + (cl ? '' : '<button data-ms="' + i + '"' + (ok ? ' class="primary"' : ' disabled') + '>+' + d.xp + ' XP · +' + d.gm + ' 💎</button>') + '</div>'; }).join('') + '<button id="dyAll" class="ghost">' + esc(tl('BÜTÜN GÖREVLER')) + '</button>';
+  $('dyGo').onclick = hubClaim; $('dyAll').onclick = () => { hbClose(); progOpen('ms'); }; for (const b of B.querySelectorAll('[data-ms]')) b.onclick = () => { const r = progClaimMs('d', +b.dataset.ms); if (r.r === 'ok') { try { AU.play('buy'); } catch (x) { } pgToast(tl('GÖREV TAMAMLANDI') + ' · +' + r.xp + ' XP · +' + r.gm + ' 💎'); pgUps(r.ups); } hbRender(); hubRender(); progMenuRender(); };
+}
+function hubClaim() { const g = dyClaim(); if (!g) return; try { AU.init(); AU.resume(); AU.play('buy'); } catch (e) { } uiToast(tl('GİRİŞ ÖDÜLÜ') + ': +' + g + ' 💎'); hubRender(); if (HUB.ov === 'dy') hbRender(); }
+function hubStore() { STORE.tab = 'dl'; uiShow('scr-store'); uiStoreRender(); }
+/* ---------- MAĞAZA · GÜNLÜK TEKLİFLER ---------- */
+function dlRender(grid) {
+  const L = dealsFor(dayNum(progNow())), p = SHOP.prof; grid.innerHTML = '<div class="dlh"><span>' + esc(tl('Her gece yarısı üç yeni paket')) + '</span><b>⏳ <span class="hbLeft">' + hubLeft() + '</span></b></div>' + L.map(D => {
+    const q = dealPrice(D), own = !q.left.length; return '<div class="dlc" data-k="' + D.k + '" style="--hc:' + D.c + '"><div class="dlt"><b>' + esc(tl(D.n)) + '</b><i>' + (own ? '✓' : '−' + D.off + '%') + '</i></div><div class="dli">' + D.it.map(([k, id]) => { const it = SHOP_KIND[k].map[id], R = itemRar(it); return '<div class="dle' + (p[k].includes(id) ? ' own' : '') + '" style="--rc:' + R.c + '" data-kd="' + k + '" data-id="' + id + '"><canvas width="180" height="96"></canvas><span>' + esc(tl(it.n)) + '</span><small>' + (p[k].includes(id) ? '✓ ' + esc(tl('Sahipsin')) : '💎 ' + fmtN(it.price)) + '</small></div>'; }).join('') + '</div>' +
+      '<div class="dlp">' + (own ? '<span>' + esc(tl('Bu paketin hepsi sende')) + '</span>' : '<s>💎 ' + fmtN(q.full) + '</s><b>💎 ' + fmtN(q.pr) + '</b><em>' + fmtN(q.full - q.pr) + ' 💎 ' + esc(tl('KAZANÇ')) + '</em>') + '</div><button class="' + (!own && p.gems >= q.pr ? 'primary' : '') + '"' + (own || p.gems < q.pr ? ' disabled' : '') + '>' + esc(tl(own ? 'SAHİPSİN' : p.gems < q.pr ? 'Yeterli gems yok' : 'PAKETİ AL')) + '</button></div>';
+  }).join('');
+  for (const e of grid.querySelectorAll('.dle')) previewItem(e.querySelector('canvas'), e.dataset.kd, e.dataset.id, e.dataset.kd === 'kf' ? -1 : 0);
+  for (const e of grid.querySelectorAll('.dlc')) e.querySelector('button').onclick = () => { const r = dealBuy(e.dataset.k, L[0].day); if (r === 'ok') { try { AU.init(); AU.play('buy'); } catch (x) { } uiToast(tl(DEALS.find(d => d.k === e.dataset.k).n) + ' ' + tl('alındı!')); } else if (r === 'gems') uiToast('Yeterli gems yok', true); else if (r === 'late') uiToast('Teklifler yenilendi'); uiStoreRender(); };
+}
+function hubTick() { // saniyede bir: geri sayım, vitrin 6 sn'de bir döner, gün değişince yenilenir
+  const a = UI.screen === 'scr-menu', b = UI.screen === 'scr-store' && STORE.tab === 'dl'; if (!a && !b || document.hidden) return; const day = dayNum(progNow()), T = hubLeft(); for (const e of document.querySelectorAll('.hbLeft')) e.textContent = T;
+  if (HUB.day !== day) { const f = HUB.day; HUB.day = day; if (f !== undefined) { if (b) uiStoreRender(); else { hubRender(); if (HUB.ov === 'dy') hbRender(); } } } if (a && ++HUB.t % 6 === 0) { HUB.deal++; hubRender(); }
+}
+function hubInit() {
+  const on = (id, f) => { $(id).onclick = f; }; on('hbDl', hubStore); on('hbDay', () => hbOpen('dy')); on('hbFr', () => { if (!FR.acc) { uiAccountOpen('up'); return; } uiShow('scr-friends'); uiRenderFriends(); }); on('hbNw', () => hbOpen('nw')); on('hbX', hbClose); on('stMm', () => { try { localStorage.setItem('spk_mm', mmPref() ? '0' : '1'); } catch (e) { } uiSettingsRefresh(); });
+  $('hbDl').onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); hubStore(); } };
+  HUB.iv = setInterval(hubTick, 1000); try { PAD_OV.splice(PAD_OV.indexOf('settings'), 0, 'hbOv'); PAD_FIRST.hbOv = ['#dyGo:not(:disabled)', '#hbX']; PAD_NEW.hbOv = 1; } catch (e) { } // kol (08f)
+  const un = () => { if (!MM_SCR[UI.screen] || G.running) return; try { AU.init(); AU.resume(); } catch (e) { } removeEventListener('pointerdown', un); removeEventListener('keydown', un); }; addEventListener('pointerdown', un); addEventListener('keydown', un); // tarayıcı sesi ilk dokunuştan önce açtırmaz
+  hubRender();
+}
+Object.assign(EN_EXACT, {
+  'GÜNLÜK TEKLİFLER': 'DAILY DEALS', '🔥 GÜNLÜK TEKLİF': '🔥 DAILY DEAL', '🔥 GÜNLÜK TEKLİFLER': '🔥 DAILY DEALS', 'BAŞLANGIÇ PAKETİ': 'STARTER BUNDLE', 'USTA PAKETİ': 'MASTER BUNDLE', 'EFSANE PAKETİ': 'LEGEND BUNDLE', 'PAKETİ AL': 'BUY BUNDLE', 'KAZANÇ': 'SAVED', 'Her gece yarısı üç yeni paket': 'Three new bundles every midnight',
+  'Bu paketin hepsi sende': 'You own everything in this bundle', 'Teklifler yenilendi': 'The deals have changed', 'alındı!': 'unlocked!', 'GÜNLÜK': 'DAILY', 'GÜN': 'DAY', 'GİRİŞ ÖDÜLÜ': 'LOGIN REWARD', 'ÖDÜLÜ AL': 'CLAIM REWARD', 'YARINKİ ÖDÜL': 'NEXT REWARD IN',
+  'Her gün gir, ödülün büyüsün. Bir gün atlarsan seri başa döner.': 'Log in every day and the reward grows. Miss a day and the streak starts over.', 'BUGÜNÜN GÖREVLERİ': 'TODAY’S MISSIONS', 'BÜTÜN GÖREVLER': 'ALL MISSIONS', 'YENİLİKLER': 'WHAT’S NEW', 
+  'MENÜ MÜZİĞİ': 'MENU MUSIC',
+  'Mağazada her gün üç yeni paket: %30, %40 ve %50 ucuz. Sahip olduğun eşyanın parası alınmaz.': 'Three new bundles in the store every day: 30%, 40% and 50% off. You never pay for items you already own.', 'MAĞAZAYA GİT': 'GO TO THE STORE',
+  'YENİ ANA MENÜ': 'NEW MAIN MENU', 'Cam düğmeler, menü müziği, giriş ödülü ve sekmelere ayrılmış sade ayarlar.': 'Glass buttons, menu music, a login reward and simpler settings split into tabs.',
+  'ULTRA GRAFİK': 'ULTRA GRAPHICS', 'Yeni dokular, suda ve zeminde yansımalar, hacimli bulutlar, gerçek gölgeler. AYARLAR → KALİTE → ULTRA.': 'New textures, reflections on water and floors, volumetric clouds, real shadows. SETTINGS → QUALITY → ULTRA.', 'AYARLARI AÇ': 'OPEN SETTINGS',
+  'YENİ HARİTA: STADYUM': 'NEW MAP: STADIUM', 'Dolu bir futbol stadı. Hoparlör yok: şarkıyı tribünler söylüyor. SON DÜDÜK hikâyesini bitirince açılır.': 'A packed football stadium. No speakers: the stands sing the song. Opens after the story LAST WHISTLE.',
+  'ALTI GİZLİ SON': 'SIX SECRET ENDINGS', 'Haritalara gizlenmiş hikâyeleri bul, altı sonu da gör. Hepsi arkadaşlarınla birlikte de oynanır.': 'Find the stories hidden in the maps and see all six endings. You can play all of them with your friends too.'
+});
+try { _EN_RE = null; _EN_CACHE.clear(); } catch (e) { }
 
 </script>
 </body>

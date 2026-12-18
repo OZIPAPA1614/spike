@@ -131,6 +131,20 @@ const SCORE = {
     if ([0, 3, 6, 10, 12].includes(st)) ch.forEach(m => this.pno(b, t, m + 12, 0.05, 0.5)); const ml = [[74, 0, 3], [78, 3, 3], [81, 6, 4], [86, 10, 5]]; if (full) for (const [m, p, l] of ml) if (p === st) { this.bell(b, t, m + (bar % 4 === 3 ? -2 : 0), 0.06, 1.2); this.flute(b, t, m + (bar % 4 === 3 ? -2 : 0), l * sd, 0.07); if (bar > 5) this.brass(b, t, m - 12, l * sd, 0.05, 1.1); } if (bar % 4 === 3 && st === 8) this.swell(b, t, sd * 8, 0.07);
   },
 
+  /* ---------- ANA MENÜ: "NOVA" — dört bölüm, 32 ölçüde bir döner: sis → ezgi → ritim → nefes ---------- */
+  MENU: {
+    ch: [[38, [57, 60, 64, 69]], [34, [58, 62, 65, 69]], [41, [57, 60, 64, 67]], [36, [55, 60, 64, 67]], [38, [57, 60, 64, 69]], [34, [58, 62, 65, 69]], [43, [58, 62, 65, 70]], [33, [57, 62, 64, 69]]], // rem9 · si♭7 · fa7 · do · rem9 · si♭7 · solm7 · la4
+    ml: [[[0, 74, 3], [3, 77, 1], [4, 76, 2], [6, 69, 2]], [[0, 74, 6], [6, 72, 2]], [[0, 72, 3], [3, 76, 1], [4, 77, 2], [6, 81, 2]], [[0, 79, 8]], [[0, 81, 3], [3, 84, 1], [4, 81, 2], [6, 77, 2]], [[0, 77, 5], [5, 76, 1], [6, 74, 2]], [[0, 74, 2], [2, 77, 2], [4, 82, 3], [7, 81, 1]], [[0, 76, 4], [4, 73, 4]]]
+  },
+  sMenu(b, s, t) {
+    const M = this.MENU, sd = 60 / this.bpm / 4, bar = Math.floor(s / 16), st = s % 16, c = bar % 32, [root, ch] = M.ch[bar % 8], dur = sd * 16, sec = c >> 3, mel = sec === 1 || sec === 2;
+    if (st === 0) { this.str(b, t, [root + 12, ...ch.slice(0, 3)], dur, sec === 2 ? 0.02 : 0.016, 1.1, sec === 3 ? 900 : 1300, 1.5); if (sec) this.bass(b, t, root, dur * 0.9, sec === 2 ? 0.16 : 0.1); if (sec === 3 || c === 0) this.choir(b, t, ch.slice(1), dur * 0.9, 0.022, 1.4, 1.4); }
+    if (st % 2 === 0) { const A = [ch[0], ch[2], ch[3], ch[1] + 12, ch[3], ch[2], ch[1] + 12, ch[3]], i = st / 2; if (sec !== 3 || i % 2 === 0) this.pno(b, t + (i % 2 ? 0.014 : 0), A[i] + (sec === 2 && i === 4 ? 12 : 0), (i ? 0.045 : 0.075) * (0.8 + 0.4 * Math.random()), 2.2); } // kırık akor
+    if (sec === 2) { if (st === 0 || st === 10) this.taiko(b, t, st ? 0.2 : 0.32); if (st === 4 || st === 12) this.noise(b, t, 0.15, 'bandpass', 2100, 1300, 0.05, 0.7); if (st % 2 === 0) this.noise(b, t, 0.035, 'highpass', 7600, 0, st % 4 ? 0.02 : 0.011, 0.6); } else if (sec === 1 && st % 4 === 2) this.noise(b, t, 0.05, 'highpass', 7000, 0, 0.011, 0.6, 0.02);
+    if (mel && st % 2 === 0) for (const [p, m, l] of M.ml[bar % 8]) if (p === st / 2) { const d = l * sd * 2; if (sec === 1) this.flute(b, t, m, d, 0.035); else { this.str(b, t, [m, m - 12], d, 0.02, 0.1, 3200, 0.5); this.bell(b, t, m + 12, 0.014, 2); } }
+    if (c % 8 === 7 && st === 8 && sec < 3) this.swell(b, t, sd * 8, 0.03); if (st === 0 && (c === 16 || c === 24)) this.cym(b, t, 0.05, 3); if (sec === 3 && st === 8 && bar % 2) this.bell(b, t, ch[3] + 12, 0.025, 4);
+  },
+
   /* ---------- HİKÂYE 2 ---------- */
   /* karanlık merdiven, depo, maketler: uğultu, uzak piyano, metal sesleri */
   sDeep(b, s, t) {
@@ -148,12 +162,13 @@ const SCORE = {
   /* ---------- yürütme ---------- */
   SONG: { boss: { f: 'sBoss', bpm: 146, v: 1 }, bosse: { one: 'sBossEnd', v: 1, cut: 0.12 }, calm: { f: 'sCalm', bpm: 60, v: 0.9 }, home: { f: 'sHome', bpm: 72, v: 1.05 }, fin: { one: 'sFin', v: 1.1, cut: 0.9 },
     deep: { f: 'sDeep', bpm: 60, v: 1 }, clock: { f: 'sClock', bpm: 120, v: 1 }, calm2: { f: 'sCalm', bpm: 56, v: 0.9, tp: -2 }, home2: { f: 'sHome', bpm: 80, v: 1.05, tp: 3 }, fin2: { one: 'sFin', v: 1.1, cut: 0.9, tp: 3 },
-    home3: { f: 'sHome', bpm: 88, v: 1.1, tp: 5 }, fin3: { one: 'sFin', v: 1.2, cut: 0.9, tp: 5 }, dance: { f: 'sDance', bpm: 118, v: 1.15 } },
+    home3: { f: 'sHome', bpm: 88, v: 1.1, tp: 5 }, fin3: { one: 'sFin', v: 1.2, cut: 0.9, tp: 5 }, dance: { f: 'sDance', bpm: 118, v: 1.15 }, menu: { f: 'sMenu', bpm: 92, v: 0.72, cut: 1.4 } },
   /* şu an hangi parça */
   want() {
     if (!AU.ctx || !AU.enabled || G.bye || MUS.vol <= 0.001 || (typeof YTM !== 'undefined' && YTM.mu)) return '';
     if (FN.on && FN.ep) return FN.ep.s === 2 || FN.ep.s === 3 ? 'calm' : ''; // 10 YIL SONRA (08ze): müzik bir anda kesilir
     if (FN.on) { const e = (FN.r && FN.r.e) || 1; return e === 5 && FN.i < 3 ? 'dance' : (FN.i < 3 ? 'home' : 'fin') + (e === 2 || e === 4 ? '2' : e > 4 ? '3' : ''); }
+    if (mmWant()) return 'menu'; // ana menü (08zh)
     if (!G.running || RP.on || !gvOn()) return ''; const V = S.gv; if (V.s2) return V.st > 3 ? 'calm2' : V.st === 3 && V.fg ? 'clock' : 'deep';
     if (V.gf && V.st < 4) return V.q && V.q.ml ? '' : 'clock'; if (V.sk) return V.sk === 3 ? (V.st > 1 ? 'calm' : 'deep') : V.sk === 4 ? (V.st === 1 ? 'clock' : 'calm2') : V.st > 2 ? 'calm2' : '';
     if (V.st === 4 && V.boss) return V.boss.st === 'die' ? 'bosse' : 'boss'; return V.st > 4 ? V.st === 5 && this.cur === 'bosse' && AU.ctx.currentTime < this.t0 + 9 ? 'bosse' : 'calm' : '';

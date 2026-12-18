@@ -214,7 +214,7 @@ function drawKillcamHUD(dt, me) {
   // "seni öldüren" kartı (3a): isim, unvan, silah, kalan can
   if (k) {
     const w = Math.min(430, W - 24), h = 62, x = W / 2 - w / 2, y = H - bb - h - (IS_TOUCH ? 8 : 14);
-    panel(x, y, w, h, 0.9); drawKillerBand(x, y, w, h, k, d);
+    const q = IS_TOUCH ? 0.74 : 1; ctx.save(); ctx.translate(W / 2 * (1 - q), (y + h) * (1 - q)); ctx.scale(q, q); panel(x, y, w, h, 0.9); drawKillerBand(x, y, w, h, k, d); ctx.restore(); // telefonda küçük
   }
   UIS.topR = W; UIS.topB = bh + 2; // öldürme akışı şeridin altından başlar
   drawFeed(dt); drawCenterMsgs(dt); drawChat(dt, me);
