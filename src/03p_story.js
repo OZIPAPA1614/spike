@@ -400,7 +400,7 @@ function gvFinal(ev) {
   const who = S.players.filter(p => p.team === 0 && p.id !== G.myId && !gfAlly(p)).map(p => ({ name: String(p.name).replace(/ \(BOT\)$/, ''), agent: p.agent, cos: { ws: p.wsk, cs: p.csk } })), me = S.pmap[G.myId];
   if (!me) { fnStart({ s, n, k: ev.kl | 0, nb: 0, b: s, nt: 0, s2, gf, sk, e, who, spec: 1 }); return; } // izleyici: yalnızca sinematik
   const fr = !E0[e]; E0[e] = 1; A.n = (A.n | 0) + 1; const nb = !A.b || s < A.b ? 1 : 0; if (nb) A.b = s; ST.agent = me.agent; A.d = A.d === undefined ? n - 1 : Math.min(A.d, n - 1); gvRecSave(R);
-  fnStart({ s, n, k: ev.kl | 0, nb, b: A.b, nt: profUnlock('t', ENDS[e].t, true) === 'ok', s2, gf, sk, e, who, fr, q0, q: endCount() });
+  fnStart({ s, n, k: ev.kl | 0, nb, b: A.b, nt: profUnlock('t', ENDS[e].t, true) === 'ok', s2, gf, sk, e, who, fr, q0, q: endCount() }); mapLocks(); // SON DÜDÜK bitti: STADYUM açılır (01h)
 }
 /* ---------- AĞ: anlık görüntü alanları ---------- */
 function gvSnap() {

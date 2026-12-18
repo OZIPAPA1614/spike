@@ -41,6 +41,7 @@ Kullanım (depo kökünden):  python3 tests/check.py [--quick] [--only=11,12]  (
   22) ÇOK OYUNCULU HİKÂYE 1: gizemli kapı herkese birlikte, ortak görev, CERRAH (can, nişan, birden çok hedef), istemci eşitlemesi, host göçü, ortak son, müzikler
   23) HİKÂYE 2 · SON DÜDÜK: 12 haritada tek gizli kapı, merdiven, KAT SIFIR'ın bütün evreleri, Hakem, son · 3 tarayıcı (oylama, eşitleme), telefon, İngilizce
   24) SONLAR: ışınlanan Cerrah, gizli girişler, HİKÂYE 3–5 ve BÜYÜK FİNAL baştan sona, SONLAR ekranı, 10 YIL SONRA kapanışı (tek oyunculu) · telefon, İngilizce, Rusça
+  26) STADYUM: kilit (SON DÜDÜK'ten sonra), saha, tribün, bağırarak söylenen şarkı ve tepkiler, gece, 2 tarayıcı (oda kurucusunun kilidi, oylama), telefon, İngilizce
   25) SONLAR BİRLİKTE: aynı dört görev 3 tarayıcıda, maçtan oylamayla geçiş, finalde host göçü, herkese son ve kapanış
   19) 3B LOBİ ODASI: yürüme, terminal, arcade, kapsül → uzay → YÜKLENİYOR → sinematik, 3 tarayıcı, kol, telefon, İngilizce (1–18. bölümler klasik lobi ekranıyla: spk_room 0)
   20) DİLLER (6 dil, kayıttan sonra dil → eğitim), AKŞAM MODU (oda + maç, 2 tarayıcı), HARİTA DETAYLARI (12 harita), telefon
@@ -191,7 +192,7 @@ try:
         NET.mode='off'; G.myId='h'; launchGame(roster, {teamSize:5, fill:true, diff:['kolay','normal','zor'][i%3], map:mi});
         const me=S.pmap.h; me.ctrl='bot'; me.isBot=true; me.ai=newAI(me); G.paused=true; }; }""")
     nmaps = M.evaluate("() => MAPS.length")
-    full = set() if QUICK else {0, nmaps - 1}
+    full = set() if QUICK else {0, nmaps - 2, nmaps - 1}  # MERKEZ, PLAZA (iki kat), STADYUM (açık saha)
     for mi in range(nmaps):
         before = len(errs)
         try:
@@ -1525,13 +1526,13 @@ try:
         # HARİTA OYLAMASI (2 kişilik oda): kartlar herkeste, sayılar canlı, en çok oy alan harita oynanır
         H.select_option('#lbMap', '-2')
         if not until(C, "() => !$('lbVote').classList.contains('hidden') && $('lbVoteG').children.length === MAPS.length", 20): bad.append('istemcide harita oylaması kartları görünmüyor')
-        if C.evaluate("() => padList($('scr-lobby')).filter(e => e.classList.contains('mvc')).length") != H.evaluate("() => MAPS.length"): bad.append('oyun kolu harita kartlarına ulaşamıyor')
+        if C.evaluate("() => padList($('scr-lobby')).filter(e => e.classList.contains('mvc')).length") != H.evaluate("() => openMaps().length"): bad.append('oyun kolu harita kartlarına ulaşamıyor')
         C.click('#lbVoteG .mvc[data-m="3"]'); H.click('#lbVoteG .mvc[data-m="7"]')
         until(C, "() => mvCounts(NET.lobby)[7] === 1", 20); H.click('#lbVoteG .mvc[data-m="3"]')
         mv1 = until(C, "() => mvCounts(NET.lobby)[3] === 2 && mvCounts(NET.lobby)[7] === 0 && $('lbVoteG').children[3].querySelector('.mvk').textContent === '2 OY' && $('lbVoteG').children[3].classList.contains('mine')", 20)
         tie = H.evaluate("() => { const L = { players: [{ id: 'a' }, { id: 'b' }, { id: 'c' }], mv: { a: 1, b: 2, x: 2 } }, s = new Set(); for (let i = 0; i < 60; i++) s.add(mapVotePick(L)); const e = new Set(); for (let i = 0; i < 200; i++) e.add(mapVotePick({ players: [], mv: {} })); return [[...s].sort(), e.size]; }")
         if not mv1: bad.append('harita oyları canlı güncellenmedi: ' + str(C.evaluate("() => mvCounts(NET.lobby)")))
-        if tie != [[1, 2], H.evaluate("() => MAPS.length")]: bad.append(f'oy eşitliği / oy yoksa rastgele harita {tie}')
+        if tie != [[1, 2], H.evaluate("() => openMaps().length")]: bad.append(f'oy eşitliği / oy yoksa rastgele harita {tie}')
         D.click('#btnPlay'); D.click('#btnJoin'); D.fill('#inCode', code); D.click('#btnConnect')
         if not until(D, "() => UI.screen==='scr-lobby' && mvCounts(NET.lobby)[3] === 2", 80): raise Exception('2. istemci katılamadı / oyları görmüyor')
         E.click('#btnPlay'); E.click('#btnJoin'); E.fill('#inCode', code); E.click('#btnConnect')

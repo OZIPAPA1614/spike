@@ -19,11 +19,11 @@ function cineMatchShots() {
   const hi = clamp(big * 0.3, 1400, 2600);
   if (typeof arOn === 'function' && arOn()) {
     const sn = arMode() === 'sn', dm = arMode() === 'dm', Z = sn && S.arena && S.arena.z ? { x: S.arena.z.x, y: S.arena.z.y } : { x: cx, y: cz };
-    return [
+    return stCine([
       { d: 2.6, p0: [cx - big * 0.42, hi * 1.05, cz + WH * 0.62], p1: [cx + big * 0.12, hi * 0.85, cz + WH * 0.58], l0: [cx, 0, cz - WH * 0.05], l1: [cx, 0, cz - WH * 0.1], title: m.name, sub: AR_NAMES[arMode()], col: PAL.white },
       { d: 2.4, p0: [Z.x - 1100, 820, Z.y + 900], p1: [Z.x - 320, 480, Z.y + 640], l0: [Z.x, 40, Z.y], l1: [Z.x + 60, 40, Z.y], title: sn ? 'SÜPERNOVA BÖLGESİ' : dm ? 'DEATHMATCH' : 'SİLAH YARIŞI', sub: sn ? 'Bölgede kalan takım puan toplar · bölge yer değiştirir' : dm ? 'Takım yok · herkes rakip · ölünce hemen yeniden doğarsın' : 'Her öldürmede sıradaki silah · son silah kılıç', col: PAL.gold },
       { d: INTRO_TIME - 5, me: true, title: dm ? 'OYUNCULAR' : 'TAKIMLAR', col: PAL.teal }
-    ];
+    ]); // STADYUM: kamera çanağın içinde (07zs)
   }
   const os = S.cfg && S.cfg.os, L = [
     { d: 2.3, p0: [cx - big * 0.42, hi * 1.05, cz + WH * 0.62], p1: [cx + big * 0.12, hi * 0.85, cz + WH * 0.58], l0: [cx, 0, cz - WH * 0.05], l1: [cx, 0, cz - WH * 0.1],
@@ -35,7 +35,7 @@ function cineMatchShots() {
     { d: INTRO_TIME - 5.9, me: true, title: 'TAKIMLAR', col: PAL.teal }
   ];
   if (os) { L.splice(os === 'A' ? 2 : 1, 1); L[1].d = 3.6; } // tek bölge açık (2'ye 2, turnuva): kapalı bölge gösterilmez
-  return L;
+  return stCine(L);
 }
 function cineStart(kind, shots) {
   if (!S || !GLX.ok) return;
@@ -66,7 +66,7 @@ function cineCam(dt) {
   if (s.me) { // son çekim: arkadan-yukarıdan oyuncunun gözüne iniş
     const me = S.pmap[G.myId] || S.players[0], yw = me === S.pmap[G.myId] ? LOOK.yaw : me.ang, ux = Math.cos(yw), uz = Math.sin(yw);
     const e = easeIO(f), eye = EYE + liftOf(me);
-    const p0 = [me.x - ux * 620, 470, me.y - uz * 620], p1 = [me.x, eye, me.y];
+    const cv = stCover(me.x, me.y), p0 = cv ? [me.x - ux * 30, WALL_H - 10, me.y - uz * 30] : [me.x - ux * 620, 470, me.y - uz * 620], p1 = [me.x, eye, me.y];
     const l0 = [me.x + ux * 120, 40, me.y + uz * 120], l1 = [me.x + ux * 400, eye, me.y + uz * 400];
     p = [lerp(p0[0], p1[0], e), lerp(p0[1], p1[1], Math.pow(e, 0.8)), lerp(p0[2], p1[2], e)]; l = [lerp(l0[0], l1[0], e), lerp(l0[1], l1[1], e), lerp(l0[2], l1[2], e)];
   } else {

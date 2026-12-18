@@ -210,6 +210,7 @@ function mvRender() {
   const c = mvCounts(L), mine = (L.mv || {})[G.myId], mx = Math.max(0, ...c);
   for (const b of g.children) {
     const i = +b.dataset.m;
+    const lk = !lobbyMapOpen(i); b.disabled = lk; b.classList.toggle('lock', lk); { const d = b.querySelector('.mvd'), t = lk ? '🔒 son düdükten sonra açılır' : MAPS[i].desc; if (d.dataset.t !== t) { d.dataset.t = t; d.textContent = t; } } // kilitli harita (01h)
     b.classList.toggle('mine', mine === i); b.classList.toggle('top', mx > 0 && c[i] === mx);
     b.querySelector('.mvk').textContent = c[i] ? c[i] + ' OY' : '';
   }

@@ -15,7 +15,7 @@ const IT_K = { // tür: [ad (TR), ateş edilince, kullanınca, parça rengi]
   chest: ['SANDIK', 'ping', 'coins', [1, 0.8, 0.25]], barrel: ['FIÇI', 'fall', 'fall', [0.6, 0.42, 0.25]], drum: ['VARİL', 'fall', 'fall', [0.7, 0.35, 0.2]], skulls: ['KAFATASLARI', 'gone', 'knock', [0.95, 0.9, 0.8]], crates: ['SANDIKLAR', 'ping', 'knock', [0.6, 0.45, 0.3]],
   sacks: ['ÇUVALLAR', 'leaf', 'leaf', [0.9, 0.8, 0.6]], amphora: ['TESTİ', 'gone', 'fall', [0.8, 0.5, 0.3]], server: ['SUNUCU', 'dark', 'toggle', [0.3, 1, 0.5]], tires: ['LASTİKLER', 'fall', 'fall', [0.2, 0.2, 0.2]], cone: ['KONİLER', 'fall', 'fall', [1, 0.45, 0.15]],
   cactus: ['KAKTÜS', 'leaf', 'ouch', [0.35, 0.65, 0.3]], bush: ['ÇALI', 'leaf', 'leaf', [0.3, 0.62, 0.25]], mushroom: ['MANTARLAR', 'gone', 'leaf', [0.95, 0.3, 0.25]], snowpile: ['KAR YIĞINI', 'leaf', 'leaf', [1, 1, 1]], crystal: ['KRİSTAL', 'gone', 'toggle', [0.6, 0.86, 1]],
-  gastank: ['GAZ TÜPÜ', 'gas', 'gas', [0.95, 0.95, 0.95]], vending: ['OTOMAT', 'dark', 'can', [0.9, 0.2, 0.2]], trash: ['ÇÖPLER', 'leaf', 'leaf', [0.5, 0.55, 0.6]]
+  gastank: ['GAZ TÜPÜ', 'gas', 'gas', [0.95, 0.95, 0.95]], vending: ['OTOMAT', 'dark', 'can', [0.9, 0.2, 0.2]], balls: ['TOPLAR', 'leaf', 'knock', [1, 1, 1]], trash: ['ÇÖPLER', 'leaf', 'leaf', [0.5, 0.55, 0.6]]
 };
 const itMarks = st => { const m = {}; for (const k in st) m[k] = st[k].v.length; return m; };
 /* son işaretten beri eklenen köşeleri ayrı eşya yap */

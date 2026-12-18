@@ -41,8 +41,8 @@ function tnCfgFix(cfg, was) {
 }
 /* 'rastgele' / 'oylama' seçiliyse en küçük altı haritadan biri (1'e 1'de büyük harita maçı uzatır) */
 function tnMap(m) {
-  if (m >= 0 && MAPS[m]) return m;
-  return pick(MAPS.map((q, i) => [q.w * q.h, i, q.floors]).filter(q => !q[2]).sort((a, b) => a[0] - b[0]).slice(0, 6).map(q => q[1]));
+  if (m >= 0 && mapOpen(m)) return m;
+  return pick(MAPS.map((q, i) => [q.w * q.h, i, q.floors]).filter(q => !q[2] && mapOpen(q[1])).sort((a, b) => a[0] - b[0]).slice(0, 6).map(q => q[1]));
 }
 
 /* ---------- HOST: KURA ---------- */

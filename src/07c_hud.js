@@ -42,6 +42,7 @@ function buildMinimap() {
     m.fillStyle = t === T_BOX ? '#3a3326' : t === T_LOW ? '#46503a' : t === T_WATER ? '#1d4f6e' : t === T_GLASS ? '#4f9fb8' : (t === T_A || t === T_B) ? '#4a4537' : t === T_ATK ? '#3b2630' : t === T_DEF ? '#1f3b3d' : '#2a3a48';
     m.fillRect(x * 4, y * 4, 4, 4);
   }
+  if (stOn()) stMini(m); // saha çizgileri (07zs)
   m.font = 'bold 20px ' + FONT; m.textAlign = 'center'; m.textBaseline = 'middle'; m.fillStyle = 'rgba(245,196,81,0.75)';
   if (MAPDATA && MAPDATA.sites) for (const sn of ['A', 'B']) { const c = MAPDATA.sites[sn].center; m.fillText(sn, (c[0] + 0.5) * 4, (c[1] + 0.5) * 4); }
 }
@@ -76,6 +77,7 @@ function traceCol(w) { return w && w.trace && w.trace[0] === '#' ? hexRGB(w.trac
 function handleEvent(ev) {
   if (!S) return;
   if (!RP.on) rrEvent(ev); // maç tekrarı kaydı (07r)
+  if (stOn()) CROWD.event(ev); // STADYUM: tribünler tepki verir (02x)
   const me = S.pmap[G.myId];
   if (PKMAP && pkOn() && pkEvent(ev, me)) return; // parkur olayları (07e)
   switch (ev.k) {

@@ -567,7 +567,7 @@ function placeHeal() {
 }
 /* MAĞAZA HOPARLÖRLERİ: her doğuş alanında, merkeze en yakın duvara asılı */
 function placeSpeakers() {
-  const res = [];
+  const res = []; if (stOn()) return res; // STADYUM: şarkıyı tribünler söyler (02x)
   for (const [T, cen] of [[T_ATK, MAPDATA.atkCenter], [T_DEF, MAPDATA.defCenter]]) {
     let best = null, bd = 1e9;
     for (let y = 1; y < MH - 1; y++) for (let x = 1; x < MW - 1; x++) {

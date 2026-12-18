@@ -63,7 +63,7 @@ function todNightOf(th) {
     sky: ['#03060e', todMix(th.fogCol, '#0e1729', 0.84)], fogCol: todMix(th.fogCol, '#090f1b', 0.86), fog: [th.fog[0] * 0.6, th.fog[1] * 0.74],
     amb: 0.36, dif: 0.2, lc: [0.72, 0.8, 1], light: [-0.5, 0.62, 0.69], // ışık ay yönünden (07b buildSkyMeshFor: az 2.2, yükseklik 0.55)
     sun: null, stars: true, moon: true, cloudCol: [0.16, 0.18, 0.24], clouds: Math.min(th.clouds || 0, 4)
-  });
+  }, th.night || null); // STADYUM: projektörler yanar (01h)
 }
 function todCur() {
   if (TOD.th !== THEME) { TOD.th = THEME; TOD.day = todDayOf(THEME); TOD.nt = todNightOf(THEME); }
@@ -104,7 +104,7 @@ function todSunGlare(V, v, ex, ey, ez, yaw, pitch, dt) {
   let vis = 0;
   if (al > 0.15) { // güneş ekranda olabilir: hâle için de görünürlük
     const hl = Math.hypot(dx, dz) || 1e-6, tanE = dy / hl, eye = eyeOf(v);
-    const covered = FLR && flCeilAt(v.x, v.y) < 1e8; // PLAZA alt kat: tavan
+    const covered = FLR && flCeilAt(v.x, v.y) < 1e8 || stCover(v.x, v.y); // PLAZA alt kat: tavan
     if (!covered) {
       const maxD = tanE > 0.02 ? Math.min(4200, Math.max(0, (WALL_H * 1.05 - eye) / tanE)) : 4200;
       vis = raycast(v.x, v.y, dx / hl, dz / hl, maxD, eye, tanE).hit ? 0 : 1;
@@ -144,7 +144,7 @@ function todGlare() {
 }
 /* botlar gece: yakını görür; uzaktakini ancak kendi lambasının konisinde, rakibin lambası ona dönükse ya da ateş ediyorsa */
 function todBotSees(p, e, d) {
-  if (d < 720 || !nightOn()) return true;
+  if (d < 720 || !nightOn() || THEME.flood) return true; // projektörlü stadyumda herkes görünür
   if (S.time - (typeof e.lastShot === 'number' ? e.lastShot : -9) < 0.5) return true; // namlu ışığı
   const ab = Math.abs(angDiff(p.ang, Math.atan2(e.y - p.y, e.x - p.x))), ae = Math.abs(angDiff(e.ang, Math.atan2(p.y - e.y, p.x - e.x)));
   return (ab < 0.5 && d < 1000) || (ae < 0.6 && d < 2200);

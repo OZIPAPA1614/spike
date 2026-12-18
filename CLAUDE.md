@@ -48,13 +48,15 @@ The owner writes in Turkish: reply to them in Turkish and write commit messages 
   18 TAKAS (request / accept with a pad, offers, confirm reset, swap + cloud, stale device profile, lost message → inbox, give back, block / decline / match start, phone, English).
   19 3B LOBİ ODASI (walking / collision flood fill, terminal, wall screen, 4 arcade games, full take-off sequence with timings, cancel / skip / teleport, 3 browsers incl. one with the room off, PONG duel, host crash while drifting, phone, English).
   20 DİLLER / AKŞAM MODU / HARİTA DETAYLARI (English for new visitors, language question + training after sign-up, the 4 dictionaries and help pages complete, no Turkish left on the menu screens, evening mode in solo / lobby / live in a match with 2 browsers,
-  details on 12 maps: same seed, nothing sticks out below head height, not built on low graphics, phone).
+  details on all maps: same seed, nothing sticks out below head height, not built on low graphics, phone).
   21 MAĞAZA / ETKİLEŞİM / HİKÂYE (28 PLAZA shops + glass by bullet / sword / blast / running, interactive items, 2 browsers; station intro, living quarters, mysterious door, story, mission stages, boss, ending, quiet station, phone, English, pad).
   22 ÇOK OYUNCULU HİKÂYE (3 browsers: the admin opens the mysterious door, everybody sees the scene, shared mission stages, boss with several targets, host migration mid-mission, shared ending, songs).
   23 HİKÂYE 2 (one secret door in 12 maps, high / low graphics, an automatic player walks the whole of KAT SIFIR, Sessizler, wires, puzzle, bomb, Hakem, ending; 3 browsers: vote, sync, the client blows the whistle; phone, English).
   24 SONLAR (single-player: the Surgeon teleports; the three hidden entrances with real keys; stories 3–5 and the GRAND FINALE by an automatic player; ENDINGS screen, watch again; epilogue "10 YIL SONRA"; phone, English, Russian, pad).
   25 SONLAR BİRLİKTE (3 browsers: stories 3–5 and the finale in a room, real keys / shots by the clients, vote from a match, host crash in the finale, shared endings, epilogue, back to the lobby).
-  Sections 1–18, 23 and 25 run with `spk_room = 0` (classic lobby screen, set in `INIT`); a test that needs the room passes `init="…setItem('spk_room','1')…"` (`ON` in `s19`).
+  26 STADYUM (locked until story 2 is finished: list, random, vote, tournament, saved choice; pitch shape, stands / crowd on high / low graphics, nothing of the stands inside the tunnels, the crowd sings and reacts, hush, muffled in tunnels, night floodlights;
+  2 browsers: the lock follows the room owner, vote card, same song; phone, English).
+  Sections 1–18, 23, 25 and 26 run with `spk_room = 0` (classic lobby screen, set in `INIT`); a test that needs the room passes `init="…setItem('spk_room','1')…"` (`ON` in `s19`).
   `--quick` skips the full matches. Needs Playwright + `/usr/bin/google-chrome`; no internet needed
   (local signalling server `tests/sigserver.py` and Firebase mock `tests/fbmock.py`).
 - Exit code 0 and `SONUÇ: SORUN YOK` = healthy. Every problem line starts with `FAIL:`.
@@ -339,3 +341,9 @@ The owner writes in Turkish: reply to them in Turkish and write commit messages 
 3. If it fails: find the root cause, fix it in `src/`, rebuild, rerun until it passes, then commit and push.
    Fix only what is broken — no new features, no balance changes, no visual changes.
 4. If it cannot be fixed safely, do not push; report what is broken.
+- STADYUM (phase 13, map 12): opens after story 2 (`lock: 2` in its `MAPS` entry → `mapOpen(i)` = `endHas(2)`; pick maps only through `openMaps()` / `mapOpen`, in a room the OWNER's unlock counts: `mapCfgFix` writes `cfg.ul`, clients ask `lobbyMapOpen`; locked maps stay visible but disabled in `mapLocks` and on the vote cards).
+  `src/01h_stadium.js`: hand-made, mirrored grid (no random numbers): pitch `STP` in real proportions, penalty areas = sites A / B, goals carved into the wall (site tiles), camera room in the centre circle, both spawns and all tunnels UNDER the stands (`stCover(x, y)` = roofed: camera clamp, no sun, muffled sound). `stOn()` = this map is loaded.
+  `src/07zs_stadium.js` (visual only): bowl of two tiers built from rings (`stRing` / `stBand`), ~12 500 spectators as quads from a 32 people × 2 poses atlas (`stFan`; pose switch = texture offset `to`), 24 sectors × 2 groups that hop with the beat (`CROWD.vis`), Mexican wave, flags, LED ribbons, ads (fictional brands only), score cube (`stScore`), goals, lines,
+  minimap lines, intro flight (`stCine`). Touch = spectators in pairs, low graphics = one textured slope. Nothing of the stands may go below `WALL_H` inside the map rectangle (tunnels). Night = floodlights (`THEME.night`, `THEME.flood`: bots see normally).
+  `src/02x_crowd.js` (`CROWD`): no speaker on this map (`MAPDATA.speakers = []`, `MUS` off); the stands shout the same three songs (`MUS.TRACKS` by round, 104–112 bpm, samba drums, key goes up every cycle) with synthesised syllables (la / na / o / no / va / hey: saw voices → formant filters, 19 buffers built one per 80 ms), four stands with their own lateness, tuning and mistakes; drums, claps, horns, whistles, riser before the round, reactions in `event(ev)`
+  (called from `handleEvent`), hush when a team has one player left. Song = music volume (silent while YouTube plays), murmur + reactions = effects volume.

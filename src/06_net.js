@@ -137,7 +137,7 @@ function hostCreate(name, onReady, onErr) {
   NET.sigTimer = setInterval(hostReconnect, 3000);
 }
 function lobbyView() { const L = NET.lobby; return { players: L.players, specs: (L.specs || []).map(s => ({ id: s.id, name: s.name, uid: s.uid })), cfg: L.cfg, code: NET.code, vs: NET.vs || {}, pub: !!L.pub, autoIn: L.autoAt ? Math.max(0, (L.autoAt - Date.now()) / 1000) : 0, mv: L.mv || {}, inGame: !!L.inGame, sel: !!NET.sel || rmBusy(), rg: rgMine(), hid: hostId(), sc: MG.sc, tn: tnView(L) }; } // + host kimliği, ardıl listesi (06g)
-function broadcastLobby() { broadcast({ t: 'lobby', lobby: lobbyView() }); if (typeof uiRenderLobby === 'function') uiRenderLobby(); mgLobbyDirty(); }
+function broadcastLobby() { if (NET.lobby) mapCfgFix(NET.lobby.cfg); broadcast({ t: 'lobby', lobby: lobbyView() }); if (typeof uiRenderLobby === 'function') uiRenderLobby(); mgLobbyDirty(); }
 function hostRecv(conn, d) {
   if (!d || typeof d !== 'object' || conn._dead) return;
   conn._last = conn._rx = performance.now(); // _rx: gerçekten veri geldi (donup dönen host bağlıları buna bakar, 06g)
@@ -265,7 +265,8 @@ function selStart(players, cfg) {
   players = mgSelPlayers(players); // host göçünden sonra henüz dönmeyen oyuncu kadroya girmez (06g)
   rkPrep(players, cfg); // DERECELİ: puana göre takımlar + puanlar + maç kimliği (06e)
   if (cfg.map === MAP_VOTE && cfg.mode !== 'pk') { const L = NET.lobby, m = mapVotePick(L); cfg.mapVote = mvCounts(L)[m]; cfg.map = m; } // harita oylaması (06c)
-  if (cfg.map === undefined || cfg.map === null || cfg.map < 0) cfg.map = randi(0, MAPS.length - 1);
+  if (cfg.map >= 0 && !mapOpen(cfg.map)) cfg.map = -1; // kilitli harita (01h)
+  if (cfg.map === undefined || cfg.map === null || cfg.map < 0) cfg.map = pick(openMaps());
   if (cfg.mode === 'pk') cfg.pkSeed = randi(1, 2000000000); // PARKUR: 5 parkur bu tohumdan üretilir
   NET.sel = { players: players.map(p => ({ id: p.id, name: p.name, team: p.team, cos: p.cos, uid: p.uid || undefined })), picks: {}, locks: {}, remain: 35, cfg };
   banInit(NET.sel); // ajan yasaklama evresi (06c)

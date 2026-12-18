@@ -10,7 +10,7 @@ const DW_SCR = [['GERİ DÖN', 'TURN BACK'], ['SAYMAYI BIRAKTIM', 'I STOPPED COU
 /* oynanan 12 haritanın küçük planları (maketler için): her harita bir kez üretilir */
 function dwMini() {
   if (DWX.mini) return; const lz = v => hexRGB(v && v[0] === '#' ? v : '#8a8f98');
-  DWX.mini = MAPS.map(m => { PKMAP = null; setMapSize(m.w, m.h); grid.fill(T_WALL); try { m.build(); } catch (e) { console.error(e); } if (m.blocks) for (const [bx, by, bw, bh] of m.blocks) for (let y = by; y < by + bh; y++) for (let x = bx; x < bx + bw; x++) grid[y * MW + x] = T_WALL; const x0 = FLR ? FLR.ox : 0, w = FLR ? FLR.wv : MW, g = new Uint8Array(w * MH); for (let y = 0; y < MH; y++) for (let x = 0; x < w; x++) g[y * w + x] = grid[y * MW + x + x0]; const F = m.theme.floor, fc = Array.isArray(F.floor) ? F.floor[0] : F.bg, wc = (m.theme.mini && m.theme.mini.wall) || m.theme.fogCol; return { w, h: MH, g, f: lz(fc), c: lz(wc), n: m.name }; }); FLR = null;
+  DWX.mini = MAPS.filter(m => !m.lock).map(m => { PKMAP = null; setMapSize(m.w, m.h); grid.fill(T_WALL); try { m.build(); } catch (e) { console.error(e); } if (m.blocks) for (const [bx, by, bw, bh] of m.blocks) for (let y = by; y < by + bh; y++) for (let x = bx; x < bx + bw; x++) grid[y * MW + x] = T_WALL; const x0 = FLR ? FLR.ox : 0, w = FLR ? FLR.wv : MW, g = new Uint8Array(w * MH); for (let y = 0; y < MH; y++) for (let x = 0; x < w; x++) g[y * w + x] = grid[y * MW + x + x0]; const F = m.theme.floor, fc = Array.isArray(F.floor) ? F.floor[0] : F.bg, wc = (m.theme.mini && m.theme.mini.wall) || m.theme.fogCol; return { w, h: MH, g, f: lz(fc), c: lz(wc), n: m.name }; }); FLR = null;
 }
 /* ---------- dokular ---------- */
 function dwTex() {

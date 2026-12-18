@@ -240,7 +240,7 @@ function specLobbyRender() {
   const bt = $('lbSpecBtn'); if (bt) { bt.disabled = !!(L.inGame || L.sel); bt.onclick = () => specRequest(!specIsId(G.myId)); }
   const wt = $('lbWaitT');
   if (wt) { const t = me ? (NET.selOn || L.sel ? 'Ajan seçimi sürüyor — maç başlayınca izlemeye başlayacaksın' : 'İzleyicisin: maçta oynamazsın, iki takımı da izlersin') : "Host'un maçı başlatması bekleniyor..."; if (wt.dataset.t !== t) { wt.dataset.t = t; wt.textContent = t; } }
-  for (const b of document.querySelectorAll('#lbVoteG .mvc')) b.disabled = me; // izleyici harita oyu veremez
+  for (const b of document.querySelectorAll('#lbVoteG .mvc')) b.disabled = me || !lobbyMapOpen(+b.dataset.m); // izleyici harita oyu veremez · kilitli harita (01h)
 }
 
 /* ---------- kurulum ---------- */

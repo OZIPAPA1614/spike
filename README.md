@@ -6,7 +6,7 @@ Tarayıcıda oynanan 3D taktik FPS (5v5, ajanlar, bomba kur/imha et).
 
 - Tek oyunculu (botlara karşı), çok oyunculu odalar ve herkese açık sunucular (rastgele eşleşme)
 - Hesaplar, arkadaş listesi, sesli ve yazılı sohbet
-- 11 harita, gems mağazası, kılıç seviyeleri, 44 silah + 44 karakter skini · silah skinlerinde 26 çeşit desen (kamuflaj, karbon örgü, ejder pulu, akan lav ve alev, devre, galaksi…) · karakterlerde nabız gibi atan ışıklar, kabak kafa, kanat, alev saç…
+- 13 harita, gems mağazası, kılıç seviyeleri, 44 silah + 44 karakter skini · silah skinlerinde 26 çeşit desen (kamuflaj, karbon örgü, ejder pulu, akan lav ve alev, devre, galaksi…) · karakterlerde nabız gibi atan ışıklar, kabak kafa, kanat, alev saç…
 - **Öldürme efektleri** (Arsenal gibi): örs, balon, tavuk, buz heykeli, UFO, havai fişek, kara delik… rakibi öldürünce onun yerinde oynar, herkes görür
 - **Kasalar** (CS gibi): mağazada gems ile al, dönen şeritle aç · nadirlik ve olasılıklar yazılı · ★ Nadir Özel eşyalar yalnızca kasadan çıkar · kopya çıkarsa %35 gems iadesi
 - **PARKUR modu:** yalnızca kılıçla engel yarışı · 5 raunt, her raunt farklı ve çok uzun, ince bir pist · bitişe ilk varan raundu alır
@@ -15,12 +15,13 @@ Tarayıcıda oynanan 3D taktik FPS (5v5, ajanlar, bomba kur/imha et).
 - **3B LOBİ ODASI:** uzay istasyonunda, beyaz ve ferah, içinde yürünen lobi · duvarda oda kuralları, 4 arcade oyunu, sesli sohbet · oyun başlayınca kapsüle binilir, uzayda sürüklenip savaş alanına inilir
 - **HİKÂYE 1 · SON KOPYA:** istasyondaki gizemli kapının ardında, tek başına ya da odadaki herkesle birlikte oynanan görev, patron CERRAH ve uzun bir son
 - **HİKÂYE 2 · SON DÜDÜK:** haritalardaki yüzlerce süs kapısından yalnızca biri gerçekten açılır; arkasında karanlık, çok uzun bir merdiven var (tek ya da çok oyunculu)
+- **STADYUM haritası:** SON DÜDÜK bitince açılır · Dünya'da dolu bir futbol stadı; hoparlör yok, şarkıyı tribünler bağırarak söyler, öldürmeye, bombaya ve raunt sonuna tepki verir
 - **HİKÂYE 3 · 8. KAMERA** (gizlilik), **HİKÂYE 4 · YILDIZ YAĞMURU** (savunma) ve **HİKÂYE 5 · SON ŞARKI** (keşif): her biri oyunun içinde saklı, kendi haritasında, kendi sonu olan ayrı bir görev
 - **SONLAR ve BÜYÜK FİNAL:** görülen sonlar ana menüdeki SONLAR bölümünde toplanır; beşi tamamlanınca bütün hikâyeleri birleştiren BÜYÜK FİNAL açılır, ardından "10 YIL SONRA" (hepsi tek başına ya da odadaki herkesle)
 - **AKŞAM MODU:** oda admini odada ya da maç içinde açar: oda kararır, maç gece ve kafa lambalarıyla oynanır
 - **Diller:** İngilizce, Türkçe, Fransızca, İspanyolca, Rusça, Çince (yeni oyuncuya kayıttan sonra sorulur)
 - **Eğitim:** yeni hesapta kendiliğinden başlar; bitince BÜTÜN TUŞLAR ekranı her tuşun ne yaptığını öğretir
-- **Harita detayları:** 12 haritanın her birinde temaya uygun dükkanlar, pencereler, tabelalar, borular, sarmaşıklar, fenerler, afişler
+- **Harita detayları:** haritaların her birinde temaya uygun dükkanlar, pencereler, tabelalar, borular, sarmaşıklar, fenerler, afişler
 - **TAKIM DEATHMATCH**, **2'YE 2** (tek bomba bölgesi) ve **KISA BOMBA** (ilk 4 raunt, her raunt herkese aynı rastgele silah)
 - **TURNUVA:** oda içinde 4 ya da 8 katılımcılı tek eleme turnuvası · eşleşme ağacı, sırası olmayanlar izler, şampiyona unvan ve kart
 - **EĞİTİM:** 9 adımlık etkileşimli eğitim · **MAÇ TEKRARI:** son 3 maçı istediğin hızda, istediğin oyuncunun gözünden izle

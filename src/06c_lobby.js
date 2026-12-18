@@ -15,19 +15,19 @@ function mvCounts(L) {
   const c = new Array(MAPS.length).fill(0);
   if (L && L.mv) for (const id in L.mv) {
     const m = L.mv[id];
-    if (m >= 0 && m < MAPS.length && L.players.some(p => p.id === id)) c[m]++; // lobiden çıkanın oyu sayılmaz
+    if (m >= 0 && m < MAPS.length && lobbyMapOpen(m) && L.players.some(p => p.id === id)) c[m]++; // lobiden çıkanın oyu sayılmaz
   }
   return c;
 }
 function mapVotePick(L) {
   const c = mvCounts(L), mx = Math.max(0, ...c), top = [];
-  c.forEach((n, i) => { if (n === mx) top.push(i); });
+  c.forEach((n, i) => { if (n === mx && mapOpen(i)) top.push(i); }); // kilitli harita çıkmaz (01h)
   return pick(top);
 }
 function mvHost(id, m) {
   const L = NET.lobby;
   if (!L || L.inGame || NET.sel || rmBusy() || L.cfg.map !== MAP_VOTE || L.cfg.mode === 'pk') return;
-  m = m | 0; if (m < 0 || m >= MAPS.length || !L.players.some(p => p.id === id)) return;
+  m = m | 0; if (!mapOpen(m) || !L.players.some(p => p.id === id)) return;
   (L.mv || (L.mv = {}))[id] = m;
   broadcastLobby();
 }

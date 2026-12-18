@@ -283,10 +283,10 @@ const MUS = {
   pump() { if (!this.on || !AU.ctx) return 0; const b = 60 / this.BPM, ph = ((AU.ctx.currentTime - this.t0) / b) % 1; return ph < 0 ? 0 : Math.exp(-ph * 7); },
   /* her karede ana döngüden çağrılır */
   update() {
-    const c = AU.ctx; if (!c) return; SCORE.update();
+    const c = AU.ctx; if (!c) return; SCORE.update(); CROWD.update();
     const me = S && S.pmap[G.myId];
     // satın alma + raunt boyunca çalar; raunt bitince susar, sonraki mağazada yeniden başlar
-    const want = !!(G.running && S && (S.phase === 'buy' || S.phase === 'live' || S.phase === 'planted') && me && this.vol > 0.001 && AU.enabled && !G.bye) && !SCORE.cur; // patron dövüşü, geçit: hikâye müziği çalar (02w)
+    const want = !!(G.running && S && (S.phase === 'buy' || S.phase === 'live' || S.phase === 'planted') && me && this.vol > 0.001 && AU.enabled && !G.bye) && !SCORE.cur && !stOn(); // patron dövüşü, geçit: hikâye müziği çalar (02w)
     if (want && !this.on) { if (S.phase !== 'buy' || S.phaseT > 2.5) { this.start(); this._ph = S.phase; } else return; }
     if (!want) { if (this.on) this.stop(false); this._ph = null; return; }
     if (this._ph === 'buy' && S.phase === 'live') this.drop();

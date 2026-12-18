@@ -110,7 +110,11 @@ function saveNetCfg() {
 }
 function mapOptions(sel, withRandom, val, withVote) {
   sel.innerHTML = (withVote ? '<option value="' + MAP_VOTE + '">OYLAMA · oyuncular haritayı seçer</option>' : '') + (withRandom ? '<option value="-1">RASTGELE</option>' : '') + MAPS.map((m, i) => '<option value="' + i + '">' + m.name + ' · ' + m.w + '×' + m.h + '</option>').join('');
-  sel.value = String(val);
+  sel.value = String(val); mapLocks();
+}
+/* kilitli haritalar (01h): listede görünür ama seçilemez; hikâye bitince açılır */
+function mapLocks() {
+  for (const [id, f] of [['spMap', mapOpen], ['lbMap', lobbyMapOpen]]) { const s = $(id); if (s) for (const o of s.options) { const i = +o.value, m = MAPS[i]; if (!m || !m.lock) continue; const on = f(i), t = on ? m.name + ' · ' + m.w + '×' + m.h : '🔒 ' + m.name + ' · son düdükten sonra açılır'; if (o.dataset.t !== t) { o.dataset.t = t; o.textContent = t; } o.disabled = !on; } }
 }
 function mapLabel(i) { return i >= 0 && MAPS[i] ? MAPS[i].name : i === MAP_VOTE ? 'Oylama' : 'Rastgele'; }
 /* ESC: maçtan çıkıp ana menüye dön */
@@ -136,6 +140,7 @@ function uiShow(id) {
   for (const el of document.querySelectorAll('.screen')) el.classList.add('hidden');
   if (id) $(id).classList.remove('hidden');
   UI.screen = id || 'game'; if (FN.on && id !== 'scr-fin') fnAbort(); // sinematik sırasında başka ekran açıldı (yeni maç, oda kapandı)
+  if (id === 'scr-sp') stModeOpts(); // hesapla gelen hikâye kaydı: kilitler güncel
   rmScreen(id); // 3B lobi odası: lobi / tek oyunculu ekranı odada açılır (08w)
   if (id === 'scr-menu' && typeof progMenu === 'function') progMenu(); // seviye düğmesi + koleksiyon başarımları (08m)
   if (id === 'scr-menu' && typeof rjMenu === 'function') rjMenu(); // MAÇA GERİ DÖN bandı (08o)
@@ -334,7 +339,7 @@ function uiInit() {
   };
   $('btnBye').onclick = () => { G.bye = false; $('bye').classList.add('hidden'); try { if (AU.ctx && AU.ctx.resume) AU.ctx.resume(); } catch (e) { } uiShow('scr-menu'); };
   // harita seçimi
-  let spMapV = -1; try { const v = parseInt(localStorage.getItem('spk_map'), 10); if (v >= -1 && v < MAPS.length) spMapV = v; } catch (e) { }
+  let spMapV = -1; try { const v = parseInt(localStorage.getItem('spk_map'), 10); if (v === -1 || mapOpen(v)) spMapV = v; } catch (e) { }
   mapOptions($('spMap'), true, spMapV); mapOptions($('lbMap'), true, 0, true);
   try { if (localStorage.getItem('spk_ban') === '1') $('spBan').value = '1'; } catch (e) { }
   $('spBan').onchange = () => { try { localStorage.setItem('spk_ban', $('spBan').value); } catch (e) { } };
@@ -353,7 +358,7 @@ function uiInit() {
     $('spSub').textContent = MODE_SUB[am] ? MODE_SUB[am] : pk ? 'Kılıçla engel yarışı · 5 raunt, her raunt farklı uzun parkur · bitişe ilk varan raundu alır' : dm ? 'DEATHMATCH · herkes herkese karşı · ölünce 2 sn sonra yeniden doğarsın · ilk ' + DM_KILLS + ' öldürme ya da 8 dakika sonunda en çok öldüren kazanır' : tr ? 'ATIŞ POLİGONU · bedava silahlar, sınırsız mermi, hedefler · SERBEST ATIŞ, 30 HEDEF, REFLEKS, TAKİP · en iyi sonuçların kaydedilir · gems yok' : am === 'gg' ? 'SİLAH YARIŞI · her öldürmede sıradaki silah · son silah kılıç: kılıçla ilk öldüren takım kazanır' : am === 'sn' ? 'SÜPERNOVA · parlayan bölge yer değiştirir · bölgeyi tutan takım puan toplar · 100 puan kazanır' : am === 'fr' ? 'SERBEST · görev ve süre yok · [Q] spawn menüsü: bedava silah, NPC, pill · arkadaşlarınla oynamak için ODA KUR' : 'Botlara karşı tam maç · ' + rn + ' raunt · ' + rn / 2 + '. rauntten sonra taraf değişir';
     $('btnSpGo').textContent = pk ? 'PARKURA BAŞLA' : dm || am === 'td' ? 'MAÇA BAŞLA' : 'AJAN SEÇİMİ';
     const i = +$('spMap').value;
-    $('spMapNote').textContent = pk ? 'Elinde yalnızca kılıç var: rakipleri it, barikatları kır, boşluklardan atla. Düşersen son kontrol noktasından devam edersin.' : i >= 0 ? MAPS[i].desc : 'Her maçta ' + MAPS.length + ' haritadan biri rastgele seçilir.';
+    $('spMapNote').textContent = pk ? 'Elinde yalnızca kılıç var: rakipleri it, barikatları kır, boşluklardan atla. Düşersen son kontrol noktasından devam edersin.' : i >= 0 ? MAPS[i].desc : 'Her maçta ' + openMaps().length + ' haritadan biri rastgele seçilir.';
     if (gvMode(am)) { $('spSideRow').style.display = $('spMapRow').style.display = $('spBanRow').style.display = $('spSize').parentNode.style.display = 'none'; $('spSub').textContent = GV_SUB[am]; $('btnSpGo').textContent = 'GÖREVE BAŞLA'; }
     rmBtns(); // 3B oda (08w)
   };

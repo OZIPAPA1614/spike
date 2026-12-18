@@ -99,6 +99,7 @@ function buildWorldMeshes() {
   buildSkyMesh();
   buildDecor();
   buildHouses(); // harita çevresindeki evler (07l)
+  stReset(); // STADYUM: tribünler ilk çizimde kurulur (07zs)
   dtReset(); // harita detayları ilk çizimde kurulur (07t; düşük grafikte hiç)
   flBuildMeshes(); // iki kat (01f / 07n): alt katın tavanı + merdivenler
   camRoomBuildMesh(); // kamera odası dekoru + dünyadaki kameralar (07m)
@@ -209,6 +210,7 @@ function buildProps() {
     crystal() { for (let k = 0; k < 3; k++) { const z = rr(-14, 14), h = rr(18, 34); put('octa', rr(0, 6), h / 2, z, 9, h, 9, PC.white, [0.62, 0.86, 1], rr(0, 3), rr(-0.3, 0.3)); glow('octa', rr(0, 6), h / 2, z, 4, h * 0.6, 4, [0.15, 0.3, 0.4]); } },
     gastank() { for (const z of [-10, 10]) { put('pcyl', 0, 26, z, 14, 50, 14, PC.red); put('sphLo', 0, 51, z, 14, 8, 14, PC.red); put('pcyl', 0, 57, z, 4, 6, 4, PC.metal); } },
     vending() { put('box', 0, 30, 0, 24, 60, 30, PC.red); glow('box', 12.2, 38, 0, 0.6, 30, 22, [0.75, 0.9, 1]); put('box', 12.4, 12, 0, 0.6, 6, 16, PC.black, DK); },
+    balls() { const n = 2 + Math.floor(R() * 3); for (let k = 0; k < n; k++) { const x = k > 2 ? 2 : rr(-3, 9), z = k > 2 ? 0 : (k - 1) * 17, y = k > 2 ? 18 : 7, a = rr(0, 3); put('sphLo', x, y, z, 14, 14, 14, PC.white); for (let q = 0; q < 6; q++) { const e = [[1, 0, 0], [-1, 0, 0], [0, 0, 1], [0, 0, -1], [0, 1, 0], [0.6, 0.6, 0.5]][q], c0 = Math.cos(a), s0 = Math.sin(a); put('sphLo', x + (e[0] * c0 - e[2] * s0) * 5.6, y + e[1] * 5.6, z + (e[0] * s0 + e[2] * c0) * 5.6, 4.6, 4.6, 4.6, PC.black, DK); } } },
     trash() { for (let k = 0; k < 3; k++) put('sphLo', rr(0, 6), 9, rr(-16, 16), rr(18, 24), rr(16, 20), rr(18, 24), PC.rubber, [0.5, 0.55, 0.6]); }
   };
   const TB = {
@@ -222,6 +224,7 @@ function buildProps() {
     ada: { chest: 3, barrel: 3, crates: 2, sacks: 3, amphora: 2, bush: 3, torch: 3, tires: 1 },
     uzay: { crates: 3, server: 5, gastank: 3, lamp: 4, crystal: 2, drum: 2, vending: 1 },
     sakura: { chest: 2, barrel: 1, crates: 1, sacks: 2, amphora: 3, bush: 4, mushroom: 1, lamp: 3 },
+    stadyum: { crates: 2, balls: 4, cone: 2, vending: 2, lamp: 2, sacks: 2, trash: 1 },
     hurda: { barrel: 4, crates: 3, drum: 4, tires: 4, gastank: 2, trash: 3, cone: 2, lamp: 2 }
   }[kind] || { chest: 3, barrel: 3, skulls: 2, crates: 3, sacks: 2 };
   const tot = Object.values(TB).reduce((a, b) => a + b, 0);
@@ -247,7 +250,7 @@ function buildProps() {
   for (const [x, y, ws] of cands) {
     if (placed.length >= want) break;
     if (placed.some(p => Math.abs(p[0] - x) + Math.abs(p[1] - y) < 5)) continue;
-    let type = pickType();
+    let type = pickType(); if (stOn() && stPitch(x, y)) type = type === 'cone' || type === 'sacks' ? 'cone' : 'balls'; // sahanın içinde top ve koni
     if ((type === 'torch' || type === 'lamp') && ws.length !== 1) type = 'chest';
     const d = ws[0], d2 = ws[1];
     // nesne tabanı: duvara yaslı, duvardan odaya bakar
@@ -1207,13 +1210,13 @@ function render3D(dt, me, v) {
       const kMax = rc.hit ? clamp((rc.d - 16) / Lh, 0, 1) : 1;
       CAM.k = kMax < CAM.k ? kMax : lerp(CAM.k, kMax, Math.min(1, dt * 6));
       const d = D * CAM.k;
-      ex += ux * cp * d; ez += uz * cp * d; ey = clamp(ey + Math.sin(pitch) * s * d + (s < 0 ? 22 : 6) * CAM.k, 12, WALL_H * 2.6);
+      ex += ux * cp * d; ez += uz * cp * d; ey = clamp(ey + Math.sin(pitch) * s * d + (s < 0 ? 22 : 6) * CAM.k, 12, stCover(ex, ez) || stCover(v.x, v.y) ? WALL_H - 8 : WALL_H * 2.6); // tribünün altında tavan var (01h)
       if (s > 0) { yaw += Math.PI; pitch = -pitch; }
       CAM.on = true;
     } else CAM.on = false;
   } else if (FN.on && FN.cam) { ex = FN.cam[0]; ey = FN.cam[1]; ez = FN.cam[2]; yaw = FN.cam[3]; pitch = FN.cam[4]; // hikâyenin sonu (08zc)
   } else {
-    const k = t * 0.06, vx0 = FLR ? FLR.off : 0, vw = WW - vx0; ex = vx0 + vw / 2 + Math.cos(k) * vw * 0.28; ez = WH / 2 + Math.sin(k * 1.3) * WH * 0.22; ey = WALL_H + 330 + (FLR ? FLR.fl : 0); yaw = k * 1.6 + 2; pitch = -0.45;
+    const k = t * 0.06, vx0 = FLR ? FLR.off : 0, vw = WW - vx0; ex = vx0 + vw / 2 + Math.cos(k) * vw * 0.28; ez = WH / 2 + Math.sin(k * 1.3) * WH * 0.22; if (stOn()) ez = (STP.gy + STP.gh / 2) * TILE + Math.sin(k * 1.3) * 1100; ey = WALL_H + 330 + (FLR ? FLR.fl : 0); yaw = k * 1.6 + 2; pitch = -0.45;
   }
   if (FLR && ex < FLR.split) { ex += FLR.off; ey += FLR.fl; } // iki kat (01f): üst kattaki göz alt katın üstünde
   GLX.flx = !!FLR; if (DWM) { ey += dwH(ex, ez); GLX.dw = true; } // KAT SIFIR (03r)
@@ -1249,6 +1252,7 @@ function render3D(dt, me, v) {
   if (!lowQ) { QR('houses', 0, 0, 0, I3, 1, 1, 1, COL.wall); QR('housesEm', 0, 0, 0, I3, 1, 1, 1, COL.white, { lit: 0 }); } // çevredeki evler (07l): diğer dekorlar gibi düşük grafikte çizilmez (zayıf cihazlar)
   if (DWM) dwWorld(t); else sdDraw(t); // KAT SIFIR · TAPINAK'taki gizli kapı (07y)
   shDraw(t); // PLAZA mağazaları ve çevresi (07u)
+  stDraw(t, me, v); // STADYUM: tribünler, seyirci, kaleler (07zs)
   if (!lowQ) dtDraw(t); // harita detayları (07t)
   camRoomDraw3D(t, v); // kamera odası: ekranlar, kameraların ışıkları (07m)
   if (GLX.meshes.water) {

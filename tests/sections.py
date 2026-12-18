@@ -1427,4 +1427,84 @@ def s25(b, T):
         try: x.close()
         except Exception: pass
 
-SECTIONS = {'11': s11, '12': s12, '13': s13, '14': s14, '15': s15, '16': s16, '17': s17, '18': s18, '19': s19, '20': s20, '21': s21, '22': s22, '23': s23, '24': s24, '25': s25}
+# ---------- 26) STADYUM: "SON DÜDÜK" bitene kadar kilitli (liste, rastgele, oylama, turnuva, kayıtlı seçim), sonra açılır · saha biçimi: aynalı, çizgiler, iki ceza sahası
+#      bölge, kalenin içi, engeller, tüneller · tribün / seyirci (yüksek, düşük), tünellere taşmaz, başka haritada silinir · hoparlör yok: şarkıyı tribünler söyler, tepki verir,
+#      tek kişi kalınca susar, tünelde boğuk · gece projektör · 2 tarayıcı: kilit oda kurucusunda, oylama kartı, aynı parça · telefon, İngilizce ----------
+def s26(b, T):
+    OPEN = "try{localStorage.setItem('spk_gv',JSON.stringify({n:1,e:{1:1,2:1}}))}catch(e){}"; LOUD = "try{localStorage.setItem('spk_mus','0.75')}catch(e){}"
+    GO = """(o) => { const A = ['vex', 'ignis', 'mist'], B = ['chrono', 'terra', 'vital'], r = []; A.forEach((a, j) => r.push({ id: j ? 'x' + j : 'h', name: j ? a : 'Taraftar', team: 0, agent: a, bot: j > 0 })); B.forEach((a, j) => r.push({ id: 'y' + j, name: a, team: 1, agent: a, bot: true }));
+        NET.mode = 'off'; G.myId = 'h'; launchGame(r, Object.assign({ teamSize: 3, fill: true, diff: 'kolay', map: MAPS.findIndex(m => m.id === 'stadyum'), mode: 'bomb', rounds: 12, tod: 1 }, o || {})); cineStop(false); G.freeMouse = true; for (const p of S.players) if (p.id !== 'h') { p.ctrl = 'remote'; p.ai = null; } }"""
+    errs = []; bad = []; c = b.new_context(viewport={'width': 1000, 'height': 640})
+    try:
+        P = T.page(c, 'STADYUM', errs, 'Taraftar', init=LOUD + "try{localStorage.setItem('spk_map','12')}catch(e){}")
+        # kilitli
+        k0 = P.evaluate("""() => { const i = MAPS.findIndex(m => m.id === 'stadyum'); uiShow('scr-sp'); const o = $('spMap').querySelector('option[value="' + i + '"]'), R = new Set(); for (let k = 0; k < 300; k++) { R.add(pick(openMaps())); R.add(mapVotePick({ players: [], mv: {} })); R.add(tnMap(-1)); R.add(tnMap(i)); }
+            NET.mode = 'off'; G.myId = 'h'; selStart([{ id: 'h', name: 'T', team: 0 }], { teamSize: 1, fill: true, diff: 'kolay', map: i, mode: 'bomb', rounds: 6 }); const m = NET.sel.cfg.map; clearInterval(NET.selTimer); NET.selTimer = null; NET.sel = null; uiShow('scr-sp');
+            return [i, mapOpen(i), o.disabled, o.textContent, +$('spMap').value, openMaps().length, R.has(i), m !== i && m >= 0, $('spMapNote').textContent]; }""")
+        if k0 != [12, False, True, '🔒 STADYUM · son düdükten sonra açılır', -1, 12, False, True, 'Her maçta 12 haritadan biri rastgele seçilir.']: bad.append(f'kilit {k0}')
+        en = P.evaluate("() => { setLang('en'); const a = tl('🔒 STADYUM · son düdükten sonra açılır'); setLang('fr'); const f = tl('🔒 STADYUM · son düdükten sonra açılır'); setLang('tr'); return [a, f]; }")
+        if en != ['🔒 STADIUM · opens after the last whistle', '🔒 STADE · s’ouvre après le coup de sifflet final']: bad.append(f'kilit yazısı (diller) {en}')
+        # SON DÜDÜK bitince açılır (gerçek bitiş yolu) + sonuç panelinde haber
+        k1 = P.evaluate("""() => { gvStart(1, 'kolay'); return new Promise(r => { const f = () => G.running && S && S.gv && S.gv.s2 ? r(1) : setTimeout(f, 60); f(); }); }"""); P.evaluate("() => { gvFinal({ e: 2, s: 300, kl: 1, pn: { h: 1 } }); }")
+        k2 = P.evaluate("() => { const n = endNote(FN.r); fnStop(); gvOvHide(); uiBackToMenu(); uiShow('scr-sp'); const i = 12, o = $('spMap').querySelector('option[value=\"12\"]'); $('spMap').value = '12'; $('spMap').onchange(); return [mapOpen(i), o.disabled, o.textContent, n.includes('YENİ HARİTA AÇILDI: STADYUM'), openMaps().length, $('spMapNote').textContent, localStorage.getItem('spk_map')]; }")
+        if k2 != [True, False, 'STADYUM · 98×98', True, 13, 'Dünya’da dolu bir futbol stadı · şarkıyı tribünler söyler', '12']: bad.append(f'açılış {k1} {k2}')
+        # saha
+        m0 = P.evaluate("""() => { loadMap(12); const W = MW, P = STP, at = (x, y) => grid[y * W + x], mir = grid.every((t, k) => { const u = grid[((k / W) | 0) * W + W - 1 - k % W]; return t === T_A ? u === T_B : t === T_B ? u === T_A : t === u; }), dA = bfsFrom(T_ATK), dD = bfsFrom(T_DEF); let un = 0, ob = [0, 0, 0], n = 0, gr = 0;
+            for (let y = 0; y < MH; y++) for (let x = 0; x < W; x++) { const k = y * W + x, t = grid[k]; if (!solidT(x, y) && dA[k] < 0) un++; if (stPitch(x, y)) { n++; if (t === T_WALL) ob[0]++; if (t === T_BOX) ob[1]++; if (t === T_LOW) ob[2]++; if (!stCover((x + .5) * TILE, (y + .5) * TILE)) gr++; } }
+            let box = true; for (let y = 0; y < MH; y++) for (let x = 0; x < W / 2; x++) if (at(x, y) === T_A && !(x < P.x0 + P.bx && y >= P.by0 && y <= P.by1)) box = false; const c = MAPDATA.sites.A.center, q = dD[c[1] * W + c[0]] / dA[c[1] * W + c[0]], goal = siteAt((P.x0 - 1.5) * TILE, (P.gy + P.gh / 2) * TILE), s = MAPDATA.spawns;
+            return { mir, un, ob: ob.map(v => v > 60), cov: gr === n, box, q: q > 0.5 && q < 0.7, goal, cam: !!CAMR && CAMR.cams.length >= 6, rb: MAPDATA.reboot.length, heal: MAPDATA.heal.length, spk: MAPDATA.speakers.length, sp: s.atk.length + s.def.length, ratio: Math.abs((P.x1 - P.x0 + 1) / (P.y1 - P.y0 + 1) - 105 / 68) < 0.12, hid: s.atk.concat(s.def).every(p => stCover((p[0] + .5) * TILE, (p[1] + .5) * TILE)) }; }""")
+        if m0 != {'mir': True, 'un': 0, 'ob': [True] * 3, 'cov': True, 'box': True, 'q': True, 'goal': 'A', 'cam': True, 'rb': 2, 'heal': 6, 'spk': 0, 'sp': 20, 'ratio': True, 'hid': True}: bad.append(f'saha {m0}')
+        # çizim: tribün + seyirci (yüksek), tünellere taşan tribün parçası yok, düşükte tek eğim, başka haritada silinir
+        g0 = P.evaluate("""() => { const V = {}, o = mkMesh; mkMesh = (n, g) => { if (n === 'stBowl' || n === 'stRoof') V[n] = g.v.slice(); return o(n, g); }; let r; try { SETTINGS.gfx = 'high'; loadMap(12); render3D(0.016, null, null); const M = GLX.meshes; let into = 0; for (const n in V) for (let i = 0; i < V[n].length; i += 11) { const x = V[n][i], y = V[n][i + 1], z = V[n][i + 2]; if (y < WALL_H - 3 && x > 0 && x < WW && z > 0 && z < WH) into++; }
+              const sec = [...Array(ST_NS)].every((_, i) => M['stC' + i + '_0'] && M['stC' + i + '_1']); r = [STD.n > 9000, sec, into, !!(M.stBowl && M.stRoof && M.stLine && M.stGoal && M.stNet && M.stCube && M.stScr && M.stLed && M.stAd && M.stCeil && !M.stLow), DET.n >= 150]; SETTINGS.gfx = 'low'; render3D(0.016, null, null); r.push(!!GLX.meshes.stLow && !GLX.meshes.stC0_0 && !!GLX.meshes.stLine); loadMap(0); render3D(0.016, null, null); r.push(Object.keys(GLX.meshes).filter(k => /^st(B|R|C|L|G|N|S|A|P)/.test(k)).length); } finally { mkMesh = o; } return r; }""")
+        if g0 != [True, True, 0, True, True, True, 0]: bad.append(f'tribün çizimi {g0}')
+        # maç: tribünler söyler (hoparlör susar), küpte söz, tepkiler
+        P.evaluate('() => { AU.init(); AU.resume(); }'); P.evaluate(GO); a0 = T.until(P, "() => CROWD.on && CROWD.cnt.note > 6 && CROWD.cnt.clap > 1", 120, 150)
+        a1 = P.evaluate("() => [MUS.on, CROWD.tr, /LA|OOO|VA|HEY/.test(CROWD.text()), AU.ctx.state]")
+        if not a0 or a1 != [False, 0, True, 'running']: bad.append(f'şarkı {a0} {a1} {P.evaluate("() => [CROWD.on, JSON.stringify(CROWD.cnt), CROWD.q && CROWD.q.length, S.phase]")}')
+        a2 = P.evaluate("""async () => { const w = ms => new Promise(r => setTimeout(r, ms)), o = [], me = S.pmap.h, e0 = CROWD.cnt.ev; S.phase = 'live'; S.phaseT = 600; G.paused = false; handleEvent({ k: 'go' }); handleEvent({ k: 'kill', a: 'h', v: 'y0', w: 'classic', hs: 1 }); o.push(CROWD.cnt.ev - e0, CROWD.vis(0).e > 0.7);
+            setPos(me, 30 * TILE, 33.5 * TILE); await w(700); const f1 = CROWD.n.lp.frequency.value; setPos(me, 49 * TILE, 79 * TILE); await w(900); const f2 = CROWD.n.lp.frequency.value; o.push(f1 > 5000, f2 < 1500);
+            for (const i of ['y0', 'y1']) S.pmap[i].alive = false; await w(1500); const h = CROWD.hush; S.pmap.y0.alive = S.pmap.y1.alive = true; o.push(h > 0.3); S.phase = 'planted'; S.bomb.t = 20; S.bomb.state = 'planted'; S.bomb.x = me.x; S.bomb.y = me.y; await w(500); stScore(); o.push(CROWD.text() === '', STD.sg.startsWith('BOMBA KURULDU'), CROWD.ph);
+            S.phase = 'live'; handleEvent({ k: 'rend', w: 0, r: 'elim' }); await w(1300); o.push(CROWD.vis(0).w >= 0); S.round = 2; S.phase = 'buy'; S.phaseT = 9; await w(400); o.push(CROWD.tr); return o; }""")
+        if a2 != [2, True, True, True, True, True, True, 'planted', True, 1]: bad.append(f'tepkiler {a2}')
+        a3 = P.evaluate("""async () => { const w = ms => new Promise(r => setTimeout(r, ms)), o = []; Object.defineProperty(YTM, 'mu', { configurable: true, get: () => 1, set: () => { } }); await w(700); const n = CROWD.cnt.note; await w(1500); o.push(CROWD.cnt.note === n); Object.defineProperty(YTM, 'mu', { configurable: true, writable: true, value: 0 }); const V = MUS.vol; MUS.setVol(0); await w(500); const q = CROWD.cnt.note; await w(1200); o.push(CROWD.cnt.note === q); MUS.setVol(V); await w(1500); o.push(CROWD.cnt.note > q); return o; }""")
+        if a3 != [True, True, True]: bad.append(f'YouTube / müzik sesi kapalıyken {a3}')
+        # arkadan kamera tünelde tavanın altında, sahada serbest · gece projektör: botlar görür · açılış uçuşu çanağın içinde
+        c0 = P.evaluate("""() => { SETTINGS.gfx = 'low'; const me = S.pmap.h, o = []; G.paused = true; CAM.mode = 1; for (const [x, y] of [[49, 79], [21.5, 34]]) { setPos(me, x * TILE, y * TILE); LOOK.yaw = -1.57; LOOK.pitch = -0.9; for (let i = 0; i < 40; i++) render3D(0.05, me, me); o.push(GLX.cam[1] < WALL_H); } CAM.mode = 0; LOOK.pitch = 0;
+            const A = { ang: 0, x: 0, y: 0 }, E = { ang: 0, x: 2600, y: 0, lastShot: -9 }, nt = S.cfg.tod; S.cfg.tod = 2; o.push(nightOn(), todBotSees(A, E, 2600), todCur().amb > 0.4); S.cfg.tod = nt;
+            const r = stRect(); let out = 0; cineStart('match'); S.phase = 'buy'; S.phaseT = 20; for (let i = 0; i < 80 && CINE.on; i++) { const q = cineCam(0.1); if (!q) break; const d = Math.max(r.x0 - q.x, q.x - r.x1, r.z0 - q.z, q.z - r.z1); if (d > 0 && q.y > WALL_H || q.y < 10) out++; } cineStop(false); o.push(out); return o; }""")
+        if c0 != [True, False, True, True, True, 0]: bad.append(f'kamera / gece / uçuş {c0}')
+        P.evaluate("() => uiBackToMenu()"); st = T.until(P, "() => !CROWD.on", 20, 100)
+        if not st: bad.append('menüde tribün sesi sürüyor')
+    except Exception as e: bad.append(at(e) + str(e)[:500])
+    if bad: T.fail('STADYUM (tek oyunculu): ' + ' · '.join(bad))
+    else: T.ok('STADYUM (tek oyunculu): SON DÜDÜK bitene kadar liste / rastgele / oylama / turnuvada kilitli, bitince açılır · aynalı futbol sahası, ceza sahaları bölge, kalenin içine bomba kurulur, tüneller · binlerce seyirci (yüksek), hafif tribün (düşük) · hoparlör yok: tribünler söyler, alkışlar, tepki verir, tek kişi kalınca susar, tünelde boğuk · gece projektör, kamera ve uçuş')
+    T.report_errs(errs, 'stadyum'); c.close()
+    errs = []; bad = []; ctx = [b.new_context(viewport={'width': 900, 'height': 600}) for _ in range(2)]
+    try:
+        H = T.page(ctx[0], 'STADYUM-HOST', errs, 'Ayşe', init=OPEN + LOUD); C = T.page(ctx[1], 'STADYUM-İST', errs, 'Berk', init=LOUD); room(T, H, C)
+        H.select_option('#lbMap', '-2'); u = T.until(C, "() => NET.lobby.cfg.ul === 1 && !$('lbVote').classList.contains('hidden') && !$('lbVoteG').children[12].disabled && !mapOpen(12) && lobbyMapOpen(12)", 30, 100); C.click('#lbVoteG .mvc[data-m="12"]'); v = T.until(H, "() => mvCounts(NET.lobby)[12] === 1 && mapVotePick(NET.lobby) === 12", 30, 100)
+        H.evaluate("() => { $('lbMap').value = '12'; $('lbMap').onchange(); $('lbSize').value = '2'; $('lbSize').onchange(); }"); n = T.until(C, "() => $('lbCfgText').textContent.includes('STADYUM')", 30, 100); start(T, H, C)
+        s = [x.evaluate("() => [MAPS[CUR_MAP].id, strHash(grid.join()), S.cfg.tod]") for x in (H, C)]
+        for x in (H, C): x.evaluate("() => { AU.init(); AU.resume(); }")
+        q = [T.until(x, "() => CROWD.on && CROWD.cnt.note + CROWD.cnt.clap > 3", 120, 150) for x in (H, C)]; tr = [x.evaluate("() => [CROWD.tr, MUS.on, S.round]") for x in (H, C)]
+        if not u or not v or not n or s[0] != s[1] or s[0][0] != 'stadyum' or q != [True, True] or tr[0] != tr[1] or tr[0][1]: bad.append(f'oda {u} {v} {n} {s} {q} {tr}')
+        # kurucuda kilitliyse: kart iki tarafta da kapalı, oy sayılmaz, zorla seçilemez
+        l = H.evaluate("() => { hostBackToLobby(); localStorage.removeItem('spk_gv'); SHOP.prof.pr && SHOP.prof.pr.u && (SHOP.prof.pr.u.t = []); NET.lobby.cfg.map = 12; broadcastLobby(); const a = NET.lobby.cfg.map; $('lbMap').value = '-2'; $('lbMap').onchange(); mvHost(G.myId, 12); return [a, NET.lobby.cfg.ul, (NET.lobby.mv || {})[G.myId] === 12, $('lbMap').querySelector('option[value=\"12\"]').disabled]; }")
+        d = T.until(C, "() => NET.lobby.cfg.ul === 0 && $('lbVoteG').children[12].disabled && $('lbVoteG').children[12].textContent.includes('🔒')", 40, 100)
+        if l != [-1, 0, False, True] or not d: bad.append(f'kurucuda kilitli {l} {d} {C.evaluate("() => [UI.screen, NET.lobby && NET.lobby.cfg.ul, NET.lobby && NET.lobby.cfg.map, $(\'lbVoteG\').children[12].disabled, $(\'lbVoteG\').children[12].textContent, $(\'lbVote\').className]")}')
+    except Exception as e: bad.append(at(e) + str(e)[:500])
+    if bad: T.fail('STADYUM (oda): ' + ' · '.join(bad))
+    else: T.ok('STADYUM (2 tarayıcı): kilidi oda kurucusunun kaydı açar, açmamış arkadaşı oy verip oynar, aynı saha ve aynı şarkı · kurucuda kilitliyse kart kapalı, seçilemez')
+    T.report_errs(errs, 'stadyum (oda)')
+    for x in ctx: x.close()
+    errs = []; bad = []; c = b.new_context(**TOUCH)
+    try:
+        F = T.page(c, 'STADYUM-TELEFON', errs, 'Telefoncu', init=OPEN + LOUD + "try{localStorage.setItem('spk_lang','en');localStorage.setItem('spk_gfx','high')}catch(e){}"); F.evaluate(GO); f = F.evaluate("""() => { render(1 / 60); const o = ctx.fillText, L = []; ctx.fillText = function (t) { L.push(String(t)); return o.apply(this, arguments); }; try { render(1 / 60); UI.board = true; render(1 / 60); UI.board = false; } finally { ctx.fillText = o; } stScore(); return [IS_TOUCH, STD.n > 8000, STD.sg.includes('YOUR TEAM') || STD.sg.includes('Your team'), tl(MAPS[12].name), tl(MAPS[12].desc), tl('♪ TRİBÜNLER SÖYLÜYOR: ') + 'X', GLX.stV < 400000]; }""")
+        if f != [True, True, True, 'STADIUM', 'A packed football stadium on Earth · the stands sing the song', '♪ THE STANDS ARE SINGING: X', True]: bad.append(f'telefon {f}')
+    except Exception as e: bad.append(at(e) + str(e)[:500])
+    if bad: T.fail('STADYUM (telefon): ' + ' · '.join(bad))
+    else: T.ok('STADYUM (telefon 844×390, İngilizce): ikişerli seyirci, hafif sahne, yazılar çevrili')
+    T.report_errs(errs, 'stadyum (telefon)'); c.close()
+
+SECTIONS = {'11': s11, '12': s12, '13': s13, '14': s14, '15': s15, '16': s16, '17': s17, '18': s18, '19': s19, '20': s20, '21': s21, '22': s22, '23': s23, '24': s24, '25': s25, '26': s26}

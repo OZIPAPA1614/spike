@@ -443,7 +443,7 @@ function buildThemeTextures(th) {
 function buildFloorCanvas(th) {
   const F = th.floor, map = mapDef();
   const mx = Math.min(4096, (GLX.gl && GLX.gl.getParameter(GLX.gl.MAX_TEXTURE_SIZE)) || 2048);
-  const big = MW * 16 > 2048 && (!(typeof IS_TOUCH !== 'undefined' && IS_TOUCH) || SETTINGS.gfx === 'high');
+  const big = (MW * 16 > 2048 || map.hiFloor) && (!(typeof IS_TOUCH !== 'undefined' && IS_TOUCH) || SETTINGS.gfx === 'high');
   const fw = big ? mx : 2048, fh = big ? Math.min(2048, Math.round(fw * MH / MW)) : 1024;
   return canvasOf(fw, fh, (c, w, h) => {
     const sx = w / WW, sy = h / WH;
@@ -455,7 +455,8 @@ function buildFloorCanvas(th) {
       const X = x * TILE * sx, Y = y * TILE * sy, TW = TILE * sx + 1, TH = TILE * sy + 1;
       if (t === T_WATER) { c.fillStyle = F.water; c.fillRect(X, Y, TW, TH); continue; }
       if (t === T_LOW) { c.fillStyle = F.low; c.fillRect(X, Y, TW, TH); continue; }
-      const cc = col(t);
+      const gr = map.pitch && stPitch(x, y), cc = gr ? (t === T_A || t === T_B ? F.site : F.grass) : col(t); // STADYUM: çim (biçme şeritleri)
+      if (gr) { c.fillStyle = cc[((x - map.pitch.x0) >> 2) & 1]; c.fillRect(X, Y, TW, TH); continue; }
       const alt = F.style === 'concrete' ? ((x >> 1) + (y >> 1)) % 2 : (x + y) % 2;
       c.fillStyle = seams ? (alt ? cc[0] : cc[1]) : cc[0];
       c.fillRect(X, Y, TW, TH);
@@ -464,6 +465,7 @@ function buildFloorCanvas(th) {
     }
     // malzeme ayrıntısı
     if (F.style === 'sand') { nz(c, w, h, Math.round(9000 * w * h / 2097152), 0.06); c.strokeStyle = 'rgba(120,90,50,0.10)'; c.lineWidth = 2; for (let i = 0; i < 260; i++) { const x0 = Math.random() * w, y0 = Math.random() * h; c.beginPath(); c.moveTo(x0, y0); c.quadraticCurveTo(x0 + 20, y0 - 6, x0 + 44, y0); c.stroke(); } }
+    else if (F.style === 'pitch') stGrass(c, w, h);
     else if (F.style === 'snow') { nz(c, w, h, Math.round(7000 * w * h / 2097152), 0.05, false); c.fillStyle = 'rgba(150,190,220,0.12)'; for (let i = 0; i < 120; i++) { c.beginPath(); c.ellipse(Math.random() * w, Math.random() * h, rand(6, 30), rand(4, 14), rand(0, 3), 0, TAU); c.fill(); } }
     else if (F.style === 'grass') { for (let i = 0, nG = Math.round(9000 * w * h / 2097152); i < nG; i++) { c.fillStyle = 'rgba(' + randi(40, 90) + ',' + randi(80, 130) + ',' + randi(30, 60) + ',' + rand(0.08, 0.25) + ')'; c.fillRect(Math.random() * w, Math.random() * h, 2, 4); } c.fillStyle = 'rgba(110,90,60,0.18)'; for (let i = 0; i < 80; i++) { c.beginPath(); c.ellipse(Math.random() * w, Math.random() * h, rand(8, 30), rand(5, 16), rand(0, 3), 0, TAU); c.fill(); } }
     else if (F.style === 'asphalt') { nz(c, w, h, Math.round(9000 * w * h / 2097152), 0.08); c.fillStyle = 'rgba(0,0,0,0.25)'; for (let i = 0; i < 60; i++) { c.beginPath(); c.ellipse(Math.random() * w, Math.random() * h, rand(6, 22), rand(4, 12), rand(0, 3), 0, TAU); c.fill(); } }
