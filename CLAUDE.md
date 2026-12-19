@@ -63,7 +63,8 @@ The owner writes in Turkish: reply to them in Turkish and write commit messages 
   31 SON SAHNELERİ (capsule paths never touch the station hull, landing places clear of houses / trees / people, the epilogue car stays on the road, forest trees off the road).
   32 İSTASYON (west wing: every room reachable, stairs to the capsule deck with real keys, railings, bot routes between all zones, only visible rooms drawn, hatches / doors open when somebody is near, camera stays inside, all interactions in 6 languages, 2 browsers).
   33 ADIM SESLERİ (surface of all 13 maps, wet next to water, concrete in the stadium tunnels, equal loudness, silent walking stays silent, station rooms).
-  Sections 1–18, 23, 25–31 and 33 run with `spk_room = 0` (classic lobby screen, set in `INIT`); a test that needs the room passes `init="…setItem('spk_room','1')…"` (`ON` in `s19`).
+  34 SON GÖRÜLME (a friend's last-seen time is the server's; a failed connection attempt never changes it; `f.met` = moment of a REAL direct contact).
+  Sections 1–18, 23, 25–31, 33 and 34 run with `spk_room = 0` (classic lobby screen, set in `INIT`); a test that needs the room passes `init="…setItem('spk_room','1')…"` (`ON` in `s19`).
   `--quick` skips the full matches. Needs Playwright + `/usr/bin/google-chrome`; no internet needed
   (local signalling server `tests/sigserver.py` and Firebase mock `tests/fbmock.py`).
 - Exit code 0 and `SONUÇ: SORUN YOK` = healthy. Every problem line starts with `FAIL:`.
