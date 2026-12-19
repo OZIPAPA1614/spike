@@ -1792,4 +1792,24 @@ def s33(b, T):
     T.report_errs(errs, 'adım sesleri'); c.close()
 
 
-SECTIONS = {'11': s11, '12': s12, '13': s13, '14': s14, '15': s15, '16': s16, '17': s17, '18': s18, '19': s19, '20': s20, '21': s21, '22': s22, '23': s23, '24': s24, '25': s25, '26': s26, '27': s27, '28': s28, '29': s29, '30': s30, '31': s31, '32': s32, '33': s33}
+# ------------------------------------------------------------------ 34: ARKADAŞIN GERÇEK SON GÖRÜLMESİ
+def s34(b, T):
+    errs = []; bad = []; c1 = b.new_context(viewport={'width': 1000, 'height': 620}); c2 = b.new_context(viewport={'width': 700, 'height': 460})
+    try:
+        A = T.page(c1, 'GÖRÜLME-A', errs, 'GorenA'); B = T.page(c2, 'GÖRÜLME-B', errs, 'GorulenB'); signup(A, 'GorenAli'); signup(B, 'GorulenVeli'); ub = B.evaluate("() => ACC.uid"); ua = A.evaluate("() => ACC.uid")
+        A.evaluate("u => FR.addFriend(u, 'GorulenVeli')", ub); B.evaluate("u => FR.addFriend(u, 'GorenAli')", ua); A.evaluate("() => FR.doSync()"); B.evaluate("() => FR.doSync()")
+        on = T.until(A, "() => { FR.pollAll(); return FR.list[0] && FR.list[0].online && FR.list[0].met > 0; }", 60); B.close(); off = T.until(A, "() => { FR.doSync(); return Object.keys(FR.conns).every(u => !FR.conns[u].open); }", 120)
+        # gerçek çıkış: az önce; sonra sayfa yeniden açılır, arkadaş kapalı → deneme bağlantısı zamanı değiştirmez
+        real = A.evaluate("() => FR.list[0].lastSeen"); A.evaluate("async u => { const t = ACC.now() - 3 * 3600e3 - 60e3; window.__t = t; FR.list[0].met = t - 5000; await ACC.db('PATCH', 'users/' + u + '/p', { lastSeen: t }).catch(e => { window.__e = String(e.message); }); }", ub)
+        r = A.evaluate("""async u => { const o = []; /* eski sürümün bozuk kaydı: yerelde "şimdi" yazıyor */ FR.list[0].lastSeen = Date.now(); const g = ACC.sync; ACC.sync = async (...a) => { const q = await g.apply(ACC, a); if (q.pres[u]) q.pres[u].lastSeen = __t; return q; }; await FR.doSync(); o.push(Math.abs(FR.list[0].lastSeen - __t) < 1000, FR.list[0].online);
+            delete FR.conns[u]; FR.dial(u); const c = FR.conns[u]; o.push(!!c); if (c) c.close(); o.push(Math.abs(FR.list[0].lastSeen - __t) < 1000, !FR.conns[u]); o.push(frStatusText(FR.list[0])); await FR.doSync(); o.push(Math.abs(FR.list[0].lastSeen - __t) < 1000); FR.save(); FR.loadCache(); o.push(Math.abs(FR.list[0].lastSeen - __t) < 1000);
+            const n = ACC.now(); o.push(frAgo(n - 30e3), frAgo(n - 5 * 60e3), /^2 gün önce \\(.+ \\d\\d:\\d\\d\\)$/.test(frAgo(n - 50 * 3600e3)), frAgo(0)); setLang('en'); o.push(tl(frStatusText(FR.list[0]))); setLang('tr'); return o; }""".replace('\\\\', '\\'), ub)
+        import re
+        if not on or not off or not real or r[:5] != [True, False, True, True, True] or not re.match(r'^Çevrimdışı · son görülme 3 saat önce \(\d\d:\d\d\)$', r[5]) or r[6:8] != [True, True] or r[8:12] != ['az önce', '5 dk önce', True, 'hiç görülmedi'] or not r[12].startswith('Offline · last seen 3 h ago ('): bad.append(f'{on} {off} {real} {r}')
+    except Exception as e: bad.append(at(e) + str(e)[:500])
+    if bad: T.fail('SON GÖRÜLME: ' + ' · '.join(bad))
+    else: T.ok('SON GÖRÜLME: arkadaş çıkınca gerçek zaman yazılır, kapalı arkadaşa yapılan bağlantı denemesi zamanı değiştirmez, eski sürümün bozuk kaydı sunucudan düzelir, saat / tarih gösterilir, İngilizce')
+    T.report_errs(errs, 'son görülme'); c1.close(); c2.close()
+
+
+SECTIONS = {'11': s11, '12': s12, '13': s13, '14': s14, '15': s15, '16': s16, '17': s17, '18': s18, '19': s19, '20': s20, '21': s21, '22': s22, '23': s23, '24': s24, '25': s25, '26': s26, '27': s27, '28': s28, '29': s29, '30': s30, '31': s31, '32': s32, '33': s33, '34': s34}

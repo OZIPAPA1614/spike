@@ -4689,7 +4689,9 @@ const FR = {
       this.list = Object.keys(res.friends).map(u => {
         const f = old.get(u) || { uid: u, since: Date.now() }; f.nick = res.friends[u] || f.nick;
         const p = res.pres[u], live = !!(this.conns[u] && this.conns[u].open);
-        if (p) { f.nick = p.nick || f.nick; if (p.lastSeen) f.lastSeen = Math.max(f.lastSeen || 0, p.lastSeen); f.dbOnline = ACC.now() - (p.lastSeen || 0) < 75000; if (!live) { f.st = p.st; f.code = p.code || null; } if (p.sm) f.sm = rkSmClean(p.sm); f.ct = clTagOk(clTagClean(p.cl)) ? clTagClean(p.cl) : ''; } // sm: seviye / derece özeti (02n)
+        if (p) { f.nick = p.nick || f.nick; f.dbOnline = ACC.now() - (p.lastSeen || 0) < 75000; if (!live) { f.st = p.st; f.code = p.code || null; } if (p.sm) f.sm = rkSmClean(p.sm); f.ct = clTagOk(clTagClean(p.cl)) ? clTagClean(p.cl) : ''; } // sm: seviye / derece özeti (02n)
+        else f.dbOnline = false;
+        f.lastSeen = live ? (f.met = ACC.now()) : Math.max((p && p.lastSeen) || 0, f.met || 0) || (p ? 0 : f.lastSeen || 0); // sunucudaki gerçek zaman; yalnızca gerçekten bağlıyken görüldüğü an (met) onu geçebilir
         f.online = live || !!f.dbOnline; return f;
       });
       for (const from in res.inbox) {
@@ -4745,8 +4747,8 @@ const FR = {
     const gone = () => {
       const uid = c._uid; if (!uid) return;
       if (this.conns[uid] === c) delete this.conns[uid];
-      const f = this.friend(uid);
-      if (f && !this.conns[uid]) { f.online = false; f.lastSeen = Date.now(); this.save(); uiFriendsChanged(); }
+      const f = this.friend(uid); if (!c._met) return; // hiç açılmamış deneme (arkadaş kapalı): "az önce görüldü" sayılmaz
+      if (f && !this.conns[uid]) { f.online = false; f.met = f.lastSeen = ACC.now(); this.save(); uiFriendsChanged(); }
     };
     c.on('close', gone); c.on('error', () => { });
     if (c.open) this.hello(c);
@@ -4770,11 +4772,11 @@ const FR = {
     if (!d || typeof d !== 'object') return;
     const uid = String(d.uid || c._uid || '').slice(0, 40);
     if (d.t === 'hi') {
-      c._uid = uid; c._nick = String(d.nick || '').slice(0, 16);
+      c._met = true; c._uid = uid; c._nick = String(d.nick || '').slice(0, 16);
       if (!this.conns[uid] || !this.conns[uid].open) this.conns[uid] = c;
       this.hello(c);
       const f = this.friend(uid);
-      if (f) { f.online = true; f.lastSeen = Date.now(); f.nick = c._nick || f.nick; f.st = d.st; f.code = d.code || null; this.save(); uiFriendsChanged(); }
+      if (f) { f.online = true; f.met = f.lastSeen = ACC.now(); f.nick = c._nick || f.nick; f.st = d.st; f.code = d.code || null; this.save(); uiFriendsChanged(); }
       const q = this.q[uid]; if (q) { delete this.q[uid]; for (const m of q) this.raw(c, m); }
       return;
     }
@@ -4782,7 +4784,7 @@ const FR = {
     const f = this.friend(c._uid), nick = c._nick || (f && f.nick) || 'Oyuncu';
     switch (d.t) {
       case 'st?': if (f) this.raw(c, { t: 'st', st: this.st.s, code: this.st.code }); break;
-      case 'st': if (f) { f.st = d.st; f.code = d.code || null; f.online = true; f.lastSeen = Date.now(); uiFriendsChanged(); } break;
+      case 'st': if (f) { f.st = d.st; f.code = d.code || null; f.online = true; f.met = f.lastSeen = ACC.now(); uiFriendsChanged(); } break;
       case 'freq':
         if (f) { this.raw(c, { t: 'facc', nick: this.nick, st: this.st.s, code: this.st.code }); break; }
         if (this.reqOut.some(r => r.uid === c._uid)) { this.addFriend(c._uid, nick); this.raw(c, { t: 'facc', nick: this.nick, st: this.st.s, code: this.st.code }); break; }
@@ -4808,7 +4810,8 @@ const FR = {
   },
   addFriend(uid, nick) {
     if (this.acc && !this.isFriend(uid)) ACC.friendAdd(uid, nick).catch(() => { });
-    if (!this.isFriend(uid)) this.list.push({ uid, nick, since: Date.now(), lastSeen: Date.now(), online: !!(this.conns[uid] && this.conns[uid].open) });
+    const open = !!(this.conns[uid] && this.conns[uid].open); if (!open) this._syncT = 12; // gerçek son görülme hemen sunucudan gelsin
+    if (!this.isFriend(uid)) this.list.push({ uid, nick, since: Date.now(), lastSeen: open ? ACC.now() : 0, online: !!(this.conns[uid] && this.conns[uid].open) });
     this.reqIn = this.reqIn.filter(r => r.uid !== uid); this.reqOut = this.reqOut.filter(r => r.uid !== uid);
     const c = this.conns[uid]; if (c && c.open) { const f = this.friend(uid); f.online = true; this.raw(c, { t: 'st', st: this.st.s, code: this.st.code }); }
     this.save(); uiFriendsChanged();
@@ -4890,13 +4893,14 @@ const FR = {
   },
   onlineCount() { return this.list.filter(f => f.online).length; }
 };
+/* t: sunucu saatiyle son görülme · saatten eskiyse yanında saati, günden eskiyse tarihi de yazar */
 function frAgo(t) {
   if (!t) return 'hiç görülmedi';
-  const s = Math.max(0, (Date.now() - t) / 1000);
+  const s = Math.max(0, (ACC.now() - t) / 1000), d = new Date(t - (ACC.skew || 0)), hm = d.toLocaleTimeString(langLoc(), { hour: '2-digit', minute: '2-digit' });
   if (s < 90) return 'az önce';
-  if (s < 3600) return Math.round(s / 60) + ' dk önce';
-  if (s < 86400) return Math.round(s / 3600) + ' saat önce';
-  const d = new Date(t); return Math.round(s / 86400) + ' gün önce (' + d.toLocaleDateString('tr-TR') + ')';
+  if (s < 3600) return Math.floor(s / 60) + ' dk önce';
+  if (s < 86400) return Math.floor(s / 3600) + ' saat önce (' + hm + ')';
+  return Math.floor(s / 86400) + ' gün önce (' + d.toLocaleDateString(langLoc()) + ' ' + hm + ')';
 }
 function frStatusText(f) {
   if (!f.online) return 'Çevrimdışı · son görülme ' + frAgo(f.lastSeen);
