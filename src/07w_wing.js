@@ -25,7 +25,7 @@ function rwBuild() {
   // ---- KORİDOR: doğuya doğru kararır, kirlenir ----
   const dim = x => 1 - 0.52 * clamp((x - 820) / 420, 0, 1), seg = [M.hx0, 320, 580, 820, 925, 1030, 1135, M.hx1], tint = (x, c) => { const k = dim(x); return [c[0] * k, c[1] * k * (0.97 + 0.03 * k), c[2] * k * (0.9 + 0.1 * k)]; }, holesN = M.R.map(r => [r.d0, r.d1, 0, M.dh]);
   for (let i = 0; i + 1 < seg.length; i++) { const a = seg[i], b = seg[i + 1], x = (a + b) / 2, c = tint(x, st); rmWall(W, 'y', M.hy0, a, b, 0, M.hh, 1, holesN, c); rmWall(W, 'y', M.hy1, a, b, 0, M.hh, -1, [[M.d0, M.d1, 0, M.dh]], c); rmFlat(F, a, M.hy0, b, M.hy1, 0, 1, tint(x, [0.93, 0.95, 0.96])); rmFlat(W, a, M.hy0, b, M.hy1, M.hh, -1, tint(x, [1.12, 1.14, 1.16])); }
-  rmWall(W, 'x', M.hx0, M.hy0, M.hy1, 0, M.hh, 1, [], st); rmWall(W, 'x', M.hx1, M.hy0, M.hy1, 0, M.hh, -1, [[M.my0, M.my1, 0, M.dh]], tint(1240, st));
+  rmWall(W, 'x', M.hx0, M.hy0, M.hy1, 0, M.hh, 1, [[M.my0, M.my1, 0, M.dh]], st); rmWall(W, 'x', M.hx1, M.hy0, M.hy1, 0, M.hh, -1, [[M.my0, M.my1, 0, M.dh]], tint(1240, st));
   const bandH = (y, n, sk) => { for (let x = M.hx0; x < M.hx1; x += 20) { if (sk.some(s => x + 20 > s[0] - 12 && x < s[1] + 12)) continue; const c = dim(x), z0 = n > 0 ? y : y - 0.8, z1 = n > 0 ? y + 0.8 : y; rmBx(P, x, 30, z0, x + 20, 45, z1, mint.map(v => v * c)); rmBx(P, x, 47, z0, x + 20, 50, z1, sky.map(v => v * c)); rmBx(P, x, 0, n > 0 ? y : y - 3, x + 20, 11, n > 0 ? y + 3 : y, gr.map(v => v * c)); } };
   bandH(M.hy0, 1, M.R.map(r => [r.d0, r.d1])); bandH(M.hy1, -1, [[M.d0, M.d1]]);
   for (const x of [150, 330, 510, 690, 870]) { rmBx(L, x - 56, M.hh - 5, -134, x + 56, M.hh - 2, -98, [1, 1, 1]); rmBx(P, x - 61, M.hh - 3, -139, x + 61, M.hh, -93, lg); }

@@ -5,6 +5,7 @@
    Yeni haber: NEWS'in başına ekle (metnin İngilizcesi + 4 sözlük); menüde YENİ rozeti kendiliğinden çıkar (spk_news = görülen son haber).
    ===================================================================== */
 const NEWS = [
+  { id: 'n6', d: '2026-12-19', ic: '🚀', t: 'DEV İSTASYON', s: 'Lobideki uzay istasyonunda on bir yeni oda: köprü, sera, sinema, reaktör… Merdivenden aşağı in, 42 kaçış kapsülünün kapılarını gör.' },
   { id: 'n5', d: '2026-12-19', ic: '🔥', t: 'GÜNLÜK TEKLİFLER', s: 'Mağazada her gün üç yeni paket: %30, %40 ve %50 ucuz. Sahip olduğun eşyanın parası alınmaz.', go: 'dl', b: 'MAĞAZAYA GİT' },
   { id: 'n4', d: '2026-12-19', ic: '💧', t: 'YENİ ANA MENÜ', s: 'Cam düğmeler, menü müziği, giriş ödülü ve sekmelere ayrılmış sade ayarlar.' },
   { id: 'n3', d: '2026-12-19', ic: '✨', t: 'ULTRA GRAFİK', s: 'Yeni dokular, suda ve zeminde yansımalar, hacimli bulutlar, gerçek gölgeler. AYARLAR → KALİTE → ULTRA.', go: 'set', b: 'AYARLARI AÇ' },

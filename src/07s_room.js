@@ -29,7 +29,7 @@ function rmFrame4(g, ax, pos, a0, a1, h0, h1, w, d, c) {
 }
 const RM_WIN_S = [[210, 490, 62, 178], [520, 800, 62, 178], [830, 950, 62, 178]]; // güney duvarı: büyük pencereler
 const RM_CWE = [250, 510, 58, 152], RM_CWN = [1250, 1490, 62, 148]; // kapsül: ön cam, yan camlar
-const RM_NL = [[400, 60, 'y'], [870, 60, 'y'], [300, RMG.D - 60, 'y'], [815, RMG.D - 60, 'y'], [RMG.W - 60, 150, 'x'], [RMG.W - 60, 620, 'x'], [60, 62, 'x'], [60, 690, 'x']]; // gece lambaları (x, y, duvar ekseni)
+const RM_NL = [[400, 60, 'y'], [870, 60, 'y'], [300, RMG.D - 60, 'y'], [815, RMG.D - 60, 'y'], [RMG.W - 60, 150, 'x'], [RMG.W - 60, 620, 'x'], [60, 82, 'x']]; // gece lambaları (x, y, duvar ekseni)
 /* duvar tabelaları: a bakış yönü (rmQ +X'e bakar), w × h boyut, f çerçeve; yazılar rmSigns() */
 const RM_SIGNS = [
   { x: 2.4, y: 190, z: 342, a: 0, w: 190, h: 30, n: 'ARCADE', c: '#2f9fe0' },
@@ -44,13 +44,13 @@ function rmBuild() {
   // ---- ODA kabuğu ----
   rmWall(W, 'y', 0, 0, M.W, 0, M.H, 1, [[RMW.d0, RMW.d1, 0, RMW.dh]], st); // yaşam kanadının kapısı (07w)
   rmWall(W, 'y', M.D, 0, M.W, 0, M.H, -1, RM_WIN_S, [1.12, 1.13, 1.14]);
-  rmWall(W, 'x', 0, 0, M.D, 0, M.H, 1, [], st);
+  rmWall(W, 'x', 0, 0, M.D, 0, M.H, 1, [[614, 730, 0, RMW.dh]], st); // güney koridoru (batı kanadı 07wa)
   rmWall(W, 'x', M.W, 0, M.D, 0, M.H, -1, [[M.dy0, M.dy1, 0, M.dh]], [1.12, 1.13, 1.14]);
   rmFlat(F, 0, 0, M.W, M.D, 0, 1, [0.93, 0.95, 0.96]); rmFlat(W, 0, 0, M.W, M.D, M.H, -1, [1.2, 1.22, 1.24]);
   for (const w of RM_WIN_S) { rmFrame4(P, 'y', M.D, w[0], w[1], w[2], w[3], 9, 8, lg); rmBx(P, w[0] - 14, w[2] - 14, M.D - 22, w[1] + 14, w[2] - 9, M.D, wh); } // pencere + denizlik
   // süpürgelik, tutunma korkuluğu, nane + mavi duvar bandı (kapı, terminal ve makineler dışında)
-  rmBx(P, 0, 0, 0, RMW.d0 - 12, 13, 4, gr); rmBx(P, RMW.d1 + 12, 0, 0, M.W, 13, 4, gr); rmBx(P, 0, 0, M.D - 4, M.W, 13, M.D, gr); rmBx(P, 0, 0, 0, 4, 13, M.D, gr); rmBx(P, M.W - 4, 0, 0, M.W, 13, M.dy0 - 14, gr); rmBx(P, M.W - 4, 0, M.dy1 + 14, M.W, 13, M.D, gr);
-  const band = (h0, h1, c, d, G) => { rmBx(G, 0, h0, 0, RMW.d0 - 12, h1, d, c); rmBx(G, 820, h0, 0, M.W, h1, d, c); rmBx(G, 0, h0, M.D - d, M.W, h1, M.D, c); rmBx(G, 0, h0, 0, d, h1, M.D, c); rmBx(G, M.W - d, h0, 0, M.W, h1, M.dy0 - 16, c); rmBx(G, M.W - d, h0, M.dy1 + 16, M.W, h1, M.D, c); };
+  rmBx(P, 0, 0, 0, RMW.d0 - 12, 13, 4, gr); rmBx(P, RMW.d1 + 12, 0, 0, M.W, 13, 4, gr); rmBx(P, 0, 0, M.D - 4, M.W, 13, M.D, gr); rmBx(P, 0, 0, 0, 4, 13, 602, gr); rmBx(P, 0, 0, 742, 4, 13, M.D, gr); rmBx(P, M.W - 4, 0, 0, M.W, 13, M.dy0 - 14, gr); rmBx(P, M.W - 4, 0, M.dy1 + 14, M.W, 13, M.D, gr);
+  const band = (h0, h1, c, d, G) => { rmBx(G, 0, h0, 0, RMW.d0 - 12, h1, d, c); rmBx(G, 820, h0, 0, M.W, h1, d, c); rmBx(G, 0, h0, M.D - d, M.W, h1, M.D, c); rmBx(G, 0, h0, 0, d, h1, 602, c); rmBx(G, M.W - d, h0, 0, M.W, h1, M.dy0 - 16, c); rmBx(G, M.W - d, h0, M.dy1 + 16, M.W, h1, M.D, c); };
   band(30, 45, mint, 0.8, P); band(47, 50, sky, 0.8, P);
   const rail = (x0, y0, x1, y1) => { const X = x1 > x0; rmBx(P, x0, 36, y0, x1, 41, y1, wh); for (let i = 0; i <= 4; i++) { const q = i / 4; X && y1 - y0 < 8 ? rmBx(P, lerp(x0 + 6, x1 - 8, q), 35, Math.min(y0, y0 < 100 ? 0 : y0), lerp(x0 + 6, x1 - 8, q) + 3, 38, Math.max(y1, y0 < 100 ? y1 : M.D), gr) : rmBx(P, Math.min(x0, x0 < 100 ? 0 : x0), 35, lerp(y0 + 6, y1 - 8, q), Math.max(x1, x0 < 100 ? x1 : M.W), 38, lerp(y0 + 6, y1 - 8, q) + 3, gr); } };
   rail(26, 7, 150, 10); rail(M.W - 10, 40, M.W - 7, M.dy0 - 40); rail(M.W - 10, M.dy1 + 40, M.W - 7, 690); // korkuluk: kuzey-batı ve doğu duvarı
@@ -89,7 +89,7 @@ function rmBuild() {
   // ---- güney banklar: beyaz ayak, nane minder, sırt, aralarında sehpa ----
   rmBx(P, 362, 0, 712, 758, 22, 746, lg); rmBx(P, 360, 22, 708, 760, 30, 748, mint); for (const x of [458, 560, 662]) rmBx(P, x - 1.5, 22, 707, x + 1.5, 31, 748, wh); for (const x of [372, 748]) rmBx(P, x - 3, 0, 709, x + 3, 22, 747, gr);
   // ---- bitkiler, acil durum dolabı, su sebili, ilk yardım sedyesi değil: tekerlekli malzeme arabası ----
-  for (const [x, y] of [[64, 696], [1058, 700]]) { gAppend(P, 'cylLo', x, 14, y, 0, 44, 28, 44, wh); gAppend(P, 'cylLo', x, 24, y, 0, 45, 4, 45, mint); gAppend(P, 'cylLo', x, 28, y, 0, 38, 1, 38, [0.35, 0.26, 0.2]); for (let i = 0; i < 12; i++) { const a = i * 0.7; gAppend(P, 'cone', x + Math.cos(a) * 11, 50 + (i % 3) * 9, y + Math.sin(a) * 11, a, 11, 60, 4, [0.2, 0.58 + (i % 3) * 0.08, 0.3], -0.35); } }
+  for (const [x, y] of [[40, 34], [1058, 700]]) { gAppend(P, 'cylLo', x, 14, y, 0, 44, 28, 44, wh); gAppend(P, 'cylLo', x, 24, y, 0, 45, 4, 45, mint); gAppend(P, 'cylLo', x, 28, y, 0, 38, 1, 38, [0.35, 0.26, 0.2]); for (let i = 0; i < 12; i++) { const a = i * 0.7; gAppend(P, 'cone', x + Math.cos(a) * 11, 50 + (i % 3) * 9, y + Math.sin(a) * 11, a, 11, 60, 4, [0.2, 0.58 + (i % 3) * 0.08, 0.3], -0.35); } }
   rmBx(P, 1006, 0, 30, 1094, 60, 116, wh); rmBx(P, 1005, 18, 116, 1095, 20, 116.8, gr); rmBx(P, 1005, 38, 116, 1095, 40, 116.8, gr); for (const h of [10, 29, 50]) rmBx(P, 1042, h - 1, 116, 1058, h + 1.5, 118, gr); rmBx(P, 1016, 60, 40, 1066, 96, 92, lg); rmBx(P, 1018, 62, 92, 1064, 94, 92.8, sky); rmBx(E, 1066, 74, 52, 1067, 80, 80, teal);
   rmBx(P, 1072, 60, 44, 1088, 74, 60, mint); rmBx(P, 1074, 60, 68, 1088, 68, 82, [0.98, 0.72, 0.4]); // dolabın üstündeki kutular
   gAppend(P, 'cylLo', 960, 34, 60, 0, 44, 68, 44, wh); gAppend(P, 'cylLo', 960, 84, 60, 0, 34, 34, 34, [0.55, 0.8, 0.95]); gAppend(P, 'cylLo', 960, 69, 60, 0, 46, 3, 46, gr); rmBx(P, 954, 50, 81, 966, 54, 86, sky); gAppend(E, 'cylLo', 960, 26, 60, 0, 45, 3, 45, teal); // su sebili
@@ -97,7 +97,7 @@ function rmBuild() {
   rmBx(P, 880, 96, 0, 924, 140, 9, wh); rmBx(P, 898, 104, 9, 906, 132, 9.8, [0.2, 0.7, 0.45]); rmBx(P, 888, 114, 9, 916, 122, 9.8, [0.2, 0.7, 0.45]);
   rmBx(P, 838, 92, 0, 860, 122, 12, wh); rmBx(E, 844, 112, 12, 854, 116, 12.6, sky); rmBx(P, 844, 86, 3, 854, 92, 11, gr);
   gAppend(P, 'cylLo', 1104, 64, 610, 0, 17, 46, 17, [0.86, 0.2, 0.22]); gAppend(P, 'cylLo', 1104, 90, 610, 0, 7, 8, 7, dk); rmBx(P, 1112, 40, 596, M.W, 98, 624, wh);
-  for (const [x, y, z] of [[M.W - 5, 170, 1], [M.W - 5, 560, 1], [0, 62, 0], [0, 622, 0]]) { rmBx(P, x, 78, y - 9, x + 5, 104, y + 9, wh); rmBx(E, z ? x - 0.6 : x + 5, 94, y - 5, z ? x : x + 5.6, 99, y + 5, teal); for (let i = 0; i < 3; i++) rmBx(P, z ? x - 0.5 : x + 5, 82 + i * 3, y - 5, z ? x : x + 5.5, 83.4 + i * 3, y + 5, gr); }
+  for (const [x, y, z] of [[M.W - 5, 170, 1], [M.W - 5, 560, 1], [0, 84, 0], [0, 598, 0]]) { rmBx(P, x, 78, y - 9, x + 5, 104, y + 9, wh); rmBx(E, z ? x - 0.6 : x + 5, 94, y - 5, z ? x : x + 5.6, 99, y + 5, teal); for (let i = 0; i < 3; i++) rmBx(P, z ? x - 0.5 : x + 5, 82 + i * 3, y - 5, z ? x : x + 5.5, 83.4 + i * 3, y + 5, gr); }
   // duvar saati (ibreler rmDrawInside'da) + tabela / afiş çerçeveleri
   gAppend(P, 'cyl', 950, 178, 2, Math.PI / 2, 46, 5, 46, gr, Math.PI / 2); gAppend(P, 'cyl', 950, 178, 3, Math.PI / 2, 41, 5, 41, [1, 1, 1], Math.PI / 2);
   for (const s of RM_SIGNS) if (s.f) { const w = s.w / 2 + 3, h = s.h / 2 + 3; s.a === 0 ? rmBx(P, 0, s.y - h, s.z - w, 2, s.y + h, s.z + w, gr) : s.a === Math.PI ? rmBx(P, M.W - 2, s.y - h, s.z - w, M.W, s.y + h, s.z + w, gr) : rmBx(P, s.x - w, s.y - h, s.z < 100 ? 0 : M.D - 2, s.x + w, s.y + h, s.z < 100 ? 2 : M.D, gr); }
@@ -159,7 +159,7 @@ function rmBuild() {
   { const g = GB(), RS = 22, SS = 32; for (let i = 0; i < RS; i++) for (let j = 0; j < SS; j++) { const V = (a, b) => { const th = a / RS * Math.PI, ph = b / SS * TAU, n = [Math.sin(th) * Math.cos(ph), Math.cos(th), Math.sin(th) * Math.sin(ph)]; gv(g, n[0] * 0.5, n[1] * 0.5, n[2] * 0.5, ...n, [1, 1, 1], b / SS, a / RS); }; V(i, j); V(i + 1, j); V(i + 1, j + 1); V(i, j); V(i + 1, j + 1); V(i, j + 1); } mkMesh('rsPlanet', g); }
   // ekran dörtgeni: +X'e bakar, u sağa (bakana göre), v aşağı
   { const g = GB(); gquad(g, [0, -0.5, 0.5], [0, -0.5, -0.5], [0, 0.5, -0.5], [0, 0.5, 0.5], [1, 0, 0], null, null, [0, 1, 1, 1, 1, 0, 0, 0]); mkMesh('rmQ', g); }
-  rmTextures(); rwBuild(); // yaşam kanadı + karanlık oda (07w)
+  rmTextures(); rwBuild(); rxBuild(); // yaşam kanadı + karanlık oda (07w)
 }
 /* batı kanadının dışı: üst kat, köprü, iki katlı kapsül güvertesi (42 kapak), reaktör ve depo modülleri */
 function rmHullWest(P, E, hl) {
@@ -246,16 +246,18 @@ function rmArcScreens() {
 }
 
 /* ---------- kamera ---------- */
+/* arkadan kamera buraya girebilir mi: güverte ile balkon aynı boşluktur (h: kameranın yüksekliği, fl: oyuncunun tabanı) */
+function rmCamIn(x, y, h, fl) { const X = RMX; if (x > X.gx0 + 9 && x < X.bx1 - 9 && y > X.gy0 + 9 && y < X.gy1 - 9) { if (fl > X.fd) return true; return x < X.gx1 - 9 && (h > rmFloor(x, y) + 10); } return rmRectIn(x, y, 9); }
 function rmCamera(dt) {
   const me = RM.me, ph = rmPh(), fly = ph === 'drift' || ph === 'load', yaw = LOOK.yaw, pitch = LOOK.pitch, lift = me.jz || 0;
-  let ex = me.x, ey = EYE + lift, ez = me.y; RMV.third = RM.cam === 1 && !fly && !stDark() && ST.bed < 0 && !(ST.ex && ST_GYM[ST.ex.k].cam);
+  const fl = rmFloor(me.x, me.y); let ex = me.x, ey = EYE + lift + fl, ez = me.y; RMV.third = RM.cam === 1 && !fly && !stDark() && ST.bed < 0 && !(ST.ex && ST_GYM[ST.ex.k].cam);
   if (ST.ex && ST_GYM[ST.ex.k].cam) { const g = ST_GYM[ST.ex.k].cam; return [g[0], g[1] + (ST.ex.k === 'mat' ? ST.ex.v * 20 : 0), g[2], yaw, pitch]; } // bench / şınav
-  if (ST.bed >= 0) { const b = ST_BED[ST.bed]; return [b[0], 45, b[1], yaw, pitch]; } // ranzada uzanıyor (03p)
+  if (ST.bed >= 0) { const b = ST_BED[ST.bed]; return [b[0], b[3] || 45, b[1], yaw, pitch]; } // ranzada uzanıyor (03p)
   if (RMV.third) {
     const D = 165, cp = Math.cos(pitch), ux = -Math.cos(yaw) * cp, uz = -Math.sin(yaw) * cp; let k = 0;
-    for (let i = 1; i <= 16; i++) { const q = i / 16, x = ex + ux * D * q, y = ez + uz * D * q; if (!rmRectIn(x, y, 9) || RM_BOX.some(b => b[4] && x > b[0] - 6 && x < b[2] + 6 && y > b[1] - 6 && y < b[3] + 6) || RM_CIR.some((c, j) => (j === 1 || j === 2) && Math.hypot(x - c[0], y - c[1]) < c[2] + 14)) break; k = q; }
+    for (let i = 1; i <= 16; i++) { const q = i / 16, x = ex + ux * D * q, y = ez + uz * D * q; if (!rmCamIn(x, y, ey - Math.sin(pitch) * D * q + 20 * q, fl) || RM_BOX.some(b => b[4] && x > b[0] - 6 && x < b[2] + 6 && y > b[1] - 6 && y < b[3] + 6) || RM_CIR.some((c, j) => (j === 1 || j === 2) && Math.hypot(x - c[0], y - c[1]) < c[2] + 14)) break; k = q; }
     RMV.camK = k < RMV.camK ? k : lerp(RMV.camK, k, Math.min(1, dt * 6)); const d = D * RMV.camK;
-    ex += ux * d; ez += uz * d; ey = clamp(ey - Math.sin(pitch) * d + 20 * RMV.camK, 14, rmCeil(ex, ez) - 10);
+    ex += ux * d; ez += uz * d; ey = clamp(ey - Math.sin(pitch) * d + 20 * RMV.camK, rmFloor(ex, ez) + 14, rmCeil(ex, ez) - 10);
   }
   const s = fly && rmT() < 3 ? (3 - rmT()) / 3 : ph === 'close' ? 0.25 : 0; // kalkış sarsıntısı
   if (s) { ey += (Math.random() - 0.5) * 3.2 * s; ez += (Math.random() - 0.5) * 2.4 * s; }
@@ -295,21 +297,21 @@ function rmDrawInside(cam, dt) {
   GLX.ad = [0.9 - 0.67 * dk, 0.2 - 0.06 * dk, 0]; GLX.lc = LC; { const n = Math.hypot(0.35, 0.86, 0.36); GLX.light[0] = 0.35 / n; GLX.light[1] = 0.86 / n; GLX.light[2] = 0.36 / n; }
   const st = (m, tex, lit) => QR(m, 0, 0, 0, RM_I3, 1, 1, 1, W1, tex ? { tex } : lit === 0 ? { lit: 0 } : null);
   if (!fly && stDark()) { rwDark(cam, dt); return; } // gizemli kapının ardı
-  if (!fly) rwDraw(cam, dt, dk);
-  if (!fly) {
+  const vs = fly ? null : rxVis(cam), hl = !vs || vs[0]; if (!fly) { if (!vs || vs[1]) rwDraw(cam, dt, dk); rxDraw(cam, dt, dk, vs); }
+  if (!fly && hl) {
     st('rmWalls', X.wall); st('rmFloor', X.floor); st('rmProps'); st('rmEm', null, 0); const lp = 0.16 + 0.84 * li; QR('rmLamp', 0, 0, 0, RM_I3, 1, 1, 1, [lp, lp, lp + 0.06 * dk, 1], { lit: 0 });
     QR('rmGloss', 0, 0, 0, RM_I3, 1, 1, 1, [1, 1, 1, 0.30 * li + 0.03], { tex: X.glow, add: true, lit: 0 });
     if (dk > 0.02) { QR('rmNl', 0, 0, 0, RM_I3, 1, 1, 1, [1, 1, 1, 0.62 * dk], { tex: X.glow, add: true, lit: 0 }); QR('rmNlE', 0, 0, 0, RM_I3, 1, 1, 1, [1, 1, 1, 1], { lit: 0 }); }
     RM_SIGNS.forEach((q, i) => { const k = q.f ? 0.28 + 0.72 * li : 1 - 0.25 * dk; QR('rmQ', q.x, q.y, q.z, rotMat(q.a, 0, 0, new Array(9)), 1, q.h, q.w, [k, k, k, 1], { tex: RMV.sg[i].tex, lit: 0 }); });
     { const d = new Date(), s = d.getSeconds(), mn = d.getMinutes() + s / 60, hr = d.getHours() % 12 + mn / 60, hand = (a, L, w, c, z) => { const u = a * TAU; QR('box', 950 + Math.sin(u) * L / 2, 178 + Math.cos(u) * L / 2, z, rmRz(u), w, L, 0.6, c, { lit: 0 }); }, k = 0.12 + 0.1 * li; hand(hr / 12, 11, 1.8, [k, k, k + 0.05, 1], 6.2); hand(mn / 60, 16, 1.2, [k, k, k + 0.05, 1], 6.6); hand(s / 60, 17, 0.5, [0.9, 0.2, 0.25, 1], 7); for (let i = 0; i < 12; i++) { const u = i / 12 * TAU; QR('box', 950 + Math.sin(u) * 17.6, 178 + Math.cos(u) * 17.6, 5.9, rmRz(u), i % 3 ? 0.7 : 1.4, 3, 0.4, [k, k + 0.04, k + 0.08, 1], { lit: 0 }); } }
   }
-  st('rcHallW', X.wall); st('rcHallF', X.floor);
+  const gls = (a, x, h, z, w, hh) => Q('rmQ', x, h, z, a, 0, 1, hh, w, [0.5, 0.8, 1, 0.05], { add: true, lit: 0 });
+  if (hl) { st('rcHallW', X.wall); st('rcHallF', X.floor);
   st('rcWalls', X.wall); st('rcFloor', X.floor); st('rcProps'); st('rcEm', null, 0);
   // kapı kanatları
   { const o = easeIO(RM.door) * 74, cy = (M.dy0 + M.dy1) / 2, x = M.cx0 - 16, I2 = rotMat(Math.PI, 0, 0, new Array(9)); QR('rcDoor', x, 0, cy + o, RM_I3, 1, 1, 1, W1); QR('rcDoor', x, 0, cy - o, I2, 1, 1, 1, W1); }
-  const gls = (a, x, h, z, w, hh) => Q('rmQ', x, h, z, a, 0, 1, hh, w, [0.5, 0.8, 1, 0.05], { add: true, lit: 0 });
-  gls(Math.PI, M.cx1 - 1, 105, 380, 260, 94); for (const y of [M.cy0 + 1, M.cy1 - 1]) gls(Math.PI / 2, 1370, 105, y, 240, 86);
-  if (!fly) {
+  gls(Math.PI, M.cx1 - 1, 105, 380, 260, 94); for (const y of [M.cy0 + 1, M.cy1 - 1]) gls(Math.PI / 2, 1370, 105, y, 240, 86); }
+  if (!fly && hl) {
     for (const w of RM_WIN_S) gls(-Math.PI / 2, (w[0] + w[1]) / 2, 120, M.D - 1, w[1] - w[0], 116);
     QR('rmQ', 560, 150, 11, rotMat(Math.PI / 2, 0, 0, new Array(9)), 1, 131, 480, W1, { tex: X.board, lit: 0 });
     Q('rmQ', 560, 60, 45, Math.PI / 2, 0.5, 1, 32, 96, [0.5, 1, 0.95, 0.9], { tex: X.board, lit: 0 });
@@ -323,15 +325,15 @@ function rmDrawInside(cam, dt) {
     // kapsül kapısının üstündeki lamba: kapalı kırmızı, açık yeşil
     const op = ph === 'board', k = op ? 0.6 + 0.4 * Math.sin(t * 8) : 0.7; Q('box', M.W - 14, M.dh + 34, 380, 0, 0, 8, 12, 90, op ? [0.2, k, 0.35, 1] : [k, 0.14, 0.18, 1], { lit: 0 });
     if (op) for (let i = 0; i < 5; i++) { const q = ((t * 1.6 - i * 0.2) % 1 + 1) % 1; Q('box', 760 + i * 70, 1.4, 380, 0, 0, 30, 0.8, 40, [1, 0.8, 0.3, 0.55 * q], { add: true, lit: 0 }); }
-  } else { // kapalı kapının arkası uzay: motor parıltısı
+  } else if (fly) { // kapalı kapının arkası uzay: motor parıltısı
     const f = 0.7 + 0.3 * Math.sin(t * 31); Q('sphere', M.cx0 - 60, 70, 380, 0, 0, 60, 60 * f, 90, [0.3, 0.7, 1, 0.4], { add: true, lit: 0 });
   }
   // oyuncular
   const me = RM.me, all = Object.values(RM.P).filter(p => p.got); if (RMV.third) all.push(me);
   for (const p of all) {
-    if (p !== me && Math.hypot(p.x - cam[0], p.y - cam[2]) < 14) continue;
-    drawCharacter(p, 'ally', 1, false, t);
-    if (!p.jz) Q('disc', p.x, 0.9, p.y, 0, 0, 34, 1, 34, [0, 0, 0, 0.3], { lit: 0 });
+    const fh = rmFloor(p.x, p.y), jz = p.jz || 0; if (p !== me && Math.hypot(p.x - cam[0], p.y - cam[2], (fh + EYE - cam[1]) * 0.5) < 14) continue;
+    p.jz = jz + fh; drawCharacter(p, 'ally', 1, false, t); p.jz = jz;
+    if (!jz) Q('disc', p.x, 0.9 + fh, p.y, 0, 0, 34, 1, 34, [0, 0, 0, 0.3], { lit: 0 });
   }
 }
 /* z ekseni çevresinde dönüş (saat ibreleri; QR satır düzeni rotMat ile aynı) */
@@ -362,7 +364,7 @@ function rmHud(dt) {
 }
 function rmTalk(id) { const me = id === G.myId; if (me) return VC.talking; const v = ((NET.mode === 'host' ? NET.vs : NET.lobby && NET.lobby.vs) || {})[id]; return !!(v && v.vt && !sfVoiceOff(id)); }
 function rmTag(p, name) {
-  const s = rmW2S(p.x, P_TOP + 16 + (p.jz || 0), p.y); if (!s) return;
+  const s = rmW2S(p.x, P_TOP + 16 + (p.jz || 0) + rmFloor(p.x, p.y), p.y); if (!s) return;
   const x = s[0], y = s[1], d = s[2], z = Math.round(clamp(15 - d / 110, 9, 14)), ad = rmIsAdmin(p.id), tk = rmTalk(p.id);
   ctx.font = 'bold ' + z + 'px ' + FONT; const w = ctx.measureText(name).width + (tk ? z + 8 : 0) + 14;
   panel(x - w / 2, y - z * 0.8, w, z * 1.6, 0.76); if (tk) { ctx.fillStyle = '#3ef17a'; ctx.fillRect(x - w / 2, y + z * 0.8 - 2, w, 2); }
@@ -372,8 +374,8 @@ function rmTag(p, name) {
 }
 function rmHudIn(dt) {
   const ph = rmPh(), t = rmT(), me = RM.me, dim = !rmWalk(), top = IS_TOUCH ? 8 : 12;
-  if (!stDark()) for (const id in RM.P) { const p = RM.P[id]; if (p.got && (rmZone(p.x, p.y) === rmZone(me.x, me.y) || Math.hypot(p.x - me.x, p.y - me.y) < 260)) rmTag(p, (p.ct ? '[' + p.ct + '] ' : '') + p.name); }
-  if (RMV.third && me._emo) { const s = rmW2S(me.x, P_TOP + 18 + (me.jz || 0), me.y); if (s) txt(EMOTES[me._emo.e].e, s[0], s[1], 24, PAL.white, 'center'); }
+  if (!stDark()) for (const id in RM.P) { const p = RM.P[id]; if (p.got && (rxSame(rmZone(p.x, p.y), rmZone(me.x, me.y)) || Math.hypot(p.x - me.x, p.y - me.y) < 260)) rmTag(p, (p.ct ? '[' + p.ct + '] ' : '') + p.name); }
+  if (RMV.third && me._emo) { const s = rmW2S(me.x, P_TOP + 18 + (me.jz || 0) + rmFloor(me.x, me.y), me.y); if (s) txt(EMOTES[me._emo.e].e, s[0], s[1], 24, PAL.white, 'center'); }
   if (dim && UI.screen !== 'scr-select') { ctx.fillStyle = 'rgba(8,13,20,0.5)'; ctx.fillRect(0, 0, W, H); }
   if (dim) return;
   if (stHud(dt)) return; // karanlık oda: alt yazılar (08za)
