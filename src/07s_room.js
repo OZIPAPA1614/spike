@@ -332,6 +332,7 @@ function rmDrawInside(cam, dt) {
   const me = RM.me, all = Object.values(RM.P).filter(p => p.got); if (RMV.third) all.push(me);
   for (const p of all) {
     const fh = rmFloor(p.x, p.y), jz = p.jz || 0; if (p !== me && Math.hypot(p.x - cam[0], p.y - cam[2], (fh + EYE - cam[1]) * 0.5) < 14) continue;
+    if (p === me && Math.hypot(p.x - cam[0], p.y - cam[2]) < 24) continue; // sırt duvara dayalı: kamera başın içinde kalmasın
     p.jz = jz + fh; drawCharacter(p, 'ally', 1, false, t); p.jz = jz;
     if (!jz) Q('disc', p.x, 0.9 + fh, p.y, 0, 0, 34, 1, 34, [0, 0, 0, 0.3], { lit: 0 });
   }
