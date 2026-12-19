@@ -4,7 +4,12 @@
         Mağazanın GÜNLÜK TEKLİFLER sekmesi (dlRender) ve menü müziği düğmesi de burada. Mantık: 02y (günlük), 02f (arkadaş), 02m (görev).
    Yeni haber: NEWS'in başına ekle (metnin İngilizcesi + 4 sözlük); menüde YENİ rozeti kendiliğinden çıkar (spk_news = görülen son haber).
    ===================================================================== */
+Object.assign(EN_EXACT, {
+  "ADIM SESLERİ": "FOOTSTEPS",
+  "Adım sesi artık bastığın yere göre değişiyor: kum, kar, çim, çakıl, metal, ahşap, ıslak zemin…": "Footsteps now change with the ground you walk on: sand, snow, grass, gravel, metal, wood, wet floor…",
+});
 const NEWS = [
+  { id: 'n7', d: '2026-12-19', ic: '👣', t: 'ADIM SESLERİ', s: 'Adım sesi artık bastığın yere göre değişiyor: kum, kar, çim, çakıl, metal, ahşap, ıslak zemin…' },
   { id: 'n6', d: '2026-12-19', ic: '🚀', t: 'DEV İSTASYON', s: 'Lobideki uzay istasyonunda on bir yeni oda: köprü, sera, sinema, reaktör… Merdivenden aşağı in, 42 kaçış kapsülünün kapılarını gör.' },
   { id: 'n5', d: '2026-12-19', ic: '🔥', t: 'GÜNLÜK TEKLİFLER', s: 'Mağazada her gün üç yeni paket: %30, %40 ve %50 ucuz. Sahip olduğun eşyanın parası alınmaz.', go: 'dl', b: 'MAĞAZAYA GİT' },
   { id: 'n4', d: '2026-12-19', ic: '💧', t: 'YENİ ANA MENÜ', s: 'Cam düğmeler, menü müziği, giriş ödülü ve sekmelere ayrılmış sade ayarlar.' },

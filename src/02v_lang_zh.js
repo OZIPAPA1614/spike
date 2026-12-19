@@ -447,6 +447,8 @@ L10N.zh = {
 "Yılbaşı süsleri. Hepsi kırmızı.": "圣诞装饰。全是红色的。",
 "{0} / 6 son bulundu.": "已找到 {0} / 6 个结局。",
 "KAPSÜL {0}: hazır · 4 koltuk · rota Dünya": "逃生舱 {0}：就绪 · 4个座位 · 航线地球",
+"ADIM SESLERİ": "脚步声",
+"Adım sesi artık bastığın yere göre değişiyor: kum, kar, çim, çakıl, metal, ahşap, ıslak zemin…": "脚步声现在随地面变化：沙地、雪地、草地、碎石、金属、木板、湿地面……",
 "Her maçta 12 haritadan biri rastgele seçilir.": "每场比赛会从 12 张地图中随机选择一张。",
 "Karbon Fiber": "碳纤维",
 "Bakır Pas": "铜锈",

@@ -447,6 +447,8 @@ L10N.ru = {
 "Yılbaşı süsleri. Hepsi kırmızı.": "Новогодние игрушки. Все красные.",
 "{0} / 6 son bulundu.": "Найдено концовок: {0} / 6.",
 "KAPSÜL {0}: hazır · 4 koltuk · rota Dünya": "КАПСУЛА {0}: готова · 4 места · курс на Землю",
+"ADIM SESLERİ": "ЗВУКИ ШАГОВ",
+"Adım sesi artık bastığın yere göre değişiyor: kum, kar, çim, çakıl, metal, ahşap, ıslak zemin…": "Звук шагов теперь зависит от поверхности: песок, снег, трава, гравий, металл, дерево, мокрый пол…",
 "Her maçta 12 haritadan biri rastgele seçilir.": "В каждом матче случайно выбирается одна из 12 карт.",
 "Karbon Fiber": "Карбон",
 "Bakır Pas": "Медная ржавчина",

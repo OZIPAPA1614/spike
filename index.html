@@ -3588,7 +3588,7 @@ const AU = {
     const f = c.createBiquadFilter(); f.type = ftype; f.frequency.setValueAtTime(f0, t0);
     if (f1) f.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t0 + dur);
     f.Q.value = q || 1;
-    const g = c.createGain(); g.gain.setValueAtTime(g0, t0); g.gain.exponentialRampToValueAtTime(0.0008, t0 + dur);
+    const g = c.createGain(); g.gain.value = 0; g.gain.setValueAtTime(g0, t0); g.gain.exponentialRampToValueAtTime(0.0008, t0 + dur); // 0: başlamadan önceki tek örnek çıt sesi yapmasın
     s.connect(f); f.connect(g); g.connect(out);
     s.start(t0, Math.random() * 1.5); s.stop(t0 + dur + 0.03);
   },
@@ -8929,6 +8929,63 @@ L10N.es = {
 "AYRINTILI SES": "SONIDO DETALLADO",
 "🔥 GÜNLÜK TEKLİF": "🔥 OFERTA DEL DÍA",
 "Cam düğmeler, menü müziği, giriş ödülü ve sekmelere ayrılmış sade ayarlar.": "Botones de cristal, música en el menú, recompensa de entrada y ajustes más simples, en pestañas.",
+"BATI KORİDORU": "PASILLO OESTE",
+"GÜNEY KORİDORU": "PASILLO SUR",
+"SERA": "INVERNADERO",
+"LABORATUVAR": "LABORATORIO",
+"REVİR": "ENFERMERÍA",
+"CEPHANELİK": "ARMERÍA",
+"KUPA ODASI": "SALA DE TROFEOS",
+"SİNEMA": "CINE",
+"KÖPRÜ": "PUENTE DE MANDO",
+"KAPSÜL GÜVERTESİ": "CUBIERTA DE CÁPSULAS",
+"REAKTÖR": "REACTOR",
+"DEPO": "ALMACÉN",
+"DÜNYA’YA DÖNÜŞ": "REGRESO A LA TIERRA",
+"▼ KAPSÜLLER": "▼ CÁPSULAS",
+"BİTKİLERİ SULA": "REGAR LAS PLANTAS",
+"DENEY YAP": "HACER UN EXPERIMENTO",
+"TARAMADAN GEÇ": "PASAR POR EL ESCÁNER",
+"SONRAKİ SİLAH": "SIGUIENTE ARMA",
+"KUPALARA BAK": "VER LOS TROFEOS",
+"KİTAP OKU": "LEER UN LIBRO",
+"SONRAKİ FİLM": "SIGUIENTE PELÍCULA",
+"OTUR": "SENTARSE",
+"ROTAYI DEĞİŞTİR": "CAMBIAR EL RUMBO",
+"KAPTAN KOLTUĞU": "SILLÓN DEL CAPITÁN",
+"REAKTÖRÜ ZORLA": "FORZAR EL REACTOR",
+"KASAYI AÇ": "ABRIR LA CAJA",
+"KAPSÜLÜ DENETLE": "REVISAR LA CÁPSULA",
+"DEV İSTASYON": "ESTACIÓN GIGANTE",
+"Lobideki uzay istasyonunda on bir yeni oda: köprü, sera, sinema, reaktör… Merdivenden aşağı in, 42 kaçış kapsülünün kapılarını gör.": "Once salas nuevas en la estación de la sala: puente, invernadero, cine, reactor… Baja por la escalera y mira las puertas de las 42 cápsulas de escape.",
+"Bitkiler içti. Bir çiçek daha açtı.": "Las plantas bebieron. Se abrió otra flor.",
+"Ağaç kırk yaşında. Hiç yağmur görmedi.": "El árbol tiene cuarenta años. Nunca ha visto llover.",
+"Bu domatesi yeme. Kayıtlı.": "No te comas este tomate. Está inventariado.",
+"Renk değişti. İyiye işaret mi, bilmiyoruz.": "Cambió de color. No sabemos si es buena señal.",
+"Köpürdü, sonra sustu.": "Hizo espuma y luego se calló.",
+"Not düşüldü: “Bir daha karıştırma.”": "Anotado: «No volver a mezclar».",
+"Tarama bitti. Sağlamsın.": "Escáner terminado. Estás sano.",
+"Nabız hızlı. Kahveyi azalt.": "Pulso rápido. Menos café.",
+"Kayıt bulundu: bu taramayı daha önce yaptırmışsın.": "Registro encontrado: ya te habías hecho este escáner.",
+"“Yüzme Öğrenmek.” İçinde kurutulmuş bir yaprak var.": "«Aprender a nadar». Dentro hay una hoja seca.",
+"“Kırk Bin Rauntluk Maç.” Son sayfası yırtık.": "«La partida de las cuarenta mil rondas». Falta la última página.",
+"“Uzayda Çay Demlemek, 3. Baskı.”": "«Preparar té en el espacio, 3.ª edición».",
+"FİLM: UZAY KEDİSİ": "PELÍCULA: EL GATO ESPACIAL",
+"FİLM: SON KAPSÜL": "PELÍCULA: LA ÚLTIMA CÁPSULA",
+"FİLM: KUTUP IŞIKLARI": "PELÍCULA: AURORAS BOREALES",
+"ROTA: DÜNYA": "RUMBO: LA TIERRA",
+"ROTA: KIZIL GEZEGEN": "RUMBO: PLANETA ROJO",
+"ROTA: HALKALI DEV": "RUMBO: GIGANTE CON ANILLOS",
+"ROTA: BUZ AYI": "RUMBO: LUNA DE HIELO",
+"Reaktör %120. Lütfen geri çekil.": "Reactor al 120 %. Aléjate, por favor.",
+"İçinde 400 tane sol ayakkabı var.": "Dentro hay 400 zapatos izquierdos.",
+"İçinde daha küçük bir kasa var.": "Dentro hay una caja más pequeña.",
+"Boş. Dibinde bir not: “Geç kaldın.”": "Vacía. Una nota al fondo: «Llegas tarde».",
+"Yılbaşı süsleri. Hepsi kırmızı.": "Adornos de Navidad. Todos rojos.",
+"{0} / 6 son bulundu.": "{0} / 6 finales encontrados.",
+"KAPSÜL {0}: hazır · 4 koltuk · rota Dünya": "CÁPSULA {0}: lista · 4 asientos · rumbo a la Tierra",
+"ADIM SESLERİ": "PASOS",
+"Adım sesi artık bastığın yere göre değişiyor: kum, kar, çim, çakıl, metal, ahşap, ıslak zemin…": "Los pasos cambian según el suelo: arena, nieve, hierba, grava, metal, madera, suelo mojado…",
 "Her maçta 12 haritadan biri rastgele seçilir.": "En cada partida se elige al azar uno de los 12 mapas.",
 "Karbon Fiber": "Fibra de carbono",
 "Bakır Pas": "Óxido de cobre",
@@ -11791,6 +11848,63 @@ L10N.fr = {
 "AYRINTILI SES": "SON DÉTAILLÉ",
 "🔥 GÜNLÜK TEKLİF": "🔥 OFFRE DU JOUR",
 "Cam düğmeler, menü müziği, giriş ödülü ve sekmelere ayrılmış sade ayarlar.": "Boutons en verre, musique du menu, récompense de connexion et réglages plus simples, rangés par onglets.",
+"BATI KORİDORU": "COULOIR OUEST",
+"GÜNEY KORİDORU": "COULOIR SUD",
+"SERA": "SERRE",
+"LABORATUVAR": "LABORATOIRE",
+"REVİR": "INFIRMERIE",
+"CEPHANELİK": "ARMURERIE",
+"KUPA ODASI": "SALLE DES TROPHÉES",
+"SİNEMA": "CINÉMA",
+"KÖPRÜ": "PASSERELLE",
+"KAPSÜL GÜVERTESİ": "PONT DES CAPSULES",
+"REAKTÖR": "RÉACTEUR",
+"DEPO": "ENTREPÔT",
+"DÜNYA’YA DÖNÜŞ": "RETOUR SUR TERRE",
+"▼ KAPSÜLLER": "▼ CAPSULES",
+"BİTKİLERİ SULA": "ARROSER LES PLANTES",
+"DENEY YAP": "FAIRE UNE EXPÉRIENCE",
+"TARAMADAN GEÇ": "PASSER AU SCANNER",
+"SONRAKİ SİLAH": "ARME SUIVANTE",
+"KUPALARA BAK": "VOIR LES TROPHÉES",
+"KİTAP OKU": "LIRE UN LIVRE",
+"SONRAKİ FİLM": "FILM SUIVANT",
+"OTUR": "S’ASSEOIR",
+"ROTAYI DEĞİŞTİR": "CHANGER DE CAP",
+"KAPTAN KOLTUĞU": "FAUTEUIL DU CAPITAINE",
+"REAKTÖRÜ ZORLA": "FORCER LE RÉACTEUR",
+"KASAYI AÇ": "OUVRIR LA CAISSE",
+"KAPSÜLÜ DENETLE": "VÉRIFIER LA CAPSULE",
+"DEV İSTASYON": "STATION GÉANTE",
+"Lobideki uzay istasyonunda on bir yeni oda: köprü, sera, sinema, reaktör… Merdivenden aşağı in, 42 kaçış kapsülünün kapılarını gör.": "Onze nouvelles salles dans la station du salon : passerelle, serre, cinéma, réacteur… Descends l’escalier pour voir les portes des 42 capsules de secours.",
+"Bitkiler içti. Bir çiçek daha açtı.": "Les plantes ont bu. Une fleur de plus s’est ouverte.",
+"Ağaç kırk yaşında. Hiç yağmur görmedi.": "L’arbre a quarante ans. Il n’a jamais vu la pluie.",
+"Bu domatesi yeme. Kayıtlı.": "Ne mange pas cette tomate. Elle est inventoriée.",
+"Renk değişti. İyiye işaret mi, bilmiyoruz.": "La couleur a changé. On ne sait pas si c’est bon signe.",
+"Köpürdü, sonra sustu.": "Ça a moussé, puis plus rien.",
+"Not düşüldü: “Bir daha karıştırma.”": "Noté : « Ne plus mélanger. »",
+"Tarama bitti. Sağlamsın.": "Scan terminé. Tu es en bonne santé.",
+"Nabız hızlı. Kahveyi azalt.": "Pouls rapide. Moins de café.",
+"Kayıt bulundu: bu taramayı daha önce yaptırmışsın.": "Dossier trouvé : tu as déjà passé ce scanner.",
+"“Yüzme Öğrenmek.” İçinde kurutulmuş bir yaprak var.": "« Apprendre à nager ». Il y a une feuille séchée dedans.",
+"“Kırk Bin Rauntluk Maç.” Son sayfası yırtık.": "« Le match aux quarante mille manches ». La dernière page est arrachée.",
+"“Uzayda Çay Demlemek, 3. Baskı.”": "« Faire du thé dans l’espace, 3e édition ».",
+"FİLM: UZAY KEDİSİ": "FILM : LE CHAT DE L’ESPACE",
+"FİLM: SON KAPSÜL": "FILM : LA DERNIÈRE CAPSULE",
+"FİLM: KUTUP IŞIKLARI": "FILM : AURORES BORÉALES",
+"ROTA: DÜNYA": "CAP : LA TERRE",
+"ROTA: KIZIL GEZEGEN": "CAP : PLANÈTE ROUGE",
+"ROTA: HALKALI DEV": "CAP : GÉANTE À ANNEAUX",
+"ROTA: BUZ AYI": "CAP : LUNE DE GLACE",
+"Reaktör %120. Lütfen geri çekil.": "Réacteur à 120 %. Recule, s’il te plaît.",
+"İçinde 400 tane sol ayakkabı var.": "Il y a 400 chaussures gauches dedans.",
+"İçinde daha küçük bir kasa var.": "Il y a une caisse plus petite dedans.",
+"Boş. Dibinde bir not: “Geç kaldın.”": "Vide. Un mot au fond : « Trop tard. »",
+"Yılbaşı süsleri. Hepsi kırmızı.": "Des décorations de Noël. Toutes rouges.",
+"{0} / 6 son bulundu.": "{0} / 6 fins trouvées.",
+"KAPSÜL {0}: hazır · 4 koltuk · rota Dünya": "CAPSULE {0} : prête · 4 sièges · cap sur la Terre",
+"ADIM SESLERİ": "BRUITS DE PAS",
+"Adım sesi artık bastığın yere göre değişiyor: kum, kar, çim, çakıl, metal, ahşap, ıslak zemin…": "Les bruits de pas changent selon le sol : sable, neige, herbe, gravier, métal, bois, sol mouillé…",
 "Her maçta 12 haritadan biri rastgele seçilir.": "À chaque match, une des 12 cartes est tirée au hasard.",
 "Karbon Fiber": "Fibre de carbone",
 "Bakır Pas": "Rouille de cuivre",
@@ -14653,6 +14767,63 @@ L10N.ru = {
 "AYRINTILI SES": "ЗВУК ПОДРОБНО",
 "🔥 GÜNLÜK TEKLİF": "🔥 НАБОР ДНЯ",
 "Cam düğmeler, menü müziği, giriş ödülü ve sekmelere ayrılmış sade ayarlar.": "Стеклянные кнопки, музыка в меню, награда за вход и простые настройки по вкладкам.",
+"BATI KORİDORU": "ЗАПАДНЫЙ КОРИДОР",
+"GÜNEY KORİDORU": "ЮЖНЫЙ КОРИДОР",
+"SERA": "ОРАНЖЕРЕЯ",
+"LABORATUVAR": "ЛАБОРАТОРИЯ",
+"REVİR": "МЕДОТСЕК",
+"CEPHANELİK": "ОРУЖЕЙНАЯ",
+"KUPA ODASI": "КОМНАТА ТРОФЕЕВ",
+"SİNEMA": "КИНОТЕАТР",
+"KÖPRÜ": "МОСТИК",
+"KAPSÜL GÜVERTESİ": "ПАЛУБА КАПСУЛ",
+"REAKTÖR": "РЕАКТОР",
+"DEPO": "СКЛАД",
+"DÜNYA’YA DÖNÜŞ": "ВОЗВРАЩЕНИЕ НА ЗЕМЛЮ",
+"▼ KAPSÜLLER": "▼ КАПСУЛЫ",
+"BİTKİLERİ SULA": "ПОЛИТЬ РАСТЕНИЯ",
+"DENEY YAP": "ПРОВЕСТИ ОПЫТ",
+"TARAMADAN GEÇ": "ПРОЙТИ СКАНЕР",
+"SONRAKİ SİLAH": "СЛЕДУЮЩЕЕ ОРУЖИЕ",
+"KUPALARA BAK": "ОСМОТРЕТЬ ТРОФЕИ",
+"KİTAP OKU": "ЧИТАТЬ КНИГУ",
+"SONRAKİ FİLM": "СЛЕДУЮЩИЙ ФИЛЬМ",
+"OTUR": "СЕСТЬ",
+"ROTAYI DEĞİŞTİR": "СМЕНИТЬ КУРС",
+"KAPTAN KOLTUĞU": "КРЕСЛО КАПИТАНА",
+"REAKTÖRÜ ZORLA": "РАЗОГНАТЬ РЕАКТОР",
+"KASAYI AÇ": "ОТКРЫТЬ ЯЩИК",
+"KAPSÜLÜ DENETLE": "ПРОВЕРИТЬ КАПСУЛУ",
+"DEV İSTASYON": "ОГРОМНАЯ СТАНЦИЯ",
+"Lobideki uzay istasyonunda on bir yeni oda: köprü, sera, sinema, reaktör… Merdivenden aşağı in, 42 kaçış kapsülünün kapılarını gör.": "Одиннадцать новых помещений на станции в лобби: мостик, оранжерея, кинотеатр, реактор… Спустись по лестнице и посмотри на двери 42 спасательных капсул.",
+"Bitkiler içti. Bir çiçek daha açtı.": "Растения напились. Распустился ещё один цветок.",
+"Ağaç kırk yaşında. Hiç yağmur görmedi.": "Дереву сорок лет. Оно никогда не видело дождя.",
+"Bu domatesi yeme. Kayıtlı.": "Не ешь этот помидор. Он на учёте.",
+"Renk değişti. İyiye işaret mi, bilmiyoruz.": "Цвет изменился. Хороший ли это знак, мы не знаем.",
+"Köpürdü, sonra sustu.": "Вспенилось и затихло.",
+"Not düşüldü: “Bir daha karıştırma.”": "Записано: «Больше не смешивать».",
+"Tarama bitti. Sağlamsın.": "Сканирование завершено. Ты здоров.",
+"Nabız hızlı. Kahveyi azalt.": "Пульс частый. Поменьше кофе.",
+"Kayıt bulundu: bu taramayı daha önce yaptırmışsın.": "Найдена запись: ты уже проходил это сканирование.",
+"“Yüzme Öğrenmek.” İçinde kurutulmuş bir yaprak var.": "«Учимся плавать». Внутри засушенный лист.",
+"“Kırk Bin Rauntluk Maç.” Son sayfası yırtık.": "«Матч в сорок тысяч раундов». Последняя страница вырвана.",
+"“Uzayda Çay Demlemek, 3. Baskı.”": "«Завариваем чай в космосе, 3-е издание».",
+"FİLM: UZAY KEDİSİ": "ФИЛЬМ: КОСМИЧЕСКИЙ КОТ",
+"FİLM: SON KAPSÜL": "ФИЛЬМ: ПОСЛЕДНЯЯ КАПСУЛА",
+"FİLM: KUTUP IŞIKLARI": "ФИЛЬМ: СЕВЕРНОЕ СИЯНИЕ",
+"ROTA: DÜNYA": "КУРС: ЗЕМЛЯ",
+"ROTA: KIZIL GEZEGEN": "КУРС: КРАСНАЯ ПЛАНЕТА",
+"ROTA: HALKALI DEV": "КУРС: ГИГАНТ С КОЛЬЦАМИ",
+"ROTA: BUZ AYI": "КУРС: ЛЕДЯНАЯ ЛУНА",
+"Reaktör %120. Lütfen geri çekil.": "Реактор на 120 %. Отойди, пожалуйста.",
+"İçinde 400 tane sol ayakkabı var.": "Внутри 400 левых ботинок.",
+"İçinde daha küçük bir kasa var.": "Внутри ящик поменьше.",
+"Boş. Dibinde bir not: “Geç kaldın.”": "Пусто. На дне записка: «Ты опоздал».",
+"Yılbaşı süsleri. Hepsi kırmızı.": "Новогодние игрушки. Все красные.",
+"{0} / 6 son bulundu.": "Найдено концовок: {0} / 6.",
+"KAPSÜL {0}: hazır · 4 koltuk · rota Dünya": "КАПСУЛА {0}: готова · 4 места · курс на Землю",
+"ADIM SESLERİ": "ЗВУКИ ШАГОВ",
+"Adım sesi artık bastığın yere göre değişiyor: kum, kar, çim, çakıl, metal, ahşap, ıslak zemin…": "Звук шагов теперь зависит от поверхности: песок, снег, трава, гравий, металл, дерево, мокрый пол…",
 "Her maçta 12 haritadan biri rastgele seçilir.": "В каждом матче случайно выбирается одна из 12 карт.",
 "Karbon Fiber": "Карбон",
 "Bakır Pas": "Медная ржавчина",
@@ -17515,6 +17686,63 @@ L10N.zh = {
 "AYRINTILI SES": "详细声音",
 "🔥 GÜNLÜK TEKLİF": "🔥 今日特惠",
 "Cam düğmeler, menü müziği, giriş ödülü ve sekmelere ayrılmış sade ayarlar.": "玻璃按钮、菜单音乐、登录奖励,以及按标签分类的简洁设置。",
+"BATI KORİDORU": "西走廊",
+"GÜNEY KORİDORU": "南走廊",
+"SERA": "温室",
+"LABORATUVAR": "实验室",
+"REVİR": "医务室",
+"CEPHANELİK": "军械库",
+"KUPA ODASI": "奖杯室",
+"SİNEMA": "电影院",
+"KÖPRÜ": "舰桥",
+"KAPSÜL GÜVERTESİ": "逃生舱甲板",
+"REAKTÖR": "反应堆",
+"DEPO": "仓库",
+"DÜNYA’YA DÖNÜŞ": "返回地球",
+"▼ KAPSÜLLER": "▼ 逃生舱",
+"BİTKİLERİ SULA": "给植物浇水",
+"DENEY YAP": "做实验",
+"TARAMADAN GEÇ": "接受扫描",
+"SONRAKİ SİLAH": "下一把武器",
+"KUPALARA BAK": "查看奖杯",
+"KİTAP OKU": "看书",
+"SONRAKİ FİLM": "下一部电影",
+"OTUR": "坐下",
+"ROTAYI DEĞİŞTİR": "更改航线",
+"KAPTAN KOLTUĞU": "舰长座椅",
+"REAKTÖRÜ ZORLA": "让反应堆超载",
+"KASAYI AÇ": "打开箱子",
+"KAPSÜLÜ DENETLE": "检查逃生舱",
+"DEV İSTASYON": "巨型空间站",
+"Lobideki uzay istasyonunda on bir yeni oda: köprü, sera, sinema, reaktör… Merdivenden aşağı in, 42 kaçış kapsülünün kapılarını gör.": "大厅空间站新增十一个房间：舰桥、温室、电影院、反应堆……走下楼梯，看看42个逃生舱的舱门。",
+"Bitkiler içti. Bir çiçek daha açtı.": "植物喝饱了。又开了一朵花。",
+"Ağaç kırk yaşında. Hiç yağmur görmedi.": "这棵树四十岁了。它从没见过雨。",
+"Bu domatesi yeme. Kayıtlı.": "别吃这个番茄。它登记在册。",
+"Renk değişti. İyiye işaret mi, bilmiyoruz.": "颜色变了。我们也不知道是不是好兆头。",
+"Köpürdü, sonra sustu.": "冒了一阵泡，然后安静了。",
+"Not düşüldü: “Bir daha karıştırma.”": "已记录：“不要再混合。”",
+"Tarama bitti. Sağlamsın.": "扫描完成。你很健康。",
+"Nabız hızlı. Kahveyi azalt.": "脉搏偏快。少喝咖啡。",
+"Kayıt bulundu: bu taramayı daha önce yaptırmışsın.": "找到记录：你以前做过这次扫描。",
+"“Yüzme Öğrenmek.” İçinde kurutulmuş bir yaprak var.": "《学会游泳》。里面夹着一片干树叶。",
+"“Kırk Bin Rauntluk Maç.” Son sayfası yırtık.": "《四万回合的比赛》。最后一页被撕掉了。",
+"“Uzayda Çay Demlemek, 3. Baskı.”": "《太空泡茶》第三版。",
+"FİLM: UZAY KEDİSİ": "影片：太空猫",
+"FİLM: SON KAPSÜL": "影片：最后的逃生舱",
+"FİLM: KUTUP IŞIKLARI": "影片：极光",
+"ROTA: DÜNYA": "航线：地球",
+"ROTA: KIZIL GEZEGEN": "航线：红色星球",
+"ROTA: HALKALI DEV": "航线：带环巨行星",
+"ROTA: BUZ AYI": "航线：冰月",
+"Reaktör %120. Lütfen geri çekil.": "反应堆输出120%。请后退。",
+"İçinde 400 tane sol ayakkabı var.": "里面有400只左脚鞋。",
+"İçinde daha küçük bir kasa var.": "里面有一个更小的箱子。",
+"Boş. Dibinde bir not: “Geç kaldın.”": "空的。底下有张纸条：“你来晚了。”",
+"Yılbaşı süsleri. Hepsi kırmızı.": "圣诞装饰。全是红色的。",
+"{0} / 6 son bulundu.": "已找到 {0} / 6 个结局。",
+"KAPSÜL {0}: hazır · 4 koltuk · rota Dünya": "逃生舱 {0}：就绪 · 4个座位 · 航线地球",
+"ADIM SESLERİ": "脚步声",
+"Adım sesi artık bastığın yere göre değişiyor: kum, kar, çim, çakıl, metal, ahşap, ıslak zemin…": "脚步声现在随地面变化：沙地、雪地、草地、碎石、金属、木板、湿地面……",
 "Her maçta 12 haritadan biri rastgele seçilir.": "每场比赛会从 12 张地图中随机选择一张。",
 "Karbon Fiber": "碳纤维",
 "Bakır Pas": "铜锈",
@@ -20370,6 +20598,48 @@ function dyClaim() { const s = dyState(); if (!s.can) return 0; const p = SHOP.p
 function dyMerge(W, L) { if (!L.dy || !L.dy.d || L.dy.d <= W.dy.d) return false; W.gems += DY_R[clamp(L.dy.n, 1, 7) - 1]; W.dy = { d: L.dy.d, n: L.dy.n }; return true; }
 
 /* =====================================================================
+   02z · ZEMİNE GÖRE ADIM SESİ: kum, kar, çim, orman, çakıl, asfalt, ıslak, kaya, metal, beton, karo, ahşap, halı (kodla üretilir, dosya yok)
+   · stepSurf(x, y): haritanın zemini (ULT_SET[tema].floor), suya bir karodan yakınsa ıslak, kamera odası karo, STADYUM'da sahanın dışı beton.
+   · stepPlay: maçtaki adım (07c footstepSounds) ve yere inme (03_game) · rmStepSnd: lobi istasyonu (03o).
+   · STEP_K: bütün zeminler aynı yükseklikte duyulsun diye ölçülmüş çarpanlar (bölüm 33 denetler): duyma mesafesi zeminden zemine değişmez.
+   ===================================================================== */
+const STEP_K = { kum: 0.34, kar: 0.44, cim: 0.55, orman: 0.6, cakil: 0.53, asfalt: 0.83, islak: 0.38, kaya: 0.64, metal: 0.3, beton: 0.95, karo: 0.73, ahsap: 0.53, hali: 1.2 };
+/* n(gecikme, süre, süzgeç, f0, f1, güç, q) gürültü · s(gecikme, süre, biçim, f0, f1, güç) ton; r: 0,86–1,14 rastgele perde (her adım biraz farklı) */
+const STEP_FX = {
+  kum: (n, s, r) => { n(0, 0.15, 'bandpass', 1500 * r, 620, 0.5, 0.6); n(0.035, 0.17, 'highpass', 3200 * r, 2100, 0.17, 0.5); n(0, 0.07, 'lowpass', 260, 120, 0.5, 0.8); },
+  kar: (n, s, r) => { for (let i = 0; i < 6; i++) n(i * 0.021 + Math.random() * 0.008, 0.032, 'bandpass', (1900 + i * 260) * r, 1200, 0.5 - i * 0.04, 1.7); n(0, 0.16, 'bandpass', 820 * r, 420, 0.42, 0.8); },
+  cim: (n, s, r) => { n(0, 0.06, 'lowpass', 300, 140, 0.7, 0.8); n(0.01, 0.13, 'bandpass', 3000 * r, 1700, 0.26, 0.7); n(0.06, 0.1, 'highpass', 4600 * r, 3200, 0.1, 0.6); },
+  orman: (n, s, r) => { n(0, 0.07, 'lowpass', 280, 130, 0.7, 0.8); for (let i = 0; i < 4; i++) n(0.01 + i * 0.026 + Math.random() * 0.016, 0.03, 'bandpass', (2600 + Math.random() * 2400) * r, 1800, 0.36, 1.4); if (Math.random() < 0.22) n(0.05, 0.022, 'bandpass', 1500, 900, 0.9, 4); },
+  cakil: (n, s, r) => { for (let i = 0; i < 7; i++) n(i * 0.014 + Math.random() * 0.014, 0.024, 'bandpass', (2300 + Math.random() * 2600) * r, 1700, 0.5, 3); n(0, 0.07, 'lowpass', 520, 220, 0.5, 0.9); },
+  asfalt: (n, s, r) => { n(0, 0.045, 'lowpass', 900 * r, 320, 0.7, 0.9); n(0.012, 0.06, 'bandpass', 2100 * r, 1300, 0.14, 0.8); s(0, 0.05, 'sine', 130 * r, 70, 0.3); },
+  islak: (n, s, r) => { n(0, 0.05, 'lowpass', 620, 260, 0.5, 0.9); n(0.012, 0.16, 'bandpass', 1300 * r, 2900, 0.42, 0.9); n(0.06, 0.15, 'highpass', 4200, 5600, 0.13, 0.6); for (let i = 0; i < 2; i++) s(0.05 + Math.random() * 0.07, 0.05, 'sine', (700 + Math.random() * 600) * r, 1500, 0.1); },
+  kaya: (n, s, r) => { n(0, 0.04, 'bandpass', 1100 * r, 600, 0.8, 1); n(0.02, 0.07, 'bandpass', 2700 * r, 1700, 0.2, 1.4); n(0, 0.06, 'lowpass', 340, 160, 0.6, 0.9); if (Math.random() < 0.3) n(0.08, 0.03, 'bandpass', 3400, 2200, 0.3, 4); },
+  metal: (n, s, r) => { for (const [f, g] of [[212, 0.34], [431, 0.2], [688, 0.13], [1170, 0.07], [1840, 0.04]]) s(0, 0.2 - f / 18000, 'sine', f * r, f * r * 0.985, g); n(0, 0.03, 'bandpass', 1900 * r, 900, 0.5, 1.2); },
+  beton: (n, s, r) => { n(0, 0.05, 'lowpass', 720 * r, 260, 0.75, 1); s(0, 0.05, 'sine', 150 * r, 80, 0.35); n(0.02, 0.04, 'bandpass', 1800 * r, 1200, 0.1, 1); },
+  karo: (n, s, r) => { n(0, 0.022, 'bandpass', 2300 * r, 1500, 0.62, 1.6); s(0, 0.05, 'triangle', 310 * r, 190, 0.26); n(0.075, 0.02, 'bandpass', 1700 * r, 1200, 0.3, 1.6); },
+  ahsap: (n, s, r) => { s(0, 0.1, 'sine', 182 * r, 118, 0.6); s(0, 0.06, 'triangle', 366 * r, 250, 0.2); n(0, 0.03, 'lowpass', 1200, 500, 0.4, 1); if (Math.random() < 0.12) s(0.04, 0.16, 'sawtooth', 420 * r, 520, 0.03); },
+  hali: (n, s, r) => { n(0, 0.09, 'lowpass', 300 * r, 130, 0.9, 0.7); n(0.02, 0.08, 'bandpass', 900 * r, 600, 0.12, 0.6); }
+};
+function stepFx(k) { return (o, t) => { const g = STEP_K[k], r = 0.86 + Math.random() * 0.28; STEP_FX[k]((d, l, f, a, b, v, q) => AU.noise(o, t + d, l, f, a, b, v * g, q), (d, l, w, a, b, v) => AU.tone(o, t + d, l, w, a, b, v * g, 0.002), r); }; }
+for (const k in STEP_FX) { SFX['st_' + k] = stepFx(k); SND_CAT['st_' + k] = 's'; }
+const STEP_MAT = { fayans: 'karo', izgara: 'metal', catlak: 'kaya' }; // ULT_SET'teki zemin adı → ses
+/* oyuncunun bastığı zemin */
+function stepSurf(x, y) {
+  if (DWM) return 'beton'; if (PKMAP) return 'metal'; const m = MAPS[S && S.cfg ? S.cfg.map : 0], id = m && m.id, tx = Math.floor(x / TILE), ty = Math.floor(y / TILE); if (!id || tx < 1 || ty < 1 || tx >= MW - 1 || ty >= MH - 1) return 'beton'; if (id === 'stadyum' && !stPitch(tx, ty)) return 'beton'; if (CAMMASK[ty * MW + tx]) return 'karo';
+  if (id !== 'volkan' && id !== 'hurda' && id !== 'buzul') for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) if (grid[(ty + j) * MW + tx + i] === T_WATER) return 'islak';
+  const u = ULT_SET[id], f = u && u.floor ? u.floor[0] : 'beton'; return STEP_FX[f] ? f : STEP_MAT[f] || 'beton';
+}
+function stepPlay(x, y, v, own) { AU.play('st_' + stepSurf(x, y), x, y, v, own); }
+/* istasyon: odanın zemini */
+const RM_SURF = { 12: 'ahsap', 15: 'beton', 16: 'ahsap', 17: 'hali', 18: 'hali', 19: 'metal', 20: 'metal', 21: 'metal', 22: 'beton', 4: 'hali' };
+function rmSurf(x, y) { return RM_SURF[rmZone(x, y)] || 'karo'; }
+function rmStepSnd(p, dt, own) {
+  if (!(p.spd > RM_SPD * 0.6) || p.jz > 0 || p.tzf || (own && ST.run >= 0)) { p._stT = Math.min(p._stT === undefined ? 0.1 : p._stT, 0.1); return; } p._stT = (p._stT || 0) - dt; if (p._stT > 0) return; p._stT = 0.34;
+  const c = AU.ctx, me = RM.me; if (!c || !AU.enabled || !me || AU.cv.s <= 0.001) return; const d = own ? 0 : Math.hypot(p.x - me.x, p.y - me.y, rmFloor(p.x, p.y) - rmFloor(me.x, me.y)); if (d > 700) return; const g = (own ? 0.35 : 0.6) / (1 + d / 190), pan = d > 8 ? clamp(Math.sin(angDiff(LOOK.yaw, Math.atan2(p.y - me.y, p.x - me.x))), -1, 1) * 0.8 : 0;
+  try { SFX['st_' + rmSurf(p.x, p.y)](AU.out(g, pan, 's'), c.currentTime + 0.004); } catch (e) { }
+}
+
+/* =====================================================================
    03 · OYUN DURUMU, RAUNT/EKONOMİ, BOMBA, HAREKET, SİLAH, HASAR
    (Bu bölüm host/tek oyunculu modda otoritedir; istemci yalnızca
     hareket ve görsel tahmin için movePlayer/curW vb. kullanır.)
@@ -20629,7 +20899,7 @@ function movePlayer(p, dt, inp) {
   else if (fl) flVertical(p, dt, g0);
   else if (p.jz > 0 || p.jvz > 0) {
     p.jz += p.jvz * dt - 0.5 * GRAV * dt * dt; p.jvz -= GRAV * dt; // kare hızından bağımsız (tam parabol)
-    if (p.jz <= 0) { p.jz = 0; p.jvz = 0; if (p.ctrl === 'local' && typeof AU !== 'undefined') AU.play('land', p.x, p.y, 0.7, true); }
+    if (p.jz <= 0) { p.jz = 0; p.jvz = 0; if (p.ctrl === 'local' && typeof AU !== 'undefined') { AU.play('land', p.x, p.y, 0.7, true); stepPlay(p.x, p.y, 0.6, true); } }
   }
   const air = pk ? (p.jz > g0 + 0.5 || p.jvz > 0) : fl ? (p.jz > g0 + 0.5 || p.jvz > 0) : p.jz > 0.5;
   const sp = playerSpeed(p, inp), k = Math.min(1, dt * (air ? 3.5 : 18));
@@ -23452,9 +23722,9 @@ function rmCeil(x, y) { const z = rmZone(x, y); for (const q of RM_PASS) { const
 const RX_BOX = [[-344, -600, -284, -300], [-46, -600, 14, -300], // sera: yan tarhlar
   [-770, -636, -420, -590], [-690, -470, -490, -410], [-416, -560, -388, -320, 1], // laboratuvar: tezgâh, ada, raf
   [-380, 190, -330, 284], [-290, 190, -240, 284], [-200, 190, -150, 284], [-396, 20, -366, 130, 1], [-72, 18, -20, 96], // revir: yataklar, ilaç dolabı, masa
-  [-796, 40, -758, 250], [-446, 40, -420, 250, 1], // cephanelik: tezgâh, dolaplar
+  [-796, 40, -758, 250], [-446, 40, -420, 250, 1], [-742, 252, -688, 288], [-520, 254, -476, 288], // cephanelik: tezgâh, dolaplar, sandıklar
   [-398, 370, -368, 582, 1], [-46, 370, -18, 582, 1], // kupa odası: kitaplıklar
-  [-664, 326, -632, 506], [-572, 326, -540, 506], [-480, 326, -448, 506], // sinema: koltuk sıraları
+  [-664, 326, -632, 506], [-572, 326, -540, 506], [-480, 326, -448, 506], [-462, 546, -418, 590], // sinema: koltuk sıraları, patlamış mısır
   [-760, 1096, -56, 1140], [-796, 800, -758, 1050], [-58, 800, -20, 1050], // köprü: pencere önü konsolu, yan konsollar
   [-844, 380, -818, 560], // balkon: bank
   [RMX.sx0, RMX.sy0 - 10, RMX.gx1, RMX.sy0, 1], [RMX.sx0, RMX.sy1, RMX.gx1, RMX.sy1 + 10, 1], [-1060, -160, -996, -90], [-1060, 600, -996, 670], [-1070, 440, -996, 500], // güverte: merdivenin yanları, yükler
@@ -23723,6 +23993,7 @@ function rmMove(dt) {
     if (p.rb) { rmBotTick(p, dt); p.ang += angDiff(p.ang, p.ta) * Math.min(1, dt * 7); p.jz = me.tzf ? (p.jz || 0) + (7 + Math.sin(performance.now() / 900 + i * 1.7) * 4 - (p.jz || 0)) * Math.min(1, dt * 1.5) : 0; }
     else if (p.got) { const q = Math.min(1, dt * 11), ox = p.x, oy = p.y; p.x += (p.tx - p.x) * q; p.y += (p.ty - p.y) * q; p.ang += angDiff(p.ang, p.ta) * q; p.jz = (p.jz || 0) + ((p.tz || 0) - (p.jz || 0)) * q; p.spd = p.mv ? RM_SPD : Math.min(RM_SPD, Math.hypot(p.x - ox, p.y - oy) / Math.max(dt, 1e-3) * 0.5); }
   }
+  rmStepSnd(me, dt, true); for (const id in RM.P) if (RM.P[id].got) rmStepSnd(RM.P[id], dt, false); // adım sesi: odanın zeminine göre (02z)
   for (const p of [me].concat(Object.values(RM.P))) if (p._emo) { p._emo.t -= dt; if (p._emo.t <= 0) p._emo = null; }
 }
 function rmJump() { if (ST.bed >= 0 || ST.run >= 0 || ST.ex) { stBed(-1); stRun(-1); stEx(''); return; } if (ST.on) return; const p = RM.me; if (p && p.jz <= 0 && !p.tzf) { p.jvz = JUMP_V; p.jz = 0.01; } }
@@ -24183,6 +24454,38 @@ function rxUse(u) {
   else if (k === 'kut') { RXS.kut = t; say(next(k)); stSnd('lift'); } else if (k === 'kap') { say(RX_SAY.kap, PAL.teal, [String(u.i + 1).padStart(2, '0')]); stSnd('beep'); }
 }
 const rxSame = (a, b) => a === b || (a > 18 && b > 18 && a < 21 && b < 21); // balkon ile güverte aynı salon
+Object.assign(EN_EXACT, {
+  'BATI KORİDORU': "WEST CORRIDOR",
+  'GÜNEY KORİDORU': "SOUTH CORRIDOR",
+  'SERA': "GREENHOUSE",
+  'LABORATUVAR': "LABORATORY",
+  'REVİR': "MED BAY",
+  'CEPHANELİK': "ARMOURY",
+  'KUPA ODASI': "TROPHY ROOM",
+  'SİNEMA': "CINEMA",
+  'KÖPRÜ': "BRIDGE",
+  'KAPSÜL GÜVERTESİ': "CAPSULE DECK",
+  'REAKTÖR': "REACTOR",
+  'DEPO': "STORAGE",
+  'DÜNYA’YA DÖNÜŞ': "RETURN TO EARTH",
+  '▼ KAPSÜLLER': "▼ CAPSULES",
+  'BİTKİLERİ SULA': "WATER THE PLANTS",
+  'DENEY YAP': "DO AN EXPERIMENT",
+  'TARAMADAN GEÇ': "GET SCANNED",
+  'SONRAKİ SİLAH': "NEXT WEAPON",
+  'KUPALARA BAK': "LOOK AT THE TROPHIES",
+  'KİTAP OKU': "READ A BOOK",
+  'SONRAKİ FİLM': "NEXT FILM",
+  'OTUR': "SIT DOWN",
+  'ROTAYI DEĞİŞTİR': "CHANGE COURSE",
+  'KAPTAN KOLTUĞU': "CAPTAIN’S CHAIR",
+  'REAKTÖRÜ ZORLA': "OVERLOAD THE REACTOR",
+  'KASAYI AÇ': "OPEN THE CRATE",
+  'KAPSÜLÜ DENETLE': "CHECK THE CAPSULE",
+  'DEV İSTASYON': "GIANT STATION",
+  'Lobideki uzay istasyonunda on bir yeni oda: köprü, sera, sinema, reaktör… Merdivenden aşağı in, 42 kaçış kapsülünün kapılarını gör.': "Eleven new rooms on the lobby’s space station: bridge, greenhouse, cinema, reactor… Take the stairs down and see the doors of the 42 escape capsules.",
+});
+try { _EN_RE = null; _EN_CACHE.clear(); } catch (e) { }
 
 /* =====================================================================
    03q · FİNAL PATRONU: CERRAH (GÖREV'in 4. evresi, 03p gvStage(4) → bsStart) — hastalarını (kopyaları) bırakmayan hastane makinesi
@@ -29106,7 +29409,7 @@ function glSetCamera(ex, ey, ez, yaw, pitch, fovY, aspect) {
   m4LookAt(GLX.view, ex, ey, ez, ex + fx, ey + fy, ez + fz);
   m4Persp(GLX.proj, fovY, aspect, 3, 7500 * MS);
   m4Mul(GLX.vp, GLX.proj, GLX.view);
-  GLX.cam[0] = ex; GLX.cam[1] = ey; GLX.cam[2] = ez; GLX.fovY = fovY;
+  GLX.cam[0] = ex; GLX.cam[1] = ey; GLX.cam[2] = ez; GLX.fovY = fovY; GLX.camYaw = yaw;
   glFrustum();
 }
 function glFlush() {
@@ -31538,7 +31841,7 @@ function footstepSounds(dt, v) {
     if (!p.alive) continue;
     if (p.spd > RUN * 0.62) {
       p._stepT = (p._stepT || 0) - dt;
-      if (p._stepT <= 0) { p._stepT = 0.33; AU.play('step', p.x, p.y, p.id === G.myId ? 0.35 : 0.9, p.id === G.myId); }
+      if (p._stepT <= 0) { p._stepT = 0.33; stepPlay(p.x, p.y, p.id === G.myId ? 0.35 : 0.9, p.id === G.myId); }
     }
   }
 }
@@ -34569,7 +34872,7 @@ function rmArcScreens() {
 
 /* ---------- kamera ---------- */
 /* arkadan kamera buraya girebilir mi: güverte ile balkon aynı boşluktur (h: kameranın yüksekliği, fl: oyuncunun tabanı) */
-function rmCamIn(x, y, h, fl) { const X = RMX; if (x > X.gx0 + 9 && x < X.bx1 - 9 && y > X.gy0 + 9 && y < X.gy1 - 9) { if (fl > X.fd) return true; return x < X.gx1 - 9 && (h > rmFloor(x, y) + 10); } return rmRectIn(x, y, 9); }
+function rmCamIn(x, y, h, fl) { const X = RMX; if (x > X.gx0 + 9 && x < X.bx1 - 9 && y > X.gy0 + 9 && y < X.gy1 - 9) { if (fl > X.fd) return true; return x < X.gx1 - 9 && (h > rmFloor(x, y) + 10); } if (x < 60 && RM_PASS.some((p, k) => { if (!p[8] || RXS.dr[k] > 0.6) return false; const v = p[0] === 'y' ? y : x; return v > p[3] - 9 && v < p[4] + 9 && (p[0] === 'y' ? x > p[1] && x < p[2] : y > p[1] && y < p[2]); })) return false; return rmRectIn(x, y, 9); } // kapalı kapının içinden geçmez
 function rmCamera(dt) {
   const me = RM.me, ph = rmPh(), fly = ph === 'drift' || ph === 'load', yaw = LOOK.yaw, pitch = LOOK.pitch, lift = me.jz || 0;
   const fl = rmFloor(me.x, me.y); let ex = me.x, ey = EYE + lift + fl, ez = me.y; RMV.third = RM.cam === 1 && !fly && !stDark() && ST.bed < 0 && !(ST.ex && ST_GYM[ST.ex.k].cam);
@@ -35545,10 +35848,10 @@ function rxBuild() {
   /* odanın kabuğu: kapı delikleri RM_PASS'ten, win: [duvar n/s/w/e, a0, a1, h0, h1] */
   const shell = (r, o) => {
     const hs = { n: [], s: [], w: [], e: [] }, dr = { n: [], s: [], w: [], e: [] }, c = o.w || st, b = C[r.k]; for (const p of RM_PASS) { if (p[10]) continue; const f = p[9] || 0, q = [p[1], p[2], f, f + RMW.dh], y = p[0] === 'y', k = p[6] === r.z ? (y ? 's' : 'e') : p[7] === r.z ? (y ? 'n' : 'w') : 0; if (k) { hs[k].push(q); dr[k].push(q); } } for (const w of o.win || []) { hs[w[0]].push([w[1], w[2], w[3], w[4]]); const y = w[0] === 'n' || w[0] === 's'; rmFrame4(P, y ? 'y' : 'x', { n: r.y0, s: r.y1, w: r.x0, e: r.x1 }[w[0]], w[1], w[2], w[3], w[4], 8, 7, lg); }
-    rmWall(W, 'y', r.y0, r.x0, r.x1, r.h, r.c, 1, hs.n, c); rmWall(W, 'y', r.y1, r.x0, r.x1, r.h, r.c, -1, hs.s, c); rmWall(W, 'x', r.x0, r.y0, r.y1, r.h, r.c, 1, hs.w, c); if (!o.noE) rmWall(W, 'x', r.x1, r.y0, r.y1, r.h, r.c, -1, hs.e, c);
+    rmWall(W, 'y', r.y0, r.x0, r.x1, r.h, r.c, 1, hs.n, c); rmWall(W, 'y', r.y1, r.x0, r.x1, r.h, r.c, -1, hs.s, c); if (!o.noW) rmWall(W, 'x', r.x0, r.y0, r.y1, r.h, r.c, 1, hs.w, c); rmWall(W, 'x', r.x1, r.y0, r.y1, r.h, r.c, -1, hs.e, c);
     rmFlat(F, r.x0, r.y0, r.x1, r.y1, r.h, 1, o.f || [0.92, 0.94, 0.95]); rmFlat(W, r.x0, r.y0, r.x1, r.y1, r.c, -1, o.c || [1.14, 1.16, 1.18]);
     const run = (k, a, z, f) => { let s = a; for (const q of dr[k].slice().sort((p, v) => p[0] - v[0])) { if (q[0] - 12 > s) f(s, q[0] - 12); s = q[1] + 12; } if (z > s) f(s, z); };
-    for (const [lo, hi, d, col] of [[0, 11, 3, o.base || gr], [32, 44, 0.8, b], [46, 48.5, 0.8, mul(b, 0.7)]]) { if (o.nb && lo) continue; run('n', r.x0, r.x1, (p, q) => B(p, lo, r.y0, q, hi, r.y0 + d, col)); run('s', r.x0, r.x1, (p, q) => B(p, lo, r.y1 - d, q, hi, r.y1, col)); run('w', r.y0, r.y1, (p, q) => B(r.x0, lo, p, r.x0 + d, hi, q, col)); if (!o.noE) run('e', r.y0, r.y1, (p, q) => B(r.x1 - d, lo, p, r.x1, hi, q, col)); }
+    for (const [lo, hi, d, col] of [[0, 11, 3, o.base || gr], [32, 44, 0.8, b], [46, 48.5, 0.8, mul(b, 0.7)]]) { if (o.nb && lo) continue; run('n', r.x0, r.x1, (p, q) => B(p, lo, r.y0, q, hi, r.y0 + d, col)); run('s', r.x0, r.x1, (p, q) => B(p, lo, r.y1 - d, q, hi, r.y1, col)); if (!o.noW) run('w', r.y0, r.y1, (p, q) => B(r.x0, lo, p, r.x0 + d, hi, q, col)); run('e', r.y0, r.y1, (p, q) => B(r.x1 - d, lo, p, r.x1, hi, q, col)); }
     for (const [x, y, w, d] of o.lamp || []) { rmBx(L, x - w, r.c - 5, y - d, x + w, r.c - 2, y + d, o.lc || [1, 1, 1]); rmBx(P, x - w - 5, r.c - 3, y - d - 5, x + w + 5, r.c, y + d + 5, lg); }
   };
   const plant = (x, y, s) => { cyl(P, x, 14 * s, y, 36 * s, 28 * s, wh); cyl(P, x, 28 * s, y, 31 * s, 1, [0.35, 0.26, 0.2]); for (let i = 0; i < 10; i++) { const a = i * 0.7; K(x + Math.cos(a) * 9 * s, (46 + (i % 3) * 8) * s, y + Math.sin(a) * 9 * s, a, 9 * s, 50 * s, 4 * s, [0.2, 0.58 + (i % 3) * 0.08, 0.3], -0.35, 'cone'); } }, ln = (x0, y0, x1, y1, c) => rmBx(F, Math.min(x0, x1) - 3, h0, Math.min(y0, y1) - 3, Math.max(x0, x1) + 3, h0 + 0.5, Math.max(y0, y1) + 3, c);
@@ -35561,7 +35864,7 @@ function rxBuild() {
   // ---- KORİDORLAR ----
   for (const k of ['kn', 'ks']) { const r = open(k), my = (r.y0 + r.y1) / 2; shell(r, { lamp: [-720, -560, -400, -240, -80].map(x => [x, my, 52, 15]) }); for (const x of [-640, -480, -320, -160]) rmBx(P, x - 4, r.c - 6, r.y0, x + 4, r.c, r.y1, lg);
     ln(r.x0 + 20, my, r.x1 - 10, my, [0.3, 0.78, 0.68]); for (const p of RM_PASS) if (p[0] === 'y' && (p[6] === r.z || p[7] === r.z)) { const m = (p[1] + p[2]) / 2, o = p[6] === r.z ? p[7] : p[6]; ln(m, my, m, p[6] === r.z ? r.y1 + 6 : r.y0 - 6, C[RX_R[o - 10].k]); }
-    const yb = k === 'kn' ? [r.y0, 1] : [r.y1, -1]; for (const x of k === 'kn' ? [-480, -300, -60] : [-600, -250]) { const y0 = yb[1] > 0 ? yb[0] : yb[0] - 26, d = k === 'kn' ? 0 : 0; B(x, 84, y0 + (yb[1] > 0 ? 0 : 24), x + 60, 130, y0 + (yb[1] > 0 ? 2 : 26), dk); G(x + 3, 87, y0 + (yb[1] > 0 ? 2 : 23.4), x + 57, 127, y0 + (yb[1] > 0 ? 2.6 : 24), [0.12, 0.3, 0.36]); for (let i = 0; i < 5; i++) G(x + 8, 92 + i * 7, y0 + (yb[1] > 0 ? 2.6 : 23), x + 20 + R(x + i) * 30, 94 + i * 7, y0 + (yb[1] > 0 ? 3 : 23.4), [teal, gold, sky][i % 3]); void d; } // bilgi ekranları
+    const yb = k === 'kn' ? [r.y0, 1] : [r.y1, -1]; for (const x of k === 'kn' ? [-480, -300, -60] : [-600, -250]) { const y0 = yb[1] > 0 ? yb[0] : yb[0] - 26; B(x, 84, y0 + (yb[1] > 0 ? 0 : 24), x + 60, 130, y0 + (yb[1] > 0 ? 2 : 26), dk); G(x + 3, 87, y0 + (yb[1] > 0 ? 2 : 23.4), x + 57, 127, y0 + (yb[1] > 0 ? 2.6 : 24), [0.12, 0.3, 0.36]); for (let i = 0; i < 5; i++) G(x + 8, 92 + i * 7, y0 + (yb[1] > 0 ? 2.6 : 23), x + 20 + R(x + i) * 30, 94 + i * 7, y0 + (yb[1] > 0 ? 3 : 23.4), [teal, gold, sky][i % 3]); } // bilgi ekranları
     done(k); }
 
   // ---- SERA: tarhlar, büyük ağaç, asmalar, kuzeyde geniş cam ----
@@ -35616,13 +35919,12 @@ function rxBuild() {
   // ---- KÖPRÜ ----
   { const r = open('kop'), c = C.kop; shell(r, { win: [['s', -750, -66, 52, 168]], w: [0.82, 0.88, 0.96], f: [0.7, 0.76, 0.83], lamp: [[-640, 860, 70, 12], [-408, 860, 70, 12], [-176, 860, 70, 12]] }); for (let i = 1; i < 6; i++) rmBx(P, -750 + i * 114 - 4, 44, 1134, -750 + i * 114 + 4, 176, 1146, lg);
     B(-760, 0, 1104, -56, 34, 1138, wh); K(-408, 39, 1116, Math.PI / 2, 44, 5, 704, dk, 0.3); for (let i = 0; i < 12; i++) { const x = -730 + i * 58; K(x, 43, 1110, Math.PI / 2, 22, 2, 34, [0.05, 0.1, 0.13], 0.3); KE(x, 44.4, 1110, Math.PI / 2, 18, 1, 30, [[0.1, 0.5, 0.55], [0.12, 0.32, 0.6], [0.5, 0.36, 0.1]][i % 3], 0.3, 'box'); for (let k = 0; k < 4; k++) KE(x - 10 + k * 7, 40.8, 1100, Math.PI / 2, 4, 2.4, 4, [red, gold, teal, sky][(k + i) % 4], 0.3, 'box'); }
-    for (const [x0, x1, f] of [[-796, -760, 1], [-56, -20, -1]]) { const fx = f > 0 ? x1 : x0; B(x0, 0, 802, x1, 36, 1048, wh); B(f > 0 ? x0 : x0 + 18, 36, 802, f > 0 ? x0 + 18 : x1, 150, 1048, dk); for (let i = 0; i < 4; i++) { const g = f > 0 ? x0 + 18 : x0 + 18; G(Math.min(g, g + f), 74, 808 + i * 60, Math.max(g, g + f), 142, 860 + i * 60, [[0.05, 0.22, 0.3], [0.05, 0.18, 0.12], [0.1, 0.12, 0.3], [0.25, 0.14, 0.06]][i]); for (let k = 0; k < 8; k++) G(Math.min(g + f, g + f * 1.6), 80 + k * 7, 812 + i * 60, Math.max(g + f, g + f * 1.6), 82.5 + k * 7, 822 + i * 60 + R(k * 3 + i) * 34, [[0.3, 0.9, 1], [0.3, 1, 0.5], [0.6, 0.7, 1], [1, 0.7, 0.3]][i]); } void fx; for (let i = 0; i < 16; i++) B(f > 0 ? x0 + 22 : x0 + 4, 36, 810 + i * 15, f > 0 ? x0 + 30 : x0 + 12, 38.5, 818 + i * 15, [red, gold, teal, lg][i % 4]); }
+    for (const [x0, x1, f] of [[-796, -760, 1], [-56, -20, -1]]) { B(x0, 0, 802, x1, 36, 1048, wh); B(f > 0 ? x0 : x0 + 18, 36, 802, f > 0 ? x0 + 18 : x1, 150, 1048, dk); for (let i = 0; i < 4; i++) { const g = x0 + 18; G(Math.min(g, g + f), 74, 808 + i * 60, Math.max(g, g + f), 142, 860 + i * 60, [[0.05, 0.22, 0.3], [0.05, 0.18, 0.12], [0.1, 0.12, 0.3], [0.25, 0.14, 0.06]][i]); for (let k = 0; k < 8; k++) G(Math.min(g + f, g + f * 1.6), 80 + k * 7, 812 + i * 60, Math.max(g + f, g + f * 1.6), 82.5 + k * 7, 822 + i * 60 + R(k * 3 + i) * 34, [[0.3, 0.9, 1], [0.3, 1, 0.5], [0.6, 0.7, 1], [1, 0.7, 0.3]][i]); } for (let i = 0; i < 16; i++) B(f > 0 ? x0 + 22 : x0 + 4, 36, 810 + i * 15, f > 0 ? x0 + 30 : x0 + 12, 38.5, 818 + i * 15, [red, gold, teal, lg][i % 4]); }
     cyl(P, -408, 14, 950, 96, 28, lg, 'cyl'); cyl(P, -408, 33, 950, 128, 11, wh, 'cyl'); cyl(P, -408, 29, 950, 130, 2, c, 'cyl'); cyl(E, -408, 39.2, 950, 106, 1.4, [0.06, 0.3, 0.55], 'cyl'); cyl(F, -408, 0.5, 950, 260, 1, [0.6, 0.72, 0.86], 'cyl'); cyl(F, -408, 0.8, 950, 246, 1, [0.76, 0.82, 0.88], 'cyl');
     for (const [x, y, q] of [[-408, 1046, 1], [-600, 1062, 0], [-216, 1062, 0]]) { cyl(P, x, 10, y, 8, 20, gr); cyl(P, x, 2, y, 30, 3, gr); B(x - 15, 20, y - 13, x + 15, 28, y + 14, q ? [0.55, 0.16, 0.2] : c); B(x - 14, 28, y - 17, x + 14, q ? 76 : 60, y - 11, q ? [0.5, 0.14, 0.18] : mul(c, 0.85)); if (q) for (const s of [-18, 14]) B(x + s, 34, y - 12, x + s + 4, 38, y + 12, gold); } done('kop'); }
 
   // ---- BALKON + KAPSÜL GÜVERTESİ (tek salon, iki kat yüksek) ----
-  { const r = open('bal'), b = C.bal; shell(r, { f: [0.8, 0.83, 0.86], noW: 1, lamp: [] }); done('bal'); const g0 = RX_R[RXZ.gvr - 10]; open('gvr'); const fd = M.fd, met = [0.86, 0.89, 0.93];
-    // balkon (üst kat) batı duvarı kabukta çizildi: bal'ın W'si yerine açık kenar → aşağıdaki wBal
+  { const r = open('bal'), b = C.bal; shell(r, { f: [0.8, 0.83, 0.86], noW: 1, lamp: [] }); done('bal'); open('gvr'); const fd = M.fd, met = [0.86, 0.89, 0.93];
     const hn = RM_BAY.filter(q => !q.t).map(q => [q.x - 41, q.x + 41, q.h - 41, q.h + 41]); rmWall(W, 'y', M.gy0, M.gx0, M.gx1, fd, M.gh, 1, hn.filter((q, i) => i % 2 === 0), met); rmWall(W, 'y', M.gy1, M.gx0, M.gx1, fd, M.gh, -1, hn.filter((q, i) => i % 2 === 1), met); rmWall(W, 'y', M.gy0, M.gx1, M.bx0, -14, M.gh, 1, [], met); rmWall(W, 'y', M.gy1, M.gx1, M.bx0, -14, M.gh, -1, [], met);
     rmWall(W, 'x', M.gx0, M.gy0, M.gy1, fd, M.gh, 1, [[-42, 78, fd, fd + RMW.dh], [444, 564, fd, fd + RMW.dh], [-40, 564, 14, 146]], met); rmFrame4(P, 'x', M.gx0, -40, 564, 14, 146, 10, 8, lg); for (let i = 1; i < 5; i++) rmBx(P, M.gx0 - 6, 14, -40 + i * 121 - 4, M.gx0 + 6, 146, -40 + i * 121 + 4, lg);
     rmWall(W, 'x', M.gx1, M.gy0, M.gy1, fd, -14, -1, [[M.sy0, M.sy1, fd, -14]], mul(met, 0.86)); rmFlat(F, M.gx0, M.gy0, M.gx1, M.gy1, fd, 1, [0.72, 0.75, 0.79]); rmFlat(W, M.gx0, M.gy0, M.bx0, M.gy1, M.gh, -1, [0.9, 0.92, 0.95]);
@@ -35648,7 +35950,7 @@ function rxBuild() {
     for (const q of RM_BAY) if (!q.t) { rmBx(F, q.x - 32, fd, Math.min(q.y, q.y - q.s * 62), q.x - 29, fd + 0.6, Math.max(q.y, q.y - q.s * 62), gold); rmBx(F, q.x + 29, fd, Math.min(q.y, q.y - q.s * 62), q.x + 32, fd + 0.6, Math.max(q.y, q.y - q.s * 62), gold); for (let i = 0; i < 2; i++) for (const d of [-1, 1]) gAppend(F, 'box', q.x + d * 7, fd + 0.5, q.y - q.s * (44 + i * 16), d * q.s * -0.8, 20, 0.8, 4, gold); }
     for (const y of [M.gy0 + 92, M.gy1 - 92]) ln(M.gx0 + 40, y, M.gx1 - 20, y, [0.3, 0.78, 0.68]); ln(-1336, M.gy0 + 92, -1336, M.gy1 - 92, [0.3, 0.78, 0.68]);
     const crate = (x0, y0, x1, y1, hh, c) => { rmBx(P, x0, fd, y0, x1, fd + hh, y1, c); for (const h of [0, hh - 4]) rmBx(P, x0 - 1, fd + h, y0 - 1, x1 + 1, fd + h + 4, y1 + 1, steel); rmBx(P, x0 - 1.4, fd + hh * 0.4, (y0 + y1) / 2 - 9, x0 - 1, fd + hh * 0.6, (y0 + y1) / 2 + 9, gold); }; crate(-1060, -160, -996, -90, 52, [0.5, 0.62, 0.7]); crate(-1060, 600, -996, 670, 60, [0.62, 0.55, 0.42]); crate(-1070, 440, -996, 500, 40, [0.5, 0.62, 0.7]);
-    for (const h of [-190, -60, -34]) gAppend(P, 'cylLo', M.gx1 - 8, h, -20, 0, 9, 390, 9, h === -60 ? b : gr, 0), P.v.splice(P.v.length - 0); for (const [a, z] of [[M.gy0, M.sy0 - 12], [M.sy1 + 12, M.gy1]]) { rmBx(P, M.gx1 - 11, -96, a, M.gx1 - 5, -90, z, b); rmBx(P, M.gx1 - 11, -110, a, M.gx1 - 5, -104, z, gr); rmBx(E, M.gx1 - 2, fd + 5, a, M.gx1 - 1, fd + 8, z, teal); } done('gvr'); void g0; }
+    for (const [a, z] of [[M.gy0, M.sy0 - 12], [M.sy1 + 12, M.gy1]]) { rmBx(P, M.gx1 - 11, -96, a, M.gx1 - 5, -90, z, b); rmBx(P, M.gx1 - 11, -110, a, M.gx1 - 5, -104, z, gr); rmBx(E, M.gx1 - 2, fd + 5, a, M.gx1 - 1, fd + 8, z, teal); } done('gvr'); }
 
   // ---- REAKTÖR ----
   { const r = open('rea'), c = C.rea, x = -1980, y = 18; shell(r, { w: [0.6, 0.66, 0.73], f: [0.5, 0.55, 0.61], c: [0.6, 0.64, 0.7], lamp: [[-2120, 18, 14, 120], [-1800, 60, 14, 80]], lc: [0.8, 0.95, 1] });
@@ -35662,7 +35964,7 @@ function rxBuild() {
     const box = (x0, y0, x1, y1, a, b, k) => { B(x0, a, y0, x1, b, y1, mul(k ? [0.45, 0.58, 0.66] : br, 0.9 + 0.2 * R(x0 + b))); for (const h of [a, b - 4]) B(x0 - 1, h, y0 - 1, x1 + 1, h + 4, y1 + 1, mul(k ? steel : br, 0.75)); for (const z of [y0 + 3, y1 - 8]) B(x0 - 1.2, a, z, x1 + 1.2, b, z + 5, mul(k ? steel : br, 0.8)); };
     box(-2180, 290, -2090, 352, 0, 58); box(-2180, 358, -2092, 420, 0, 58, 1); box(-2176, 310, -2098, 380, 58, 108); box(-2190, 560, -2130, 640, 0, 70, 1); box(-2126, 560, -2070, 636, 0, 54); box(-2190, 646, -2074, 720, 0, 84); box(-2180, 570, -2136, 632, 70, 112); box(-1960, 650, -1902, 730, 0, 60); box(-1898, 652, -1840, 730, 0, 78, 1); box(-1980, 290, -1922, 350, 0, 64, 1); box(-1918, 290, -1860, 350, 0, 50); box(-1960, 296, -1900, 344, 64, 106);
     B(-1996, 8, 474, -1936, 40, 526, gold); B(-1990, 40, 478, -1964, 48, 522, dk); for (const y of [476, 522]) for (const x of [-1992, -1944]) B(x, 40, y, x + 3, 96, y + 3, dk); B(-1994, 96, 474, -1938, 100, 526, gold); B(-1935, 4, 480, -1931, 104, 520, steel); for (const y of [484, 508]) B(-1932, 4, y, -1900, 8, y + 8, gr); for (const x of [-1982, -1948]) for (const y of [476, 524]) cyl(P, x, 9, y, 18, 7, dk, 'cylLo', Math.PI / 2, Math.PI / 2); KE(-1966, 104, 500, 0, 9, 7, 9, [1, 0.6, 0.1]); // forklift
-    for (const y of [300, 360]) void y; B(-1732, 0, 600, -1718, 150, 736, steel); for (let h = 0; h < 4; h++) { B(-1756, 4 + h * 38, 600, -1718, 8 + h * 38, 736, gr); for (let i = 0; i < 5; i++) if (R(h * 7 + i) > 0.25) B(-1752, 8 + h * 38, 604 + i * 26, -1724, 24 + h * 38 + R(i + h) * 10, 624 + i * 26, [c, sky, mint, red][(i + h) % 4].map(v => v * 0.8 + 0.1)); } done('dep'); }
+    B(-1732, 0, 600, -1718, 150, 736, steel); for (let h = 0; h < 4; h++) { B(-1756, 4 + h * 38, 600, -1718, 8 + h * 38, 736, gr); for (let i = 0; i < 5; i++) if (R(h * 7 + i) > 0.25) B(-1752, 8 + h * 38, 604 + i * 26, -1724, 24 + h * 38 + R(i + h) * 10, 624 + i * 26, [c, sky, mint, red][(i + h) % 4].map(v => v * 0.8 + 0.1)); } done('dep'); }
 
   // kapak (kapının kendisi): yuvarlak disk, +z'ye bakar
   P = GB(); gAppend(P, 'cyl', 0, 0, 0, Math.PI / 2, 80, 8, 80, [0.9, 0.93, 0.95], Math.PI / 2); gAppend(P, 'cyl', 0, 0, 2.5, Math.PI / 2, 64, 6, 64, gr, Math.PI / 2); gAppend(P, 'cyl', 0, 0, 3.5, Math.PI / 2, 60, 6, 60, [0.84, 0.88, 0.91], Math.PI / 2); gAppend(P, 'cyl', 0, 8, 4.5, Math.PI / 2, 34, 6, 34, dk, Math.PI / 2); gAppend(P, 'cyl', 0, 8, 5, Math.PI / 2, 28, 6, 28, [0.5, 0.74, 0.84], Math.PI / 2); gAppend(P, 'box', 0, -20, 8, 0, 30, 5, 4, gold); for (const x of [-12, 12]) gAppend(P, 'box', x, -20, 6, 0, 4, 5, 6, gold); mkMesh('rxHt', P);
@@ -35697,7 +35999,7 @@ function rxDraw(cam, dt, dk, V) {
   if (V[18]) { gls(-Math.PI / 2, -408, 110, 1139, 684, 116); const u = clamp((t - RXS.rotT) / 0.7, 0, 1), c = [[0.9, 1.1, 1.3], [1.5, 0.6, 0.4], [1.4, 1.1, 0.7], [1.2, 1.3, 1.5]][RXS.rot], s = 62 * (0.2 + 0.8 * easeIO(u)); Q('cone', -408, 92, 950, 0, Math.PI, 120, 104, 120, [0.15, 0.45, 0.9, 0.1], add); QR('rsPlanet', -408, 100, 950, rotMat(t * 0.5, 0.2, 0, new Array(9)), s, s, s, [c[0], c[1], c[2], 0.95], { tex: X.planet, lit: 0 }); if (RXS.rot === 2) Q('ring', -408, 100, 950, t * 0.2, 0.4, 130, 1, 130, [1, 0.8, 0.5, 0.8], { lit: 0 }); for (let i = 0; i < 2; i++) Q('ring', -408, 100, 950, t * (0.7 - i * 1.5), 0.3 - i * 0.8, 92 + i * 16, 1, 92 + i * 16, [0.15, 0.5, 0.95, 0.85], { lit: 0 }); for (let i = 0; i < 5; i++) { const a = t * 0.3 + i * 1.26; Q('sphLo', -408 + Math.cos(a) * 54, 100 + Math.sin(a * 2) * 10, 950 + Math.sin(a) * 54, 0, 0, 5, 5, 5, [0.3, 0.9, 1, 1], { lit: 0 }); } }
   if (V[20]) { // kapaklar, numaralar
     QR('rxNum', 0, 0, 0, RM_I3, 1, 1, 1, W1, { tex: RX.num, lit: 0 }); gls(0, RMX.gx0 + 1, 80, 262, 604, 132); for (const b of RM_BAY) { if (b.t) continue; const on = who.some(q => q && q.x < RMX.gx1 && Math.hypot(q.x - b.x, q.y - (b.y - b.s * 30)) < 62) ? 1 : 0, o = RXS.hat[b.i] = clamp((RXS.hat[b.i] || 0) + (on ? dt * 1.5 : -dt * 1.2), 0, 1); if (on && !b.on && Math.hypot(me.x - b.x, me.y - b.y) < 90) stSnd('door', 0.3); b.on = on; const i = easeIO(clamp(o * 3, 0, 1)), u = easeIO(clamp((o - 0.3) / 0.7, 0, 1)); if (u < 1) QR('rxHt', b.x, b.h + u * 86, b.y + b.s * (i * 9 - 3), mtMul3(b.s > 0 ? rotMat(Math.PI, 0, 0, new Array(9)) : RM_I3, rmRz(u * 2)), 1, 1, 1, W1); if (o > 0.05) glow(b.x, b.h, b.y + b.s * 30, 110, [1, 0.96, 0.85, 0.3 * o]); }
-    for (let i = 0; i < 6; i++) { const q = (t * 0.5 + i / 6) % 1; pool(-1300 + 10 - q * 0, 200 + i * 25, 30, 26, [1, 0.8, 0.3, 0.25 * (1 - Math.abs(q * 2 - 1))], RMX.fd); } for (const [x, y] of [[-1500, -10], [-1180, 534]]) { const a = t * 2.6; Q('sphLo', x, RMX.fd + 200, y, 0, 0, 12, 12, 12, [1, 0.65, 0.15, 1], { lit: 0 }); glow(x + Math.cos(a) * 10, RMX.fd + 200, y + Math.sin(a) * 10, 110, [1, 0.6, 0.15, 0.4 + 0.3 * Math.sin(a)]); } if (dk > 0.02) for (const y of [-110, 100, 424, 634]) for (const x of [-1575, -1315, -1055]) pool(x, y, 260, 260, [1, 0.82, 0.55, 0.4 * dk], RMX.fd); }
+    for (let i = 0; i < 6; i++) { const q = (t * 0.5 + i / 6) % 1; pool(-1300, 200 + i * 25, 30, 26, [1, 0.8, 0.3, 0.25 * (1 - Math.abs(q * 2 - 1))], RMX.fd); } for (const [x, y] of [[-1500, -10], [-1180, 534]]) { const a = t * 2.6; Q('sphLo', x, RMX.fd + 200, y, 0, 0, 12, 12, 12, [1, 0.65, 0.15, 1], { lit: 0 }); glow(x + Math.cos(a) * 10, RMX.fd + 200, y + Math.sin(a) * 10, 110, [1, 0.6, 0.15, 0.4 + 0.3 * Math.sin(a)]); } if (dk > 0.02) for (const y of [-110, 100, 424, 634]) for (const x of [-1575, -1315, -1055]) pool(x, y, 260, 260, [1, 0.82, 0.55, 0.4 * dk], RMX.fd); }
   if (V[21]) { const x = -1980, y = 18, h = RMX.fd, k = clamp(1 - (t - RXS.rea) / 5, 0, 1), p = 0.75 + 0.25 * Math.sin(t * (3 + k * 14)), c = k > 0 ? [1, 0.55 + 0.35 * (1 - k), 0.3 + 0.7 * (1 - k)] : [0.3, 0.85, 1]; Q('cyl', x, h + 95, y, 0, 0, 52 + 10 * k * p, 136, 52 + 10 * k * p, [c[0], c[1], c[2], 0.55], { lit: 0 }); Q('cyl', x, h + 95, y, 0, 0, 24, 136, 24, [1, 1, 1, 0.9], { lit: 0 }); glow(x, h + 95, y, 300 + 160 * k, [c[0], c[1], c[2], 0.5 * p]); for (let i = 0; i < 5; i++) { const q = (t * (0.35 + k) + i / 5) % 1; Q('ring', x, h + 30 + q * 130, y, 0, 0, 84, 1, 84, [c[0], c[1], c[2], Math.sin(q * Math.PI)], add); } pool(x, y, 420, 420, [c[0], c[1], c[2], 0.35 * p], h); }
   if (V[22]) { const u = t - RXS.kut; if (u < 2.5) for (let i = 0; i < 12; i++) { const q = u / 2.5; Q('box', -2100 + Math.cos(i * 2.4) * q * 60, RMX.fd + 60 + Math.sin(q * 3) * (30 + i * 3), 420 + Math.sin(i * 2.4) * q * 50, i + t * 3, t * 4, 7, 7, 7, [[1, 0.4, 0.4, 1], [0.4, 0.8, 1, 1], [1, 0.8, 0.3, 1]][i % 3]); } Q('sphLo', -1966, RMX.fd + 104, 500, 0, 0, 10, 8, 10, Math.sin(t * 6) > 0 ? [1, 0.6, 0.1, 1] : [0.4, 0.22, 0.05, 1], { lit: 0 }); }
 }
@@ -39230,7 +39532,7 @@ const XH_COLS = { gr: '#3cf07a', cy: '#1ee3cf', ye: '#ffe14d', wh: '#ffffff', re
 const XH_CN = { gr: 'YEŞİL', cy: 'CAMGÖBEĞİ', ye: 'SARI', wh: 'BEYAZ', re: 'KIRMIZI', pk: 'PEMBE' };
 const FOV_MIN = 75, FOV_MAX = 115, HUD_MIN = 0.75, HUD_MAX = 1.3, DEG = Math.PI / 180;
 const VOL_IDS = [['volM', 'm'], ['volW', 'w'], ['volS', 's'], ['volF', 'f'], ['volU', 'u']];
-const VOL_DEMO = { m: 'click', w: 'classic', s: 'step', f: 'orb', u: 'click' }; // kaydırıcı bırakılınca örnek ses
+const VOL_DEMO = { m: 'click', w: 'classic', s: 'st_cakil', f: 'orb', u: 'click' }; // kaydırıcı bırakılınca örnek ses
 /* takım (ally) / rakip (enemy) renkleri; üçüncüsü koyu zeminde okunan açık rakip rengi.
    Kırmızı-yeşil körlüğünde mavi ↔ turuncu / sarı (Okabe-Ito), mavi-sarıda camgöbeği ↔ kırmızı-pembe */
 const CB_PAL = { '': ['#1ee3cf', '#ff4655', '#ff6b78'], d: ['#3d9bff', '#ff6a00', '#ff9346'], p: ['#3d8bff', '#ffe14a', '#ffea80'], t: ['#3ee0ff', '#ff3060', '#ff6c8e'] };
@@ -43149,7 +43451,13 @@ function lqInit() {
         Mağazanın GÜNLÜK TEKLİFLER sekmesi (dlRender) ve menü müziği düğmesi de burada. Mantık: 02y (günlük), 02f (arkadaş), 02m (görev).
    Yeni haber: NEWS'in başına ekle (metnin İngilizcesi + 4 sözlük); menüde YENİ rozeti kendiliğinden çıkar (spk_news = görülen son haber).
    ===================================================================== */
+Object.assign(EN_EXACT, {
+  "ADIM SESLERİ": "FOOTSTEPS",
+  "Adım sesi artık bastığın yere göre değişiyor: kum, kar, çim, çakıl, metal, ahşap, ıslak zemin…": "Footsteps now change with the ground you walk on: sand, snow, grass, gravel, metal, wood, wet floor…",
+});
 const NEWS = [
+  { id: 'n7', d: '2026-12-19', ic: '👣', t: 'ADIM SESLERİ', s: 'Adım sesi artık bastığın yere göre değişiyor: kum, kar, çim, çakıl, metal, ahşap, ıslak zemin…' },
+  { id: 'n6', d: '2026-12-19', ic: '🚀', t: 'DEV İSTASYON', s: 'Lobideki uzay istasyonunda on bir yeni oda: köprü, sera, sinema, reaktör… Merdivenden aşağı in, 42 kaçış kapsülünün kapılarını gör.' },
   { id: 'n5', d: '2026-12-19', ic: '🔥', t: 'GÜNLÜK TEKLİFLER', s: 'Mağazada her gün üç yeni paket: %30, %40 ve %50 ucuz. Sahip olduğun eşyanın parası alınmaz.', go: 'dl', b: 'MAĞAZAYA GİT' },
   { id: 'n4', d: '2026-12-19', ic: '💧', t: 'YENİ ANA MENÜ', s: 'Cam düğmeler, menü müziği, giriş ödülü ve sekmelere ayrılmış sade ayarlar.' },
   { id: 'n3', d: '2026-12-19', ic: '✨', t: 'ULTRA GRAFİK', s: 'Yeni dokular, suda ve zeminde yansımalar, hacimli bulutlar, gerçek gölgeler. AYARLAR → KALİTE → ULTRA.', go: 'set', b: 'AYARLARI AÇ' },

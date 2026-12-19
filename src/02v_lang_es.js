@@ -447,6 +447,8 @@ L10N.es = {
 "Yılbaşı süsleri. Hepsi kırmızı.": "Adornos de Navidad. Todos rojos.",
 "{0} / 6 son bulundu.": "{0} / 6 finales encontrados.",
 "KAPSÜL {0}: hazır · 4 koltuk · rota Dünya": "CÁPSULA {0}: lista · 4 asientos · rumbo a la Tierra",
+"ADIM SESLERİ": "PASOS",
+"Adım sesi artık bastığın yere göre değişiyor: kum, kar, çim, çakıl, metal, ahşap, ıslak zemin…": "Los pasos cambian según el suelo: arena, nieve, hierba, grava, metal, madera, suelo mojado…",
 "Her maçta 12 haritadan biri rastgele seçilir.": "En cada partida se elige al azar uno de los 12 mapas.",
 "Karbon Fiber": "Fibra de carbono",
 "Bakır Pas": "Óxido de cobre",

@@ -447,6 +447,8 @@ L10N.fr = {
 "Yılbaşı süsleri. Hepsi kırmızı.": "Des décorations de Noël. Toutes rouges.",
 "{0} / 6 son bulundu.": "{0} / 6 fins trouvées.",
 "KAPSÜL {0}: hazır · 4 koltuk · rota Dünya": "CAPSULE {0} : prête · 4 sièges · cap sur la Terre",
+"ADIM SESLERİ": "BRUITS DE PAS",
+"Adım sesi artık bastığın yere göre değişiyor: kum, kar, çim, çakıl, metal, ahşap, ıslak zemin…": "Les bruits de pas changent selon le sol : sable, neige, herbe, gravier, métal, bois, sol mouillé…",
 "Her maçta 12 haritadan biri rastgele seçilir.": "À chaque match, une des 12 cartes est tirée au hasard.",
 "Karbon Fiber": "Fibre de carbone",
 "Bakır Pas": "Rouille de cuivre",

@@ -1030,7 +1030,7 @@ def s21(b, T):
         ok = T.until(P, "() => RM.on && !STG.on && $('stIn').classList.contains('hidden')", 120)
         if l0 != [True, True, 'in'] or l1 != ['NOVA İSTASYONU', True, 0] or not ok: bad.append(f'giriş ekranı {l0} {l1} {ok}')
         fl = P.evaluate("""() => { const G2 = 14, seen = new Set(), q = [[560, 560]]; seen.add('40,40'); const rooms = {}; const K = (x, y) => Math.round(x / G2) + ',' + Math.round(y / G2); seen.clear(); seen.add(K(560, 560)); for (let h = 0; h < q.length; h++) { const [x, y] = q[h]; rooms[rmZone(x, y)] = 1; for (const [a, b] of [[G2, 0], [-G2, 0], [0, G2], [0, -G2]]) { const X = x + a, Y = y + b, k = K(X, Y); if (seen.has(k) || !rmFree(X, Y, PR)) continue; seen.add(k); q.push([X, Y]); } } const us = RM_USE.filter(u => !q.some(p => Math.hypot(p[0] - u.x, p[1] - u.y) < u.r)).map(u => u.n || u.k); let way = 0; for (const z of RM_WAY) if (!rmFree(z[0], z[1], PR)) way++; const r = rmRoute(600, 300, 1150, -330); let bad2 = 0, a = [600, 300]; for (const p of r) { for (let i = 1; i <= 40; i++) { const x = a[0] + (p[0] - a[0]) * i / 40, y = a[1] + (p[1] - a[1]) * i / 40; if (!rmRectIn(x, y, PR)) bad2++; } a = p; } return [Object.keys(rooms).join(), us, way, bad2]; }""")
-        if fl != ['0,1,2,3,4', [], 0, 0]: bad.append(f'odalar {fl}')
+        if fl != ['0,1,2,3,4,10,11,12,13,14,15,16,17,18,19,20,21,22', [], 0, 0]: bad.append(f'odalar {fl}')
         # gerçek tuşla: kahve (hızlı yürüme), yatak, not, kum torbası, koşu bandı
         us = P.evaluate("""() => { const o = [], go = (k, i) => { const u = RM_USE.filter(q => q.k === k)[i || 0]; let best = null; for (let r = 10; r < u.r && !best; r += 6) for (let a = 0; a < 24 && !best; a++) { const x = u.x + Math.cos(a / 24 * TAU) * r, y = u.y + Math.sin(a / 24 * TAU) * r; if (rmFree(x, y, PR) && rmZone(x, y) !== 5) best = [x, y]; } RM.me.x = best[0]; RM.me.y = best[1]; const n = rmNear(); rmUseKey(); return n === u; }; o.push(go('kahve'), ST.caf > performance.now()); o.push(go('yat'), ST.bed === 0, rmNear().k === 'kalk'); rmJump(); o.push(ST.bed); o.push(go('kum'), ST.bag.n); o.push(go('kos'), ST.run); rmUseKey(); o.push(ST.run); const gy = []; for (const k of ['bench', 'dmb', 'bar', 'mat']) { const y = go(k) && ST.ex && ST.ex.k === k; for (let i = 0; i < 3; i++) { rmUseKey(); for (let q = 0; q < 40; q++) stTick(0.03); rmRender(0.016); } const n = ST.ex.n; rmJump(); gy.push(y, n, ST.ex, rmFree(RM.me.x, RM.me.y, 10)); } o.push(gy.join()); o.push(go('not', 1), !$('stNote').classList.contains('hidden'), $('stNoteB').textContent.includes('Kapşonlu'), rmInput().f); return o; }""")
         P.keyboard.press('Escape'); us.append(P.evaluate("() => $('stNote').classList.contains('hidden') && UI.stOpen === ''"))
@@ -1728,4 +1728,68 @@ def s31(b, T):
     c.close()
 
 
-SECTIONS = {'11': s11, '12': s12, '13': s13, '14': s14, '15': s15, '16': s16, '17': s17, '18': s18, '19': s19, '20': s20, '21': s21, '22': s22, '23': s23, '24': s24, '25': s25, '26': s26, '27': s27, '28': s28, '29': s29, '30': s30, '31': s31}
+# ------------------------------------------------------------------ 32: İSTASYONUN BATI KANADI + KAPSÜL GÜVERTESİ
+def s32(b, T):
+    ON = "try{localStorage.setItem('spk_room','1');localStorage.setItem('spk_gfx','high')}catch(e){}"; errs = []; bad = []; c = b.new_context(viewport={'width': 1000, 'height': 600}); WARN = []
+    try:
+        P = T.page(c, 'İSTASYON', errs, 'Kaşif', init=ON); P.on('console', lambda m: WARN.append(m.text[:160]) if 'INVALID' in m.text or 'GL_INVALID' in m.text else None); P.click('#btnPlay'); P.click('#btnSP'); T.until(P, '() => RM.on && !STG.on', 160)
+        a = P.evaluate("""() => { const o = []; for (const r of RX_R) { const m = GLX.meshes; if (!m['rx' + r.k + 'W'] || !m['rx' + r.k + 'P']) o.push('mesh ' + r.k); if (!RM_PASS.some(p => p[6] === r.z || p[7] === r.z)) o.push('kapısız ' + r.k); }
+            for (let i = 0; i < RX_R.length; i++) for (let j = i + 1; j < RX_R.length; j++) { const p = RX_R[i], q = RX_R[j]; if (p.x0 < q.x1 && q.x0 < p.x1 && p.y0 < q.y1 && q.y0 < p.y1) o.push('üst üste ' + p.k + q.k); } for (const r of RX_R) if (!RM_HULL.some(h => r.x0 >= h[0] - 1 && r.x1 <= h[3] + 1 && r.y0 >= h[2] - 1 && r.y1 <= h[5] + 1)) { const g = RM_HULL.filter(h => r.x0 < h[3] && r.x1 > h[0] && r.y0 < h[5] && r.y1 > h[2]); if (!g.length) o.push('gövde dışında ' + r.k); }
+            return [o, RX_R.length, rmFloor(-900, 262), rmFloor(-1500, 0), Math.round(rmFloor(-1126, 262)), rmZone(-900, 262), rmZone(-1500, 0), RM_BAY.length]; }""")
+        if a != [[], 13, 0, -240, -120, 19, 20, 42]: bad.append(f'yerleşim {a}')
+        # gerçek tuşlarla: balkondan merdivenle güverteye iner, yüksekliği düzgün değişir; yandan geçilmez
+        P.evaluate("() => { RM.me.x = -900; RM.me.y = 262; LOOK.yaw = Math.PI; LOOK.pitch = 0; window.__f = []; window.__iv = setInterval(() => __f.push(Math.round(rmFloor(RM.me.x, RM.me.y))), 20); }"); P.keyboard.down('KeyW'); dn = T.until(P, "() => RM.me.x < -1330", 160, 50); P.keyboard.up('KeyW')
+        f = P.evaluate("() => { clearInterval(__iv); let j = 0; for (let i = 1; i < __f.length; i++) j = Math.max(j, __f[i] - __f[i - 1]); return [__f[0], __f[__f.length - 1], j <= 0, __f.filter(v => v < -20 && v > -220).length > 5]; }")
+        if not dn or f != [0, -240, True, True]: bad.append(f'merdivenden iniş {dn} {f}')
+        s = P.evaluate("""() => { const o = [], mv = (x, y, dx, dy, n) => { const p = { x, y }; for (let i = 0; i < n; i++) rmStep(p, dx, dy, PR); return p; }; let p = mv(-930, 500, -6, 0, 60); o.push(p.x > RMX.bx0); p = mv(-1100, 420, 0, -6, 60); o.push(p.y > RMX.sy1); p = mv(-1100, 262, 0, 6, 60); o.push(p.y < RMX.sy1); p = mv(-1060, 560, 6, 0, 60); o.push(p.x < RMX.gx1);
+            // rotalar: her bölgeden her bölgeye duvara değmeden
+            const C = RM_WAY.filter(w => w[0] < 60 || w[0] > 900), bads = []; for (const a of C) for (const q of C) { let u = a; for (const w of rmRoute(a[0], a[1], q[0], q[1])) { for (let i = 1; i <= 60; i++) if (!rmRectIn(u[0] + (w[0] - u[0]) * i / 60, u[1] + (w[1] - u[1]) * i / 60, 8)) { bads.push(a + '>' + q); i = 99; } u = w; } } o.push(bads.length); return o; }""")
+        if s != [True, True, True, True, 0]: bad.append(f'korkuluk / rota {s}')
+        # çizim: bakılan yere göre yalnızca görünen odalar; kapak ve kapı yaklaşınca açılır; kamera duvarın içine girmez
+        v = P.evaluate("""() => { const o = {}, at = (x, y, a, n) => { RM.me.x = x; RM.me.y = y; LOOK.yaw = a; LOOK.pitch = 0; for (let i = 0; i < (n || 12); i++) { rmMove(0.05); rmRender(0.1); } return Object.keys(rxVis(GLX.cam)); }, keep = Object.assign({}, RM.P); RM.bots = []; RM.P = {};
+            o.hall = !at(700, 400, 0).includes('18'); o.deck = at(-1400, 100, -1.5).join() === '19,20'; const h = RM_BAY.findIndex(q => !q.t && Math.abs(q.x + 1239) < 60 && q.s < 0), k = RM_BAY[h]; at(k.x, k.y + 40, -1.57, 20); o.open = RXS.hat[h] > 0.95 && RXS.hat[RM_BAY.findIndex(q => !q.t && q.s > 0)] === 0; at(-1500, 262, 0, 24); o.shut = RXS.hat[h] < 0.05;
+            o.door = [at(-400, -116, Math.PI, 20).join(), at(-210, -60, 1.57, 20).join()].join(' / '); RM.cam = 1; const c = []; for (const r of RX_R) for (let i = 0; i < 24; i++) { const x = r.x0 + 20 + _rnd(i + r.z) * (r.x1 - r.x0 - 40), y = r.y0 + 20 + _rnd(i * 3 + r.z) * (r.y1 - r.y0 - 40); if (!rmFree(x, y, PR)) continue; RM.me.x = x; RM.me.y = y; LOOK.yaw = i; LOOK.pitch = Math.sin(i) * 0.9; RMV.camK = 0.01; let q; for (let j = 0; j < 8; j++) q = rmCamera(0.2); const z = rmZone(q[0], q[2]); if (q[1] < rmFloor(q[0], q[2]) + 10 || q[1] > rmCeil(q[0], q[2])) c.push(r.k + ' yükseklik'); if (!rmRectIn(q[0], q[2], 2) && !(z === 19 || z === 20)) c.push(r.k + ' duvar'); } o.cam = [...new Set(c)].join(); o.gl = GLX.gl.getError(); RM.P = keep; return o; }""")
+        if v != {'hall': True, 'deck': True, 'open': True, 'shut': True, 'door': '10 / 10,14', 'cam': '', 'gl': 0}: bad.append(f'çizim {v}')
+        # etkileşimler + altı dil
+        u = P.evaluate("""() => { const o = [], me = RM.me; RM.P = {}; for (const u of RX_USE) { let f = null; for (let r = 4; r < u.r && !f; r += 4) for (let a = 0; a < 24 && !f; a++) { const x = u.x + Math.cos(a / 24 * TAU) * r, y = u.y + Math.sin(a / 24 * TAU) * r; if (rmFree(x, y, PR)) f = [x, y]; } if (!f) { o.push('yer yok ' + u.n); continue; } me.x = f[0]; me.y = f[1]; UIS.msgs.length = 0; const n = 0, q = rmNear(); if (q !== u) { o.push('yakın değil ' + u.n + '/' + (q && q.n)); continue; } rmUseKey(); if (u.k === 'yat') { if (ST.bed !== u.b) o.push('oturmadı'); rmRender(0.016); stBed(-1); } else if (UIS.msgs.length <= n) o.push('yazı yok ' + u.n); }
+            const T = []; for (const k in RX_SAY) { const v = RX_SAY[k]; if (typeof v[0] === 'string') T.push(v); else T.push(...v); } const l0 = LANG; for (const l of ['en', 'fr', 'es', 'ru', 'zh']) { setLang(l); for (const t of T) if (l === 'en' ? !t[1] : !L10N[l][t[0]]) o.push(l + ' ' + t[0]); for (const n of RX_R.map(r => r.n).concat(RX_USE.map(q => q.n), RX_SIGNS.map(q => q.n))) if (tl(n) === n && !(l === 'es' && n === 'REAKTÖR')) o.push(l + ' ' + n); } setLang(l0); return [...new Set(o)].slice(0, 8); }""")
+        if u: bad.append(f'etkileşim {u}')
+        if WARN: bad.append(f'WebGL {WARN[:3]}')
+    except Exception as e: bad.append(at(e) + str(e)[:500])
+    c.close(); c2 = b.new_context(viewport={'width': 760, 'height': 460}); c3 = b.new_context(viewport={'width': 760, 'height': 460})
+    try: # 2 tarayıcı: aşağıdaki arkadaş aşağıda görünür
+        H = T.page(c2, 'İST-HOST', errs, 'Kurucu', init=ON); C = T.page(c3, 'İST-MİSAFİR', errs, 'Misafir', init=ON); H.click('#btnPlay'); H.click('#btnHost'); T.until(H, "() => UI.screen==='scr-lobby' && (document.getElementById('lbCode').textContent||'').replace(/-/g,'').length>=5", 80); code = H.evaluate("() => document.getElementById('lbCode').textContent"); C.click('#btnPlay'); C.click('#btnJoin'); C.fill('#inCode', code); C.click('#btnConnect'); T.until(C, "() => RM.on && Object.values(RM.P).some(p => p.got)", 120)
+        C.evaluate("() => { RM.me.x = -1840; RM.me.y = 60; }"); g = T.until(H, "() => { const p = Object.values(RM.P)[0]; return p && Math.abs(p.x + 1840) < 4 && Math.abs(p.y - 60) < 4 && rmFloor(p.x, p.y) === -240 && rmZone(p.x, p.y) === 21; }", 80)
+        C.evaluate("() => { RM.me.x = -600; RM.me.y = 1000; }"); g2 = T.until(H, "() => { const p = Object.values(RM.P)[0]; return p && Math.abs(p.y - 1000) < 4 && rmZone(p.x, p.y) === 18; }", 80)
+        # kalkış: aşağıda kalan kapsüle ışınlanır
+        H.evaluate("() => { RM_T.board = 1.5; }"); H.evaluate("() => rmStart(null, NET.lobby.cfg)"); tp = T.until(C, "() => rmInCaps(RM.me.x, RM.me.y)", 120)
+        if not g or not g2 or not tp: bad.append(f'iki tarayıcı {g} {g2} {tp}')
+    except Exception as e: bad.append(at(e) + str(e)[:400])
+    if bad: T.fail('İSTASYON: ' + ' · '.join(bad))
+    else: T.ok('İSTASYON: 11 yeni oda + 2 koridor (üst üste binmez, hepsi yürünür), gerçek tuşla merdivenden kapsül güvertesine iniş, 42 kapak (alttakiler yaklaşınca açılır), korkuluktan düşülmez, botların rotası, yalnızca görünen odalar çizilir, kamera duvara girmez, bütün etkileşimler altı dilde · 2 tarayıcı: aşağıdaki oyuncu, kalkışta kapsüle ışınlanma')
+    T.report_errs(errs, 'istasyon'); c2.close(); c3.close()
+
+
+# ------------------------------------------------------------------ 33: ZEMİNE GÖRE ADIM SESİ
+def s33(b, T):
+    errs = []; bad = []; c = b.new_context(viewport={'width': 800, 'height': 500})
+    try:
+        P = T.page(c, 'ADIM', errs, 'Yürüyen')
+        a = P.evaluate("""() => { const o = {}, W = []; S = S || null; const s0 = S; MAPS.forEach((m, i) => { loadMap(i); S = { cfg: { map: i }, players: [], pmap: {} }; const n = {}; for (let y = 2; y < MH - 2; y += 2) for (let x = 2; x < MW - 2; x += 2) if (!solidTile(x, y)) { const k = stepSurf((x + 0.5) * TILE, (y + 0.5) * TILE); n[k] = (n[k] || 0) + 1; if (!STEP_FX[k]) W.push(k); } o[m.id] = Object.entries(n).sort((p, q) => q[1] - p[1]).map(q => q[0]); }); S = s0; loadMap(0); return [o, W]; }""" .replace('solidTile(x, y)', '[T_WALL, T_BOX, T_LOW, T_WATER].includes(grid[y * MW + x])'))
+        M = a[0]; want = {'merkez': 'karo', 'liman': 'cakil', 'col': 'kum', 'buzul': 'kar', 'tapinak': 'orman', 'neon': 'asfalt', 'volkan': 'kaya', 'ada': 'kum', 'uzay': 'metal', 'sakura': 'cakil', 'hurda': 'beton', 'plaza': 'karo', 'stadyum': 'cim'}
+        for k, v in want.items():
+            if M.get(k, [''])[0] != v: bad.append(f'{k}: {M.get(k)}')
+        if a[1] or 'islak' not in M['ada'] or 'beton' not in M['stadyum'] or 'karo' not in M['col']: bad.append(f"ıslak / tünel / kamera odası {a[1]} {M['ada']} {M['stadyum']} {M['col']}")
+        L = P.evaluate("""async () => { const R = 22050, o = {}; for (const k of Object.keys(STEP_FX)) { const c = new OfflineAudioContext(1, R * 8, R), nb = c.createBuffer(1, R * 2, R), d = nb.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; const sv = AU.spk.noise; AU.spk.noise = nb; const g = c.createGain(), h = c.createBiquadFilter(); h.type = 'highpass'; h.frequency.value = 500; g.connect(h); h.connect(c.destination); for (let i = 0; i < 20; i++) SFX['st_' + k](g, 0.05 + i * 0.34); const x = (await c.startRendering()).getChannelData(0); AU.spk.noise = sv; let e = 0; for (let i = 0; i < x.length; i++) e += x[i] * x[i]; o[k] = Math.sqrt(e / x.length); } return o; }""")
+        hi = max(L.values()); lo = min(v for k, v in L.items() if k != 'hali')
+        if not (0.002 < lo and hi < 0.03 and hi / lo < 3.2): bad.append(f'ses düzeyi {({k: round(v, 4) for k, v in L.items()})}')
+        # maçta: koşarken haritanın sesi, sessiz yürürken ses yok; istasyonda odaya göre
+        g = P.evaluate("""() => { const o = [], pl = AU.play, L = []; AU.play = n => L.push(n); try { loadMap(2); const me = { id: 'h', x: 0, y: 0, alive: true, spd: RUN }; for (let y = 3; y < MH && !me.x; y++) for (let x = 3; x < MW; x++) if (grid[y * MW + x] === T_ATK) { me.x = x * TILE; me.y = y * TILE; break; } const s0 = S, g0 = G.myId; S = { cfg: { map: 2 }, players: [me], pmap: { h: me } }; G.myId = 'h'; footstepSounds(0.1, me); o.push(L.join()); L.length = 0; me._stepT = 0; me.spd = RUN * 0.5; footstepSounds(0.1, me); o.push(L.length); S = s0; G.myId = g0; } finally { AU.play = pl; loadMap(0); } o.push(rmSurf(560, 560), rmSurf(-1500, 100), rmSurf(-210, 400), rmSurf(-600, 540)); return o; }""")
+        if g != ['st_kum', 0, 'karo', 'metal', 'ahsap', 'hali']: bad.append(f'maçta / istasyonda {g}')
+    except Exception as e: bad.append(at(e) + str(e)[:500])
+    if bad: T.fail('ADIM SESLERİ: ' + ' · '.join(bad))
+    else: T.ok('ADIM SESLERİ: 13 haritanın zemini (kum, kar, çim, orman, çakıl, asfalt, kaya, metal, beton, karo), su kenarında ıslak, stat tünelinde beton, istasyonda odaya göre · hepsi benzer yükseklikte · sessiz yürüyüş sessiz')
+    T.report_errs(errs, 'adım sesleri'); c.close()
+
+
+SECTIONS = {'11': s11, '12': s12, '13': s13, '14': s14, '15': s15, '16': s16, '17': s17, '18': s18, '19': s19, '20': s20, '21': s21, '22': s22, '23': s23, '24': s24, '25': s25, '26': s26, '27': s27, '28': s28, '29': s29, '30': s30, '31': s31, '32': s32, '33': s33}
