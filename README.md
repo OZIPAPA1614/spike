@@ -13,6 +13,8 @@ Tarayıcıda oynanan 3D taktik FPS (5v5, ajanlar, bomba kur/imha et).
 - **SİLAH YARIŞI:** her öldürmede sıradaki silah, kılıçla öldüren takım kazanır
 - **SÜPERNOVA:** yer değiştiren enerji bölgesini tutan takım puan toplar, 100 puan kazanır
 - **3B LOBİ ODASI:** uzay istasyonunda, beyaz ve ferah, içinde yürünen lobi · duvarda oda kuralları, 4 arcade oyunu, sesli sohbet · oyun başlayınca kapsüle binilir, uzayda sürüklenip savaş alanına inilir
+- **Dev istasyon:** lobideki istasyonda sera, laboratuvar, revir, cephanelik, kupa odası, sinema, köprü ve merdivenle inilen, 42 kapaklı kapsül güvertesi, reaktör, depo
+- **Zemine göre adım sesi:** kum, kar, çim, çakıl, asfalt, metal, ahşap, ıslak zemin…
 - **HİKÂYE 1 · SON KOPYA:** istasyondaki gizemli kapının ardında, tek başına ya da odadaki herkesle birlikte oynanan görev, patron CERRAH ve uzun bir son
 - **HİKÂYE 2 · SON DÜDÜK:** haritalardaki yüzlerce süs kapısından yalnızca biri gerçekten açılır; arkasında karanlık, çok uzun bir merdiven var (tek ya da çok oyunculu)
 - **STADYUM haritası:** SON DÜDÜK bitince açılır · Dünya'da dolu bir futbol stadı; hoparlör yok, şarkıyı tribünler bağırarak söyler, öldürmeye, bombaya ve raunt sonuna tepki verir

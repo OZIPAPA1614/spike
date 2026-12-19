@@ -610,7 +610,7 @@ function glSetCamera(ex, ey, ez, yaw, pitch, fovY, aspect) {
   m4LookAt(GLX.view, ex, ey, ez, ex + fx, ey + fy, ez + fz);
   m4Persp(GLX.proj, fovY, aspect, 3, 7500 * MS);
   m4Mul(GLX.vp, GLX.proj, GLX.view);
-  GLX.cam[0] = ex; GLX.cam[1] = ey; GLX.cam[2] = ez; GLX.fovY = fovY;
+  GLX.cam[0] = ex; GLX.cam[1] = ey; GLX.cam[2] = ez; GLX.fovY = fovY; GLX.camYaw = yaw;
   glFrustum();
 }
 function glFlush() {

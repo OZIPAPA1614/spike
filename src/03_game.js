@@ -258,7 +258,7 @@ function movePlayer(p, dt, inp) {
   else if (fl) flVertical(p, dt, g0);
   else if (p.jz > 0 || p.jvz > 0) {
     p.jz += p.jvz * dt - 0.5 * GRAV * dt * dt; p.jvz -= GRAV * dt; // kare hızından bağımsız (tam parabol)
-    if (p.jz <= 0) { p.jz = 0; p.jvz = 0; if (p.ctrl === 'local' && typeof AU !== 'undefined') AU.play('land', p.x, p.y, 0.7, true); }
+    if (p.jz <= 0) { p.jz = 0; p.jvz = 0; if (p.ctrl === 'local' && typeof AU !== 'undefined') { AU.play('land', p.x, p.y, 0.7, true); stepPlay(p.x, p.y, 0.6, true); } }
   }
   const air = pk ? (p.jz > g0 + 0.5 || p.jvz > 0) : fl ? (p.jz > g0 + 0.5 || p.jvz > 0) : p.jz > 0.5;
   const sp = playerSpeed(p, inp), k = Math.min(1, dt * (air ? 3.5 : 18));

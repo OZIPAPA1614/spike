@@ -75,7 +75,7 @@ const AU = {
     const f = c.createBiquadFilter(); f.type = ftype; f.frequency.setValueAtTime(f0, t0);
     if (f1) f.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t0 + dur);
     f.Q.value = q || 1;
-    const g = c.createGain(); g.gain.setValueAtTime(g0, t0); g.gain.exponentialRampToValueAtTime(0.0008, t0 + dur);
+    const g = c.createGain(); g.gain.value = 0; g.gain.setValueAtTime(g0, t0); g.gain.exponentialRampToValueAtTime(0.0008, t0 + dur); // 0: başlamadan önceki tek örnek çıt sesi yapmasın
     s.connect(f); f.connect(g); g.connect(out);
     s.start(t0, Math.random() * 1.5); s.stop(t0 + dur + 0.03);
   },

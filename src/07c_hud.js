@@ -1081,7 +1081,7 @@ function footstepSounds(dt, v) {
     if (!p.alive) continue;
     if (p.spd > RUN * 0.62) {
       p._stepT = (p._stepT || 0) - dt;
-      if (p._stepT <= 0) { p._stepT = 0.33; AU.play('step', p.x, p.y, p.id === G.myId ? 0.35 : 0.9, p.id === G.myId); }
+      if (p._stepT <= 0) { p._stepT = 0.33; stepPlay(p.x, p.y, p.id === G.myId ? 0.35 : 0.9, p.id === G.myId); }
     }
   }
 }

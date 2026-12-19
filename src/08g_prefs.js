@@ -17,7 +17,7 @@ const XH_COLS = { gr: '#3cf07a', cy: '#1ee3cf', ye: '#ffe14d', wh: '#ffffff', re
 const XH_CN = { gr: 'YEŞİL', cy: 'CAMGÖBEĞİ', ye: 'SARI', wh: 'BEYAZ', re: 'KIRMIZI', pk: 'PEMBE' };
 const FOV_MIN = 75, FOV_MAX = 115, HUD_MIN = 0.75, HUD_MAX = 1.3, DEG = Math.PI / 180;
 const VOL_IDS = [['volM', 'm'], ['volW', 'w'], ['volS', 's'], ['volF', 'f'], ['volU', 'u']];
-const VOL_DEMO = { m: 'click', w: 'classic', s: 'step', f: 'orb', u: 'click' }; // kaydırıcı bırakılınca örnek ses
+const VOL_DEMO = { m: 'click', w: 'classic', s: 'st_cakil', f: 'orb', u: 'click' }; // kaydırıcı bırakılınca örnek ses
 /* takım (ally) / rakip (enemy) renkleri; üçüncüsü koyu zeminde okunan açık rakip rengi.
    Kırmızı-yeşil körlüğünde mavi ↔ turuncu / sarı (Okabe-Ito), mavi-sarıda camgöbeği ↔ kırmızı-pembe */
 const CB_PAL = { '': ['#1ee3cf', '#ff4655', '#ff6b78'], d: ['#3d9bff', '#ff6a00', '#ff9346'], p: ['#3d8bff', '#ffe14a', '#ffea80'], t: ['#3ee0ff', '#ff3060', '#ff6c8e'] };
