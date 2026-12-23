@@ -248,7 +248,7 @@ function twTick(dt) {
   for (const s of TW.say) s.t -= dt; TW.say = TW.say.filter(s => s.t > 0); if (TW.item) { TW.item.t -= dt; if (TW.item.t <= 0) TW.item = null; } twBall(dt, me);
 }
 const t0r = () => RMV.t * 0.16;
-function twSee(x0, y0, x1, y1) { return !twWallBetween(x0, y0, x1, y1); }
+function twSee(x0, y0, x1, y1) { return IN.on || !twWallBetween(x0, y0, x1, y1); }
 function twSay(p, a) { TW.say = TW.say.filter(s => s.p !== p); if (a) TW.say.push({ p, s: stL(a, playerNameRm()), t: 3.2 + stL(a).length * 0.045 }); }
 function twGreet(p) { const L = p.e ? TW_HI.h : TW_HI.n, own = TW_SAY[p.id]; void own; return L[(p.i * 5 + (TW.hn = (TW.hn || 0) + 1)) % L.length]; }
 /* en yakın kişi (03o rmNear) */
@@ -315,4 +315,4 @@ function twUse(u) {
   else if (u.u === 'zil') { stSnd('beep'); const L = TW_MSG.zil; TW.zn = (TW.zn === undefined ? Math.floor(RMV.t) : TW.zn + 1) % L.length; say(L[TW.zn]); } else if (u.u === 'dolap') { stBed(TW_DB); say(TW_MSG.dolap); } else if (u.u === 'film') { RXS.film = ((RXS.film || 0) + 1) % 99; RX.fT = 0; if (RX.film) RX.film.t = -9; rxUse({ u: 'film' }); } else if (u.u === 'siren') { twSiren(); say(TW_MSG.siren); } else if (u.u === 'gita') { twTune({ i: Math.floor(RMV.t) }); say(TW_MSG.gita); } else if (u.u === 'anah') { TW.hearts = RMV.t; AU.play('win'); say(TW_MSG.anah); } else if (u.u === 'gulk' || u.u === 'pati') { TW.hearts = RMV.t; say(TW_MSG[u.u]); } else if (u.u === 'mezar') say(endHas(7) ? TW_MSG.mezar[1] : TW_MSG.mezar[0]); else if (TW_MSG[u.u]) { say(TW_MSG[u.u]); stSnd('beep'); }
 }
 /* üstteki yazı: neredesin */
-function twWhere(x, y) { if (cyOn(y) && x < 1e5 && twEdge(x, y) < -40) return tl(cyWhere(x, y)); if (x > 190000) return tl(TWM.k === 'st' ? 'STADYUM' : 'PLAZA'); if (y < 1150) return ''; const b = twBldAt(x, y); if (b && b.k !== 'apt') return b.s ? tl(b.s[0].replace('♪ ', '')) : tl('KASABA EVİ'); const I = (q, e) => x > q.x0 - e && x < q.x1 + e && y > q.y0 - e && y < q.y1 + e; return tl(twLandAt(x, y) || (x > TWN.px0 && x < TWN.px1 && y > TWN.py0 && y < TWN.py1 ? 'KASABA PARKI' : I(TW_CEM, 10) ? 'MEZARLIK' : I(TW_LUN, 10) ? 'LUNAPARK' : 'KASABA')); }
+function twWhere(x, y) { if (IN.on && inHere(x, y)) return inWhere(); if (cyOn(y) && x < 1e5 && twEdge(x, y) < -40) return tl(cyWhere(x, y)); if (x > 190000) return tl(TWM.k === 'st' ? 'STADYUM' : 'PLAZA'); if (y < 1150) return ''; const b = twBldAt(x, y); if (b && b.k !== 'apt') return b.s ? tl(b.s[0].replace('♪ ', '')) : tl('KASABA EVİ'); const I = (q, e) => x > q.x0 - e && x < q.x1 + e && y > q.y0 - e && y < q.y1 + e; return tl(twLandAt(x, y) || (x > TWN.px0 && x < TWN.px1 && y > TWN.py0 && y < TWN.py1 ? 'KASABA PARKI' : I(TW_CEM, 10) ? 'MEZARLIK' : I(TW_LUN, 10) ? 'LUNAPARK' : 'KASABA')); }

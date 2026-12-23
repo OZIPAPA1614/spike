@@ -217,7 +217,7 @@ function swordStats(p) {
 /* ağa gelen kozmetik bilgisini doğrula (host) */
 function cosClean(c) {
   c = c && typeof c === 'object' ? c : {};
-  return Object.assign({ sw: clamp(parseInt(c.sw, 10) || 0, 0, SWORD_MAX), ws: WSK[c.ws] ? c.ws : '', cs: CSK[c.cs] ? c.cs : '', kf: KFX[c.kf] ? c.kf : '' }, profCosClean(c)); // + kart / unvan / sprey (02l)
+  return Object.assign({ sw: clamp(parseInt(c.sw, 10) || 0, 0, SWORD_MAX), ws: WSK[c.ws] ? c.ws : '', cs: CSK[c.cs] ? c.cs : '', kf: KFX[c.kf] ? c.kf : '' }, profCosClean(c), c.gy ? { gy: gyCode(gyParse(c.gy)) } : {}); // + kart / unvan / sprey (02l)
 }
 /* botlar: biraz çeşitlilik (kasaya özel eşyalar botlarda yok) */
 function cosRandomBot() {
@@ -245,7 +245,7 @@ const SHOP = {
       if (p[K.eq] && !p[k].includes(p[K.eq])) p[K.eq] = '';
     }
     p.bl = sfListClean(p.bl); tkFix(p); dyFix(p); // engellenenler (02q) · takas kayıtları (02s)
-    return rkFix(progFix(profFix(p))); // kart / unvan / sprey (02l) · ilerleme (02m) · dereceli (02n)
+    return gyFix(rkFix(progFix(profFix(p)))); // kart / unvan / sprey (02l) · ilerleme (02m) · dereceli (02n)
   },
   owns(kind, id) { const p = this.prof || this.load(); return !!(p[kind] && p[kind].includes(id)); },
   /* hesap değişince (giriş/misafir) ilgili profili yükle */
@@ -316,7 +316,7 @@ const SHOP = {
       if (typeof uiToast === 'function') uiToast('ADMİN: ' + (got >= 0 ? '+' : '−') + Math.abs(got) + ' GEMS', got < 0);
     } catch (e) { } finally { this._gBusy = false; }
   },
-  cos() { const p = this.prof || this.load(); return Object.assign({ sw: p.sw, ws: p.wsk || '', cs: p.csk || '', kf: p.kfx || '' }, profCos()); },
+  cos() { const p = this.prof || this.load(), gy = p.gy ? gyCode(p.gy.e) : ''; return Object.assign({ sw: p.sw, ws: p.wsk || '', cs: p.csk || '', kf: p.kfx || '' }, profCos(), gy ? { gy } : {}); },
   /* maç sonu ödülü: bir maç için bir kez */
   award(res, kills) {
     if (!this.prof) this.load();

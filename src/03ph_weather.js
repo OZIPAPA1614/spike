@@ -16,7 +16,7 @@ function wxTick(dt) {
 }
 function wxThunder(d) { const c = AU.ctx; if (!c || !AU.enabled || !wxOut()) return; try { const o = AU.out(0.55, 0, 'f'), t = c.currentTime + d; AU.noise(o, t, 2.6, 'lowpass', 420, 50, 0.9, 0.6); AU.noise(o, t + 0.1, 0.5, 'lowpass', 1400, 200, 0.35, 0.7); AU.tone(o, t, 1.8, 'sine', 62, 28, 0.5, 0.05); } catch (e) { } }
 /* dışarıda mıyım (kapalı yerde ses kısılır, damla düşmez) */
-function wxOut() { const m = RM.me; if (!m || !RM.on || TWM.on && TWM.k !== 'st') return false; const z = rmZone(m.x, m.y); return z === 30 && !twBldAt(m.x, m.y) || z === 40; }
+function wxOut() { const m = RM.me; if (!m || !RM.on || TWM.on && TWM.k !== 'st') return false; const z = rmZone(m.x, m.y); if (IN.on) return IN.f > inCount(IN.q); return z === 30 && !twBldAt(m.x, m.y) || z === 40; }
 function wxSound() {
   const c = AU.ctx; if (!c) return; const z = RM.on && RM.me ? rmZone(RM.me.x, RM.me.y) : 0, on = AU.enabled && z > 29 && z < 33 && !HM.fly, k = wxOut() ? 1 : 0.28; if (!on) { if (WX.snd) { const s = WX.snd; WX.snd = null; try { s.a.gain.setTargetAtTime(0, c.currentTime, 0.2); s.b.gain.setTargetAtTime(0, c.currentTime, 0.2); s.x.stop(c.currentTime + 1); s.y.stop(c.currentTime + 1); } catch (e) { } } return; }
   if (!WX.snd) try { const mk = (t, f, q) => { const s = c.createBufferSource(), l = c.createBiquadFilter(), g = c.createGain(); s.buffer = AU.noiseBuf; s.loop = true; l.type = t; l.frequency.value = f; l.Q.value = q; g.gain.value = 0; s.connect(l); l.connect(g); g.connect(AU.bus('f')); s.start(0, Math.random()); return [s, g, l]; }, [x, a] = mk('highpass', 1900, 0.4), [y, b, l] = mk('bandpass', 320, 0.7); WX.snd = { x, a, y, b, l }; } catch (e) { return; }

@@ -23,7 +23,7 @@ bool is(float a, float b){ return abs(a - b) < 0.5; }
 #ifdef OW
 ${OW_GLSL}#endif
 ${BRK_GLSL}void main(){
-  if (uBn > 0.5 && gone(vP)) discard;
+  if (uBn > 0.1 && gone(vP)) discard;
   if (abs(uCut - 0.38) < 0.005) { float nd = distance(vP, uCam); if (nd < 190.0 && fract(52.9829189 * fract(dot(floor(gl_FragCoord.xy), vec2(0.06711056, 0.00583715)))) > smoothstep(100.0, 190.0, nd)) discard; } // kameranın dibindeki yapraklar görüşü kapatmaz
   if (vP.y < uClp) discard; // aynalı çizim: zeminin altı
   float id = uMt > 99.5 ? (vT.x > 9.5 ? floor(vT.x - 19.5) : uMt - 100.0) : uMt; vec2 T = uMt > 99.5 ? vec2(0.5) : vT; // 100 +: dokusuz parça
@@ -160,6 +160,7 @@ function txTag(name, V) {
     if (man) m = br && r > 0.48 && r - b > 0.14 && g > 0.3 || sat < 0.2 && mx > 0.9 ? T.ten : /^tq/.test(name) ? (r > 0.6 && g < 0.42 && b < 0.42 ? T.ten : T.sac) : T.kumas;
     else if (tree) m = gr ? T.yaprak : T.kabuk;
     else if (gnd && ny > 0.9) m = gr ? T.cim : sat < 0.18 && mx < 0.5 ? T.asfalt : br && r > 0.72 && b < 0.55 ? T.kum : T.beton;
+    else if (/^tw[ib]/.test(name) && ax && gr) m = T.boya;
     else if (gr && sat > 0.3 && g < 0.72 && b < g * 0.7 && !rm) m = T.yaprak;
     else if (gr && sat > 0.5 && g < 0.75 && b < g * 0.7 && !(rm && ax)) m = T.yaprak;
     else if (br && sat > 0.28 && mx < (rm ? 0.7 : 0.78) && !(rm && sat > 0.62)) m = T.tahta;

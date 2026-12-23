@@ -740,7 +740,7 @@ function uiEndGame() {
 }
 function uiBackToMenu(msg) {
   const wasOver = S && S.phase === 'over';
-  uiEndGame();
+  uiEndGame(); mbPick(); // arka plan yeniden seçilir (08zj)
   if (NET.mode !== 'off') netShutdown();
   uiShow('scr-menu');
   if (msg) uiToast(wasOver ? 'Maç sona erdi.' : msg, !wasOver);

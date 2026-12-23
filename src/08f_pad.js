@@ -43,7 +43,7 @@ const PAD_FIRST = { pause: ['#btnResume'], 'scr-menu': ['#btnPlay'], 'scr-play':
   emoteBox: ['.eg:not(.hidden) button:not(:disabled)'], sfOv: ['#sfB button:not(:disabled)'], tkOv: ['#tkGo:not(.hidden):not(:disabled)', '#tkInv .tki', '#tkNo'], tuOv: ['#tuGoSp'], 'scr-prof': ['#prTabs button.on'], settings: ['#setTabs button.on'] };
 const PAD_NEW = { pause: 1, caseOv: 1, end: 1, frPop: 1, bye: 1, emoteBox: 1, trOv: 1, sfOv: 1 }; // her açılışta ilk odaktan başlar (son odak hatırlanmaz)
 /* üstten alta: açık pencereler (ilk görünen menüyü kol yönetir) */
-const PAD_OV = ['bye', 'frPop', 'sfOv', 'tkOv', 'accOv', 'ytOv', 'tedBar', 'settings', 'caseOv', 'admOv', 'frOv', 'trOv', 'tuOv', 'end', 'pause', 'buy', 'emoteBox'];
+const PAD_OV = ['bye', 'frPop', 'sfOv', 'tkOv', 'gyOv', 'inOv', 'accOv', 'ytOv', 'tedBar', 'settings', 'caseOv', 'admOv', 'frOv', 'trOv', 'tuOv', 'end', 'pause', 'buy', 'emoteBox'];
 const PAD_CHAT = { id: 'chat' };
 
 function padOn() { return PAD.on; }

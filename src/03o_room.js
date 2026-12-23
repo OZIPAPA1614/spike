@@ -51,7 +51,7 @@ const RM_PASS = [['y', RMW.d0, RMW.d1, RMW.hy1, 0, null, 1, 0]].concat(RMW.R.map
   ['x', RMX.sy0, RMX.sy1, RMX.gx1, RMX.bx0, null, 20, 19, 0, 0, [[-1336, 262], [-914, 262]]], ['x', -42, 78, RMX.mx1, RMX.gx0, null, 21, 20, 1, RMX.fd], ['x', 444, 564, RMX.mx1, RMX.gx0, null, 22, 20, 1, RMX.fd], ['x', 240, 340, HMG.xm, HMG.xm + 16, null, 32, 31], ['y', HMG.d0, HMG.d1, HMG.y1, HMG.gy0, null, 31, 30], ['y', 6430, 6535, HMG.gy1, 1156, null, 30, 30]]);
 const RM_RECT = [[RMW.hx0, RMW.hy0, RMW.hx1, RMW.hy1]].concat(RMW.R.map(q => [q.x0, RMW.ry0, q.x1, RMW.ry1]), [[RMW.kx0, RMW.ky0, RMW.kx1, RMW.ky1]], RX_R.map(q => [q.x0, q.y0, q.x1, q.y1]), [[HMG.x0, 0, HMG.xm, HMG.y1], [HMG.xm + 16, 0, HMG.x1, HMG.y1], [HMG.gx0, HMG.gy0, HMG.gx1, HMG.gy1], [1300, 1156, 12450, 9700]]); // son: kasaba (03pc)
 /* tabanın yüksekliği: güverte, reaktör ve depo aşağıda; aradaki merdiven eğimli */
-function rmFloor(x, y) { if (x >= RMX.bx0 || y > 1170) return cyOn(y) && x < 1e5 ? cyH(x, y) : 0; if (y >= RMX.sy0 && y <= RMX.sy1 && x > RMX.sx0) return (x - RMX.bx0) / (RMX.bx0 - RMX.sx0) * -RMX.fd; return RMX.fd; }
+function rmFloor(x, y) { if (IN.on && inHere(x, y)) return IN.h; if (x >= RMX.bx0 || y > 1170) return cyOn(y) && x < 1e5 ? cyH(x, y) : 0; if (y >= RMX.sy0 && y <= RMX.sy1 && x > RMX.sx0) return (x - RMX.bx0) / (RMX.bx0 - RMX.sx0) * -RMX.fd; return RMX.fd; }
 /* bölge: 0 salon · 1 koridor · 2 kafeterya · 3 yatakhane · 4 spor salonu · 5 karanlık oda · 6 kapsül · 10+ batı kanadı (RX_R) · 30+ ev */
 function rmZone(x, y) {
   if (x > 2600 || y > 1170) return x > 1e5 ? twmZone(x) : y > 1150 || x > 7400 ? 30 : y > HMG.y1 + 8 ? 30 : x < HMG.xm + 8 ? 32 : 31;
@@ -59,7 +59,7 @@ function rmZone(x, y) {
   if (x >= RMG.W && y > RMG.cy0 - 4) return 6; if (y >= -8) return x > RMG.W ? 5 : 0; if (x > RMW.hx1 + 8) return 5;
   if (y > RMW.hy0 - 8) return 1; return x < RMW.R[0].x1 + 10 ? 2 : x < RMW.R[1].x1 + 10 ? 3 : 4;
 }
-function rmCeil(x, y) { const z = rmZone(x, y); for (const q of RM_PASS) { const a = q[0] === 'y' ? x : y, p = q[0] === 'y' ? y : x; if (a >= q[1] && a <= q[2] && p >= q[3] - 8 && p <= q[4] + 8 && q[7] !== 19) return RMW.dh + (q[9] || 0); } if (z > 29) return z === 31 || z === 32 ? HMG.h : twBldAt(x, y) ? TW_CH : rmFloor(x, y) + 900; if (z > 9) return RX_R[z - 10].c; return z === 0 ? RMG.H : z === 1 ? RMW.hh : z === 5 ? RMW.kh : z === 6 ? RMG.ch : RMW.rh; }
+function rmCeil(x, y) { if (IN.on && inHere(x, y)) return IN.h + IN.c; const z = rmZone(x, y); for (const q of RM_PASS) { const a = q[0] === 'y' ? x : y, p = q[0] === 'y' ? y : x; if (a >= q[1] && a <= q[2] && p >= q[3] - 8 && p <= q[4] + 8 && q[7] !== 19) return RMW.dh + (q[9] || 0); } if (z > 29) return z === 31 || z === 32 ? HMG.h : twBldAt(x, y) ? TW_CH : rmFloor(x, y) + 900; if (z > 9) return RX_R[z - 10].c; return z === 0 ? RMG.H : z === 1 ? RMW.hh : z === 5 ? RMW.kh : z === 6 ? RMG.ch : RMW.rh; }
 /* batı kanadının eşyaları (çizim 07wa): engeller ve etkileşimler (rxUse, 03pa) */
 const RX_BOX = [[-344, -600, -284, -300], [-46, -600, 14, -300], // sera: yan tarhlar
   [-770, -636, -420, -590], [-690, -470, -490, -410], [-416, -560, -388, -320, 1], // laboratuvar: tezgâh, ada, raf
@@ -118,6 +118,7 @@ function rmRectIn(x, y, r) {
   return false;
 }
 function rmFree(x, y, r) {
+  if (IN.on) return inFree(x, y, r); // binanın içi (03pk)
   if (!rmRectIn(x, y, r) || (y > 1140 && twEarth(x, y) && twHit(x, y, r))) return false;
   for (const b of RM_BOX) if (x > b[0] - r && x < b[2] + r && y > b[1] - r && y < b[3] + r) return false;
   for (const c of RM_CIR) if (Math.hypot(x - c[0], y - c[1]) < c[2] + r) return false;
@@ -126,7 +127,7 @@ function rmFree(x, y, r) {
 /* adım: önce tam, olmazsa eksen eksen; dairelerin kenarından kayar */
 function rmStep(p, dx, dy, r) {
   let nx = p.x + dx, ny = p.y + dy;
-  for (const c of p.y > 1140 && twEarth(p.x, p.y) ? TW_CIR : RM_CIR) { if (c[2] > 200 && nx > TW_PIER[0] - 40 && nx < TW_PIER[2] && ny > TW_PIER[1] && ny < TW_PIER[3]) continue; /* iskele */ if (Math.abs(nx - c[0]) > 260 || bkHas(c[0], c[1])) continue; const ex = nx - c[0], ey = ny - c[1], d = Math.hypot(ex, ey) || 1, m = c[2] + r + 0.5; if (d < m) { nx = c[0] + ex / d * m; ny = c[1] + ey / d * m; } }
+  for (const c of IN.on ? [] : p.y > 1140 && twEarth(p.x, p.y) ? TW_CIR : RM_CIR) { if (c[2] > 200 && nx > TW_PIER[0] - 40 && nx < TW_PIER[2] && ny > TW_PIER[1] && ny < TW_PIER[3]) continue; /* iskele */ if (Math.abs(nx - c[0]) > 260 || bkHas(c[0], c[1])) continue; const ex = nx - c[0], ey = ny - c[1], d = Math.hypot(ex, ey) || 1, m = c[2] + r + 0.5; if (d < m) { nx = c[0] + ex / d * m; ny = c[1] + ey / d * m; } }
   if (rmFree(nx, ny, r)) { p.x = nx; p.y = ny; return true; }
   if (rmFree(p.x + dx, p.y, r)) { p.x += dx; return true; }
   if (rmFree(p.x, p.y + dy, r)) { p.y += dy; return true; }
@@ -143,7 +144,7 @@ function rmSpot(i, caps) {
 function rmMk(id, name, cos, uid) {
   const h = (parseInt(String(id).replace(/\D/g, ''), 10) || 0) + (/^rb/.test(id) ? 3 : 0); // kıyafet rengi: odaya giriş sırasına göre, her cihazda aynı
   const p = makePlayer({ id, name, team: 0, agent: AGENT_IDS[h % AGENT_IDS.length], cos, uid });
-  p.rm = 1; p.ai = null; p.ang = -Math.PI / 2; p.tx = p.x; p.ty = p.y; p.ta = p.ang; p.arc = -1; p._cs = JSON.stringify(cos || 0);
+  p.rm = 1; p.ai = null; p.ang = -Math.PI / 2; p.tx = p.x; p.ty = p.y; p.ta = p.ang; p.arc = -1; p._cs = JSON.stringify(cos || 0); p.gy = gyParse(cos && cos.gy);
   return p;
 }
 /* lobideki herkes (izleyiciler dahil): { id, name, cos, uid } */
@@ -163,7 +164,7 @@ function rmSyncRoster() {
       if (mine) RM.me = p; else RM.P[q.id] = p;
       p.rb = !!q.rb; if (q.rb) p.got = 1;
     }
-    p.name = q.name; if (p._cs !== cs) { p._cs = cs; const c = cosClean(q.cos); p.wsk = c.ws; p.csk = c.cs; p.swt = c.sw; p.ct = c.ct; }
+    p.name = q.name; if (p._cs !== cs) { p._cs = cs; const c = cosClean(q.cos); p.wsk = c.ws; p.csk = c.cs; p.swt = c.sw; p.ct = c.ct; p.gy = gyParse(c.gy); if (mine && GYU.on) gyShow(); }
   });
   for (const id in RM.P) if (!seen[id]) delete RM.P[id];
 }
@@ -262,7 +263,7 @@ function rmGate(roster, cfg) {
 }
 
 /* ---------- ağ ---------- */
-function rmSelf() { const p = RM.me; return [Math.round(p.x), Math.round(p.y), r2(p.ang), Math.round(p.jz || 0), p.spd > 20 ? 1 : 0, RM.arc, p.car | 0]; }
+function rmSelf() { const p = RM.me; return [Math.round(p.x), Math.round(p.y), r2(p.ang), Math.round(p.jz || 0), p.spd > 20 ? 1 : 0, RM.arc, p.car | 0, IN.on ? Math.round(IN.h) : 0]; }
 function rmNet() {
   if (RM.sp || !RM.me || NET.mode === 'off') return;
   const now = performance.now(), me = rmSelf(), s = me.join();
@@ -277,7 +278,7 @@ function rmNum(v, a, b) { v = +v; return isFinite(v) ? clamp(v, a, b) : a; }
 function rmPos(id, a) {
   const p = RM.P[id]; if (!p || p.rb || !Array.isArray(a)) return;
   const x = rmNum(a[0], CYB.x0, 400000), y = rmNum(a[1], RMW.ry0, 40000), first = !p.got;
-  p.tx = x; p.ty = y; p.ta = rmNum(a[2], -99, 99); p.tz = rmNum(a[3], 0, 240); p.mv = a[4] ? 1 : 0; p.arc = clamp(a[5] | 0, -1, 9); p.car = clamp(a[6] | 0, 0, TW_CARS.length); p.got = performance.now(); p.na = [Math.round(x), Math.round(y), r2(p.ta), Math.round(p.tz), p.mv, p.arc, p.car];
+  p.tx = x; p.ty = y; p.ta = rmNum(a[2], -99, 99); p.tz = rmNum(a[3], 0, 240); p.mv = a[4] ? 1 : 0; p.arc = clamp(a[5] | 0, -1, 9); p.car = clamp(a[6] | 0, 0, TW_CARS.length); p.fh = Math.round(rmNum(a[7] || 0, 0, 6000)); p.got = performance.now(); p.na = [Math.round(x), Math.round(y), r2(p.ta), Math.round(p.tz), p.mv, p.arc, p.car, p.fh];
   if (first || Math.hypot(x - p.x, y - p.y) > 260) { p.x = x; p.y = y; p.ang = p.ta; }
 }
 /* host: istemciden */
@@ -358,7 +359,7 @@ function rmNear() {
   const me = RM.me; if (!me || HM.fly || rmPh() !== 'idle' || stBusy()) return null; if (ST.ex) return { k: 'rep', n: 'TEKRAR YAP' }; if (ST.bed >= 0 || ST.run >= 0) return { k: 'kalk', n: ST.run >= 0 ? 'DUR' : 'KALK' }; if (stDark() && RM.sp && gvDone()) return Math.hypot(1566 - me.x, -116 - me.y) < 110 ? { k: 'cuppe', n: 'KAYDI DİNLE' } : null; if (stDark()) return ST.man.on && ST.told && Math.hypot(ST.man.x - me.x, ST.man.y - me.y) < 190 ? { k: 'man', n: 'KONUŞ' } : null;
   let b = null, bd = 1e9;
   for (const u of RM_USE) { if (u.k === 'gizem' && ST.door > 0.9) continue; const d = Math.hypot(u.x - me.x, u.y - me.y); if (d < u.r && d < bd) { b = u; bd = d; } }
-  if (TWM.on) return twNear(1e9) || rmNearPl(); if (TWD.c) return { k: 'inis', n: 'ARABADAN İN' }; { const q = twNear(b && b.k !== 'yat' ? bd : 1e9); if (q) return q; } if (b) return b; { const q = twCarNear(1e9); if (q) return q; } // kasabalılar, top (03pc)
+  if (TWM.on) return twNear(1e9) || rmNearPl(); if (TWD.c) return { k: 'inis', n: 'ARABADAN İN' }; if (IN.on) return twNear(1e9) || inNear() || rmNearPl(); { const q = twNear(b && b.k !== 'yat' ? bd : 1e9); if (q) return q; } if (b && b.u === 'zil') { const g = inNear(); if (g) return g; } if (b) return b; { const q = inNear(); if (q) return q; } { const q = twCarNear(1e9); if (q) return q; } // kasabalılar, top (03pc)
   return rmNearPl();
 }
 function rmNearPl() { const me = RM.me; let b = null, bd = 110; if (!RM.sp) for (const id in RM.P) { const p = RM.P[id], d = Math.hypot(p.x - me.x, p.y - me.y); if (p.got && d < bd && Math.abs(angDiff(LOOK.yaw, Math.atan2(p.y - me.y, p.x - me.x))) < 0.6) { b = { k: 'pl', id }; bd = d; } } return b; }

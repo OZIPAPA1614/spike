@@ -305,6 +305,7 @@ function render(dt) {
   bombBeeps(dt); footstepSounds(dt, v);
 }
 function renderMenuBg(dt) {
+  if (mbStory(dt)) return; // %50 hikâye modu: büyük şehir (08zj)
   UIS.menuT += dt;
   if (GLX.ok) render3D(dt, null, null);
   ctx.setTransform(HUD_DPR, 0, 0, HUD_DPR, 0, 0); ctx.clearRect(0, 0, W, H);

@@ -73,7 +73,7 @@ function bkWin(x, h, y, dx, dh, dy, len) {
   out.sort((a, b) => a[0] - b[0]); return out.length ? out[0][1] : null;
 }
 /* ---------- taş ---------- */
-const bkCan = () => TW.on && !TWM.on && !TWD.c && !HM.fly && !ST.on && rmWalk() && ST.bed < 0 && rmZone(RM.me.x, RM.me.y) === 30 && !twBldAt(RM.me.x, RM.me.y) && !(typeof EL !== 'undefined' && EL.on && EL.gun);
+const bkCan = () => TW.on && !IN.on && !TWM.on && !TWD.c && !HM.fly && !ST.on && rmWalk() && ST.bed < 0 && rmZone(RM.me.x, RM.me.y) === 30 && !twBldAt(RM.me.x, RM.me.y) && !(typeof EL !== 'undefined' && EL.on && EL.gun);
 function rmThrow() { if (!bkCan() || RMV.t < BK.cd) return false; BK.cd = RMV.t + 0.42; const me = RM.me, p = LOOK.pitch + 0.05, c = Math.cos(p), v = 1150; BK.st.push({ x: me.x + Math.cos(LOOK.yaw) * 16, y: me.y + Math.sin(LOOK.yaw) * 16, h: rmFloor(me.x, me.y) + 60 + (me.jz || 0), vx: Math.cos(LOOK.yaw) * c * v, vy: Math.sin(LOOK.yaw) * c * v, vh: Math.sin(p) * v, t: 3 }); try { if (AU.ctx && AU.enabled) AU.noise(AU.out(0.2, 0, 'f'), AU.ctx.currentTime, 0.12, 'bandpass', 700, 1500, 0.4, 1); } catch (e) { } return true; }
 function bkStones(dt) {
   for (const s of BK.st) { s.t -= dt; const n = 4; for (let i = 0; i < n && s.t > 0; i++) { const e = dt / n, x = s.x + s.vx * e, y = s.y + s.vy * e, h = s.h + s.vh * e; s.vh -= 620 * e; const sp = Math.hypot(s.vx, s.vy, s.vh) || 1, d = [s.vx / sp, s.vh / sp, s.vy / sp], fl = rmFloor(x, y); if (s.live !== 0) {

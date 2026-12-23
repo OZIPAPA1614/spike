@@ -4,7 +4,7 @@
    · twFolk() = kasabalılar + şehirliler (konuşma, araba, taş, harita).
    ===================================================================== */
 const CF = { B: {}, L: [], bl: null, A: null, K: null };
-const twFolk = () => CF.L.length ? TW_N.concat(CF.L) : TW_N;
+const twFolk = () => IN.on ? IN.P : CF.L.length ? TW_N.concat(CF.L) : TW_N;
 const CF_NM = [['Elif', 'Zehra', 'Ceren', 'Buse', 'Merve', 'Ece', 'Sibel', 'Pınar', 'Dilan', 'Esra', 'Gül', 'Nur'], ['Ahmet', 'Mehmet', 'Mustafa', 'Kemal', 'Serkan', 'Cem', 'Oğuz', 'Barış', 'Tolga', 'Selim', 'Umut', 'Deniz'], ['Ela', 'Asya', 'Masal', 'Nehir', 'Zümra', 'Alya'], ['Kerem', 'Emir', 'Yiğit', 'Alp', 'Toprak', 'Rüzgar']];
 function cfMake(i, j) {
   if (!CF.A) { const L = TW_N.filter(p => p.l && !p.z && !p.e); CF.A = L.filter(p => !p.l.k && !/kopek|asci|onluk|doktor|bant/.test(p.l.x + p.l.hr[0])); CF.K = L.filter(p => p.l.k); }

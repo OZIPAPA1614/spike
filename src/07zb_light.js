@@ -16,7 +16,7 @@ vec3 envC(vec3 R, float city){ // yansıyan gök: bulut + karşıdaki binalar
   if (city > 0.5) { float a = atan(R.z, R.x) * 9.0, i = floor(a), e = h1(vec2(i, 3.0)), hh = 0.04 + 0.5 * e * e, x = fract(a); if (R.y < hh && R.y > -0.6) { vec2 g = vec2(x * 7.0, R.y * 46.0), f = abs(fract(g) - 0.5); float w = step(f.x, 0.3) * step(f.y, 0.33), l = step(0.55, h1(floor(g) + i)); vec3 b = mix(vec3(0.42, 0.4, 0.38), vec3(0.3, 0.36, 0.42), h1(vec2(i, 9.0))) * (uAs + uSu * 0.3 * (0.4 + 0.6 * h1(vec2(i, 5.0)))); b = mix(b, b * 0.55 + vec3(1.0, 0.78, 0.45) * l * uOw.z * 0.9, w); s = mix(s, b, 0.8); } }
   return s;
 }
-uniform sampler2D uGn; // uDet: orman toprağı (yaprak, yosun, dal), uRf: çimen dokusu, uGn: toprağın kabartması (07zu, 07zx OW.gd)
+uniform sampler2D uGn; uniform vec4 uIr; uniform vec3 uIh; // uDet: orman toprağı (yaprak, yosun, dal), uRf: çimen dokusu, uGn: toprağın kabartması (07zu, 07zx OW.gd)
 /* çimen ve toprak tek yüzeydir: ORMAN TAPINAĞI zemini + aralarında seyrelen çimen; t: bölgenin yeşili */
 vec3 ground(vec2 w, vec3 t, float dry, float vD, out float h, out vec2 n, out float ro){
   vec2 u = w / 178.0, u2 = vec2(u.y, -u.x) * 0.71 + 0.37; float a = texture2D(uNz, w / 1450.0).r, b = texture2D(uNz, w / 370.0 + 0.3).r, d = texture2D(uNz, w / 96.0).r, k = smoothstep(0.4, 0.6, texture2D(uNz, w / 730.0 + 0.6).a);
@@ -86,7 +86,7 @@ const OW_LIGHT = `
       }
       float gl0 = max(dot(G, uL), 0.0), nl = max(dot(N, uL), 0.0), nv = max(dot(N, V), 0.03), sh = 1.0, cs = 1.0 - 0.55 * smoothstep(0.52, 0.72, texture2D(uNz, vP.xz / 15000.0 + uTm * 0.0011).r + uWe.w * 0.1) * step(uWe.w, 0.8) * smoothstep(0.1, 0.4, uWe.w);
       if (uSp.w > 0.01 && (leaf || dot(G, uL) > -0.02 || is(id, 21.0))) sh = mix(1.0, sunS(vP, leaf ? uL : G), uSp.w); else if (uSp.w > 0.01) sh = 0.0; sh *= cs;
-      vec3 am = mix(uAg, uAs, N.y * 0.5 + 0.5) * ao; am *= 0.86 + 0.14 * G.y; vec3 L = am;
+      vec3 am = mix(uAg, uAs, N.y * 0.5 + 0.5) * ao; am *= 0.86 + 0.14 * G.y; if (vP.x > uIr.x && vP.x < uIr.z && vP.z > uIr.y && vP.z < uIr.w && vP.y > uIh.x && vP.y < uIh.y) am = mix(vec3(0.74, 0.69, 0.62), vec3(0.93, 0.9, 0.86), N.y * 0.5 + 0.5) * uIh.z * ao; /* binanın içi */ vec3 L = am;
       if (leaf) { float w = is(id, 30.0) ? 0.75 : max((dot(N, uL) + 0.45) / 1.45, 0.0), tr = pow(max(dot(-V, uL), 0.0), 3.0) * 0.9 + 0.22; L = am * 1.05 + uSu * sh * (w * 0.72 + tr * vec3(0.62, 0.7, 0.26)); }
       else L += uSu * (sh * nl);
       float a2 = max(ro * ro, 0.012); a2 *= a2; vec3 H = normalize(uL + V); float nh = max(dot(N, H), 0.0), q = nh * nh * (a2 - 1.0) + 1.0, gg = min(a2 / (3.1416 * q * q) * 0.25 / max(nv, 0.12), 30.0), fre = f0 + (1.0 - f0) * pow(1.0 - nv, 5.0) * (1.0 - ro); vec3 sp = leaf ? vec3(0.0) : uSu * (sh * nl * gg * (f0 + 0.02) * 2.2), R = reflect(-V, N);

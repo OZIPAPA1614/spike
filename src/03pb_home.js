@@ -18,7 +18,7 @@ function hmStart() { if (RM.sp) return endHas(1); const L = NET.lobby; return !!
 /* oda kuran evde mi (lobi görünümüyle herkese gider: yeni gelen onun yanında başlar) */
 function hmHostAt() { const L = NET.lobby; if (!L || !endHas(1) || L.inGame) return 0; if (RM.on && !RM.sp && RM.me) return rmZone(RM.me.x, RM.me.y) > 29 ? 1 : 0; return L.pld ? 0 : 1; }
 function hmSpot(i) { const a = [[6446, 262], [6340, 236], [6510, 250], [6490, 340], [6560, 330], [6520, 110], [6300, 236], [6400, 340]]; return a[i % a.length]; }
-function hmReset() { Object.assign(HM, { fly: null, fade: hmStart() ? 1 : 0, fx: [] }); }
+function hmReset() { inReset(); Object.assign(HM, { fly: null, fade: hmStart() ? 1 : 0, fx: [] }); }
 function hmFly(dir, i, quick) {
   const me = RM.me; if (HM.fly || !me) return; if (i === undefined) { const L = RM_BAY.filter(b => !b.t && b.s > 0); i = L[Math.floor(Math.random() * L.length)].i; } else if (RM_BAY[i].s < 0 && dir === 'down') i++; // güney kapakları kameraya bakar
   if (ST.bed >= 0) stBed(-1); if (TWM.on) twmOut(true); if (TWD.c) twCarOut(true); HM.fly = { dir, i, t: 0, q: quick ? 1 : 0 }; me.x = HMG.tx; me.y = 0; me.jz = me.jvz = 0; me.spd = 0; rmSnd(dir === 'up' ? 'launch' : 'door');
@@ -36,7 +36,7 @@ function hmLand() {
 function hmPhase(ph) { const me = RM.me; if (!me) return; if (ph === 'board') { if (HM.fly) HM.fly.q = 1, HM.fly.t = Math.max(HM.fly.t, 0); else if (rmZone(me.x, me.y) > 29) hmFly('up', undefined, true); } else if (ph === 'close' || ph === 'drift' || ph === 'load') HM.fly = null; }
 const hmDur = F => F.q ? HM_T.quick[0] : HM_T[F.dir][0] + HM_T[F.dir][1];
 function hmTick(dt) {
-  const F = HM.fly, hz = p => { const z = rmZone(p.x, p.y); return z === 33 ? 33 : z > 29 ? 30 : 0; }; HM.fade = Math.max(0, HM.fade - dt * 1.4); tdTick(dt); wxTick(dt); bkTick(dt); cfTick(dt); if (TWM.on) twmTick(dt); else twTick(dt); // kasaba (03pc)
+  const F = HM.fly, hz = p => { const z = rmZone(p.x, p.y); return z === 33 ? 33 : z > 29 ? 30 : 0; }; HM.fade = Math.max(0, HM.fade - dt * 1.4); tdTick(dt); wxTick(dt); bkTick(dt); inTick(dt); cfTick(dt); if (TWM.on) twmTick(dt); else twTick(dt); // kasaba (03pc)
   if (F) { const a = F.t; F.t += dt; if (!F.q) { const g = HM_T[F.dir][0]; if (F.dir === 'down' && a < g && F.t >= g) rmSnd('launch'); } if (F.t >= hmDur(F)) hmLand(); }
   for (const id in RM.P) { const p = RM.P[id]; if (!p.got || p.rb) continue; const z = rmZone(p.tx, p.ty) === 33 ? 33 : hz(p), o = p._hz; p._hz = z; if (o === undefined || o === z) continue; if (z === 33) HM.fx.push({ k: o === 30 ? 'up' : 'down', t: o === 30 ? 0 : -HM_T.down[0] }); if (z === 33 && o === 30 && rmZone(RM.me.x, RM.me.y) > 29) rmSnd('launch'); }
   for (const e of HM.fx) e.t += dt; HM.fx = HM.fx.filter(e => e.t < (e.k === 'up' ? 5 : HM_T.down[1]));

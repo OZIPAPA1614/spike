@@ -579,7 +579,8 @@ function drawCharacter(p, rel, alpha, xray, t) {
   for (const q of cbLegs(bd, cr, sw, _CBL)) partM(q[0], q[1], q[2], q[3], q[4], q[5], q[6], rcol(q[7]), ropt(q[7]));
   for (const q of BP) { if (q[7] === 'glow' && !(cs && cs.glow)) continue; partM(q[0], q[1], q[2], q[3], q[4], q[5], q[6], rcol(q[7]), ropt(q[7])); }
   // şapka / süs (uzun kafada biraz yukarıda)
-  if (cs && cs.hat && !xray) {
+  if (p.rm && p.gy && !xray) gyDraw(p, R, lift, dy, hx, BP.L || 0, sw, alpha); // giysiler (07wj)
+  if (cs && cs.hat && !xray && !(p.rm && p.gy && p.gy.h)) {
     const hd = cs.helm, ac = cs.visor, H0 = dy + BP.L;
     switch (cs.hat) {
       case 'cap': part(hx, 74.5 + H0, 0, 12, 3, 12, C(hd)); part(hx + 6, 72.5 + H0, 0, 8, 1.5, 12, C(hd, 0.7)); break;

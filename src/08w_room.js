@@ -72,7 +72,7 @@ function rmLoad(on, text) {
 function rmLaunched() { if (!$('rmLoad').classList.contains('hidden')) { let n = 3; const f = () => (n-- > 0 ? requestAnimationFrame(f) : rmLoad(false)); f(); clearTimeout(RMI.ldT); RMI.ldT = setTimeout(() => rmLoad(false), 1500); } }
 
 /* ---------- girdi ---------- */
-function rmOv() { return UI.stOpen || UI.sfOpen || UI.tkOpen || UI.setOpen || UI.frOpen || RMI.chat || !$('frPop').classList.contains('hidden'); }
+function rmOv() { return GYU.on || IN.el || UI.stOpen || UI.sfOpen || UI.tkOpen || UI.setOpen || UI.frOpen || RMI.chat || !$('frPop').classList.contains('hidden'); }
 function rmInput() {
   if (!rmWalk() || ARC.on || rmOv() || HM.fly) return { f: 0, r: 0, walk: false }; let f = 0, r = 0;
   if (kbHeld('fwd') || kbArrow('ArrowUp')) f += 1; if (kbHeld('back') || kbArrow('ArrowDown')) f -= 1; if (kbHeld('right') || kbArrow('ArrowRight')) r += 1; if (kbHeld('left') || kbArrow('ArrowLeft')) r -= 1;
@@ -153,7 +153,7 @@ function rmSnd(k) {
 /* ---------- kurulum + ayar ---------- */
 function rmSetUi() { const b = $('stRoom'); if (b) { b.textContent = RM.en ? 'AÇIK' : 'KAPALI'; b.classList.toggle('off', !RM.en); } }
 function rmInit() {
-  rmTouchInit(); arcInit(); rmSetUi();
+  rmTouchInit(); gyInit(); arcInit(); rmSetUi();
   $('lbRoom').onclick = $('spRoom').onclick = () => rmPanel(false);
   $('lbSet').onclick = () => openSettings();
   $('stRoom').onclick = () => { RM.en = !RM.en; try { localStorage.setItem('spk_room', RM.en ? '1' : '0'); } catch (e) { } rmSetUi(); const s = UI.screen; if (!G.running && (s === 'scr-lobby' || s === 'scr-sp') && rmPh() === 'idle') { if (RM.en) rmScreen(s); else { rmExit(); rmBtns(); $('spRounds').onchange(); if (NET.lobby) uiRenderLobby(); } } };
