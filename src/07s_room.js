@@ -387,7 +387,7 @@ function rmHudIn(dt) {
   if (!stDark()) for (const id in RM.P) { const p = RM.P[id]; if (p.got && (rxSame(rmZone(p.x, p.y), rmZone(me.x, me.y)) || Math.hypot(p.x - me.x, p.y - me.y) < 260)) rmTag(p, (p.ct ? '[' + p.ct + '] ' : '') + p.name); }
   if (RMV.third && me._emo) { const s = rmW2S(me.x, P_TOP + 18 + (me.jz || 0) + rmFloor(me.x, me.y), me.y); if (s) txt(EMOTES[me._emo.e].e, s[0], s[1], 24, PAL.white, 'center'); }
   if (dim && UI.screen !== 'scr-select') { ctx.fillStyle = 'rgba(8,13,20,0.5)'; ctx.fillRect(0, 0, W, H); }
-  swHud(); if (dim) { tdHud(); return; } twHud(); if (TWD.c) twCarHud();
+  swHud(); if (!dim) hrHud(); if (dim) { tdHud(); return; } twHud(); if (TWD.c) twCarHud();
   if (stHud(dt)) return; // karanlık oda: alt yazılar (08za)
   // üstte: oda kodu / evre
   const cx = W / 2; let a = '', b = '', col = PAL.white;

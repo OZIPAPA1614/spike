@@ -250,7 +250,7 @@ function twTick(dt) {
 }
 const t0r = () => RMV.t * 0.16;
 function twSee(x0, y0, x1, y1) { return IN.on || !twWallBetween(x0, y0, x1, y1); }
-function twSay(p, a) { TW.say = TW.say.filter(s => s.p !== p); if (a) TW.say.push({ p, s: stL(a, playerNameRm()), t: 3.2 + stL(a).length * 0.045 }); }
+function twSay(p, a) { TW.say = TW.say.filter(s => s.p !== p); if (a) TW.say.push({ p, s: nmFix(stL(a, playerNameRm())), t: 3.2 + stL(a).length * 0.045 }); }
 function twGreet(p) { const L = p.e ? TW_HI.h : TW_HI.n, own = TW_SAY[p.id]; void own; return L[(p.i * 5 + (TW.hn = (TW.hn || 0) + 1)) % L.length]; }
 /* en yakın kişi (03o rmNear) */
 function twNear(bd) { const me = RM.me; if (!TW.on || TWM.on) return TWM.on ? twmNear(bd) : null; let b = null; for (const p of twFolk()) { if (!p.vis || BK.gone.has(p.id)) continue; const d = Math.hypot(p.x - me.x, p.y - me.y); if (d < 92 && d < bd && Math.abs(angDiff(LOOK.yaw, Math.atan2(p.y - me.y, p.x - me.x))) < 0.8 && twSee(me.x, me.y, p.x, p.y)) { b = p; bd = d; } } return b && { k: 'npc', p: b, n: 'KONUŞ' }; }
@@ -311,7 +311,7 @@ const TW_DB = ST_BED.length; ST_BED.push([TW_LUN.x, TW_LUN.y, Math.PI, 200, 0]);
 RM_USE.push(...TW_USE);
 function twSiren() { const c = AU.ctx; if (!c || !AU.enabled) return; try { const o = AU.out(0.35, 0, 'f'), t = c.currentTime + 0.01; for (let i = 0; i < 4; i++) { AU.tone(o, t + i * 0.9, 0.46, 'sawtooth', 520, 880, 0.12, 0.05); AU.tone(o, t + i * 0.9 + 0.45, 0.46, 'sawtooth', 880, 520, 0.12, 0.05); } } catch (e) { } }
 function twUse(u) {
-  if (u.k === 'npc') { twTalk(u.p); return; } if (u.k === 'car') { twCarIn(u.c); return; } if (u.k === 'inis') { twCarOut(); return; } if (u.k === 'top') { twKick(); return; } if (u.k === 'cik') { twmOut(); return; } const say = a => showMsg(null, stL(a, playerNameRm()), PAL.teal);
+  if (u.k === 'npc') { if (u.p.fi !== undefined) { fmMenu(u.p.fi); return; } if (u.p.hr) { hrTalk(u.p); return; } twTalk(u.p); fmGift(u.p); return; } if (u.k === 'car') { twCarIn(u.c); return; } if (u.k === 'inis') { twCarOut(); return; } if (u.k === 'top') { twKick(); return; } if (u.k === 'cik') { twmOut(); return; } const say = a => showMsg(null, stL(a, playerNameRm()), PAL.teal);
   if (u.u === 'stad') twmGo('st'); else if (u.u === 'plaza') twmGo('pl'); else if (u.u === 'dilek') { TW.coin = RMV.t; say(TW_MSG.dilek); stSnd('beep'); } else if (u.u === 'heykel') say(TW_MSG.heykel[endCount() > 4 ? 1 : 0]); else if (u.u === 'ayna') say(TW_MSG.ayna); else if (u.u === 'plakc') { twTune({ i: Math.floor(RMV.t) }); say(TW_MSG.plak); } else if (u.u === 'ordek') { TW.crumb = RMV.t; say(TW_MSG.ordek); }
   else if (u.u === 'zil') { stSnd('beep'); const L = TW_MSG.zil; TW.zn = (TW.zn === undefined ? Math.floor(RMV.t) : TW.zn + 1) % L.length; say(L[TW.zn]); } else if (u.u === 'dolap') { stBed(TW_DB); say(TW_MSG.dolap); } else if (u.u === 'film') { RXS.film = ((RXS.film || 0) + 1) % 99; RX.fT = 0; if (RX.film) RX.film.t = -9; rxUse({ u: 'film' }); } else if (u.u === 'siren') { twSiren(); say(TW_MSG.siren); } else if (u.u === 'gita') { twTune({ i: Math.floor(RMV.t) }); say(TW_MSG.gita); } else if (u.u === 'anah') { TW.hearts = RMV.t; AU.play('win'); say(TW_MSG.anah); } else if (u.u === 'gulk' || u.u === 'pati') { TW.hearts = RMV.t; say(TW_MSG[u.u]); } else if (u.u === 'mezar') say(endHas(7) ? TW_MSG.mezar[1] : TW_MSG.mezar[0]); else if (TW_MSG[u.u]) { say(TW_MSG[u.u]); stSnd('beep'); }
 }
