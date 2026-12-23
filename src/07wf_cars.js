@@ -57,7 +57,7 @@ function crWheel() {
     for (let i = 0; i < 5; i++) { const a = i / 5 * TAU, c = Math.cos(a), s = Math.sin(a), p = (r, w, h) => [c * r - s * w, s * r + c * w, z * h]; rfQ(g, p(0.08, -0.11, 0.42), p(0.58, -0.07, 0.4), p(0.58, 0.07, 0.4), p(0.08, 0.11, 0.42), [0, 0, z], [0.76, 0.78, 0.81]); for (const e of [-1, 1]) rfQ(g, p(0.08, e * 0.11, 0.42), p(0.58, e * 0.07, 0.4), p(0.58, e * 0.07, 0.25), p(0.08, e * 0.11, 0.25), [-s * e, c * e, 0], [0.45, 0.47, 0.5]); } D(0.15, 0.44, [0.6, 0.62, 0.65]); } _MT = m0; mkMesh('twWh', g);
 }
 /* kasa: park edenler ve trafik sabit bir sırayla dağıtılır (herkeste aynı); taksi hep sarı */
-const crKind = c => c.k !== undefined ? c.k : (c.k = c.i === 0 ? 0 : c.i !== undefined ? [2, 1, 5, 3, 6, 4, 0, 1, 7, 2][c.i % 10] : [7, 1, 3, 0, 4, 2, 7, 5, 6][TW_TF.indexOf(c) % 9]);
+const crKind = c => c.jet ? 8 : c.k !== undefined ? c.k : (c.k = c.i === 0 ? 0 : c.i !== undefined ? [2, 1, 5, 3, 6, 4, 0, 1, 7, 2][c.i % 10] : [7, 1, 3, 0, 4, 2, 7, 5, 6][TW_TF.indexOf(c) % 9]);
 function crDraw(k, x, h, y, a, pc, sp, st, col, car) {
   const C = CR_K[k], c = Math.cos(a), s = Math.sin(a), R = rotMat(a, pc, 0, new Array(9)), far = Math.hypot(x - GLX.cam[0], y - GLX.cam[2]); if (!GLX.meshes['twK' + k + 'P']) crBuild(k); if (!GLX.meshes.twWh) crWheel(); const M = car && car.dn && car.dn.length && bkDent(car, k) || 'twK' + k; QR(M + 'P', x, h, y, R, 1, 1, 1, C.tx ? [0.97, 0.72, 0.06, 1] : col); QR(M + 'D', x, h, y, R, 1, 1, 1, COL.white); if (far > 3200) return C;
   for (const [u, w] of [[C.wf, -C.wz], [C.wf, C.wz], [C.wr, -C.wz], [C.wr, C.wz]]) QR('twWh', x + c * u - s * w, h + C.r - 1.4 + Math.sin(pc) * u, y + s * u + c * w, mtMul3(rotMat(a + (u > 0 ? st : 0), 0, 0, new Array(9)), rmRz(-(sp || 0))), C.r, C.r, 11, COL.white); return C;

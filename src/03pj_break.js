@@ -34,7 +34,7 @@ function bkSnd(k, x, y) {
   } catch (e) { }
 }
 /* ---------- araba hasarı ---------- */
-const bkCarOf = i => i < 100 ? TW_CARS[i] : TW_TF[i - 100], bkIdx = c => c.i !== undefined ? c.i : 100 + TW_TF.indexOf(c);
+const bkCarOf = i => i < 2000 ? TW_CARS[i] : TW_TF[i - 2000], bkIdx = c => c.i !== undefined ? c.i : 2000 + TW_TF.indexOf(c);
 function bkHurt(c, u, w, n, net) { c.dm = Math.min(100, (c.dm || 0) + n); if (n > 2.5) { (c.dn = c.dn || []).push([Math.round(u), Math.round(w), r2(Math.min(17, 3 + n * 0.8))]); if (c.dn.length > 9) c.dn.shift(); c.dv = (c.dv || 0) + 1; } if (net) bkSend(['c', bkIdx(c), Math.round(c.x), Math.round(c.y), r2(c.a), Math.round(c.dm), Math.round(u), Math.round(w), r2(n)]); }
 /* sürülen araba (x, y, a) yerine gidebilir mi: kırılanlar kırılır. true: yol açıldı (TWD.v azalır) */
 function bkDrive(c, x, y, a, v) {
@@ -98,7 +98,7 @@ function bkTick(dt) {
 function bkRecv(e, id) {
   if (!Array.isArray(e)) return false; const N = (v, a, b) => rmNum(v, a, b), X = v => N(v, CYB.x0, CYB.x1), Y = v => N(v, CYB.y0, CYB.y1), k = e[0], fell = (q, old) => { const o = bkFind(X(q[0]), Y(q[1]), 6); if (o) bkFell(o, N(q[2], -99, 99), false, old); }, win = (q, old) => bkGlass({ x: X(q[0]), y: Y(q[1]), h: N(q[2], -100, 5000), a: N(q[3], -9, 9), W: N(q[4], 5, 400), H: N(q[5], 5, 400) }, false, old);
   if (k === 'f') fell(e.slice(1)); else if (k === 'w') win(e.slice(1)); else if (k === 'p') { const p = twFolk().find(p => p.id === e[1]); if (p) { p.x = X(e[2]); p.y = Y(e[3]); bkKnock(p, N(e[4], -99, 99), N(e[5], -700, 700)); } else if (!bkKidId(e[1])) BK.gone.set(String(e[1]).slice(0, 24), { t: -99 }); }
-  else if (k === 'c') { const c = bkCarOf(e[1] | 0); if (!c) return false; bkHurt(c, N(e[6], -100, 100), N(e[7], -40, 40), N(e[8], 0, 60)); c.dm = N(e[5], 0, 100); if (e[1] >= 100) c.stun = 5; }
+  else if (k === 'c') { const c = bkCarOf(e[1] | 0); if (!c) return false; bkHurt(c, N(e[6], -100, 100), N(e[7], -40, 40), N(e[8], 0, 60)); c.dm = N(e[5], 0, 100); if (e[1] >= 2000) c.stun = 5; }
   else if (k === 'm') { const c = TW_CARS[e[1] | 0]; if (!c || c.by) return false; c.x = X(e[2]); c.y = Y(e[3]); c.a = N(e[4], -99, 99); }
   else if (k === 'L' && id === 'host') { for (const q of (e[1] || []).slice(0, 90)) if (Array.isArray(q)) fell(q, true); for (const q of (e[2] || []).slice(0, 70)) if (Array.isArray(q)) win(q, true); for (const q of (e[3] || []).slice(0, 90)) { const i = String(q).slice(0, 24); if (!BK.gone.has(i)) BK.gone.set(i, { t: -99 }); } for (const q of (e[4] || []).slice(0, 40)) if (Array.isArray(q) && TW_CARS[q[0] | 0]) TW_CARS[q[0] | 0].dm = Math.max(TW_CARS[q[0] | 0].dm || 0, N(q[1], 0, 100)); } else return false; return true;
 }

@@ -279,7 +279,7 @@ function rmNum(v, a, b) { v = +v; return isFinite(v) ? clamp(v, a, b) : a; }
 function rmPos(id, a) {
   const p = RM.P[id]; if (!p || p.rb || !Array.isArray(a)) return;
   const x = rmNum(a[0], CYB.x0, 400000), y = rmNum(a[1], CYB.y0, CYB.y1), first = !p.got;
-  p.tx = x; p.ty = y; p.ta = rmNum(a[2], -99, 99); p.tz = rmNum(a[3], 0, 240); p.mv = a[4] ? 1 : 0; p.arc = clamp(a[5] | 0, -1, 9); p.car = clamp(a[6] | 0, 0, TW_CARS.length); p.fh = Math.round(rmNum(a[7] || 0, 0, 6000)); p.got = performance.now(); p.na = [Math.round(x), Math.round(y), r2(p.ta), Math.round(p.tz), p.mv, p.arc, p.car, p.fh];
+  p.tx = x; p.ty = y; p.ta = rmNum(a[2], -99, 99); p.tz = rmNum(a[3], 0, 640); p.mv = a[4] ? 1 : 0; p.arc = clamp(a[5] | 0, -1, 9); p.car = clamp(a[6] | 0, 0, TW_CARS.length); p.fh = Math.round(rmNum(a[7] || 0, 0, 6000)); p.got = performance.now(); p.na = [Math.round(x), Math.round(y), r2(p.ta), Math.round(p.tz), p.mv, p.arc, p.car, p.fh];
   if (first || Math.hypot(x - p.x, y - p.y) > 260) { p.x = x; p.y = y; p.ang = p.ta; }
 }
 /* host: istemciden */
@@ -337,10 +337,10 @@ function rmMove(dt) {
   const inp = rmInput(), l = Math.hypot(inp.f, inp.r), k = stHold(l) ? 0 : l > 1 ? 1 / l : 1, sp = (inp.walk ? 0.5 : performance.now() < ST.caf ? 1.35 : 1) * RM_SPD, sp0 = me.spd;
   const ca = Math.cos(LOOK.yaw), sa = Math.sin(LOOK.yaw), vx = (ca * inp.f - sa * inp.r) * k * sp, vy = (sa * inp.f + ca * inp.r) * k * sp;
   me.ang = LOOK.yaw; me.pitch = LOOK.pitch; me.spd = k ? Math.hypot(vx, vy) : sp0;
-  if (k && me.spd > 1) { const n = Math.max(1, Math.ceil(me.spd * dt / 8)); for (let i = 0; i < n; i++) (TWM.on ? twmStep : rmStep)(me, vx * dt / n, vy * dt / n, PR); }
+  if (k && me.spd > 1) { const n = Math.max(1, Math.ceil(me.spd * dt / 8)); SWM.md = 1; const sw = SWM.on ? 0.62 : 1; try { for (let i = 0; i < n; i++) (TWM.on ? twmStep : rmStep)(me, vx * sw * dt / n, vy * sw * dt / n, PR); } finally { SWM.md = 0; } } swTick(dt);
   if (ph === 'drift' || ph === 'load') me.tzf = 7 + Math.sin(performance.now() / 900) * 4; else me.tzf = 0; // yerçekimi yok: hafifçe süzülür
   if (me.tzf) { me.jvz = 0; me.jz += (me.tzf - me.jz) * Math.min(1, dt * 1.5); }
-  else if (TWM.on) twmFall(me, dt); else if (me.jz > 0 || me.jvz > 0) { me.jvz -= GRAV * dt; me.jz += me.jvz * dt; if (me.jz <= 0) { me.jz = 0; me.jvz = 0; } }
+  else if (swFloat(dt, inp)) { } else if (TWM.on) twmFall(me, dt); else if (me.jz > 0 || me.jvz > 0) { me.jvz -= GRAV * dt; me.jz += me.jvz * dt; if (me.jz <= 0) { me.jz = 0; me.jvz = 0; } }
   rmMoveOthers(dt);
 }
 function rmMoveOthers(dt) {
@@ -354,13 +354,13 @@ function rmMoveOthers(dt) {
   if (!TWD.c) rmStepSnd(me, dt, true); for (const id in RM.P) if (RM.P[id].got && !RM.P[id].car) rmStepSnd(RM.P[id], dt, false); // adım sesi: odanın zeminine göre (02z)
   for (const p of [me].concat(Object.values(RM.P))) if (p._emo) { p._emo.t -= dt; if (p._emo.t <= 0) p._emo = null; }
 }
-function rmJump() { if (HM.fly) { hmSkip(); return; } if (TWD.c) { twHorn(); return; } if (ST.bed >= 0 || ST.run >= 0 || ST.ex) { stBed(-1); stRun(-1); stEx(''); return; } if (ST.on) return; const p = RM.me; if (p && !p.tzf && (TWM.on ? p.jvz === 0 && p.jz <= flGroundAt(p.x - TWM.off, p.y) + 1 : p.jz <= 0)) { p.jvz = JUMP_V; p.jz += 0.01; } }
+function rmJump() { if (HM.fly) { hmSkip(); return; } if (TWD.c) { twHorn(); return; } if (ST.bed >= 0 || ST.run >= 0 || ST.ex) { stBed(-1); stRun(-1); stEx(''); return; } if (ST.on) return; if (SWM.on) { SWM.up = 0.7; return; } const p = RM.me; if (p && !p.tzf && (TWM.on ? p.jvz === 0 && p.jz <= flGroundAt(p.x - TWM.off, p.y) + 1 : p.jz <= 0)) { p.jvz = JUMP_V; p.jz += 0.01; } }
 /* baktığım / yanımdaki etkileşim: terminal, arcade, oyuncu */
 function rmNear() {
   const me = RM.me; if (!me || HM.fly || rmPh() !== 'idle' || stBusy()) return null; if (ST.ex) return { k: 'rep', n: 'TEKRAR YAP' }; if (ST.bed >= 0 || ST.run >= 0) return { k: 'kalk', n: ST.run >= 0 ? 'DUR' : 'KALK' }; if (stDark() && RM.sp && gvDone()) return Math.hypot(1566 - me.x, -116 - me.y) < 110 ? { k: 'cuppe', n: 'KAYDI DİNLE' } : null; if (stDark()) return ST.man.on && ST.told && Math.hypot(ST.man.x - me.x, ST.man.y - me.y) < 190 ? { k: 'man', n: 'KONUŞ' } : null;
   let b = null, bd = 1e9;
   for (const u of RM_USE) { if (u.k === 'gizem' && ST.door > 0.9) continue; const d = Math.hypot(u.x - me.x, u.y - me.y); if (d < u.r && d < bd) { b = u; bd = d; } }
-  if (TWM.on) return twNear(1e9) || rmNearPl(); if (TWD.c) return { k: 'inis', n: 'ARABADAN İN' }; if (IN.on) return twNear(1e9) || inNear() || rmNearPl(); { const q = twNear(b && b.k !== 'yat' ? bd : 1e9); if (q) return q; } if (b && b.u === 'zil') { const g = inNear(); if (g) return g; } if (b) return b; { const q = inNear(); if (q) return q; } { const q = twCarNear(1e9); if (q) return q; } // kasabalılar, top (03pc)
+  if (TWM.on) return twNear(1e9) || rmNearPl(); if (TWD.c) return { k: 'inis', n: TWD.c.jet ? 'JET SKİDEN İN' : 'ARABADAN İN' }; if (IN.on) return twNear(1e9) || inNear() || rmNearPl(); { const q = twNear(b && b.k !== 'yat' ? bd : 1e9); if (q) return q; } if (b && b.u === 'zil') { const g = inNear(); if (g) return g; } if (b) return b; { const q = inNear(); if (q) return q; } { const q = twCarNear(1e9); if (q) return q; } { const q = anNear(); if (q) return q; } // kasabalılar, top (03pc)
   return rmNearPl();
 }
 function rmNearPl() { const me = RM.me; let b = null, bd = 110; if (!RM.sp) for (const id in RM.P) { const p = RM.P[id], d = Math.hypot(p.x - me.x, p.y - me.y); if (p.got && d < bd && Math.abs(angDiff(LOOK.yaw, Math.atan2(p.y - me.y, p.x - me.x))) < 0.6) { b = { k: 'pl', id }; bd = d; } } return b; }
