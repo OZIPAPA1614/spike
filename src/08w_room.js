@@ -19,7 +19,7 @@ function rmScreen(id) {
   const room = id === 'scr-lobby' || id === 'scr-sp';
   if (room && rmCan()) { if (RM.on && RM.scr !== id) rmExit(); if (!RM.on) rmEnter(id); else if (rmPh() !== 'idle') RM.panel = false; }
   else if (RM.on && !(id === 'scr-select' || id === 'scr-tn' || id === 'scr-net')) rmExit();
-  if (RM.on) { if (ARC.on && id !== RM.scr) arcClose(); rmBody(); }
+  if (RM.on) { if (ARC.on && id !== RM.scr) arcClose(); if (!room && !G.running) unlockPointer(); rmBody(); } // ajan seçimi / turnuva / ağ ekranı odanın üstünde açılır: yürürken alınan fare kilidi bırakılır, imleç görünür
 }
 function rmEnter(id) {
   Object.assign(RM, { on: true, sp: id === 'scr-sp', scr: id, panel: false, me: null, P: {}, seq: { ph: 'idle', t0: performance.now() }, go: null, pend: null, skip: false, door: 0, best: RM.bestK === (NET.code || '') && id !== 'scr-sp' ? RM.best : {}, bestK: id === 'scr-sp' ? '-' : NET.code || '', sent: '', lastS: {}, full: 0, arc: -1, n: [0, 0], bots: null });

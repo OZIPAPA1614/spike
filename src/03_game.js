@@ -141,6 +141,7 @@ function endRound(win, reason) {
 
 /* ---------- ANA SİMÜLASYON ADIMI (host) ---------- */
 function hostTick(dt) {
+  nbApply(dt); // istemcilerin konumları tampondan, akıcı (06)
   if (S.vote) voteTick(); // oylama süresi (03e) — her modda
   if (PKMAP && pkOn()) { pkHostTick(dt); return; }
   if (S.tr) { trHostTick(dt); return; } // atış poligonu (03g)

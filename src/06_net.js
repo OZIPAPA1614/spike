@@ -196,18 +196,17 @@ function hostRecv(conn, d) {
       if (!G.running || !S) return;
       const p = S.pmap[conn._pid]; if (!p || p.ctrl !== 'remote') return;
       if (p._fpSync) { p._fpSync = 0; p.lastFp = d.fp | 0; p.lastJc = d.jc | 0; } // geri dönüş / göç: sayaçlar eşitlenir, boşa atış yok
+      const jz = p.alive ? (PKMAP ? clamp(+d.jz || 0, -420, 420) : FLR ? clamp(+d.jz || 0, -FLR.fl, FLR.fl + 90) : clamp(+d.jz || 0, 0, 90)) : 0; // iki kat: rampa / bant
+      let nb = false;
       if (p.alive && d.pv >= p.posVer && isFinite(d.x) && isFinite(d.y)) {
         const nx = clamp(+d.x, PR, WW - PR), ny = clamp(+d.y, PR, WH - PR);
-        PKZ = PKMAP ? (+d.jz || 0) : 0; const hit = circleHits(nx, ny, PR - 3); PKZ = 0;
-        if (!hit || dist(nx, ny, p.x, p.y) < 4) { p.x = nx; p.y = ny; p._rej = 0; }
-        else if (++p._rej > 15) { // ~0.5 sn boyunca kabul edilmeyen konum: oyuncu host'ta eski yerde "donmuş" kalmasın
-          const f = findFree(nx, ny, PR); p._rej = 0; setPos(p, f.x, f.y);
-        }
+        nb = nbPush(p, +d.ts, nx, ny, jz, d.pv | 0); // gönderenin saatiyle tampona: host adımında yumuşakça uygulanır (nbApply)
+        if (!nb) nbSet(p, nx, ny, jz, 15); // saatsiz mesaj: eskisi gibi hemen
       }
       const inp = p.input;
       inp.ang = +d.ang || 0; inp.mvx = +d.mvx || 0; inp.mvy = +d.mvy || 0; inp.walk = !!d.walk; inp.fire = !!d.fire;
       inp.fp = d.fp | 0; inp.alt = !!d.alt; inp.use = !!d.use; inp.crouch = !!d.cr; inp.pitch = clamp(+d.pt || 0, -1.45, 1.45); inp.jc = d.jc | 0;
-      p.jz = p.alive ? (PKMAP ? clamp(+d.jz || 0, -420, 420) : FLR ? clamp(+d.jz || 0, -FLR.fl, FLR.fl + 90) : clamp(+d.jz || 0, 0, 90)) : 0; // iki kat: rampa / bant
+      if (!nb || !p.alive) p.jz = jz; // tampondaysa yükseklik de konumla birlikte gelir
       p.ang = inp.ang; p.pitch = inp.pitch; p.netMv = clamp(+d.mv || 0, 0, 3); p.rt = +d.rt || 0;
       break;
     }
@@ -254,6 +253,59 @@ function hostDrop(conn) {
     if (NET.sel) { NET.sel.players = NET.sel.players.filter(p => p.id !== id); selBroadcast(); }
     broadcastLobby();
     if (lp) uiToast(lp.name + ' ayrıldı');
+  }
+}
+/* Uzak oyuncunun konumu (host). İstemcinin ~30 Hz 'in' mesajları ağda düzensiz aralıklarla gelir; geldiği anda atanınca oyuncu
+   host'ta kare kare zıplıyor, 20 Hz anlık görüntüyle de bu düzensizlik öbür istemcilere taşınıyordu (karşıdaki oyuncular takılarak
+   yürüyordu). Mesaj gönderenin saatiyle (ts) küçük bir tampona girer; her host adımında (60 Hz) iki örnek arasında ilerletilir.
+   Gecikme = gönderim aralığı + dalgalanmaya göre 25–120 ms; örnek gecikirse en çok 0.1 sn düz devam edilir. Tek yol bu olduğu için
+   host'un ekranı, isabet / geri sarma geçmişi (HIST) ve anlık görüntüler aynı akıcı konumu kullanır. */
+const NETB = new WeakMap();
+function nbPush(p, ts, x, y, z, pv) {
+  if (!(ts > 0) || !isFinite(ts)) return false;
+  const now = performance.now() / 1000, dl = now - ts;
+  let B = NETB.get(p);
+  if (!B || ts < B.lt - 1 || Math.abs(dl - B.off) > 1.5) { B = { q: [], off: dl, jit: 0.004, iv: 1 / 30, bd: 0.04, lt: ts - 1 / 30 }; NETB.set(p, B); } // yeni bağlantı / yenilenen sayfa: saat baştan
+  if (ts <= B.lt) return true; // eski ya da aynı örnek
+  if (ts - B.lt > 0.5) B.q.length = 0; // uzun ara (kopup dönme): eski örneklerle karıştırma
+  else B.iv += (clamp(ts - B.lt, 0.005, 0.2) - B.iv) * 0.1;
+  B.lt = ts;
+  if (dl < B.off) B.off = dl; else B.off += (dl - B.off) * 0.002; // en kısa gecikme = dalgalanmasız yol
+  B.jit += (Math.max(0, dl - B.off) - B.jit) * 0.05;
+  B.q.push([ts, x, y, z, pv]); if (B.q.length > 40) B.q.shift();
+  return true;
+}
+/* konumu uygula: duvarın içindeyse ~0.5 sn sonra en yakın boş yere (eskisi gibi) */
+function nbSet(p, x, y, z, lim) {
+  PKZ = PKMAP ? z : 0; const hit = circleHits(x, y, PR - 3); PKZ = 0;
+  if (!hit || dist(x, y, p.x, p.y) < 4) { p.x = x; p.y = y; p._rej = 0; }
+  else if (++p._rej > lim) { const f = findFree(x, y, PR); p._rej = 0; setPos(p, f.x, f.y); } // oyuncu host'ta eski yerde "donmuş" kalmasın
+}
+/* hostTick başında: tampondaki konumları oynat */
+function nbApply(dt) {
+  if (NET.mode !== 'host' || !S) return;
+  const now = performance.now() / 1000 - Math.max(0, simAcc - dt); // bu adımın gerçek zamanı (bir karede iki adım çalışırsa ikisi farklı anlardır)
+  for (const p of S.players) {
+    if (p.ctrl !== 'remote') continue; const B = NETB.get(p); if (!B) continue; const q = B.q;
+    while (q.length && q[0][4] < p.posVer) q.shift(); // ışınlanma / yeniden doğuştan önceki örnekler
+    if (!p.alive) { q.length = 0; continue; }
+    if (!q.length) continue;
+    B.bd += (clamp(0.6 * B.iv + 1.5 * B.jit + 0.008, 0.025, 0.12) - B.bd) * Math.min(1, dt * 2);
+    const t = now - B.off - B.bd; // gönderenin saatinde oynatma anı
+    while (q.length > 2 && q[1][0] <= t) q.shift();
+    const late = t > q[q.length - 1][0] + 0.1; if (late && B.hold) continue; B.hold = late; // yeni örnek yok: son konum bir kez uygulanır, sonra host'un konumuna dokunulmaz
+    const a = q[0]; let x = a[1], y = a[2], z = a[3];
+    if (q.length > 1 && t > a[0]) {
+      const b = q[1], dd = Math.abs(b[1] - a[1]) + Math.abs(b[2] - a[2]), span = Math.max(1e-3, b[0] - a[0]);
+      if (dd > 160) { if (t >= b[0]) { x = b[1]; y = b[2]; z = b[3]; } } // kat geçişi / ışınlanma: atlar
+      else if (t <= b[0]) { const f = (t - a[0]) / span; x = lerp(a[1], b[1], f); y = lerp(a[2], b[2], f); z = lerp(a[3], b[3], f); }
+      else { // yeni örnek gecikti: kısa süre aynı hızla devam
+        x = b[1]; y = b[2]; z = b[3];
+        const e = Math.min(t - b[0], 0.1), vx = (b[1] - a[1]) / span, vy = (b[2] - a[2]) / span;
+        if (span > 0.004 && Math.hypot(vx, vy) < RUN * 2) { const ex = x + vx * e, ey = y + vy * e; PKZ = PKMAP ? z : 0; if (!circleHits(ex, ey, PR - 3)) { x = ex; y = ey; } PKZ = 0; }
+      }
+    }
+    nbSet(p, x, y, z, 30); p.jz = z;
   }
 }
 function hostKick(id, why) { if (NET.rj) NET.rj.ban[id] = 1; /* atılan geri dönemez (06f) */ const c = NET.conns[id]; if (c) { netSend(c, { t: 'deny', why: why || 'Host tarafından çıkarıldın.' }); setTimeout(() => { try { c.close(); } catch (e) { } }, 200); } }
@@ -702,7 +754,13 @@ function clientInterp() {
         p.ang = a.a + angDiff(a.a, b.a) * f; p.pitch = lerp(a.pt || 0, b.pt || 0, f); p.jz = lerp(a.z || 0, b.z || 0, f); done = true; break;
       }
     }
-    if (!done) { const l = h[h.length - 1]; p.x = l.x; p.y = l.y; p.ang = l.a; }
+    if (!done) {
+      const l = h[h.length - 1], k = h[h.length - 2]; p.x = l.x; p.y = l.y; p.ang = l.a;
+      if (k && !FLR && !PKMAP && p.alive) { // anlık görüntü gecikti: donup sıçramak yerine en çok 0.1 sn aynı hızla devam (yalnızca görüntü)
+        const sp = l.t - k.t, e = Math.min(rt - l.t, 0.1), vx = (l.x - k.x) / Math.max(1e-3, sp), vy = (l.y - k.y) / Math.max(1e-3, sp);
+        if (sp > 0.004 && Math.hypot(vx, vy) < RUN * 2) { const ex = l.x + vx * e, ey = l.y + vy * e; if (!circleHits(ex, ey, PR - 3)) { p.x = ex; p.y = ey; } }
+      }
+    }
   }
 }
 /* İstemci kendi atışını anında hisseder (ses + namlu alevi); isabet hesabı host'ta */
@@ -738,7 +796,7 @@ function clientUpdate(dt) {
     NET.sendT -= dt;
     if (NET.sendT <= 0) {
       NET.sendT = 1 / 30;
-      netSend(NET.conn, { t: 'in', x: r1(me.x), y: r1(me.y), ang: r2(inp.ang), pt: r2(inp.pitch), mvx: r2(inp.mvx), mvy: r2(inp.mvy), walk: inp.walk, cr: inp.crouch, fire: inp.fire, fp: inp.fp, alt: inp.alt, use: inp.use, mv: r2(me.spd / RUN), pv: me.posVer, rt: r2(clientServerNow() - INTERP), jc: inp.jc, jz: r1(me.jz || 0) });
+      netSend(NET.conn, { t: 'in', x: r1(me.x), y: r1(me.y), ang: r2(inp.ang), pt: r2(inp.pitch), mvx: r2(inp.mvx), mvy: r2(inp.mvy), walk: inp.walk, cr: inp.crouch, fire: inp.fire, fp: inp.fp, alt: inp.alt, use: inp.use, mv: r2(me.spd / RUN), pv: me.posVer, rt: r2(clientServerNow() - INTERP), jc: inp.jc, jz: r1(me.jz || 0), ts: Math.round(performance.now()) / 1000 }); // ts: bu konumun kendi saatimdeki anı (host akıcı oynatır, nbPush)
     }
   }
   NET.pingT -= dt;
