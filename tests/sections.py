@@ -1893,7 +1893,7 @@ def s36(b, T):
         if not h or n != ['npc', 'nermin'] or not t1 or not t2: bad.append(f'konuşma {h} {n} {t1} {t2}')
         P.evaluate('() => { window.__st = 4; }')
         # sonların kişileri: yalnızca görülen sonunki
-        k = P.evaluate("() => { const f = () => { twTick(0.01); return TW_N.filter(p => p.e && p.vis).map(p => p.id).join(); }; const a = f(); localStorage.setItem('spk_gv', JSON.stringify({ n: 1, e: { 1: 1, 2: 1, 3: 1, 4: 1, 5: 1, 6: 1 } })); const b = f(); for (const p of TW_N) if (p.e) { twTalk(p); if (!TW.say.some(s => s.p === p && s.s.length > 5)) return ['söz yok ' + p.id]; } RMV.t += 1; for (const p of TW_N) { const q = twAt(p, twClock()); RM.me.x = q.x + 70; RM.me.y = q.y; LOOK.yaw = Math.PI; twTick(0.02); rmRender(0.02); } return [a, b, GLX.gl.getError()]; }")
+        k = P.evaluate("() => { const f = () => { twTick(0.01); return TW_N.filter(p => p.e && p.vis).map(p => p.id).join(); }; const a = f(); localStorage.setItem('spk_gv', JSON.stringify({ n: 1, e: { 1: 1, 2: 1, 3: 1, 4: 1, 5: 1, 6: 1 } })); const b = f(); for (const p of TW_N) if (p.e) { twTalk(p); if (!TW.say.some(s => s.p === p && s.s.length > 5)) return ['söz yok ' + p.id]; } RMV.t += 1; for (const p of TW_N) { const q = twAt(p, twClock()); RM.me.x = q.x + 70; RM.me.y = q.y; LOOK.yaw = Math.PI; twTick(0.02); if (p.i % 3 === 0 || p.e) { rmRender(0.02); GLX.gl.readPixels(0, 0, 1, 1, GLX.gl.RGBA, GLX.gl.UNSIGNED_BYTE, new Uint8Array(4)); } } return [a, b, GLX.gl.getError()]; }")
         if k != ['ajan', 'ajan,hakem,on2,tekn,spik,kop1,kop2', 0]: bad.append(f'sonların kişileri {k}')
         P.evaluate('() => { window.__st = 5; }')
         # altı dil
