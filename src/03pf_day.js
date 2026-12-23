@@ -23,7 +23,7 @@ function tdRecv(d) { if (d.k !== 'dn' || tdHost()) return; const u = rmNum(d.e, 
 /* sabah oldu */
 function tdWake(n) {
   tdSet(0); if (n) TD.n = n; else TD.n++; try { localStorage.setItem('spk_day', TD.n); } catch (e) { } const z = TD.zz; TD.zz = false; TD.cnt = null; TD.hold = 0; TD.lie = 0; if (!RM.me || rmZone(RM.me.x, RM.me.y) < 30) return;
-  if (z && ST.bed === 8) stBed(-1); showMsg(L2('GÜNAYDIN', 'GOOD MORNING'), L2('{0}. gün başladı', 'Day {0} begins', [TD.n]), PAL.gold); tdBirds();
+  if (z && (ST.bed === 8 || ST.bed === ML_BD)) stBed(-1); showMsg(L2('GÜNAYDIN', 'GOOD MORNING'), L2('{0}. gün başladı', 'Day {0} begins', [TD.n]), PAL.gold); tdBirds();
 }
 /* her kare (03pb hmTick) */
 function tdTick(dt) {
@@ -31,7 +31,7 @@ function tdTick(dt) {
   const me = RM.me, z = me ? rmZone(me.x, me.y) : 0, on = z > 29, nt = tdNight(); if (!on) { TD.zz = false; TD.f = 0; TD.was = nt; TD.lie = 0; return; }
   if (nt !== TD.was) { TD.was = nt; if (nt && !TD.zz) showMsg(L2('GECE OLDU', 'NIGHT HAS FALLEN'), L2('Evindeki yatağa uzanıp uyuyabilirsin', 'You can go home and sleep in your bed'), PAL.teal); else if (!nt) { if (NET.mode !== 'client' || RM.sp) { TD.n++; try { localStorage.setItem('spk_day', TD.n); } catch (e) { } } tdBirds(); } }
   // yatakta: gece olunca kendiliğinden uyur
-  TD.lie = ST.bed === 8 ? TD.lie + dt : 0; const zz = ST.bed === 8 && nt && TD.lie > 1.1; if (zz !== TD.zz) { TD.zz = zz; if (!tdHost()) rmSend({ k: 'zz', s: zz ? 1 : 0 }); }
+  TD.lie = (ST.bed === 8 || ST.bed === ML_BD) ? TD.lie + dt : 0; const zz = (ST.bed === 8 || ST.bed === ML_BD) && nt && TD.lie > 1.1; if (zz !== TD.zz) { TD.zz = zz; if (!tdHost()) rmSend({ k: 'zz', s: zz ? 1 : 0 }); }
   TD.f = clamp(TD.f + (TD.zz ? dt / 1.3 : -dt / 1.6), 0, 1);
   if (tdHost()) { let n = 1, s = TD.zz ? 1 : 0; if (!RM.sp) for (const id in RM.P) { const p = RM.P[id]; if (p.rb || !p.got || rmZone(p.x, p.y) < 30) continue; n++; if (p.zz) s++; } const c = s ? [s, Math.ceil(n / 2)] : null, k = c && c.join(); if (k !== (TD.cnt && TD.cnt.join())) { TD.cnt = c; tdCast(); } TD.hold = c && nt && s >= c[1] ? TD.hold + dt : 0; if (TD.hold > 3.2) { const m = TD.n + 1; for (const id in RM.P) RM.P[id].zz = 0; const w = TD.zz; TD.zz = w; tdWake(m); tdCast(1); } }
   // gece dışarıda cırcır böcekleri

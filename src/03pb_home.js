@@ -13,10 +13,8 @@ const HM_SAY = {
   posta: [['Kart: “Biz de eve döndük. 12 numaralı odadan sevgiler.”', 'A card: “We are home too. Love from room number 12.”'], ['Elektrik faturası. Uzayda bu yoktu.', 'An electricity bill. We did not have those in space.'], ['Bir çocuk resmi: ev, güneş ve kocaman bir kapsül.', 'A child’s drawing: a house, the sun and a huge capsule.']]
 };
 const hmBackT = () => endHas(1) ? L2('EVE DÖN', 'GO HOME') : L2('İSTASYONA DÖN', 'BACK TO THE STATION');
-/* HİKÂYE MODU (ev + kasaba + açık dünya) büyük güncellemeye kadar kapalı: herkes NOVA istasyonunda başlar. Kayıtlar durur. Denemeler: window.__hmOn = 1 */
-const HM_OFF = !window.__hmOn;
-function hmCan() { if (HM_OFF) return false; return endHas(1) || !!(!RM.sp && NET.lobby && NET.lobby.cfg.hm); }
-function hmStart() { if (HM_OFF) return false; if (RM.sp) return endHas(1); const L = NET.lobby; return !!L && (NET.mode === 'host' ? !!hmHostAt() : !!L.at); }
+function hmCan() { return endHas(1) || !!(!RM.sp && NET.lobby && NET.lobby.cfg.hm); }
+function hmStart() { if (RM.sp) return endHas(1); const L = NET.lobby; return !!L && (NET.mode === 'host' ? !!hmHostAt() : !!L.at); }
 /* oda kuran evde mi (lobi görünümüyle herkese gider: yeni gelen onun yanında başlar) */
 function hmHostAt() { const L = NET.lobby; if (!L || !endHas(1) || L.inGame) return 0; if (RM.on && !RM.sp && RM.me) return rmZone(RM.me.x, RM.me.y) > 29 ? 1 : 0; return L.pld ? 0 : 1; }
 function hmSpot(i) { const a = [[6446, 262], [6340, 236], [6510, 250], [6490, 340], [6560, 330], [6520, 110], [6300, 236], [6400, 340]]; return a[i % a.length]; }
@@ -26,20 +24,28 @@ function hmFly(dir, i, quick) {
   if (ST.bed >= 0) stBed(-1); if (TWM.on) twmOut(true); if (TWD.c) twCarOut(true); HM.fly = { dir, i, t: 0, q: quick ? 1 : 0 }; me.x = HMG.tx; me.y = 0; me.jz = me.jvz = 0; me.spd = 0; rmSnd(dir === 'up' ? 'launch' : 'door');
 }
 function hmSkip() { const F = HM.fly; if (F && F.t > 0.6) F.t = 99; }
+/* Dünya'dayken BAŞLAT: herkes istasyona ışınlanır, orada dolaşılır; kalkış yine BAŞLAT ile (ODA KURALLARI terminali). Dünya'daysa true */
+const hmOnEarth = () => !!(RM.on && RM.me && rmZone(RM.me.x, RM.me.y) > 29);
+function hmWarp() {
+  const me = RM.me; if (!RM.on || !me || rmPh() !== 'idle' || !hmOnEarth()) return false; if (SP.k) spEnd(true); HR.j = null; if (IN.on) inReset(); if (ST.bed >= 0) stBed(-1); if (TWM.on) twmOut(true); if (TWD.c) twCarOut(true); HM.fly = null; if (RM.panel) rmPanel(false); const L = rmRoster(), s = rmSpot(Math.max(0, L.findIndex(q => q.id === G.myId))); me.x = s[0]; me.y = s[1]; me.jz = me.jvz = 0; me.spd = 0; me.car = 0; LOOK.yaw = me.ang = Math.atan2(60 - s[1], 560 - s[0]); LOOK.pitch = 0; HM.fade = 1; rmSnd('tp'); showMsg('NOVA İSTASYONU', rmHostSide() ? 'Dolaş, hazır olunca terminalden BAŞLAT de' : 'Oda admini hazır olunca maçı başlatacak', PAL.teal, 4); return true;
+}
+function hmToStation() { if (!hmOnEarth()) return false; if (NET.mode === 'host') broadcast({ t: 'rm', k: 'ist' }); return hmWarp(); }
 /* yolculuk bitti: güvertede kapağın önü / bahçede kapsülün yanı / kalkış kapsülünün içi */
 function hmLand() {
   const F = HM.fly, me = RM.me; HM.fly = null; HM.fade = 1; const ph = rmPh();
   if (ph === 'board' || ph === 'close') { const L = rmRoster(), s = rmSpot(Math.max(0, L.findIndex(q => q.id === G.myId)), true); me.x = s[0]; me.y = s[1]; LOOK.yaw = 0; }
   else if (F.dir === 'up') { const b = RM_BAY[F.i]; me.x = b.x; me.y = b.y - b.s * 58; LOOK.yaw = -b.s * Math.PI / 2; }
-  else { me.x = HMG.px - 78; me.y = HMG.py - 24; LOOK.yaw = Math.atan2(200 - me.y, 6475 - me.x); }
+  else { me.x = HMG.px - 78; me.y = HMG.py - 24; LOOK.yaw = Math.atan2(200 - me.y, 6475 - me.x); if (mlMine().s !== 'ev' && mlHas(mlMine().s) && mlQ(mlMine().s)) ML.go = mlMine().s; }
   LOOK.pitch = 0; me.ang = LOOK.yaw; rmSnd('door');
 }
 /* kalkış evresi değişti (08w rmOnPhase): evdekiler kısa yoldan gelir */
 function hmPhase(ph) { const me = RM.me; if (!me) return; if (ph === 'board') { if (HM.fly) HM.fly.q = 1, HM.fly.t = Math.max(HM.fly.t, 0); else if (rmZone(me.x, me.y) > 29) hmFly('up', undefined, true); } else if (ph === 'close' || ph === 'drift' || ph === 'load') HM.fly = null; }
 const hmDur = F => F.q ? HM_T.quick[0] : HM_T[F.dir][0] + HM_T[F.dir][1];
 function hmTick(dt) {
-  const F = HM.fly, hz = p => { const z = rmZone(p.x, p.y); return z === 33 ? 33 : z > 29 ? 30 : 0; }; HM.fade = Math.max(0, HM.fade - dt * 1.4); tdTick(dt); wxTick(dt); bkTick(dt); inTick(dt); cfTick(dt); anTick(dt); fmTick(dt); hrTick(dt); if (TWM.on) twmTick(dt); else twTick(dt); // kasaba (03pc)
-  if (F) { const a = F.t; F.t += dt; if (!F.q) { const g = HM_T[F.dir][0]; if (F.dir === 'down' && a < g && F.t >= g) rmSnd('launch'); } if (F.t >= hmDur(F)) hmLand(); }
+  if (!HWM.ok && !HM.fly && RM.me) { if (rmZone(RM.me.x, RM.me.y) > 29) return; if (!document.hidden) hwmStep(IS_TOUCH ? 2.5 : 4, !hmStart()); } // hazırlık sürüyor (07ac): evde dünya bekler, istasyonda arkada ilerler
+  mlTick(dt); lfTick(); const F = HM.fly, hz = p => { const z = rmZone(p.x, p.y); return z === 33 ? 33 : z > 29 ? 30 : 0; }; HM.fade = Math.max(0, HM.fade - dt * 1.4); tdTick(dt); wxTick(dt); bkTick(dt); inTick(dt); cfTick(dt); anTick(dt); fmTick(dt); hrTick(dt); spTick(dt); if (TWM.on) twmTick(dt); else twTick(dt); // kasaba (03pc)
+  if (F) { const a = F.t; F.t += dt; if (!HWM.ok && F.dir === 'down' && !F.q && F.t >= HM_T.down[0] - 0.02) F.t = HM_T.down[0] - 0.02; // dünya hazır olmadan inilmez
+ if (!F.q) { const g = HM_T[F.dir][0]; if (F.dir === 'down' && a < g && F.t >= g) rmSnd('launch'); } if (F.t >= hmDur(F) || F.dir === 'down' && !F.q && HWM.ok && F.t >= HM_T.down[0] && mlMine().s !== 'ev') hmLand(); }
   for (const id in RM.P) { const p = RM.P[id]; if (!p.got || p.rb) continue; const z = rmZone(p.tx, p.ty) === 33 ? 33 : hz(p), o = p._hz; p._hz = z; if (o === undefined || o === z) continue; if (z === 33) HM.fx.push({ k: o === 30 ? 'up' : 'down', t: o === 30 ? 0 : -HM_T.down[0] }); if (z === 33 && o === 30 && rmZone(RM.me.x, RM.me.y) > 29) rmSnd('launch'); }
   for (const e of HM.fx) e.t += dt; HM.fx = HM.fx.filter(e => e.t < (e.k === 'up' ? 5 : HM_T.down[1]));
 }

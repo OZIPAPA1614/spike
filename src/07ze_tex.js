@@ -153,9 +153,9 @@ function txSky(k0, k1, kg) { TX.k0 = k0; TX.k1 = k1; TX.kg = kg; }
 
 /* ---------- kurulurken malzeme seçimi ---------- */
 const TX_RE = /^(hm[GWFP]|tw(G|P|T|Tf|Q|L|LT)_\d+l?|tw[MS]|tw[bi].+|t[pqs].+|tw(Fw|Cb|Hr|Gt|Sh)|rmProps|rcProps|rx.+P|rw\w*P|rw(Bag|Bar)|fnGnd|cy[GNTVRD].*|cyBr|cyIs|cyVl\d+)$/;
-function txTag(name, V) {
+function txTag(name, V, i0, i1) {
   if (!TX_RE.test(name)) return; const gnd = /^(hmG|twG|fnGnd|cyG|cyT)/.test(name), tree = /^(tw(T|Tf|LT)_|cyV\d|cyV-)/.test(name), man = /^t[pqs]/.test(name) && !/^tw/.test(name), rm = /^(rm|rc|rx|rw)/.test(name), T = TM;
-  for (let i = 0; i < V.length; i += 33) {
+  for (let i = i0 || 0, i9 = i1 || V.length; i < i9; i += 33) {
     if (V[i + 9] > 9.5) continue; const r = V[i + 6], g = V[i + 7], b = V[i + 8], mx = Math.max(r, g, b), mn = Math.min(r, g, b), sat = (mx - mn) / (mx + 0.001), ny = V[i + 4], ax = Math.max(Math.abs(V[i + 3]), Math.abs(ny), Math.abs(V[i + 5])) > 0.996, gr = g > r * 1.12 && g > b * 1.12, br = r > g * 1.12 && g > b * 1.08; let m;
     if (man) m = br && r > 0.48 && r - b > 0.14 && g > 0.3 || sat < 0.2 && mx > 0.9 ? T.ten : /^tq/.test(name) ? (r > 0.6 && g < 0.42 && b < 0.42 ? T.ten : T.sac) : T.kumas;
     else if (tree) m = gr ? T.yaprak : T.kabuk;

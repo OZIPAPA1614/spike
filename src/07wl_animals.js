@@ -108,5 +108,5 @@ function anDraw1(a, t, D) {
 }
 function anDraw(cam, dk, t) {
   void dk; if (!AN.L.length) return; const low = SETTINGS.gfx === 'low', un = cam[1] < CY.sea, mx = (low ? 0.6 : IS_TOUCH ? 0.8 : 1), V = []; for (const a of AN.L) { if (!a.vis) continue; const s = a.s, z = s.L || s.S || s.R || 10, D = Math.hypot(a.x - cam[0], a.y - cam[2], (a.h - cam[1]) * 0.7), R = (z > 100 ? 3300 : z > 35 ? 2300 : a.fly ? 2600 : z > 12 ? 1300 : 900) * mx; if (D > R || !twView(a.x, a.y, z)) continue; if (a.sw && !un && a.h < CY.sea - 30 - (s.R || 0)) continue; if (un && !a.sw && a.h > CY.sea + 30) continue; V.push([D, a]); }
-  V.sort((p, q) => p[0] - q[0]); const n = Math.min(V.length, low ? 26 : IS_TOUCH ? 40 : 90); let b = 0; for (let i = 0; i < n; i++) { const a = V[i][1]; if (!ANX.ok[a.s.i]) { if (b++ > 0 && !CYX.all) continue; anBuild(a.s); } wpA(a.x, a.y, a.spd > 4 ? a.ang : undefined); try { anDraw1(a, t, V[i][0]); } finally { wpA(); } }
+  V.sort((p, q) => p[0] - q[0]); const n = Math.min(V.length, low ? 26 : IS_TOUCH ? 40 : 90); let b = 0; for (let i = 0; i < n; i++) { const a = V[i][1]; if (!ANX.ok[a.s.i]) { if (!CYX.all) { const S = a.s; if (b++ > 0) continue; KRC.x.push([V[i][0] * 0.5 + 200, 'an' + S.i, function* () { anBuild(S); }]); continue; } anBuild(a.s); } wpA(a.x, a.y, a.spd > 4 ? a.ang : undefined); try { anDraw1(a, t, V[i][0]); } finally { wpA(); } }
 }

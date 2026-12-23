@@ -72,6 +72,10 @@ subprocess.run([sys.executable, os.path.join(ROOT, 'tools', 'build.py'), os.path
 chk = subprocess.run(['node', '--check', built + '.js'], capture_output=True, text=True)
 if chk.returncode: fail('src/ JavaScript sözdizimi hatası: ' + chk.stderr[:600])
 else: ok('src/ derlendi, sözdizimi temiz')
+# aynı adlı iki işlev (sonraki öncekini sessizce ezer) ve eski iPhone'ların açamadığı geriye bakan regex
+_js = open(built + '.js', encoding='utf8').read(); _fn = re.findall(r'^(?:async )?function\*? ([A-Za-z_$][\w$]*)', _js, re.M); _dup = sorted({n for n in _fn if _fn.count(n) > 1}) if len(_fn) != len(set(_fn)) else []
+if _dup: fail('aynı adlı işlev: ' + ', '.join(_dup))
+if re.search(r'/[^/\n]*\(\?<[=!][^/\n]*/[a-z]*', re.sub(r'/\*.*?\*/', '', _js, flags=re.S)): fail('geriye bakan regex ((?<!…)): iOS 16.4 öncesi açılmaz')
 _fn = {}  # aynı adlı iki genel fonksiyon: dosyalar birleştirildiği için sonraki öncekini sessizce ezer
 for _l in open(built + '.js', encoding='utf-8'):
     _m = re.match(r'(?:async )?function\*? ([A-Za-z_$][\w$]*)', _l)

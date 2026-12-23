@@ -13,7 +13,7 @@
    · BÖLGE (6a, 02o): kayıtta rg (host'un bölgesi). Hızlı katılma önce kendi / komşu bölgedeki odaları sıralar, en iyi 3 adayın
      gecikmesini ölçer (pubProbe) ve en düşük gecikmeli odaya girer (eşit sayılırsa kalabalık olan); ölçülemeyenler sonra denenir.
    ===================================================================== */
-const GAME_VER = 22; // 15: yeniden katılma + bölge / gecikme (6a) · 16: host göçü (6b) · 17: yeni silahlar · 18: 3B lobi odası · 20: hikâye çok oyunculu (gv), ikinci hikâye, Cerrah · 21: üç yeni hikâye, BÜYÜK FİNAL, ışınlanan Cerrah ·
+const GAME_VER = 23; // 15: yeniden katılma + bölge / gecikme (6a) · 16: host göçü (6b) · 17: yeni silahlar · 18: 3B lobi odası · 20: hikâye çok oyunculu (gv), ikinci hikâye, Cerrah · 21: üç yeni hikâye, BÜYÜK FİNAL, ışınlanan Cerrah ·
 const PUB = {
   on: false, code: null, timer: null, autoTimer: null, skew: 0, skewOk: false, searching: false, cancelled: false, rk: false,
   async req(method, path, body, keep) {
@@ -60,7 +60,7 @@ const PUB = {
     if (n < 2) { if (L.autoAt) { L.autoAt = 0; broadcastLobby(); } return; }
     const want = n >= lobbyMax() ? 3000 : 25000, now = Date.now();
     if (!L.autoAt || L.autoAt - now > want) { L.autoAt = now + want; broadcastLobby(); }
-    if (now >= L.autoAt) { L.autoAt = 0; this.beat(); rmStart(L.players.filter(p => !p.bot), L.cfg); }
+    if (now >= L.autoAt) { L.autoAt = 0; this.beat(); rmStart(L.players.filter(p => !p.bot), L.cfg, true); }
   },
   /* ---- açık odaları listele ---- */
   async list() {

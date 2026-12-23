@@ -78,7 +78,7 @@ function fnPeople() {
   if (FN.ppl) return; const L = [], mk = (x, y, a, e, me) => { const p = rmMk('fn' + L.length, '', me ? SHOP.cos() : cosRandomBot()); if (me) p.agent = ST.agent || p.agent; p.x = x; p.y = y; p.ang = a; p.e = e; L.push(p); return p; };
   mk(-40, 330, -Math.PI / 2, -1, 1); mk(-70, 60, Math.PI / 2, 2); mk(0, 50, Math.PI / 2, 0); for (let i = 0; i < 7; i++) { const a = 0.5 + i * 0.82, d = 300 + _rnd(i * 4) * 170, x = Math.cos(a) * d * 1.25, y = Math.sin(a) * d - 60; if ((Math.abs(x) < 150 && y > 0) || twHit(x - 24 - FN_OX, y - FN_OY, 14) || twHit(x + 24 - FN_OX, y - FN_OY, 14)) continue; mk(x - 24, y, 0, [2, 5, 1, 0][i % 4]); mk(x + 24, y, Math.PI, [2, 4, 0, 1][i % 4]); } (FN.r && FN.r.who || []).slice(0, 9).forEach((q, i) => { const s = i % 2 ? 1 : -1, p = mk(-40 + s * (70 + 46 * (i >> 1)), 170 + 34 * (i >> 1), -Math.PI / 2, [2, 4, 5, 1][i % 4]), c = cosClean(q.cos); p.agent = q.agent || p.agent; p.csk = c.cs; p.wsk = c.ws; p.mate = q.name; }); if (FN.r && FN.r.e === 6) { const p = mk(8, 330, -Math.PI / 2, 2, 1); p.tw = 1; } if (FN.r && FN.r.e === 6) for (let i = 0; i < 6; i++) mk(150 + (i % 3) * 52, 170 + Math.floor(i / 3) * 56, -2.4, [1, 2, 4, 5, 2, 1][i], i < 3); FN.ppl = L; // birlikte bitirdiğin arkadaşların
 }
-function fnFrame(dt) {
+function fnFrame(dt) { if (!HWM.ok && !document.hidden) hwmStep(3);
   if (FN.ep) { epFrame(dt); return; } // 10 YIL SONRA (08ze)
   FN.t += dt; RMV.t += dt; const sub = subTick(dt); if (FN.i < 3 && FN.t > fnMin() && !sub) fnScene(FN.i + 1);
   if (FN.r && FN.r.e > 2) { enFrame(FN.t, dt, W / H); fnHud(dt); return; } // 3–6 (08zd)

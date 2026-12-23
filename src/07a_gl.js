@@ -3,7 +3,7 @@
         shader, matris matematiği, ilkel şekiller, doku üretimi,
         opak/saydam çizim kuyruğu
    ===================================================================== */
-const GLX = {
+const GLX = { mq: [], sm: {}, sl: {},
   gl: null, cv: null, ok: false, L: {}, meshes: {}, tex: {}, oq: [], tq: [], pool: [], pn: 0,
   vp: new Float32Array(16), proj: new Float32Array(16), view: new Float32Array(16), projVM: new Float32Array(16),
   cam: [0, 0, 0], fogCol: [0.05, 0.08, 0.12], fog: [900, 3400], light: [0.36, 0.88, 0.3], ad: [0.48, 0.72, 0], lc: [1, 1, 1], dpr: 1, fovY: 1.2, prim: {},
@@ -113,13 +113,20 @@ function hexRGB(h, a) {
   return [((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255, a === undefined ? 1 : a];
 }
 
+/* Ekran kartı belleği geri alınırsa (telefonda arka plandan dönünce ya da bellek dolunca) bütün dokular ve mesh'ler gider, ekran donar.
+   Sayfa kendini yeniler (maçtaysan menüde MAÇA GERİ DÖN çıkar); kısa sürede üçüncü kez olursa grafik ayarı düşürülür. Testlerde kapalı. */
+_tw([['Grafikler yenileniyor…', 'Refreshing the graphics…', 'Actualisation des graphismes…', 'Actualizando los gráficos…', 'Обновляем графику…', '正在刷新画面…']]);
+function glLost(e) {
+  e.preventDefault(); if (GLX.lost || window.__NOSPLASH) return; GLX.lost = 1; let n = 1; try { const q = JSON.parse(sessionStorage.getItem('spk_lost') || '[]').filter(t => Date.now() - t < 240000); q.push(Date.now()); n = q.length; sessionStorage.setItem('spk_lost', JSON.stringify(q)); if (n > 2) { localStorage.setItem('spk_ultra', '0'); localStorage.setItem('spk_gfx', n > 3 ? 'low' : 'mid'); } } catch (x) { }
+  const d = document.createElement('div'); d.style.cssText = 'position:fixed;inset:0;z-index:999;display:flex;align-items:center;justify-content:center;background:#05090f;color:#dfe8f0;font:600 18px sans-serif'; d.textContent = tl('Grafikler yenileniyor…'); document.body.appendChild(d); if (n < 6) setTimeout(() => location.reload(), 900);
+}
 /* ---------- kurulum ---------- */
 function glInit(canvas) {
   GLX.cv = canvas;
   const mobile = IS_TOUCH;
   let gl = null;
   try { gl = canvas.getContext('webgl', { antialias: true, alpha: false, powerPreference: 'high-performance' }) || canvas.getContext('experimental-webgl'); } catch (e) { gl = null; }
-  if (!gl) return false;
+  if (!gl) return false; canvas.addEventListener('webglcontextlost', glLost);
   GLX.gl = gl;
   const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; };
   const prog = (def, fs, vs) => { const pr = gl.createProgram(), L = {};
@@ -133,6 +140,7 @@ function glInit(canvas) {
   GLX.shc = sh; GLX.mkProg = prog; GLX.base = prog(''); GLX.cur = null; glUse(GLX.base); // güneşli program (07zt) ilk gerektiğinde derlenir
   for (let i = 0; i < 4; i++) gl.enableVertexAttribArray(i);
   gl.enable(gl.DEPTH_TEST); gl.disable(gl.CULL_FACE);
+  GLX.vx = gl.getExtension('OES_vertex_array_object');
   GLX.aniso = gl.getExtension('EXT_texture_filter_anisotropic') || gl.getExtension('WEBKIT_EXT_texture_filter_anisotropic');
   buildPrimitives();
   loadTexPack();
@@ -145,7 +153,7 @@ function glResize(w, h) {
   // ekranın gerçek piksel yoğunluğunda çiz (telefonda da keskin görüntü); kalite yalnızca üst sınırı belirler
   const q = (typeof SETTINGS !== 'undefined' && SETTINGS.gfx) || 'high', dpr = window.devicePixelRatio || 1;
   // bilgisayarda (yüksek kalite) 1x ekranlarda da 1,25 kat çizilip küçültülür: kenarlar daha temiz
-  const hi = IS_TOUCH ? Math.min(dpr, 2) : Math.min(Math.max(dpr, 1.25), 2);
+  const hi = IS_TOUCH ? Math.min(dpr, DYN.e ? 1.6 : ultraPref() ? 1.7 : 2) : Math.min(Math.max(dpr, 1.25), 2);
   GLX.dpr = (q === 'low' ? Math.min(dpr, 1) : q === 'mid' ? Math.min(dpr, 1.5) : hi) * DYN.s; // grafik kalitesi × otomatik ölçek
   GLX.cv.width = Math.round(w * GLX.dpr); GLX.cv.height = Math.round(h * GLX.dpr);
   GLX.cv.style.width = w + 'px'; GLX.cv.style.height = h + 'px';
@@ -154,7 +162,9 @@ function glResize(w, h) {
 /* ---------- OTOMATİK ÇÖZÜNÜRLÜK ----------
    Kare hızı düşerse çizim çözünürlüğü kademeli olarak azaltılır (en fazla %50), oyun akıcılaşınca
    yavaşça geri yükseltilir. Takılmaya yol açan ölçeğe 20 sn boyunca geri dönülmez (gidip gelme olmasın). */
-const DYN = { s: 1, acc: 0, n: 0, good: 0, cap: 1, capT: 0, min: 0.7, mx: 0 };
+const DYN = { s: 1, acc: 0, n: 0, good: 0, bad: 0, upT: -1e9, fix: 0, cap: 1, capT: 0, min: 0.7, mx: 0 };
+/* açık dünyaya girince (telefon): geçen sefer akıcı olan çözünürlükten başlar, ilk saniyeler takılmaz */
+function dynWorld(on) { if (!IS_TOUCH || !!DYN.e === on) return; DYN.e = on; let v = 0.85; if (on) try { v = clamp(+localStorage.getItem('spk_dyn') || 0.85, 0.58, 1); } catch (e) { } DYN.s = on ? v : 1; DYN.acc = 0; DYN.n = 0; DYN.good = 0; DYN.cap = 1; glResize(window.innerWidth, window.innerHeight); }
 function dynRes(rawDt) {
   if (!GLX.ok || document.hidden || rawDt > 0.5) { DYN.acc = 0; DYN.n = 0; return; }
   DYN.acc += rawDt; DYN.n++; if (rawDt > DYN.mx) DYN.mx = rawDt;
@@ -164,21 +174,37 @@ function dynRes(rawDt) {
   if (steady && fps > 28 && fps < 32) return;
   if (now > DYN.capT) DYN.cap = 1;
   let ns = DYN.s;
-  if (fps < 50) { DYN.good = 0; DYN.cap = Math.min(DYN.cap, DYN.s * 0.97); DYN.capT = now + 20000; ns = DYN.s * (fps < 35 ? 0.8 : 0.9); }
-  else if (fps >= 57) { if (++DYN.good >= 4) { DYN.good = 0; ns = Math.min(DYN.cap, DYN.s * 1.08, 1); } }
-  else DYN.good = 0;
-  ns = clamp(ns, IS_TOUCH ? DYN.min : Math.max(DYN.min, 0.8), 1);
-  if (Math.abs(ns - DYN.s) > 0.01) { DYN.s = ns; glResize(window.innerWidth, window.innerHeight); }
+  if (fps < 50) { DYN.good = 0; if (IS_TOUCH && fps >= 25 && ++DYN.bad < 2) return; DYN.bad = 0; if (now - DYN.upT < 45000) DYN.fix++; DYN.cap = Math.min(DYN.cap, DYN.s * 0.97); DYN.capT = now + (IS_TOUCH ? DYN.fix ? 6e5 : 9e4 : 20000); ns = DYN.s * (fps < 25 ? 0.7 : fps < 35 ? 0.8 : IS_TOUCH ? 0.86 : 0.9); }
+  else if (fps >= 57) { DYN.bad = 0; if (++DYN.good >= (IS_TOUCH ? 14 : 4)) { DYN.good = 0; ns = Math.min(DYN.cap, DYN.s * (IS_TOUCH ? 1.16 : 1.08), 1); if (ns - DYN.s > 0.01) DYN.upT = now; } } // telefonda seyrek ve büyük adım: her boyut değişimi küçük bir takılmadır
+  else DYN.good = DYN.bad = 0;
+  ns = clamp(ns, IS_TOUCH ? (ultraPref() ? 0.58 : DYN.min) : Math.max(DYN.min, 0.8), 1);
+  if (Math.abs(ns - DYN.s) > 0.01) { DYN.s = ns; if (DYN.e) try { localStorage.setItem('spk_dyn', ns.toFixed(2)); } catch (e) { } glResize(window.innerWidth, window.innerHeight); }
 }
 
 /* ---------- geometri ---------- */
 var _MT = 0; // kurulan parçanın malzemesi (07ze TM); 0: txTag seçer
-function GB() { return { v: [] }; }
-function gv(g, x, y, z, nx, ny, nz, c, u, v) { g.v.push(x, y, z, nx, ny, nz, c[0], c[1], c[2], _MT ? 20 + _MT : u, v); }
+/* Köşe dizisi: büyüyen Float32Array (köşe başına 11 sayı). Sıradan dizi + push milyonlarca sayılık çöp bırakıyordu, çöp toplanırken oyun 30–50 ms duruyordu.
+   g.v dolu kısmı verir (okuma / yerinde değiştirme); yazmak için gv / gquad / gAppend ya da gbRoom + g.f. gbGive: işi biten dizi havuza döner. */
+const GB0 = new Float32Array(0), GBP = [];
+class GBuf {
+  constructor() { this.f = GB0; this.n = 0; }
+  get v() { return this.f.subarray(0, this.n); }
+  set v(a) { this.f = a instanceof Float32Array ? a : new Float32Array(a); this.n = a.length; }
+}
+function GB() { return new GBuf(); }
+function gbRoom(g, k) {
+  const need = g.n + k, o = g.f; if (need <= o.length) return; let c = o.length ? o.length * 2 : 5632; while (c < need) c *= 2;
+  let f = null, z = -1; for (let i = 0; i < GBP.length; i++) if (GBP[i].length >= c && (z < 0 || GBP[i].length < GBP[z].length)) z = i; if (z >= 0 && GBP[z].length <= c * 4) { f = GBP[z]; GBP.splice(z, 1); } else f = new Float32Array(c);
+  if (g.n) f.set(o.subarray(0, g.n)); g.f = f; if (o.length) gbPool(o);
+}
+function gbPool(f) { if (f.length < 5632 || (f.length & (f.length - 1)) && f.length % 5632) return; GBP.push(f); if (GBP.length > 40) GBP.shift(); let t = 0; for (const q of GBP) t += q.length; while (t > (IS_TOUCH ? 4e6 : 8e6) && GBP.length) t -= GBP.shift().length; }
+function gbGive(g) { if (g instanceof GBuf && g.f.length && !g.keep) { const f = g.f; g.f = GB0; g.n = 0; gbPool(f); } }
+function gv(g, x, y, z, nx, ny, nz, c, u, v) { let i = g.n; if (i + 11 > g.f.length) gbRoom(g, 11); const f = g.f; f[i] = x; f[i + 1] = y; f[i + 2] = z; f[i + 3] = nx; f[i + 4] = ny; f[i + 5] = nz; f[i + 6] = c[0]; f[i + 7] = c[1]; f[i + 8] = c[2]; f[i + 9] = _MT ? 20 + _MT : u; f[i + 10] = v; g.n = i + 11; }
+const _gT = [0, 0, 1, 0, 1, 1, 0, 1], _g1 = [1, 1, 1], _gR = new Array(9);
 function gquad(g, p0, p1, p2, p3, n, c0, c1, uv) {
-  const C0 = c0 || [1, 1, 1], C1 = c1 || C0, T = uv || [0, 0, 1, 0, 1, 1, 0, 1];
-  gv(g, ...p0, ...n, C0, T[0], T[1]); gv(g, ...p1, ...n, C0, T[2], T[3]); gv(g, ...p2, ...n, C1, T[4], T[5]);
-  gv(g, ...p0, ...n, C0, T[0], T[1]); gv(g, ...p2, ...n, C1, T[4], T[5]); gv(g, ...p3, ...n, C1, T[6], T[7]);
+  const C0 = c0 || _g1, C1 = c1 || C0, T = uv || _gT, a = n[0], b = n[1], c = n[2];
+  gv(g, p0[0], p0[1], p0[2], a, b, c, C0, T[0], T[1]); gv(g, p1[0], p1[1], p1[2], a, b, c, C0, T[2], T[3]); gv(g, p2[0], p2[1], p2[2], a, b, c, C1, T[4], T[5]);
+  gv(g, p0[0], p0[1], p0[2], a, b, c, C0, T[0], T[1]); gv(g, p2[0], p2[1], p2[2], a, b, c, C1, T[4], T[5]); gv(g, p3[0], p3[1], p3[2], a, b, c, C1, T[6], T[7]);
 }
 /* PERFORMANS: büyük dünya meshleri (duvar, zemin, dekor, eşyalar…) parçalara bölünür; her karede
    yalnızca kameranın görüş alanına giren parçalar çizilir. Sisin tamamen yuttuğu uzak küçük eşyalar
@@ -194,16 +220,31 @@ function flMeshShift(V) {
   }
 }
 const CHUNKED = { floor: 0, walls: 0, trim: 0, crates: 0, lows: 0, water: 0, props: 2600, decor: 0, decorEm: 0, houses: 0, housesEm: 0, det: 3400, detE: 4200, detT: 3400, detL: 4200, detF: 2600, shG: 0, shE: 0, shT: 4200, shD: 2800, plC: 0 };
+const SM_NO = /^(cy|tw(GE?|PE?|Tf?|Vf?|LE?|LT|LV|QE?|N|F|M|Of?|Bl|Be)_|tw[beij][a-zA-Z\d]|hm|rx|rw|rs|rc|mt|sky|wx)/; // durağan dünya parçaları: işlemcide kopyası tutulmaz
 const PRIM_NO = /^(cy[A-Z]|tw(?!e|K)|tq|tp|rx|rm|hm|mt|bkM|spG|ct)/;
+/* SIKIŞIK KÖŞELER: büyük dünyanın durağan parçaları ekran kartında 44 yerine 28 bayt tutar (yer 3 × float, normal 4 × int8, renk 4 × uint8, doku 2 × float); işlemcideki dizi hep 11 float'tır.
+   Rüzgârda sallananların normali birden uzundur (ağırlık) → normal float kalır, 36 bayt. Renk 0–1 dışındaysa sıkıştırılmaz. Tamponun biçimi b.q'dadır, glBindMesh ona göre bağlar. Bütün alanlar 4 bayta hizalı (Metal / D3D11 kopya çıkarmasın). */
+const PK_RE = /^(cy[A-Z]|tw[A-Z]|twb|twe[a-z]|twi|twj|tq|tp|rx|rs|rc|ct[A-Z]|mt)/, PK_NO = /^(twK|cySea|rsPl|rsSt)/, PKB = { f: null, b: null, u: null };
+function pkFmt(name, V, n) { // → 0 (olduğu gibi) | 28 | 36
+  if (n < 3300 || !PK_RE.test(name) || PK_NO.test(name)) return 0; let q = 28; for (let i = 0; i < n; i += 11) { const r = V[i + 6], g = V[i + 7], b = V[i + 8]; if (!(r >= 0 && r <= 1.002 && g >= 0 && g <= 1.002 && b >= 0 && b <= 1.002)) return 0; if (q === 28) { const a = V[i + 3], c = V[i + 4], d = V[i + 5]; if (a * a + c * c + d * d > 1.01) q = 36; } } return q;
+}
+function pkPut(V, i0, i1, q) { // [i0, i1) float'ları → bayt dizisi (ortak bellek, hemen yüklenmeli)
+  const nb = (i1 - i0) / 11 * q; if (!PKB.f || PKB.f.byteLength < nb) { const a = new ArrayBuffer(Math.max(nb, 5958 * 36)); PKB.f = new Float32Array(a); PKB.b = new Int8Array(a); PKB.u = new Uint8Array(a); } const F = PKB.f, B = PKB.b, U = PKB.u, s = q >> 2, sh = q === 28, k = 127.02;
+  for (let i = i0, o = 0, b = 12; i < i1; i += 11, o += s, b += q) { F[o] = V[i]; F[o + 1] = V[i + 1]; F[o + 2] = V[i + 2]; let c = b + 12, t = o + 7; if (sh) { B[b] = V[i + 3] * k; B[b + 1] = V[i + 4] * k; B[b + 2] = V[i + 5] * k; B[b + 3] = 0; c = b + 4; t = o + 5; } else { F[o + 3] = V[i + 3]; F[o + 4] = V[i + 4]; F[o + 5] = V[i + 5]; } U[c] = V[i + 6] * 254.9 + 0.5; U[c + 1] = V[i + 7] * 254.9 + 0.5; U[c + 2] = V[i + 8] * 254.9 + 0.5; U[c + 3] = 255; F[t] = V[i + 9]; F[t + 1] = V[i + 10]; }
+  return U.subarray(0, nb);
+}
 function mkMesh(name, g) {
+  if (GLX.mq.on) { GLX.mq.push([name, g]); return; } // adım adım kurucular (07ac): bükme + yükleme karelere yayılır
+  mkMesh1(name, g);
+}
+function mkMesh1(name, g, ok) { // ok: bükme ve malzeme hazır (07ac)
   const gl = GLX.gl, old = GLX.meshes[name];
-  if (old) { try { if (old.b) gl.deleteBuffer(old.b); if (old.ch) for (const c of old.ch) gl.deleteBuffer(c.b); } catch (e) { } }
+  if (old) { try { if (old.b) glDelBuf(old.b); if (old.ch) for (const c of old.ch) glDelBuf(c.b); } catch (e) { } }
   if (!g.v.length) { delete GLX.meshes[name]; return; }
   if (FLR && FL_MESH[name]) flMeshShift(g.v); // iki kat (01f)
-  wpBake(name, g); // büyük dünyanın kıvrımı (03pg)
-  txTag(name, g.v); // malzemeler (07ze)
+  if (!(g instanceof GBuf)) { const q = GB(); q.v = g.v; g = q; } if (!ok) { wpBake(name, g); txTag(name, g.v); } // büyük dünyanın kıvrımı (03pg), malzemeler (07ze)
   if (g.v.length < 200000 && !PRIM_NO.test(name)) GLX.prim[name] = new Float32Array(g.v); else delete GLX.prim[name]; // yalnızca başka mesh kuranlar (temel biçimler, araba kasası, kasaba pencereleri) bellekte kalır: iPhone 1 GB'ı aşan sayfayı kapatır
-  const nv = g.v.length / 11;
+  const V9 = g.v, nv = V9.length / 11; if (nv <= 700 && !SM_NO.test(name)) GLX.sm[name] = new Float32Array(g.v); else if (GLX.sm[name]) delete GLX.sm[name]; // toplu çizim (07ab)
   if (name in CHUNKED && nv > 6000 && typeof WW === 'number' && WW > 0) {
     const cell = Math.max(WW, WH) / (CHUNKED[name] ? 10 : 5), V = g.v, groups = new Map();
     for (let i = 0; i < V.length; i += 33) { // üçgen başına: ağırlık merkezine göre parça
@@ -222,9 +263,9 @@ function mkMesh(name, g) {
     GLX.meshes[name] = { ch, n: nv, far: CHUNKED[name] };
     return;
   }
-  const b = gl.createBuffer();
-  gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(g.v), gl.STATIC_DRAW);
-  let bs = null; { const V = g.v; let x0 = 1e9, y0 = 1e9, z0 = 1e9, x1 = -1e9, y1 = -1e9, z1 = -1e9; for (let i = 0; i < V.length; i += 11) { const x = V[i], y = V[i + 1], z = V[i + 2]; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; if (z < z0) z0 = z; if (z > z1) z1 = z; } bs = [(x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2, Math.hypot(x1 - x0, y1 - y0, z1 - z0) / 2]; } // sınır küresi (07zx)
+  const b = gl.createBuffer(), q9 = pkFmt(name, V9, V9.length); if (q9) b.q = q9;
+  gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, q9 ? pkPut(V9, 0, V9.length, q9) : V9, gl.STATIC_DRAW);
+  let bs = null; { const V = V9; let x0 = 1e9, y0 = 1e9, z0 = 1e9, x1 = -1e9, y1 = -1e9, z1 = -1e9; for (let i = 0; i < V.length; i += 11) { const x = V[i], y = V[i + 1], z = V[i + 2]; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; if (z < z0) z0 = z; if (z > z1) z1 = z; } bs = [(x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2, Math.hypot(x1 - x0, y1 - y0, z1 - z0) / 2]; } // sınır küresi (07zx)
   GLX.meshes[name] = { b, n: nv, bs };
 }
 /* görüş piramidi (frustum) düzlemleri: VP matrisinden */
@@ -362,16 +403,16 @@ function buildPrimitives() {
 /* cell: dekor doku atlasındaki hücre (4×4); verilirse UV'ler o hücreye eşlenir */
 function gAppend(g, name, x, y, z, a, sx, sy, sz, col, pitch, cell) {
   const src = GLX.prim[name]; if (!src) return;
-  const R = rotMat(a || 0, pitch || 0, 0, new Array(9));
+  const R = rotMat(a || 0, pitch || 0, 0, _gR), r0 = R[0], r1 = R[1], r2 = R[2], r3 = R[3], r4 = R[4], r5 = R[5], r6 = R[6], r7 = R[7], r8 = R[8], N = src.length; gbRoom(g, N); const f = g.f, m = _MT ? 20 + _MT : 0, c0 = col[0], c1 = col[1], c2 = col[2]; let o = g.n;
   const at = cell !== undefined && cell !== null, cu = at ? (cell % 4) * 0.25 + 0.012 : 0, cv = at ? Math.floor(cell / 4) * 0.25 + 0.012 : 0;
-  for (let i = 0; i < src.length; i += 11) {
+  for (let i = 0; i < N; i += 11, o += 11) {
     const px = src[i] * sx, py = src[i + 1] * sy, pz = src[i + 2] * sz, nx = src[i + 3], ny = src[i + 4], nz2 = src[i + 5];
     let u = src[i + 9], v = src[i + 10];
-    if (at) { u = cu + clamp(u, 0, 1) * 0.226; v = cv + clamp(v, 0, 1) * 0.226; } if (_MT) u = 20 + _MT;
-    g.v.push(x + R[0] * px + R[3] * py + R[6] * pz, y + R[1] * px + R[4] * py + R[7] * pz, z + R[2] * px + R[5] * py + R[8] * pz,
-      R[0] * nx + R[3] * ny + R[6] * nz2, R[1] * nx + R[4] * ny + R[7] * nz2, R[2] * nx + R[5] * ny + R[8] * nz2,
-      src[i + 6] * col[0], src[i + 7] * col[1], src[i + 8] * col[2], u, v);
-  }
+    if (at) { u = cu + clamp(u, 0, 1) * 0.226; v = cv + clamp(v, 0, 1) * 0.226; } if (m) u = m;
+    f[o] = x + r0 * px + r3 * py + r6 * pz; f[o + 1] = y + r1 * px + r4 * py + r7 * pz; f[o + 2] = z + r2 * px + r5 * py + r8 * pz;
+    f[o + 3] = r0 * nx + r3 * ny + r6 * nz2; f[o + 4] = r1 * nx + r4 * ny + r7 * nz2; f[o + 5] = r2 * nx + r5 * ny + r8 * nz2;
+    f[o + 6] = src[i + 6] * c0; f[o + 7] = src[i + 7] * c1; f[o + 8] = src[i + 8] * c2; f[o + 9] = u; f[o + 10] = v;
+  } g.n = o;
 }
 
 /* ---------- dokular (canvas ile üretilir) ---------- */
@@ -393,7 +434,7 @@ function mkTex(src, repeat) {
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
   const wrap = repeat && pot ? gl.REPEAT : gl.CLAMP_TO_EDGE;
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, wrap); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, wrap);
-  if (pot && GLX.aniso) gl.texParameterf(gl.TEXTURE_2D, GLX.aniso.TEXTURE_MAX_ANISOTROPY_EXT, Math.min(IS_TOUCH ? 4 : 8, gl.getParameter(GLX.aniso.MAX_TEXTURE_MAX_ANISOTROPY_EXT)));
+  if (pot && GLX.aniso) gl.texParameterf(gl.TEXTURE_2D, GLX.aniso.TEXTURE_MAX_ANISOTROPY_EXT, Math.min(IS_TOUCH ? 4 : 8, GLX.anM || (GLX.anM = gl.getParameter(GLX.aniso.MAX_TEXTURE_MAX_ANISOTROPY_EXT))));
   _boundTex = null;
   return t;
 }
@@ -565,7 +606,7 @@ function buildFloorCanvas(th) {
 /* ---------- çizim kuyruğu ---------- */
 function poolItem() {
   let it = GLX.pool[GLX.pn];
-  if (!it) { it = { M: new Float32Array(16), R: new Float32Array(9) }; GLX.pool[GLX.pn] = it; }
+  if (!it) { it = { M: new Float32Array(16), R: new Float32Array(9), S4: new Float32Array(4), ws: null, bt: 0, bd: 0, zd: 0, pg: 0, I: 0 }; GLX.pool[GLX.pn] = it; }
   GLX.pn++;
   return it;
 }
@@ -578,7 +619,7 @@ function QR(mesh, x, y, z, R, sx, sy, sz, col, o) {
     if (o && o.sky) { x += GLX.camV[0] - GLX.cam[0]; z += GLX.camV[2] - GLX.cam[2]; }
     else if (x !== 0 || z !== 0) { const A = WPS.a || WPS.in; if (A) { const u = x - A[0], v = z - A[1], C = A[4], S = A[5]; x = A[2] + u * C - v * S; z = A[3] + u * S + v * C; if (S) R = wpR(R, C, S); } else if (twoD(x, z) > 300) { const t = wpT(x, z), C = Math.cos(t[2]), S = Math.sin(t[2]); x = t[0]; z = t[1]; R = wpR(R, C, S); } }
   }
-  const it = poolItem(), M = it.M;
+  const it = poolItem(), M = it.M; it.ws = null; it.bt = 0; it.I = R === RM_I3 && x === 0 && y === 0 && z === 0 && sx === 1 && sy === 1 && sz === 1 ? 1 : 0; // I: yerinde kurulmuş dünya parçası (dönüşümsüz)
   M[0] = R[0] * sx; M[1] = R[1] * sx; M[2] = R[2] * sx; M[3] = 0;
   M[4] = R[3] * sy; M[5] = R[4] * sy; M[6] = R[5] * sy; M[7] = 0;
   M[8] = R[6] * sz; M[9] = R[7] * sz; M[10] = R[8] * sz; M[11] = 0;
@@ -601,14 +642,19 @@ function Qline(x1, y1, z1, x2, y2, z2, w, col, o) {
   QR('box', (x1 + x2) / 2, (y1 + y2) / 2, (z1 + z2) / 2, rotMat(Math.atan2(dz, dx), Math.atan2(dy, hl), 0, _R), l, w, w, col, o);
 }
 let _boundTex = null;
-let _detOn = true, _cut = 0, _te = 0, _ts = 1, _toOn = false;
+let _detOn = true, _cut = 0, _te = 0, _ts = 1, _toOn = false, _idM = false, _wc = false, _em0 = false, _lit = -1;
 /* programı değiştir (temel / güneşli): her programın kendi uniform değerleri vardır, önbellek sıfırlanır */
-function glUse(P) { if (GLX.cur === P) return; GLX.cur = P; GLX.L = P.L; GLX.gl.useProgram(P.pr); _boundTex = null; _detOn = true; _toOn = true; _cut = -1; _te = -1; _ts = 0; GLX._bn = -1; }
+function glUse(P) { if (GLX.cur === P) return; GLX.cur = P; GLX.L = P.L; GLX.gl.useProgram(P.pr); _boundTex = null; _detOn = true; _toOn = true; _cut = -1; _te = -1; _ts = 0; GLX._bn = -1; _idM = _wc = _em0 = false; _lit = -1; TX._mt = -99; OW._xp = -1; }
 function glBindMesh(gl, b) {
-  gl.bindBuffer(gl.ARRAY_BUFFER, b);
+  const X = GLX.vx; if (X) { let v = b._va; if (v) { X.bindVertexArrayOES(v); return; } v = b._va = X.createVertexArrayOES(); X.bindVertexArrayOES(v); for (let i = 0; i < 4; i++) gl.enableVertexAttribArray(i); } // VAO: ilk seferde tarif edilir, sonra tek çağrı
+  gl.bindBuffer(gl.ARRAY_BUFFER, b); const q = b.q; if (q) { // sıkışık (pkPut)
+    gl.vertexAttribPointer(0, 3, gl.FLOAT, false, q, 0); if (q === 28) gl.vertexAttribPointer(1, 4, gl.BYTE, true, 28, 12); else gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 36, 12); gl.vertexAttribPointer(2, 4, gl.UNSIGNED_BYTE, true, q, q - 12); gl.vertexAttribPointer(3, 2, gl.FLOAT, false, q, q - 8); return;
+  }
   gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 44, 0); gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 44, 12);
   gl.vertexAttribPointer(2, 3, gl.FLOAT, false, 44, 24); gl.vertexAttribPointer(3, 2, gl.FLOAT, false, 44, 36);
 }
+/* tamponu ve onun köşe dizisi nesnesini sil (nesne kalırsa bellek boşalmaz) */
+function glDelBuf(b) { if (!b) return; const gl = GLX.gl; if (b._va && GLX.vx) { GLX.vx.bindVertexArrayOES(null); GLX.vx.deleteVertexArrayOES(b._va); b._va = null; } gl.deleteBuffer(b); }
 function glDrawItem(it) {
   const gl = GLX.gl, L = GLX.L, m = GLX.meshes[it.mesh];
   if (!m) return;
@@ -617,11 +663,11 @@ function glDrawItem(it) {
     for (const c of m.ch) if (c.vis = bbVisible(c.bb, m.far)) any = true;
     if (!any) return;
   } else glBindMesh(gl, m.b);
-  gl.uniformMatrix4fv(L.uM, false, it.M); gl.uniformMatrix3fv(L.uR, false, it.R);
-  gl.uniform4fv(L.uCol, it.col); gl.uniform3fv(L.uEm, it.em); gl.uniform1f(L.uLit, it.lit);
+  if (!it.I || !_idM) { gl.uniformMatrix4fv(L.uM, false, it.M); gl.uniformMatrix3fv(L.uR, false, it.R); _idM = !!it.I; } // aynı değer iki kez gönderilmez
+  if (it.col !== COL.white || !_wc) { gl.uniform4fv(L.uCol, it.col); _wc = it.col === COL.white; } if (it.em !== ZERO3 || !_em0) { gl.uniform3fv(L.uEm, it.em); _em0 = it.em === ZERO3; } if (it.lit !== _lit) { _lit = it.lit; gl.uniform1f(L.uLit, _lit); }
   const ul = GLX.cur.ul, tx = ul ? ulItem(it, L) : it.tex || GLX.tex.white; // ULTRA (07zv): malzeme dokuları
   if (L.uBn) bkUni(it, L);
-  if (GLX.cur === TX.P) txItem(it, L); else if (GLX.cur === OW.P) { txItem(it, L); owItem(it, L); }
+  if (GLX.cur === TX.P) txItem(it, L); else if (GLX.cur.ow) { txItem(it, L); owItem(it, L); }
   if (it.det && !ul) { gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, it.det); gl.activeTexture(gl.TEXTURE0); gl.uniform1f(L.uDetS, it.detS); gl.uniform2fv(L.uDetO, it.detO || ZERO2); _detOn = true; }
   else if (_detOn) { gl.uniform1f(L.uDetS, 0); _detOn = false; }
   if (tx !== _boundTex) { gl.bindTexture(gl.TEXTURE_2D, tx); _boundTex = tx; }
@@ -630,7 +676,7 @@ function glDrawItem(it) {
   if (it.ts !== _ts) { _ts = it.ts; gl.uniform1f(L.uTS, _ts); }
   if (it.to || _toOn) { gl.uniform2fv(L.uTO, it.to || ZERO2); _toOn = !!it.to; }
   if (m.ch) { for (const c of m.ch) if (c.vis) { glBindMesh(gl, c.b); gl.drawArrays(gl.TRIANGLES, 0, c.n); GLX.stV += c.n; } }
-  else { gl.drawArrays(gl.TRIANGLES, 0, m.n); GLX.stV += m.n; }
+  else { gl.drawArrays(gl.TRIANGLES, m.f || 0, m.n); GLX.stV += m.n; }
 }
 function glBeginFrame(clear) {
   const gl = GLX.gl;
@@ -648,24 +694,28 @@ function glSetCamera(ex, ey, ez, yaw, pitch, fovY, aspect) {
   GLX.cam[0] = lx; GLX.cam[1] = ey; GLX.cam[2] = lz; GLX.fovY = fovY; GLX.camYaw = ly;
   glFrustum();
 }
-function glFlush() {
-  const ow = owWant() && owBegin(), txs = !ow && txWant() && txUse(), gl = GLX.gl, L = GLX.L; // ow: dış dünya ışığı (07zx)
+/* kameranın ve ışığın her programa ortak değerleri */
+function glCommon(L) { const gl = GLX.gl;
   gl.uniformMatrix4fv(L.uVP, false, GLX.vp); gl.uniform3fv(L.uCam, GLX.camV || GLX.cam);
   gl.uniform3fv(L.uFogC, GLX.fogCol); gl.uniform3fv(L.uL, GLX.light); gl.uniform3fv(L.uAD, GLX.ad); gl.uniform3fv(L.uLC, GLX.lc);
-  gl.uniform4fv(L.uHL, GLX.hl); gl.uniform4fv(L.uHD, GLX.hd); gl.uniform4fv(L.uWd, GLX.wd || ZERO4); // kafa lambası (gece, 07o) · rüzgâr (03ph)
+  gl.uniform4fv(L.uHL, GLX.hl); gl.uniform4fv(L.uHD, GLX.hd); gl.uniform4fv(L.uWd, GLX.wd || ZERO4); gl.uniform2fv(L.uFog, GLX.fog); // kafa lambası (gece, 07o) · rüzgâr (03ph)
+}
+function glFlush() {
+  _idM = _wc = _em0 = false; _lit = -1; btBuild(); const ow = owWant() && owBegin(), txs = !ow && txWant() && txUse(), gl = GLX.gl, L = GLX.L; // ow: dış dünya ışığı (07zx)
+  if (!ow) glCommon(L);
   // önce opak dünya (önden arkaya yakın sıra: duvar/zemin), SONRA gökyüzü yalnızca boş kalan piksellere
   // (derinlik testiyle) — ekranın büyük kısmında gökyüzü boşuna boyanmaz
-  gl.uniform2fv(L.uFog, GLX.fog); if (txs && TX.sc === 2) txMirror();
+  if (txs && TX.sc === 2) txMirror();
   gl.disable(gl.BLEND); gl.depthMask(true); gl.enable(gl.DEPTH_TEST);
-  if (ow) owOpaque(); else if (ULT.on) ulOpaque(); else for (const it of GLX.oq) if (!it.vm && !it.sky) glDrawItem(it);
+  if (ow) owOpaque(); else if (ULT.on) ulOpaque(); else if (WPS.on && !(txs && TX.sc === 2)) owOpaque(); else for (const it of GLX.oq) if (!it.vm && !it.sky) glDrawItem(it);
   gl.uniform2fv(L.uFog, [1e6, 2e6]); gl.depthMask(false); gl.enable(gl.BLEND);
   if (ow) owSky(); else if (ULT.on) ulSky(); else for (const it of GLX.oq) if (it.sky) { gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); glDrawItem(it); }
   if (!ow) for (const it of GLX.tq) if (it.sky) { if (it.add) gl.blendFunc(gl.SRC_ALPHA, gl.ONE); else gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); glDrawItem(it); }
   if (ow) owMid(); else if (ULT.on) ulMid(); // ULTRA: köşe gölgesi, yansıma, güneş huzmesi (saydamlardan önce)
   gl.uniform2fv(L.uFog, GLX.fog); gl.disable(gl.BLEND); gl.depthMask(true);
-  GLX.tq.sort((a, b) => b.dist - a.dist);
+  if (!BT.on) GLX.tq.sort((a, b) => b.dist - a.dist);
   gl.enable(gl.BLEND); gl.depthMask(false);
-  for (const it of GLX.tq) {
+  if (BT.on) btTrans(); else for (const it of GLX.tq) {
     if (it.vm || it.sky) continue;
     if (it.add) gl.blendFunc(gl.SRC_ALPHA, gl.ONE); else gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
     if (it.xray) gl.disable(gl.DEPTH_TEST);

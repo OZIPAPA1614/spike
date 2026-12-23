@@ -1170,7 +1170,7 @@ function frame(now) {
       simAdvance();
       if (S) { freeLookTick(dt); render(dt); uiGameTick(dt); }
       syncLockHint();
-    } else if (!G.bye) { if (FN.on) fnFrame(dt); else if (RM.on) rmFrame(dt); else renderMenuBg(dt); } // 3B lobi odası (07s)
+    } else if (!G.bye) { if (FN.on) fnFrame(dt); else if (RM.on) rmFrame(dt); else { renderMenuBg(dt); hwmIdle(dt); } } // 3B lobi odası (07s)
   } catch (err) {
     console.error(err);
     if (!G._errShown) { G._errShown = true; uiToast('Hata: ' + (err && err.message ? err.message : err), true); }

@@ -12,7 +12,7 @@
    ===================================================================== */
 const RMG = { W: 1120, D: 760, H: 230, dy0: 300, dy1: 460, dh: 142, cx0: 1180, cx1: 1560, cy0: 220, cy1: 540, ch: 178 };
 const RM_T = { board: 25, close: 1.8, drift: 10, after: 4, load: 1.5 }; // sn
-const RM_SPD = 235;
+const RM_SPD = 235, RM_SPE = 172; // istasyonda / Dünya’da
 /* YAŞAM KANADI: salonun kuzeyindeki kapı → koridor → kafeterya, yatakhane, spor salonu; koridorun doğu ucunda GİZEMLİ KAPI → karanlık oda (hikâye 03p, çizim 07w) */
 const RMW = {
   d0: 170, d1: 290, hx0: 60, hx1: 1240, hy0: -216, hy1: -16, hh: 168, ry0: -640, ry1: -232, rh: 190, dh: 142,
@@ -202,10 +202,10 @@ function rmBotGo(p, x, y, dt, k) {
 
 /* ---------- kalkış (host / tek oyunculu) ---------- */
 /* selStart'ın yerine: 3B oda açıksa önce kapsül */
-function rmStart(players, cfg) {
+function rmStart(players, cfg, auto) { // auto: açık odanın geri sayımı (beklemeden kalkar)
   if (NET.mode === 'client') return; // kalkışı yalnızca oda admini başlatır
   if (!RM.on || !rmCan() || !rmHostSide()) { selStart(players, cfg); return; }
-  if (RM.seq.ph !== 'idle') return;
+  if (RM.seq.ph !== 'idle') return; if (!auto && hmToStation()) return; // Dünya'dayken: önce istasyon, kalkış oradan
   RM.go = { sp: RM.sp ? players : null, cfg: Object.assign({}, cfg) }; RM.pend = null; RM.selEnd = 0;
   if (NET.lobby) NET.lobby.autoAt = 0;
   rmPhase('board');
@@ -279,7 +279,7 @@ function rmNum(v, a, b) { v = +v; return isFinite(v) ? clamp(v, a, b) : a; }
 function rmPos(id, a) {
   const p = RM.P[id]; if (!p || p.rb || !Array.isArray(a)) return;
   const x = rmNum(a[0], CYB.x0, 400000), y = rmNum(a[1], CYB.y0, CYB.y1), first = !p.got;
-  p.tx = x; p.ty = y; p.ta = rmNum(a[2], -99, 99); p.tz = rmNum(a[3], 0, 640); p.mv = a[4] ? 1 : 0; p.arc = clamp(a[5] | 0, -1, 9); p.car = clamp(a[6] | 0, 0, TW_CARS.length); p.fh = Math.round(rmNum(a[7] || 0, -600, 6000)); p.got = performance.now(); p.na = [Math.round(x), Math.round(y), r2(p.ta), Math.round(p.tz), p.mv, p.arc, p.car, p.fh];
+  p.tx = x; p.ty = y; p.ta = rmNum(a[2], -99, 99); p.tz = rmNum(a[3], 0, 640); p.mv = a[4] ? 1 : 0; p.arc = clamp(a[5] | 0, -1, 9); p.car = (a[6] | 0) === ML_NO ? ML_NO : clamp(a[6] | 0, 0, TW_CARS.length); p.fh = Math.round(rmNum(a[7] || 0, -600, 6000)); p.got = performance.now(); p.na = [Math.round(x), Math.round(y), r2(p.ta), Math.round(p.tz), p.mv, p.arc, p.car, p.fh];
   if (first || Math.hypot(x - p.x, y - p.y) > 260) { p.x = x; p.y = y; p.ang = p.ta; }
 }
 /* host: istemciden */
@@ -289,6 +289,7 @@ function rmHostRecv(conn, d) {
   if (d.k === 'p') { if (!RM.P[id]) rmSyncRoster(); rmPos(id, d.p); }
   else if (d.k === 'e') { const e = clamp(d.e | 0, 0, EMOTES.length - 1); rmEmoteShow(id, e); for (const o in NET.conns) if (o !== id) netSend(NET.conns[o], { t: 'rm', k: 'e', id, e }); }
   else if (d.k === 'pg') { conn._pgT = (conn._pgT || []).filter(t => now - t < 4000); if (conn._pgT.length > 2) return; conn._pgT.push(now); const m = kpClean(d); kpShow(id, m); for (const o in NET.conns) if (o !== id) netSend(NET.conns[o], Object.assign({ t: 'rm', k: 'pg', id }, m)); }
+  else if (d.k === 'oc') { conn._ocT = (conn._ocT || []).filter(t => now - t < 4000); if (conn._ocT.length > 6) return; conn._ocT.push(now); if (mlRecv(id, d.c)) for (const o in NET.conns) if (o !== id) netSend(NET.conns[o], { t: 'rm', k: 'oc', id, c: d.c.slice(0, 5) }); } // oyuncunun kendi arabası (03pv)
   else if (d.k === 'bk') { conn._bkT = (conn._bkT || []).filter(t => now - t < 1000); if (conn._bkT.length > 25) return; conn._bkT.push(now); if (bkRecv(d.e, id)) for (const o in NET.conns) if (o !== id) netSend(NET.conns[o], { t: 'rm', k: 'bk', e: d.e }); }
   else if (d.k === 'zz') { if (RM.P[id]) RM.P[id].zz = d.s ? 1 : 0; }
   else if (d.k === 'a') rmScore(id, d.g | 0, d.s | 0);
@@ -302,9 +303,11 @@ function rmRecv(d) {
     if (ch) rmOnPhase(ph);
     if (d.s && ph === 'drift') rmSelDone();
   } else if (d.k === 'st') stNet(d); // gizemli kapı (03p)
+  else if (d.k === 'ist') hmWarp(); // admin maç için istasyona çağırdı (03pb)
   else if (d.k === 'dn') tdRecv(d); // gün döngüsü (03pf)
   else if (d.k === 'bk') bkRecv(d.e, 'host'); // kırılanlar (03pj)
   else if (d.k === 'pg') kpShow(String(d.id).slice(0, 12), kpClean(d));
+  else if (d.k === 'oc') mlRecv(String(d.id).slice(0, 12), d.c);
   else if (d.k === 's' && d.p && typeof d.p === 'object') { for (const id in d.p) if (id !== G.myId) rmPos(id, d.p[id]); }
   else if (d.k === 'e') rmEmoteShow(String(d.id), clamp(d.e | 0, 0, EMOTES.length - 1));
   else if (d.k === 'b' && d.b && typeof d.b === 'object') { RM.best = {}; for (const g in d.b) if (d.b[g]) RM.best[g | 0] = { n: String(d.b[g].n || '').slice(0, 16), s: d.b[g].s | 0 }; }
@@ -315,7 +318,7 @@ function rmSend(o, to) {
   if (NET.mode === 'client') netSend(NET.conn, Object.assign({ t: 'rm' }, o, to ? { to } : {}));
   else if (o.k === 'e') broadcast({ t: 'rm', k: 'e', id: G.myId, e: o.e });
   else if (o.k === 'bk') broadcast({ t: 'rm', k: 'bk', e: o.e });
-  else if (o.k === 'pg') broadcast(Object.assign({ t: 'rm', id: G.myId }, o));
+  else if (o.k === 'pg' || o.k === 'oc') broadcast(Object.assign({ t: 'rm', id: G.myId }, o));
   else if (o.k === 'a') rmScore(G.myId, o.g, o.s);
   else if (o.k === 'g' && NET.conns[to]) netSend(NET.conns[to], { t: 'rm', k: 'g', id: G.myId, m: o.m });
 }
@@ -334,7 +337,7 @@ function rmMove(dt) {
   const ph = rmPh(), want = ph === 'board' || ph === 'close' && rmT() < 0.1 ? 1 : 0;
   RM.door = clamp(RM.door + (want ? dt / 1.2 : -dt / 0.9), 0, 1);
   if (TWD.c) { twDrive(dt); rmMoveOthers(dt); return; }
-  const inp = rmInput(), l = Math.hypot(inp.f, inp.r), k = stHold(l) ? 0 : l > 1 ? 1 / l : 1, sp = (inp.walk ? 0.5 : performance.now() < ST.caf ? 1.35 : 1) * RM_SPD, sp0 = me.spd;
+  const inp = rmInput(), l = Math.hypot(inp.f, inp.r), k = stHold(l) ? 0 : l > 1 ? 1 / l : 1, sp = (inp.walk ? 0.5 : performance.now() < ST.caf ? 1.35 : 1) * (psc() < 1 ? RM_SPE : RM_SPD), sp0 = me.spd;
   const ca = Math.cos(LOOK.yaw), sa = Math.sin(LOOK.yaw), vx = (ca * inp.f - sa * inp.r) * k * sp, vy = (sa * inp.f + ca * inp.r) * k * sp;
   me.ang = LOOK.yaw; me.pitch = LOOK.pitch; me.spd = k ? Math.hypot(vx, vy) : sp0;
   if (k && me.spd > 1) { const n = Math.max(1, Math.ceil(me.spd * dt / 8)); SWM.md = 1; const sw = SWM.on ? 0.62 : 1; try { for (let i = 0; i < n; i++) (TWM.on ? twmStep : rmStep)(me, vx * sw * dt / n, vy * sw * dt / n, PR); } finally { SWM.md = 0; } } swTick(dt);
@@ -349,7 +352,7 @@ function rmMoveOthers(dt) {
   for (const id in RM.P) {
     const p = RM.P[id]; i++;
     if (p.rb) { rmBotTick(p, dt); p.ang += angDiff(p.ang, p.ta) * Math.min(1, dt * 7); p.jz = me.tzf ? (p.jz || 0) + (7 + Math.sin(performance.now() / 900 + i * 1.7) * 4 - (p.jz || 0)) * Math.min(1, dt * 1.5) : 0; }
-    else if (p.got) { const q = Math.min(1, dt * 11), ox = p.x, oy = p.y; p.x += (p.tx - p.x) * q; p.y += (p.ty - p.y) * q; p.ang += angDiff(p.ang, p.ta) * q; p.jz = (p.jz || 0) + ((p.tz || 0) - (p.jz || 0)) * q; p.spd = p.mv ? RM_SPD : Math.min(RM_SPD, Math.hypot(p.x - ox, p.y - oy) / Math.max(dt, 1e-3) * 0.5); }
+    else if (p.got) { const q = Math.min(1, dt * 11), ox = p.x, oy = p.y; p.x += (p.tx - p.x) * q; p.y += (p.ty - p.y) * q; p.ang += angDiff(p.ang, p.ta) * q; p.jz = (p.jz || 0) + ((p.tz || 0) - (p.jz || 0)) * q; p.spd = p.mv ? (psc() < 1 ? RM_SPE : RM_SPD) : Math.min(RM_SPD, Math.hypot(p.x - ox, p.y - oy) / Math.max(dt, 1e-3) * 0.5); }
   }
   if (!TWD.c) rmStepSnd(me, dt, true); for (const id in RM.P) if (RM.P[id].got && !RM.P[id].car) rmStepSnd(RM.P[id], dt, false); // adım sesi: odanın zeminine göre (02z)
   for (const p of [me].concat(Object.values(RM.P))) if (p._emo) { p._emo.t -= dt; if (p._emo.t <= 0) p._emo = null; }
@@ -360,7 +363,7 @@ function rmNear() {
   const me = RM.me; if (!me || HM.fly || rmPh() !== 'idle' || stBusy()) return null; if (ST.ex) return { k: 'rep', n: 'TEKRAR YAP' }; if (ST.bed >= 0 || ST.run >= 0) return { k: 'kalk', n: ST.run >= 0 ? 'DUR' : 'KALK' }; if (stDark() && RM.sp && gvDone()) return Math.hypot(1566 - me.x, -116 - me.y) < 110 ? { k: 'cuppe', n: 'KAYDI DİNLE' } : null; if (stDark()) return ST.man.on && ST.told && Math.hypot(ST.man.x - me.x, ST.man.y - me.y) < 190 ? { k: 'man', n: 'KONUŞ' } : null;
   let b = null, bd = 1e9;
   for (const u of RM_USE) { if (u.k === 'gizem' && ST.door > 0.9) continue; const d = Math.hypot(u.x - me.x, u.y - me.y); if (d < u.r && d < bd) { b = u; bd = d; } }
-  if (TWM.on) return twNear(1e9) || rmNearPl(); if (TWD.c) return { k: 'inis', n: TWD.c.jet ? 'JET SKİDEN İN' : 'ARABADAN İN' }; if (IN.on) return mtOn() && mtUses() || twNear(1e9) || inNear() || rmNearPl(); { const q = twNear(b && b.k !== 'yat' ? bd : 1e9); if (q) return q; } if (b && b.u === 'zil') { const g = inNear(); if (g) return g; } if (b) return b; { const q = inNear(); if (q) return q; } { const q = twCarNear(1e9); if (q) return q; } { const q = mtNear(); if (q) return q; } { const q = anNear(); if (q) return q; } // kasabalılar, top (03pc)
+  if (TWM.on) return twNear(1e9) || rmNearPl(); { const q = spNear(); if (q) return q; } if (TWD.c) return { k: 'inis', n: TWD.c.jet ? 'JET SKİDEN İN' : 'ARABADAN İN' }; if (IN.on) return mtOn() && mtUses() || twNear(1e9) || inNear() || rmNearPl(); { const q = twNear(b && b.k !== 'yat' ? bd : 1e9); if (q) return q; } if (b && b.u === 'zil') { const g = inNear(); if (g) return g; } if (b) return b; { const q = inNear(); if (q) return q; } { const q = twCarNear(1e9); if (q) return q; } { const q = mtNear(); if (q) return q; } { const q = anNear(); if (q) return q; } // kasabalılar, top (03pc)
   return rmNearPl();
 }
 function rmNearPl() { const me = RM.me; let b = null, bd = 110; if (!RM.sp) for (const id in RM.P) { const p = RM.P[id], d = Math.hypot(p.x - me.x, p.y - me.y); if (p.got && d < bd && Math.abs(angDiff(LOOK.yaw, Math.atan2(p.y - me.y, p.x - me.x))) < 0.6) { b = { k: 'pl', id }; bd = d; } } return b; }

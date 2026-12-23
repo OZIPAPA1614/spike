@@ -234,7 +234,7 @@ function ulTargets(w, h) {
     gl.bindFramebuffer(gl.FRAMEBUFFER, N.c.f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, N.d, 0); return gl.checkFramebufferStatus(gl.FRAMEBUFFER) === gl.FRAMEBUFFER_COMPLETE ? N : null;
   };
   let N = build(); if (!N && ULT.hf) { ULT.hf = 0; N = build(); } if (!N) throw new Error('tuval desteklenmiyor');
-  N.ao = mk(H(w, 2), H(h, 2), false); N.aob = mk(H(w, 2), H(h, 2), false); N.ssr = mk(H(w, 2), H(h, 2), true); N.ray = mk(H(w, 4), H(h, 4), true); N.ldr = mk(w, h, false); N.bl = []; for (let i = 0, d = 2; i < 6; i++, d *= 2) N.bl.push(mk(H(w, d), H(h, d), true)); ULT.t = N; _boundTex = null;
+  N.ao = mk(H(w, 2), H(h, 2), false); N.aob = mk(H(w, 2), H(h, 2), false); N.ssr = mk(H(w, 2), H(h, 2), true); N.ray = mk(H(w, 4), H(h, 4), true); N.ldr = mk(w, h, false); N.bl = []; for (let i = 0, d = IS_TOUCH ? 4 : 2; i < (IS_TOUCH ? 4 : 6); i++, d *= 2) N.bl.push(mk(H(w, d), H(h, d), true)); ULT.t = N; _boundTex = null;
 }
 
 /* ---------- doku üretimi ---------- */
@@ -321,7 +321,7 @@ function ulSky() {
 }
 /* opak dünya + gökyüzü bitti: köşe gölgesi, yansıma, huzme */
 function ulMid() {
-  const gl = GLX.gl, T = ULT.t, p = ULT.pp, C = ULT.cam, keep = GLX.cur; gl.disable(gl.DEPTH_TEST); gl.depthMask(false); gl.disable(gl.BLEND); let L;
+  const gl = GLX.gl, T = ULT.t, p = ULT.pp, C = ULT.cam, keep = GLX.cur; if (IS_TOUCH && !window.__ultFull) { ULT.ray = 0; gl.enable(gl.DEPTH_TEST); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); ulUnb(); glUse(keep); if (keep.ul) gl.uniform4f(GLX.L.uTm, ULT.time, 0.6, 0, TOD.night ? 1 : 0); return; } /* telefon: köşe gölgesi, yansıma ve huzme geçişleri yok — karoyla çizen ekran kartında tuvali yarıda bırakmak en pahalı iş; dokular, güneş gölgesi, ışık taşması kalır */ gl.disable(gl.DEPTH_TEST); gl.depthMask(false); gl.disable(gl.BLEND); let L;
   L = ulPass(p.ao, T.ao, null, T.d); ulCam(L); gl.uniform2f(L.uPx, 1 / T.w, 1 / T.h); ulTri();
   L = ulPass(p.aob, T.aob, T.ao.t, T.d); ulCam(L); gl.uniform2f(L.uPx, 1 / T.ao.w, 1 / T.ao.h); ulTri();
   gl.enable(gl.BLEND); gl.blendFuncSeparate(gl.ZERO, gl.SRC_COLOR, gl.ZERO, gl.ONE); L = ulPass(p.add, T.c, T.aob.t); gl.uniform2f(L.uPx, 0, 0); ulTri(); gl.disable(gl.BLEND);

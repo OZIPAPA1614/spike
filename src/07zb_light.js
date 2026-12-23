@@ -1,6 +1,7 @@
 /* =====================================================================
    07zb · DIŞ DÜNYA IŞIĞININ SHADER PARÇALARI (07ze TX_FS içine `#ifdef OW` ile girer; akış ve açıklama 07zx)
    ===================================================================== */
+const CITY_IN = (typeof CY_C !== 'undefined' ? CY_C : [{ x: 5000, y: 29000, a: 17000, b: 14200 }]).map((c, i) => 'length((w - vec2(' + c.x + '.0, ' + c.y + '.0)) / vec2(' + c.a + '.0, ' + c.b + '.0)) < 0.95' + (i ? '' : ' && abs(w.x - 13000.0) > 900.0')).join(' || ');
 const OW_GLSL = `
 uniform sampler2D uS1; uniform sampler2D uS2; uniform mat4 uL1; uniform mat4 uL2; uniform vec4 uSp; uniform vec3 uSu; uniform vec3 uAs; uniform vec3 uAg; uniform vec4 uWe; uniform vec4 uOw; uniform vec3 uCc; uniform float uXp; uniform vec3 uFg;
 // uSp: 1/boyut, yakın kayma, uzak kayma, güç · uWe: ıslak, kar, yağmur, bulut · uOw: opak mı, gece, pencere ışığı, sis yoğunluğu
@@ -26,9 +27,10 @@ vec3 ground(vec2 w, vec3 t, float dry, float vD, out float h, out vec2 n, out fl
 }
 float lmK(float x){ return min(min(abs(x - 330.0), abs(x - 730.0)), min(abs(x - 1270.0), abs(x - 1670.0))); }
 /* büyük şehrin bütün cadde lambaları: ızgaradan hesaplanır (yer cyMBlk'taki lamp ile aynı) */
+vec2 wpG(vec2 p){ vec2 u = max(max(vec2(1150.0, -1300.0) - p, vec2(0.0)), p - vec2(12550.0, 9650.0)), v = max(max(vec2(-2600.0, -1300.0) - p, vec2(0.0)), p - vec2(2700.0, 1200.0)); float m = smoothstep(300.0, 6800.0, min(length(u), length(v))); vec2 a = p * ${WP.k1.toFixed(6)} + vec2(0.9, 0.35), b = p * ${WP.k2.toFixed(5)} + vec2(2.1, 1.2); return m * vec2(${WP.b1}.0 * sin(a.x) * cos(a.y) + ${WP.b2}.0 * sin(b.x) * cos(b.y), -(${WP.b1}.0 * cos(a.x) * sin(a.y) + ${WP.b2}.0 * cos(b.x) * sin(b.y))); }
 vec3 cityL(vec3 P, vec3 N){
-  if (P.z < 10600.0 || P.x < -8300.0 || P.x > 14300.0 || P.z > 31000.0 || P.y > 520.0) return vec3(0.0); vec2 q = mod(P.xz + vec2(8000.0, -10800.0) + 128.0, 2000.0) - 128.0, s = abs(mod(P.xz + vec2(9000.0, -9800.0), 2000.0) - 1000.0); float hy = 170.0 - P.y, r = 0.0;
-  vec3 a = vec3(lmK(q.x), hy, s.y - 88.0), b = vec3(s.x - 88.0, hy, lmK(q.y)); float da = dot(a, a), db = dot(b, b), up = 0.35 + 0.65 * max(N.y, 0.0); r = (up + 0.5 * (1.0 - abs(N.y))) * step(0.0, hy + 8.0) * (exp(-da / 52000.0) * 26000.0 / (da + 16000.0) + exp(-db / 52000.0) * 26000.0 / (db + 16000.0)); return vec3(1.0, 0.76, 0.46) * r * 3.6 * uOw.y;
+  if (P.y > 520.0) return vec3(0.0); vec2 w = P.xz; for (int i = 0; i < 3; i++) w = P.xz - wpG(w); /* görünen yer → düz ızgara (03pg wpI) */ if (!(${CITY_IN})) return vec3(0.0); vec2 q = mod(w + vec2(12000.0, -15000.0) + 128.0, 2000.0) - 128.0, s = abs(mod(w + vec2(13000.0, -14000.0), 2000.0) - 1000.0); float hy = 170.0 - P.y, r = 0.0;
+  vec3 a = vec3(lmK(q.x), hy, s.y - 183.0), b = vec3(s.x - 183.0, hy, lmK(q.y)); float da = dot(a, a), db = dot(b, b), up = 0.35 + 0.65 * max(N.y, 0.0); r = (up + 0.5 * (1.0 - abs(N.y))) * step(0.0, hy + 8.0) * (exp(-da / 52000.0) * 26000.0 / (da + 16000.0) + exp(-db / 52000.0) * 26000.0 / (db + 16000.0)); return vec3(1.0, 0.76, 0.46) * r * 3.6 * uOw.y;
 }
 float ins(vec2 p, vec4 r, vec2 e){ vec2 a = smoothstep(r.xy - e, r.xy + e, p) * (1.0 - smoothstep(r.zw - e, r.zw + e, p)); return a.x * a.y; }
 /* cephe: c duvar rengi (ışıksız), gx cam (ışıklı), gk camın payı */
@@ -91,7 +93,7 @@ const OW_LIGHT = `
       else L += uSu * (sh * nl);
       float a2 = max(ro * ro, 0.012); a2 *= a2; vec3 H = normalize(uL + V); float nh = max(dot(N, H), 0.0), q = nh * nh * (a2 - 1.0) + 1.0, gg = min(a2 / (3.1416 * q * q) * 0.25 / max(nv, 0.12), 30.0), fre = f0 + (1.0 - f0) * pow(1.0 - nv, 5.0) * (1.0 - ro); vec3 sp = leaf ? vec3(0.0) : uSu * (sh * nl * gg * (f0 + 0.02) * 2.2), R = reflect(-V, N);
       for (int i = 0; i < 8; i++) { if (float(i) >= uLn) break; vec3 l = uLp[i].xyz - vP; float d = length(l), a = clamp(1.0 - d / uLp[i].w, 0.0, 1.0); if (a > 0.0) { l /= d; a *= a; L += uLk * (a * (0.16 + 1.1 * max(dot(N, l), 0.0))); sp += uLk * (a * pow(max(dot(R, l), 0.0), mix(130.0, 8.0, ro)) * (1.0 - ro * 0.75) * (0.8 + 2.0 * wmk)); } }
-      if (uOw.y > 0.02) L += cityL(vP, N) * (leaf ? 0.6 : 1.0); vec3 gx = fgx; float gk = fgk;
+      if (uOw.y > 0.02 && !is(id, 28.0)) L += cityL(vP, N) * (leaf ? 0.6 : 1.0); vec3 gx = fgx; float gk = fgk;
       if (is(id, 17.0)) { vec2 q2 = vP.xz; vec4 a = texture2D(uNz, q2 / 420.0 + uTm * vec2(0.006, 0.004)), b = texture2D(uNz, q2 / 143.0 - uTm * vec2(0.008, 0.013)), d = texture2D(uNz, q2 / 47.0 + uTm * vec2(-0.02, 0.017)); float hw = a.r * 11.0 + b.r * 4.0 + d.r * 1.3; vec3 r1 = cross(dy, G), r2 = cross(G, dx); float dt = dot(dx, r1); vec3 g = sign(dt) * (dFdx(hw) * r1 + dFdy(hw) * r2) * clamp(1.4 - fw * 0.03, 0.25, 1.0); N = normalize(abs(dt) * G - g); nv = max(dot(N, V), 0.03); R = reflect(-V, N); R.y = abs(R.y); float F = 0.03 + 0.97 * pow(1.0 - nv, 4.0); vec3 dc = vC * uCol.rgb * vec3(0.55, 0.62, 0.62); c = dc * (uAs + uSu * (0.35 + 0.4 * a.r) * sh * max(uL.y, 0.0)); c += vec3(0.05, 0.16, 0.15) * (uSu * sh) * pow(max(a.r * 0.6 + b.r * 0.4, 0.0), 3.0) * 0.8; c = mix(c, envC(R, 0.0), F * 0.75); H = normalize(uL + V); c += uSu * sh * pow(max(dot(N, H), 0.0), 420.0) * 5.0; c += vec3(0.7) * (uAs + uSu * 0.4) * smoothstep(0.74, 0.86, b.r * 0.6 + d.r * 0.4) * 0.25; ri = F * 0.35 * step(0.9, G.y) * step(vP.y, 60.0); col = c; }
       else {
         col = c * L * (is(id, 12.0) ? 0.6 : 1.0); vec3 en = envC(R, is(id, 12.0) && vP.z > 10000.0 ? 1.0 : 0.0) * (is(id, 15.0) ? 0.6 : 1.0); float er = clamp((is(id, 12.0) ? 0.12 + 0.88 * pow(1.0 - nv, 4.0) : fre) * (1.0 - ro * 0.85), 0.0, 0.85); if (leaf) er = 0.0; col = mix(col, en, er * (0.4 + 0.6 * cs)) + sp;

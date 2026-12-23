@@ -18,5 +18,5 @@ function nmReg() { // ad → [tür, sıra]
 function nmL(n) {
   if (LANG === 'tr' || !n) return n; if (NM_C.l !== LANG) { NM_C.l = LANG; NM_C.m.clear(); } let r = NM_C.m.get(n); if (r !== undefined) return r; if (!NM_C.reg) nmReg(); const j = ['en', 'fr', 'es', 'ru', 'zh'].indexOf(LANG), W = n.split(' '), T = NM_T.find(t => W.includes(t[0])), b = W.filter(w => !T || w !== T[0]).join(' '), q = NM_C.reg.get(b); if (!q || j < 0) r = tl(n); else { const P = NM_P[LANG][q[0]], a = P[q[1] % P.length]; r = !T ? a : LANG === 'zh' ? a + T[j + 1] : T[j + 1] + ' ' + a; } NM_C.m.set(n, r); return r;
 }
-/* sözlerin içinde geçen kasabalı adları (Latin harfli dillerde) */
-const nmFix = s => 'fr es en'.includes(LANG) ? s.replace(/(?<![\p{L}])(Mert|İrem|Gizem|Hasan|Emine|Rıfat|Ayla|Rıza|Nermin|Hüseyin|Levent|Defne)(?![\p{L}])/gu, m => nmL(m)) : s;
+/* sözlerin içinde geçen kasabalı adları (Latin harfli dillerde). Geriye bakan regex ((?<!…)) KULLANMA: iOS 16.4'ten eski Safari bütün dosyayı açamaz */
+const nmFix = s => 'fr es en'.includes(LANG) ? s.replace(/(^|[^\p{L}])(Mert|İrem|Gizem|Hasan|Emine|Rıfat|Ayla|Rıza|Nermin|Hüseyin|Levent|Defne)(?![\p{L}])/gu, (m, a, b) => a + nmL(b)) : s;

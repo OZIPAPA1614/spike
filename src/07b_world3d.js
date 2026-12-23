@@ -321,7 +321,7 @@ function buildSkyMeshFor(th, name) {
   const R = mulberry(strHash(mapDef().id + 'sky'));
   for (let i = 0; i < src.length; i += 11) {
     const y = src[i + 1] * 2, t = Math.pow(clamp(y, 0, 1), 0.55), k = y < 0 ? 0.85 : 1;
-    g.v.push(src[i], src[i + 1], src[i + 2], 0, 1, 0, lerp(hor[0], top[0], t) * k, lerp(hor[1], top[1], t) * k, lerp(hor[2], top[2], t) * k, 0, 0);
+    gv(g, src[i], src[i + 1], src[i + 2], 0, 1, 0, [lerp(hor[0], top[0], t) * k, lerp(hor[1], top[1], t) * k, lerp(hor[2], top[2], t) * k], 0, 0);
   }
   const dirPt = (az, el, r) => [Math.cos(el) * Math.cos(az) * r, Math.sin(el) * r, Math.cos(el) * Math.sin(az) * r];
   if (th.stars) for (let i = 0; i < 220; i++) {

@@ -245,7 +245,7 @@ const SHOP = {
       if (p[K.eq] && !p[k].includes(p[K.eq])) p[K.eq] = '';
     }
     p.bl = sfListClean(p.bl); tkFix(p); dyFix(p); // engellenenler (02q) · takas kayıtları (02s)
-    return gyFix(rkFix(progFix(profFix(p)))); // kart / unvan / sprey (02l) · ilerleme (02m) · dereceli (02n)
+    return mlFix(gyFix(rkFix(progFix(profFix(p))))); // kart / unvan / sprey (02l) · ilerleme (02m) · dereceli (02n)
   },
   owns(kind, id) { const p = this.prof || this.load(); return !!(p[kind] && p[kind].includes(id)); },
   /* hesap değişince (giriş/misafir) ilgili profili yükle */

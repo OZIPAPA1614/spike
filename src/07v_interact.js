@@ -20,7 +20,7 @@ const IT_K = { // tür: [ad (TR), ateş edilince, kullanınca, parça rengi]
 const itMarks = st => { const m = {}; for (const k in st) m[k] = st[k].v.length; return m; };
 /* son işaretten beri eklenen köşeleri ayrı eşya yap */
 function itTake(st, m, k, nx, nz) {
-  const a = {}; let n = 0; for (const s in st) { if (st[s].v.length > m[s]) { a[s] = st[s].v.splice(m[s]); n += a[s].length; } } if (!n) return null;
+  const a = {}; let n = 0; for (const s in st) { if (st[s].v.length > m[s]) { a[s] = st[s].v.slice(m[s]); st[s].n = m[s]; n += a[s].length; } } if (!n) return null;
   if (k === 'misc' || k === 'stones' || k === 'pil' || k === 'dec') k = a.detL && !a.detT ? 'scr' : a.detE ? 'neon' : a.detF && !a.det ? (/^(tapinak|ada|sakura|col)$/.test(THEME.decor || '') && k === 'misc' ? 'vine' : 'misc') : 'misc';
   const b = [1e9, 1e9, 1e9, -1e9, -1e9, -1e9]; for (const s in a) { const V = a[s]; for (let i = 0; i < V.length; i += 11) for (let j = 0; j < 3; j++) { const v = V[i + j]; if (v < b[j]) b[j] = v; if (v > b[j + 3]) b[j + 3] = v; } }
   return { k, a, p: {}, b, x: (b[0] + b[3]) / 2, h: (b[1] + b[4]) / 2, y: (b[2] + b[5]) / 2, nx, nz, st: '', t: 0, up: FLR && (b[0] + b[3]) / 2 < FLR.split };

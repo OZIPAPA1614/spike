@@ -251,12 +251,12 @@ function rmCamIn(x, y, h, fl) { const X = RMX; if (cyOn(x, y) || y > 1140 && twE
 function rmCamera(dt) {
   if (TWD.c) return twCarCam(); if (GYU.on) return gyCam();
   const me = RM.me, ph = rmPh(), fly = ph === 'drift' || ph === 'load', yaw = LOOK.yaw, pitch = LOOK.pitch, lift = me.jz || 0;
-  const fl = rmFloor(me.x, me.y); let ex = me.x, ey = EYE + lift + fl, ez = me.y; RMV.third = RM.cam === 1 && !fly && !stDark() && ST.bed < 0 && !(ST.ex && ST_GYM[ST.ex.k].cam);
+  const fl = rmFloor(me.x, me.y); const pk = psc(); let ex = me.x, ey = EYE * pk + lift + fl, ez = me.y; RMV.third = RM.cam === 1 && !fly && !stDark() && ST.bed < 0 && !(ST.ex && ST_GYM[ST.ex.k].cam);
   if (ST.ex && ST_GYM[ST.ex.k].cam) { const g = ST_GYM[ST.ex.k].cam; return [g[0], g[1] + (ST.ex.k === 'mat' ? ST.ex.v * 20 : 0), g[2], yaw, pitch]; } // bench / şınav
   if (ST.bed >= 0) { const b = ST_BED[ST.bed]; return [b[0], b[3] || 45, b[1], yaw, pitch]; } // ranzada uzanıyor (03p)
   if (RMV.third) {
-    const D = 165, cp = Math.cos(pitch), ux = -Math.cos(yaw) * cp, uz = -Math.sin(yaw) * cp; let k = 0;
-    for (let i = 1; i <= 16; i++) { const q = i / 16, x = ex + ux * D * q, y = ez + uz * D * q; if (!rmCamIn(x, y, ey - Math.sin(pitch) * D * q + 20 * q, fl) || RM_BOX.some(b => b[4] && x > b[0] - 6 && x < b[2] + 6 && y > b[1] - 6 && y < b[3] + 6) || RM_CIR.some((c, j) => (j === 1 || j === 2 || (c[2] === 24 && c[0] < RMX.gx1 && c[0] > RMX.gx0)) && Math.hypot(x - c[0], y - c[1]) < c[2] + 14)) break; k = q; }
+    const D = pk < 1 ? 182 : 165, cp = Math.cos(pitch), ux = -Math.cos(yaw) * cp, uz = -Math.sin(yaw) * cp; let k = 0;
+    for (let i = 1; i <= 16; i++) { const q = i / 16, x = ex + ux * D * q, y = ez + uz * D * q; if (!rmCamIn(x, y, Math.min(ey - Math.sin(pitch) * D * q + 20 * q, rmCeil(x, y) - 10), fl) || RM_BOX.some(b => b[4] && x > b[0] - 6 && x < b[2] + 6 && y > b[1] - 6 && y < b[3] + 6) || RM_CIR.some((c, j) => (j === 1 || j === 2 || (c[2] === 24 && c[0] < RMX.gx1 && c[0] > RMX.gx0)) && Math.hypot(x - c[0], y - c[1]) < c[2] + 14)) break; k = q; }
     RMV.camK = k < RMV.camK ? k : lerp(RMV.camK, k, Math.min(1, dt * 6)); const d = D * RMV.camK;
     ex += ux * d; ez += uz * d; ey = clamp(ey - Math.sin(pitch) * d + 20 * RMV.camK, rmFloor(ex, ez) + 14, rmCeil(ex, ez) - 10); if (SWM.on && SWM.h > CY.sea - 60) ey = Math.max(ey, CY.sea + 16);
   }
@@ -334,13 +334,15 @@ function rmDrawInside(cam, dt) {
   rmPeople(cam);
 }
 /* odadakiler (istasyon ve ev) */
+/* çizilen kişinin parçalarını ayağının çevresinde küçültür */
+function rmShrink(p, n0, n1, h) { const k = PSC, q = WPS.on ? WPS.in ? (A => { const u = p.x - A[0], v = p.y - A[1]; return [A[2] + u * A[4] - v * A[5], A[3] + u * A[5] + v * A[4]]; })(WPS.in) : wpF(p.x, p.y) : [p.x, p.y]; for (const [Q, n] of [[GLX.oq, n0], [GLX.tq, n1]]) for (let i = n; i < Q.length; i++) { const M = Q[i].M; if (!M) continue; for (let j = 0; j < 12; j++) M[j] *= k; M[12] = q[0] + (M[12] - q[0]) * k; M[13] = h + (M[13] - h) * k; M[14] = q[1] + (M[14] - q[1]) * k; } }
 function rmPeople(cam) {
   const t = RMV.t;
   const me = RM.me, mu = mtOn(), all = Object.values(RM.P).filter(p => p.got && !p.car && (p.fh < -300) === mu); if (RMV.third && !TWD.c) all.push(me);
   for (const p of all) {
     const fh = p !== me && p.fh ? p.fh : rmFloor(p.x, p.y), jz = p.jz || 0; if (p !== me && Math.hypot(p.x - cam[0], p.y - cam[2], (fh + EYE - cam[1]) * 0.5) < 14) continue;
     if (p === me && Math.hypot(p.x - cam[0], p.y - cam[2]) < 24) continue; // sırt duvara dayalı: kamera başın içinde kalmasın
-    p.jz = jz + fh; const n0 = GLX.oq.length, sm = !p.fh && !(p === me && IN.on) && swIn(p.x, p.y) && fh < CY.sea - 30; drawCharacter(p, 'ally', 1, false, t); p.jz = jz; if (sm) { swPose(p, n0, fh + jz); continue; }
+    p.jz = jz + fh; const n0 = GLX.oq.length, n1 = GLX.tq.length, sm = !p.fh && !(p === me && IN.on) && swIn(p.x, p.y) && fh < CY.sea - 30; drawCharacter(p, 'ally', 1, false, t); p.jz = jz; if (psc() < 1) rmShrink(p, n0, n1, fh + jz); if (sm) { swPose(p, n0, fh + jz); continue; }
     if (!jz) Q('disc', p.x, 0.9 + fh, p.y, 0, 0, 34, 1, 34, [0, 0, 0, 0.3], { lit: 0 });
   }
 }
@@ -387,14 +389,14 @@ function rmHudIn(dt) {
   if (!stDark()) for (const id in RM.P) { const p = RM.P[id]; if (p.got && (rxSame(rmZone(p.x, p.y), rmZone(me.x, me.y)) || Math.hypot(p.x - me.x, p.y - me.y) < 260)) rmTag(p, (p.ct ? '[' + p.ct + '] ' : '') + p.name); }
   if (RMV.third && me._emo) { const s = rmW2S(me.x, P_TOP + 18 + (me.jz || 0) + rmFloor(me.x, me.y), me.y); if (s) txt(EMOTES[me._emo.e].e, s[0], s[1], 24, PAL.white, 'center'); }
   if (dim && UI.screen !== 'scr-select') { ctx.fillStyle = 'rgba(8,13,20,0.5)'; ctx.fillRect(0, 0, W, H); }
-  swHud(); if (!dim) hrHud(); if (dim) { tdHud(); return; } twHud(); if (TWD.c) twCarHud();
+  swHud(); if (!dim) { hrHud(); spHud(); } if (dim) { tdHud(); return; } twHud(); if (TWD.c) twCarHud();
   if (stHud(dt)) return; // karanlık oda: alt yazılar (08za)
   // üstte: oda kodu / evre
   const cx = W / 2; let a = '', b = '', col = PAL.white;
   if (ph === 'board') { a = rmInCaps(me.x, me.y) ? 'DİĞERLERİ BEKLENİYOR' : 'KAPSÜLE GİR!'; b = tl('Kapsülde') + ' ' + RM.n[0] + ' / ' + RM.n[1] + ' · ' + tl('kapı kapanıyor:') + ' ' + Math.max(0, Math.ceil(RM_T.board - t)); col = PAL.gold; }
   else if (ph === 'close') { a = 'KAPI KAPANIYOR'; b = 'Tutunun, kalkıyoruz'; col = PAL.red; }
   else if (ph === 'drift') { a = 'UZAYDA SÜRÜKLENİYORSUNUZ'; b = RM.pend && RM.sp && !IS_TOUCH ? '[BOŞLUK] ATLA' : RM.pend && RM.sp ? 'Atlamak için ZIPLA düğmesine dokun' : 'Savaş alanına yaklaşılıyor…'; col = PAL.teal; }
-  else if (RM.sp && rmZone(me.x, me.y) > 29) { const w = twWhere(me.x, me.y); a = w || 'EVİN'; b = w ? 'Herkesle konuş, dükkânlara gir. Statta ve PLAZA’da gez' : 'Bahçedeki kapsülle istasyona çık ya da bilgisayardan maç başlat'; }
+  else if (RM.sp && rmZone(me.x, me.y) > 29) { const w = twWhere(me.x, me.y), h = mlIn(); a = w || 'EVİN'; b = h ? mlHas(h) ? '🔑 ' + mlT(17) : mlT(16) + ' · 💎 ' + MLH[h].p : w ? 'Herkesle konuş, dükkânlara gir. Statta ve PLAZA’da gez' : 'Bahçedeki kapsülle istasyona çık ya da bilgisayardan istasyona ışınlan'; }
   else if (RM.sp) { a = 'TEK OYUNCULU ODA'; b = gvDone() ? 'İstasyon sessiz. Herkes Dünya’ya döndü' : 'Kuralları terminalden ayarla, hazır olunca başlat'; }
   else { const L = NET.lobby || { players: [] }; a = tl('ODA KODU') + ': ' + (L.code || NET.code || ''); const h = L.players.find(q => q.id === hostId()); b = L.players.length + ' ' + tl('oyuncu') + ' · ' + tl('Oda admini') + ': ' + (h ? h.name : '') + (L.pub ? ' · 🌐' : ''); }
   ctx.font = 'bold 17px ' + FONT; const wa = ctx.measureText(tl(a)).width; ctx.font = 'normal 12px ' + FONT; const w = Math.max(wa, ctx.measureText(tl(b)).width) + 36;
@@ -416,8 +418,8 @@ function rmHudIn(dt) {
   if (!RM.sp) { const L = (NET.lchat || []).slice(-5), y0 = H - (IS_TOUCH ? 190 : kpMiniRect().h + 100) - L.length * 17; L.forEach((m, i) => { ctx.font = 'normal 12px ' + FONT; const n = m.n + ': ', s = sfShow(m.m); const nw = ctx.measureText(n).width, ww = nw + ctx.measureText(s).width; panel(12, y0 + i * 17 - 8, Math.min(ww, 420) + 12, 17, 0.72); ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillStyle = PAL.teal; ctx.fillText(n, 18, y0 + i * 17, 420); ctx.fillStyle = PAL.white; ctx.fillText(s, 18 + nw, y0 + i * 17, Math.max(40, 420 - nw)); }); }
   if (!IS_TOUCH || padOn()) {
     const h = padOn() ? tl('SOL ÇUBUK') + ': ' + tl('YÜRÜ') + ' · ↓: ' + tl('KULLAN') + ' · ✕: ' + tl('ZIPLA') + ' · △: ' + tl('KAMERA') + ' · □: EMOTE · OPTIONS: ' + tl('ODA KURALLARI')
-      : 'WASD: ' + tl('YÜRÜ') + ' · [' + kbLabel('use') + '] ' + tl('KULLAN') + ' · [ESC] ' + tl('ODA KURALLARI') + ' · [' + kbLabel('cam') + '] ' + tl('KAMERA') + ' · [1–6] EMOTE' + (bkCan() ? ' · [' + tl('SOL TIK') + '] ' + tl('TAŞ AT') : '') + (RM.sp ? '' : ' · [' + kbLabel('voice') + '] ' + tl('BAS-KONUŞ') + ' · [' + kbLabel('chat') + '] ' + tl('SOHBET'));
-    ctx.font = 'normal 12px ' + FONT; const q = ctx.measureText(h).width + 24; panel(cx - q / 2, H - 34, q, 24, 0.84); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#c3ced8'; ctx.fillText(h, cx, H - 22);
+      : 'WASD: ' + tl('YÜRÜ') + ' · [' + kbLabel('use') + '] ' + tl('KULLAN') + ' · [ESC] ' + tl('ODA KURALLARI') + ' · [' + kbLabel('cam') + '] ' + tl('KAMERA') + ' · [1–6] EMOTE' + (hmCan() && hmOnEarth() ? ' · [' + kbLabel('buy') + '] ' + mlT(0) : '') + (bkCan() ? ' · [' + tl('SOL TIK') + '] ' + tl('TAŞ AT') : '') + (RM.sp ? '' : ' · [' + kbLabel('voice') + '] ' + tl('BAS-KONUŞ') + ' · [' + kbLabel('chat') + '] ' + tl('SOHBET'));
+    ctx.font = 'normal 12px ' + FONT; let q = ctx.measureText(h).width; if (q > W - 40) { const z = Math.max(8, 12 * (W - 40) / q); ctx.font = 'normal ' + z.toFixed(1) + 'px ' + FONT; q = ctx.measureText(h).width; } q += 24; panel(cx - q / 2, H - 34, q, 24, 0.84); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#c3ced8'; ctx.fillText(h, cx, H - 22); // dar pencerede yazı küçülür
     if (!isLocked() && !padOn() && !G.freeMouse) txt('Bakmak için ekrana tıkla', cx, H - 50, 12, PAL.gold, 'center', 'normal');
   }
   if (VC.talking) txt('🎤 KONUŞUYORSUN', 18, IS_TOUCH ? H - 22 : H - kpMiniRect().h - 84, 13, '#3ef17a');
@@ -425,7 +427,7 @@ function rmHudIn(dt) {
 }
 /* ana döngü (08_ui frame): oda açıkken menü arka planının yerine */
 function rmFrame(dt) {
-  rmSyncRoster(); rmMove(dt); rmRender(dt); rmHud(dt); if (ARC.on) arcFrame(dt); rmHum();
+  dynWorld(!!RM.me && rmZone(RM.me.x, RM.me.y) > 29); rmSyncRoster(); rmMove(dt); rmRender(dt); if (RM.me && !TWM.on && rmZone(RM.me.x, RM.me.y) > 29) memTrim(); rmHud(dt); if (ARC.on) arcFrame(dt); rmHum();
 }
 /* kapsül uğultusu */
 function rmHum() {

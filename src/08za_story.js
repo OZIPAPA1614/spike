@@ -9,7 +9,7 @@ const STG = { on: false, t0: 0, dur: 0, raf: 0, n: 0, fr: 0, st: null, tip: '' }
 const STG_STEP = [['İstasyona yaklaşılıyor', 'Approaching the station'], ['Kenetleniyor', 'Docking'], ['Hava kilidi basınçlanıyor', 'Pressurising the airlock'], ['Kapılar açılıyor', 'Opening the doors']];
 const STG_TIP = [['Kuralları duvardaki ekrandan ayarlar, oyunu oradan başlatırsın.', 'Set the rules at the wall screen and start the game there.'], ['Kuzeydeki kapı yaşam kanadına çıkar: kafeterya, yatakhane, spor salonu.', 'The north door leads to the living quarters: cafeteria, dormitory, gym.'], ['Arcade makinelerinde dört küçük oyun var. Rekorun saklanır.', 'The arcade machines have four small games. Your best score is kept.'], ['Koridorun sonundaki kapı planlarda yok.', 'The door at the end of the corridor is not on the plans.'], ['Kahve içersen bir süre daha hızlı yürürsün.', 'Drink a coffee and you walk faster for a while.']];
 function stGate() {
-  if (STG.on) return; if (!rmCan() || endHas(1) && !HM_OFF) { uiShow('scr-sp'); return; } // hikâye 1 bitti: evde başlanır (03pb)
+  if (STG.on) return; if (!rmCan() || endHas(1)) { uiShow('scr-sp'); return; } // hikâye 1 bitti: evde başlanır (03pb)
   const e = $('stIn'); STG.on = true; STG.t0 = performance.now(); STG.dur = STG.n++ ? 2200 : 3400; STG.fr = 0; STG.ent = 0; STG.st = STG.st || Array.from({ length: 170 }, (_, i) => [_rnd(i * 3.3) * 2 - 1, _rnd(i * 7.1 + 2) * 2 - 1, _rnd(i * 5.3 + 4)]);
   STG.tip = stL(STG_TIP[(STG.n - 1) % STG_TIP.length]); $('stInT').textContent = L2('NOVA İSTASYONU', 'NOVA STATION'); $('stInTip').textContent = STG.tip; e.classList.remove('hidden', 'out'); UI.stOpen = 'in'; stSnd('dock'); stGateFrame();
 }
