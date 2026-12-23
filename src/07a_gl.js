@@ -194,6 +194,7 @@ function flMeshShift(V) {
   }
 }
 const CHUNKED = { floor: 0, walls: 0, trim: 0, crates: 0, lows: 0, water: 0, props: 2600, decor: 0, decorEm: 0, houses: 0, housesEm: 0, det: 3400, detE: 4200, detT: 3400, detL: 4200, detF: 2600, shG: 0, shE: 0, shT: 4200, shD: 2800, plC: 0 };
+const PRIM_NO = /^(cy[A-Z]|tw(?!e|K)|tq|tp|rx|rm|hm|mt|bkM|spG|ct)/;
 function mkMesh(name, g) {
   const gl = GLX.gl, old = GLX.meshes[name];
   if (old) { try { if (old.b) gl.deleteBuffer(old.b); if (old.ch) for (const c of old.ch) gl.deleteBuffer(c.b); } catch (e) { } }
@@ -201,7 +202,7 @@ function mkMesh(name, g) {
   if (FLR && FL_MESH[name]) flMeshShift(g.v); // iki kat (01f)
   wpBake(name, g); // büyük dünyanın kıvrımı (03pg)
   txTag(name, g.v); // malzemeler (07ze)
-  if (g.v.length < 200000 && !/^cy[A-Z]/.test(name)) GLX.prim[name] = g.v; else delete GLX.prim[name]; // büyük dünya meshlerini bellekte tutma
+  if (g.v.length < 200000 && !PRIM_NO.test(name)) GLX.prim[name] = new Float32Array(g.v); else delete GLX.prim[name]; // yalnızca başka mesh kuranlar (temel biçimler, araba kasası, kasaba pencereleri) bellekte kalır: iPhone 1 GB'ı aşan sayfayı kapatır
   const nv = g.v.length / 11;
   if (name in CHUNKED && nv > 6000 && typeof WW === 'number' && WW > 0) {
     const cell = Math.max(WW, WH) / (CHUNKED[name] ? 10 : 5), V = g.v, groups = new Map();
