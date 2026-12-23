@@ -461,6 +461,7 @@ function padBack(root) {
     case 'sfOv': sfBack(); return; // oyuncu güvenliği (08r)
     case 'ytOv': ytPanel(false); return; // ana menü ♪ paneli (08q)
     case 'admOv': admClose(); return;
+    case 'mlOv': telBack(); return; // telefon (08zn)
     case 'frOv': frMenuToggle(false); return;
     case 'trOv': trMenu(false); return; // poligon menüsü (08k)
     case 'pause': togglePause(false); return;

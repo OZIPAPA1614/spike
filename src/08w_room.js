@@ -26,7 +26,7 @@ function rmEnter(id) {
   KP.pg.clear(); KP.big = false; KP.box = null; hmReset(); stReset(); if (RM.sp) rmMkBots(); LOOK.yaw = hmStart() ? 1.25 : -Math.PI / 2; LOOK.pitch = 0; G.freeMouse = false; UIS.msgs.length = 0; UIS.banner = null;
   RM.bT = 0; RMV.bSig = ''; rmSyncRoster(); mlSpawn(); rmBody(); rmBtns(); AU.resume(); rmSnd('tp'); RMV.tp = performance.now();
 }
-function rmExit() { dynWorld(false);
+function rmExit() { dynWorld(false); telCam(false); mlClose();
   if (ARC.on) arcClose(); if (RMI.chat) rmChat(false); if (TWM.on) twmOut(true); if (TWD.c) twCarOut(true); if (!G.running) unlockPointer(); stReset(); stScene(false);
   RM.on = false; RM.go = null; RM.pend = null; RM.me = null; RM.P = {}; RM.seq = { ph: 'idle', t0: 0 }; RM.panel = false; rmBody(); rmBtns(); rmHum(); if (UI.screen !== 'game') rmLoad(false); // maça geçerken perdeyi rmLaunched kaldırır
   if ($('spRounds').onchange) $('spRounds').onchange(); // başlat düğmesinin eski yazısı
@@ -49,7 +49,7 @@ function rmStartBtn() { if (ST.mgo) return true; if (!rmBusy()) return false; rm
 /* ---------- evre değişti (her cihazda) ---------- */
 function rmOnPhase(ph) {
   if (ph === 'load') rmLoad(true); if (!RM.on) return;
-  if (ph !== 'idle' && ARC.on) arcClose(); if (ph !== 'idle' && RMI.chat) rmChat(false);
+  if (ph !== 'idle') { telCam(false); mlClose(); } if (ph !== 'idle' && ARC.on) arcClose(); if (ph !== 'idle' && RMI.chat) rmChat(false);
   hmPhase(ph); if (ph === 'board') { RM.panel = false; rmSnd('alarm'); if (TK.s && TK.s !== 'wait') tkUiClose(); }
   else if (ph === 'close') {
     const me = RM.me; if (me && !rmInCaps(me.x, me.y)) { const L = rmRoster(), s = rmSpot(Math.max(0, L.findIndex(q => q.id === G.myId)), true); me.x = s[0]; me.y = s[1]; LOOK.yaw = 0; rmSnd('tp'); } // dışarıda kalan ışınlanır
@@ -105,15 +105,16 @@ function rmPad(dt) {
   if (!PAD.on) { RMI.pjx = RMI.pjy = 0; return; }
   if (ARC.on) { RMI.pjx = RMI.pjy = 0; if (padDn(1) || padDn(9)) arcClose(); else if (padDn(0)) ARC.press = true; return; }
   const dz = PAD.cfg.dz; let k = padDzK(PAD.lx, PAD.ly, dz); RMI.pjx = PAD.lx * k; RMI.pjy = PAD.ly * k;
-  k = padDzK(PAD.rx, PAD.ry, dz); if (KP.v) { if (k > 0) kpPan(-PAD.rx * k * 700 * dt, -PAD.ry * k * 700 * dt); if (PAD.cur[5] || PAD.cur[7]) kpZoom(1 + 1.8 * dt, W / 2, H / 2); if (PAD.cur[4] || PAD.cur[6]) kpZoom(1 / (1 + 1.8 * dt), W / 2, H / 2); return; } if (k > 0) { const m = Math.min(1, Math.hypot(PAD.rx, PAD.ry) * k), c = Math.pow(m, 0.8), sp = PAD.cfg.sens; LOOK.yaw += PAD.rx * k * c * 3.4 * sp * dt; LOOK.pitch = clamp(LOOK.pitch + (PAD.cfg.inv ? 1 : -1) * PAD.ry * k * c * 2.3 * sp * dt, -1.2, 1.2); }
+  k = padDzK(PAD.rx, PAD.ry, dz); if (KP.v) { if (padDn(0)) nvClick(); if (padDn(1) && KP.big) { kpClose(); return; } if (padDn(1) || padDn(2)) { navOff(); LF.sel = null; } if (k > 0) kpPan(-PAD.rx * k * 700 * dt, -PAD.ry * k * 700 * dt); if (PAD.cur[5] || PAD.cur[7]) kpZoom(1 + 1.8 * dt, W / 2, H / 2); if (PAD.cur[4] || PAD.cur[6]) kpZoom(1 / (1 + 1.8 * dt), W / 2, H / 2); return; } if (k > 0) { const m = Math.min(1, Math.hypot(PAD.rx, PAD.ry) * k), c = Math.pow(m, 0.8), sp = PAD.cfg.sens; LOOK.yaw += PAD.rx * k * c * 3.4 * sp * dt; LOOK.pitch = clamp(LOOK.pitch + (PAD.cfg.inv ? 1 : -1) * PAD.ry * k * c * 2.3 * sp * dt, -1.2, 1.2); }
   if (ST.on) { if (padDn(0) || padDn(13)) stNext(); else if (padDn(1)) stSkip(); return; }
+  if (TEL.cam) { if (padDn(0) || padDn(7)) TEL.shot = 1; if (padDn(3)) telFlip(); if (padDn(1) || padDn(12)) telCamOff(); return; } if (padDn(12) && telCan()) { mlOpen(); return; } // telefon (08zn)
   if (padDn(0)) { if (!rmSkip()) rmJump(); } if (padDn(13)) rmUseKey(); if (padDn(3)) rmCam(); if (padDn(11)) rmPing(); if (padDn(7)) rmThrow(); if (padDn(2)) { RM.emo = (RM.emo + 1) % EMOTES.length; rmEmote(RM.emo); } if (padDn(9)) rmPanel(true);
 }
 /* fare (glcv mousedown / document mousemove / mouseup) */
-function rmMouseDown(e) { AU.resume(); if (!rmWalk() || IS_TOUCH || rmOv()) return; if (isLocked() && KP.v && !KP.big && !ST.on) { if (e.button === 0) lfClick(); return; } if (!isLocked() && !ST.on) { const k = hudScale(), x = e.clientX / k, y = e.clientY / k, b = KP.box; if (KP.big) { if (!kpTap(x, y)) { RMI.drag = true; RMI.dn = [x, y]; } return; } if (b && x > b.x && x < b.x + b.w && y > b.y && y < b.y + b.h) { kpOpen(); return; } } if (ST.on && isLocked()) stNext(); RMI.drag = true; if (!isLocked()) lockPointer(true); else if (e.button === 0) rmThrow(); }
+function rmMouseDown(e) { AU.resume(); if (!rmWalk() || IS_TOUCH || rmOv()) return; if (TEL.cam) { if (!isLocked()) { RMI.drag = true; lockPointer(true); } else if (e.button === 0) TEL.shot = 1; else telFlip(); return; } if (isLocked() && KP.v && !KP.big && !ST.on) { if (e.button === 0) lfClick(); else if (e.button === 2) { navOff(); LF.sel = null; } return; } if (!isLocked() && !ST.on) { const k = hudScale(), x = e.clientX / k, y = e.clientY / k, b = KP.box; if (KP.big) { if (!kpTap(x, y)) { RMI.drag = true; RMI.dn = [x, y]; } return; } if (b && x > b.x && x < b.x + b.w && y > b.y && y < b.y + b.h) { kpOpen(); return; } } if (ST.on && isLocked()) stNext(); RMI.drag = true; if (!isLocked()) lockPointer(true); else if (e.button === 0) rmThrow(); }
 function rmMouseMove(e) { if (!rmWalk() || IS_TOUCH || ARC.on || rmOv()) return; if (KP.v && (isLocked() || RMI.drag)) { const k = hudScale(), q = RMI.drag ? 1 : -1; kpPan(q * (e.movementX || 0) / k, q * (e.movementY || 0) / k); return; } if (isLocked() || RMI.drag) rmLook(clamp(e.movementX || 0, -260, 260), clamp(e.movementY || 0, -260, 260), 0.0022); }
 /* fare kilidi beklenmedik açıldı (ESC): kurallar ekranı */
-function rmUnlocked() { if (ST.on && rmWalk() && !rmOv() && !G._noPauseOnUnlock) { stSkip(); return; } if (rmWalk() && !ARC.on && !rmOv() && !G._noPauseOnUnlock && rmPh() === 'idle') { RMI.unT = performance.now(); rmPanel(true); } }
+function rmUnlocked() { if (MLU.on || KP.big || !G._want || G._ownUn && performance.now() - G._ownUn < 2500) return; G._want = false; /* kilidi biz açtıysak (G._want) sayılmaz: yavaş cihazda olay geç ve birkaç kez gelir */ if (TEL.cam) { if (!G._noPauseOnUnlock) telCamOff(); return; } if (ST.on && rmWalk() && !rmOv() && !G._noPauseOnUnlock) { stSkip(); return; } if (rmWalk() && !ARC.on && !rmOv() && !G._noPauseOnUnlock && rmPh() === 'idle') { RMI.unT = performance.now(); rmPanel(true); } }
 /* yazılı sohbet kutusu (çok oyunculu) */
 function rmChat(on) {
   if (on && (RM.sp || !RM.on)) return; RMI.chat = !!on; const b = $('rmChat'), i = $('rmChatIn'); b.classList.toggle('hidden', !on);
@@ -122,7 +123,7 @@ function rmChat(on) {
 function rmTouchReset() { RMI.jx = RMI.jy = 0; for (const k in RMI.ptr) { const P = RMI.ptr[k]; if (P.el) P.el.classList.remove('on'); if (P.act === 'mic') VC.keyUp(); delete RMI.ptr[k]; } const j = $('rmJoy'); if (j) { j.classList.remove('act'); j.style.left = j.style.top = ''; $('rmKnob').style.transform = ''; } }
 function rmTouchInit() {
   const L = $('rmTouch'), joy = $('rmJoy'), kn = $('rmKnob');
-  const act = { ping: rmPing, tas: rmThrow, use: rmUseKey, jump: () => { if (!stNext() && !rmSkip()) rmJump(); }, rules: () => { if (!stSkip()) rmPanel(true); }, cam: rmCam, chat: () => rmChat(true), emote: () => { RM.emo = (RM.emo + 1) % EMOTES.length; rmEmote(RM.emo); }, mic: () => VC.keyDown() };
+  const act = { tel: () => { if (telCan()) mlOpen(); }, ping: rmPing, tas: rmThrow, use: rmUseKey, jump: () => { if (!stNext() && !rmSkip()) rmJump(); }, rules: () => { if (!stSkip()) rmPanel(true); }, cam: rmCam, chat: () => rmChat(true), emote: () => { RM.emo = (RM.emo + 1) % EMOTES.length; rmEmote(RM.emo); }, mic: () => VC.keyDown() };
   L.addEventListener('pointerdown', e => {
     e.preventDefault(); AU.resume(); const el = e.target.closest('[data-rm]'), P = { x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY };
     if (ST.on) { P.role = 'look'; P.hold = setTimeout(() => { if (RMI.ptr[e.pointerId] === P && ST.on && Math.hypot(P.x - P.sx, P.y - P.sy) < 14) { P.role = 'skip'; stSkip(); } }, 750); RMI.ptr[e.pointerId] = P; return; } // konuşma: dokun = devam, basılı tut = atla
@@ -137,7 +138,7 @@ function rmTouchInit() {
     else if (P.role === 'map') { const k = hudScale(), O = Object.values(RMI.ptr).filter(q => q.role === 'map' && q !== P)[0]; if (O) { const d0 = Math.hypot(P.x - O.x, P.y - O.y), d1 = Math.hypot(e.clientX - O.x, e.clientY - O.y); if (d0 > 8 && d1 > 8) kpZoom(d1 / d0, (e.clientX + O.x) / 2 / k, (e.clientY + O.y) / 2 / k); kpPan((e.clientX - P.x) / 2 / k, (e.clientY - P.y) / 2 / k); } else kpPan((e.clientX - P.x) / k, (e.clientY - P.y) / k); }
     else if (P.role === 'look') rmLook(e.clientX - P.x, e.clientY - P.y, 0.0055); P.x = e.clientX; P.y = e.clientY;
   }, { passive: false });
-  const up = e => { const P = RMI.ptr[e.pointerId]; if (!P) return; clearTimeout(P.hold); delete RMI.ptr[e.pointerId]; if (P.role === 'look' && ST.on && Math.hypot(P.x - P.sx, P.y - P.sy) < 14) stNext(); if (P.role === 'map' && KP.big && Math.hypot(P.x - P.sx, P.y - P.sy) < 10 && performance.now() - (P.t0 || 0) < 600) { const k = hudScale(); lfPick(P.x / k, P.y / k); } if (P.role === 'joy') { RMI.jx = RMI.jy = 0; joy.classList.remove('act'); joy.style.left = joy.style.top = ''; kn.style.transform = ''; } else if (P.role === 'btn') { P.el.classList.remove('on'); if (P.act === 'mic') VC.keyUp(); } };
+  const up = e => { const P = RMI.ptr[e.pointerId]; if (!P) return; clearTimeout(P.hold); delete RMI.ptr[e.pointerId]; if (P.role === 'look' && ST.on && Math.hypot(P.x - P.sx, P.y - P.sy) < 14) stNext(); if (P.role === 'map' && KP.big && Math.hypot(P.x - P.sx, P.y - P.sy) < 10 && performance.now() - (P.t0 || 0) < 600) { const k = hudScale(); nvTap(P.x / k, P.y / k); } if (P.role === 'joy') { RMI.jx = RMI.jy = 0; joy.classList.remove('act'); joy.style.left = joy.style.top = ''; kn.style.transform = ''; } else if (P.role === 'btn') { P.el.classList.remove('on'); if (P.act === 'mic') VC.keyUp(); } };
   L.addEventListener('pointerup', up); L.addEventListener('pointercancel', up);
 }
 
@@ -161,7 +162,7 @@ function rmInit() {
   $('stRoom').onclick = () => { RM.en = !RM.en; try { localStorage.setItem('spk_room', RM.en ? '1' : '0'); } catch (e) { } rmSetUi(); const s = UI.screen; if (!G.running && (s === 'scr-lobby' || s === 'scr-sp') && rmPh() === 'idle') { if (RM.en) rmScreen(s); else { rmExit(); rmBtns(); $('spRounds').onchange(); if (NET.lobby) uiRenderLobby(); } } };
   const i = $('rmChatIn'); i.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') { e.preventDefault(); const v = i.value; rmChat(false); lobbyChatSend(v); } else if (e.key === 'Escape') { e.preventDefault(); rmChat(false); } });
   $('rmChatGo').onclick = () => { const v = i.value; rmChat(false); lobbyChatSend(v); };
-  window.addEventListener('mouseup', e => { const k = hudScale(), d = RMI.dn; RMI.dn = null; if (d && KP.big && Math.hypot(e.clientX / k - d[0], e.clientY / k - d[1]) < 6) lfPick(d[0], d[1]); RMI.drag = false; }); window.addEventListener('wheel', e => { if (!RM.on || !KP.v || rmOv()) return; const k = hudScale(); kpZoom(Math.exp(-e.deltaY * 0.0016), isLocked() ? W / 2 : e.clientX / k, isLocked() ? H / 2 : e.clientY / k); }, { passive: true });
+  window.addEventListener('mouseup', e => { const k = hudScale(), d = RMI.dn; RMI.dn = null; if (d && KP.big && Math.hypot(e.clientX / k - d[0], e.clientY / k - d[1]) < 6) nvTap(d[0], d[1]); RMI.drag = false; }); window.addEventListener('wheel', e => { if (!RM.on || !KP.v || rmOv()) return; const k = hudScale(); kpZoom(Math.exp(-e.deltaY * 0.0016), isLocked() ? W / 2 : e.clientX / k, isLocked() ? H / 2 : e.clientY / k); }, { passive: true });
   document.addEventListener('pointerlockchange', () => { if (!document.pointerLockElement && !G.running && RM.on) rmUnlocked(); });
 }
 Object.assign(EN_EXACT, {

@@ -1,7 +1,7 @@
 /* =====================================================================
    03pn · BÜYÜK DÜNYANIN TRAFİĞİ: otoyol (iki yön, ikişer şerit), ana yollar (kavşaktan kavşağa gidip döner), şehir caddeleri. 03pe'deki TW_LO / TW_TF listelerine eklenir.
    · Konum saatin işlevidir (twLoopAt); yolu kapanan kendi ekranında bekler. Dönel kavşakta sağdan girilir, saat yönünün tersine dönülür (açı azalır).
-   · Araç türü k: 0–7 arabalar (07wf), 9 otobüs, 10 kamyon.
+   · Araç türü k: 0–7 ve 11–28 arabalar (07wf, 07wf_cars2), 9 otobüs, 10 kamyon.
    ===================================================================== */
 {
   const mk = P => { const D = [0]; for (let i = 1; i < P.length; i++) D.push(D[i - 1] + Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1])); const L = { P, D, len: D[D.length - 1], w: 1 }; TW_LO.push(L); return L; };
@@ -9,7 +9,7 @@
   const soft = P => { const O = []; for (let i = 0; i < P.length; i++) { const p = P[i], q = P[(i + 1) % P.length]; O.push([p[0] * 0.75 + q[0] * 0.25, p[1] * 0.75 + q[1] * 0.25], [p[0] * 0.25 + q[0] * 0.75, p[1] * 0.25 + q[1] * 0.75]); } O.push(O[0]); return O; };
   /* parçalar: [şerit noktaları, sonundaki kavşak ya da null] → kapalı yol */
   const chain = (S, o) => { const P = []; S.forEach(([L, b], i) => { const nx = S[(i + 1) % S.length][0], pv = S[(i + S.length - 1) % S.length][1], cut = (q, B, r) => q.filter(p => Math.hypot(p[0] - B.x, p[1] - B.y) > r + 60), rr = B => B.R + (B.k === 'h' ? (o > 100 ? 80 : -62) : 10); let q = L; if (b) q = cut(q, b, rr(b)); if (pv) q = cut(q, pv, rr(pv)); if (!q.length) return; P.push(...q); if (b) { const n2 = cut(nx, b, rr(b)); if (!n2.length) return; const r = rr(b), e = q[q.length - 1], f = n2[0], a0 = Math.atan2(e[1] - b.y, e[0] - b.x) - 0.12, a1 = Math.atan2(f[1] - b.y, f[0] - b.x) + 0.12; let d = a0 - a1; while (d <= 0.05) d += TAU; const m = Math.max(2, Math.ceil(d * r / 60)); for (let k = 0; k <= m; k++) { const a = a0 - d * k / m; P.push([b.x + Math.cos(a) * r, b.y + Math.sin(a) * r]); } } }); return mk(soft(P)); };
-  const kd = i => { const r = _rnd(i * 3.71 + 2); return r < 0.07 ? 9 : r < 0.17 ? 10 : Math.floor(_rnd(i * 1.9) * 8); }, fill = (L, gap, sp) => { const n = Math.max(1, Math.round(L.len / gap)); for (let k = 0; k < n; k++) { const i = TW_TF.length; TW_TF.push({ L, o: L.len * (k + 0.3 * _rnd(i)) / n, sp, c: Math.floor(_rnd(i * 2.3) * 9), lag: 0, d: 0, k: kd(i), big: 1 }); } };
+  const KD = [0, 1, 2, 3, 4, 5, 6, 7, 7, 11, 12, 12, 13, 14, 15, 16, 18, 19, 20, 24, 25, 26, 28]; const kd = i => { const r = _rnd(i * 3.71 + 2); return r < 0.07 ? 9 : r < 0.17 ? 10 : KD[Math.floor(_rnd(i * 1.9) * KD.length)]; }, fill = (L, gap, sp) => { const n = Math.max(1, Math.round(L.len / gap)); for (let k = 0; k < n; k++) { const i = TW_TF.length; TW_TF.push({ L, o: L.len * (k + 0.3 * _rnd(i)) / n, sp, c: Math.floor(_rnd(i * 2.3) * 9), lag: 0, d: 0, k: kd(i), big: 1 }); } };
   // otoyol: 'h' parçalarını ucundan ucuna diz
   { const H = []; CY_CT.forEach((t, i) => { if (t === 'h') H.push(i); }); const O = [H[0]]; while (O.length < H.length) { const b = CY_CE[O[O.length - 1]].b, n = H.find(i => CY_CE[i].a === b); if (n === undefined || O.includes(n)) break; O.push(n); } CY.hwy = O; for (const o of [89, 231]) { fill(chain(O.map(c => [lane(c, 0, o), CY_RB[CY_CE[c].b]]), o), o > 100 ? 2700 : 3300, o > 100 ? 560 : 720); fill(chain(O.slice().reverse().map(c => [lane(c, 1, o), CY_RB[CY_CE[c].a]]), o), o > 100 ? 2700 : 3300, o > 100 ? 560 : 720); } }
   // ana yollar: git, kavşakta dön, gel

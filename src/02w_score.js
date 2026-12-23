@@ -169,6 +169,7 @@ const SCORE = {
     if (FN.on && FN.ep) return FN.ep.s === 2 || FN.ep.s === 3 ? 'calm' : ''; // 10 YIL SONRA (08ze): müzik bir anda kesilir
     if (FN.on) { const e = (FN.r && FN.r.e) || 1; return e === 5 && FN.i < 3 ? 'dance' : (FN.i < 3 ? 'home' : 'fin') + (e === 2 || e === 4 ? '2' : e > 4 ? '3' : ''); }
     if (mmWant()) return 'menu'; // ana menü (08zh)
+    if (TEL.mu && RM.on && !G.running) return TEL.mu; // telefondaki müzik (08zn)
     if (!G.running || RP.on || !gvOn()) return ''; const V = S.gv; if (V.s2) return V.st > 3 ? 'calm2' : V.st === 3 && V.fg ? 'clock' : 'deep';
     if (V.gf && V.st < 4) return V.q && V.q.ml ? '' : 'clock'; if (V.sk) return V.sk === 3 ? (V.st > 1 ? 'calm' : 'deep') : V.sk === 4 ? (V.st === 1 ? 'clock' : 'calm2') : V.st > 2 ? 'calm2' : '';
     if (V.st === 4 && V.boss) return V.boss.st === 'die' ? 'bosse' : 'boss'; return V.st > 4 ? V.st === 5 && this.cur === 'bosse' && AU.ctx.currentTime < this.t0 + 9 ? 'bosse' : 'calm' : '';
@@ -184,7 +185,7 @@ const SCORE = {
   update() {
     const w = this.want(); if (w !== this.cur) { if (!w && !this.bus) { this.cur = ''; return; } this.play(w); } if (!this.n) return;
     const c = AU.ctx, now = c.currentTime; this.n.out.gain.setTargetAtTime(MUS.vol * 1.15 * (G.paused && G.running ? 0.45 : 1), now, 0.12); if (!this.cur) return; const Q = this.SONG[this.cur]; if (!Q.f) return;
-    if (this.cur === 'boss') { const B = S.gv.boss; if (B.st !== 'in' && !this.land) { this.land = 1; this.jump(3); } const br = B.st === 'stun' ? 1 : 0; if (this.br && !br) this.jump(3 + (B.ph > 2 ? 0 : 8)); else if (br && !this.br) this.jump(Math.max(3, Math.floor(this.step / 16))); this.br = br; this.lv = B.ph; this.bpm = B.ph > 2 ? 156 : Q.bpm; }
+    if (TEL.mu && RM.on && !G.running) this.lv = 3; else if (this.cur === 'boss') { const B = S.gv.boss; if (B.st !== 'in' && !this.land) { this.land = 1; this.jump(3); } const br = B.st === 'stun' ? 1 : 0; if (this.br && !br) this.jump(3 + (B.ph > 2 ? 0 : 8)); else if (br && !this.br) this.jump(Math.max(3, Math.floor(this.step / 16))); this.br = br; this.lv = B.ph; this.bpm = B.ph > 2 ? 156 : Q.bpm; }
     else if (this.cur === 'home' || this.cur === 'home2' || this.cur === 'home3') this.lv = FN.i; else if (this.cur === 'deep') this.lv = S.gv.st; else if (this.cur === 'clock' && S.gv.sk) { this.lv = Math.min(2, S.gv.q ? S.gv.q.w >> 1 : 0); this.bpm = 112 + 5 * (S.gv.q ? Math.min(5, S.gv.q.w) : 0); } else if (this.cur === 'deep' && S.gv.sk) this.lv = 1; else if (this.cur === 'clock' && S.gv.gf) { this.lv = S.gv.st ? 2 : Math.min(1, S.gv.got.reduce((a, b) => a + b, 0)); this.bpm = 112 + this.lv * 8; } else if (this.cur === 'clock') { this.lv = S.gv.cp; this.bpm = 120 + S.gv.cp * 8 + (S.gv.tm < 15 ? 12 : 0); }
     if (this.nextT < now - 0.3) this.nextT = now + 0.03; // sekme arka plandaydıysa
     while (this.nextT < now + 0.2) { this[Q.f](this.bus, this.step, this.nextT); this.step++; this.nextT += 60 / this.bpm / 4; }
