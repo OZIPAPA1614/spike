@@ -24779,7 +24779,9 @@ function twSurf(x, y) { const b = twBldAt(x, y); return b ? b.k === 'ev' || b.k 
 /* ---------- YOLLAR ---------- */
 const TWG = { c: 30, w: 0, h: 0, g: null, q: [], job: null }; TWG.w = Math.ceil((TWN.x1 - TWN.x0) / TWG.c); TWG.h = Math.ceil((TWN.y1 - TWN.y0) / TWG.c);
 const twCell = (x, y) => clamp(Math.floor((y - TWN.y0) / TWG.c), 0, TWG.h - 1) * TWG.w + clamp(Math.floor((x - TWN.x0) / TWG.c), 0, TWG.w - 1), twXY = k => [TWN.x0 + (k % TWG.w + 0.5) * TWG.c, TWN.y0 + (Math.floor(k / TWG.w) + 0.5) * TWG.c];
-function twGrid() { if (TWG.g) return; const g = TWG.g = new Uint8Array(TWG.w * TWG.h); for (let k = 0; k < g.length; k++) { const [x, y] = twXY(k); g[k] = twHit(x, y, 13, true) ? 0 : [10, 10, 11, 17, 60][twGround(x, y)]; } }
+/* park yerindeki arabaların çevresinden dolaşılır (ilk yerleri sabit: herkes aynı yolu hesaplar) */
+const TW_PK = TW_CARS.map(c => [c.x, c.y, Math.cos(c.a), Math.sin(c.a)]); function twParked(x, y) { for (const c of TW_PK) { const dx = x - c[0], dy = y - c[1]; if (Math.abs(dx * c[2] + dy * c[3]) < 108 && Math.abs(dy * c[2] - dx * c[3]) < 50) return true; } return false; }
+function twGrid() { if (TWG.g) return; const g = TWG.g = new Uint8Array(TWG.w * TWG.h); for (let k = 0; k < g.length; k++) { const [x, y] = twXY(k); g[k] = twHit(x, y, 13, true) || twParked(x, y) ? 0 : [10, 10, 11, 17, 60][twGround(x, y)]; } }
 /* yarıda kesilebilen A*: iş = { a, b, done(path) } */
 function twPathJob(a, b, done) {
   const N = TWG.w * TWG.h, G = new Float64Array(N).fill(1e12), F = new Int32Array(N).fill(-1), C = new Uint8Array(N), heap = [], s = twNearCell(a[0], a[1]), e = twNearCell(b[0], b[1]), ex = e % TWG.w, ey = Math.floor(e / TWG.w);
@@ -24948,7 +24950,7 @@ function twmNear(bd) {
 
 /* ---------- etkileşimler (03o RM_USE) ---------- */
 const TW_USE = [{ u: 'stad', x: 4760, y: 1200, r: 96, n: 'STADYUMA GİR' }, { u: 'plaza', x: 7396, y: TW_MALL.dy, r: 90, n: 'PLAZA’YA GİR' }, { u: 'dilek', x: TW_FN[0], y: TW_FN[1], r: 100, n: 'DİLEK TUT' }, { u: 'heykel', x: TW_ST[0], y: TW_ST[1], r: 76, n: 'HEYKELE BAK' }, { u: 'ayna', x: TW_PL['giyim.m1'][0], y: TW_PL['giyim.m1'][1], r: 44, n: 'AYNAYA BAK' }, { u: 'plakc', x: TW_PL['plak.b2'][0], y: TW_PL['plak.b2'][1], r: 40, n: 'PLAK DİNLE' }, { u: 'ordek', x: TW_PO[0], y: TW_PO[1], r: 142, n: 'ÖRDEKLERE EKMEK AT' },
-  ...TW_B.filter(b => b.k === 'apt').map(b => ({ u: 'zil', x: TW_PL[b.id + '.dr'][0], y: TW_PL[b.id + '.dr'][1], r: 58, n: 'ZİLİ ÇAL' })), { u: 'film', b: 'sinema.s4', r: 60, n: 'SONRAKİ FİLM' }, { u: 'kiti', b: 'kutup.b1', r: 44, n: 'KİTAP OKU' }, { u: 'tahta', b: 'okul.k2', r: 60, n: 'TAHTAYA YAZ' }, { u: 'anah', b: 'beled.c2', r: 40, n: 'ŞEHRİN ANAHTARI' }, { u: 'siren', b: 'itfa.k2', r: 46, n: 'SİRENİ ÇAL' }, { u: 'kosu', b: 'spor.r2', r: 44, n: 'AĞIRLIK KALDIR' }, { u: 'kasa', b: 'banka.c2', r: 40, n: 'KASAYA BAK' }, { u: 'mekt', b: 'posta.c2', r: 40, n: 'MEKTUP GÖNDER' }, { u: 'oyca', b: 'oyunc.b1', r: 40, n: 'OYUNCAĞI KUR' }, { u: 'gulk', b: 'cicek.b1', r: 40, n: 'ÇİÇEK KOKLA' }, { u: 'pati', b: 'pet.b2', r: 40, n: 'YAVRULARI SEV' }, { u: 'gita', b: 'muzik.b2', r: 40, n: 'PİYANO ÇAL' }, { u: 'saat', b: 'antika.b2', r: 40, n: 'ESKİ SAATE BAK' },
+  ...TW_B.filter(b => b.k === 'apt').map(b => ({ u: 'zil', x: TW_PL[b.id + '.dr'][0], y: TW_PL[b.id + '.dr'][1], r: 58, n: 'ZİLİ ÇAL' })), { u: 'film', b: 'sinema.s4', r: 60, n: 'SONRAKİ FİLM' }, { u: 'kiti', b: 'kutup.b1', r: 44, n: 'KİTAP OKU' }, { u: 'tahta', b: 'okul.k2', r: 60, n: 'TAHTAYA YAZ' }, { u: 'anah', b: 'beled.c2', r: 40, n: 'ŞEHRİN ANAHTARI' }, { u: 'siren', b: 'itfa.k2', r: 46, n: 'SİRENİ ÇAL' }, { u: 'kosu', b: 'spor.r2', r: 80, n: 'AĞIRLIK KALDIR' }, { u: 'kasa', b: 'banka.c2', r: 40, n: 'KASAYA BAK' }, { u: 'mekt', b: 'posta.c2', r: 40, n: 'MEKTUP GÖNDER' }, { u: 'oyca', b: 'oyunc.b1', r: 40, n: 'OYUNCAĞI KUR' }, { u: 'gulk', b: 'cicek.b1', r: 40, n: 'ÇİÇEK KOKLA' }, { u: 'pati', b: 'pet.b2', r: 40, n: 'YAVRULARI SEV' }, { u: 'gita', b: 'muzik.b2', r: 40, n: 'PİYANO ÇAL' }, { u: 'saat', b: 'antika.b2', r: 40, n: 'ESKİ SAATE BAK' },
   { u: 'dolap', x: TW_LUN.x, y: TW_LUN.y - 96, r: 84, n: 'DÖNME DOLABA BİN' }, { u: 'pompa', x: 4782, y: 5090, r: 90, n: 'YAKIT AL' }, { u: 'mezar', x: TW_GR[0], y: TW_GR[1], r: 96, n: 'TAŞI OKU' }].map(q => { if (q.b) { const p = TW_PL[q.b]; q.x = p[0]; q.y = p[1]; } return q; }).map(q => Object.assign(q, { k: 'tw' }));
 [[3, 0], [12, 0], [19, 0], [21, 0]].forEach(([i]) => { const q = TW_PL['b.' + i], n = ST_BED.length; ST_BED.push([q[0], q[1], q[2], 44, 0.02]); TW_USE.push({ k: 'yat', b: n, x: q[0], y: q[1], r: 42, n: 'OTUR' }); });
 const TW_DB = ST_BED.length; ST_BED.push([TW_LUN.x, TW_LUN.y, Math.PI, 200, 0]); /* dönme dolap: kabinle birlikte döner (twTick) */
@@ -25196,7 +25198,7 @@ function tdWake(n) {
 }
 /* her kare (03pb hmTick) */
 function tdTick(dt) {
-  if (RM.sp || NET.mode !== 'client') { const e = rmDark() ? 1 : 0; if (TD.t0 === null || TD.ev !== e) { const first = TD.t0 === null; TD.ev = e; if (!first || e) tdSet(e ? TD_T.day + TD_T.dusk : 0); else tdSet(20); tdCast(); } }
+  if (RM.sp || NET.mode !== 'client') { const e = rmDark() ? 1 : 0; if (TD.t0 === null) { tdSet(e ? TD_T.day + TD_T.dusk : 20); tdCast(); } else if (TD.ev !== null && TD.ev !== e) { tdSet(e ? TD_T.day + TD_T.dusk : 0); tdCast(); } TD.ev = e; }
   const me = RM.me, z = me ? rmZone(me.x, me.y) : 0, on = z > 29, nt = tdNight(); if (!on) { TD.zz = false; TD.f = 0; TD.was = nt; TD.lie = 0; return; }
   if (nt !== TD.was) { TD.was = nt; if (nt && !TD.zz) showMsg(L2('GECE OLDU', 'NIGHT HAS FALLEN'), L2('Evindeki yatağa uzanıp uyuyabilirsin', 'You can go home and sleep in your bed'), PAL.teal); else if (!nt) { if (NET.mode !== 'client' || RM.sp) { TD.n++; try { localStorage.setItem('spk_day', TD.n); } catch (e) { } } tdBirds(); } }
   // yatakta: gece olunca kendiliğinden uyur
@@ -37253,7 +37255,7 @@ function kpHud(dt) {
 }
 /* uyku perdesi */
 function tdHud() {
-  if (TD.f > 0.005) { const k = easeIO(TD.f); ctx.fillStyle = 'rgba(2,4,12,' + (0.97 * k).toFixed(3) + ')'; ctx.fillRect(0, 0, W, H); if (k > 0.5) { ctx.globalAlpha = (k - 0.5) * 2; for (let i = 0; i < 3; i++) { const u = (RMV.t * 0.35 + i / 3) % 1; ctx.globalAlpha = (k - 0.5) * 2 * Math.sin(u * Math.PI); txt('Z', W / 2 + 10 + u * 46 + Math.sin(u * 6) * 5, H / 2 - 10 - u * 62, 18 + u * 16, '#b9c8ff', 'center'); } ctx.globalAlpha = (k - 0.5) * 2; txt(L2('UYUYORSUN', 'SLEEPING'), W / 2, H / 2 + 34, 20, PAL.white, 'center'); if (TD.cnt && TD.cnt[1] > 1) txt(L2('Yatakta {0} / {1} kişi', 'In bed: {0} / {1}', TD.cnt), W / 2, H / 2 + 60, 13, '#b9c8ff', 'center', 'normal'); ctx.globalAlpha = 1; } }
+  if (TD.f > 0.005) { const k = easeIO(TD.f); ctx.fillStyle = 'rgba(2,4,12,' + (0.97 * k).toFixed(3) + ')'; ctx.fillRect(0, 0, W, H); if (k > 0.5 && TD.zz) { ctx.globalAlpha = (k - 0.5) * 2; for (let i = 0; i < 3; i++) { const u = (RMV.t * 0.35 + i / 3) % 1; ctx.globalAlpha = (k - 0.5) * 2 * Math.sin(u * Math.PI); txt('Z', W / 2 + 10 + u * 46 + Math.sin(u * 6) * 5, H / 2 - 10 - u * 62, 18 + u * 16, '#b9c8ff', 'center'); } ctx.globalAlpha = (k - 0.5) * 2; txt(L2('UYUYORSUN', 'SLEEPING'), W / 2, H / 2 + 34, 20, PAL.white, 'center'); if (TD.cnt && TD.cnt[1] > 1) txt(L2('Yatakta {0} / {1} kişi', 'In bed: {0} / {1}', TD.cnt), W / 2, H / 2 + 60, 13, '#b9c8ff', 'center', 'normal'); ctx.globalAlpha = 1; } }
   else if (TD.cnt && !RM.sp && rmZone(RM.me.x, RM.me.y) > 29 && !TD.zz) txt('🛏️ ' + L2('Yatakta {0} / {1} kişi', 'In bed: {0} / {1}', TD.cnt), W / 2, 74, 13, '#b9c8ff', 'center');
 }
 _tw([
@@ -44409,6 +44411,7 @@ function fnEarth(t, asp, o) { // o.tw: ilk ajan yanında (son 3, 6) · o.all: he
   FN.ppl.forEach((p, i) => { if (p.tw) { const m = FN.ppl[0]; p.x = m.x + 46; p.y = m.y + 10; p.ang = m.ang; p.spd = m.spd; p._emo = m._emo && T > 9 ? { e: 2, t: m._emo.t } : null; } else if (i === 0) { const g = clamp((T - 4.2) / 3.6, 0, 1); p.y = lerp(350, 108, g); p.ang = -Math.PI / 2; p.spd = g > 0 && g < 1 ? 190 : 0; if (g >= 1) p._emo = { e: 2, t: EMOTE_TIME - (T % 2.6) }; } else if (i < 3) { const g = clamp((T - 6.2) / 1.2, 0, 1); p.y = lerp(i === 1 ? 10 : -14, i === 1 ? 62 : 52, g); p.spd = g > 0 && g < 1 ? 120 : 0; p._emo = { e: g >= 1 ? 2 : 0, t: EMOTE_TIME - ((T + i) % 2.4) }; } else p._emo = { e: p.e, t: EMOTE_TIME - ((T + i * 0.37) % 2.6) }; if ((i === 0 || p.tw) && T < 3.6) return; drawCharacter(p, 'ally', 1, false, T + i); if (p.tw) drawHood(p.x, p.y, p.ang, T, 1.2, true, 0); Q('disc', p.x, 1.4, p.y, 0, 0, 40, 1, 40, [0, 0, 0, 0.25], { lit: 0 }); });
   if (o && (o.all || o.pt)) enEarthAll(T, late, u, o.all);
   for (let i = 0; i < 12; i++) { const x = ((i * 310 + T * (34 + i)) % 3600) - 1800, y = 560 + _rnd(i) * 260, w = Math.sin(T * 8 + i) * 0.6; for (const s of [-1, 1]) QR('box', x, y + Math.abs(w) * 6, -900 - _rnd(i * 3) * 900 + s * 9, rotMat(0, 0, s * w, new Array(9)), 7, 1.4, 19, [0.2, 0.18, 0.22, 1]); } // kuşlar
+  TX.sc = 1; TX.n = 0; txSky([1, 0.8, 0.58], [0.42, 0.52, 0.78], [0.42, 0.4, 0.3]); // ULTRA dokuları (07ze)
   glFlush();
 }
 /* birlikte bitirdiğin arkadaşların adları */
