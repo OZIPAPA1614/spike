@@ -704,7 +704,7 @@ function _basisY(d) { // Y ekseni d yönünde dik taban (silindir/kol için)
 
 /* ---------- birinci şahıs silah görünümü ---------- */
 function drawViewmodel(p, dt, t) {
-  if (!p || !p.alive || p.scoped || p.pill) return;
+  if (!p || !p.alive || !scpGunOn() || p.pill) return;
   const wid = curW(p);
   if (VM.lastW !== wid) { VM.lastW = wid; VM.swap = 1; }
   VM.kick = Math.max(0, VM.kick - dt * 7); VM.flash = Math.max(0, VM.flash - dt); VM.swap = Math.max(0, VM.swap - dt * 3.2);
@@ -715,7 +715,8 @@ function drawViewmodel(p, dt, t) {
   const ag = AGCOL[p.agent] || COL.white;
   // kamera uzayı: +x sağ, +y yukarı, -z ileri · SİLAH İNCELEME (07j): silah kaldırılıp çevrilir
   const ins = wid !== 'sword' ? inspPose() : null;
-  const gx = 6.6 * clamp(W / H / 1.78, 1, 1.45) + bx + (ins ? ins.x : 0), gy = -6.4 - by - rl * 5 - VM.swap * 12 + (ins ? ins.y : 0), gz = -17 + VM.kick * 2.6 + (ins ? ins.z : 0);
+  let gx = 6.6 * clamp(W / H / 1.78, 1, 1.45) + bx + (ins ? ins.x : 0), gy = -6.4 - by - rl * 5 - VM.swap * 12 + (ins ? ins.y : 0), gz = -17 + VM.kick * 2.6 + (ins ? ins.z : 0), se = 0;
+  if (SCP.k > 0 && WEAPONS[wid] && WEAPONS[wid].scope && (MDL.ready || mdlInit())) { const q = scpPose(wid, clamp(14 / mdlGun(wid).len, 0.3, 0.5)); se = q.e; gx = lerp(gx, 0, se); gy = lerp(gy, q.y, se) - Math.sin(se * Math.PI) * 1.4; gz = lerp(gz, q.z, se); } // dürbüne geçiş (07zd)
   const vm = { vm: true };
   if (p.st.ovl > 0) {
     for (const s of [-1, 1]) {
@@ -727,8 +728,8 @@ function drawViewmodel(p, dt, t) {
   }
   if (wid === 'sword') { drawSwordVM(p, dt, t, gx, gy, gz, ag, vm); return; }
   if (wid === 'nade') { drawNadeVM(p, dt, t, gx, gy, gz, ag); return; } // elde bomba (07p)
-  const a = -Math.PI / 2 - 0.09 + (ins ? ins.ya : 0), pitch = 0.03 + VM.kick * 0.2 - rl * 0.5 + (ins ? ins.pa : 0);
-  const R = rotMat(a, pitch, rl * 0.6 + (ins ? ins.ra : 0), new Array(9));
+  const a = -Math.PI / 2 - 0.09 * (1 - se) + (ins ? ins.ya : 0), pitch = 0.03 * (1 - se) + Math.sin(se * Math.PI) * 0.1 + VM.kick * 0.2 - rl * 0.5 + (ins ? ins.pa : 0);
+  const R = rotMat(a, pitch, rl * 0.6 + Math.sin(se * Math.PI) * 0.16 + (ins ? ins.ra : 0), new Array(9));
   if (MDL.ready || mdlInit()) { drawViewmodelModel(p, t, wid, R, gx, gy, gz, ag); return; }
   const sc = wid === 'operator' || wid === 'railgun' || wid === 'admin' ? 0.42 : 0.48;
   for (const [s, o, c, gl] of gunPartsFor(wid, p, t)) {
@@ -1214,6 +1215,7 @@ function render3D(dt, me, v) {
       if (s > 0) { yaw += Math.PI; pitch = -pitch; }
       CAM.on = true;
     } else CAM.on = false;
+  } else if (TWM.on && TWM.cam && !FN.on) { [ex, ey, ez, yaw, pitch] = TWM.cam; // kasabadan gezilen harita (03pc)
   } else if (FN.on && FN.cam) { ex = FN.cam[0]; ey = FN.cam[1]; ez = FN.cam[2]; yaw = FN.cam[3]; pitch = FN.cam[4]; // hikâyenin sonu (08zc)
   } else {
     const k = t * 0.06, vx0 = FLR ? FLR.off : 0, vw = WW - vx0; ex = vx0 + vw / 2 + Math.cos(k) * vw * 0.28; ez = WH / 2 + Math.sin(k * 1.3) * WH * 0.22; if (stOn()) ez = (STP.gy + STP.gh / 2) * TILE + Math.sin(k * 1.3) * 1100; ey = WALL_H + 330 + (FLR ? FLR.fl : 0); yaw = k * 1.6 + 2; pitch = -0.45;
@@ -1221,7 +1223,8 @@ function render3D(dt, me, v) {
   if (FLR && ex < FLR.split) { ex += FLR.off; ey += FLR.fl; } // iki kat (01f): üst kattaki göz alt katın üstünde
   GLX.flx = !!FLR; if (DWM) { ey += dwH(ex, ez); GLX.dw = true; } // KAT SIFIR (03r)
   // GÖRÜŞ AÇISI (08g); sinematik ve menü varsayılan açıda
-  const fovY = cc || !S ? clamp(2 * Math.atan(Math.tan((scoped ? 32 : fovDef()) * Math.PI / 360) / asp), 0.35, 1.45) : camFovY(asp, scoped);
+  if (S) scpStep(v, scoped && !cc, dt, yaw, pitch);
+  const fovY = cc || !S ? clamp(2 * Math.atan(Math.tan((scoped ? 32 : fovDef()) * Math.PI / 360) / asp), 0.35, 1.45) : scpFov(asp);
   // sis: yakın görüş / karanlık örtü · gündüz / gece (07o): ışık, sis, gökyüzü bu maçın zamanına göre
   const TV = todFrame(), fogK = 1 + 0.8 * (MS - 1);
   let fogFar = TV.fog[1] * fogK * (cc ? 1.7 : 1), fogNear = TV.fog[0] * fogK * (cc ? 1.7 : 1), fc = hexRGB(TV.fogCol);
@@ -1286,7 +1289,7 @@ function render3D(dt, me, v) {
     if (v.alive && !CAM.on && !v.fc) drawViewmodel(v, dt, t); // serbest izleyici kamerasında silah yok
   }
   if (FLR) flDraw3D(t); // alt katın tavanı + merdivenler (07n)
-  if (!S && FN.on && FN.draw) FN.draw(t); // hikâyenin sonu (08zc)
+  if (!S && TWM.on && !FN.on) twmPeople(); if (!S && FN.on && FN.draw) FN.draw(t); // hikâyenin sonu (08zc)
   sunBegin(); // gölge haritaları + güneşli shader (07zt; kapalıysa hiçbir şey yapmaz)
   ulBegin(); // ULTRA: HDR tuval + malzeme shader'ı (07zv)
   glFlush(); if (ULT.on) ulUni(ULT.Pn, true); else glUse(GLX.base);

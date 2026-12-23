@@ -692,7 +692,7 @@ try:
         g['enBox'] = D1.evaluate(PIX, [W2[0] + 70 * 1.2, 14 * 1.2])
         D1.evaluate("() => { PREF.cb = ''; cbApply(); }"); g['enBox0'] = D1.evaluate(PIX, [W2[0] + 70 * 1.2, 14 * 1.2]); D1.evaluate("() => { PREF.cb = 'd'; cbApply(); }")
         g['fov'] = D1.evaluate("""() => { const me = S.pmap.h, asp = W / H, f = {}, r = x => Math.round(x * 1000) / 1000;
-            for (const v of [0, 80, 105]) { PREF.fov = v; me.scoped = false; render(1/60); const a = GLX.fovY; me.scoped = true; render(1/60); f[v] = [a, GLX.fovY]; }
+            for (const v of [0, 80, 105]) { PREF.fov = v; me.scoped = false; render(1/60); const a = GLX.fovY; me.scoped = true; for (let i = 0; i < 20; i++) render(1/60); f[v] = [a, GLX.fovY]; me.scoped = false; for (let i = 0; i < 20; i++) render(1/60); }
             me.scoped = false; PREF.fov = 80; const old = Math.min(1.45, 2 * Math.atan(Math.tan(50 * Math.PI / 180) / asp));
             const zoom = v => r(Math.tan(f[v][1] / 2) / Math.tan(f[v][0] / 2));
             return { def: r(f[0][0]) === r(old), wider: f[105][0] > f[0][0] && f[0][0] > f[80][0], zoom: [zoom(0), zoom(80), zoom(105)], want: r(Math.tan(16 * Math.PI / 180) / Math.tan(50 * Math.PI / 180)), vm: GLX.projVM[5] > 0 }; }""")

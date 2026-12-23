@@ -9,6 +9,7 @@ Object.assign(EN_EXACT, {
   "Adım sesi artık bastığın yere göre değişiyor: kum, kar, çim, çakıl, metal, ahşap, ıslak zemin…": "Footsteps now change with the ground you walk on: sand, snow, grass, gravel, metal, wood, wet floor…",
 });
 const NEWS = [
+  { id: 'n9', d: '2026-12-23', ic: '🏘️', t: 'KASABA', s: 'Evinin bahçe kapısından çık: park, pastane, lokantalar, hastane, mağazalar ve kasabalıların evleri. Herkes seni tanıyor. Boş statta top oyna, PLAZA’yı gez; sonlarda kurtardığın kişiler de burada yaşıyor.' },
   { id: 'n8', d: '2026-12-23', ic: '🏡', t: 'KENDİ EVİN', s: 'SON KOPYA hikâyesini bitirenler artık evinde başlıyor. Bahçedeki kapsülle istasyona çık, istediğin zaman istasyondaki bir kapsülle geri dön. Arkadaşlarınla da!' },
   { id: 'n7', d: '2026-12-19', ic: '👣', t: 'ADIM SESLERİ', s: 'Adım sesi artık bastığın yere göre değişiyor: kum, kar, çim, çakıl, metal, ahşap, ıslak zemin…' },
   { id: 'n6', d: '2026-12-19', ic: '🚀', t: 'DEV İSTASYON', s: 'Lobideki uzay istasyonunda on bir yeni oda: köprü, sera, sinema, reaktör… Merdivenden aşağı in, 42 kaçış kapsülünün kapılarını gör.' },
