@@ -129,7 +129,7 @@ function stUse(u) {
   else if (u.k === 'hm') hmUse(u); else if (u.k === 'tw' || u.k === 'npc' || u.k === 'top' || u.k === 'cik' || u.k === 'car' || u.k === 'inis') twUse(u); else if (u.k === 'rx') rxUse(u);
   else if (u.k === 'oto') { say(pick(ST_VEND)); stSnd('vend'); }
   else if (u.k === 'not') stNoteUi(u.i);
-  else if (u.k === 'yat') stBed(u.b);
+  else if (u.k === 'yat') { stBed(u.b); if (u.b === 8 && !tdNight()) showMsg(null, L2('Gece olunca burada uyuyabilirsin', 'You can sleep here when it is night'), PAL.dim); }
   else if (ST_GYM[u.k]) stEx(u.k); else if (u.k === 'rep') stRep();
   else if (u.k === 'kalk') { if (ST.run >= 0) stRun(-1); else stBed(-1); }
   else if (u.k === 'kos') stRun(u.x < 1000 ? 0 : 1);

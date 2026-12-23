@@ -114,8 +114,8 @@ function glInit(canvas) {
   if (!gl) return false;
   GLX.gl = gl;
   const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; };
-  const prog = (def, fs) => { const pr = gl.createProgram(), L = {};
-  gl.attachShader(pr, sh(gl.VERTEX_SHADER, VS_SRC)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, def + (fs || FS_SRC)));
+  const prog = (def, fs, vs) => { const pr = gl.createProgram(), L = {};
+  gl.attachShader(pr, sh(gl.VERTEX_SHADER, vs || VS_SRC)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, def + (fs || FS_SRC)));
   gl.bindAttribLocation(pr, 0, 'aP'); gl.bindAttribLocation(pr, 1, 'aN'); gl.bindAttribLocation(pr, 2, 'aC'); gl.bindAttribLocation(pr, 3, 'aT');
   gl.linkProgram(pr);
   if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(pr));
@@ -164,8 +164,9 @@ function dynRes(rawDt) {
 }
 
 /* ---------- geometri ---------- */
+var _MT = 0; // kurulan parçanın malzemesi (07ze TM); 0: txTag seçer
 function GB() { return { v: [] }; }
-function gv(g, x, y, z, nx, ny, nz, c, u, v) { g.v.push(x, y, z, nx, ny, nz, c[0], c[1], c[2], u, v); }
+function gv(g, x, y, z, nx, ny, nz, c, u, v) { g.v.push(x, y, z, nx, ny, nz, c[0], c[1], c[2], _MT ? 20 + _MT : u, v); }
 function gquad(g, p0, p1, p2, p3, n, c0, c1, uv) {
   const C0 = c0 || [1, 1, 1], C1 = c1 || C0, T = uv || [0, 0, 1, 0, 1, 1, 0, 1];
   gv(g, ...p0, ...n, C0, T[0], T[1]); gv(g, ...p1, ...n, C0, T[2], T[3]); gv(g, ...p2, ...n, C1, T[4], T[5]);
@@ -190,6 +191,7 @@ function mkMesh(name, g) {
   if (old) { try { if (old.b) gl.deleteBuffer(old.b); if (old.ch) for (const c of old.ch) gl.deleteBuffer(c.b); } catch (e) { } }
   if (!g.v.length) { delete GLX.meshes[name]; return; }
   if (FLR && FL_MESH[name]) flMeshShift(g.v); // iki kat (01f)
+  txTag(name, g.v); // malzemeler (07ze)
   if (g.v.length < 200000) GLX.prim[name] = g.v; else delete GLX.prim[name]; // büyük dünya meshlerini bellekte tutma
   const nv = g.v.length / 11;
   if (name in CHUNKED && nv > 6000 && typeof WW === 'number' && WW > 0) {
@@ -354,7 +356,7 @@ function gAppend(g, name, x, y, z, a, sx, sy, sz, col, pitch, cell) {
   for (let i = 0; i < src.length; i += 11) {
     const px = src[i] * sx, py = src[i + 1] * sy, pz = src[i + 2] * sz, nx = src[i + 3], ny = src[i + 4], nz2 = src[i + 5];
     let u = src[i + 9], v = src[i + 10];
-    if (at) { u = cu + clamp(u, 0, 1) * 0.226; v = cv + clamp(v, 0, 1) * 0.226; }
+    if (at) { u = cu + clamp(u, 0, 1) * 0.226; v = cv + clamp(v, 0, 1) * 0.226; } if (_MT) u = 20 + _MT;
     g.v.push(x + R[0] * px + R[3] * py + R[6] * pz, y + R[1] * px + R[4] * py + R[7] * pz, z + R[2] * px + R[5] * py + R[8] * pz,
       R[0] * nx + R[3] * ny + R[6] * nz2, R[1] * nx + R[4] * ny + R[7] * nz2, R[2] * nx + R[5] * ny + R[8] * nz2,
       src[i + 6] * col[0], src[i + 7] * col[1], src[i + 8] * col[2], u, v);
@@ -569,7 +571,7 @@ function QR(mesh, x, y, z, R, sx, sy, sz, col, o) {
   it.mesh = mesh; it.col = col; it.em = (o && o.em) || ZERO3; it.lit = (o && o.lit === 0) ? 0 : 1; it.tex = (o && o.tex) || null;
   it.add = !!(o && o.add); it.xray = !!(o && o.xray); it.vm = !!(o && o.vm); it.sky = !!(o && o.sky);
   it.det = (o && o.det) || null; it.detS = (o && o.detS) || 0; it.detO = (o && o.detO) || null; it.cut = (o && o.cut) || 0;
-  it.te = (o && o.te) || 0; it.ts = (o && o.ts) || 1; it.to = (o && o.to) || null;
+  it.te = (o && o.te) || 0; it.ts = (o && o.ts) || 1; it.to = (o && o.to) || null; it.mt = o ? o.mt : null;
   const tr = col[3] < 0.999 || it.add || it.xray;
   if (tr) { it.dist = (x - GLX.cam[0]) ** 2 + (y - GLX.cam[1]) ** 2 + (z - GLX.cam[2]) ** 2; GLX.tq.push(it); } else GLX.oq.push(it);
   return it;
@@ -602,6 +604,7 @@ function glDrawItem(it) {
   gl.uniformMatrix4fv(L.uM, false, it.M); gl.uniformMatrix3fv(L.uR, false, it.R);
   gl.uniform4fv(L.uCol, it.col); gl.uniform3fv(L.uEm, it.em); gl.uniform1f(L.uLit, it.lit);
   const ul = GLX.cur.ul, tx = ul ? ulItem(it, L) : it.tex || GLX.tex.white; // ULTRA (07zv): malzeme dokuları
+  if (GLX.cur === TX.P) txItem(it, L);
   if (it.det && !ul) { gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, it.det); gl.activeTexture(gl.TEXTURE0); gl.uniform1f(L.uDetS, it.detS); gl.uniform2fv(L.uDetO, it.detO || ZERO2); _detOn = true; }
   else if (_detOn) { gl.uniform1f(L.uDetS, 0); _detOn = false; }
   if (tx !== _boundTex) { gl.bindTexture(gl.TEXTURE_2D, tx); _boundTex = tx; }
@@ -628,13 +631,13 @@ function glSetCamera(ex, ey, ez, yaw, pitch, fovY, aspect) {
   glFrustum();
 }
 function glFlush() {
-  const gl = GLX.gl, L = GLX.L;
+  const txs = txWant() && txUse(), gl = GLX.gl, L = GLX.L;
   gl.uniformMatrix4fv(L.uVP, false, GLX.vp); gl.uniform3fv(L.uCam, GLX.cam);
   gl.uniform3fv(L.uFogC, GLX.fogCol); gl.uniform3fv(L.uL, GLX.light); gl.uniform3fv(L.uAD, GLX.ad); gl.uniform3fv(L.uLC, GLX.lc);
   gl.uniform4fv(L.uHL, GLX.hl); gl.uniform4fv(L.uHD, GLX.hd); // kafa lambası (gece, 07o)
   // önce opak dünya (önden arkaya yakın sıra: duvar/zemin), SONRA gökyüzü yalnızca boş kalan piksellere
   // (derinlik testiyle) — ekranın büyük kısmında gökyüzü boşuna boyanmaz
-  gl.uniform2fv(L.uFog, GLX.fog);
+  gl.uniform2fv(L.uFog, GLX.fog); if (txs && TX.sc === 2) txMirror();
   gl.disable(gl.BLEND); gl.depthMask(true); gl.enable(gl.DEPTH_TEST);
   if (ULT.on) ulOpaque(); else for (const it of GLX.oq) if (!it.vm && !it.sky) glDrawItem(it);
   gl.uniform2fv(L.uFog, [1e6, 2e6]); gl.depthMask(false); gl.enable(gl.BLEND);
@@ -651,7 +654,7 @@ function glFlush() {
     glDrawItem(it);
     if (it.xray) gl.enable(gl.DEPTH_TEST);
   }
-  gl.depthMask(true); gl.disable(gl.BLEND);
+  gl.depthMask(true); gl.disable(gl.BLEND); if (txs) txEnd(); else TX.sc = 0;
 }
 /* Silah görünümü: derinlik temizlenir, kamera uzayında ayrı projeksiyon */
 function glFlushViewmodel(aspect) {

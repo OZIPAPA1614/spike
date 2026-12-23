@@ -55,8 +55,8 @@ function fnLand() {
 const FN_T = 25; // iniş sahnesi + SON yazısı (sn)
 /* ev: g gövde, E ışıklı pencereler; a ön yüzün baktığı yön */
 function fnHouse(g, E, x, y, a, c, r) {
-  const wh = [0.95, 0.97, 0.985]; const ca = Math.cos(-a), sa = Math.sin(-a), P = (u, v) => [x + ca * u + sa * v, y - sa * u + ca * v], bx = (u, h, v, su, sh, sv, col, G) => { const q = P(u, v); gAppend(G || g, 'box', q[0], h, q[1], a, su, sh, sv, col); }; bx(0, 62, 0, 190, 124, 240, c); bx(0, 6, 0, 198, 12, 248, [0.5, 0.48, 0.45]);
-    for (let k = 0; k < 9; k++) bx(0, 128 + k * 10, 0, 224 - k * 24, 11, 264, r.map(v => v * (0.86 + 0.03 * k))); bx(96, 46, 0, 4, 92, 46, [0.45, 0.28, 0.18]); bx(98.5, 46, 14, 2, 6, 6, [0.95, 0.8, 0.3]); for (const v of [-74, 74]) { bx(96, 70, v, 4, 52, 46, wh); bx(98, 70, v, 2, 44, 38, [1, 0.86, 0.5], E); bx(99, 70, v, 2, 44, 3, wh); bx(99, 42, v, 14, 10, 52, [0.5, 0.32, 0.2]); for (let k = 0; k < 4; k++) bx(100, 50, v - 18 + k * 12, 8, 9, 8, [[1, 0.4, 0.5], [1, 0.8, 0.3], [0.9, 0.5, 1]][k % 3]); } bx(-40, 210, 60, 26, 60, 26, [0.6, 0.35, 0.28]); 
+  const wh = [0.95, 0.97, 0.985]; const m0 = _MT; const ca = Math.cos(-a), sa = Math.sin(-a), P = (u, v) => [x + ca * u + sa * v, y - sa * u + ca * v], bx = (u, h, v, su, sh, sv, col, G) => { const q = P(u, v); gAppend(G || g, 'box', q[0], h, q[1], a, su, sh, sv, col); }; _MT = Math.round(x + y) % 2 ? TM.siva : TM.lambri; bx(0, 62, 0, 190, 124, 240, c); _MT = TM.tas; bx(0, 6, 0, 198, 12, 248, [0.5, 0.48, 0.45]); _MT = m0;
+    _MT = 0; rfGable(g, (u, w) => P(w - 95, u - 120), 240, 190, 123, { r: 92, c: r, w: c, mt: TM.siva, ch: [180, 56] }); bx(96, 46, 0, 4, 92, 46, [0.45, 0.28, 0.18]); bx(98.5, 46, 14, 2, 6, 6, [0.95, 0.8, 0.3]); for (const v of [-74, 74]) { bx(96, 70, v, 4, 52, 46, wh); bx(98, 70, v, 2, 44, 38, [1, 0.86, 0.5], E); bx(99, 70, v, 2, 44, 3, wh); bx(99, 42, v, 14, 10, 52, [0.5, 0.32, 0.2]); for (let k = 0; k < 4; k++) bx(100, 50, v - 18 + k * 12, 8, 9, 8, [[1, 0.4, 0.5], [1, 0.8, 0.3], [0.9, 0.5, 1]][k % 3]); } 
 }
 function fnBuild() {
   if (GLX.meshes.fnGnd) return; const wh = [0.95, 0.97, 0.985], org = [0.96, 0.5, 0.18], dk = [0.2, 0.25, 0.31], R = _rnd;

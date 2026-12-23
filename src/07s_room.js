@@ -293,6 +293,8 @@ function rmDrawSpace(cam) {
 
 /* ---------- iç mekân ---------- */
 function rmDrawInside(cam, dt) {
+  if (!FN.on) kpDraw3D();
+  TX.sc = 2; TX.h = rmFloor(cam[0], cam[2]); txSky([0.8, 0.86, 0.92], [0.95, 0.97, 1], [0.6, 0.62, 0.66]); txLamps(RM_NL.map(q => [q[0], 24, q[1], 260]), 0.8 * (RMV.dk || 0), [1, 0.78, 0.5]);
   const t = RMV.t, X = RMV.tex, M = RMG, W1 = COL.white, ph = rmPh(), fly = ph === 'drift' || ph === 'load';
   const dk = RMV.dk, li = 1 - dk, LC = [1 - 0.28 * dk, 1 - 0.18 * dk, 1]; // dk: akşam modu 0 → 1
   GLX.ad = [0.9 - 0.67 * dk, 0.2 - 0.06 * dk, 0]; GLX.lc = LC; { const n = Math.hypot(0.35, 0.86, 0.36); GLX.light[0] = 0.35 / n; GLX.light[1] = 0.86 / n; GLX.light[2] = 0.36 / n; }
@@ -301,7 +303,7 @@ function rmDrawInside(cam, dt) {
   const vs = fly ? null : rxVis(cam), hl = !vs || vs[0]; if (!fly) { if (!vs || vs[1]) rwDraw(cam, dt, dk); rxDraw(cam, dt, dk, vs); }
   if (!fly && hl) {
     st('rmWalls', X.wall); st('rmFloor', X.floor); st('rmProps'); st('rmEm', null, 0); const lp = 0.16 + 0.84 * li; QR('rmLamp', 0, 0, 0, RM_I3, 1, 1, 1, [lp, lp, lp + 0.06 * dk, 1], { lit: 0 });
-    QR('rmGloss', 0, 0, 0, RM_I3, 1, 1, 1, [1, 1, 1, 0.30 * li + 0.03], { tex: X.glow, add: true, lit: 0 });
+    if (!txWant2()) QR('rmGloss', 0, 0, 0, RM_I3, 1, 1, 1, [1, 1, 1, 0.30 * li + 0.03], { tex: X.glow, add: true, lit: 0 });
     if (dk > 0.02) { QR('rmNl', 0, 0, 0, RM_I3, 1, 1, 1, [1, 1, 1, 0.62 * dk], { tex: X.glow, add: true, lit: 0 }); QR('rmNlE', 0, 0, 0, RM_I3, 1, 1, 1, [1, 1, 1, 1], { lit: 0 }); }
     RM_SIGNS.forEach((q, i) => { const k = q.f ? 0.28 + 0.72 * li : 1 - 0.25 * dk; QR('rmQ', q.x, q.y, q.z, rotMat(q.a, 0, 0, new Array(9)), 1, q.h, q.w, [k, k, k, 1], { tex: RMV.sg[i].tex, lit: 0 }); });
     { const d = new Date(), s = d.getSeconds(), mn = d.getMinutes() + s / 60, hr = d.getHours() % 12 + mn / 60, hand = (a, L, w, c, z) => { const u = a * TAU; QR('box', 950 + Math.sin(u) * L / 2, 178 + Math.cos(u) * L / 2, z, rmRz(u), w, L, 0.6, c, { lit: 0 }); }, k = 0.12 + 0.1 * li; hand(hr / 12, 11, 1.8, [k, k, k + 0.05, 1], 6.2); hand(mn / 60, 16, 1.2, [k, k, k + 0.05, 1], 6.6); hand(s / 60, 17, 0.5, [0.9, 0.2, 0.25, 1], 7); for (let i = 0; i < 12; i++) { const u = i / 12 * TAU; QR('box', 950 + Math.sin(u) * 17.6, 178 + Math.cos(u) * 17.6, 5.9, rmRz(u), i % 3 ? 0.7 : 1.4, 3, 0.4, [k, k + 0.04, k + 0.08, 1], { lit: 0 }); } }
@@ -349,7 +351,7 @@ function rmDark() { return RM.sp ? evPref() : !!(NET.lobby && NET.lobby.cfg.ev);
 function rmRender(dt) {
   if (!GLX.ok || !RM.me) return;
   rmBuild(); RMV.t += dt; rmBoard(); rmArcScreens(); rmSigns();
-  { const g = rmDark() ? 1 : 0; RMV.dk = RMV.dk === undefined || RMV.dk < 0 ? g : RMV.dk + clamp(g - RMV.dk, -dt * 1.1, dt * 1.1); }
+  { const g = rmZone(RM.me.x, RM.me.y) > 29 ? tdDk() : rmDark() ? 1 : 0; RMV.dk = RMV.dk === undefined || RMV.dk < 0 || TD.f > 0.98 ? g : RMV.dk + clamp(g - RMV.dk, -dt * 1.1, dt * 1.1); /* ev ve kasaba: gün döngüsü (03pf) */ }
   const cam = rmCamera(dt), asp = W / H, nt = TOD.night, ad = GLX.ad, lc = GLX.lc; TOD.night = false; GLX.hl[3] = 0;
   GLX.fog[0] = 1e5; GLX.fog[1] = 2e5; GLX.fogCol[0] = 0.01; GLX.fogCol[1] = 0.015; GLX.fogCol[2] = 0.03;
   try {
@@ -385,7 +387,7 @@ function rmHudIn(dt) {
   if (!stDark()) for (const id in RM.P) { const p = RM.P[id]; if (p.got && (rxSame(rmZone(p.x, p.y), rmZone(me.x, me.y)) || Math.hypot(p.x - me.x, p.y - me.y) < 260)) rmTag(p, (p.ct ? '[' + p.ct + '] ' : '') + p.name); }
   if (RMV.third && me._emo) { const s = rmW2S(me.x, P_TOP + 18 + (me.jz || 0) + rmFloor(me.x, me.y), me.y); if (s) txt(EMOTES[me._emo.e].e, s[0], s[1], 24, PAL.white, 'center'); }
   if (dim && UI.screen !== 'scr-select') { ctx.fillStyle = 'rgba(8,13,20,0.5)'; ctx.fillRect(0, 0, W, H); }
-  if (dim) return; twHud(); if (TWD.c) twCarHud();
+  if (dim) { tdHud(); return; } twHud(); if (TWD.c) twCarHud();
   if (stHud(dt)) return; // karanlık oda: alt yazılar (08za)
   // üstte: oda kodu / evre
   const cx = W / 2; let a = '', b = '', col = PAL.white;
@@ -403,10 +405,11 @@ function rmHudIn(dt) {
   if (ph === 'board' && !rmInCaps(me.x, me.y) && me.x < 5000) { const s = rmW2S(RMG.W, 120, 380); if (s) { txt('▼', s[0], s[1] - 26 + Math.sin(RMV.t * 6) * 5, 24, PAL.gold, 'center'); txt('KAPSÜL', s[0], s[1] - 48, 13, PAL.gold, 'center'); } }
   // ilk girişte: başlatılan yer (terminal) işaretlenir
   if (ph === 'idle' && rmHostSide() && !RM.seen && rmZone(me.x, me.y) === 0 && Math.hypot(me.x - 560, me.y - 60) > 120) { const s = rmW2S(560, 78, 46); if (s) { txt('▼', s[0], s[1] - 14 + Math.sin(RMV.t * 5) * 4, 20, PAL.teal, 'center'); txt('KURALLAR VE BAŞLAT', s[0], s[1] - 34, 12, PAL.teal, 'center'); } }
+  if (!stDark()) kpHud(dt);
   // etkileşim ipucu
   const u = rmNear(); RM.near = u;
-  if (u) {
-    const s = u.k === 'term' ? (rmHostSide() ? '[F] ODA KURALLARI' : '[F] ODA KURALLARINI GÖR') : u.k === 'arc' ? '[F] ' + tl(ARC_G[u.i].n) : u.n ? '[F] ' + tl(u.u === 'kap' && !u.hm && hmCan() ? 'KAPSÜLE BİN: EV' : u.n) : '[F] ' + (RM.P[u.id] ? RM.P[u.id].name : '');
+  if (u && !(u.k === 'inis' && Math.abs(TWD.v) > 70) && !(u.k === 'kalk' && TD.f > 0.3)) {
+    const s = u.k === 'term' ? (rmHostSide() ? '[F] ODA KURALLARI' : '[F] ODA KURALLARINI GÖR') : u.k === 'arc' ? '[F] ' + tl(ARC_G[u.i].n) : u.n ? '[F] ' + tl(u.u === 'kap' && !u.hm && hmCan() ? 'KAPSÜLE BİN: EV' : u.k === 'yat' && u.b === 8 && tdNight() ? 'UYU' : u.n) : '[F] ' + (RM.P[u.id] ? RM.P[u.id].name : '');
     ctx.font = 'bold 15px ' + FONT; const q = ctx.measureText(kbHintFix(tl(s))).width + 34, y = H * (IS_TOUCH ? 0.6 : 0.68); panel(cx - q / 2, y, q, 34, 0.86); ctx.fillStyle = PAL.teal; ctx.fillRect(cx - q / 2, y, 3, 34); txt(s, cx, y + 17, 15, PAL.white, 'center');
   }
   // sohbetin son satırları
@@ -418,6 +421,7 @@ function rmHudIn(dt) {
     if (!isLocked() && !padOn() && !G.freeMouse) txt('Bakmak için ekrana tıkla', cx, H - 50, 12, PAL.gold, 'center', 'normal');
   }
   if (VC.talking) txt('🎤 KONUŞUYORSUN', 18, H - 22, 13, '#3ef17a');
+  kpMini(); tdHud();
 }
 /* ana döngü (08_ui frame): oda açıkken menü arka planının yerine */
 function rmFrame(dt) {

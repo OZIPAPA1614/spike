@@ -231,7 +231,7 @@ function rmTick() {
   if (!RM.on) return;
   if (!G.running) rmNet();
   if (!rmHostSide()) return;
-  if (RM.seq.ph === 'idle') { if (NET.mode === 'host' && performance.now() - (RM.castT || 0) > 3000) { rmCastSeq(); if (ST.md) stCast(); broadcast({ t: 'rm', k: 'b', b: RM.best }); } return; } // yeni gelen de evreyi ve rekorları bilsin
+  if (RM.seq.ph === 'idle') { if (NET.mode === 'host' && performance.now() - (RM.castT || 0) > 3000) { rmCastSeq(); if (ST.md) stCast(); broadcast({ t: 'rm', k: 'b', b: RM.best }); tdCast(); } return; } // yeni gelen de evreyi ve rekorları bilsin
   const t = rmT(), ph = RM.seq.ph;
   if (ph === 'board') {
     const n = rmCount(); if (n.join() !== RM.n.join()) { RM.n = n; rmCastSeq(); }
@@ -285,6 +285,8 @@ function rmHostRecv(conn, d) {
   const now = performance.now(); if (now - (conn._rmT || 0) > 1000) { conn._rmT = now; conn._rmN = 0; } if (++conn._rmN > 60) return;
   if (d.k === 'p') { if (!RM.P[id]) rmSyncRoster(); rmPos(id, d.p); }
   else if (d.k === 'e') { const e = clamp(d.e | 0, 0, EMOTES.length - 1); rmEmoteShow(id, e); for (const o in NET.conns) if (o !== id) netSend(NET.conns[o], { t: 'rm', k: 'e', id, e }); }
+  else if (d.k === 'pg') { conn._pgT = (conn._pgT || []).filter(t => now - t < 4000); if (conn._pgT.length > 2) return; conn._pgT.push(now); const m = kpClean(d); kpShow(id, m); for (const o in NET.conns) if (o !== id) netSend(NET.conns[o], Object.assign({ t: 'rm', k: 'pg', id }, m)); }
+  else if (d.k === 'zz') { if (RM.P[id]) RM.P[id].zz = d.s ? 1 : 0; }
   else if (d.k === 'a') rmScore(id, d.g | 0, d.s | 0);
   else if (d.k === 'g') { const to = String(d.to || '').slice(0, 12), m = arcNetClean(d.m); if (!m) return; if (to === hostId()) arcNet(id, m); else if (NET.conns[to]) netSend(NET.conns[to], { t: 'rm', k: 'g', id, m }); }
 }
@@ -296,6 +298,8 @@ function rmRecv(d) {
     if (ch) rmOnPhase(ph);
     if (d.s && ph === 'drift') rmSelDone();
   } else if (d.k === 'st') stNet(d); // gizemli kapı (03p)
+  else if (d.k === 'dn') tdRecv(d); // gün döngüsü (03pf)
+  else if (d.k === 'pg') kpShow(String(d.id).slice(0, 12), kpClean(d));
   else if (d.k === 's' && d.p && typeof d.p === 'object') { for (const id in d.p) if (id !== G.myId) rmPos(id, d.p[id]); }
   else if (d.k === 'e') rmEmoteShow(String(d.id), clamp(d.e | 0, 0, EMOTES.length - 1));
   else if (d.k === 'b' && d.b && typeof d.b === 'object') { RM.best = {}; for (const g in d.b) if (d.b[g]) RM.best[g | 0] = { n: String(d.b[g].n || '').slice(0, 16), s: d.b[g].s | 0 }; }
@@ -305,6 +309,7 @@ function rmSend(o, to) {
   if (RM.sp || NET.mode === 'off') return;
   if (NET.mode === 'client') netSend(NET.conn, Object.assign({ t: 'rm' }, o, to ? { to } : {}));
   else if (o.k === 'e') broadcast({ t: 'rm', k: 'e', id: G.myId, e: o.e });
+  else if (o.k === 'pg') broadcast(Object.assign({ t: 'rm', id: G.myId }, o));
   else if (o.k === 'a') rmScore(G.myId, o.g, o.s);
   else if (o.k === 'g' && NET.conns[to]) netSend(NET.conns[to], { t: 'rm', k: 'g', id: G.myId, m: o.m });
 }

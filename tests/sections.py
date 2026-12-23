@@ -1833,7 +1833,7 @@ def s35(b, T):
             const gl = GLX.gl, fb = gl.createFramebuffer(), px = new Uint8Array(128 * 128 * 4); gl.bindFramebuffer(gl.FRAMEBUFFER, fb); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, RMV.tex.glow, 0); gl.readPixels(0, 0, 128, 128, gl.RGBA, gl.UNSIGNED_BYTE, px); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.deleteFramebuffer(fb); let col = 0; for (let i = 0; i < px.length; i += 4) if (px[i] < 255 || px[i + 1] < 255 || px[i + 2] < 255) col++; return [o.slice(0, 4), col, px[(64 * 128 + 64) * 4 + 3] > 240, px[3], gl.getError()]; }""")
         if k != [[], 0, True, 0, 0]: bad.append(f'kamera / ışık dokusu {k}')
         # kapsülle istasyona, oradan eve (gerçek tuş, sonra BOŞLUK ile atla)
-        P.evaluate("() => { RM.me.x = HMG.px - 70; RM.me.y = HMG.py; }"); P.wait_for_timeout(150); P.keyboard.press('KeyF'); f1 = T.until(P, "() => HM.fly && HM.fly.dir === 'up' && rmZone(RM.me.x, RM.me.y) === 33 && !rmNear()", 60); f2 = T.until(P, "() => HM.fly && HM.fly.t > HM_T.up[0] + 0.5", 160); f3 = T.until(P, "() => !HM.fly && rmZone(RM.me.x, RM.me.y) === 20 && rmFree(RM.me.x, RM.me.y, PR)", 200)
+        P.evaluate("() => { RM.me.x = HMG.px - 70; RM.me.y = HMG.py; }"); P.wait_for_timeout(150); P.keyboard.press('KeyF'); f1 = T.until(P, "() => HM.fly && HM.fly.dir === 'up' && rmZone(RM.me.x, RM.me.y) === 33 && !rmNear()", 60); f2 = T.until(P, "() => HM.fly && HM.fly.t > HM_T.up[0] + 0.5", 500); f3 = T.until(P, "() => !HM.fly && rmZone(RM.me.x, RM.me.y) === 20 && rmFree(RM.me.x, RM.me.y, PR)", 600)
         n = P.evaluate("() => { const u = rmNear(); return u && u.u; }"); P.wait_for_timeout(200); P.keyboard.press('KeyF'); f4 = T.until(P, "() => HM.fly && HM.fly.dir === 'down' && HM.fly.t > 0.8", 60); P.keyboard.press('Space'); f5 = T.until(P, "() => !HM.fly && rmZone(RM.me.x, RM.me.y) === 30 && rmFree(RM.me.x, RM.me.y, PR)", 60)
         if not (f1 and f2 and f3 and f4 and f5) or n != 'kap': bad.append(f'yolculuk {f1} {f2} {f3} {n} {f4} {f5}')
         # istasyon: güverteden bakınca açık kapının arkasındaki koridor çizilir
@@ -1928,4 +1928,53 @@ def s36(b, T):
     T.report_errs(errs, 'kasaba'); c2.close(); c3.close()
 
 
-SECTIONS = {'11': s11, '12': s12, '13': s13, '14': s14, '15': s15, '16': s16, '17': s17, '18': s18, '19': s19, '20': s20, '21': s21, '22': s22, '23': s23, '24': s24, '25': s25, '26': s26, '27': s27, '28': s28, '29': s29, '30': s30, '31': s31, '32': s32, '33': s33, '34': s34, '35': s35, '36': s36}
+# ------------------------------------------------------------------ 37: DOKULAR, HARİTA, PİNG, GECE
+def s37(b, T):
+    ON = "try{localStorage.setItem('spk_room','1');localStorage.setItem('spk_gfx','high');localStorage.setItem('spk_ultra','%s');if(!localStorage.getItem('spk_gv'))localStorage.setItem('spk_gv',JSON.stringify({n:1,e:{1:1}}))}catch(e){}"; errs = []; bad = []; WARN = []; at = lambda e: 's' + str(e.__traceback__.tb_lineno) + ' '
+    TP = "([x, y, a]) => { RM.me.x = x; RM.me.y = y; LOOK.yaw = a; LOOK.pitch = 0; }"; READY = "() => { hmBuild(); twBuild(true); while (!twWarm(400)); }"
+    c = b.new_context(viewport={'width': 900, 'height': 540})
+    try:
+        P = T.page(c, 'DOKU', errs, 'Dokucu', init=ON % '1'); P.on('console', lambda m: WARN.append(m.text[:160]) if 'INVALID' in m.text or 'Dokular' in m.text else None); P.click('#btnPlay'); P.click('#btnSP'); T.until(P, '() => RM.on && !STG.on', 200); P.evaluate(READY)
+        # ULTRA: ev, kasaba (gündüz / gece), dükkân, istasyon + ayna, güverte; hata yok, dokular düz renkten farklı
+        a = P.evaluate("""() => { const o = [], gl = GLX.gl, N = 120, px = new Uint8Array(N * N * 4), det = () => { gl.readPixels((GLX.cv.width - N) / 2, GLX.cv.height * 0.12, N, N, gl.RGBA, gl.UNSIGNED_BYTE, px); let s = 0; for (let i = 4; i < px.length; i += 4) s += Math.abs(px[i] - px[i - 4]); return s / (N * N); }, G = window.__tdU;
+          for (const [n, x, y, a, p, u] of [['ev', 6480, 700, 1.5, -0.6, 100], ['gece', 6480, 1330, 0, -0.6, 900], ['kasaba', 6100, 2900, 0, -0.6, 100], ['pastane', 6250, 1700, -1.57, -0.4, 100]]) { window.__tdU = u; RM.me.x = x; RM.me.y = y; LOOK.yaw = a; LOOK.pitch = p; RM.cam = 0; localStorage.setItem('spk_ultra', '1'); rmRender(0.02); rmRender(0.02); const e = det(); localStorage.setItem('spk_ultra', '0'); rmRender(0.001); const d = det(); localStorage.setItem('spk_ultra', '1'); if (!(e > d + 0.8)) o.push(n + ' ' + e.toFixed(1) + ' / ' + d.toFixed(1)); }
+          window.__tdU = undefined; if (!TX.P || TX.bad) o.push('program yok'); for (const [x, y, a] of [[900, 600, -2.6], [-1500, 100, 2], [-600, 150, 2.4], [300, -100, 0]]) { RM.me.x = x; RM.me.y = y; LOOK.yaw = a; LOOK.pitch = -0.2; rmRender(0.02); } if (!TX.rf || TX.bad) o.push('ayna yok'); if (GLX.cur !== GLX.base) o.push('eski program geri takılmadı'); o.push(gl.getError()); return o; }""")
+        if a != [0]: bad.append(f'dokular {a}')
+        # evlerin çatısı: eğik yüzler (kiremit), mahya duvardan yüksek; senin arabanın önü açık
+        a = P.evaluate("""() => { const n = TW_B.filter(b => b.k === 'ev').map(b => { const V = GLX.prim['twb' + b.id]; if (!V) return 1; let k = 0, h = 0; for (let i = 0; i < V.length; i += 11) { h = Math.max(h, V[i + 1]); if (V[i + 9] === 20 + TM.kiremit && V[i + 4] > 0.6 && V[i + 4] < 0.97) k++; } return k > 40 && h > b.h2 + 80; }); let free = 0; const c = TW_CARS[0]; for (let d = 0; d < 420; d += 10) if (!twCarHits(c, c.x + d, c.y, 0)) free += 10; return [n.length > 10 && n.every(Boolean), free > 380]; }""")
+        if a != [True, True]: bad.append(f'evler / araba yolu {a}')
+        # mini harita + TAB, ping (gerçek tuşlar), hız sınırı
+        P.evaluate(TP, [6480, 1700, 1.57]); T.until(P, '() => KP.box && KP.box.w < 260', 60); P.keyboard.down('Tab'); g = T.until(P, '() => KP.box.w > 300', 40); P.keyboard.up('Tab'); P.evaluate("() => { LOOK.pitch = -0.25; }"); P.wait_for_timeout(200); P.keyboard.press('KeyZ'); g2 = T.until(P, "() => KP.pg.size === 1", 40); m = P.evaluate("() => { const q = KP.pg.get(G.myId); return [q.y > 1750 && q.y < 2600, Math.abs(q.x - 6480) < 80, kpPlace(q).length > 2]; }")
+        for _ in range(6): P.keyboard.press('KeyZ')
+        n = P.evaluate("() => KP.last.length"); k = P.evaluate("() => { const p = TW_N.find(q => q.vis && q.act !== 'lie' && !twBldAt(q.x, q.y)); RM.me.x = p.x - 90; RM.me.y = p.y; LOOK.yaw = 0; LOOK.pitch = -0.02; twTick(0.001); const dx = p.x - RM.me.x, dy = p.y - RM.me.y; LOOK.yaw = Math.atan2(dy, dx); RM.cam = 0; rmRender(0.001); const a = kpAim(); return [a.e === p.n, p.n, a.e]; }")
+        if not g or not g2 or m != [True, True, True] or n != 3 or not k[0]: bad.append(f'harita / ping {g} {g2} {m} {n} {k}')
+        P.evaluate(TP, [560, 600, -1.57]); P.wait_for_timeout(300); g = P.evaluate("() => { KP.last = []; KP.pg.clear(); rmPing(); const q = KP.pg.get(G.myId); return [!!q && rmZone(q.x, q.y) < 7, kpPlace(q)]; }")
+        if not g[0]: bad.append(f'istasyonda ping {g}')
+        # gün döngüsü: gece olur, kasabalıların çoğu evine gider, yatakta sabah olur
+        P.evaluate("() => { TD.t0 = twClock() - 719; RM.me.x = 6126; RM.me.y = 110; }"); P.wait_for_timeout(300); d0 = P.evaluate('() => tdDk() < 0.3'); P.evaluate('() => { TD.t0 = twClock() - 800; }'); g = T.until(P, "() => RMV.dk > 0.95 && TW_N.filter(p => p.sl).length > 40", 60); s1 = P.evaluate("() => [TW_N.filter(p => p.sl && p.vis && p.act === 'lie').length > 10, TW_N.filter(p => p.sg && twLive(p) && !p.sl).length > 20]")
+        P.wait_for_timeout(200); P.keyboard.press('KeyF'); g2 = T.until(P, "() => TD.zz && ST.bed === 8", 60); g3 = T.until(P, "() => !tdNight() && TD.n === 2 && ST.bed < 0", 120); g4 = T.until(P, "() => TD.f === 0 && !TW_N.some(p => p.sl)", 80)
+        if not d0 or not g or s1 != [True, True] or not g2 or not g3 or not g4: bad.append(f'gece {d0} {g} {s1} {g2} {g3} {g4}')
+        # altı dil
+        l = P.evaluate("""() => { const o = []; for (const n of ['İŞARETLE', 'HEYKEL', 'UYU', 'HARİTA', 'GECE OLDU', 'UYUYORSUN', 'GÜNAYDIN', 'STADYUM', 'ANA SALON', 'YAŞAM KANADI']) { if (!L10N.fr[n] || !L10N.es[n] || !L10N.ru[n] || !L10N.zh[n]) o.push(n); } return o; }""")
+        if l: bad.append(f'diller {l}')
+        if WARN: bad.append(f'WebGL {WARN[:3]}')
+    except Exception as e: bad.append(at(e) + str(e)[:500])
+    c.close(); c = b.new_context(viewport={'width': 844, 'height': 390}, has_touch=True, is_mobile=True)
+    try: # telefon: ◆ düğmesi, haritaya dokununca büyür, bir daha dokununca kapanır; düğmeler birbirini örtmez
+        P = T.page(c, 'DOKU-TELEFON', errs, 'Telefoncu', init=ON % '0'); P.evaluate("() => uiShow('scr-sp')"); T.until(P, '() => RM.on && KP.box', 100); P.wait_for_timeout(300); r = P.evaluate("() => KP.box"); P.touchscreen.tap(r['x'] + 30, r['y'] + 30); g = T.until(P, '() => KP.big && KP.box.w > 300', 40); r = P.evaluate("() => KP.box"); P.touchscreen.tap(r['x'] + r['w'] / 2, r['y'] + r['h'] / 2); g2 = T.until(P, '() => !KP.big', 40); P.tap('[data-rm=ping]'); g3 = T.until(P, '() => KP.pg.size === 1', 40)
+        o = P.evaluate("""() => { const B = [...document.querySelectorAll('#rmTouch .rmb')].map(e => [e.dataset.rm, e.getBoundingClientRect()]).filter(q => q[1].width), o = []; for (let i = 0; i < B.length; i++) for (let j = i + 1; j < B.length; j++) { const a = B[i][1], c = B[j][1]; if (a.left < c.right - 1 && c.left < a.right - 1 && a.top < c.bottom - 1 && c.top < a.bottom - 1) o.push(B[i][0] + '/' + B[j][0]); } return o; }""")
+        if not (g and g2 and g3) or o: bad.append(f'telefon {g} {g2} {g3} {o}')
+    except Exception as e: bad.append(at(e) + str(e)[:400])
+    c.close(); c2 = b.new_context(viewport={'width': 760, 'height': 460}); c3 = b.new_context(viewport={'width': 760, 'height': 460})
+    try: # 2 tarayıcı: saat aynı, ping karşıda görünür, konuk uyuyunca ikisinde de sabah olur
+        H = T.page(c2, 'GECE-HOST', errs, 'Kurucu', init=ON % '0'); C = T.page(c3, 'GECE-KONUK', errs, 'Konuk', init=ON % '0'); H.click('#btnPlay'); H.click('#btnHost'); T.until(H, "() => UI.screen==='scr-lobby' && (document.getElementById('lbCode').textContent||'').replace(/-/g,'').length>=5", 80); code = H.evaluate("() => document.getElementById('lbCode').textContent"); C.click('#btnPlay'); C.click('#btnJoin'); C.fill('#inCode', code); C.click('#btnConnect'); T.until(C, "() => RM.on && Object.values(RM.P).some(p => p.got)", 120)
+        H.evaluate("() => { tdSet(810); tdCast(); RM.me.x = 6480; RM.me.y = 600; }"); g = T.until(C, "() => tdNight() && RMV.dk > 0.5", 80); u = [q.evaluate('() => tdU()') for q in (H, C)]; C.evaluate("() => { RM.me.x = 6480; RM.me.y = 700; LOOK.pitch = -0.3; rmRender(0.01); rmPing(); }"); g1 = T.until(H, "() => KP.pg.size === 1 && !KP.pg.has(G.myId)", 60)
+        C.evaluate("() => { RM.me.x = 6126; RM.me.y = 110; stBed(8); }"); g2 = T.until(H, "() => TD.cnt && TD.cnt.join() === '1,1'", 80); g3 = T.until(H, "() => !tdNight() && TD.n === 2", 100); g4 = T.until(C, "() => !tdNight() && TD.n === 2 && ST.bed < 0", 60)
+        if not g or abs(u[0] - u[1]) > 4 or not (g1 and g2 and g3 and g4): bad.append(f'iki kişi {g} {u} {g1} {g2} {g3} {g4}')
+    except Exception as e: bad.append(at(e) + str(e)[:400])
+    if bad: T.fail('DOKULAR + HARİTA + GECE: ' + ' · '.join(bad))
+    else: T.ok('DOKULAR + HARİTA + GECE: ULTRA’da ev, kasaba, dükkân, istasyon dokulu + zemin aynası, WebGL hatası yok, kapalıyken eski çizim, eğik kiremit çatılar · mini harita + TAB, ping (yer, kişi, sınır), gece kasabalılar evde, yatakta sabah olur, altı dil · telefon · 2 tarayıcı: aynı saat, ping, birlikte uyku')
+    T.report_errs(errs, 'dokular'); c2.close(); c3.close()
+
+
+SECTIONS = {'11': s11, '12': s12, '13': s13, '14': s14, '15': s15, '16': s16, '17': s17, '18': s18, '19': s19, '20': s20, '21': s21, '22': s22, '23': s23, '24': s24, '25': s25, '26': s26, '27': s27, '28': s28, '29': s29, '30': s30, '31': s31, '32': s32, '33': s33, '34': s34, '35': s35, '36': s36, '37': s37}

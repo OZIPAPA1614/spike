@@ -23,7 +23,7 @@ function rmScreen(id) {
 }
 function rmEnter(id) {
   Object.assign(RM, { on: true, sp: id === 'scr-sp', scr: id, panel: false, me: null, P: {}, seq: { ph: 'idle', t0: performance.now() }, go: null, pend: null, skip: false, door: 0, best: RM.bestK === (NET.code || '') && id !== 'scr-sp' ? RM.best : {}, bestK: id === 'scr-sp' ? '-' : NET.code || '', sent: '', lastS: {}, full: 0, arc: -1, n: [0, 0], bots: null });
-  hmReset(); stReset(); if (RM.sp) rmMkBots(); LOOK.yaw = hmStart() ? 1.25 : -Math.PI / 2; LOOK.pitch = 0; G.freeMouse = false; UIS.msgs.length = 0; UIS.banner = null;
+  KP.pg.clear(); KP.big = false; KP.box = null; hmReset(); stReset(); if (RM.sp) rmMkBots(); LOOK.yaw = hmStart() ? 1.25 : -Math.PI / 2; LOOK.pitch = 0; G.freeMouse = false; UIS.msgs.length = 0; UIS.banner = null;
   RM.bT = 0; RMV.bSig = ''; rmSyncRoster(); rmBody(); rmBtns(); AU.resume(); rmSnd('tp'); RMV.tp = performance.now();
 }
 function rmExit() {
@@ -97,7 +97,7 @@ function rmKey(e) { // onKeyDown: maç yokken, oda açıkken
   const m = /^Digit([1-6])$/.exec(e.code); if (m) { rmEmote(+m[1] - 1); return; }
   if (kbIs(e, 'chat')) { KEYS[e.code] = false; rmChat(true); return; }
   if (!isLocked() && !G.freeMouse && kbLocks(e)) lockPointer(true);
-  if (kbIs(e, 'use')) rmUseKey(); else if (kbIs(e, 'jump')) { if (!rmSkip()) rmJump(); } else if (kbIs(e, 'cam')) rmCam(); else if (act === 'mute') AU.setEnabled(!AU.enabled);
+  if (kbIs(e, 'use')) rmUseKey(); else if (kbIs(e, 'jump')) { if (!rmSkip()) rmJump(); } else if (kbIs(e, 'cam')) rmCam(); else if (kbIs(e, 'ping')) rmPing(); else if (act === 'mute') AU.setEnabled(!AU.enabled);
 }
 /* oyun kolu: sol çubuk yürü · sağ çubuk bak · ✕ zıpla · ↓ kullan · △ kamera · □ emote · OPTIONS kurallar · arcade: ✕ ateş / tekrar, ○ kapat */
 function rmPad(dt) {
@@ -106,7 +106,7 @@ function rmPad(dt) {
   const dz = PAD.cfg.dz; let k = padDzK(PAD.lx, PAD.ly, dz); RMI.pjx = PAD.lx * k; RMI.pjy = PAD.ly * k;
   k = padDzK(PAD.rx, PAD.ry, dz); if (k > 0) { const m = Math.min(1, Math.hypot(PAD.rx, PAD.ry) * k), c = Math.pow(m, 0.8), sp = PAD.cfg.sens; LOOK.yaw += PAD.rx * k * c * 3.4 * sp * dt; LOOK.pitch = clamp(LOOK.pitch + (PAD.cfg.inv ? 1 : -1) * PAD.ry * k * c * 2.3 * sp * dt, -1.2, 1.2); }
   if (ST.on) { if (padDn(0) || padDn(13)) stNext(); else if (padDn(1)) stSkip(); return; }
-  if (padDn(0)) { if (!rmSkip()) rmJump(); } if (padDn(13)) rmUseKey(); if (padDn(3)) rmCam(); if (padDn(2)) { RM.emo = (RM.emo + 1) % EMOTES.length; rmEmote(RM.emo); } if (padDn(9)) rmPanel(true);
+  if (padDn(0)) { if (!rmSkip()) rmJump(); } if (padDn(13)) rmUseKey(); if (padDn(3)) rmCam(); if (padDn(11)) rmPing(); if (padDn(2)) { RM.emo = (RM.emo + 1) % EMOTES.length; rmEmote(RM.emo); } if (padDn(9)) rmPanel(true);
 }
 /* fare (glcv mousedown / document mousemove / mouseup) */
 function rmMouseDown(e) { AU.resume(); if (!rmWalk() || IS_TOUCH || rmOv()) return; if (ST.on && isLocked()) stNext(); RMI.drag = true; if (!isLocked()) lockPointer(true); }
@@ -121,11 +121,12 @@ function rmChat(on) {
 function rmTouchReset() { RMI.jx = RMI.jy = 0; for (const k in RMI.ptr) { const P = RMI.ptr[k]; if (P.el) P.el.classList.remove('on'); if (P.act === 'mic') VC.keyUp(); delete RMI.ptr[k]; } const j = $('rmJoy'); if (j) { j.classList.remove('act'); j.style.left = j.style.top = ''; $('rmKnob').style.transform = ''; } }
 function rmTouchInit() {
   const L = $('rmTouch'), joy = $('rmJoy'), kn = $('rmKnob');
-  const act = { use: rmUseKey, jump: () => { if (!stNext() && !rmSkip()) rmJump(); }, rules: () => { if (!stSkip()) rmPanel(true); }, cam: rmCam, chat: () => rmChat(true), emote: () => { RM.emo = (RM.emo + 1) % EMOTES.length; rmEmote(RM.emo); }, mic: () => VC.keyDown() };
+  const act = { ping: rmPing, use: rmUseKey, jump: () => { if (!stNext() && !rmSkip()) rmJump(); }, rules: () => { if (!stSkip()) rmPanel(true); }, cam: rmCam, chat: () => rmChat(true), emote: () => { RM.emo = (RM.emo + 1) % EMOTES.length; rmEmote(RM.emo); }, mic: () => VC.keyDown() };
   L.addEventListener('pointerdown', e => {
     e.preventDefault(); AU.resume(); const el = e.target.closest('[data-rm]'), P = { x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY };
     if (ST.on) { P.role = 'look'; P.hold = setTimeout(() => { if (RMI.ptr[e.pointerId] === P && ST.on && Math.hypot(P.x - P.sx, P.y - P.sy) < 14) { P.role = 'skip'; stSkip(); } }, 750); RMI.ptr[e.pointerId] = P; return; } // konuşma: dokun = devam, basılı tut = atla
     if (el) { P.role = 'btn'; P.act = el.dataset.rm; P.el = el; el.classList.add('on'); RMI.ptr[e.pointerId] = P; act[P.act](); return; }
+    { const b = KP.box, k = hudScale(), x = e.clientX / k, y = e.clientY / k; if (b && !ST.on && x > b.x && x < b.x + b.w && y > b.y && y < b.y + b.h) { KP.big = !KP.big; P.role = 'map'; RMI.ptr[e.pointerId] = P; return; } KP.big = false; } // haritaya dokun: büyüt / kapat
     if (e.clientX < innerWidth * 0.42) { P.role = 'joy'; joy.classList.add('act'); joy.style.left = e.clientX + 'px'; joy.style.top = e.clientY + 'px'; } else P.role = 'look';
     RMI.ptr[e.pointerId] = P; try { L.setPointerCapture(e.pointerId); } catch (x) { }
   }, { passive: false });
