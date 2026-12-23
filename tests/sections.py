@@ -1812,4 +1812,60 @@ def s34(b, T):
     T.report_errs(errs, 'son görülme'); c1.close(); c2.close()
 
 
-SECTIONS = {'11': s11, '12': s12, '13': s13, '14': s14, '15': s15, '16': s16, '17': s17, '18': s18, '19': s19, '20': s20, '21': s21, '22': s22, '23': s23, '24': s24, '25': s25, '26': s26, '27': s27, '28': s28, '29': s29, '30': s30, '31': s31, '32': s32, '33': s33, '34': s34}
+# ------------------------------------------------------------------ 35: EV (hikâye 1'den sonra), KAPSÜL YOLCULUĞU, IŞIK NOKTALARI
+def s35(b, T):
+    ON = "try{localStorage.setItem('spk_room','1');localStorage.setItem('spk_gfx','high')}catch(e){}"; HOME = ON + "try{if(!localStorage.getItem('spk_gv'))localStorage.setItem('spk_gv',JSON.stringify({n:1,e:{1:1}}))}catch(e){}"; errs = []; bad = []; WARN = []; Z = "rmZone(RM.me.x, RM.me.y)"
+    c = b.new_context(viewport={'width': 1000, 'height': 600})
+    try:
+        P = T.page(c, 'EV', errs, 'Evli', init=HOME); P.on('console', lambda m: WARN.append(m.text[:160]) if 'INVALID' in m.text else None); P.click('#btnPlay'); P.click('#btnSP'); T.until(P, '() => RM.on && !STG.on', 160)
+        a = P.evaluate("() => [" + Z + ", RM.me.x < 6700, RM.bots.length]")
+        if a != [31, True, 0]: bad.append(f'başlangıç {a}')
+        # gerçek tuşla kapıdan bahçeye
+        P.evaluate("() => { RM.me.x = 6475; RM.me.y = 300; LOOK.yaw = Math.PI / 2; LOOK.pitch = 0; }"); P.keyboard.down('KeyW'); d = T.until(P, "() => RM.me.y > 560", 160, 50); P.keyboard.up('KeyW')
+        if not d or P.evaluate("() => " + Z) != 30: bad.append('kapıdan çıkılamadı')
+        # her eşyaya ulaşılır, her birinin tepkisi var, altı dil
+        u = P.evaluate("""() => { const o = [], me = RM.me; const seen = new Set(), Q = [[6475, 500]]; seen.add('6475,500'); while (Q.length) { const [x, y] = Q.shift(); for (const [dx, dy] of [[12, 0], [-12, 0], [0, 12], [0, -12]]) { const a = x + dx, b = y + dy, k = a + ',' + b; if (!seen.has(k) && rmFree(a, b, PR)) { seen.add(k); Q.push([a, b]); } } } const F = [...seen].map(k => k.split(',').map(Number)); if (F.some(q => rmZone(q[0], q[1]) < 30)) o.push('evden istasyona yürünüyor'); for (const z of [30, 31, 32]) if (!F.some(q => rmZone(q[0], q[1]) === z)) o.push('bölge ' + z);
+            for (const u of HM_USE) { const f = F.filter(q => Math.hypot(q[0] - u.x, q[1] - u.y) < u.r).sort((p, q) => Math.hypot(p[0] - u.x, p[1] - u.y) - Math.hypot(q[0] - u.x, q[1] - u.y))[0]; if (!f) { o.push('yer yok ' + (u.n || u.k)); continue; } me.x = f[0]; me.y = f[1]; UIS.msgs.length = 0; const q = rmNear(); if (q !== u) { o.push('yakın değil ' + u.n + '/' + (q && (q.n || q.k))); continue; } if (u.k === 'term' || u.u === 'kap') continue; rmUseKey(); if (u.k === 'yat') { if (ST.bed !== u.b) o.push('oturmadı'); rmRender(0.016); stBed(-1); } else if (!UIS.msgs.length) o.push('yazı yok ' + u.n); }
+            const T = Object.values(HM_SAY).flat(), N = HM_USE.map(q => q.n).filter(Boolean).concat('KAPSÜLE BİN: EV', 'SAVAŞ ALANINA GİDİLİYOR', 'NOVA İSTASYONU', 'KALKIŞ', 'EVE DÖNÜŞ', 'EVİN', 'Bahçedeki kapsülle istasyona çık ya da bilgisayardan maç başlat', 'Atlamak için ZIPLA düğmesine dokun', NEWS[0].t, NEWS[0].s), l0 = LANG; for (const l of ['en', 'fr', 'es', 'ru', 'zh']) { setLang(l); for (const t of T) if (l === 'en' ? !t[1] : !L10N[l][t[0]]) o.push(l + ' ' + t[0]); for (const n of N) if (tl(n) === n) o.push(l + ' ' + n); if (hmBackT() === 'EVE DÖN') o.push(l + ' dönüş'); } setLang(l0); return [...new Set(o)].slice(0, 8); }""")
+        if u: bad.append(f'eşyalar {u}')
+        # kamera evin duvarına girmez; ışık dokusu ham bayttan (iPhone'da renkli nokta yok)
+        k = P.evaluate("""() => { const o = []; RM.cam = 1; for (let i = 0; i < 60; i++) { const x = 6010 + _rnd(i) * 680, y = 10 + _rnd(i * 3) * 380; if (!rmFree(x, y, PR)) continue; RM.me.x = x; RM.me.y = y; LOOK.yaw = i; LOOK.pitch = Math.sin(i) * 0.9; RMV.camK = 0.01; let q; for (let j = 0; j < 8; j++) q = rmCamera(0.2); if (q[1] < 8 || q[1] > rmCeil(q[0], q[2]) || !rmRectIn(q[0], q[2], 2)) o.push([x, y, i].map(Math.round).join()); } RM.cam = 0;
+            const gl = GLX.gl, fb = gl.createFramebuffer(), px = new Uint8Array(128 * 128 * 4); gl.bindFramebuffer(gl.FRAMEBUFFER, fb); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, RMV.tex.glow, 0); gl.readPixels(0, 0, 128, 128, gl.RGBA, gl.UNSIGNED_BYTE, px); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.deleteFramebuffer(fb); let col = 0; for (let i = 0; i < px.length; i += 4) if (px[i] < 255 || px[i + 1] < 255 || px[i + 2] < 255) col++; return [o.slice(0, 4), col, px[(64 * 128 + 64) * 4 + 3] > 240, px[3], gl.getError()]; }""")
+        if k != [[], 0, True, 0, 0]: bad.append(f'kamera / ışık dokusu {k}')
+        # kapsülle istasyona, oradan eve (gerçek tuş, sonra BOŞLUK ile atla)
+        P.evaluate("() => { RM.me.x = HMG.px - 70; RM.me.y = HMG.py; }"); P.wait_for_timeout(150); P.keyboard.press('KeyF'); f1 = T.until(P, "() => HM.fly && HM.fly.dir === 'up' && rmZone(RM.me.x, RM.me.y) === 33 && !rmNear()", 60); f2 = T.until(P, "() => HM.fly && HM.fly.t > HM_T.up[0] + 0.5", 160); f3 = T.until(P, "() => !HM.fly && rmZone(RM.me.x, RM.me.y) === 20 && rmFree(RM.me.x, RM.me.y, PR)", 200)
+        n = P.evaluate("() => { const u = rmNear(); return u && u.u; }"); P.wait_for_timeout(200); P.keyboard.press('KeyF'); f4 = T.until(P, "() => HM.fly && HM.fly.dir === 'down' && HM.fly.t > 0.8", 60); P.keyboard.press('Space'); f5 = T.until(P, "() => !HM.fly && rmZone(RM.me.x, RM.me.y) === 30 && rmFree(RM.me.x, RM.me.y, PR)", 60)
+        if not (f1 and f2 and f3 and f4 and f5) or n != 'kap': bad.append(f'yolculuk {f1} {f2} {f3} {n} {f4} {f5}')
+        # istasyon: güverteden bakınca açık kapının arkasındaki koridor çizilir
+        v = P.evaluate("""() => { RM.cam = 1; RM.me.x = -900; RM.me.y = 672; LOOK.yaw = 0; LOOK.pitch = -0.1; for (let i = 0; i < 20; i++) { rmMove(0.05); rmRender(0.1); } const a = rmZone(GLX.cam[0], GLX.cam[2]), V = rxVis(GLX.cam); RM.cam = 0; return [a, !!V[11]]; }""")
+        if v != [20, True]: bad.append(f'güverteden koridor {v}')
+        # evdeyken maç başlarsa kapsüle gelir
+        P.evaluate("() => { RM.me.x = 6446; RM.me.y = 262; }"); P.evaluate("() => $('btnSpGo').click()"); m1 = T.until(P, "() => HM.fly && HM.fly.q", 60); m2 = T.until(P, "() => !HM.fly && rmInCaps(RM.me.x, RM.me.y)", 100); m3 = T.until(P, "() => G.running && !!S && !RM.on", 600)
+        if not (m1 and m2 and m3): bad.append(f'evden maç {m1} {m2} {m3}')
+        if WARN: bad.append(f'WebGL {WARN[:3]}')
+    except Exception as e: bad.append(at(e) + str(e)[:500])
+    c.close(); c = b.new_context(viewport={'width': 844, 'height': 390}, has_touch=True, is_mobile=True)
+    try: # telefon: hikâye bitmeden istasyon; bitince ev, KULLAN / ZIPLA
+        P = T.page(c, 'EV-TELEFON', errs, 'Telefoncu', init=ON); P.evaluate("() => { if (!endHas(1)) uiShow('scr-sp'); }"); T.until(P, '() => RM.on', 100); a = P.evaluate("() => { const z = " + Z + "; RM.me.x = RM_BAY[1].x; RM.me.y = RM_BAY[1].y - 40 * RM_BAY[1].s; rmUseKey(); return [z, !!HM.fly]; }")
+        if a != [0, False]: bad.append(f'hikâye bitmeden {a}')
+        P.evaluate("() => { uiShow('scr-menu'); localStorage.setItem('spk_gv', JSON.stringify({ n: 1, e: { 1: 1 } })); uiShow('scr-sp'); }"); T.until(P, '() => RM.on', 60); z = P.evaluate("() => " + Z); P.evaluate("() => { RM.me.x = HMG.px - 70; RM.me.y = HMG.py; rmUseKey(); }"); T.until(P, "() => HM.fly && HM.fly.t > 0.8", 60); P.evaluate("() => rmJump()"); s2 = T.until(P, "() => !HM.fly && rmZone(RM.me.x, RM.me.y) === 20", 60)
+        if z != 31 or not s2: bad.append(f'telefon {z} {s2}')
+    except Exception as e: bad.append(at(e) + str(e)[:400])
+    c.close(); c2 = b.new_context(viewport={'width': 760, 'height': 460}); c3 = b.new_context(viewport={'width': 760, 'height': 460})
+    try: # 2 tarayıcı: kuran bitirmiş, konuk bitirmemiş — ikisi de evde
+        H = T.page(c2, 'EV-HOST', errs, 'Kurucu', init=HOME); C = T.page(c3, 'EV-KONUK', errs, 'Konuk', init=ON); H.click('#btnPlay'); H.click('#btnHost'); T.until(H, "() => UI.screen==='scr-lobby' && (document.getElementById('lbCode').textContent||'').replace(/-/g,'').length>=5", 80); code = H.evaluate("() => document.getElementById('lbCode').textContent"); C.click('#btnPlay'); C.click('#btnJoin'); C.fill('#inCode', code); C.click('#btnConnect'); T.until(C, "() => RM.on && Object.values(RM.P).some(p => p.got)", 120)
+        a = [H.evaluate("() => " + Z), C.evaluate("() => " + Z), C.evaluate("() => Object.values(RM.P).some(p => rmZone(p.x, p.y) === 31)"), C.evaluate("() => hmCan()")]
+        if a != [31, 31, True, True]: bad.append(f'odada başlangıç {a}')
+        H.evaluate("() => { window.__fx = []; const o = hmTick; hmTick = dt => { o(dt); for (const e of HM.fx) if (!__fx.includes(e.k)) __fx.push(e.k); }; }"); C.evaluate("() => { RM.me.x = HMG.px - 70; RM.me.y = HMG.py; }"); C.wait_for_timeout(300); C.evaluate("() => rmUseKey()"); g = T.until(H, "() => Object.values(RM.P).some(p => rmZone(p.tx, p.ty) === 33)", 80); g2 = T.until(H, "() => Object.values(RM.P).some(p => Math.abs(p.x + 1341) < 420 && rmZone(p.x, p.y) === 20)", 200); C.wait_for_timeout(300); C.evaluate("() => rmUseKey()"); g3 = T.until(H, "() => Object.values(RM.P).some(p => rmZone(p.x, p.y) === 30)", 240); fx = H.evaluate("() => __fx")
+        if not (g and g2 and g3) or sorted(fx) != ['down', 'up']: bad.append(f'arkadaşın yolculuğu {g} {g2} {g3} {fx}')
+        # maç: ikisi de evden kapsüle; dönünce istasyon
+        H.evaluate("() => { RM_T.board = 9; rmStart(null, NET.lobby.cfg); }"); k = [T.until(q, "() => rmInCaps(RM.me.x, RM.me.y)", 160) for q in (H, C)]; r = [T.until(q, "() => G.running && !!S && !RM.on", 600) for q in (H, C)]
+        H.evaluate("() => hostBackToLobby()"); l = [T.until(q, "() => RM.on && UI.screen === 'scr-lobby' && rmZone(RM.me.x, RM.me.y) === 0", 200) for q in (H, C)]
+        if k != [True, True] or r != [True, True] or l != [True, True]: bad.append(f'evden maç (2) {k} {r} {l}')
+    except Exception as e: bad.append(at(e) + str(e)[:400])
+    if bad: T.fail('EV: ' + ' · '.join(bad))
+    else: T.ok('EV: hikâye 1 bitince evde başlanır (öncesinde istasyon), gerçek tuşla bahçe, bütün eşyalar altı dilde, kapsülle istasyona çıkış ve eve dönüş, atlama, evdeyken maç başlayınca kapsül, ışık dokusu tertemiz, telefon · 2 tarayıcı: kuranın evinde buluşma, arkadaşın kapsülü görünür, maçtan sonra istasyon')
+    T.report_errs(errs, 'ev'); c2.close(); c3.close()
+
+
+SECTIONS = {'11': s11, '12': s12, '13': s13, '14': s14, '15': s15, '16': s16, '17': s17, '18': s18, '19': s19, '20': s20, '21': s21, '22': s22, '23': s23, '24': s24, '25': s25, '26': s26, '27': s27, '28': s28, '29': s29, '30': s30, '31': s31, '32': s32, '33': s33, '34': s34, '35': s35}

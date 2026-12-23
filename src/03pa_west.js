@@ -21,7 +21,7 @@ function rxUse(u) {
   else if (k === 'kup') { let n = 0; for (let i = 1; i <= 6; i++) if (endHas(i)) n++; say(RX_SAY.kup, PAL.gold, [n]); AU.play('click'); }
   else if (k === 'kit') { say(next(k)); AU.play('rustle'); } else if (k === 'film') { RXS.film = (RXS.film + 1) % 3; say(RX_SAY.film[RXS.film], PAL.gold); AU.play('click'); }
   else if (k === 'rot') { RXS.rot = (RXS.rot + 1) % 4; RXS.rotT = t; say(RX_SAY.rot[RXS.rot]); stSnd('beep'); } else if (k === 'rea') { RXS.rea = t; say(RX_SAY.rea[0], PAL.red); stSnd('tanks'); }
-  else if (k === 'kut') { RXS.kut = t; say(next(k)); stSnd('lift'); } else if (k === 'kap') { say(RX_SAY.kap, PAL.teal, [String(u.i + 1).padStart(2, '0')]); stSnd('beep'); }
+  else if (k === 'kut') { RXS.kut = t; say(next(k)); stSnd('lift'); } else if (k === 'kap') { if (hmCan()) { hmFly('down', u.i); return; } say(RX_SAY.kap, PAL.teal, [String(u.i + 1).padStart(2, '0')]); stSnd('beep'); }
 }
 const rxSame = (a, b) => a === b || (a > 18 && b > 18 && a < 21 && b < 21); // balkon ile güverte aynı salon
 Object.assign(EN_EXACT, {

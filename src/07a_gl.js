@@ -362,10 +362,18 @@ function gAppend(g, name, x, y, z, a, sx, sy, sz, col, pitch, cell) {
 }
 
 /* ---------- dokular (canvas ile üretilir) ---------- */
+/* bağlı dokuya resim yükler. Safari (iPhone / iPad / Mac) yarı saydam canvas'ı WebGL'e verirken renkleri alfaya geri böler ve 255'i aşan değer 0'a sarar:
+   yumuşak ışıklarda renkli noktalar. Orada saydam yeri olan canvas'ın baytları getImageData ile (kırpılmış) alınıp ham verilir. */
+const TEX_RAW = (() => { const u = navigator.userAgent; return /AppleWebKit/.test(u) && !/Chrome|Chromium|Android/.test(u); })();
+function texPut(src) {
+  const gl = GLX.gl; let d = src.raw;
+  if (!d && (TEX_RAW || window.__texRaw) && src.getContext) try { const q = src.getContext('2d').getImageData(0, 0, src.width, src.height).data; for (let i = 3; i < q.length; i += 4) if (q[i] < 255) { d = new Uint8Array(q.buffer); break; } } catch (e) { }
+  if (d) gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, src.width, src.height, 0, gl.RGBA, gl.UNSIGNED_BYTE, d); else gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, src);
+}
 function mkTex(src, repeat) {
   const gl = GLX.gl, t = gl.createTexture();
   gl.bindTexture(gl.TEXTURE_2D, t);
-  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, src);
+  texPut(src);
   const pot = (src.width & (src.width - 1)) === 0 && (src.height & (src.height - 1)) === 0;
   if (pot) { gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); }
   else gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
@@ -375,6 +383,12 @@ function mkTex(src, repeat) {
   if (pot && GLX.aniso) gl.texParameterf(gl.TEXTURE_2D, GLX.aniso.TEXTURE_MAX_ANISOTROPY_EXT, Math.min(IS_TOUCH ? 4 : 8, gl.getParameter(GLX.aniso.MAX_TEXTURE_MAX_ANISOTROPY_EXT)));
   _boundTex = null;
   return t;
+}
+/* yumuşak ışık lekesi (beyaz, alfa = parlaklık; k: [uzaklık 0–1, alfa]). Canvas'tan DEĞİL ham bayttan: Safari (iPhone / iPad) yarı saydam canvas'ı geri açarken
+   255'i aşan renkler 0'a sarıyor ve bütün ışıklarda renkli noktalar çıkıyordu. */
+function glowTex(n, k) {
+  const d = new Uint8Array(n * n * 4), m = (n - 1) / 2; for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const r = Math.min(1, Math.hypot(x - m, y - m) / m); let i = 1; while (i < k.length - 1 && r > k[i][0]) i++; const a = k[i - 1], b = k[i], v = r >= 1 ? 0 : lerp(a[1], b[1], (r - a[0]) / (b[0] - a[0])), o = (y * n + x) * 4; d[o] = d[o + 1] = d[o + 2] = 255; d[o + 3] = Math.round(v * 255); }
+  return mkTex({ width: n, height: n, raw: d });
 }
 /* ---------- fotoğraf doku paketi (01c, CC0) ---------- */
 const TEXIMG = {};

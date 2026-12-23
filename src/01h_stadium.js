@@ -29,7 +29,7 @@ const openMaps = () => MAPS.map((m, i) => i).filter(mapOpen);
 /* oda: kilit oda kurucusunun kaydına bakar; istemciler L.cfg.ul'den öğrenir (uiRenderLobby / mvRender) */
 function lobbyMapOpen(i) { const m = MAPS[i]; return !!m && (!m.lock || (NET.mode === 'client' ? !!(NET.lobby && NET.lobby.cfg && NET.lobby.cfg.ul) : mapOpen(i))); }
 /* host: lobi ayarına kilit bilgisini yaz; kilitli harita seçiliyse rastgeleye döner */
-function mapCfgFix(cfg) { if (!cfg) return cfg; cfg.ul = MAPS.some((m, i) => m.lock && mapOpen(i)) ? 1 : 0; if (cfg.map >= 0 && !mapOpen(cfg.map)) cfg.map = -1; return cfg; }
+function mapCfgFix(cfg) { if (!cfg) return cfg; cfg.ul = MAPS.some((m, i) => m.lock && mapOpen(i)) ? 1 : 0; cfg.hm = endHas(1) ? 1 : 0; if (cfg.map >= 0 && !mapOpen(cfg.map)) cfg.map = -1; return cfg; }
 
 /* ---------- SAHA ---------- */
 const stOn = () => !!THEME.flood && !PKMAP && !DWM;

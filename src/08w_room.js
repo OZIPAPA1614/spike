@@ -23,7 +23,7 @@ function rmScreen(id) {
 }
 function rmEnter(id) {
   Object.assign(RM, { on: true, sp: id === 'scr-sp', scr: id, panel: false, me: null, P: {}, seq: { ph: 'idle', t0: performance.now() }, go: null, pend: null, skip: false, door: 0, best: RM.bestK === (NET.code || '') && id !== 'scr-sp' ? RM.best : {}, bestK: id === 'scr-sp' ? '-' : NET.code || '', sent: '', lastS: {}, full: 0, arc: -1, n: [0, 0], bots: null });
-  stReset(); if (RM.sp) rmMkBots(); LOOK.yaw = -Math.PI / 2; LOOK.pitch = 0; G.freeMouse = false; UIS.msgs.length = 0; UIS.banner = null;
+  hmReset(); stReset(); if (RM.sp) rmMkBots(); LOOK.yaw = hmStart() ? 1.25 : -Math.PI / 2; LOOK.pitch = 0; G.freeMouse = false; UIS.msgs.length = 0; UIS.banner = null;
   RM.bT = 0; RMV.bSig = ''; rmSyncRoster(); rmBody(); rmBtns(); AU.resume(); rmSnd('tp'); RMV.tp = performance.now();
 }
 function rmExit() {
@@ -33,7 +33,7 @@ function rmExit() {
 }
 /* kurallar ekranı */
 function rmPanel(on) {
-  if (!RM.on || (on && stBusy()) || RM.panel === !!on || (on && rmPh() !== 'idle' && !(rmPh() === 'board' && rmHostSide()))) return;
+  if (on && HM.fly) { hmSkip(); return; } if (!RM.on || (on && stBusy()) || RM.panel === !!on || (on && rmPh() !== 'idle' && !(rmPh() === 'board' && rmHostSide()))) return;
   RM.panel = !!on; if (on) { RM.seen = 1; if (RMI.chat) rmChat(false); unlockPointer(); for (const k in KEYS) KEYS[k] = false; } rmBody(); rmBtns();
   if (!on && !IS_TOUCH && !padOn()) lockPointer(true); AU.play('click');
   const s = $(RM.scr); if (on && s) s.scrollTop = 0;
@@ -50,7 +50,7 @@ function rmStartBtn() { if (ST.mgo) return true; if (!rmBusy()) return false; rm
 function rmOnPhase(ph) {
   if (ph === 'load') rmLoad(true); if (!RM.on) return;
   if (ph !== 'idle' && ARC.on) arcClose(); if (ph !== 'idle' && RMI.chat) rmChat(false);
-  if (ph === 'board') { RM.panel = false; rmSnd('alarm'); if (TK.s && TK.s !== 'wait') tkUiClose(); }
+  hmPhase(ph); if (ph === 'board') { RM.panel = false; rmSnd('alarm'); if (TK.s && TK.s !== 'wait') tkUiClose(); }
   else if (ph === 'close') {
     const me = RM.me; if (me && !rmInCaps(me.x, me.y)) { const L = rmRoster(), s = rmSpot(Math.max(0, L.findIndex(q => q.id === G.myId)), true); me.x = s[0]; me.y = s[1]; LOOK.yaw = 0; rmSnd('tp'); } // dışarıda kalan ışınlanır
     for (const id in RM.P) { const p = RM.P[id]; if (p.rb && !rmInCaps(p.x, p.y)) { const s = rmSpot(+id.slice(2) + 1, true); p.x = s[0]; p.y = s[1]; } }
@@ -74,13 +74,13 @@ function rmLaunched() { if (!$('rmLoad').classList.contains('hidden')) { let n =
 /* ---------- girdi ---------- */
 function rmOv() { return UI.stOpen || UI.sfOpen || UI.tkOpen || UI.setOpen || UI.frOpen || RMI.chat || !$('frPop').classList.contains('hidden'); }
 function rmInput() {
-  if (!rmWalk() || ARC.on || rmOv()) return { f: 0, r: 0, walk: false }; let f = 0, r = 0;
+  if (!rmWalk() || ARC.on || rmOv() || HM.fly) return { f: 0, r: 0, walk: false }; let f = 0, r = 0;
   if (kbHeld('fwd') || kbArrow('ArrowUp')) f += 1; if (kbHeld('back') || kbArrow('ArrowDown')) f -= 1; if (kbHeld('right') || kbArrow('ArrowRight')) r += 1; if (kbHeld('left') || kbArrow('ArrowLeft')) r -= 1;
   return { f: f - RMI.jy - RMI.pjy, r: r + RMI.jx + RMI.pjx, walk: kbHeld('walk') };
 }
 function rmLook(dx, dy, k) { k = k * SETTINGS.sens; LOOK.yaw += dx * k; LOOK.pitch = clamp(LOOK.pitch - dy * k, -1.2, 1.2); }
 function rmUseKey() {
-  if (!rmWalk() || rmOv() || ARC.on || stNext()) return; const u = rmNear(); if (!u) return;
+  if (HM.fly) { hmSkip(); return; } if (!rmWalk() || rmOv() || ARC.on || stNext()) return; const u = rmNear(); if (!u) return;
   if (u.k === 'term') rmPanel(true); else if (u.k === 'arc') arcOpen(u.i);
   else if (u.k === 'pl') { const L = rmRoster().find(q => q.id === u.id); if (L) { unlockPointer(); sfOpen({ id: L.id, uid: L.uid || '', name: L.name }); } }
   else stUse(u);

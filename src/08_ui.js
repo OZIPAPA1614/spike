@@ -698,6 +698,7 @@ function uiRenderSelect(sel) {
 
 /* ---------------- OYUN AKIŞI ---------------- */
 function uiStartGame() {
+  if (NET.lobby) NET.lobby.at = 0; // maçtan sonra evde değil istasyonda buluşulur (03pb)
   uiShow(null);
   closeBuy(); togglePause(false); $('end').classList.add('hidden');
   G.running = true; G.paused = false; G.overShown = false; G.spec = null; CINE.on = false; document.body.classList.remove('cine');
