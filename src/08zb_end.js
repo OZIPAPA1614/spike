@@ -131,6 +131,7 @@ function fnEarth(t, asp, o) { // o.tw: ilk ajan yanında (son 3, 6) · o.all: he
   FN.ppl.forEach((p, i) => { if (p.tw) { const m = FN.ppl[0]; p.x = m.x + 46; p.y = m.y + 10; p.ang = m.ang; p.spd = m.spd; p._emo = m._emo && T > 9 ? { e: 2, t: m._emo.t } : null; } else if (i === 0) { const g = clamp((T - 4.2) / 3.6, 0, 1); p.y = lerp(350, 108, g); p.ang = -Math.PI / 2; p.spd = g > 0 && g < 1 ? 190 : 0; if (g >= 1) p._emo = { e: 2, t: EMOTE_TIME - (T % 2.6) }; } else if (i < 3) { const g = clamp((T - 6.2) / 1.2, 0, 1); p.y = lerp(i === 1 ? 10 : -14, i === 1 ? 62 : 52, g); p.spd = g > 0 && g < 1 ? 120 : 0; p._emo = { e: g >= 1 ? 2 : 0, t: EMOTE_TIME - ((T + i) % 2.4) }; } else p._emo = { e: p.e, t: EMOTE_TIME - ((T + i * 0.37) % 2.6) }; if ((i === 0 || p.tw) && T < 3.6) return; drawCharacter(p, 'ally', 1, false, T + i); if (p.tw) drawHood(p.x, p.y, p.ang, T, 1.2, true, 0); Q('disc', p.x, 1.4, p.y, 0, 0, 40, 1, 40, [0, 0, 0, 0.25], { lit: 0 }); });
   if (o && (o.all || o.pt)) enEarthAll(T, late, u, o.all);
   for (let i = 0; i < 12; i++) { const x = ((i * 310 + T * (34 + i)) % 3600) - 1800, y = 560 + _rnd(i) * 260, w = Math.sin(T * 8 + i) * 0.6; for (const s of [-1, 1]) QR('box', x, y + Math.abs(w) * 6, -900 - _rnd(i * 3) * 900 + s * 9, rotMat(0, 0, s * w, new Array(9)), 7, 1.4, 19, [0.2, 0.18, 0.22, 1]); } // kuşlar
+  TX.sc = 1; TX.n = 0; txSky([1, 0.8, 0.58], [0.42, 0.52, 0.78], [0.42, 0.4, 0.3]); // ULTRA dokuları (07ze)
   glFlush();
 }
 /* birlikte bitirdiğin arkadaşların adları */
