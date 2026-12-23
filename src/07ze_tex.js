@@ -7,12 +7,12 @@
           gerçek ışıktır (txLamps): duvarı ve yolu aydınlatır, ıslak gibi parlar.
         · Sahneler TX.sc yazar (1 açık hava, 2 istasyon), glFlush bir kare için bu programla çizer. Hata olursa TX.bad: eski çizim.
    ===================================================================== */
-const TM = { duz: 0, siva: 1, tugla: 2, tas: 3, tahta: 4, kiremit: 5, asfalt: 6, beton: 7, cim: 8, yaprak: 9, metal: 10, kumas: 11, cam: 12, kabuk: 13, lambri: 14, zemin: 15, panel: 16, su: 17, kum: 18, boya: 19, parke: 20, ten: 21, plastik: 22, karo: 23, sac: 24, parke2: 25, duvar: 26 };
+const TM = { duz: 0, siva: 1, tugla: 2, tas: 3, tahta: 4, kiremit: 5, asfalt: 6, beton: 7, cim: 8, yaprak: 9, metal: 10, kumas: 11, cam: 12, kabuk: 13, lambri: 14, zemin: 15, panel: 16, su: 17, kum: 18, boya: 19, parke: 20, ten: 21, plastik: 22, karo: 23, sac: 24, parke2: 25, duvar: 26, arazi: 28, kaldirim: 31 }; // 27 cephe, 29 yaprak, 30 çimen teli (07va, 07zx)
 const TX = { P: null, bad: false, sc: 0, nz: null, rf: null, h: 0, L: new Float32Array(32), n: 0, k0: [0.8, 0.9, 1], k1: [0.4, 0.6, 0.9], kg: [0.4, 0.42, 0.38], mm: { twCar: 19, twWh: 0, rcDoor: 22, fnCap: 22, epCar: 19, rwBag: 11, hmCat: 24, twDog: 24 } };
 const TX_VS = `attribute vec3 aP; attribute vec3 aN; attribute vec3 aC; attribute vec2 aT;
-uniform mat4 uVP; uniform mat4 uM; uniform mat3 uR;
+uniform mat4 uVP; uniform mat4 uM; uniform mat3 uR; uniform vec4 uWd;
 varying vec3 vN; varying vec3 vC; varying vec2 vT; varying vec3 vP; varying vec3 vO; varying vec3 vM;
-void main(){ vec4 w = uM * vec4(aP, 1.0); gl_Position = uVP * w; vN = uR * aN; vC = aC; vT = aT; vP = w.xyz; vO = aP * vec3(length(uM[0].xyz), length(uM[1].xyz), length(uM[2].xyz)); vM = aN; }`;
+${WIND_GLSL}void main(){ vec4 w = uM * vec4(aP, 1.0); if (uWd.y > 0.0) w.xyz += wind(w.xyz, length(aN) - 1.0); gl_Position = uVP * w; vN = uR * aN; vC = aC; vT = aT; vP = w.xyz; vO = aP * vec3(length(uM[0].xyz), length(uM[1].xyz), length(uM[2].xyz)); vM = aN; }`;
 const TX_FS = `precision highp float;
 varying vec3 vN; varying vec3 vC; varying vec2 vT; varying vec3 vP; varying vec3 vO; varying vec3 vM;
 uniform vec3 uCam; uniform vec4 uCol; uniform vec3 uEm; uniform float uLit; uniform float uCut; uniform float uTE; uniform float uTS; uniform vec2 uTO; uniform sampler2D uTex; uniform sampler2D uDet; uniform float uDetS; uniform vec2 uDetO; uniform vec3 uFogC; uniform vec2 uFog; uniform vec3 uL; uniform vec3 uAD; uniform vec3 uLC;
@@ -20,17 +20,21 @@ uniform float uMt; uniform float uTm; uniform sampler2D uNz; uniform sampler2D u
 float h1(vec2 p){ vec3 q = fract(vec3(p.xyx) * 0.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
 float seam(float d, float w, float f){ return (1.0 - smoothstep(w, w + f, d)) * min(1.0, 2.5 * w / f); } // çizgi: uzaktan titremez, solar
 bool is(float a, float b){ return abs(a - b) < 0.5; }
+#ifdef OW
+${OW_GLSL}#endif
 void main(){
   if (vP.y < uClp) discard; // aynalı çizim: zeminin altı
   float id = uMt > 99.5 ? (vT.x > 9.5 ? floor(vT.x - 19.5) : uMt - 100.0) : uMt; vec2 T = uMt > 99.5 ? vec2(0.5) : vT; // 100 +: dokusuz parça
-  vec4 tx = texture2D(uTex, T * abs(uTS) + uTO); float tG = uTS < 0.0 ? tx.a : 1.0; if (tx.a < uCut) discard;
+  vec4 tx = texture2D(uTex, T * abs(uTS) + uTO); float tG = uTS < 0.0 ? tx.a : 1.0; if (id > 28.5 && uCut > 0.0) tx.a *= 1.0 + 0.3 * clamp(log2(max(fwidth(T.x), 1e-6) * 1024.0), 0.0, 4.0); if (tx.a < uCut) discard;
   if (uDetS > 0.0) tx.rgb *= texture2D(uDet, vP.xz * uDetS + uDetO).rgb * 2.0;
+  if (is(id, 27.0) && uTS > 0.0) tx = vec4(1.0); // cephe: doku tabela yazılarıdır
   vec3 c = vC * uCol.rgb * tx.rgb, N = normalize(vN), V = uCam - vP; float vD = length(V); V /= vD;
   // desen düzlemi: nesnenin baskın yönü
   vec3 M = normalize(vM), A = abs(M); vec2 p = A.y > 0.62 ? vO.xz : A.x > A.z ? vO.zy : vO.xy; float up = step(0.62, A.y);
   vec2 fv = fwidth(p); float fw = max(max(fv.x, fv.y), 0.02);
   vec4 n1 = texture2D(uNz, p / 610.0), n2 = texture2D(uNz, p / 131.0 + 0.37), n3 = texture2D(uNz, p / 37.0 + 0.11);
   float h = 0.0, ro = 0.9, f0 = 0.02, ao = 1.0, rf = 0.0, k = uLit > 0.5 ? 1.0 : 0.0, lod = clamp(1.0 - (fw - 0.25) * 0.8, 0.0, 1.0);
+  vec3 fgx = vec3(0.0); float fgk = 0.0;
   if (k > 0.5 && id > -0.5 || is(id, 17.0)) {
     if (is(id, 0.0)) { c *= 0.965 + 0.07 * n2.r; h = n3.r * 0.1; ro = 0.7; }
     else if (is(id, 1.0)) { float st = smoothstep(0.55, 0.85, n1.a) * 0.5; c *= (0.88 + 0.2 * n1.r) * (0.95 + 0.1 * n3.r) * (1.0 - 0.1 * st); h = n3.g * 0.32 + n3.r * 0.8 + n2.r * 1.1; ro = 0.95; } // sıva
@@ -47,7 +51,7 @@ void main(){
       float sx = A.x > A.z ? 1.0 : 0.0, u = A.y > 0.95 || sx < 0.5 ? vO.x : vO.z, v = -vO.y / max(0.2, sqrt(1.0 - min(0.96, A.y * A.y))); vec2 S = vec2(15.0, 17.0), q = vec2(u, v) / S; float r = floor(q.y); q.x += 0.5 * mod(r, 2.0); vec2 i = vec2(floor(q.x), r), f = fract(q); float a = abs(f.x - 0.5) * 2.0, e = h1(i), arc = sqrt(max(0.0, 1.0 - a * a * 0.92)), fq = fw / 15.0, lip = 1.0 - smoothstep(0.0, 0.14 + fq, f.y), sd = smoothstep(1.0 - 0.2 - fq, 1.0, a);
       float far = clamp(1.4 - fq * 2.2, 0.0, 1.0); c *= mix(1.0, (0.74 + 0.4 * e) * (0.72 + 0.4 * arc), far) * (0.86 + 0.28 * n2.r) * (0.92 + 0.16 * n3.r); c *= 1.0 - far * (0.55 * lip + 0.3 * sd); c = mix(c, vec3(0.3, 0.33, 0.2) * (0.6 + n3.r), smoothstep(0.66, 0.9, n1.a) * 0.4); h = far * (arc * 2.6 + f.y * 2.0) + n3.g * 0.4; ro = 0.8; }
     else if (is(id, 6.0)) { // asfalt: çakıl, yama, çatlak, eskimiş izler
-      float g = n3.g, cr = seam(abs(n1.b - 0.5) * 60.0, 0.35, 0.8 + fw * 0.5) * smoothstep(0.5, 0.62, n1.r), pt = smoothstep(0.6, 0.63, n1.a); c *= (0.82 + 0.3 * n1.r) * (0.8 + 0.4 * mix(0.5, g, lod)); c += vec3(0.09) * smoothstep(0.78, 0.9, n3.b) * lod; c *= 1.0 - 0.22 * pt - 0.45 * cr; h = g * 0.35 - cr * 1.2; ro = 0.62 - 0.12 * pt; f0 = 0.04; }
+      float g = n3.g, trk = vP.z > 10500.0 && vP.x < 14300.0 && vP.x > -8300.0 ? 1.0 : 0.0; if (trk > 0.5) { vec2 q = abs(mod(vP.xz + vec2(9000.0, -9800.0), 2000.0) - 1000.0); float t = q.x < q.y ? q.x : q.y; t = abs(abs(t - 53.0) - 19.0); c *= 1.0 - 0.17 * smoothstep(14.0, 2.0, t) * (0.6 + 0.5 * n2.r); } float cr = seam(abs(n1.b - 0.5) * 60.0, 0.22, 0.6 + fw * 0.5) * smoothstep(0.62, 0.74, n1.r) * smoothstep(0.35, 0.6, n2.r), pt = smoothstep(0.35, 0.8, n1.a) * 0.45; c *= (0.86 + 0.22 * n1.r) * (0.8 + 0.4 * mix(0.5, g, lod)); c += vec3(0.09) * smoothstep(0.78, 0.9, n3.b) * lod; c *= 1.0 - 0.22 * pt - 0.45 * cr; h = g * 0.35 - cr * 1.2; ro = 0.62 - 0.12 * pt; f0 = 0.04; }
     else if (is(id, 7.0)) { float sp = smoothstep(0.7, 0.85, n3.b) * lod; c *= (0.87 + 0.22 * n2.r) * (0.94 + 0.1 * n3.g) * (0.92 + 0.14 * n1.r); c *= 1.0 - 0.12 * sp; h = n3.g * 0.2 - sp * 0.25 + n2.r * 0.5; ro = 0.7; f0 = 0.035; } // beton, kaldırım taşı
     else if (is(id, 8.0)) { // çimen
       vec4 b = texture2D(uNz, vec2(p.x + p.y * 0.35, p.y - p.x * 0.2) * vec2(0.21, 0.062)), b2 = texture2D(uNz, vec2(p.y - p.x * 0.55, p.x + p.y * 0.3) * vec2(0.17, 0.05) + 0.3); float nr = clamp(1.25 - fw * 0.9, 0.0, 1.0), bl = mix(0.5, max(b.a, b2.a * 0.92), nr); c = mix(vec3(dot(c, vec3(0.33))), c, 0.8);
@@ -72,10 +76,20 @@ void main(){
     else if (is(id, 22.0)) { c *= 0.97 + 0.05 * n2.r; h = n2.r * 0.25 + n3.g * 0.07; ro = 0.24; f0 = 0.045; } // beyaz plastik, lake
     else if (is(id, 23.0)) { c *= (0.93 + 0.12 * n2.r); float vn = seam(abs(n1.b - 0.5) * 90.0, 0.5, 1.2 + fw); c *= 1.0 - 0.13 * vn; h = n1.r * 0.3; ro = 0.18; f0 = 0.05; } // fayans / mermer (karolar mesh'te)
     else if (is(id, 26.0)) { c *= (0.95 + 0.08 * n1.r) * (0.97 + 0.06 * n3.r); h = n3.r * 0.35 + n2.r * 0.25; ro = 0.9; } // boyalı iç duvar
+    else if (is(id, 28.0)) { // arazi: çimen, toprak, kaya, kar (eğime ve yüksekliğe göre)
+      vec4 b = texture2D(uNz, vec2(p.x + p.y * 0.35, p.y - p.x * 0.2) * vec2(0.21, 0.062)), g1 = texture2D(uNz, p / 2300.0), r1 = texture2D(uNz, (A.y > 0.62 ? p : p) / 260.0), r2 = texture2D(uNz, p.yx / 71.0); float nr = clamp(1.25 - fw * 0.9, 0.0, 1.0), sl = 1.0 - normalize(vN).y, hy = vP.y; vec3 gr = mix(c, vec3(dot(c, vec3(0.33))) * vec3(1.02, 1.0, 0.8), 0.22) * (0.72 + 0.5 * n1.r) * (0.8 + 0.36 * n2.r) * (0.62 + 0.72 * mix(0.5, b.a, nr)); gr = mix(gr, gr * vec3(1.4, 1.12, 0.66), smoothstep(0.45, 0.75, g1.r) * 0.55); float cr = seam(abs(r1.b - 0.45) * 60.0, 1.2, 5.0) * 0.6 + seam(abs(r2.b - 0.45) * 26.0, 0.6, 2.0 + fw) * 0.4; vec3 rk = mix(vec3(0.44, 0.41, 0.38), vec3(0.33, 0.32, 0.33), n1.a) * (0.62 + 0.55 * r1.a + 0.25 * n3.r) * (1.0 - 0.45 * cr); rk = mix(rk, rk * vec3(1.15, 1.0, 0.82), g1.r); vec3 so = vec3(0.42, 0.33, 0.23) * (0.7 + 0.5 * n2.r + 0.2 * n3.g);
+      float mr = smoothstep(0.13, 0.26, sl + (n2.r - 0.5) * 0.1 + (n1.r - 0.5) * 0.14 + smoothstep(1300.0, 2300.0, hy) * 0.16), ms = smoothstep(0.05, 0.14, sl + (n1.a - 0.5) * 0.16) * (1.0 - mr); c = mix(mix(gr, so, ms * 0.8), rk, mr); h = mix((b.a * 1.6) * nr + n2.r * 2.0, r1.a * 9.0 + n3.r * 1.5 - cr * 3.0 + r2.r * 3.0, mr); ro = 0.95; float sn = smoothstep(2150.0, 2500.0, hy + 520.0 * (g1.r - 0.5) + 160.0 * (n1.r - 0.5)) * smoothstep(0.44, 0.24, sl + (n2.r - 0.5) * 0.12); c = mix(c, vec3(0.9, 0.93, 0.98) * (0.95 + 0.07 * n2.r), sn); h = mix(h, n1.r * 5.0 + n3.g * 0.3, sn); ro = mix(ro, 0.7, sn); }
+    else if (is(id, 31.0)) { // kaldırım: 40'lık plakalar
+      vec2 q = p / 40.0; q.x += 0.5 * mod(floor(q.y), 2.0); vec2 i = floor(q), f = fract(q), d = min(f, 1.0 - f) * 40.0; float m = max(seam(d.x, 0.45, fw), seam(d.y, 0.45, fw)), e = h1(i), sp = smoothstep(0.72, 0.86, n3.b) * lod, gm = smoothstep(0.7, 0.9, n2.a) * 0.18; c *= (0.86 + 0.2 * mix(0.5, e, clamp(1.6 - fw * 0.1, 0.0, 1.0))) * (0.86 + 0.24 * n1.r) * (0.92 + 0.14 * n3.g); c *= 1.0 - 0.42 * m - 0.14 * sp - gm; h = -m * 1.1 + n3.g * 0.22 + e * 0.35 - sp * 0.2; ro = 0.72; f0 = 0.035; ao = 1.0 - 0.2 * m; }
+#ifdef OW
+    else if (is(id, 27.0)) facade(M, V, p, c, h, ro, fgx, fgk, n1, n2, n3, 1.0);
+#endif
     else if (is(id, 27.0)) { float wn = smoothstep(0.02, 0.1, c.b - c.r); c *= 0.94 + 0.1 * n2.r; h = -wn * 0.7 + n3.r * 0.25 * (1.0 - wn); ro = mix(0.85, 0.08, wn); f0 = mix(0.02, 0.2, wn); } // gökdelen cephesi: camlar göğü yansıtır
     else if (is(id, 24.0)) { vec4 g = texture2D(uNz, vec2(p.x * 0.09, p.y * 0.012)); c *= 0.74 + 0.5 * g.a; h = g.a * 0.4; ro = 0.6; } // saç, tüy
   }
   vec3 e = uEm + c * (uTE * tG);
+#ifdef OW
+${OW_LIGHT}#endif
   if (k > 0.5 && id > -0.5 || is(id, 17.0)) {
     // kabartma: yüksekliğin ekrandaki değişiminden normal
     vec3 dx = dFdx(vP), dy = dFdy(vP), r1 = cross(dy, N), r2 = cross(N, dx); float dt = dot(dx, r1), hf = clamp(1.6 - fw * 0.55, 0.0, 1.0); vec3 g = sign(dt) * (dFdx(h) * r1 + dFdy(h) * r2) * hf; float gl = length(g) / max(abs(dt), 1e-6); if (gl > 1.4) g *= 1.4 / gl; N = normalize(abs(dt) * N - g); if (dot(N, V) < 0.0) N = normalize(N - V * dot(N, V) * 1.02);

@@ -326,11 +326,11 @@ function ulMid() {
   L = ulPass(p.aob, T.aob, T.ao.t, T.d); ulCam(L); gl.uniform2f(L.uPx, 1 / T.ao.w, 1 / T.ao.h); ulTri();
   gl.enable(gl.BLEND); gl.blendFuncSeparate(gl.ZERO, gl.SRC_COLOR, gl.ZERO, gl.ONE); L = ulPass(p.add, T.c, T.aob.t); gl.uniform2f(L.uPx, 0, 0); ulTri(); gl.disable(gl.BLEND);
   if (ULT.mt && ULT.mt.floor || ULT.water) {
-    L = ulPass(p.ssr, T.ssr, T.c.t, T.d); ulCam(L); gl.uniform3fv(L.uK0, ULT.k0); gl.uniform3fv(L.uK1, ULT.k1); gl.uniform4f(L.uW, ULT.time, ULT.water, 0.035, (TOD.night ? 0.9 : 0.95) * (1 - 0.85 * ULT.in)); ulTri();
+    L = ulPass(keep === OW.P ? OW.ssr : p.ssr, T.ssr, T.c.t, T.d); ulCam(L); gl.uniform3fv(L.uK0, ULT.k0); gl.uniform3fv(L.uK1, ULT.k1); gl.uniform4f(L.uW, ULT.time, ULT.water, 0.035, (TOD.night ? 0.9 : 0.95) * (1 - 0.85 * ULT.in)); ulTri();
     gl.enable(gl.BLEND); gl.blendFuncSeparate(gl.DST_ALPHA, gl.ONE, gl.ZERO, gl.ONE); L = ulPass(p.add, T.c, T.ssr.t); gl.uniform2f(L.uPx, 1 / T.ssr.w, 1 / T.ssr.h); ulTri(); gl.disable(gl.BLEND);
   }
   ULT.ray = 0; const V = ULT.V; if (V.sun) { const d = V.sun.dir, l = Math.hypot(d[0], d[1], d[2]), dt = (a, b) => (a[0] * b[0] + a[1] * b[1] + a[2] * b[2]), z = dt(d, C.f) / l; if (z > 0.12) { const x = dt(d, C.x) / l / (C.t2[0] * C.t2[0]) / z, y = dt(d, C.y) / l / (C.t2[1] * C.t2[1]) / z; if (Math.abs(x) < 1.9 && Math.abs(y) < 1.9) { ULT.ray = clamp((z - 0.12) * 2, 0, 1) * clamp((1.9 - Math.max(Math.abs(x), Math.abs(y))) * 1.4, 0, 1); L = ulPass(p.ray, T.ray, T.c.t, T.d); ulCam(L); gl.uniform4f(L.uSp, x * 0.5 + 0.5, y * 0.5 + 0.5, C.t2[0] / C.t2[1], 1); ulTri(); } } }
-  gl.bindFramebuffer(gl.FRAMEBUFFER, T.c.f); gl.viewport(0, 0, T.w, T.h); gl.enable(gl.DEPTH_TEST); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); ulUnb(); glUse(keep); gl.uniform4f(GLX.L.uTm, ULT.time, 0.6, 0, TOD.night ? 1 : 0);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, T.c.f); gl.viewport(0, 0, T.w, T.h); gl.enable(gl.DEPTH_TEST); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); ulUnb(); glUse(keep); if (keep.ul) gl.uniform4f(GLX.L.uTm, ULT.time, 0.6, 0, TOD.night ? 1 : 0);
 }
 /* kare bitti: ekrana */
 function ulEnd() {

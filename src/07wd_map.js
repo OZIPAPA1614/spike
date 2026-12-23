@@ -51,7 +51,7 @@ function kpMini() {
   for (const [id, g] of KP.pg) { if (!kpSame(g)) continue; let p = P(g.x, g.y); p = [clamp(p[0], x + 6, x + w - 6), clamp(p[1], y + 6, y + h - 6)]; const k = 1 + 0.25 * Math.sin(RMV.t * 7); ctx.strokeStyle = kpCol(id); ctx.lineWidth = 1.5; ctx.globalAlpha = Math.min(1, g.t); ctx.beginPath(); ctx.arc(p[0], p[1], 9 * k, 0, TAU); ctx.stroke(); pingDiamond(p[0], p[1], 5, kpCol(id)); ctx.globalAlpha = 1; }
   { const p = P(me.x, me.y); kpArrow(p[0], p[1], LOOK.yaw, big ? 10 : 8, PAL.teal); } ctx.restore(); ctx.fillStyle = PAL.teal; ctx.fillRect(x - 4, y - 4, w + 8, 2);
   // saat ve gün / büyük haritanın açıklaması
-  if (earth) { const h0 = tdHour(), t = String(Math.floor(h0)).padStart(2, '0') + ':' + String(Math.floor(h0 % 1 * 6) * 10).padStart(2, '0'), a = (tdNight() ? '🌙 ' : '☀️ ') + t + ' · ' + L2('{0}. GÜN', 'DAY {0}', [TD.n]), yy = big ? y + 15 : y + h + 15; { panel(x - 4, yy - 11, big ? 150 : w + 8, 22, 0.85); txt(a, big ? x + 71 : x + w / 2, yy, 12, tdNight() ? '#b9c8ff' : PAL.gold, 'center'); } }
+  if (earth) { const h0 = tdHour(), t = String(Math.floor(h0)).padStart(2, '0') + ':' + String(Math.floor(h0 % 1 * 6) * 10).padStart(2, '0'), a = (tdNight() && (WX.k === 'acik' || WX.k === 'parca') ? '🌙 ' : WX_K[WX.k].i + ' ') + t + ' · ' + L2('{0}. GÜN', 'DAY {0}', [TD.n]), yy = big ? y + 15 : y + h + 15; { panel(x - 4, yy - 11, big ? 150 : w + 8, 22, 0.85); txt(a, big ? x + 71 : x + w / 2, yy, 12, tdNight() ? '#b9c8ff' : PAL.gold, 'center'); } }
   if (!IS_TOUCH && !big && !padOn()) txt('[' + kbLabel('board') + '] ' + tl('HARİTA') + ' · [' + kbLabel('ping') + '] ' + tl('İŞARETLE'), x - 2, y + h + (earth ? 38 : 16), 11, '#a9b7c4', 'left', 'normal');
 }
 const kpCol = id => id === G.myId ? PAL.teal : PAL.gold;
