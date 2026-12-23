@@ -27,7 +27,7 @@ function rmEnter(id) {
   RM.bT = 0; RMV.bSig = ''; rmSyncRoster(); rmBody(); rmBtns(); AU.resume(); rmSnd('tp'); RMV.tp = performance.now();
 }
 function rmExit() {
-  if (ARC.on) arcClose(); if (RMI.chat) rmChat(false); if (TWM.on) twmOut(true); if (!G.running) unlockPointer(); stReset(); stScene(false);
+  if (ARC.on) arcClose(); if (RMI.chat) rmChat(false); if (TWM.on) twmOut(true); if (TWD.c) twCarOut(true); if (!G.running) unlockPointer(); stReset(); stScene(false);
   RM.on = false; RM.go = null; RM.pend = null; RM.me = null; RM.P = {}; RM.seq = { ph: 'idle', t0: 0 }; RM.panel = false; rmBody(); rmBtns(); rmHum(); if (UI.screen !== 'game') rmLoad(false); // maça geçerken perdeyi rmLaunched kaldırır
   if ($('spRounds').onchange) $('spRounds').onchange(); // başlat düğmesinin eski yazısı
 }

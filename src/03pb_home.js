@@ -21,7 +21,7 @@ function hmSpot(i) { const a = [[6446, 262], [6340, 236], [6510, 250], [6490, 34
 function hmReset() { Object.assign(HM, { fly: null, fade: hmStart() ? 1 : 0, fx: [] }); }
 function hmFly(dir, i, quick) {
   const me = RM.me; if (HM.fly || !me) return; if (i === undefined) { const L = RM_BAY.filter(b => !b.t && b.s > 0); i = L[Math.floor(Math.random() * L.length)].i; } else if (RM_BAY[i].s < 0 && dir === 'down') i++; // güney kapakları kameraya bakar
-  if (ST.bed >= 0) stBed(-1); if (TWM.on) twmOut(true); HM.fly = { dir, i, t: 0, q: quick ? 1 : 0 }; me.x = HMG.tx; me.y = 0; me.jz = me.jvz = 0; me.spd = 0; rmSnd(dir === 'up' ? 'launch' : 'door');
+  if (ST.bed >= 0) stBed(-1); if (TWM.on) twmOut(true); if (TWD.c) twCarOut(true); HM.fly = { dir, i, t: 0, q: quick ? 1 : 0 }; me.x = HMG.tx; me.y = 0; me.jz = me.jvz = 0; me.spd = 0; rmSnd(dir === 'up' ? 'launch' : 'door');
 }
 function hmSkip() { const F = HM.fly; if (F && F.t > 0.6) F.t = 99; }
 /* yolculuk bitti: güvertede kapağın önü / bahçede kapsülün yanı / kalkış kapsülünün içi */

@@ -247,8 +247,9 @@ function rmArcScreens() {
 
 /* ---------- kamera ---------- */
 /* arkadan kamera buraya girebilir mi: güverte ile balkon aynı boşluktur (h: kameranın yüksekliği, fl: oyuncunun tabanı) */
-function rmCamIn(x, y, h, fl) { const X = RMX; if (x > 3900 && y > 1140) return rmRectIn(x, y, 9) && !twCamHit(x, y, h); if (x > X.gx0 + 9 && x < X.bx1 - 9 && y > X.gy0 + 9 && y < X.gy1 - 9) { if (fl > X.fd) return true; return x < X.gx1 - 9 && (h > rmFloor(x, y) + 10); } if (x < 60 && RM_PASS.some((p, k) => { if (!p[8] || RXS.dr[k] > 0.6) return false; const v = p[0] === 'y' ? y : x; return v > p[3] - 9 && v < p[4] + 9 && (p[0] === 'y' ? x > p[1] && x < p[2] : y > p[1] && y < p[2]); })) return false; return rmRectIn(x, y, 9); } // kapalı kapının içinden geçmez
+function rmCamIn(x, y, h, fl) { const X = RMX; if (x > 2600 && y > 1140) return rmRectIn(x, y, 9) && !twCamHit(x, y, h); if (x > X.gx0 + 9 && x < X.bx1 - 9 && y > X.gy0 + 9 && y < X.gy1 - 9) { if (fl > X.fd) return true; return x < X.gx1 - 9 && (h > rmFloor(x, y) + 10); } if (x < 60 && RM_PASS.some((p, k) => { if (!p[8] || RXS.dr[k] > 0.6) return false; const v = p[0] === 'y' ? y : x; return v > p[3] - 9 && v < p[4] + 9 && (p[0] === 'y' ? x > p[1] && x < p[2] : y > p[1] && y < p[2]); })) return false; return rmRectIn(x, y, 9); } // kapalı kapının içinden geçmez
 function rmCamera(dt) {
+  if (TWD.c) return twCarCam();
   const me = RM.me, ph = rmPh(), fly = ph === 'drift' || ph === 'load', yaw = LOOK.yaw, pitch = LOOK.pitch, lift = me.jz || 0;
   const fl = rmFloor(me.x, me.y); let ex = me.x, ey = EYE + lift + fl, ez = me.y; RMV.third = RM.cam === 1 && !fly && !stDark() && ST.bed < 0 && !(ST.ex && ST_GYM[ST.ex.k].cam);
   if (ST.ex && ST_GYM[ST.ex.k].cam) { const g = ST_GYM[ST.ex.k].cam; return [g[0], g[1] + (ST.ex.k === 'mat' ? ST.ex.v * 20 : 0), g[2], yaw, pitch]; } // bench / şınav
@@ -333,7 +334,7 @@ function rmDrawInside(cam, dt) {
 /* odadakiler (istasyon ve ev) */
 function rmPeople(cam) {
   const t = RMV.t;
-  const me = RM.me, all = Object.values(RM.P).filter(p => p.got); if (RMV.third) all.push(me);
+  const me = RM.me, all = Object.values(RM.P).filter(p => p.got && !p.car); if (RMV.third && !TWD.c) all.push(me);
   for (const p of all) {
     const fh = rmFloor(p.x, p.y), jz = p.jz || 0; if (p !== me && Math.hypot(p.x - cam[0], p.y - cam[2], (fh + EYE - cam[1]) * 0.5) < 14) continue;
     if (p === me && Math.hypot(p.x - cam[0], p.y - cam[2]) < 24) continue; // sırt duvara dayalı: kamera başın içinde kalmasın
@@ -384,7 +385,7 @@ function rmHudIn(dt) {
   if (!stDark()) for (const id in RM.P) { const p = RM.P[id]; if (p.got && (rxSame(rmZone(p.x, p.y), rmZone(me.x, me.y)) || Math.hypot(p.x - me.x, p.y - me.y) < 260)) rmTag(p, (p.ct ? '[' + p.ct + '] ' : '') + p.name); }
   if (RMV.third && me._emo) { const s = rmW2S(me.x, P_TOP + 18 + (me.jz || 0) + rmFloor(me.x, me.y), me.y); if (s) txt(EMOTES[me._emo.e].e, s[0], s[1], 24, PAL.white, 'center'); }
   if (dim && UI.screen !== 'scr-select') { ctx.fillStyle = 'rgba(8,13,20,0.5)'; ctx.fillRect(0, 0, W, H); }
-  if (dim) return; twHud();
+  if (dim) return; twHud(); if (TWD.c) twCarHud();
   if (stHud(dt)) return; // karanlık oda: alt yazılar (08za)
   // üstte: oda kodu / evre
   const cx = W / 2; let a = '', b = '', col = PAL.white;

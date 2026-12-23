@@ -126,7 +126,7 @@ function stUse(u) {
   } else if (u.k === 'man' || u.k === 'cuppe') stBegin(true);
   else if (RM.sp && gvDone() && (u.k === 'kahve' || u.k === 'oto')) { say(ST_OFF[u.k === 'oto' ? 1 : 0], PAL.dim); stSnd('lock'); }
   else if (u.k === 'kahve') { say(ST_COFFEE[Math.min(ST_COFFEE.length - 1, ST.cafN = (ST.cafN === undefined ? 0 : ST.cafN + 1) % 5)]); ST.caf = performance.now() + 25000; stSnd('coffee'); }
-  else if (u.k === 'hm') hmUse(u); else if (u.k === 'tw' || u.k === 'npc' || u.k === 'top' || u.k === 'cik') twUse(u); else if (u.k === 'rx') rxUse(u);
+  else if (u.k === 'hm') hmUse(u); else if (u.k === 'tw' || u.k === 'npc' || u.k === 'top' || u.k === 'cik' || u.k === 'car' || u.k === 'inis') twUse(u); else if (u.k === 'rx') rxUse(u);
   else if (u.k === 'oto') { say(pick(ST_VEND)); stSnd('vend'); }
   else if (u.k === 'not') stNoteUi(u.i);
   else if (u.k === 'yat') stBed(u.b);
