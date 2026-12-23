@@ -31,7 +31,7 @@ void main(){
   vec2 fv = fwidth(p); float fw = max(max(fv.x, fv.y), 0.02);
   vec4 n1 = texture2D(uNz, p / 610.0), n2 = texture2D(uNz, p / 131.0 + 0.37), n3 = texture2D(uNz, p / 37.0 + 0.11);
   float h = 0.0, ro = 0.9, f0 = 0.02, ao = 1.0, rf = 0.0, k = uLit > 0.5 ? 1.0 : 0.0, lod = clamp(1.0 - (fw - 0.25) * 0.8, 0.0, 1.0);
-  if (k > 0.5 && id > -0.5) {
+  if (k > 0.5 && id > -0.5 || is(id, 17.0)) {
     if (is(id, 0.0)) { c *= 0.965 + 0.07 * n2.r; h = n3.r * 0.1; ro = 0.7; }
     else if (is(id, 1.0)) { float st = smoothstep(0.55, 0.85, n1.a) * 0.5; c *= (0.88 + 0.2 * n1.r) * (0.95 + 0.1 * n3.r) * (1.0 - 0.1 * st); h = n3.g * 0.32 + n3.r * 0.8 + n2.r * 1.1; ro = 0.95; } // sıva
     else if (is(id, 2.0)) { // tuğla
@@ -129,9 +129,9 @@ function txLamps(L, k, c) { TX.n = 0; if (k < 0.02) return; const C = GLX.cam, D
 function txSky(k0, k1, kg) { TX.k0 = k0; TX.k1 = k1; TX.kg = kg; }
 
 /* ---------- kurulurken malzeme seçimi ---------- */
-const TX_RE = /^(hm[GWFP]|tw[GPTQ]_\d+|tw[MS]|tw[bi].+|t[pqs].+|tw(Fw|Cb|Hr|Gt|Sh)|rmProps|rcProps|rx.+P|rw\w*P|rw(Bag|Bar)|fnGnd)$/;
+const TX_RE = /^(hm[GWFP]|tw(G|P|T|Q|L|LT)_\d+|tw[MS]|tw[bi].+|t[pqs].+|tw(Fw|Cb|Hr|Gt|Sh)|rmProps|rcProps|rx.+P|rw\w*P|rw(Bag|Bar)|fnGnd)$/;
 function txTag(name, V) {
-  if (!TX_RE.test(name)) return; const gnd = /^(hmG|twG|fnGnd)/.test(name), tree = /^twT/.test(name), man = /^t[pqs]/.test(name) && !/^tw/.test(name), rm = /^(rm|rc|rx|rw)/.test(name), T = TM;
+  if (!TX_RE.test(name)) return; const gnd = /^(hmG|twG|fnGnd)/.test(name), tree = /^tw(T|LT)_/.test(name), man = /^t[pqs]/.test(name) && !/^tw/.test(name), rm = /^(rm|rc|rx|rw)/.test(name), T = TM;
   for (let i = 0; i < V.length; i += 33) {
     if (V[i + 9] > 9.5) continue; const r = V[i + 6], g = V[i + 7], b = V[i + 8], mx = Math.max(r, g, b), mn = Math.min(r, g, b), sat = (mx - mn) / (mx + 0.001), ny = V[i + 4], ax = Math.max(Math.abs(V[i + 3]), Math.abs(ny), Math.abs(V[i + 5])) > 0.996, gr = g > r * 1.12 && g > b * 1.12, br = r > g * 1.12 && g > b * 1.08; let m;
     if (man) m = br && r > 0.48 && r - b > 0.14 && g > 0.3 || sat < 0.2 && mx > 0.9 ? T.ten : /^tq/.test(name) ? (r > 0.6 && g < 0.42 && b < 0.42 ? T.ten : T.sac) : T.kumas;
