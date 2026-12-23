@@ -126,17 +126,17 @@ function stUse(u) {
   } else if (u.k === 'man' || u.k === 'cuppe') stBegin(true);
   else if (RM.sp && gvDone() && (u.k === 'kahve' || u.k === 'oto')) { say(ST_OFF[u.k === 'oto' ? 1 : 0], PAL.dim); stSnd('lock'); }
   else if (u.k === 'kahve') { say(ST_COFFEE[Math.min(ST_COFFEE.length - 1, ST.cafN = (ST.cafN === undefined ? 0 : ST.cafN + 1) % 5)]); ST.caf = performance.now() + 25000; stSnd('coffee'); }
-  else if (u.k === 'rx') rxUse(u);
+  else if (u.k === 'hm') hmUse(u); else if (u.k === 'an') anUse(u.a); else if (u.k === 'tw' || u.k === 'npc' || u.k === 'top' || u.k === 'cik' || u.k === 'car' || u.k === 'inis') twUse(u); else if (u.k === 'rx') rxUse(u); else if (u.k === 'gir' || u.k === 'cikis' || u.k === 'asan' || u.k === 'gy' || u.k === 'mt') inUse(u);
   else if (u.k === 'oto') { say(pick(ST_VEND)); stSnd('vend'); }
   else if (u.k === 'not') stNoteUi(u.i);
-  else if (u.k === 'yat') stBed(u.b);
+  else if (u.k === 'yat') { stBed(u.b); if (u.b === 8 && !tdNight()) showMsg(null, L2('Gece olunca burada uyuyabilirsin', 'You can sleep here when it is night'), PAL.dim); }
   else if (ST_GYM[u.k]) stEx(u.k); else if (u.k === 'rep') stRep();
   else if (u.k === 'kalk') { if (ST.run >= 0) stRun(-1); else stBed(-1); }
   else if (u.k === 'kos') stRun(u.x < 1000 ? 0 : 1);
   else if (u.k === 'kum') { const B = ST.bag; B.v += 3.4; B.n++; B.t = 2.5; B.d = Math.atan2(u.y - me.y, u.x - me.x); stSnd('bag'); }
 }
 /* yatak: uzan / kalk (kamera ranzada, 07s rmCamera) · koşu bandı: yerinde koşu */
-const ST_BED = [[534, -607, 0], [534, -517, 0], [826, -517, Math.PI], [826, -607, Math.PI], [-556, 416, Math.PI, 52, 0.12], [-464, 416, Math.PI, 56, 0.08], [-408, 1046, Math.PI / 2, 58, 0]], ST_RUNX = [950, 1040];
+const ST_BED = [[534, -607, 0], [534, -517, 0], [826, -517, Math.PI], [826, -607, Math.PI], [-556, 416, Math.PI, 52, 0.12], [-464, 416, Math.PI, 56, 0.08], [-408, 1046, Math.PI / 2, 58, 0], [6384, 130, Math.PI, 46, 0.1], [6034, 80, 0, 44, 0.35]], ST_RUNX = [950, 1040];
 function stBed(i) { const me = RM.me; if (!me) return; if (i >= 0) { ST.bx = me.x; ST.by = me.y; ST.bed = i; ST.ld = 0; LOOK.yaw = ST_BED[i][2]; LOOK.pitch = ST_BED[i][4] === undefined ? 0.5 : ST_BED[i][4]; AU.play('rustle'); } else if (ST.bed >= 0) { ST.bed = -1; LOOK.pitch = 0; AU.play('rustle'); } }
 function stRun(i) { const me = RM.me; if (!me) return; if (i >= 0) { ST.bx = me.x; ST.by = me.y; ST.run = i; ST.ld = 0; ST.runD = 0; me.x = ST_RUNX[i]; me.y = -576; LOOK.yaw = -Math.PI / 2; AU.play('click'); } else if (ST.run >= 0) { ST.run = -1; me.x = ST.bx; me.y = ST.by; AU.play('click'); } }
 /* spor aletleri: [x, y, bakış, kamera (bench / şınav: birinci şahıs), bir tekrarın süresi] — KULLAN: tekrar, yürü / zıpla: bırak */

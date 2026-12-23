@@ -136,7 +136,7 @@ function hostCreate(name, onReady, onErr) {
   if (NET.sigTimer) clearInterval(NET.sigTimer);
   NET.sigTimer = setInterval(hostReconnect, 3000);
 }
-function lobbyView() { const L = NET.lobby; return { players: L.players, specs: (L.specs || []).map(s => ({ id: s.id, name: s.name, uid: s.uid })), cfg: L.cfg, code: NET.code, vs: NET.vs || {}, pub: !!L.pub, autoIn: L.autoAt ? Math.max(0, (L.autoAt - Date.now()) / 1000) : 0, mv: L.mv || {}, inGame: !!L.inGame, sel: !!NET.sel || rmBusy(), rg: rgMine(), hid: hostId(), sc: MG.sc, tn: tnView(L) }; } // + host kimliği, ardıl listesi (06g)
+function lobbyView() { const L = NET.lobby; return { players: L.players, specs: (L.specs || []).map(s => ({ id: s.id, name: s.name, uid: s.uid })), cfg: L.cfg, code: NET.code, vs: NET.vs || {}, pub: !!L.pub, autoIn: L.autoAt ? Math.max(0, (L.autoAt - Date.now()) / 1000) : 0, mv: L.mv || {}, inGame: !!L.inGame, sel: !!NET.sel || rmBusy(), rg: rgMine(), hid: hostId(), sc: MG.sc, tn: tnView(L), at: hmHostAt() }; } // + host kimliği, ardıl listesi (06g)
 function broadcastLobby() { if (NET.lobby) mapCfgFix(NET.lobby.cfg); broadcast({ t: 'lobby', lobby: lobbyView() }); if (typeof uiRenderLobby === 'function') uiRenderLobby(); mgLobbyDirty(); }
 function hostRecv(conn, d) {
   if (!d || typeof d !== 'object' || conn._dead) return;
@@ -342,6 +342,7 @@ function buildRoster(humans, cfg) {
 function launchGame(roster, cfg) {
   G.mode = NET.mode === 'host' ? 'host' : 'sp';
   if (NET.mode === 'host') cfg.mid = rjNewId(10); else delete cfg.mid; // maç kimliği: yeniden katılma anahtarları bu maça bağlı (06f)
+  if (NET.lobby) NET.lobby.pld = 1; // maçtan dönünce istasyonda başlanır (03pb)
   modeLaunch(cfg); // 2'ye 2'nin açık bölgesi (03l)
   cfg.tod = todRoll(cfg); // gündüz / gece (07o): start ile herkese gider
   G.cfg = cfg; NET.roster = NET.mode === 'host' ? roster : null; // geç gelen izleyiciye gönderilir (06d)

@@ -10,10 +10,16 @@ const GLX = {
   hl: [0, 0, 0, 0], hd: [1, 0, 0, 0.88] // kafa lambası (07o): konum + güç (w = 0: kapalı), yön + koni kosinüsü
 };
 const ZERO3 = [0, 0, 0], ZERO4 = [0, 0, 0, 0];
+/* rüzgâr (uWd: zaman, güç, yön x, z): ağırlık |n| − 1 (07va); esinti dalga dalga gelir */
+const WIND_GLSL = `vec3 wind(vec3 p, float k){ if (k < 0.01) return vec3(0.0); float ph = dot(p.xz, uWd.zw) * 0.0042, g = 0.55 + 0.45 * sin(uWd.x * 0.9 - ph * 1.7), s = sin(uWd.x * 1.9 - ph * 3.0 + p.y * 0.006) * 0.55 + g; vec3 o = vec3(uWd.z, 0.0, uWd.w) * (s * 11.0); o += vec3(sin(uWd.x * 7.3 + p.x * 0.09 + p.y * 0.05), sin(uWd.x * 6.1 + p.z * 0.08) * 0.8, sin(uWd.x * 8.2 + p.z * 0.1 + p.y * 0.07)) * (0.9 + 1.9 * g); return o * (k * uWd.y); }
+`;
+/* kırılıp yeri değişen ağaç / lamba (07wh): dairenin içi çizilmez */
+const BRK_GLSL = `uniform vec4 uBk[12]; uniform float uBn; uniform vec4 uBx; uniform vec2 uBr; bool gone(vec3 p){ if (p.y > 3.2 && uBx.z > 0.0) { vec2 q = p.xz - uBx.xy; q = abs(vec2(q.x * uBr.x + q.y * uBr.y, q.y * uBr.x - q.x * uBr.y)); if (q.x < uBx.z && q.y < uBx.w) return true; } for (int i = 0; i < 12; i++) { if (float(i) + 0.5 > uBn) break; if (p.y > uBk[i].w && distance(p.xz, uBk[i].xy) < uBk[i].z) return true; } return false; }
+`;
 const VS_SRC = `attribute vec3 aP; attribute vec3 aN; attribute vec3 aC; attribute vec2 aT;
-uniform mat4 uVP; uniform mat4 uM; uniform mat3 uR; uniform vec3 uCam;
+uniform mat4 uVP; uniform mat4 uM; uniform mat3 uR; uniform vec3 uCam; uniform vec4 uWd;
 varying vec3 vN; varying vec3 vC; varying vec2 vT; varying vec3 vP;
-void main(){ vec4 w = uM * vec4(aP, 1.0); gl_Position = uVP * w; vN = uR * aN; vC = aC; vT = aT; vP = w.xyz; }`;
+${WIND_GLSL}void main(){ vec4 w = uM * vec4(aP, 1.0); if (uWd.y > 0.0) w.xyz += wind(w.xyz, length(aN) - 1.0); gl_Position = uVP * w; vN = uR * aN; vC = aC; vT = aT; vP = w.xyz; }`;
 const SUN_GLSL = `// GÜNEŞ IŞIĞI (07zt): gölge haritası güneş yönünde yere izdüşümdür; her texelde ışının geçtiği en yüksek nokta saklanır
 uniform sampler2D uSh; uniform sampler2D uSd; uniform vec4 uS0; uniform vec4 uS1; uniform vec4 uS2; uniform vec4 uSN; uniform vec3 uSC;
 float upk(vec4 c){ return dot(c, vec4(1.0, 0.00392156863, 1.53787005e-5, 6.03086294e-8)); }
@@ -42,7 +48,9 @@ varying vec3 vN; varying vec3 vC; varying vec2 vT; varying vec3 vP;
 uniform vec3 uCam; uniform vec4 uCol; uniform vec3 uEm; uniform float uLit; uniform float uCut; uniform float uTE; uniform float uTS; uniform vec2 uTO; uniform sampler2D uTex; uniform sampler2D uDet; uniform float uDetS; uniform vec2 uDetO; uniform vec3 uFogC; uniform vec2 uFog; uniform vec3 uL; uniform vec3 uAD; uniform vec3 uLC; uniform vec4 uHL; uniform vec4 uHD;
 #ifdef SUN
 ${SUN_GLSL}#endif
-void main(){
+${BRK_GLSL}void main(){
+  if (uBn > 0.1 && gone(vP)) discard;
+  if (abs(uCut - 0.38) < 0.005) { float nd = distance(vP, uCam); if (nd < 190.0 && fract(52.9829189 * fract(dot(floor(gl_FragCoord.xy), vec2(0.06711056, 0.00583715)))) > smoothstep(100.0, 190.0, nd)) discard; } // kameranın dibindeki yapraklar görüşü kapatmaz
   vec4 tx = texture2D(uTex, vT * abs(uTS) + uTO); float tG = uTS < 0.0 ? tx.a : 1.0; // uTO: akan desen · uTS: doku ölçeği (yeni dokular 07zu; eksi: alfa = ışıyan yer)
   if (tx.a < uCut) discard; // saydam resimli NPC'ler (kesme)
   if (uDetS > 0.0) tx.rgb *= texture2D(uDet, vP.xz * uDetS + uDetO).rgb * 2.0;
@@ -114,13 +122,13 @@ function glInit(canvas) {
   if (!gl) return false;
   GLX.gl = gl;
   const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; };
-  const prog = (def, fs) => { const pr = gl.createProgram(), L = {};
-  gl.attachShader(pr, sh(gl.VERTEX_SHADER, VS_SRC)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, def + (fs || FS_SRC)));
+  const prog = (def, fs, vs) => { const pr = gl.createProgram(), L = {};
+  gl.attachShader(pr, sh(gl.VERTEX_SHADER, vs || VS_SRC)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, def + (fs || FS_SRC)));
   gl.bindAttribLocation(pr, 0, 'aP'); gl.bindAttribLocation(pr, 1, 'aN'); gl.bindAttribLocation(pr, 2, 'aC'); gl.bindAttribLocation(pr, 3, 'aT');
   gl.linkProgram(pr);
   if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(pr));
   gl.useProgram(pr);
-  for (const u of ['uVP', 'uM', 'uR', 'uCam', 'uCol', 'uEm', 'uLit', 'uCut', 'uTE', 'uTS', 'uTO', 'uTex', 'uDet', 'uDetS', 'uDetO', 'uFogC', 'uFog', 'uL', 'uAD', 'uLC', 'uHL', 'uHD', 'uSh', 'uSd', 'uS0', 'uS1', 'uS2', 'uSN', 'uSC', 'uNt', 'uNM', 'uMt', 'uTm', 'uK0', 'uK1', 'uKg', 'uKs', 'uPL', 'uPC']) L[u] = gl.getUniformLocation(pr, u);
+  for (const u of ['uVP', 'uM', 'uR', 'uCam', 'uCol', 'uEm', 'uLit', 'uCut', 'uTE', 'uTS', 'uTO', 'uTex', 'uDet', 'uDetS', 'uDetO', 'uFogC', 'uFog', 'uL', 'uAD', 'uLC', 'uHL', 'uHD', 'uSh', 'uSd', 'uS0', 'uS1', 'uS2', 'uSN', 'uSC', 'uNt', 'uNM', 'uMt', 'uTm', 'uK0', 'uK1', 'uKg', 'uKs', 'uPL', 'uPC', 'uWd', 'uBk', 'uBn', 'uBr', 'uBx']) L[u] = gl.getUniformLocation(pr, u);
   gl.uniform4fv(L.uHL, [0, 0, 0, 0]); gl.uniform4fv(L.uHD, [1, 0, 0, 0.88]); gl.uniform1i(L.uTex, 0); gl.uniform1i(L.uDet, 1); gl.uniform1f(L.uDetS, 0); gl.uniform1f(L.uCut, 0); gl.uniform1f(L.uTE, 0); gl.uniform1f(L.uTS, 1); gl.uniform2fv(L.uTO, [0, 0]); return { pr, L }; };
   GLX.shc = sh; GLX.mkProg = prog; GLX.base = prog(''); GLX.cur = null; glUse(GLX.base); // güneşli program (07zt) ilk gerektiğinde derlenir
   for (let i = 0; i < 4; i++) gl.enableVertexAttribArray(i);
@@ -164,8 +172,9 @@ function dynRes(rawDt) {
 }
 
 /* ---------- geometri ---------- */
+var _MT = 0; // kurulan parçanın malzemesi (07ze TM); 0: txTag seçer
 function GB() { return { v: [] }; }
-function gv(g, x, y, z, nx, ny, nz, c, u, v) { g.v.push(x, y, z, nx, ny, nz, c[0], c[1], c[2], u, v); }
+function gv(g, x, y, z, nx, ny, nz, c, u, v) { g.v.push(x, y, z, nx, ny, nz, c[0], c[1], c[2], _MT ? 20 + _MT : u, v); }
 function gquad(g, p0, p1, p2, p3, n, c0, c1, uv) {
   const C0 = c0 || [1, 1, 1], C1 = c1 || C0, T = uv || [0, 0, 1, 0, 1, 1, 0, 1];
   gv(g, ...p0, ...n, C0, T[0], T[1]); gv(g, ...p1, ...n, C0, T[2], T[3]); gv(g, ...p2, ...n, C1, T[4], T[5]);
@@ -190,7 +199,9 @@ function mkMesh(name, g) {
   if (old) { try { if (old.b) gl.deleteBuffer(old.b); if (old.ch) for (const c of old.ch) gl.deleteBuffer(c.b); } catch (e) { } }
   if (!g.v.length) { delete GLX.meshes[name]; return; }
   if (FLR && FL_MESH[name]) flMeshShift(g.v); // iki kat (01f)
-  if (g.v.length < 200000) GLX.prim[name] = g.v; else delete GLX.prim[name]; // büyük dünya meshlerini bellekte tutma
+  wpBake(name, g); // büyük dünyanın kıvrımı (03pg)
+  txTag(name, g.v); // malzemeler (07ze)
+  if (g.v.length < 200000 && !/^cy[A-Z]/.test(name)) GLX.prim[name] = g.v; else delete GLX.prim[name]; // büyük dünya meshlerini bellekte tutma
   const nv = g.v.length / 11;
   if (name in CHUNKED && nv > 6000 && typeof WW === 'number' && WW > 0) {
     const cell = Math.max(WW, WH) / (CHUNKED[name] ? 10 : 5), V = g.v, groups = new Map();
@@ -212,7 +223,8 @@ function mkMesh(name, g) {
   }
   const b = gl.createBuffer();
   gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(g.v), gl.STATIC_DRAW);
-  GLX.meshes[name] = { b, n: nv };
+  let bs = null; { const V = g.v; let x0 = 1e9, y0 = 1e9, z0 = 1e9, x1 = -1e9, y1 = -1e9, z1 = -1e9; for (let i = 0; i < V.length; i += 11) { const x = V[i], y = V[i + 1], z = V[i + 2]; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; if (z < z0) z0 = z; if (z > z1) z1 = z; } bs = [(x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2, Math.hypot(x1 - x0, y1 - y0, z1 - z0) / 2]; } // sınır küresi (07zx)
+  GLX.meshes[name] = { b, n: nv, bs };
 }
 /* görüş piramidi (frustum) düzlemleri: VP matrisinden */
 const FRU = new Float32Array(24);
@@ -354,7 +366,7 @@ function gAppend(g, name, x, y, z, a, sx, sy, sz, col, pitch, cell) {
   for (let i = 0; i < src.length; i += 11) {
     const px = src[i] * sx, py = src[i + 1] * sy, pz = src[i + 2] * sz, nx = src[i + 3], ny = src[i + 4], nz2 = src[i + 5];
     let u = src[i + 9], v = src[i + 10];
-    if (at) { u = cu + clamp(u, 0, 1) * 0.226; v = cv + clamp(v, 0, 1) * 0.226; }
+    if (at) { u = cu + clamp(u, 0, 1) * 0.226; v = cv + clamp(v, 0, 1) * 0.226; } if (_MT) u = 20 + _MT;
     g.v.push(x + R[0] * px + R[3] * py + R[6] * pz, y + R[1] * px + R[4] * py + R[7] * pz, z + R[2] * px + R[5] * py + R[8] * pz,
       R[0] * nx + R[3] * ny + R[6] * nz2, R[1] * nx + R[4] * ny + R[7] * nz2, R[2] * nx + R[5] * ny + R[8] * nz2,
       src[i + 6] * col[0], src[i + 7] * col[1], src[i + 8] * col[2], u, v);
@@ -362,10 +374,18 @@ function gAppend(g, name, x, y, z, a, sx, sy, sz, col, pitch, cell) {
 }
 
 /* ---------- dokular (canvas ile üretilir) ---------- */
+/* bağlı dokuya resim yükler. Safari (iPhone / iPad / Mac) yarı saydam canvas'ı WebGL'e verirken renkleri alfaya geri böler ve 255'i aşan değer 0'a sarar:
+   yumuşak ışıklarda renkli noktalar. Orada saydam yeri olan canvas'ın baytları getImageData ile (kırpılmış) alınıp ham verilir. */
+const TEX_RAW = (() => { const u = navigator.userAgent; return /AppleWebKit/.test(u) && !/Chrome|Chromium|Android/.test(u); })();
+function texPut(src) {
+  const gl = GLX.gl; let d = src.raw;
+  if (!d && (TEX_RAW || window.__texRaw) && src.getContext) try { const q = src.getContext('2d').getImageData(0, 0, src.width, src.height).data; for (let i = 3; i < q.length; i += 4) if (q[i] < 255) { d = new Uint8Array(q.buffer); break; } } catch (e) { }
+  if (d) gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, src.width, src.height, 0, gl.RGBA, gl.UNSIGNED_BYTE, d); else gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, src);
+}
 function mkTex(src, repeat) {
   const gl = GLX.gl, t = gl.createTexture();
   gl.bindTexture(gl.TEXTURE_2D, t);
-  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, src);
+  texPut(src);
   const pot = (src.width & (src.width - 1)) === 0 && (src.height & (src.height - 1)) === 0;
   if (pot) { gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); }
   else gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
@@ -375,6 +395,12 @@ function mkTex(src, repeat) {
   if (pot && GLX.aniso) gl.texParameterf(gl.TEXTURE_2D, GLX.aniso.TEXTURE_MAX_ANISOTROPY_EXT, Math.min(IS_TOUCH ? 4 : 8, gl.getParameter(GLX.aniso.MAX_TEXTURE_MAX_ANISOTROPY_EXT)));
   _boundTex = null;
   return t;
+}
+/* yumuşak ışık lekesi (beyaz, alfa = parlaklık; k: [uzaklık 0–1, alfa]). Canvas'tan DEĞİL ham bayttan: Safari (iPhone / iPad) yarı saydam canvas'ı geri açarken
+   255'i aşan renkler 0'a sarıyor ve bütün ışıklarda renkli noktalar çıkıyordu. */
+function glowTex(n, k) {
+  const d = new Uint8Array(n * n * 4), m = (n - 1) / 2; for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const r = Math.min(1, Math.hypot(x - m, y - m) / m); let i = 1; while (i < k.length - 1 && r > k[i][0]) i++; const a = k[i - 1], b = k[i], v = r >= 1 ? 0 : lerp(a[1], b[1], (r - a[0]) / (b[0] - a[0])), o = (y * n + x) * 4; d[o] = d[o + 1] = d[o + 2] = 255; d[o + 3] = Math.round(v * 255); }
+  return mkTex({ width: n, height: n, raw: d });
 }
 /* ---------- fotoğraf doku paketi (01c, CC0) ---------- */
 const TEXIMG = {};
@@ -543,9 +569,14 @@ function poolItem() {
   return it;
 }
 /* QR: dönüş matrisi R ile; (x, y=yükseklik, z=2D y) */
+const _wR = new Array(9); function wpR(R, C, S) { for (let i = 0; i < 9; i += 3) { const a = R[i], b = R[i + 2]; _wR[i] = a * C - b * S; _wR[i + 1] = R[i + 1]; _wR[i + 2] = a * S + b * C; } return _wR; }
 function QR(mesh, x, y, z, R, sx, sy, sz, col, o) {
   if (DWM && GLX.dw && (x !== 0 || z !== 0) && !(o && (o.vm || o.sky))) y += dwH(x, z); // KAT SIFIR (03r): merdivende yükseklik yalnızca çizimde
   if (FLR && GLX.flx && x < FLR.split && (x !== 0 || z !== 0) && !(o && (o.vm || o.sky))) { x += FLR.off; y += FLR.fl; } // iki kat (01f): üst kat alt katın üstünde görünür (statik dünya meshleri (0,0,0) zaten taşındı)
+  if (WPS.on && !(o && (o.vm || o.wr))) { // büyük dünya: konum ve yön bükülmüş uzaya taşınır (03pg wpA)
+    if (o && o.sky) { x += GLX.camV[0] - GLX.cam[0]; z += GLX.camV[2] - GLX.cam[2]; }
+    else if (x !== 0 || z !== 0) { const A = WPS.a || WPS.in; if (A) { const u = x - A[0], v = z - A[1], C = A[4], S = A[5]; x = A[2] + u * C - v * S; z = A[3] + u * S + v * C; if (S) R = wpR(R, C, S); } else if (twoD(x, z) > 300) { const t = wpT(x, z), C = Math.cos(t[2]), S = Math.sin(t[2]); x = t[0]; z = t[1]; R = wpR(R, C, S); } }
+  }
   const it = poolItem(), M = it.M;
   M[0] = R[0] * sx; M[1] = R[1] * sx; M[2] = R[2] * sx; M[3] = 0;
   M[4] = R[3] * sy; M[5] = R[4] * sy; M[6] = R[5] * sy; M[7] = 0;
@@ -555,9 +586,9 @@ function QR(mesh, x, y, z, R, sx, sy, sz, col, o) {
   it.mesh = mesh; it.col = col; it.em = (o && o.em) || ZERO3; it.lit = (o && o.lit === 0) ? 0 : 1; it.tex = (o && o.tex) || null;
   it.add = !!(o && o.add); it.xray = !!(o && o.xray); it.vm = !!(o && o.vm); it.sky = !!(o && o.sky);
   it.det = (o && o.det) || null; it.detS = (o && o.detS) || 0; it.detO = (o && o.detO) || null; it.cut = (o && o.cut) || 0;
-  it.te = (o && o.te) || 0; it.ts = (o && o.ts) || 1; it.to = (o && o.to) || null;
+  it.te = (o && o.te) || 0; it.ts = (o && o.ts) || 1; it.to = (o && o.to) || null; it.mt = o ? o.mt : null;
   const tr = col[3] < 0.999 || it.add || it.xray;
-  if (tr) { it.dist = (x - GLX.cam[0]) ** 2 + (y - GLX.cam[1]) ** 2 + (z - GLX.cam[2]) ** 2; GLX.tq.push(it); } else GLX.oq.push(it);
+  if (tr) { { const c = GLX.camV || GLX.cam; it.dist = (x - c[0]) ** 2 + (y - c[1]) ** 2 + (z - c[2]) ** 2; } GLX.tq.push(it); } else GLX.oq.push(it);
   return it;
 }
 const _R = new Array(9);
@@ -571,7 +602,7 @@ function Qline(x1, y1, z1, x2, y2, z2, w, col, o) {
 let _boundTex = null;
 let _detOn = true, _cut = 0, _te = 0, _ts = 1, _toOn = false;
 /* programı değiştir (temel / güneşli): her programın kendi uniform değerleri vardır, önbellek sıfırlanır */
-function glUse(P) { if (GLX.cur === P) return; GLX.cur = P; GLX.L = P.L; GLX.gl.useProgram(P.pr); _boundTex = null; _detOn = true; _toOn = true; _cut = -1; _te = -1; _ts = 0; }
+function glUse(P) { if (GLX.cur === P) return; GLX.cur = P; GLX.L = P.L; GLX.gl.useProgram(P.pr); _boundTex = null; _detOn = true; _toOn = true; _cut = -1; _te = -1; _ts = 0; GLX._bn = -1; }
 function glBindMesh(gl, b) {
   gl.bindBuffer(gl.ARRAY_BUFFER, b);
   gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 44, 0); gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 44, 12);
@@ -588,6 +619,8 @@ function glDrawItem(it) {
   gl.uniformMatrix4fv(L.uM, false, it.M); gl.uniformMatrix3fv(L.uR, false, it.R);
   gl.uniform4fv(L.uCol, it.col); gl.uniform3fv(L.uEm, it.em); gl.uniform1f(L.uLit, it.lit);
   const ul = GLX.cur.ul, tx = ul ? ulItem(it, L) : it.tex || GLX.tex.white; // ULTRA (07zv): malzeme dokuları
+  if (L.uBn) bkUni(it, L);
+  if (GLX.cur === TX.P) txItem(it, L); else if (GLX.cur === OW.P) { txItem(it, L); owItem(it, L); }
   if (it.det && !ul) { gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, it.det); gl.activeTexture(gl.TEXTURE0); gl.uniform1f(L.uDetS, it.detS); gl.uniform2fv(L.uDetO, it.detO || ZERO2); _detOn = true; }
   else if (_detOn) { gl.uniform1f(L.uDetS, 0); _detOn = false; }
   if (tx !== _boundTex) { gl.bindTexture(gl.TEXTURE_2D, tx); _boundTex = tx; }
@@ -606,27 +639,28 @@ function glBeginFrame(clear) {
   GLX.oq.length = 0; GLX.tq.length = 0; GLX.pn = 0; _boundTex = null; GLX.stV = 0;
 }
 function glSetCamera(ex, ey, ez, yaw, pitch, fovY, aspect) {
+  const lx = ex, lz = ez, ly = yaw; if (WPS.on) { const A = WPS.in; if (A) { const u = ex - A[0], v = ez - A[1]; ex = A[2] + u * A[4] - v * A[5]; ez = A[3] + u * A[5] + v * A[4]; yaw += Math.atan2(A[5], A[4]); } else { const t = wpT(ex, ez, yaw); ex = t[0]; ez = t[1]; yaw += t[2]; } } GLX.camV = [ex, ey, ez]; GLX.camYawV = yaw; // GLX.cam mantık konumu, camV görünen
   const fx = Math.cos(yaw) * Math.cos(pitch), fy = Math.sin(pitch), fz = Math.sin(yaw) * Math.cos(pitch);
   m4LookAt(GLX.view, ex, ey, ez, ex + fx, ey + fy, ez + fz);
-  m4Persp(GLX.proj, fovY, aspect, 3, 7500 * MS);
+  m4Persp(GLX.proj, fovY, aspect, 3, WPS.on ? CY_FAR : 7500 * MS);
   m4Mul(GLX.vp, GLX.proj, GLX.view);
-  GLX.cam[0] = ex; GLX.cam[1] = ey; GLX.cam[2] = ez; GLX.fovY = fovY; GLX.camYaw = yaw;
+  GLX.cam[0] = lx; GLX.cam[1] = ey; GLX.cam[2] = lz; GLX.fovY = fovY; GLX.camYaw = ly;
   glFrustum();
 }
 function glFlush() {
-  const gl = GLX.gl, L = GLX.L;
-  gl.uniformMatrix4fv(L.uVP, false, GLX.vp); gl.uniform3fv(L.uCam, GLX.cam);
+  const ow = owWant() && owBegin(), txs = !ow && txWant() && txUse(), gl = GLX.gl, L = GLX.L; // ow: dış dünya ışığı (07zx)
+  gl.uniformMatrix4fv(L.uVP, false, GLX.vp); gl.uniform3fv(L.uCam, GLX.camV || GLX.cam);
   gl.uniform3fv(L.uFogC, GLX.fogCol); gl.uniform3fv(L.uL, GLX.light); gl.uniform3fv(L.uAD, GLX.ad); gl.uniform3fv(L.uLC, GLX.lc);
-  gl.uniform4fv(L.uHL, GLX.hl); gl.uniform4fv(L.uHD, GLX.hd); // kafa lambası (gece, 07o)
+  gl.uniform4fv(L.uHL, GLX.hl); gl.uniform4fv(L.uHD, GLX.hd); gl.uniform4fv(L.uWd, GLX.wd || ZERO4); // kafa lambası (gece, 07o) · rüzgâr (03ph)
   // önce opak dünya (önden arkaya yakın sıra: duvar/zemin), SONRA gökyüzü yalnızca boş kalan piksellere
   // (derinlik testiyle) — ekranın büyük kısmında gökyüzü boşuna boyanmaz
-  gl.uniform2fv(L.uFog, GLX.fog);
+  gl.uniform2fv(L.uFog, GLX.fog); if (txs && TX.sc === 2) txMirror();
   gl.disable(gl.BLEND); gl.depthMask(true); gl.enable(gl.DEPTH_TEST);
-  if (ULT.on) ulOpaque(); else for (const it of GLX.oq) if (!it.vm && !it.sky) glDrawItem(it);
+  if (ow) owOpaque(); else if (ULT.on) ulOpaque(); else for (const it of GLX.oq) if (!it.vm && !it.sky) glDrawItem(it);
   gl.uniform2fv(L.uFog, [1e6, 2e6]); gl.depthMask(false); gl.enable(gl.BLEND);
-  if (ULT.on) ulSky(); else for (const it of GLX.oq) if (it.sky) { gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); glDrawItem(it); }
-  for (const it of GLX.tq) if (it.sky) { if (it.add) gl.blendFunc(gl.SRC_ALPHA, gl.ONE); else gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); glDrawItem(it); }
-  if (ULT.on) ulMid(); // ULTRA: köşe gölgesi, yansıma, güneş huzmesi (saydamlardan önce)
+  if (ow) owSky(); else if (ULT.on) ulSky(); else for (const it of GLX.oq) if (it.sky) { gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); glDrawItem(it); }
+  if (!ow) for (const it of GLX.tq) if (it.sky) { if (it.add) gl.blendFunc(gl.SRC_ALPHA, gl.ONE); else gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); glDrawItem(it); }
+  if (ow) owMid(); else if (ULT.on) ulMid(); // ULTRA: köşe gölgesi, yansıma, güneş huzmesi (saydamlardan önce)
   gl.uniform2fv(L.uFog, GLX.fog); gl.disable(gl.BLEND); gl.depthMask(true);
   GLX.tq.sort((a, b) => b.dist - a.dist);
   gl.enable(gl.BLEND); gl.depthMask(false);
@@ -637,7 +671,7 @@ function glFlush() {
     glDrawItem(it);
     if (it.xray) gl.enable(gl.DEPTH_TEST);
   }
-  gl.depthMask(true); gl.disable(gl.BLEND);
+  gl.depthMask(true); gl.disable(gl.BLEND); if (ow) owEnd(); else if (txs) txEnd(); else TX.sc = 0; OW.want = false;
 }
 /* Silah görünümü: derinlik temizlenir, kamera uzayında ayrı projeksiyon */
 function glFlushViewmodel(aspect) {

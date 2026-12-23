@@ -44,9 +44,9 @@ const EN_FRAG = {
   ' SENİ ÖLDÜRDÜ': ' KILLED YOU', ' HASAR ALDIN': ' DAMAGE TAKEN', 'HASAR VEREMEDİN': 'NO DAMAGE DEALT', 'SANA VURAN DİĞERLERİ': 'OTHERS WHO HIT YOU',
   'KAFA': 'HEAD', 'GÖVDE': 'BODY', 'BACAK': 'LEGS', 'DİĞER · ': 'OTHER · ',
   // menü
-  'TAKTİKSEL 5v5 · BOMBA · AJANLAR': 'TACTICAL 5v5 · BOMB · AGENTS', 'TEK OYUNCULU · BOTLARA KARŞI': 'SINGLE PLAYER · VS BOTS', 'ODA KUR (HOST)': 'CREATE ROOM (HOST)',
+  '5v5 TAKTİK FPS · HİKÂYE MODU': '5v5 TACTICAL FPS · STORY MODE', 'TEK OYUNCULU · BOTLARA KARŞI': 'SINGLE PLAYER · VS BOTS', 'ODA KUR (HOST)': 'CREATE ROOM (HOST)',
   'ODAYA KATIL (JOIN)': 'JOIN ROOM', 'KONTROLLER & KURALLAR': 'CONTROLS & RULES', 'BAĞLANTI AYARLARI': 'CONNECTION SETTINGS', 'OYUNDAN ÇIK': 'QUIT GAME',
-  '3D TAKTİK FPS': '3D TACTICAL FPS', 'Telefonunu yatay çevir': 'Rotate your phone to landscape', 'NOVA yatay ekranda oynanır': 'NOVA is played in landscape',
+  'FPS + HİKÂYE MODU': 'FPS + STORY MODE', 'Telefonunu yatay çevir': 'Rotate your phone to landscape', 'NOVA yatay ekranda oynanır': 'NOVA is played in landscape',
   'Botlara karşı tam maç · 20 raunt · 10. rauntten sonra taraf değişir': 'Full match vs bots · 20 rounds · sides swap after round 10',
   'TAKIM BOYUTU': 'TEAM SIZE', 'BOT ZORLUĞU': 'BOT DIFFICULTY', 'İLK YARI TARAFI': 'FIRST HALF SIDE', 'Saldıran (Bomba sende)': 'Attacker (you carry the bomb)',
   "Host'un verdiği 5 haneli oda kodunu gir": "Enter the 5-character room code from the host", 'Farklı ağlardan bağlanamıyor musunuz?': "Can't connect across networks?",

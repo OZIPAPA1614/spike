@@ -4,7 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="NOVA"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>NOVA — Taktik FPS</title>
+<title>NOVA — FPS + Story Mode</title>
+<meta name="description" content="NOVA: tarayıcıda oynanan 3D taktik FPS ve hikâye modu — 5v5 maçlar, büyük bir şehir ve gizli sonlar. · Free 3D tactical FPS with a story mode, right in your browser: 5v5 matches, a big open city and secret endings.">
+<meta property="og:type" content="website"><meta property="og:title" content="NOVA — FPS + Story Mode"><meta property="og:description" content="Free 3D tactical FPS with a story mode, right in your browser: 5v5 matches, a big open city and secret endings."><meta property="og:url" content="https://ozipapa1614.github.io/spike/">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%230a0c10'/%3E%3Cpath d='M32 8 L37 27 L56 32 L37 37 L32 56 L27 37 L8 32 L27 27Z' fill='%23ff4655'/%3E%3C/svg%3E">
 <style>
 :root{--navy:#0f1923;--navy2:#16232f;--navy3:#1f2e3c;--red:#ff4655;--teal:#1ee3cf;--white:#ece8e1;--gold:#f5c451;--dim:#8b978f;
@@ -376,6 +378,7 @@ button.ghost{border-color:rgba(236,232,225,.15);color:var(--dim)}
 #accOv label{display:block;margin-top:6px}
 .acclink{text-align:center;margin-top:10px;font-size:13px}
 .acclink a{color:var(--teal)}
+#gyOv{background:none;justify-content:flex-end;pointer-events:none} .gyp{pointer-events:auto;width:min(370px,46vw);max-height:92vh;margin-right:max(18px,env(safe-area-inset-right));display:flex;flex-direction:column;gap:9px;padding:15px;border-radius:14px;background:rgba(9,14,21,.88);border:1px solid rgba(255,255,255,.12)} .gyh{display:flex;justify-content:space-between;align-items:center} .gyh h3{margin:0;font-size:18px;letter-spacing:.06em} #gyG{color:#7fe3ff} #gyTabs{display:flex;flex-wrap:wrap;gap:6px} #gyTabs button{padding:6px 11px;font-size:13px;margin:0;width:auto} #gyTabs button.on{border-color:var(--teal);color:var(--teal)} #gyBody{overflow:auto;display:flex;flex-direction:column;gap:6px} .gyi{display:flex;align-items:center;gap:8px;padding:6px;border-radius:9px;background:rgba(255,255,255,.05);border:1px solid transparent} .gyi.on{border-color:var(--gold)} .gyi i{flex:none;width:34px;height:34px;border-radius:8px} .gyi button{margin:0;width:auto} .gyi .gyn{flex:1;text-align:left;background:none;border:0;font-size:14px;padding:8px 2px;min-width:0} .gyi .gyb{flex:none;font-size:13px;padding:8px 11px} .inp{width:min(420px,92vw);max-height:88vh;display:flex;flex-direction:column;gap:10px;padding:16px;border-radius:14px;background:rgba(14,18,25,.95);border:1px solid rgba(255,255,255,.14)} .inp #inX{width:auto;margin:0;padding:6px 12px} #inBody{overflow:auto;display:grid;grid-template-columns:1fr 1fr;gap:7px} #inBody button{margin:0;width:auto;display:flex;align-items:center;gap:9px;padding:9px;text-align:left;font-size:13px} #inBody b{flex:none;width:32px;height:32px;border-radius:50%;border:2px solid #c9a24a;display:flex;align-items:center;justify-content:center;font-size:13px;color:#ffe2a0} #inBody button.on{border-color:var(--teal)} #inBody button.on b{background:#c9a24a;color:#111}
 #kyOv{z-index:24} #kyOv .panel{width:min(1080px,96vw);max-height:95vh;display:flex;flex-direction:column;padding:18px 22px}
 .kyh{display:flex;align-items:flex-end;justify-content:space-between;gap:16px} .kyh h2{margin:0} .kyh .sub{margin:2px 0 0} .kyp{flex:0 0 170px;text-align:right;font-size:11px;letter-spacing:.14em;color:var(--dim)} .kyp b{color:var(--gold);font-size:17px;letter-spacing:.04em}
 .kyb{height:5px;margin-top:5px;background:rgba(255,255,255,.12)} .kyb i{display:block;height:100%;width:0;background:#3ef17a;transition:width .25s}
@@ -713,8 +716,8 @@ body.rmplay #gl{cursor:crosshair}
 #rmKnob{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;background:rgba(255,255,255,.35)}
 .rmb{position:absolute;min-width:56px;height:56px;padding:0 10px;margin:0;width:auto;border-radius:28px;border:2px solid rgba(255,255,255,.35);background:rgba(10,18,28,.6);color:#fff;font-size:12px;letter-spacing:.06em;clip-path:none} .rmb.on{background:rgba(30,227,207,.4)}
 .rmb.use{right:max(24px,env(safe-area-inset-right));bottom:96px;height:68px;border-radius:34px;min-width:84px;border-color:var(--teal);color:var(--teal);font-weight:800} .rmb.jump{right:max(128px,calc(env(safe-area-inset-right) + 104px));bottom:34px;height:62px;border-radius:31px;min-width:74px}
-.rmb.r1{left:max(12px,env(safe-area-inset-left));top:10px;height:42px;border-color:var(--gold);color:var(--gold)} .rmb.r2{right:max(12px,env(safe-area-inset-right));top:10px;height:42px} .rmb.r3{right:max(80px,calc(env(safe-area-inset-right) + 68px));top:10px;height:42px} .rmb.mic{right:max(24px,env(safe-area-inset-right));bottom:28px} .rmb.chat{right:max(148px,calc(env(safe-area-inset-right) + 136px));top:10px;height:42px}
-body.rmsolo .rmb.net{display:none}
+.rmb.r1{left:max(12px,env(safe-area-inset-left));top:10px;height:42px;border-color:var(--gold);color:var(--gold)} .rmb.r2{right:max(12px,env(safe-area-inset-right));top:10px;height:42px} .rmb.r3{right:max(80px,calc(env(safe-area-inset-right) + 68px));top:10px;height:42px} .rmb.ping{right:max(24px,env(safe-area-inset-right));bottom:176px;border-color:var(--gold);color:var(--gold);font-size:20px} .rmb.mic{right:max(24px,env(safe-area-inset-right));bottom:28px} .rmb.chat{right:max(148px,calc(env(safe-area-inset-right) + 136px));top:10px;height:42px}
+body.rmsolo .rmb.net{display:none} .rmb.tas{right:max(94px,calc(env(safe-area-inset-right) + 70px));bottom:178px;min-width:52px;height:52px;border-radius:26px;font-size:20px;padding:0;display:none} body.rmtas .rmb.tas{display:block}
 #rmChat{position:fixed;left:12px;bottom:46px;z-index:13;display:flex;gap:8px;width:min(460px,80vw)} #rmChat.hidden{display:none} #rmChat input{flex:1;min-width:0} #rmChat button{width:auto;padding:8px 16px;margin:0}
 #arcOv{z-index:30;background:rgba(3,5,9,.78)} .arcp{width:min(720px,94vw,calc((100vh - 110px)*1.334));border:3px solid var(--ac,#3ec1ff);background:#0a0e15;padding:10px 12px;box-shadow:0 0 60px -10px var(--ac,#3ec1ff)} .archd{display:flex;align-items:center;gap:14px;margin-bottom:8px;font-size:13px;color:var(--dim)} .archd>b{font-size:18px;letter-spacing:.12em;color:var(--ac)} .archd span{flex:0 1 auto} #arcR{flex:1;text-align:right} #arcR b{color:var(--gold)} #arcX{width:40px;height:34px;padding:0;margin:0}
 #arcC{display:block;width:100%;aspect-ratio:4/3;background:#05070c;touch-action:none;image-rendering:auto} #arcD{margin-top:7px;font-size:12px}
@@ -989,7 +992,7 @@ body.touch.ingame #toasts{bottom:8px} body.touch.ingame.tdead #toasts{bottom:72p
 
 <div id="scr-menu" class="screen">
   <div class="menu-col">
-    <div class="tagline">TAKTİKSEL 5v5 · BOMBA · AJANLAR</div>
+    <div class="tagline">5v5 TAKTİK FPS · HİKÂYE MODU</div>
     <div id="rjBan" class="rjban hidden">
       <button id="btnRejoin" class="primary big rjgo">⟲ MAÇA GERİ DÖN</button>
       <div class="rjinf"><span id="rjInfo" data-noi18n></span><button id="rjForget" class="ghost rjx">✕ VAZGEÇ</button></div>
@@ -1002,7 +1005,7 @@ body.touch.ingame #toasts{bottom:8px} body.touch.ingame.tdead #toasts{bottom:72p
     <div class="mrow"><button id="btnSettings" class="big">AYARLAR</button><button id="btnTut" class="big tut">🎓 EĞİTİM</button></div>
     <button id="btnAdmin" class="big adm hidden">🛡 ADMİN</button>
   </div>
-  <div class="brand"><svg class="logoSvg" viewBox="0 0 640 230" role="img" aria-label="NOVA"><use href="#novaLogo" width="640" height="230"/></svg><div class="sub2">3D TAKTİK FPS</div></div>
+  <div class="brand"><svg class="logoSvg" viewBox="0 0 640 230" role="img" aria-label="NOVA"><use href="#novaLogo" width="640" height="230"/></svg><div class="sub2">FPS + HİKÂYE MODU</div></div>
   <div id="gemBar" title="Maç bittikçe gems kazanırsın"><span class="gi">💎</span> <b id="gemN">0</b> <span>GEMS</span></div>
   <div id="mTop">
     <button id="hbFr" class="hbi" title="ARKADAŞLAR" aria-label="ARKADAŞLAR"><span>👥</span><i id="hbFrN" class="hidden" data-noi18n></i></button>
@@ -1015,7 +1018,7 @@ body.touch.ingame #toasts{bottom:8px} body.touch.ingame.tdead #toasts{bottom:72p
 
 <div id="scr-play" class="screen hidden">
   <div class="menu-col">
-    <div class="tagline">TAKTİKSEL 5v5 · BOMBA · AJANLAR</div>
+    <div class="tagline">5v5 TAKTİK FPS · HİKÂYE MODU</div>
     <h2 class="playh">OYNA</h2>
     <button id="btnSP" class="primary">TEK OYUNCULU · BOTLARA KARŞI</button>
     <button id="btnHost">ODA KUR (HOST)</button>
@@ -1025,7 +1028,7 @@ body.touch.ingame #toasts{bottom:8px} body.touch.ingame.tdead #toasts{bottom:72p
     <button data-back class="ghost">GERİ</button>
     <div id="netStatus" class="note" style="line-height:1.5"></div>
   </div>
-  <div class="brand"><svg class="logoSvg" viewBox="0 0 640 230" role="img" aria-label="NOVA"><use href="#novaLogo" width="640" height="230"/></svg><div class="sub2">3D TAKTİK FPS</div></div>
+  <div class="brand"><svg class="logoSvg" viewBox="0 0 640 230" role="img" aria-label="NOVA"><use href="#novaLogo" width="640" height="230"/></svg><div class="sub2">FPS + HİKÂYE MODU</div></div>
 </div>
 
 <div id="scr-sp" class="screen hidden">
@@ -1572,7 +1575,7 @@ body.touch.ingame #toasts{bottom:8px} body.touch.ingame.tdead #toasts{bottom:72p
 <div id="rmTouch" class="hidden">
   <div id="rmJoy"><i id="rmKnob"></i></div>
   <button data-rm="rules" class="rmb r1">KURALLAR</button><button data-rm="cam" class="rmb r2">🎥</button><button data-rm="emote" class="rmb r3">🙌</button>
-  <button data-rm="use" class="rmb use">KULLAN</button><button data-rm="jump" class="rmb jump">ZIPLA</button><button data-rm="mic" class="rmb net mic">🎤</button><button data-rm="chat" class="rmb net chat">💬</button>
+  <button data-rm="ping" class="rmb ping">◆</button><button data-rm="tas" class="rmb tas">🪨</button><button data-rm="use" class="rmb use">KULLAN</button><button data-rm="jump" class="rmb jump">ZIPLA</button><button data-rm="mic" class="rmb net mic">🎤</button><button data-rm="chat" class="rmb net chat">💬</button>
 </div>
 <div id="rmChat" class="hidden"><input id="rmChatIn" maxlength="120" autocomplete="off" enterkeyhint="send" placeholder="Lobiye mesaj yaz, Enter ile gönder"><button id="rmChatGo">GÖNDER</button></div>
 <div id="arcOv" class="overlay hidden"><div class="arcp"><div class="archd"><b id="arcN"></b><span id="arcR"></span><button id="arcX" class="ghost">✕</button></div><canvas id="arcC" width="360" height="270"></canvas><div id="arcD" class="note"></div></div></div>
@@ -1591,6 +1594,8 @@ body.touch.ingame #toasts{bottom:8px} body.touch.ingame.tdead #toasts{bottom:72p
 <div id="stAsk" class="overlay hidden"><div class="panel stp"><h2 id="stAskT" data-noi18n></h2><div class="sub" id="stAskD" data-noi18n></div><button id="stYes" class="primary">GÖREVİ KABUL ET</button><button id="stNo" class="ghost">GERİ DÖN</button></div></div>
 <div id="stNote" class="overlay hidden"><div class="stn" data-noi18n><h3 id="stNoteT"></h3><p id="stNoteB"></p><button id="stNoteX" class="primary">✕</button></div></div>
 <div id="gvOv" class="overlay hidden"><div class="panel stp"><h2 id="gvT" data-noi18n></h2><div class="sub" id="gvS" data-noi18n></div><div id="gvR" data-noi18n></div><button id="gvBack" class="primary" data-noi18n></button><button id="gvAgain" data-noi18n></button><button id="gvMenu" class="ghost">ANA MENÜ</button></div></div>
+<div id="gyOv" class="overlay hidden"><div class="gyp" data-noi18n><div class="gyh"><h3 id="gyT"></h3><b id="gyG"></b></div><div id="gyTabs"></div><div id="gyBody"></div><button id="gyX" class="primary"></button></div></div>
+<div id="inOv" class="overlay hidden"><div class="inp" data-noi18n><div class="gyh"><h3 id="inT"></h3><button id="inX">✕</button></div><div id="inBody"></div></div></div>
 <div id="tkOv" class="overlay hidden">
   <div class="panel">
     <h2>TAKAS · <span id="tkN" data-noi18n></span></h2>

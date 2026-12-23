@@ -195,12 +195,12 @@ function rmTextures() {
     for (let i = 0; i < 17; i++) { const x = R() * w, y = 46 + R() * 160, r = 10 + R() * 30; blob(x, y, r, '#4d7a45'); blob(x + 4, y + 2, r * 0.6, '#8b7a48'); }
     c.globalAlpha = 0.5; for (let i = 0; i < 46; i++) { const x = R() * w, y = R() * h; c.fillStyle = '#fff'; for (const ox of [-w, 0, w]) { c.beginPath(); c.ellipse(x + ox, y, 14 + R() * 46, 2 + R() * 5, (R() - 0.5) * 0.3, 0, TAU); c.fill(); } } c.globalAlpha = 1;
   }));
-  X.glow = mkTex(canvasOf(128, 128, (c, w) => { const g = c.createRadialGradient(64, 64, 2, 64, 64, 64); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(0.18, 'rgba(255,255,255,0.55)'); g.addColorStop(0.5, 'rgba(255,255,255,0.14)'); g.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = g; c.fillRect(0, 0, w, w); }));
+  X.glow = glowTex(128, [[0, 1], [0.02, 1], [0.18, 0.55], [0.5, 0.14], [1, 0]]);
   RMV.bCv = canvasOf(1024, 280, () => { }); X.board = mkTex(RMV.bCv);
   RMV.sg = RM_SIGNS.map(q => { const cv = canvasOf(q.f ? 256 : 512, q.f ? 320 : 64, () => { }); return { cv, tex: mkTex(cv) }; });
   RMV.arcS = [0, 1, 2, 3].map(i => { const cv = canvasOf(128, 128, () => { }), mc = canvasOf(256, 64, () => { }); return { cv, tex: mkTex(cv), mc, mt: mkTex(mc), sig: '' }; });
 }
-function rmTexUp(tex, cv) { const gl = GLX.gl; gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, cv); if ((cv.width & (cv.width - 1)) === 0 && (cv.height & (cv.height - 1)) === 0) gl.generateMipmap(gl.TEXTURE_2D); _boundTex = null; }
+function rmTexUp(tex, cv) { const gl = GLX.gl; gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tex); texPut(cv); if ((cv.width & (cv.width - 1)) === 0 && (cv.height & (cv.height - 1)) === 0) gl.generateMipmap(gl.TEXTURE_2D); _boundTex = null; }
 
 /* duvardaki ODA KURALLARI ekranı */
 function rmRules() {
@@ -247,17 +247,18 @@ function rmArcScreens() {
 
 /* ---------- kamera ---------- */
 /* arkadan kamera buraya girebilir mi: güverte ile balkon aynı boşluktur (h: kameranın yüksekliği, fl: oyuncunun tabanı) */
-function rmCamIn(x, y, h, fl) { const X = RMX; if (x > X.gx0 + 9 && x < X.bx1 - 9 && y > X.gy0 + 9 && y < X.gy1 - 9) { if (fl > X.fd) return true; return x < X.gx1 - 9 && (h > rmFloor(x, y) + 10); } if (x < 60 && RM_PASS.some((p, k) => { if (!p[8] || RXS.dr[k] > 0.6) return false; const v = p[0] === 'y' ? y : x; return v > p[3] - 9 && v < p[4] + 9 && (p[0] === 'y' ? x > p[1] && x < p[2] : y > p[1] && y < p[2]); })) return false; return rmRectIn(x, y, 9); } // kapalı kapının içinden geçmez
+function rmCamIn(x, y, h, fl) { const X = RMX; if (cyOn(x, y) || y > 1140 && twEarth(x, y)) return rmRectIn(x, y, 9) && !twCamHit(x, y, h); if (x > X.gx0 + 9 && x < X.bx1 - 9 && y > X.gy0 + 9 && y < X.gy1 - 9) { if (fl > X.fd) return true; return x < X.gx1 - 9 && (h > rmFloor(x, y) + 10); } if (x < 60 && RM_PASS.some((p, k) => { if (!p[8] || RXS.dr[k] > 0.6) return false; const v = p[0] === 'y' ? y : x; return v > p[3] - 9 && v < p[4] + 9 && (p[0] === 'y' ? x > p[1] && x < p[2] : y > p[1] && y < p[2]); })) return false; return rmRectIn(x, y, 9); } // kapalı kapının içinden geçmez
 function rmCamera(dt) {
+  if (TWD.c) return twCarCam(); if (GYU.on) return gyCam();
   const me = RM.me, ph = rmPh(), fly = ph === 'drift' || ph === 'load', yaw = LOOK.yaw, pitch = LOOK.pitch, lift = me.jz || 0;
   const fl = rmFloor(me.x, me.y); let ex = me.x, ey = EYE + lift + fl, ez = me.y; RMV.third = RM.cam === 1 && !fly && !stDark() && ST.bed < 0 && !(ST.ex && ST_GYM[ST.ex.k].cam);
   if (ST.ex && ST_GYM[ST.ex.k].cam) { const g = ST_GYM[ST.ex.k].cam; return [g[0], g[1] + (ST.ex.k === 'mat' ? ST.ex.v * 20 : 0), g[2], yaw, pitch]; } // bench / şınav
   if (ST.bed >= 0) { const b = ST_BED[ST.bed]; return [b[0], b[3] || 45, b[1], yaw, pitch]; } // ranzada uzanıyor (03p)
   if (RMV.third) {
     const D = 165, cp = Math.cos(pitch), ux = -Math.cos(yaw) * cp, uz = -Math.sin(yaw) * cp; let k = 0;
-    for (let i = 1; i <= 16; i++) { const q = i / 16, x = ex + ux * D * q, y = ez + uz * D * q; if (!rmCamIn(x, y, ey - Math.sin(pitch) * D * q + 20 * q, fl) || RM_BOX.some(b => b[4] && x > b[0] - 6 && x < b[2] + 6 && y > b[1] - 6 && y < b[3] + 6) || RM_CIR.some((c, j) => (j === 1 || j === 2) && Math.hypot(x - c[0], y - c[1]) < c[2] + 14)) break; k = q; }
+    for (let i = 1; i <= 16; i++) { const q = i / 16, x = ex + ux * D * q, y = ez + uz * D * q; if (!rmCamIn(x, y, ey - Math.sin(pitch) * D * q + 20 * q, fl) || RM_BOX.some(b => b[4] && x > b[0] - 6 && x < b[2] + 6 && y > b[1] - 6 && y < b[3] + 6) || RM_CIR.some((c, j) => (j === 1 || j === 2 || (c[2] === 24 && c[0] < RMX.gx1 && c[0] > RMX.gx0)) && Math.hypot(x - c[0], y - c[1]) < c[2] + 14)) break; k = q; }
     RMV.camK = k < RMV.camK ? k : lerp(RMV.camK, k, Math.min(1, dt * 6)); const d = D * RMV.camK;
-    ex += ux * d; ez += uz * d; ey = clamp(ey - Math.sin(pitch) * d + 20 * RMV.camK, rmFloor(ex, ez) + 14, rmCeil(ex, ez) - 10);
+    ex += ux * d; ez += uz * d; ey = clamp(ey - Math.sin(pitch) * d + 20 * RMV.camK, rmFloor(ex, ez) + 14, rmCeil(ex, ez) - 10); if (SWM.on && SWM.h > CY.sea - 60) ey = Math.max(ey, CY.sea + 16);
   }
   const s = fly && rmT() < 3 ? (3 - rmT()) / 3 : ph === 'close' ? 0.25 : 0; // kalkış sarsıntısı
   if (s) { ey += (Math.random() - 0.5) * 3.2 * s; ez += (Math.random() - 0.5) * 2.4 * s; }
@@ -292,6 +293,8 @@ function rmDrawSpace(cam) {
 
 /* ---------- iç mekân ---------- */
 function rmDrawInside(cam, dt) {
+  if (!FN.on) kpDraw3D();
+  TX.sc = 2; TX.h = rmFloor(cam[0], cam[2]); txSky([0.8, 0.86, 0.92], [0.95, 0.97, 1], [0.6, 0.62, 0.66]); txLamps(RM_NL.map(q => [q[0], 24, q[1], 260]), 0.8 * (RMV.dk || 0), [1, 0.78, 0.5]);
   const t = RMV.t, X = RMV.tex, M = RMG, W1 = COL.white, ph = rmPh(), fly = ph === 'drift' || ph === 'load';
   const dk = RMV.dk, li = 1 - dk, LC = [1 - 0.28 * dk, 1 - 0.18 * dk, 1]; // dk: akşam modu 0 → 1
   GLX.ad = [0.9 - 0.67 * dk, 0.2 - 0.06 * dk, 0]; GLX.lc = LC; { const n = Math.hypot(0.35, 0.86, 0.36); GLX.light[0] = 0.35 / n; GLX.light[1] = 0.86 / n; GLX.light[2] = 0.36 / n; }
@@ -300,7 +303,7 @@ function rmDrawInside(cam, dt) {
   const vs = fly ? null : rxVis(cam), hl = !vs || vs[0]; if (!fly) { if (!vs || vs[1]) rwDraw(cam, dt, dk); rxDraw(cam, dt, dk, vs); }
   if (!fly && hl) {
     st('rmWalls', X.wall); st('rmFloor', X.floor); st('rmProps'); st('rmEm', null, 0); const lp = 0.16 + 0.84 * li; QR('rmLamp', 0, 0, 0, RM_I3, 1, 1, 1, [lp, lp, lp + 0.06 * dk, 1], { lit: 0 });
-    QR('rmGloss', 0, 0, 0, RM_I3, 1, 1, 1, [1, 1, 1, 0.30 * li + 0.03], { tex: X.glow, add: true, lit: 0 });
+    if (!txWant2()) QR('rmGloss', 0, 0, 0, RM_I3, 1, 1, 1, [1, 1, 1, 0.30 * li + 0.03], { tex: X.glow, add: true, lit: 0 });
     if (dk > 0.02) { QR('rmNl', 0, 0, 0, RM_I3, 1, 1, 1, [1, 1, 1, 0.62 * dk], { tex: X.glow, add: true, lit: 0 }); QR('rmNlE', 0, 0, 0, RM_I3, 1, 1, 1, [1, 1, 1, 1], { lit: 0 }); }
     RM_SIGNS.forEach((q, i) => { const k = q.f ? 0.28 + 0.72 * li : 1 - 0.25 * dk; QR('rmQ', q.x, q.y, q.z, rotMat(q.a, 0, 0, new Array(9)), 1, q.h, q.w, [k, k, k, 1], { tex: RMV.sg[i].tex, lit: 0 }); });
     { const d = new Date(), s = d.getSeconds(), mn = d.getMinutes() + s / 60, hr = d.getHours() % 12 + mn / 60, hand = (a, L, w, c, z) => { const u = a * TAU; QR('box', 950 + Math.sin(u) * L / 2, 178 + Math.cos(u) * L / 2, z, rmRz(u), w, L, 0.6, c, { lit: 0 }); }, k = 0.12 + 0.1 * li; hand(hr / 12, 11, 1.8, [k, k, k + 0.05, 1], 6.2); hand(mn / 60, 16, 1.2, [k, k, k + 0.05, 1], 6.6); hand(s / 60, 17, 0.5, [0.9, 0.2, 0.25, 1], 7); for (let i = 0; i < 12; i++) { const u = i / 12 * TAU; QR('box', 950 + Math.sin(u) * 17.6, 178 + Math.cos(u) * 17.6, 5.9, rmRz(u), i % 3 ? 0.7 : 1.4, 3, 0.4, [k, k + 0.04, k + 0.08, 1], { lit: 0 }); } }
@@ -328,12 +331,16 @@ function rmDrawInside(cam, dt) {
   } else if (fly) { // kapalı kapının arkası uzay: motor parıltısı
     const f = 0.7 + 0.3 * Math.sin(t * 31); Q('sphere', M.cx0 - 60, 70, 380, 0, 0, 60, 60 * f, 90, [0.3, 0.7, 1, 0.4], { add: true, lit: 0 });
   }
-  // oyuncular
-  const me = RM.me, all = Object.values(RM.P).filter(p => p.got); if (RMV.third) all.push(me);
+  rmPeople(cam);
+}
+/* odadakiler (istasyon ve ev) */
+function rmPeople(cam) {
+  const t = RMV.t;
+  const me = RM.me, mu = mtOn(), all = Object.values(RM.P).filter(p => p.got && !p.car && (p.fh < -300) === mu); if (RMV.third && !TWD.c) all.push(me);
   for (const p of all) {
-    const fh = rmFloor(p.x, p.y), jz = p.jz || 0; if (p !== me && Math.hypot(p.x - cam[0], p.y - cam[2], (fh + EYE - cam[1]) * 0.5) < 14) continue;
+    const fh = p !== me && p.fh ? p.fh : rmFloor(p.x, p.y), jz = p.jz || 0; if (p !== me && Math.hypot(p.x - cam[0], p.y - cam[2], (fh + EYE - cam[1]) * 0.5) < 14) continue;
     if (p === me && Math.hypot(p.x - cam[0], p.y - cam[2]) < 24) continue; // sırt duvara dayalı: kamera başın içinde kalmasın
-    p.jz = jz + fh; drawCharacter(p, 'ally', 1, false, t); p.jz = jz;
+    p.jz = jz + fh; const n0 = GLX.oq.length, sm = !p.fh && !(p === me && IN.on) && swIn(p.x, p.y) && fh < CY.sea - 30; drawCharacter(p, 'ally', 1, false, t); p.jz = jz; if (sm) { swPose(p, n0, fh + jz); continue; }
     if (!jz) Q('disc', p.x, 0.9 + fh, p.y, 0, 0, 34, 1, 34, [0, 0, 0, 0.3], { lit: 0 });
   }
 }
@@ -344,10 +351,11 @@ function rmDark() { return RM.sp ? evPref() : !!(NET.lobby && NET.lobby.cfg.ev);
 function rmRender(dt) {
   if (!GLX.ok || !RM.me) return;
   rmBuild(); RMV.t += dt; rmBoard(); rmArcScreens(); rmSigns();
-  { const g = rmDark() ? 1 : 0; RMV.dk = RMV.dk === undefined || RMV.dk < 0 ? g : RMV.dk + clamp(g - RMV.dk, -dt * 1.1, dt * 1.1); }
+  { const g = rmZone(RM.me.x, RM.me.y) > 29 ? tdDk() : rmDark() ? 1 : 0; RMV.dk = RMV.dk === undefined || RMV.dk < 0 || TD.f > 0.98 ? g : RMV.dk + clamp(g - RMV.dk, -dt * 1.1, dt * 1.1); /* ev ve kasaba: gün döngüsü (03pf) */ }
   const cam = rmCamera(dt), asp = W / H, nt = TOD.night, ad = GLX.ad, lc = GLX.lc; TOD.night = false; GLX.hl[3] = 0;
   GLX.fog[0] = 1e5; GLX.fog[1] = 2e5; GLX.fogCol[0] = 0.01; GLX.fogCol[1] = 0.015; GLX.fogCol[2] = 0.03;
   try {
+    if (HM.fly || rmZone(RM.me.x, RM.me.y) > 29) { if (TWM.on && !HM.fly) { twmRender(dt); return; } hmRender(cam, dt, asp); return; } // ev ve kapsül yolculuğu (07wb)
     glBeginFrame([0.008, 0.012, 0.028]); glSetCamera(cam[0], cam[1], cam[2], cam[3], cam[4], camFovY(asp, false), asp);
     rmDrawSpace(cam); glFlush(); GLX.oq.length = 0; GLX.tq.length = 0; GLX.pn = 0;
     rmDrawInside(cam, dt); glFlush();
@@ -356,7 +364,7 @@ function rmRender(dt) {
 
 /* ---------- HUD ---------- */
 /* worldToScreen'in iki katlı harita kaydırması olmayan hâli */
-function rmW2S(x, h, y) { const m = GLX.vp, w = m[3] * x + m[7] * h + m[11] * y + m[15]; if (w <= 1) return null; return [((m[0] * x + m[4] * h + m[8] * y + m[12]) / w * 0.5 + 0.5) * W, (1 - ((m[1] * x + m[5] * h + m[9] * y + m[13]) / w * 0.5 + 0.5)) * H, w]; }
+function rmW2S(x, h, y) { if (WPS.on2) { const A = WPS.in; if (A) { const u = x - A[0], v = y - A[1]; x = A[2] + u * A[4] - v * A[5]; y = A[3] + u * A[5] + v * A[4]; } else [x, y] = wpF(x, y); } const m = GLX.vp, w = m[3] * x + m[7] * h + m[11] * y + m[15]; if (w <= 1) return null; return [((m[0] * x + m[4] * h + m[8] * y + m[12]) / w * 0.5 + 0.5) * W, (1 - ((m[1] * x + m[5] * h + m[9] * y + m[13]) / w * 0.5 + 0.5)) * H, w]; }
 function rmHud(dt) {
   if (ctx.reset) ctx.reset(); ctx.setTransform(HUD_DPR, 0, 0, HUD_DPR, 0, 0); ctx.clearRect(0, 0, W, H);
   if (!RM.me) return;
@@ -365,7 +373,8 @@ function rmHud(dt) {
 }
 function rmTalk(id) { const me = id === G.myId; if (me) return VC.talking; const v = ((NET.mode === 'host' ? NET.vs : NET.lobby && NET.lobby.vs) || {})[id]; return !!(v && v.vt && !sfVoiceOff(id)); }
 function rmTag(p, name) {
-  const s = rmW2S(p.x, P_TOP + 16 + (p.jz || 0) + rmFloor(p.x, p.y), p.y); if (!s) return;
+  if (TWM.on) { if (rmZone(p.x, p.y) !== rmZone(RM.me.x, RM.me.y)) return; } else if (p.x > 1e5) return;
+  const o = TWM.on ? flShiftOn(p.x - TWM.off) : [0, 0], s = rmW2S(p.x + o[0] - (TWM.on ? TWM.off : 0), P_TOP + 16 + (p.jz || 0) + o[1] + (p.fh || rmFloor(p.x, p.y)), p.y); if (!s) return;
   const x = s[0], y = s[1], d = s[2], z = Math.round(clamp(15 - d / 110, 9, 14)), ad = rmIsAdmin(p.id), tk = rmTalk(p.id);
   ctx.font = 'bold ' + z + 'px ' + FONT; const w = ctx.measureText(name).width + (tk ? z + 8 : 0) + 14;
   panel(x - w / 2, y - z * 0.8, w, z * 1.6, 0.76); if (tk) { ctx.fillStyle = '#3ef17a'; ctx.fillRect(x - w / 2, y + z * 0.8 - 2, w, 2); }
@@ -374,17 +383,18 @@ function rmTag(p, name) {
   if (p._emo) txt(EMOTES[p._emo.e].e, x, y - z * (ad ? 3 : 2), 20, PAL.white, 'center');
 }
 function rmHudIn(dt) {
-  const ph = rmPh(), t = rmT(), me = RM.me, dim = !rmWalk(), top = IS_TOUCH ? 8 : 12;
+  if (hmHud(dt)) return; const ph = rmPh(), t = rmT(), me = RM.me, dim = !rmWalk(), top = IS_TOUCH ? 8 : 12;
   if (!stDark()) for (const id in RM.P) { const p = RM.P[id]; if (p.got && (rxSame(rmZone(p.x, p.y), rmZone(me.x, me.y)) || Math.hypot(p.x - me.x, p.y - me.y) < 260)) rmTag(p, (p.ct ? '[' + p.ct + '] ' : '') + p.name); }
   if (RMV.third && me._emo) { const s = rmW2S(me.x, P_TOP + 18 + (me.jz || 0) + rmFloor(me.x, me.y), me.y); if (s) txt(EMOTES[me._emo.e].e, s[0], s[1], 24, PAL.white, 'center'); }
   if (dim && UI.screen !== 'scr-select') { ctx.fillStyle = 'rgba(8,13,20,0.5)'; ctx.fillRect(0, 0, W, H); }
-  if (dim) return;
+  swHud(); if (!dim) hrHud(); if (dim) { tdHud(); return; } twHud(); if (TWD.c) twCarHud();
   if (stHud(dt)) return; // karanlık oda: alt yazılar (08za)
   // üstte: oda kodu / evre
   const cx = W / 2; let a = '', b = '', col = PAL.white;
   if (ph === 'board') { a = rmInCaps(me.x, me.y) ? 'DİĞERLERİ BEKLENİYOR' : 'KAPSÜLE GİR!'; b = tl('Kapsülde') + ' ' + RM.n[0] + ' / ' + RM.n[1] + ' · ' + tl('kapı kapanıyor:') + ' ' + Math.max(0, Math.ceil(RM_T.board - t)); col = PAL.gold; }
   else if (ph === 'close') { a = 'KAPI KAPANIYOR'; b = 'Tutunun, kalkıyoruz'; col = PAL.red; }
   else if (ph === 'drift') { a = 'UZAYDA SÜRÜKLENİYORSUNUZ'; b = RM.pend && RM.sp && !IS_TOUCH ? '[BOŞLUK] ATLA' : RM.pend && RM.sp ? 'Atlamak için ZIPLA düğmesine dokun' : 'Savaş alanına yaklaşılıyor…'; col = PAL.teal; }
+  else if (RM.sp && rmZone(me.x, me.y) > 29) { const w = twWhere(me.x, me.y); a = w || 'EVİN'; b = w ? 'Herkesle konuş, dükkânlara gir. Statta ve PLAZA’da gez' : 'Bahçedeki kapsülle istasyona çık ya da bilgisayardan maç başlat'; }
   else if (RM.sp) { a = 'TEK OYUNCULU ODA'; b = gvDone() ? 'İstasyon sessiz. Herkes Dünya’ya döndü' : 'Kuralları terminalden ayarla, hazır olunca başlat'; }
   else { const L = NET.lobby || { players: [] }; a = tl('ODA KODU') + ': ' + (L.code || NET.code || ''); const h = L.players.find(q => q.id === hostId()); b = L.players.length + ' ' + tl('oyuncu') + ' · ' + tl('Oda admini') + ': ' + (h ? h.name : '') + (L.pub ? ' · 🌐' : ''); }
   ctx.font = 'bold 17px ' + FONT; const wa = ctx.measureText(tl(a)).width; ctx.font = 'normal 12px ' + FONT; const w = Math.max(wa, ctx.measureText(tl(b)).width) + 36;
@@ -392,24 +402,26 @@ function rmHudIn(dt) {
   if (NET.lobby && NET.lobby.pub && ph === 'idle') { const e = $('lbPub').textContent; if (e) txt(e, cx, top + 60, 12, PAL.teal, 'center', 'normal'); }
   drawCenterMsgs(dt);
   // kapsül yön oku
-  if (ph === 'board' && !rmInCaps(me.x, me.y)) { const s = rmW2S(RMG.W, 120, 380); if (s) { txt('▼', s[0], s[1] - 26 + Math.sin(RMV.t * 6) * 5, 24, PAL.gold, 'center'); txt('KAPSÜL', s[0], s[1] - 48, 13, PAL.gold, 'center'); } }
+  if (ph === 'board' && !rmInCaps(me.x, me.y) && me.x < 5000) { const s = rmW2S(RMG.W, 120, 380); if (s) { txt('▼', s[0], s[1] - 26 + Math.sin(RMV.t * 6) * 5, 24, PAL.gold, 'center'); txt('KAPSÜL', s[0], s[1] - 48, 13, PAL.gold, 'center'); } }
   // ilk girişte: başlatılan yer (terminal) işaretlenir
   if (ph === 'idle' && rmHostSide() && !RM.seen && rmZone(me.x, me.y) === 0 && Math.hypot(me.x - 560, me.y - 60) > 120) { const s = rmW2S(560, 78, 46); if (s) { txt('▼', s[0], s[1] - 14 + Math.sin(RMV.t * 5) * 4, 20, PAL.teal, 'center'); txt('KURALLAR VE BAŞLAT', s[0], s[1] - 34, 12, PAL.teal, 'center'); } }
+  if (!stDark()) kpHud(dt); document.body.classList.toggle('rmtas', bkCan());
   // etkileşim ipucu
-  const u = rmNear(); RM.near = u;
-  if (u) {
-    const s = u.k === 'term' ? (rmHostSide() ? '[F] ODA KURALLARI' : '[F] ODA KURALLARINI GÖR') : u.k === 'arc' ? '[F] ' + tl(ARC_G[u.i].n) : u.n ? '[F] ' + tl(u.n) : '[F] ' + (RM.P[u.id] ? RM.P[u.id].name : '');
-    ctx.font = 'bold 15px ' + FONT; const q = ctx.measureText(kbHintFix(tl(s))).width + 34, y = H * (IS_TOUCH ? 0.6 : 0.68); panel(cx - q / 2, y, q, 34, 0.86); ctx.fillStyle = PAL.teal; ctx.fillRect(cx - q / 2, y, 3, 34); txt(s, cx, y + 17, 15, PAL.white, 'center');
+  const u = rmOv() ? null : rmNear(); RM.near = u;
+  if (u && !(u.k === 'inis' && Math.abs(TWD.v) > 70) && !(u.k === 'kalk' && TD.f > 0.3)) {
+    let s = u.k === 'term' ? (rmHostSide() ? '[F] ODA KURALLARI' : '[F] ODA KURALLARINI GÖR') : u.k === 'arc' ? '[F] ' + tl(ARC_G[u.i].n) : u.n ? '[F] ' + tl(u.u === 'kap' && !u.hm && hmCan() ? 'KAPSÜLE BİN: EV' : u.k === 'yat' && u.b === 8 && tdNight() ? 'UYU' : u.n) : '[F] ' + (RM.P[u.id] ? RM.P[u.id].name : '');
+    if (IS_TOUCH && !padOn()) s = tl(s).replace(/^\[[^\]]*\]\s*/, ''); ctx.font = 'bold 15px ' + FONT; const q = ctx.measureText(kbHintFix(tl(s))).width + 34, y = H * (IS_TOUCH ? 0.6 : 0.68); panel(cx - q / 2, y, q, 34, 0.86); ctx.fillStyle = PAL.teal; ctx.fillRect(cx - q / 2, y, 3, 34); txt(s, cx, y + 17, 15, PAL.white, 'center');
   }
   // sohbetin son satırları
-  if (!RM.sp) { const L = (NET.lchat || []).slice(-5), y0 = H - (IS_TOUCH ? 190 : 96) - L.length * 17; L.forEach((m, i) => { ctx.font = 'normal 12px ' + FONT; const n = m.n + ': ', s = sfShow(m.m); const nw = ctx.measureText(n).width, ww = nw + ctx.measureText(s).width; panel(12, y0 + i * 17 - 8, Math.min(ww, 420) + 12, 17, 0.72); ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillStyle = PAL.teal; ctx.fillText(n, 18, y0 + i * 17, 420); ctx.fillStyle = PAL.white; ctx.fillText(s, 18 + nw, y0 + i * 17, Math.max(40, 420 - nw)); }); }
+  if (!RM.sp) { const L = (NET.lchat || []).slice(-5), y0 = H - (IS_TOUCH ? 190 : kpMiniRect().h + 100) - L.length * 17; L.forEach((m, i) => { ctx.font = 'normal 12px ' + FONT; const n = m.n + ': ', s = sfShow(m.m); const nw = ctx.measureText(n).width, ww = nw + ctx.measureText(s).width; panel(12, y0 + i * 17 - 8, Math.min(ww, 420) + 12, 17, 0.72); ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillStyle = PAL.teal; ctx.fillText(n, 18, y0 + i * 17, 420); ctx.fillStyle = PAL.white; ctx.fillText(s, 18 + nw, y0 + i * 17, Math.max(40, 420 - nw)); }); }
   if (!IS_TOUCH || padOn()) {
     const h = padOn() ? tl('SOL ÇUBUK') + ': ' + tl('YÜRÜ') + ' · ↓: ' + tl('KULLAN') + ' · ✕: ' + tl('ZIPLA') + ' · △: ' + tl('KAMERA') + ' · □: EMOTE · OPTIONS: ' + tl('ODA KURALLARI')
-      : 'WASD: ' + tl('YÜRÜ') + ' · [' + kbLabel('use') + '] ' + tl('KULLAN') + ' · [ESC] ' + tl('ODA KURALLARI') + ' · [' + kbLabel('cam') + '] ' + tl('KAMERA') + ' · [1–6] EMOTE' + (RM.sp ? '' : ' · [' + kbLabel('voice') + '] ' + tl('BAS-KONUŞ') + ' · [' + kbLabel('chat') + '] ' + tl('SOHBET'));
+      : 'WASD: ' + tl('YÜRÜ') + ' · [' + kbLabel('use') + '] ' + tl('KULLAN') + ' · [ESC] ' + tl('ODA KURALLARI') + ' · [' + kbLabel('cam') + '] ' + tl('KAMERA') + ' · [1–6] EMOTE' + (bkCan() ? ' · [' + tl('SOL TIK') + '] ' + tl('TAŞ AT') : '') + (RM.sp ? '' : ' · [' + kbLabel('voice') + '] ' + tl('BAS-KONUŞ') + ' · [' + kbLabel('chat') + '] ' + tl('SOHBET'));
     ctx.font = 'normal 12px ' + FONT; const q = ctx.measureText(h).width + 24; panel(cx - q / 2, H - 34, q, 24, 0.84); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#c3ced8'; ctx.fillText(h, cx, H - 22);
     if (!isLocked() && !padOn() && !G.freeMouse) txt('Bakmak için ekrana tıkla', cx, H - 50, 12, PAL.gold, 'center', 'normal');
   }
-  if (VC.talking) txt('🎤 KONUŞUYORSUN', 18, H - 22, 13, '#3ef17a');
+  if (VC.talking) txt('🎤 KONUŞUYORSUN', 18, IS_TOUCH ? H - 22 : H - kpMiniRect().h - 84, 13, '#3ef17a');
+  kpMini(); tdHud();
 }
 /* ana döngü (08_ui frame): oda açıkken menü arka planının yerine */
 function rmFrame(dt) {

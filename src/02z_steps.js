@@ -32,10 +32,10 @@ function stepSurf(x, y) {
 }
 function stepPlay(x, y, v, own) { AU.play('st_' + stepSurf(x, y), x, y, v, own); }
 /* istasyon: odanın zemini */
-const RM_SURF = { 12: 'ahsap', 15: 'beton', 16: 'ahsap', 17: 'hali', 18: 'hali', 19: 'metal', 20: 'metal', 21: 'metal', 22: 'beton', 4: 'hali' };
-function rmSurf(x, y) { return RM_SURF[rmZone(x, y)] || 'karo'; }
+const RM_SURF = { 12: 'ahsap', 15: 'beton', 16: 'ahsap', 17: 'hali', 18: 'hali', 19: 'metal', 20: 'metal', 21: 'metal', 22: 'beton', 4: 'hali', 30: 'cim', 31: 'ahsap', 32: 'ahsap' };
+function rmSurf(x, y) { if (x > 190000) return stepSurf(x - TWM.off, y); if (y > 1150 && twEarth(x, y)) return twSurf(x, y); return RM_SURF[rmZone(x, y)] || 'karo'; }
 function rmStepSnd(p, dt, own) {
-  if (!(p.spd > RM_SPD * 0.6) || p.jz > 0 || p.tzf || (own && ST.run >= 0)) { p._stT = Math.min(p._stT === undefined ? 0.1 : p._stT, 0.1); return; } p._stT = (p._stT || 0) - dt; if (p._stT > 0) return; p._stT = 0.34;
+  if (!(p.spd > RM_SPD * 0.6) || p.jz > 0 || !IN.on && swIn(p.x, p.y) || p.tzf || (own && ST.run >= 0)) { p._stT = Math.min(p._stT === undefined ? 0.1 : p._stT, 0.1); return; } p._stT = (p._stT || 0) - dt; if (p._stT > 0) return; p._stT = 0.34;
   const c = AU.ctx, me = RM.me; if (!c || !AU.enabled || !me || AU.cv.s <= 0.001) return; const d = own ? 0 : Math.hypot(p.x - me.x, p.y - me.y, rmFloor(p.x, p.y) - rmFloor(me.x, me.y)); if (d > 700) return; const g = (own ? 0.35 : 0.6) / (1 + d / 190), pan = d > 8 ? clamp(Math.sin(angDiff(LOOK.yaw, Math.atan2(p.y - me.y, p.x - me.x))), -1, 1) * 0.8 : 0;
   try { SFX['st_' + rmSurf(p.x, p.y)](AU.out(g, pan, 's'), c.currentTime + 0.004); } catch (e) { }
 }

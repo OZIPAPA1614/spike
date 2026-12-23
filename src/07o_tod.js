@@ -44,7 +44,7 @@ function evInit() {
   $('lbEv').onclick = () => { if (NET.mode !== 'host' || !NET.lobby) return; NET.lobby.cfg.ev = NET.lobby.cfg.ev ? 0 : 1; broadcastLobby(); uiRenderLobby(); };
   evUi();
 }
-function nightOn() { if (!S && FN.on) return !!FN.nt; return !!(S && !PKMAP && ((S.cfg && S.cfg.tod === 2) || THEME.alwaysNight)); }
+function nightOn() { if (!S && FN.on) return !!FN.nt; if (!S && TWM.on) return !!TWM.nt; return !!(S && !PKMAP && ((S.cfg && S.cfg.tod === 2) || THEME.alwaysNight)); }
 const todMix = (a, b, k) => { const A = hexRGB(a), B = hexRGB(b), h = v => Math.round(clamp(v, 0, 1) * 255).toString(16).padStart(2, '0'); return '#' + h(A[0] + (B[0] - A[0]) * k) + h(A[1] + (B[1] - A[1]) * k) + h(A[2] + (B[2] - A[2]) * k); };
 /* gündüz görünümü: güneşi olmayan temalara güneş eklenir */
 function todDayOf(th) {

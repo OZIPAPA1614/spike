@@ -147,6 +147,7 @@ function stDraw(t) {
   const I3 = RM_I3, W1 = COL.white, T = STD.tex, low = SETTINGS.gfx === 'low', nt = TOD.night, V = CROWD.vis(t), q = (m, o, c) => QR(m, 0, 0, 0, I3, 1, 1, 1, c || W1, o); STD.en += (V.e - STD.en) * 0.06; const E = STD.en;
   stScore(); q('stLine'); q('stCeil'); q('stCeilE', { lit: 0 }); q('stBowl'); q('stRoof'); { const k = nt ? 1 : 0.86; q('stRoofE', { lit: 0 }, [k, k, k, 1]); } q('stGoal'); q('stCube'); q('stScr', { tex: T.sc, lit: 0 });
   q('stLed', { tex: T.led, lit: 0, to: [(t * 0.022) % 1, 0] }, nt ? [0.95, 0.95, 0.95, 1] : [0.88, 0.88, 0.88, 1]); q('stAd', { tex: T.ad, te: nt ? 0.5 : 0.22 }); q('stNet', { tex: T.net }, [1, 1, 1, 0.8]);
+  if (TWM.on && !S) return; // kasabadan gezilirken stat bomboş (03pc)
   const bt = V.b;
   if (low) { const y = Math.abs(Math.sin(bt * Math.PI)) * 6 * E; QR('stLow', 0, y, 0, I3, 1, 1, 1, W1, { tex: T.low }); }
   else {

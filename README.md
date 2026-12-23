@@ -1,6 +1,6 @@
 # NOVA
 
-Tarayıcıda oynanan 3D taktik FPS (5v5, ajanlar, bomba kur/imha et).
+Tarayıcıda oynanan 3D taktik **FPS** ve **hikâye modu** (5v5 maçlar, ajanlar, bomba kur/imha et · büyük şehir, görevler ve gizli sonlar).
 
 **Oyna:** https://ozipapa1614.github.io/spike/
 

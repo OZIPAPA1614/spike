@@ -186,13 +186,7 @@ function kcDrawFX(dt) {
 }
 
 /* ---------- ekran katmanı ---------- */
-function kcScope() {
-  const k = HUD_K, SW = W * k, SH = H * k, x = SW / 2, y = SH / 2, R = Math.min(SW, SH) * 0.46;
-  ctx.save(); if (k !== 1) ctx.setTransform(HUD_DPR, 0, 0, HUD_DPR, 0, 0);
-  ctx.fillStyle = '#000'; ctx.beginPath(); ctx.rect(0, 0, SW, SH); ctx.arc(x, y, R, 0, TAU, true); ctx.fill();
-  ctx.strokeStyle = 'rgba(0,0,0,0.9)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x - R, y); ctx.lineTo(x + R, y); ctx.moveTo(x, y - R); ctx.lineTo(x, y + R); ctx.stroke();
-  circle(x, y, 2, PAL.red); ctx.restore();
-}
+function kcScope() { scpDraw(); }
 function kcSkipHint() { return padOn() ? padGlyph('kcSkip') + ' ' + tl('ATLA') : IS_TOUCH ? 'ATLAMAK İÇİN DOKUN' : 'HERHANGİ BİR TUŞ: ATLA'; }
 function drawKillcamHUD(dt, me) {
   const k = S.pmap[KC.killer], d = KC.d || {}, V = KC.view, sm = IS_TOUCH ? 0.85 : 1;

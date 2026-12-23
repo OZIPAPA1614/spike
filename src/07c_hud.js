@@ -305,6 +305,7 @@ function render(dt) {
   bombBeeps(dt); footstepSounds(dt, v);
 }
 function renderMenuBg(dt) {
+  if (mbStory(dt)) return; // %50 hikâye modu: büyük şehir (08zj)
   UIS.menuT += dt;
   if (GLX.ok) render3D(dt, null, null);
   ctx.setTransform(HUD_DPR, 0, 0, HUD_DPR, 0, 0); ctx.clearRect(0, 0, W, H);
@@ -954,6 +955,7 @@ function drawWorldMarkers(dt, me, v) {
 }
 function drawScreenFX(dt, me, v) {
   todGlare(); // gündüz: güneşe bakınca hafif parlama (07o)
+  if (me && me.alive && v === me && SCP.k > 0.34 && !(CAM.on && CAM.mode === 2)) scpDraw(); // dürbün (07zd)
   if (v && v.alive) {
     for (const a of S.areas) {
       if (a.type === 'smoke' && inR(v, a.x, a.y, a.r * smokeScale(a) - 4)) { ctx.fillStyle = 'rgba(88,92,135,0.93)'; ctx.fillRect(0, 0, W, H); }
@@ -997,13 +999,7 @@ function drawCrosshair(me, v) {
   // HUD BOYUTU'ndan bağımsız: gerçek ekran pikselinde çizilir (kendi boyut ayarı var)
   const k = HUD_K, SW = W * k, SH = H * k, x = SW / 2, y = SH / 2, w = WEAPONS[curW(me)];
   ctx.save(); if (k !== 1) ctx.setTransform(HUD_DPR, 0, 0, HUD_DPR, 0, 0);
-  if (me.scoped) {
-    const R = Math.min(SW, SH) * 0.46;
-    ctx.fillStyle = '#000';
-    ctx.beginPath(); ctx.rect(0, 0, SW, SH); ctx.arc(x, y, R, 0, TAU, true); ctx.fill();
-    ctx.strokeStyle = 'rgba(0,0,0,0.9)'; ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.moveTo(x - R, y); ctx.lineTo(x + R, y); ctx.moveTo(x, y - R); ctx.lineTo(x, y + R); ctx.stroke();
-    circle(x, y, 2, PAL.red);
+  if (SCP.k > 0.34) { // dürbün: mercek HUD'ın altında çizildi (drawScreenFX → 07zd); geçişte nişangâh kaybolur
   } else if (me.st.ovl > 0) {
     circle(x, y, 10 + Math.sin(S.time * 20) * 2, null, '#f7f35a', 2);
   } else {
