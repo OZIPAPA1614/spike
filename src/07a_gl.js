@@ -50,6 +50,7 @@ uniform vec3 uCam; uniform vec4 uCol; uniform vec3 uEm; uniform float uLit; unif
 ${SUN_GLSL}#endif
 ${BRK_GLSL}void main(){
   if (uBn > 0.5 && gone(vP)) discard;
+  if (abs(uCut - 0.38) < 0.005) { float nd = distance(vP, uCam); if (nd < 190.0 && fract(52.9829189 * fract(dot(floor(gl_FragCoord.xy), vec2(0.06711056, 0.00583715)))) > smoothstep(100.0, 190.0, nd)) discard; } // kameranın dibindeki yapraklar görüşü kapatmaz
   vec4 tx = texture2D(uTex, vT * abs(uTS) + uTO); float tG = uTS < 0.0 ? tx.a : 1.0; // uTO: akan desen · uTS: doku ölçeği (yeni dokular 07zu; eksi: alfa = ışıyan yer)
   if (tx.a < uCut) discard; // saydam resimli NPC'ler (kesme)
   if (uDetS > 0.0) tx.rgb *= texture2D(uDet, vP.xz * uDetS + uDetO).rgb * 2.0;

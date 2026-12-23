@@ -24,6 +24,7 @@ bool is(float a, float b){ return abs(a - b) < 0.5; }
 ${OW_GLSL}#endif
 ${BRK_GLSL}void main(){
   if (uBn > 0.5 && gone(vP)) discard;
+  if (abs(uCut - 0.38) < 0.005) { float nd = distance(vP, uCam); if (nd < 190.0 && fract(52.9829189 * fract(dot(floor(gl_FragCoord.xy), vec2(0.06711056, 0.00583715)))) > smoothstep(100.0, 190.0, nd)) discard; } // kameranın dibindeki yapraklar görüşü kapatmaz
   if (vP.y < uClp) discard; // aynalı çizim: zeminin altı
   float id = uMt > 99.5 ? (vT.x > 9.5 ? floor(vT.x - 19.5) : uMt - 100.0) : uMt; vec2 T = uMt > 99.5 ? vec2(0.5) : vT; // 100 +: dokusuz parça
   vec4 tx = texture2D(uTex, T * abs(uTS) + uTO); float tG = uTS < 0.0 ? tx.a : 1.0; if (id > 28.5 && uCut > 0.0) tx.a *= 1.0 + 0.3 * clamp(log2(max(fwidth(T.x), 1e-6) * 1024.0), 0.0, 4.0); if (tx.a < uCut) discard;
