@@ -37,7 +37,7 @@ function hwmList() {
   return [cyTownsG, mtDoorsG, twGridG, function* () { while (!twWarm(1.2)) yield; }, function* () { cyTowns(); yield; for (const [a, b] of cyCells()) { cyBlk(a, b); yield; } plAll(); yield; if (MLH.nova.q === undefined) mlFind(); yield; lfSvc(); yield; lfVen(); },
     function* () { const B = kpBase('t'); yield; if (!B.d) yield* kpDarkG(B); },
     () => { rmBuild(); }, () => { fnBuild(); }, () => { hmBuild(); }, () => { gdTex(); }, () => { twIco(); }, () => { trTex(); }, () => { const k = SHOP.cos(), c = k && k.cs && CSK[k.cs]; if (c && c.pat) patTex(c); }, function* () { if (txWant2() && !OW.bad && !OW.P) try { yield* owInitG(); } catch (e) { owFail(e); } },
-    pre, function* () { for (const k in CR_K) { if (!GLX.meshes['twK' + k + 'P']) crBuild(k); yield; } }, function* () { if (!GLX.meshes.rmQ) return; while (!(TWX.sgL === LANG && TWX.sgN >= TW_SG.length)) { twSigns(); yield; } }, () => { cyFacade(); }, () => { lfBuild(); }, () => { if (txWant2()) cySigns(); },
+    pre, function* () { const me = mlMine().a; for (const k in CR_K) { if (k > 7 && +k !== me) continue; if (!GLX.meshes['twK' + k + 'P']) crBuild(+k); yield; } }, function* () { if (!GLX.meshes.rmQ) return; while (!(TWX.sgL === LANG && TWX.sgN >= TW_SG.length)) { twSigns(); yield; } }, () => { cyFacade(); }, () => { lfBuild(); }, () => { if (txWant2()) cySigns(); },
     function* () { let k = 0; do { CYX.fast = 1; CYX.wait = 0; cyDraw(cam(), RMV.dk || 0, RMV.t); GLX.oq.length = GLX.tq.length = 0; yield; } while (CYX.wait > 0 && ++k < 900); CYX.fast = 0; }];
 }
 /* ms kadar iş; cpu: yalnızca hesap → hepsi bitti mi */

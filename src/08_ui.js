@@ -32,7 +32,7 @@ function isLocked() { return !!glcv && document.pointerLockElement === glcv; }
 function lockPointer(gesture) {
   if (IS_TOUCH || !glcv || isLocked() || padOn()) return; // oyun koluyla oynarken fare kilidi gerekmez (08f)
   if (!glcv.requestPointerLock) { enterFreeMouse('api'); return; }
-  G._lockReqT = performance.now(); G._lockGesture = !!gesture;
+  G._lockReqT = performance.now(); G._lockGesture = !!gesture; G._want = true;
   try {
     const r = glcv.requestPointerLock();
     if (r && r.catch) r.catch(err => {
@@ -64,7 +64,7 @@ function syncLockHint() {
   const need = G.running && !!S && !IS_TOUCH && !isLocked() && !G.freeMouse && !UI.overlay && !(S.phase === 'over') && !padOn() && !(specInGame() && !SPEC.free) && !KC.on && !UI.rjOpen; // izleyici takipte / killcam / yeniden bağlanma ekranı: fare gerekmez
   if (need !== G._needLock) { G._needLock = need; $('lockHint').classList.toggle('hidden', !need); document.body.classList.toggle('needlock', need); }
 }
-function unlockPointer() { G._noPauseOnUnlock = true; try { if (document.pointerLockElement) document.exitPointerLock(); } catch (e) { } setTimeout(() => { G._noPauseOnUnlock = false; }, 300); }
+function unlockPointer() { G._noPauseOnUnlock = true; G._want = false; if (document.pointerLockElement) G._ownUn = performance.now(); try { if (document.pointerLockElement) document.exitPointerLock(); } catch (e) { } setTimeout(() => { G._noPauseOnUnlock = false; }, 300); }
 /* Nişangahın dünyada işaret ettiği nokta (yetenek hedefi) */
 function aimPoint(me) {
   const ux = Math.cos(LOOK.yaw), uy = Math.sin(LOOK.yaw);

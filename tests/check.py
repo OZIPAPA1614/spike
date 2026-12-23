@@ -1556,6 +1556,7 @@ try:
         if not C.evaluate("() => NET.lobby.cfg.ban === true && $('lbBan').checked && $('lbBan').disabled"): bad.append('istemci ajan yasaklama ayarını görmüyor')
         H.click('#btnLobbyStart')
         if not until(D, "() => UI.screen==='scr-select' && NET.sel && NET.sel.ph === 'ban'", 40): raise Exception('yasaklama evresi istemcide başlamadı')
+        H.evaluate("() => { NET.sel.remain = 60; }") # dört tarayıcıda dört tıklama yavaş makinede 12 saniyeyi aşabilir (herkes kilitleyince evre yine hemen biter)
         # AJAN YASAKLAMA: takım 0'ın üç insanı vex, takım 1 ignis · yasaklılar seçilemez · nesne alanı ('constructor') ajan sayılmaz
         pv = [D.evaluate("() => padList($('scr-select')).filter(e => e.classList.contains('agent')).length")]
         D.evaluate("() => { netSend(NET.conn, { t: 'ban', agent: 'constructor' }); netSend(NET.conn, { t: 'ban', agent: 'toString' }); }"); D.wait_for_timeout(400)
@@ -1608,12 +1609,12 @@ try:
         until(C, "() => !!S.vote", 20); s1c = C.evaluate("() => [S.vote && S.vote.el, S.vote && S.vote.y]")
         H.keyboard.press('F2')
         s2 = until(H, "() => !S.vote && S.phase === 'live'", 20) and until(C, "() => !S.vote && S.phase === 'live'", 20)
-        H.evaluate("() => { S.surLast = [-99, -99]; }"); C.wait_for_timeout(300)
+        H.evaluate("() => { S.surLast = [-99, -99]; }"); until(C, "() => { const s = surState(S.pmap[G.myId]); return !!s && s.ok; }", 60) # anlık görüntü istemciye varsın
         C.evaluate("() => togglePause(true)"); C.wait_for_timeout(300); C.click('#pmSur'); C.wait_for_timeout(100); C.click('#pmSur')
         until(H, "() => !!S.vote", 20); until(C, "() => !!S.vote", 20); H.evaluate("() => { S.vote.end = S.time + 0.4; }")
         s3 = until(H, "() => !S.vote && S.phase === 'live'", 20) and until(C, "() => !S.vote && S.phase === 'live'", 20)
         C.evaluate("() => togglePause(false)")
-        H.evaluate("() => { S.surLast = [-99, -99]; }"); C.wait_for_timeout(300)
+        H.evaluate("() => { S.surLast = [-99, -99]; }"); until(C, "() => { const s = surState(S.pmap[G.myId]); return !!s && s.ok; }", 60) # anlık görüntü istemciye varsın
         C.keyboard.press('F6'); C.wait_for_timeout(60); C.keyboard.press('F6')
         until(H, "() => !!S.vote", 20); H.keyboard.press('F1')
         C.bring_to_front() # maç sonu ekranı çizim döngüsünde açılır
