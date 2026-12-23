@@ -336,7 +336,7 @@ function rmDrawInside(cam, dt) {
 /* odadakiler (istasyon ve ev) */
 function rmPeople(cam) {
   const t = RMV.t;
-  const me = RM.me, all = Object.values(RM.P).filter(p => p.got && !p.car); if (RMV.third && !TWD.c) all.push(me);
+  const me = RM.me, mu = mtOn(), all = Object.values(RM.P).filter(p => p.got && !p.car && (p.fh < -300) === mu); if (RMV.third && !TWD.c) all.push(me);
   for (const p of all) {
     const fh = p !== me && p.fh ? p.fh : rmFloor(p.x, p.y), jz = p.jz || 0; if (p !== me && Math.hypot(p.x - cam[0], p.y - cam[2], (fh + EYE - cam[1]) * 0.5) < 14) continue;
     if (p === me && Math.hypot(p.x - cam[0], p.y - cam[2]) < 24) continue; // sırt duvara dayalı: kamera başın içinde kalmasın

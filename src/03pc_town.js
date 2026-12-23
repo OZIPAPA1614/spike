@@ -113,6 +113,7 @@ const twNearW = (x, y) => { if (!TWH.w) twHash(); return TWH.w.get(twHk(x, y)) |
 /* r ≤ 50; nc: arabaları sayma */
 function twHit(x, y, r, nc) {
   if (cyOn(x, y)) { if (cyHit(x, y, r)) return true; } else if (y > 1200) { const e = twEdge(x, y); if (e < r + 26) return !(twGate(x, y) < 128 - r * 0.4); } if (x > TW_PIER[0] && x < TW_PIER[2] + 60 && y > TW_PIER[1] - 60 && y < TW_PIER[3] + 60 && twLake(x, y) < r) return !(x < TW_PIER[2] - r && y > TW_PIER[1] + r * 0.5 && y < TW_PIER[3] - r * 0.5); // sınır; göl yalnızca iskeleden
+  if (mtHit(x, y, r)) return true;
   if (!TWH.m) twHash(); const L = TWH.m.get(twHk(x, y)); if (L) for (const b of L) { if (b.length > 3) { if (x > b[0] - r && x < b[2] + r && y > b[1] - r && y < b[3] + r) return true; } else { const a = x - b[0], d = y - b[1], m = b[2] + r; if (a * a + d * d < m * m && !bkHas(b[0], b[1])) return true; } }
   if (!nc) for (const c of TW_CARS) { const dx = x - c.x, dy = y - c.y; if (dx * dx + dy * dy > 21000 || c.by === G.myId) continue; const k = Math.cos(c.a), s = Math.sin(c.a); if (Math.abs(dx * k + dy * s) < 98 + r && Math.abs(dy * k - dx * s) < 38 + r) return true; } return false;
 }

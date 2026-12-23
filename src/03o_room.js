@@ -279,7 +279,7 @@ function rmNum(v, a, b) { v = +v; return isFinite(v) ? clamp(v, a, b) : a; }
 function rmPos(id, a) {
   const p = RM.P[id]; if (!p || p.rb || !Array.isArray(a)) return;
   const x = rmNum(a[0], CYB.x0, 400000), y = rmNum(a[1], CYB.y0, CYB.y1), first = !p.got;
-  p.tx = x; p.ty = y; p.ta = rmNum(a[2], -99, 99); p.tz = rmNum(a[3], 0, 640); p.mv = a[4] ? 1 : 0; p.arc = clamp(a[5] | 0, -1, 9); p.car = clamp(a[6] | 0, 0, TW_CARS.length); p.fh = Math.round(rmNum(a[7] || 0, 0, 6000)); p.got = performance.now(); p.na = [Math.round(x), Math.round(y), r2(p.ta), Math.round(p.tz), p.mv, p.arc, p.car, p.fh];
+  p.tx = x; p.ty = y; p.ta = rmNum(a[2], -99, 99); p.tz = rmNum(a[3], 0, 640); p.mv = a[4] ? 1 : 0; p.arc = clamp(a[5] | 0, -1, 9); p.car = clamp(a[6] | 0, 0, TW_CARS.length); p.fh = Math.round(rmNum(a[7] || 0, -600, 6000)); p.got = performance.now(); p.na = [Math.round(x), Math.round(y), r2(p.ta), Math.round(p.tz), p.mv, p.arc, p.car, p.fh];
   if (first || Math.hypot(x - p.x, y - p.y) > 260) { p.x = x; p.y = y; p.ang = p.ta; }
 }
 /* host: istemciden */
@@ -360,7 +360,7 @@ function rmNear() {
   const me = RM.me; if (!me || HM.fly || rmPh() !== 'idle' || stBusy()) return null; if (ST.ex) return { k: 'rep', n: 'TEKRAR YAP' }; if (ST.bed >= 0 || ST.run >= 0) return { k: 'kalk', n: ST.run >= 0 ? 'DUR' : 'KALK' }; if (stDark() && RM.sp && gvDone()) return Math.hypot(1566 - me.x, -116 - me.y) < 110 ? { k: 'cuppe', n: 'KAYDI DİNLE' } : null; if (stDark()) return ST.man.on && ST.told && Math.hypot(ST.man.x - me.x, ST.man.y - me.y) < 190 ? { k: 'man', n: 'KONUŞ' } : null;
   let b = null, bd = 1e9;
   for (const u of RM_USE) { if (u.k === 'gizem' && ST.door > 0.9) continue; const d = Math.hypot(u.x - me.x, u.y - me.y); if (d < u.r && d < bd) { b = u; bd = d; } }
-  if (TWM.on) return twNear(1e9) || rmNearPl(); if (TWD.c) return { k: 'inis', n: TWD.c.jet ? 'JET SKİDEN İN' : 'ARABADAN İN' }; if (IN.on) return twNear(1e9) || inNear() || rmNearPl(); { const q = twNear(b && b.k !== 'yat' ? bd : 1e9); if (q) return q; } if (b && b.u === 'zil') { const g = inNear(); if (g) return g; } if (b) return b; { const q = inNear(); if (q) return q; } { const q = twCarNear(1e9); if (q) return q; } { const q = anNear(); if (q) return q; } // kasabalılar, top (03pc)
+  if (TWM.on) return twNear(1e9) || rmNearPl(); if (TWD.c) return { k: 'inis', n: TWD.c.jet ? 'JET SKİDEN İN' : 'ARABADAN İN' }; if (IN.on) return mtOn() && mtUses() || twNear(1e9) || inNear() || rmNearPl(); { const q = twNear(b && b.k !== 'yat' ? bd : 1e9); if (q) return q; } if (b && b.u === 'zil') { const g = inNear(); if (g) return g; } if (b) return b; { const q = inNear(); if (q) return q; } { const q = twCarNear(1e9); if (q) return q; } { const q = mtNear(); if (q) return q; } { const q = anNear(); if (q) return q; } // kasabalılar, top (03pc)
   return rmNearPl();
 }
 function rmNearPl() { const me = RM.me; let b = null, bd = 110; if (!RM.sp) for (const id in RM.P) { const p = RM.P[id], d = Math.hypot(p.x - me.x, p.y - me.y); if (p.got && d < bd && Math.abs(angDiff(LOOK.yaw, Math.atan2(p.y - me.y, p.x - me.x))) < 0.6) { b = { k: 'pl', id }; bd = d; } } return b; }
