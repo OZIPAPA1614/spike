@@ -20,7 +20,7 @@ function twAhead(x, y, a, d, px, py, w) { const dx = px - x, dy = py - y, f = dx
 const twHL = c => crKind(c) === 9 || crKind(c) === 10 ? 136 : 100;
 /* c kendi yolunda ilerlerken gövdesine değecek ilk engel: { p } ya da null. ps: insanlar [x, y, yarıçap], cs: araçlar */
 function twBlock(c, q, s0, ps, cs) {
-  const L = c.L, h = twHL(c), rg = c.rg, F = h + 60 + c.sp * 0.42; for (let s = h * 0.6; s <= F; s += 44) { const z = twLoopAt(L, s0 + s); for (const p of ps) { const dx = z[0] - p[0], dy = z[1] - p[1]; if (dx * dx + dy * dy < p[2] * p[2] && (p[0] - q[0]) * Math.cos(q[2]) + (p[1] - q[1]) * Math.sin(q[2]) > 30) return { p: null }; }
+  const L = c.L, h = twHL(c), rg = c.rg, F = h + 60 + (rg >= 0 ? 24 : c.sp * 0.42); /* halkada kısa bakış: yoksa beş araç bütün halkayı kilitler */ for (let s = h * 0.6; s <= F; s += 44) { const z = twLoopAt(L, s0 + s); for (const p of ps) { const dx = z[0] - p[0], dy = z[1] - p[1]; if (dx * dx + dy * dy < p[2] * p[2] && (p[0] - q[0]) * Math.cos(q[2]) + (p[1] - q[1]) * Math.sin(q[2]) > 30) return { p: null }; }
     for (const p of cs) { if (p === c) continue; const dx = z[0] - p.x, dy = z[1] - p.y; if (Math.abs(dx) > 200 || Math.abs(dy) > 200) continue; const C = Math.cos(p.a), S = Math.sin(p.a), u = dx * C + dy * S, w = dy * C - dx * S; if (Math.abs(u) > twHL(p) + 26 || Math.abs(w) > 66) continue; if ((p.x - q[0]) * Math.cos(q[2]) + (p.y - q[1]) * Math.sin(q[2]) < 20) continue; /* arkamda: o beni bekler */ if (Math.abs(angDiff(p.a, z[2])) > 2.5) continue; /* karşı şerit */ if (rg >= 0 && p.rg !== rg && Math.abs(angDiff(p.a, z[2])) > 0.7) continue; /* dönel kavşaktaki öndedir, girenler bekler */ return { p }; } } return null;
 }
 function twTraffic(dt) {

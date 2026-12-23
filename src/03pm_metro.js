@@ -1,17 +1,18 @@
 /* =====================================================================
-   03pm · METRO (mantık): üç hat, 20 istasyon (şehir + yedi kasaba + ada); kaldırımdaki girişten [F] ile inilir, trene binilir, istenen durakta inilir. Çizim 07wk.
+   03pm · METRO (mantık): dört hat, 28 istasyon (üç şehir + yedi kasaba + ada); kaldırımdaki girişten [F] ile inilir, trene binilir, istenen durakta inilir. Çizim 07wk.
    · İstasyon ve tren, binaların içi gibi (03pk IN) yerinde ama yerin altındadır (IN.h = MT_H); IN.q.mt = istasyon no. u hat boyunca, v karşıdan karşıya: ada peron |v| < 125, raylar ±188.
    · Bekleyen / gelen trenler saatin işlevidir (mtTrain), herkes aynı treni görür. Binince yolculuk kendi ekranında (MTR.r): oyuncu yerinde durur, istasyon ve tünel akar; yolun ortasında konum öbür istasyona taşınır.
-   · v > 0 rayı listede ileri (dir 1), v < 0 rayı geri gider. Son durakta tren yön değiştirir. KASABA (M1–M3) ve ŞEHİR MERKEZİ'nde (M1–M2) hat değiştirilir (aktarma).
+   · v > 0 rayı listede ileri (dir 1), v < 0 rayı geri gider. Son durakta tren yön değiştirir. KASABA (M1–M3) ve ŞEHİR MERKEZİ'nde (M1–M2), M4'ün geçtiği ÇAMKÖY (M2), ALTINOVA ve DERELİ'de (M3) hat değiştirilir (aktarma).
    ===================================================================== */
 const MT_H = -420, MT_L = 1500, MT_W = 520, MT_C = 206, MT_TV = 188, MT_CY = 36, MT_RT = 12, MT_RD = 4200, MT_DW = 11;
-const MT_LN = [{ n: 'M1', c: [0.86, 0.2, 0.19], s: '#e23b3b' }, { n: 'M2', c: [0.13, 0.46, 0.86], s: '#1f7ae0' }, { n: 'M3', c: [0.12, 0.62, 0.36], s: '#1f9d58' }];
+const MT_LN = [{ n: 'M1', c: [0.86, 0.2, 0.19], s: '#e23b3b' }, { n: 'M2', c: [0.13, 0.46, 0.86], s: '#1f7ae0' }, { n: 'M3', c: [0.12, 0.62, 0.36], s: '#1f9d58' }, { n: 'M4', c: [0.56, 0.3, 0.8], s: '#8e4cc7' }];
 const MT_ST = (() => { // [hat, x, y, ad]; sıra hattın sırasıdır. Şehirdekiler kavşağa, kasabalardakiler merkezin yanındaki boş yere oturur (mtDoors)
   const T = k => CY_TN.find(t => t.id === k), t = (l, k) => [l, T(k).x, T(k).y, T(k).n], c = (l, x, y, n) => { const p = cySnap(x, y); return [l, p[0], p[1], _tw([n])[0]]; }, K = ['KASABA', 'TOWN', 'LE BOURG', 'EL PUEBLO', 'ГОРОДОК', '小镇'], M = ['ŞEHİR MERKEZİ', 'CITY CENTRE', 'CENTRE-VILLE', 'CENTRO', 'ЦЕНТР ГОРОДА', '市中心'], kn = _tw([K])[0];
   return [
     t(0, 'gunes'), [0, 6480, 6060, kn], c(0, 6000, 15000, ['ŞEHİR KAPISI', 'CITY GATE', 'PORTE DE LA VILLE', 'PUERTA DE LA CIUDAD', 'ГОРОДСКИЕ ВОРОТА', '城门']), c(0, 4000, 23000, ['BÜYÜK PARK', 'GRAND PARK', 'GRAND PARC', 'GRAN PARQUE', 'БОЛЬШОЙ ПАРК', '大公园']), c(0, 4000, 29000, M), c(0, 4000, 37000, ['GÜNEY MAHALLE', 'SOUTH SIDE', 'QUARTIER SUD', 'BARRIO SUR', 'ЮЖНЫЙ РАЙОН', '南区']), t(0, 'liman'),
     t(1, 'cam'), c(1, -8000, 27000, ['DAĞ YOLU', 'MOUNTAIN ROAD', 'ROUTE DE LA MONTAGNE', 'CAMINO DE LA MONTAÑA', 'ГОРНАЯ ДОРОГА', '山路']), c(1, -4000, 29000, ['BATI MAHALLE', 'WEST SIDE', 'QUARTIER OUEST', 'BARRIO OESTE', 'ЗАПАДНЫЙ РАЙОН', '西区']), c(1, 2000, 27000, ['NOVA KULESİ', 'NOVA TOWER', 'TOUR NOVA', 'TORRE NOVA', 'БАШНЯ NOVA', 'NOVA 大厦']), c(1, 4000, 29000, M), c(1, 8000, 31000, ['GÖK MEDYA', 'SKY MEDIA', 'CIEL MÉDIA', 'CIELO MEDIA', 'НЕБО МЕДИА', '天空传媒']), c(1, 16000, 33000, ['DOĞU YAKASI', 'EAST SIDE', 'RIVE EST', 'LADO ESTE', 'ВОСТОЧНЫЙ БЕРЕГ', '东岸']), t(1, 'cinar'),
-    t(2, 'ova'), [2, 6480, 6060, kn], t(2, 'dere'), t(2, 'burun'), [2, CY.ix, CY.iy, _tw([['ADA MERKEZ', 'ISLAND CENTRE', 'CENTRE DE L’ÎLE', 'CENTRO DE LA ISLA', 'ЦЕНТР ОСТРОВА', '岛中心']])[0]]
+    t(2, 'ova'), [2, 6480, 6060, kn], t(2, 'dere'), t(2, 'burun'), [2, CY.ix, CY.iy, _tw([['ADA MERKEZ', 'ISLAND CENTRE', 'CENTRE DE L’ÎLE', 'CENTRO DE LA ISLA', 'ЦЕНТР ОСТРОВА', '岛中心']])[0]],
+    c(3, -72000, 29000, ['MERCAN PLAJI', 'CORAL SANDS', 'PLAGE CORAIL', 'ARENAS DE CORAL', 'КОРАЛЛОВЫЙ ПЛЯЖ', '珊瑚沙滩']), c(3, -64000, 27000, ['MERCAN MERKEZ', 'CORAL CENTRE', 'CORAIL CENTRE', 'CENTRO CORAL', 'КОРАЛЛ-ЦЕНТР', '珊瑚中心']), t(3, 'cam'), t(3, 'ova'), t(3, 'dere'), c(3, 42000, -11000, ['ARENA', 'ARENA', 'ARENA', 'ARENA', 'АРЕНА', '竞技馆']), c(3, 50000, -9000, ['SAN NOVA MERKEZ', 'DOWNTOWN SAN NOVA', 'CENTRE DE SAN NOVA', 'CENTRO DE SAN NOVA', 'ЦЕНТР САН-НОВЫ', '圣诺瓦市中心']), c(3, 62000, -11000, ['SAN NOVA PLAJI', 'SAN NOVA BEACH', 'PLAGE DE SAN NOVA', 'PLAYA DE SAN NOVA', 'ПЛЯЖ САН-НОВЫ', '圣诺瓦海滩'])
   ].map(([l, x, y, n], i) => ({ i, l, x, y, n }));
 })();
 for (const s of MT_ST) { const L = MT_ST.filter(q => q.l === s.l); s.k = L.indexOf(s); s.nx = L[s.k + 1] || null; s.pv = L[s.k - 1] || null; s.tr = MT_ST.find(q => q !== s && q.x === s.x && q.y === s.y) || null; }
