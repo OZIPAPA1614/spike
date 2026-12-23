@@ -373,7 +373,7 @@ function rmHud(dt) {
 }
 function rmTalk(id) { const me = id === G.myId; if (me) return VC.talking; const v = ((NET.mode === 'host' ? NET.vs : NET.lobby && NET.lobby.vs) || {})[id]; return !!(v && v.vt && !sfVoiceOff(id)); }
 function rmTag(p, name) {
-  if (TWM.on) { if (rmZone(p.x, p.y) !== rmZone(RM.me.x, RM.me.y)) return; } else if (p.x > 15000) return;
+  if (TWM.on) { if (rmZone(p.x, p.y) !== rmZone(RM.me.x, RM.me.y)) return; } else if (p.x > 1e5) return;
   const o = TWM.on ? flShiftOn(p.x - TWM.off) : [0, 0], s = rmW2S(p.x + o[0] - (TWM.on ? TWM.off : 0), P_TOP + 16 + (p.jz || 0) + o[1] + rmFloor(p.x, p.y), p.y); if (!s) return;
   const x = s[0], y = s[1], d = s[2], z = Math.round(clamp(15 - d / 110, 9, 14)), ad = rmIsAdmin(p.id), tk = rmTalk(p.id);
   ctx.font = 'bold ' + z + 'px ' + FONT; const w = ctx.measureText(name).width + (tk ? z + 8 : 0) + 14;

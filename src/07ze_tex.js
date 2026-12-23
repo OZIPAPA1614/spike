@@ -72,6 +72,7 @@ void main(){
     else if (is(id, 22.0)) { c *= 0.97 + 0.05 * n2.r; h = n2.r * 0.25 + n3.g * 0.07; ro = 0.24; f0 = 0.045; } // beyaz plastik, lake
     else if (is(id, 23.0)) { c *= (0.93 + 0.12 * n2.r); float vn = seam(abs(n1.b - 0.5) * 90.0, 0.5, 1.2 + fw); c *= 1.0 - 0.13 * vn; h = n1.r * 0.3; ro = 0.18; f0 = 0.05; } // fayans / mermer (karolar mesh'te)
     else if (is(id, 26.0)) { c *= (0.95 + 0.08 * n1.r) * (0.97 + 0.06 * n3.r); h = n3.r * 0.35 + n2.r * 0.25; ro = 0.9; } // boyalı iç duvar
+    else if (is(id, 27.0)) { float wn = smoothstep(0.02, 0.1, c.b - c.r); c *= 0.94 + 0.1 * n2.r; h = -wn * 0.7 + n3.r * 0.25 * (1.0 - wn); ro = mix(0.85, 0.08, wn); f0 = mix(0.02, 0.2, wn); } // gökdelen cephesi: camlar göğü yansıtır
     else if (is(id, 24.0)) { vec4 g = texture2D(uNz, vec2(p.x * 0.09, p.y * 0.012)); c *= 0.74 + 0.5 * g.a; h = g.a * 0.4; ro = 0.6; } // saç, tüy
   }
   vec3 e = uEm + c * (uTE * tG);
@@ -129,9 +130,9 @@ function txLamps(L, k, c) { TX.n = 0; if (k < 0.02) return; const C = GLX.cam, D
 function txSky(k0, k1, kg) { TX.k0 = k0; TX.k1 = k1; TX.kg = kg; }
 
 /* ---------- kurulurken malzeme seçimi ---------- */
-const TX_RE = /^(hm[GWFP]|tw(G|P|T|Tf|Q|L|LT)_\d+l?|tw[MS]|tw[bi].+|t[pqs].+|tw(Fw|Cb|Hr|Gt|Sh)|rmProps|rcProps|rx.+P|rw\w*P|rw(Bag|Bar)|fnGnd)$/;
+const TX_RE = /^(hm[GWFP]|tw(G|P|T|Tf|Q|L|LT)_\d+l?|tw[MS]|tw[bi].+|t[pqs].+|tw(Fw|Cb|Hr|Gt|Sh)|rmProps|rcProps|rx.+P|rw\w*P|rw(Bag|Bar)|fnGnd|cy[GNTVR].*|cyBr|cyIs|cyVl\d+)$/;
 function txTag(name, V) {
-  if (!TX_RE.test(name)) return; const gnd = /^(hmG|twG|fnGnd)/.test(name), tree = /^tw(T|Tf|LT)_/.test(name), man = /^t[pqs]/.test(name) && !/^tw/.test(name), rm = /^(rm|rc|rx|rw)/.test(name), T = TM;
+  if (!TX_RE.test(name)) return; const gnd = /^(hmG|twG|fnGnd|cyG|cyT)/.test(name), tree = /^(tw(T|Tf|LT)_|cyV\d|cyV-)/.test(name), man = /^t[pqs]/.test(name) && !/^tw/.test(name), rm = /^(rm|rc|rx|rw)/.test(name), T = TM;
   for (let i = 0; i < V.length; i += 33) {
     if (V[i + 9] > 9.5) continue; const r = V[i + 6], g = V[i + 7], b = V[i + 8], mx = Math.max(r, g, b), mn = Math.min(r, g, b), sat = (mx - mn) / (mx + 0.001), ny = V[i + 4], ax = Math.max(Math.abs(V[i + 3]), Math.abs(ny), Math.abs(V[i + 5])) > 0.996, gr = g > r * 1.12 && g > b * 1.12, br = r > g * 1.12 && g > b * 1.08; let m;
     if (man) m = br && r > 0.48 && r - b > 0.14 && g > 0.3 || sat < 0.2 && mx > 0.9 ? T.ten : /^tq/.test(name) ? (r > 0.6 && g < 0.42 && b < 0.42 ? T.ten : T.sac) : T.kumas;

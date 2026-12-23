@@ -28,7 +28,10 @@ const TW_CR = 85, TW_CS = 128, TW_CV = [
   [[3090, 1330], [2600, 1540], [2150, 2050], [1870, 2700], [2020, 3250], [2500, 3480], [3090, 3520]], // batı köyü
   [[2020, 3250], [1780, 3800], [1880, 4450], [2320, 4780], [3090, 4790]]
 ].map(C => twCurve(C, 40));
-const _tC = new Map(); TW_CV.forEach(P => { for (let i = 1; i < P.length; i++) { const a = P[i - 1], b = P[i], s = [a[0], a[1], b[0], b[1]], e = 420; for (let y = Math.floor((Math.min(a[1], b[1]) - e) / 200); y <= Math.floor((Math.max(a[1], b[1]) + e) / 200); y++) for (let x = Math.floor((Math.min(a[0], b[0]) - e) / 200); x <= Math.floor((Math.max(a[0], b[0]) + e) / 200); x++) { const k = y * 4096 + x; let L = _tC.get(k); if (!L) _tC.set(k, L = []); L.push(s); } } });
+/* eski kasabadan büyük şehre inen iki yol (03pg) */
+const CY_GT = [[[6700, 8930], [6620, 9700], [6180, 10250], [6000, 10800]], [[10100, 8420], [10380, 9200], [10220, 10100], [10000, 10800]]].map(C => twCurve(C, 40));
+const _tC = new Map(); function twCrvAdd(P, e) { for (let i = 1; i < P.length; i++) { const a = P[i - 1], b = P[i], s = [a[0], a[1], b[0], b[1]]; for (let y = Math.floor((Math.min(a[1], b[1]) - e) / 200); y <= Math.floor((Math.max(a[1], b[1]) + e) / 200); y++) for (let x = Math.floor((Math.min(a[0], b[0]) - e) / 200); x <= Math.floor((Math.max(a[0], b[0]) + e) / 200); x++) { const k = y * 4096 + x; let L = _tC.get(k); if (!L) _tC.set(k, L = []); L.push(s); } } }
+TW_CV.concat(CY_GT).forEach(P => twCrvAdd(P, 420));
 /* en yakın kıvrımlı yolun orta çizgisine uzaklık (420'den uzaksa 1e4) */
 function twCrvD(x, y) { const L = _tC.get(Math.floor(y / 200) * 4096 + Math.floor(x / 200)); let m = 1e8; if (L) for (const s of L) { const dx = s[2] - s[0], dy = s[3] - s[1], t = clamp(((x - s[0]) * dx + (y - s[1]) * dy) / (dx * dx + dy * dy || 1), 0, 1), ex = x - s[0] - dx * t, ey = y - s[1] - dy * t; m = Math.min(m, ex * ex + ey * ey); } return Math.sqrt(m); }
 /* ---------- göl (üst üste daireler), çiftlik, orman, çınaraltı, basket ---------- */

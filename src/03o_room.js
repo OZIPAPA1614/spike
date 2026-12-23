@@ -38,7 +38,7 @@ const RX_R = [
 ];
 const RXZ = {}; RX_R.forEach((q, i) => { RXZ[q.k] = 10 + i; q.z = 10 + i; });
 /* EV (hikâye 1'i bitirenlerin başladığı yer, 03pb / 07wb): istasyonun planından çok uzakta, aynı koordinat düzleminde. Bölgeler: 30 bahçe · 31 oturma odası + mutfak · 32 yatak odası · 33 yolda (kapsülde) */
-const HMG = { x0: 6000, xm: 6220, x1: 6700, y1: 400, h: 150, gx0: 5700, gx1: 7300, gy0: 416, gy1: 1140, d0: 6420, d1: 6530, px: 6900, py: 800, tx: 14000 };
+const HMG = { x0: 6000, xm: 6220, x1: 6700, y1: 400, h: 150, gx0: 5700, gx1: 7300, gy0: 416, gy1: 1140, d0: 6420, d1: 6530, px: 6900, py: 800, tx: 110000 };
 const HM_BOX = [[6480, 0, 6700, 44], [6440, 0, 6478, 42, 1], [6238, 60, 6262, 190], [6370, 66, 6410, 194], [6636, 296, 6700, 384], [6238, 350, 6262, 398, 1], [6004, 30, 6104, 130], [6006, 134, 6036, 160], [6150, 0, 6218, 44, 1], [6004, 330, 6080, 396], // mutfak, buzdolabı, televizyon, koltuk, masa, kitaplık · yatak, komodin, dolap, sandık
   [6150, 640, 6260, 680], [6700, 396, 6790, 440], [5984, 396, 6000, 420]]; // bank, odun yığını
 const HM_CIR = [[6600, 180, 44], [6336, 300, 11], [HMG.px, HMG.py, 50], [5860, 600, 26], [5830, 950, 24], [6240, 1010, 24], [7180, 520, 24], [7200, 1040, 26], [6560, 1092, 10], [6360, 560, 9], [6660, 700, 9]]; // yemek masası, kedi, kapsül, ağaçlar, posta kutusu, bahçe lambaları
@@ -51,15 +51,15 @@ const RM_PASS = [['y', RMW.d0, RMW.d1, RMW.hy1, 0, null, 1, 0]].concat(RMW.R.map
   ['x', RMX.sy0, RMX.sy1, RMX.gx1, RMX.bx0, null, 20, 19, 0, 0, [[-1336, 262], [-914, 262]]], ['x', -42, 78, RMX.mx1, RMX.gx0, null, 21, 20, 1, RMX.fd], ['x', 444, 564, RMX.mx1, RMX.gx0, null, 22, 20, 1, RMX.fd], ['x', 240, 340, HMG.xm, HMG.xm + 16, null, 32, 31], ['y', HMG.d0, HMG.d1, HMG.y1, HMG.gy0, null, 31, 30], ['y', 6430, 6535, HMG.gy1, 1156, null, 30, 30]]);
 const RM_RECT = [[RMW.hx0, RMW.hy0, RMW.hx1, RMW.hy1]].concat(RMW.R.map(q => [q.x0, RMW.ry0, q.x1, RMW.ry1]), [[RMW.kx0, RMW.ky0, RMW.kx1, RMW.ky1]], RX_R.map(q => [q.x0, q.y0, q.x1, q.y1]), [[HMG.x0, 0, HMG.xm, HMG.y1], [HMG.xm + 16, 0, HMG.x1, HMG.y1], [HMG.gx0, HMG.gy0, HMG.gx1, HMG.gy1], [1300, 1156, 12450, 9700]]); // son: kasaba (03pc)
 /* tabanın yüksekliği: güverte, reaktör ve depo aşağıda; aradaki merdiven eğimli */
-function rmFloor(x, y) { if (x >= RMX.bx0 || y > 1170) return 0; if (y >= RMX.sy0 && y <= RMX.sy1 && x > RMX.sx0) return (x - RMX.bx0) / (RMX.bx0 - RMX.sx0) * -RMX.fd; return RMX.fd; }
+function rmFloor(x, y) { if (x >= RMX.bx0 || y > 1170) return cyOn(y) && x < 1e5 ? cyH(x, y) : 0; if (y >= RMX.sy0 && y <= RMX.sy1 && x > RMX.sx0) return (x - RMX.bx0) / (RMX.bx0 - RMX.sx0) * -RMX.fd; return RMX.fd; }
 /* bölge: 0 salon · 1 koridor · 2 kafeterya · 3 yatakhane · 4 spor salonu · 5 karanlık oda · 6 kapsül · 10+ batı kanadı (RX_R) · 30+ ev */
 function rmZone(x, y) {
-  if (x > 2600 || y > 1170) return x > 15000 ? twmZone(x) : x > 13000 ? 33 : y > 1150 ? 30 : y > HMG.y1 + 8 ? 30 : x < HMG.xm + 8 ? 32 : 31;
+  if (x > 2600 || y > 1170) return x > 1e5 ? twmZone(x) : y > 1150 || x > 7400 ? 30 : y > HMG.y1 + 8 ? 30 : x < HMG.xm + 8 ? 32 : 31;
   if (x < -8 || (x < 52 && y < -8)) { for (const q of RX_R) if (x >= q.x0 - 8 && x <= q.x1 + 8 && y >= q.y0 - 8 && y <= q.y1 + 8) return q.z; return 10; }
   if (x >= RMG.W && y > RMG.cy0 - 4) return 6; if (y >= -8) return x > RMG.W ? 5 : 0; if (x > RMW.hx1 + 8) return 5;
   if (y > RMW.hy0 - 8) return 1; return x < RMW.R[0].x1 + 10 ? 2 : x < RMW.R[1].x1 + 10 ? 3 : 4;
 }
-function rmCeil(x, y) { const z = rmZone(x, y); for (const q of RM_PASS) { const a = q[0] === 'y' ? x : y, p = q[0] === 'y' ? y : x; if (a >= q[1] && a <= q[2] && p >= q[3] - 8 && p <= q[4] + 8 && q[7] !== 19) return RMW.dh + (q[9] || 0); } if (z > 29) return z === 31 || z === 32 ? HMG.h : twBldAt(x, y) ? TW_CH : 900; if (z > 9) return RX_R[z - 10].c; return z === 0 ? RMG.H : z === 1 ? RMW.hh : z === 5 ? RMW.kh : z === 6 ? RMG.ch : RMW.rh; }
+function rmCeil(x, y) { const z = rmZone(x, y); for (const q of RM_PASS) { const a = q[0] === 'y' ? x : y, p = q[0] === 'y' ? y : x; if (a >= q[1] && a <= q[2] && p >= q[3] - 8 && p <= q[4] + 8 && q[7] !== 19) return RMW.dh + (q[9] || 0); } if (z > 29) return z === 31 || z === 32 ? HMG.h : twBldAt(x, y) ? TW_CH : rmFloor(x, y) + 900; if (z > 9) return RX_R[z - 10].c; return z === 0 ? RMG.H : z === 1 ? RMW.hh : z === 5 ? RMW.kh : z === 6 ? RMG.ch : RMW.rh; }
 /* batı kanadının eşyaları (çizim 07wa): engeller ve etkileşimler (rxUse, 03pa) */
 const RX_BOX = [[-344, -600, -284, -300], [-46, -600, 14, -300], // sera: yan tarhlar
   [-770, -636, -420, -590], [-690, -470, -490, -410], [-416, -560, -388, -320, 1], // laboratuvar: tezgâh, ada, raf
@@ -107,6 +107,7 @@ function rmIsAdmin(id) { return RM.sp ? id === G.myId : id === hostId(); }
 
 /* ---------- çarpışma ---------- */
 function rmRectIn(x, y, r) {
+  if (y > 9500 && x < 1e5) return x > CYB.x0 && x < CYB.x1 && y < CYB.y1; // büyük şehir: sınırı kıyı (03pg cyHit)
   if (x >= r && x <= RMG.W - r && y >= r && y <= RMG.D - r) return true;
   const open = RM.door > 0.55;
   if (x >= RMG.cx0 + r && x <= RMG.cx1 - r && y >= RMG.cy0 + r && y <= RMG.cy1 - r) return true;
@@ -275,7 +276,7 @@ function rmNet() {
 function rmNum(v, a, b) { v = +v; return isFinite(v) ? clamp(v, a, b) : a; }
 function rmPos(id, a) {
   const p = RM.P[id]; if (!p || p.rb || !Array.isArray(a)) return;
-  const x = rmNum(a[0], RMX.mx0, 70000), y = rmNum(a[1], RMW.ry0, 12000), first = !p.got;
+  const x = rmNum(a[0], CYB.x0, 400000), y = rmNum(a[1], RMW.ry0, 40000), first = !p.got;
   p.tx = x; p.ty = y; p.ta = rmNum(a[2], -99, 99); p.tz = rmNum(a[3], 0, 240); p.mv = a[4] ? 1 : 0; p.arc = clamp(a[5] | 0, -1, 9); p.car = clamp(a[6] | 0, 0, TW_CARS.length); p.got = performance.now(); p.na = [Math.round(x), Math.round(y), r2(p.ta), Math.round(p.tz), p.mv, p.arc, p.car];
   if (first || Math.hypot(x - p.x, y - p.y) > 260) { p.x = x; p.y = y; p.ang = p.ta; }
 }
