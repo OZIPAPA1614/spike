@@ -51,7 +51,7 @@ const RM_PASS = [['y', RMW.d0, RMW.d1, RMW.hy1, 0, null, 1, 0]].concat(RMW.R.map
   ['x', RMX.sy0, RMX.sy1, RMX.gx1, RMX.bx0, null, 20, 19, 0, 0, [[-1336, 262], [-914, 262]]], ['x', -42, 78, RMX.mx1, RMX.gx0, null, 21, 20, 1, RMX.fd], ['x', 444, 564, RMX.mx1, RMX.gx0, null, 22, 20, 1, RMX.fd], ['x', 240, 340, HMG.xm, HMG.xm + 16, null, 32, 31], ['y', HMG.d0, HMG.d1, HMG.y1, HMG.gy0, null, 31, 30], ['y', 6430, 6535, HMG.gy1, 1156, null, 30, 30]]);
 const RM_RECT = [[RMW.hx0, RMW.hy0, RMW.hx1, RMW.hy1]].concat(RMW.R.map(q => [q.x0, RMW.ry0, q.x1, RMW.ry1]), [[RMW.kx0, RMW.ky0, RMW.kx1, RMW.ky1]], RX_R.map(q => [q.x0, q.y0, q.x1, q.y1]), [[HMG.x0, 0, HMG.xm, HMG.y1], [HMG.xm + 16, 0, HMG.x1, HMG.y1], [HMG.gx0, HMG.gy0, HMG.gx1, HMG.gy1], [1000, 1156, 12700, 9800]]); // son: kasaba (03pc)
 /* tabanın yüksekliği: güverte, reaktör ve depo aşağıda; aradaki merdiven eğimli */
-function rmFloor(x, y) { if (IN.on && inHere(x, y)) return IN.h; if (cyOn(x, y)) return cyH(x, y); if (x >= RMX.bx0 || y > 1170) return 0; if (y >= RMX.sy0 && y <= RMX.sy1 && x > RMX.sx0) return (x - RMX.bx0) / (RMX.bx0 - RMX.sx0) * -RMX.fd; return RMX.fd; }
+function rmFloor(x, y) { if (IN.on && inHere(x, y)) return IN.h + (IN.k === 'metro' ? mtFl(x - IN.q.cx, y - IN.q.cy) : 0); if (cyOn(x, y)) return cyH(x, y); if (x >= RMX.bx0 || y > 1170) return 0; if (y >= RMX.sy0 && y <= RMX.sy1 && x > RMX.sx0) return (x - RMX.bx0) / (RMX.bx0 - RMX.sx0) * -RMX.fd; return RMX.fd; }
 /* bölge: 0 salon · 1 koridor · 2 kafeterya · 3 yatakhane · 4 spor salonu · 5 karanlık oda · 6 kapsül · 10+ batı kanadı (RX_R) · 30+ ev */
 function rmZone(x, y) {
   if (cyOn(x, y)) return 30;
@@ -264,7 +264,7 @@ function rmGate(roster, cfg) {
 }
 
 /* ---------- ağ ---------- */
-function rmSelf() { const p = RM.me; return [Math.round(p.x), Math.round(p.y), r2(p.ang), Math.round(p.jz || 0), p.spd > 20 ? 1 : 0, RM.arc, p.car | 0, IN.on ? Math.round(IN.h) : 0]; }
+function rmSelf() { const p = RM.me; return [Math.round(p.x), Math.round(p.y), r2(p.ang), Math.round(p.jz || 0), p.spd > 20 ? 1 : 0, RM.arc, p.car | 0, IN.on ? Math.round(rmFloor(p.x, p.y)) : 0]; }
 function rmNet() {
   if (RM.sp || !RM.me || NET.mode === 'off') return;
   const now = performance.now(), me = rmSelf(), s = me.join();

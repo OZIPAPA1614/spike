@@ -2,7 +2,7 @@
    03pd · KASABALILARIN SÖZLERİ: her satır altı dilde yan yana [Türkçe, İngilizce, Fransızca, İspanyolca, Rusça, Çince]; {0} = oyuncunun adı.
    Kasabalı oyuncuyu tanır ve sever (herkesi eve getiren odur): sıcak, samimi, şakacı. Sonların kişileri (TW_N'de e) kendi hikâyelerinden konuşur.
    ===================================================================== */
-const _tw = L => L.map(q => { ['fr', 'es', 'ru', 'zh'].forEach((l, i) => { L10N[l][q[0]] = q[2 + i]; }); return [q[0], q[1]]; });
+const _tw = L => L.map(q => { ['fr', 'es', 'ru', 'zh'].forEach((l, i) => { L10N[l][q[0]] = q[2 + i]; }); if (EN_EXACT[q[0]] === undefined) EN_EXACT[q[0]] = q[1]; return [q[0], q[1]]; });
 const TW_HI = {
   n: _tw([
     ['Oo, kahramanım gelmiş!', 'Ooh, my hero is here!', 'Oh, voilà mon héros !', '¡Oh, ha llegado mi héroe!', 'О-о, мой герой пришёл!', '哇，我的英雄来啦！'],
