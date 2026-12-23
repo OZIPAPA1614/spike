@@ -16,6 +16,14 @@ vec3 envC(vec3 R, float city){ // yansıyan gök: bulut + karşıdaki binalar
   if (city > 0.5) { float a = atan(R.z, R.x) * 9.0, i = floor(a), e = h1(vec2(i, 3.0)), hh = 0.04 + 0.5 * e * e, x = fract(a); if (R.y < hh && R.y > -0.6) { vec2 g = vec2(x * 7.0, R.y * 46.0), f = abs(fract(g) - 0.5); float w = step(f.x, 0.3) * step(f.y, 0.33), l = step(0.55, h1(floor(g) + i)); vec3 b = mix(vec3(0.42, 0.4, 0.38), vec3(0.3, 0.36, 0.42), h1(vec2(i, 9.0))) * (uAs + uSu * 0.3 * (0.4 + 0.6 * h1(vec2(i, 5.0)))); b = mix(b, b * 0.55 + vec3(1.0, 0.78, 0.45) * l * uOw.z * 0.9, w); s = mix(s, b, 0.8); } }
   return s;
 }
+uniform sampler2D uGn; // uDet: orman toprağı (yaprak, yosun, dal), uRf: çimen dokusu, uGn: toprağın kabartması (07zu, 07zx OW.gd)
+/* çimen ve toprak tek yüzeydir: ORMAN TAPINAĞI zemini + aralarında seyrelen çimen; t: bölgenin yeşili */
+vec3 ground(vec2 w, vec3 t, float dry, float vD, out float h, out vec2 n, out float ro){
+  vec2 u = w / 178.0, u2 = vec2(u.y, -u.x) * 0.71 + 0.37; float a = texture2D(uNz, w / 1450.0).r, b = texture2D(uNz, w / 370.0 + 0.3).r, d = texture2D(uNz, w / 96.0).r, k = smoothstep(0.4, 0.6, texture2D(uNz, w / 730.0 + 0.6).a);
+  vec3 s = mix(texture2D(uDet, u).rgb, texture2D(uDet, u2).rgb, k); vec4 m = texture2D(uGn, u), q = texture2D(uGn, u2); q.xy = vec2(1.0 - q.y, q.x); m = mix(m, q, k); vec3 g1 = mix(texture2D(uRf, w / 121.0).rgb, texture2D(uRf, u2 * 1.37).rgb, k); float gl = dot(g1, vec3(0.33)) * 2.3;
+  float g = smoothstep(0.34, 0.62, a * 0.42 + b * 0.38 + d * 0.2 - dry * 0.3 + (gl - 0.7) * 0.22 - (m.a - 0.4) * 0.3); vec3 gc = mix(vec3(dot(t, vec3(0.33))), t, 0.62) * vec3(0.95, 0.88, 0.8) * (0.34 + 0.78 * gl) * (0.8 + 0.4 * b); gc = mix(gc, gc * vec3(1.2, 1.08, 0.78), smoothstep(0.45, 0.75, d) * 0.4); s = mix(s, s * vec3(0.86, 1.06, 0.72), 0.45); s *= 0.82 + 0.34 * a;
+  h = mix(m.a * 0.6, gl * 1.0, g); n = (m.xy * 2.0 - 1.0) * (1.0 - 0.6 * g); ro = 0.92; float f = smoothstep(1500.0, 5200.0, vD); return mix(mix(s, gc, g), mix(s, gc, 0.62), f * 0.7);
+}
 float lmK(float x){ return min(min(abs(x - 330.0), abs(x - 730.0)), min(abs(x - 1270.0), abs(x - 1670.0))); }
 /* büyük şehrin bütün cadde lambaları: ızgaradan hesaplanır (yer cyMBlk'taki lamp ile aynı) */
 vec3 cityL(vec3 P, vec3 N){
@@ -73,6 +81,7 @@ const OW_LIGHT = `
       if (leaf) { N = G; c = mix(vec3(dot(c, vec3(0.3, 0.55, 0.15))), c, 0.68) * (is(id, 30.0) ? vec3(0.82, 0.86, 0.66) : vec3(0.92, 0.88, 0.8)); } else {
         vec3 r1 = cross(dy, N), r2 = cross(N, dx); float dt = dot(dx, r1), hf = clamp(1.7 - fw * 0.5, 0.0, 1.0) * (1.0 - wmk); vec3 g = sign(dt) * (dFdx(h) * r1 + dFdy(h) * r2) * hf; float gn = length(g) / max(abs(dt), 1e-6); if (gn > 1.3) g *= 1.3 / gn; N = normalize(abs(dt) * N - g);
         if (wmk > 0.02 && uWe.z > 0.02) { vec2 q = vP.xz / 15.0, i = floor(q), f = fract(q) - 0.5; float e = h1(i), u = fract(uTm * (0.9 + 0.5 * e) + e * 9.0); vec2 o = (vec2(h1(i + 5.0), h1(i + 9.0)) - 0.5) * 0.5, d = f - o; float l = length(d), w = sin((l - u * 0.4) * 60.0) * smoothstep(0.09, 0.0, abs(l - u * 0.4)) * (1.0 - u); N = normalize(N + vec3(d.x, 0.0, d.y) / max(l, 0.01) * w * 0.22 * uWe.z * wmk * clamp(1.6 - vD / 700.0, 0.0, 1.0)); }
+        if (is(id, 8.0) || is(id, 28.0)) N = normalize(N + vec3(gnn.x, 0.0, gnn.y) * (0.95 * clamp(1.4 - vD / 1800.0, 0.0, 1.0) * (1.0 - 0.7 * uWe.y)));
         if (dot(N, V) < 0.0) N = normalize(N - V * dot(N, V) * 1.02);
       }
       float gl0 = max(dot(G, uL), 0.0), nl = max(dot(N, uL), 0.0), nv = max(dot(N, V), 0.03), sh = 1.0, cs = 1.0 - 0.55 * smoothstep(0.52, 0.72, texture2D(uNz, vP.xz / 15000.0 + uTm * 0.0011).r + uWe.w * 0.1) * step(uWe.w, 0.8) * smoothstep(0.1, 0.4, uWe.w);

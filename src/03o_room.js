@@ -126,7 +126,7 @@ function rmFree(x, y, r) {
 /* adım: önce tam, olmazsa eksen eksen; dairelerin kenarından kayar */
 function rmStep(p, dx, dy, r) {
   let nx = p.x + dx, ny = p.y + dy;
-  for (const c of p.y > 1140 && twEarth(p.x, p.y) ? TW_CIR : RM_CIR) { if (c[2] > 200 && nx > TW_PIER[0] - 40 && nx < TW_PIER[2] && ny > TW_PIER[1] && ny < TW_PIER[3]) continue; /* iskele */ const ex = nx - c[0], ey = ny - c[1], d = Math.hypot(ex, ey) || 1, m = c[2] + r + 0.5; if (d < m) { nx = c[0] + ex / d * m; ny = c[1] + ey / d * m; } }
+  for (const c of p.y > 1140 && twEarth(p.x, p.y) ? TW_CIR : RM_CIR) { if (c[2] > 200 && nx > TW_PIER[0] - 40 && nx < TW_PIER[2] && ny > TW_PIER[1] && ny < TW_PIER[3]) continue; /* iskele */ if (Math.abs(nx - c[0]) > 260 || bkHas(c[0], c[1])) continue; const ex = nx - c[0], ey = ny - c[1], d = Math.hypot(ex, ey) || 1, m = c[2] + r + 0.5; if (d < m) { nx = c[0] + ex / d * m; ny = c[1] + ey / d * m; } }
   if (rmFree(nx, ny, r)) { p.x = nx; p.y = ny; return true; }
   if (rmFree(p.x + dx, p.y, r)) { p.x += dx; return true; }
   if (rmFree(p.x, p.y + dy, r)) { p.y += dy; return true; }
@@ -287,6 +287,7 @@ function rmHostRecv(conn, d) {
   if (d.k === 'p') { if (!RM.P[id]) rmSyncRoster(); rmPos(id, d.p); }
   else if (d.k === 'e') { const e = clamp(d.e | 0, 0, EMOTES.length - 1); rmEmoteShow(id, e); for (const o in NET.conns) if (o !== id) netSend(NET.conns[o], { t: 'rm', k: 'e', id, e }); }
   else if (d.k === 'pg') { conn._pgT = (conn._pgT || []).filter(t => now - t < 4000); if (conn._pgT.length > 2) return; conn._pgT.push(now); const m = kpClean(d); kpShow(id, m); for (const o in NET.conns) if (o !== id) netSend(NET.conns[o], Object.assign({ t: 'rm', k: 'pg', id }, m)); }
+  else if (d.k === 'bk') { conn._bkT = (conn._bkT || []).filter(t => now - t < 1000); if (conn._bkT.length > 25) return; conn._bkT.push(now); if (bkRecv(d.e, id)) for (const o in NET.conns) if (o !== id) netSend(NET.conns[o], { t: 'rm', k: 'bk', e: d.e }); }
   else if (d.k === 'zz') { if (RM.P[id]) RM.P[id].zz = d.s ? 1 : 0; }
   else if (d.k === 'a') rmScore(id, d.g | 0, d.s | 0);
   else if (d.k === 'g') { const to = String(d.to || '').slice(0, 12), m = arcNetClean(d.m); if (!m) return; if (to === hostId()) arcNet(id, m); else if (NET.conns[to]) netSend(NET.conns[to], { t: 'rm', k: 'g', id, m }); }
@@ -300,6 +301,7 @@ function rmRecv(d) {
     if (d.s && ph === 'drift') rmSelDone();
   } else if (d.k === 'st') stNet(d); // gizemli kapı (03p)
   else if (d.k === 'dn') tdRecv(d); // gün döngüsü (03pf)
+  else if (d.k === 'bk') bkRecv(d.e, 'host'); // kırılanlar (03pj)
   else if (d.k === 'pg') kpShow(String(d.id).slice(0, 12), kpClean(d));
   else if (d.k === 's' && d.p && typeof d.p === 'object') { for (const id in d.p) if (id !== G.myId) rmPos(id, d.p[id]); }
   else if (d.k === 'e') rmEmoteShow(String(d.id), clamp(d.e | 0, 0, EMOTES.length - 1));
@@ -310,6 +312,7 @@ function rmSend(o, to) {
   if (RM.sp || NET.mode === 'off') return;
   if (NET.mode === 'client') netSend(NET.conn, Object.assign({ t: 'rm' }, o, to ? { to } : {}));
   else if (o.k === 'e') broadcast({ t: 'rm', k: 'e', id: G.myId, e: o.e });
+  else if (o.k === 'bk') broadcast({ t: 'rm', k: 'bk', e: o.e });
   else if (o.k === 'pg') broadcast(Object.assign({ t: 'rm', id: G.myId }, o));
   else if (o.k === 'a') rmScore(G.myId, o.g, o.s);
   else if (o.k === 'g' && NET.conns[to]) netSend(NET.conns[to], { t: 'rm', k: 'g', id: G.myId, m: o.m });

@@ -57,9 +57,9 @@ const CY_LH = [CY.ix + 4300, CY.iy - 300]; // deniz feneri
 /* ---------- çarpışma ---------- */
 function cyHit(x, y, r) {
   if (y < 10900 && twCrvD(x, y) < 150 - r * 0.4) return false; if (cyLand(x, y) < r + 14) return true; const g = cyGrid(x, y);
-  if (g) { if (g.v < CY.sw || g.h < CY.sw) { if (g.v > CY.rw && g.h > CY.rw || (g.v > CY.rw && g.v < CY.sw) !== (g.h > CY.rw && g.h < CY.sw)) for (const l of cyLamps(g)) if (Math.hypot(x - l[0], y - l[1]) < 6 + r) return true; return false; } const b = cyBlk(g.i, g.j); if (!b) return false; for (const q of b.B) if (!q.skel && x > q.x0 - r && x < q.x1 + r && y > q.y0 - r && y < q.y1 + r) return true; for (const t of b.T) if (Math.hypot(x - t[0], y - t[1]) < 13 * t[2] + r) return true; if (b.po && Math.hypot(x - b.po[0], y - b.po[1]) < b.po[2] + r) return true; return false; }
+  if (g) { if (g.v < CY.sw || g.h < CY.sw) { if (g.v > CY.rw && g.h > CY.rw || (g.v > CY.rw && g.v < CY.sw) !== (g.h > CY.rw && g.h < CY.sw)) for (const l of cyLamps(g)) if (Math.hypot(x - l[0], y - l[1]) < 6 + r && !bkHas(l[0], l[1])) return true; return false; } const b = cyBlk(g.i, g.j); if (!b) return false; for (const q of b.B) if (!q.skel && x > q.x0 - r && x < q.x1 + r && y > q.y0 - r && y < q.y1 + r) return true; for (const t of b.T) if (Math.hypot(x - t[0], y - t[1]) < 13 * t[2] + r && !bkHas(t[0], t[1])) return true; if (b.po && Math.hypot(x - b.po[0], y - b.po[1]) < b.po[2] + r) return true; return false; }
   if (twCrvD(x, y) < 130) return false; for (const v of x > 19000 ? CY_VL : []) if (x > v.x0 - r && x < v.x1 + r && y > v.y0 - r && y < v.y1 + r) return true; if (x > 19000 && Math.hypot(x - CY_LH[0], y - CY_LH[1]) < 70 + r) return true;
-  const a = Math.floor(x / 400), c = Math.floor(y / 400); const t = cyTree(a, c); return !!(t && Math.hypot(x - t[0], y - t[1]) < 13 * t[2] + r);
+  const a = Math.floor(x / 400), c = Math.floor(y / 400); const t = cyTree(a, c); return !!(t && Math.hypot(x - t[0], y - t[1]) < 13 * t[2] + r && !bkHas(t[0], t[1]));
 }
 /* cadde lambaları: kavşaktan kavşağa dörder, iki kaldırımda */
 function cyLamps(g) { const o = [], X = CY.x0 + g.a * CY.P, Y = CY.y0 + g.b * CY.P; for (const s of [-1, 1]) for (const k of [330, 730, -330, -730]) { o.push([X + s * 128, Y + k], [X + k, Y + s * 128]); } return o; }

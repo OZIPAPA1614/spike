@@ -13,6 +13,9 @@ const ZERO3 = [0, 0, 0], ZERO4 = [0, 0, 0, 0];
 /* rüzgâr (uWd: zaman, güç, yön x, z): ağırlık |n| − 1 (07va); esinti dalga dalga gelir */
 const WIND_GLSL = `vec3 wind(vec3 p, float k){ if (k < 0.01) return vec3(0.0); float ph = dot(p.xz, uWd.zw) * 0.0042, g = 0.55 + 0.45 * sin(uWd.x * 0.9 - ph * 1.7), s = sin(uWd.x * 1.9 - ph * 3.0 + p.y * 0.006) * 0.55 + g; vec3 o = vec3(uWd.z, 0.0, uWd.w) * (s * 11.0); o += vec3(sin(uWd.x * 7.3 + p.x * 0.09 + p.y * 0.05), sin(uWd.x * 6.1 + p.z * 0.08) * 0.8, sin(uWd.x * 8.2 + p.z * 0.1 + p.y * 0.07)) * (0.9 + 1.9 * g); return o * (k * uWd.y); }
 `;
+/* kırılıp yeri değişen ağaç / lamba (07wh): dairenin içi çizilmez */
+const BRK_GLSL = `uniform vec4 uBk[12]; uniform float uBn; bool gone(vec3 p){ for (int i = 0; i < 12; i++) { if (float(i) >= uBn) break; if (p.y > uBk[i].w && distance(p.xz, uBk[i].xy) < uBk[i].z) return true; } return false; }
+`;
 const VS_SRC = `attribute vec3 aP; attribute vec3 aN; attribute vec3 aC; attribute vec2 aT;
 uniform mat4 uVP; uniform mat4 uM; uniform mat3 uR; uniform vec3 uCam; uniform vec4 uWd;
 varying vec3 vN; varying vec3 vC; varying vec2 vT; varying vec3 vP;
@@ -45,7 +48,8 @@ varying vec3 vN; varying vec3 vC; varying vec2 vT; varying vec3 vP;
 uniform vec3 uCam; uniform vec4 uCol; uniform vec3 uEm; uniform float uLit; uniform float uCut; uniform float uTE; uniform float uTS; uniform vec2 uTO; uniform sampler2D uTex; uniform sampler2D uDet; uniform float uDetS; uniform vec2 uDetO; uniform vec3 uFogC; uniform vec2 uFog; uniform vec3 uL; uniform vec3 uAD; uniform vec3 uLC; uniform vec4 uHL; uniform vec4 uHD;
 #ifdef SUN
 ${SUN_GLSL}#endif
-void main(){
+${BRK_GLSL}void main(){
+  if (uBn > 0.5 && gone(vP)) discard;
   vec4 tx = texture2D(uTex, vT * abs(uTS) + uTO); float tG = uTS < 0.0 ? tx.a : 1.0; // uTO: akan desen · uTS: doku ölçeği (yeni dokular 07zu; eksi: alfa = ışıyan yer)
   if (tx.a < uCut) discard; // saydam resimli NPC'ler (kesme)
   if (uDetS > 0.0) tx.rgb *= texture2D(uDet, vP.xz * uDetS + uDetO).rgb * 2.0;
@@ -123,7 +127,7 @@ function glInit(canvas) {
   gl.linkProgram(pr);
   if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(pr));
   gl.useProgram(pr);
-  for (const u of ['uVP', 'uM', 'uR', 'uCam', 'uCol', 'uEm', 'uLit', 'uCut', 'uTE', 'uTS', 'uTO', 'uTex', 'uDet', 'uDetS', 'uDetO', 'uFogC', 'uFog', 'uL', 'uAD', 'uLC', 'uHL', 'uHD', 'uSh', 'uSd', 'uS0', 'uS1', 'uS2', 'uSN', 'uSC', 'uNt', 'uNM', 'uMt', 'uTm', 'uK0', 'uK1', 'uKg', 'uKs', 'uPL', 'uPC', 'uWd']) L[u] = gl.getUniformLocation(pr, u);
+  for (const u of ['uVP', 'uM', 'uR', 'uCam', 'uCol', 'uEm', 'uLit', 'uCut', 'uTE', 'uTS', 'uTO', 'uTex', 'uDet', 'uDetS', 'uDetO', 'uFogC', 'uFog', 'uL', 'uAD', 'uLC', 'uHL', 'uHD', 'uSh', 'uSd', 'uS0', 'uS1', 'uS2', 'uSN', 'uSC', 'uNt', 'uNM', 'uMt', 'uTm', 'uK0', 'uK1', 'uKg', 'uKs', 'uPL', 'uPC', 'uWd', 'uBk', 'uBn']) L[u] = gl.getUniformLocation(pr, u);
   gl.uniform4fv(L.uHL, [0, 0, 0, 0]); gl.uniform4fv(L.uHD, [1, 0, 0, 0.88]); gl.uniform1i(L.uTex, 0); gl.uniform1i(L.uDet, 1); gl.uniform1f(L.uDetS, 0); gl.uniform1f(L.uCut, 0); gl.uniform1f(L.uTE, 0); gl.uniform1f(L.uTS, 1); gl.uniform2fv(L.uTO, [0, 0]); return { pr, L }; };
   GLX.shc = sh; GLX.mkProg = prog; GLX.base = prog(''); GLX.cur = null; glUse(GLX.base); // güneşli program (07zt) ilk gerektiğinde derlenir
   for (let i = 0; i < 4; i++) gl.enableVertexAttribArray(i);
@@ -591,7 +595,7 @@ function Qline(x1, y1, z1, x2, y2, z2, w, col, o) {
 let _boundTex = null;
 let _detOn = true, _cut = 0, _te = 0, _ts = 1, _toOn = false;
 /* programı değiştir (temel / güneşli): her programın kendi uniform değerleri vardır, önbellek sıfırlanır */
-function glUse(P) { if (GLX.cur === P) return; GLX.cur = P; GLX.L = P.L; GLX.gl.useProgram(P.pr); _boundTex = null; _detOn = true; _toOn = true; _cut = -1; _te = -1; _ts = 0; }
+function glUse(P) { if (GLX.cur === P) return; GLX.cur = P; GLX.L = P.L; GLX.gl.useProgram(P.pr); _boundTex = null; _detOn = true; _toOn = true; _cut = -1; _te = -1; _ts = 0; GLX._bn = -1; }
 function glBindMesh(gl, b) {
   gl.bindBuffer(gl.ARRAY_BUFFER, b);
   gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 44, 0); gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 44, 12);
@@ -608,6 +612,7 @@ function glDrawItem(it) {
   gl.uniformMatrix4fv(L.uM, false, it.M); gl.uniformMatrix3fv(L.uR, false, it.R);
   gl.uniform4fv(L.uCol, it.col); gl.uniform3fv(L.uEm, it.em); gl.uniform1f(L.uLit, it.lit);
   const ul = GLX.cur.ul, tx = ul ? ulItem(it, L) : it.tex || GLX.tex.white; // ULTRA (07zv): malzeme dokuları
+  if (L.uBn) bkUni(it, L);
   if (GLX.cur === TX.P) txItem(it, L); else if (GLX.cur === OW.P) { txItem(it, L); owItem(it, L); }
   if (it.det && !ul) { gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, it.det); gl.activeTexture(gl.TEXTURE0); gl.uniform1f(L.uDetS, it.detS); gl.uniform2fv(L.uDetO, it.detO || ZERO2); _detOn = true; }
   else if (_detOn) { gl.uniform1f(L.uDetS, 0); _detOn = false; }
