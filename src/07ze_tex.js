@@ -152,7 +152,7 @@ function txLamps(L, k, c) { TX.n = 0; if (k < 0.02) return; const C = GLX.cam, D
 function txSky(k0, k1, kg) { TX.k0 = k0; TX.k1 = k1; TX.kg = kg; }
 
 /* ---------- kurulurken malzeme seçimi ---------- */
-const TX_RE = /^(hm[GWFP]|tw(G|P|T|Tf|Q|L|LT)_\d+l?|tw[MS]|tw[bi].+|t[pqs].+|tw(Fw|Cb|Hr|Gt|Sh)|rmProps|rcProps|rx.+P|rw\w*P|rw(Bag|Bar)|fnGnd|cy[GNTVR].*|cyBr|cyIs|cyVl\d+)$/;
+const TX_RE = /^(hm[GWFP]|tw(G|P|T|Tf|Q|L|LT)_\d+l?|tw[MS]|tw[bi].+|t[pqs].+|tw(Fw|Cb|Hr|Gt|Sh)|rmProps|rcProps|rx.+P|rw\w*P|rw(Bag|Bar)|fnGnd|cy[GNTVRD].*|cyBr|cyIs|cyVl\d+)$/;
 function txTag(name, V) {
   if (!TX_RE.test(name)) return; const gnd = /^(hmG|twG|fnGnd|cyG|cyT)/.test(name), tree = /^(tw(T|Tf|LT)_|cyV\d|cyV-)/.test(name), man = /^t[pqs]/.test(name) && !/^tw/.test(name), rm = /^(rm|rc|rx|rw)/.test(name), T = TM;
   for (let i = 0; i < V.length; i += 33) {

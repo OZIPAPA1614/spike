@@ -201,7 +201,7 @@ function mkMesh(name, g) {
   if (FLR && FL_MESH[name]) flMeshShift(g.v); // iki kat (01f)
   wpBake(name, g); // büyük dünyanın kıvrımı (03pg)
   txTag(name, g.v); // malzemeler (07ze)
-  if (g.v.length < 200000) GLX.prim[name] = g.v; else delete GLX.prim[name]; // büyük dünya meshlerini bellekte tutma
+  if (g.v.length < 200000 && !/^cy/.test(name)) GLX.prim[name] = g.v; else delete GLX.prim[name]; // büyük dünya meshlerini bellekte tutma
   const nv = g.v.length / 11;
   if (name in CHUNKED && nv > 6000 && typeof WW === 'number' && WW > 0) {
     const cell = Math.max(WW, WH) / (CHUNKED[name] ? 10 : 5), V = g.v, groups = new Map();
