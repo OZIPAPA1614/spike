@@ -86,7 +86,7 @@ const OW_LIGHT = `
       }
       float gl0 = max(dot(G, uL), 0.0), nl = max(dot(N, uL), 0.0), nv = max(dot(N, V), 0.03), sh = 1.0, cs = 1.0 - 0.55 * smoothstep(0.52, 0.72, texture2D(uNz, vP.xz / 15000.0 + uTm * 0.0011).r + uWe.w * 0.1) * step(uWe.w, 0.8) * smoothstep(0.1, 0.4, uWe.w);
       if (uSp.w > 0.01 && (leaf || dot(G, uL) > -0.02 || is(id, 21.0))) sh = mix(1.0, sunS(vP, leaf ? uL : G), uSp.w); else if (uSp.w > 0.01) sh = 0.0; sh *= cs;
-      vec3 am = mix(uAg, uAs, N.y * 0.5 + 0.5) * ao; am *= 0.86 + 0.14 * G.y; if (vP.x > uIr.x && vP.x < uIr.z && vP.z > uIr.y && vP.z < uIr.w && vP.y > uIh.x && vP.y < uIh.y) am = mix(vec3(0.74, 0.69, 0.62), vec3(0.93, 0.9, 0.86), N.y * 0.5 + 0.5) * uIh.z * ao; /* binanın içi */ vec3 L = am;
+      vec3 am = mix(uAg, uAs, N.y * 0.5 + 0.5) * ao; am *= 0.86 + 0.14 * G.y; vec2 iq = vP.xz - uIr.xy; iq = abs(vec2(iq.x * uBr.x + iq.y * uBr.y, iq.y * uBr.x - iq.x * uBr.y)); if (iq.x < uIr.z && iq.y < uIr.w && vP.y > uIh.x && vP.y < uIh.y) am = mix(vec3(0.74, 0.69, 0.62), vec3(0.93, 0.9, 0.86), N.y * 0.5 + 0.5) * uIh.z * ao; /* binanın içi */ vec3 L = am;
       if (leaf) { float w = is(id, 30.0) ? 0.75 : max((dot(N, uL) + 0.45) / 1.45, 0.0), tr = pow(max(dot(-V, uL), 0.0), 3.0) * 0.9 + 0.22; L = am * 1.05 + uSu * sh * (w * 0.72 + tr * vec3(0.62, 0.7, 0.26)); }
       else L += uSu * (sh * nl);
       float a2 = max(ro * ro, 0.012); a2 *= a2; vec3 H = normalize(uL + V); float nh = max(dot(N, H), 0.0), q = nh * nh * (a2 - 1.0) + 1.0, gg = min(a2 / (3.1416 * q * q) * 0.25 / max(nv, 0.12), 30.0), fre = f0 + (1.0 - f0) * pow(1.0 - nv, 5.0) * (1.0 - ro); vec3 sp = leaf ? vec3(0.0) : uSu * (sh * nl * gg * (f0 + 0.02) * 2.2), R = reflect(-V, N);

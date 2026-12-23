@@ -86,7 +86,7 @@ ${BRK_GLSL}void main(){
 #ifdef OW
       { float h2, r2; gr = ground(vP.xz, c, sl * 2.2, vD, h2, gnn, r2); so = mix(texture2D(uDet, vP.xz / 178.0).rgb, so, 0.35); b.a = h2 * 0.8; nr = 1.0; }
 #endif
-      float mr = smoothstep(0.13, 0.26, sl + (n2.r - 0.5) * 0.1 + (n1.r - 0.5) * 0.14 + smoothstep(1300.0, 2300.0, hy) * 0.16), ms = smoothstep(0.05, 0.14, sl + (n1.a - 0.5) * 0.16) * (1.0 - mr); c = mix(mix(gr, so, ms * 0.8), rk, mr); h = mix((b.a * 1.6) * nr + n2.r * 2.0, r1.a * 9.0 + n3.r * 1.5 - cr * 3.0 + r2.r * 3.0, mr); ro = 0.95; float sn = smoothstep(2150.0, 2500.0, hy + 520.0 * (g1.r - 0.5) + 160.0 * (n1.r - 0.5)) * smoothstep(0.44, 0.24, sl + (n2.r - 0.5) * 0.12); c = mix(c, vec3(0.9, 0.93, 0.98) * (0.95 + 0.07 * n2.r), sn); h = mix(h, n1.r * 5.0 + n3.g * 0.3, sn); ro = mix(ro, 0.7, sn); }
+      float mr = smoothstep(0.13, 0.26, sl + (n2.r - 0.5) * 0.1 + (n1.r - 0.5) * 0.14 + smoothstep(1800.0, 3200.0, hy) * 0.16), ms = smoothstep(0.05, 0.14, sl + (n1.a - 0.5) * 0.16) * (1.0 - mr); c = mix(mix(gr, so, ms * 0.8), rk, mr); h = mix((b.a * 1.6) * nr + n2.r * 2.0, r1.a * 9.0 + n3.r * 1.5 - cr * 3.0 + r2.r * 3.0, mr); ro = 0.95; float sn = smoothstep(3900.0, 4500.0, hy + 520.0 * (g1.r - 0.5) + 160.0 * (n1.r - 0.5)) * smoothstep(0.44, 0.24, sl + (n2.r - 0.5) * 0.12); c = mix(c, vec3(0.9, 0.93, 0.98) * (0.95 + 0.07 * n2.r), sn); h = mix(h, n1.r * 5.0 + n3.g * 0.3, sn); ro = mix(ro, 0.7, sn); }
     else if (is(id, 31.0)) { // kaldırım: 40'lık plakalar
       vec2 q = p / 40.0; q.x += 0.5 * mod(floor(q.y), 2.0); vec2 i = floor(q), f = fract(q), d = min(f, 1.0 - f) * 40.0; float m = max(seam(d.x, 0.45, fw), seam(d.y, 0.45, fw)), e = h1(i), sp = smoothstep(0.72, 0.86, n3.b) * lod, gm = smoothstep(0.7, 0.9, n2.a) * 0.18; c *= (0.86 + 0.2 * mix(0.5, e, clamp(1.6 - fw * 0.1, 0.0, 1.0))) * (0.86 + 0.24 * n1.r) * (0.92 + 0.14 * n3.g); c *= 1.0 - 0.42 * m - 0.14 * sp - gm; h = -m * 1.1 + n3.g * 0.22 + e * 0.35 - sp * 0.2; ro = 0.72; f0 = 0.035; ao = 1.0 - 0.2 * m; }
 #ifdef OW
@@ -147,7 +147,7 @@ function txMirror() {
 }
 function txEnd() { const gl = GLX.gl; gl.activeTexture(gl.TEXTURE6); gl.bindTexture(gl.TEXTURE_2D, GLX.tex.white); gl.activeTexture(gl.TEXTURE0); glUse(GLX.base); TX.sc = 0; }
 /* kameraya en yakın 8 lamba [x, h, y, menzil]; k: güç, c: renk */
-function txLamps(L, k, c) { TX.n = 0; if (k < 0.02) return; const C = GLX.cam, D = L.map(q => [Math.hypot(q[0] - C[0], q[2] - C[2]) + (Math.abs(angDiff(GLX.camYaw, Math.atan2(q[2] - C[2], q[0] - C[0]))) > 1.5 ? 260 : 0), q]).filter(q => q[0] < 2200).sort((a, b) => a[0] - b[0]).slice(0, 8); D.forEach(([, q], i) => TX.L.set(q, i * 4)); TX.n = D.length; TX.lk = [c[0] * k, c[1] * k, c[2] * k]; }
+function txLamps(L, k, c) { TX.n = 0; if (k < 0.02) return; const C = GLX.cam, D = L.map(q => [Math.hypot(q[0] - C[0], q[2] - C[2]) + (Math.abs(angDiff(GLX.camYaw, Math.atan2(q[2] - C[2], q[0] - C[0]))) > 1.5 ? 260 : 0), q]).filter(q => q[0] < 2200).sort((a, b) => a[0] - b[0]).slice(0, 8); D.forEach(([, q], i) => { let x = q[0], y = q[2]; if (WPS.on) { const A = WPS.in; if (A) { const u = x - A[0], v = y - A[1]; x = A[2] + u * A[4] - v * A[5]; y = A[3] + u * A[5] + v * A[4]; } else [x, y] = wpF(x, y); } TX.L.set([x, q[1], y, q[3]], i * 4); }); TX.n = D.length; TX.lk = [c[0] * k, c[1] * k, c[2] * k]; }
 /* gök ve yer yansıması */
 function txSky(k0, k1, kg) { TX.k0 = k0; TX.k1 = k1; TX.kg = kg; }
 

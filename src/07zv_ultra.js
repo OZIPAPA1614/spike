@@ -63,7 +63,7 @@ float sunU(vec3 P, vec3 N){ // yarı gölge: gölgeyi düşüren şey ne kadar y
 #endif
 float lum(vec3 c){ return dot(c, vec3(0.3, 0.59, 0.11)); }
 float vn3(vec3 p){ float i = floor(p.z), f = fract(p.z); f = f * f * (3.0 - 2.0 * f); return mix(vn(p.xy + i * 37.0), vn(p.xy + i * 37.0 + 37.0), f); }
-vec3 skyG(vec3 d){ return mix(uK0 * (d.y < 0.0 ? 0.85 : 1.0), uK1, pow(clamp(d.y, 0.0, 1.0), 0.55)); }
+vec3 skyG(vec3 d){ return mix(uK0 * (1.0 - 0.15 * smoothstep(0.02, 0.3, -d.y)), uK1, pow(clamp(d.y, 0.0, 1.0), 0.55)); }
 float ggx(vec3 N, vec3 V, vec3 Li, float ro){ vec3 H = normalize(V + Li); float a = max(ro * ro, 0.012), a2 = a * a, nh = max(dot(N, H), 0.0), q = nh * nh * (a2 - 1.0) + 1.0, k = a * 0.5 + 0.02, nl = max(dot(N, Li), 0.0), nv = max(dot(N, V), 0.02); return min(a2 / (PI * q * q) * 0.25 / ((nl * (1.0 - k) + k) * (nv * (1.0 - k) + k)), 60.0) * nl; }
 void main(){
   vec3 V = uCam - vP; float vD = length(V); V /= max(vD, 0.001);
@@ -135,7 +135,7 @@ const UL_SKY = UL_H + 'uniform vec3 uF; uniform vec3 uX; uniform vec3 uY;' + `un
 ${UL_NOISE}
 float dens(vec2 p){ float n = fb(p), m = vn(p * 0.42 + 7.0); return n * 0.78 + m * 0.3; }
 void main(){
-  vec3 d = normalize(uF + uX * vQ.x + uY * vQ.y); float y = max(d.y, 0.0), sd = max(dot(d, uSd), 0.0); vec3 c = mix(uK0 * (d.y < 0.0 ? 0.85 : 1.0), uK1, pow(clamp(d.y, 0.0, 1.0), 0.55));
+  vec3 d = normalize(uF + uX * vQ.x + uY * vQ.y); float y = max(d.y, 0.0), sd = max(dot(d, uSd), 0.0); vec3 c = mix(uK0 * (1.0 - 0.15 * smoothstep(0.02, 0.3, -d.y)), uK1, pow(clamp(d.y, 0.0, 1.0), 0.55));
   if (uSk.z > 0.0) { // yıldızlar + samanyolu
     vec2 q = vec2(atan(d.z, d.x) * 57.0 * max(0.25, sqrt(1.0 - d.y * d.y)), asin(clamp(d.y, -1.0, 1.0)) * 57.0); float fade = smoothstep(-0.02, 0.22, d.y);
     for (int k = 0; k < 2; k++) { vec2 g = q * (k == 0 ? 0.55 : 1.15) + float(k) * 31.0, i = floor(g), f = fract(g) - 0.5; float e = h1(i), tw = 0.7 + 0.3 * sin(uSk.x * (1.5 + 3.0 * e) + e * 40.0); vec2 o = (vec2(h1(i + 3.0), h1(i + 9.0)) - 0.5) * 0.7; float r = length(f - o); c += fade * uSk.z * step(0.55, e) * tw * smoothstep(0.1 * (0.4 + e * 0.6), 0.0, r) * mix(vec3(0.75, 0.85, 1.2), vec3(1.2, 1.0, 0.8), h1(i + 5.0)) * (0.5 + 2.4 * pow(e, 9.0)); }
@@ -172,7 +172,7 @@ void main(){
 const UL_AOB = UL_H + UL_CAM + `uniform sampler2D uA; uniform vec2 uPx; void main(){ float z = lin(vU), s = 0.0, w = 0.0; for (int y = -2; y <= 2; y++) for (int x = -2; x <= 2; x++) { vec2 u = vU + vec2(float(x), float(y)) * uPx; float k = exp(-abs(lin(u) - z) / (2.0 + z * 0.012)); s += texture2D(uA, u).r * k; w += k; } float a = s / max(w, 0.001); gl_FragColor = vec4(mix(vec3(0.1, 0.11, 0.15), vec3(1.0), a), 1.0); }`;
 /* yansıma: zemin ve su (yarım çözünürlük) */
 const UL_SSR = UL_H + UL_CAM + `uniform sampler2D uA; uniform vec2 uT2; uniform vec3 uK0; uniform vec3 uK1; uniform vec4 uW; ${UL_NOISE}${UL_WAVE}
-vec3 skyG(vec3 d){ return mix(uK0 * (d.y < 0.0 ? 0.85 : 1.0), uK1, pow(clamp(d.y, 0.0, 1.0), 0.55)); }
+vec3 skyG(vec3 d){ return mix(uK0 * (1.0 - 0.15 * smoothstep(0.02, 0.3, -d.y)), uK1, pow(clamp(d.y, 0.0, 1.0), 0.55)); }
 void main(){
   gl_FragColor = vec4(0.0); float dd = texture2D(uD, vU).r; if (dd > 0.99999 || texture2D(uA, vU).a < 0.01) return;
   float z = lin(vU); vec3 W = uCam + (uF + uX * vQ.x + uY * vQ.y) * z, D = normalize(W - uCam), N; bool wt = uW.y > 0.5 && abs(W.y - 0.8) < 0.42;

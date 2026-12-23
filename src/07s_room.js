@@ -247,7 +247,7 @@ function rmArcScreens() {
 
 /* ---------- kamera ---------- */
 /* arkadan kamera buraya girebilir mi: güverte ile balkon aynı boşluktur (h: kameranın yüksekliği, fl: oyuncunun tabanı) */
-function rmCamIn(x, y, h, fl) { const X = RMX; if (y > 1140 && twEarth(x, y)) return rmRectIn(x, y, 9) && !twCamHit(x, y, h); if (x > X.gx0 + 9 && x < X.bx1 - 9 && y > X.gy0 + 9 && y < X.gy1 - 9) { if (fl > X.fd) return true; return x < X.gx1 - 9 && (h > rmFloor(x, y) + 10); } if (x < 60 && RM_PASS.some((p, k) => { if (!p[8] || RXS.dr[k] > 0.6) return false; const v = p[0] === 'y' ? y : x; return v > p[3] - 9 && v < p[4] + 9 && (p[0] === 'y' ? x > p[1] && x < p[2] : y > p[1] && y < p[2]); })) return false; return rmRectIn(x, y, 9); } // kapalı kapının içinden geçmez
+function rmCamIn(x, y, h, fl) { const X = RMX; if (cyOn(x, y) || y > 1140 && twEarth(x, y)) return rmRectIn(x, y, 9) && !twCamHit(x, y, h); if (x > X.gx0 + 9 && x < X.bx1 - 9 && y > X.gy0 + 9 && y < X.gy1 - 9) { if (fl > X.fd) return true; return x < X.gx1 - 9 && (h > rmFloor(x, y) + 10); } if (x < 60 && RM_PASS.some((p, k) => { if (!p[8] || RXS.dr[k] > 0.6) return false; const v = p[0] === 'y' ? y : x; return v > p[3] - 9 && v < p[4] + 9 && (p[0] === 'y' ? x > p[1] && x < p[2] : y > p[1] && y < p[2]); })) return false; return rmRectIn(x, y, 9); } // kapalı kapının içinden geçmez
 function rmCamera(dt) {
   if (TWD.c) return twCarCam(); if (GYU.on) return gyCam();
   const me = RM.me, ph = rmPh(), fly = ph === 'drift' || ph === 'load', yaw = LOOK.yaw, pitch = LOOK.pitch, lift = me.jz || 0;
@@ -364,7 +364,7 @@ function rmRender(dt) {
 
 /* ---------- HUD ---------- */
 /* worldToScreen'in iki katlı harita kaydırması olmayan hâli */
-function rmW2S(x, h, y) { const m = GLX.vp, w = m[3] * x + m[7] * h + m[11] * y + m[15]; if (w <= 1) return null; return [((m[0] * x + m[4] * h + m[8] * y + m[12]) / w * 0.5 + 0.5) * W, (1 - ((m[1] * x + m[5] * h + m[9] * y + m[13]) / w * 0.5 + 0.5)) * H, w]; }
+function rmW2S(x, h, y) { if (WPS.on2) { const A = WPS.in; if (A) { const u = x - A[0], v = y - A[1]; x = A[2] + u * A[4] - v * A[5]; y = A[3] + u * A[5] + v * A[4]; } else [x, y] = wpF(x, y); } const m = GLX.vp, w = m[3] * x + m[7] * h + m[11] * y + m[15]; if (w <= 1) return null; return [((m[0] * x + m[4] * h + m[8] * y + m[12]) / w * 0.5 + 0.5) * W, (1 - ((m[1] * x + m[5] * h + m[9] * y + m[13]) / w * 0.5 + 0.5)) * H, w]; }
 function rmHud(dt) {
   if (ctx.reset) ctx.reset(); ctx.setTransform(HUD_DPR, 0, 0, HUD_DPR, 0, 0); ctx.clearRect(0, 0, W, H);
   if (!RM.me) return;

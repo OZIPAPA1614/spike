@@ -6,7 +6,7 @@
    · Kasaba x > 2600'de değil, y > 1170 olan her yerdedir (istasyonun planı y ≤ 1140): twEarth(x, y).
    ===================================================================== */
 const TWN = { x0: 1300, y0: 1156, x1: 12450, y1: 9700, cx: 6480, cy: 2740, px0: 5840, py0: 2180, px1: 7120, py1: 3380 };
-const twEarth = (x, y) => x > 2600 || y > 1170;
+const twEarth = (x, y) => x > 2600 || y > 1170 || cyOn(x, y);
 /* kapalı ya da açık Catmull-Rom; s: iki nokta arası (birim) */
 function twCurve(C, s, closed) { const P = [], n = C.length, at = i => closed ? C[(i + n) % n] : C[clamp(i, 0, n - 1)]; for (let i = 0; i < (closed ? n : n - 1); i++) { const a = at(i - 1), b = at(i), c = at(i + 1), d = at(i + 2), m = Math.max(1, Math.round(Math.hypot(c[0] - b[0], c[1] - b[1]) / s)); for (let k = 0; k < m; k++) { const t = k / m, t2 = t * t, t3 = t2 * t, f = q => 0.5 * (2 * b[q] + (c[q] - a[q]) * t + (2 * a[q] - 5 * b[q] + 4 * c[q] - d[q]) * t2 + (3 * b[q] - a[q] - 3 * c[q] + d[q]) * t3); P.push([f(0), f(1)]); } } if (!closed) P.push(C[n - 1].slice()); return P; }
 const TW_BD = twCurve([[4600, 1010], [7400, 1010], [10300, 1010], [11150, 1270], [11760, 1330], [12210, 1820], [12060, 2380], [12330, 2920], [12080, 3480], [12310, 4060], [11900, 4720], [11330, 5060], [11200, 5610], [11640, 6060], [11960, 6700], [11690, 7380], [11870, 8020], [11320, 8760], [10520, 8890], [9820, 9370], [9010, 9060], [8300, 9270], [7480, 9010], [6780, 9520], [6010, 9240], [5290, 8900], [4590, 9260], [3790, 8890], [3130, 8360], [3010, 7600], [2440, 7090], [2380, 6400], [2560, 5830], [2060, 5480], [1520, 5130], [1410, 4390], [1570, 3700], [1390, 3010], [1620, 2230], [2140, 1580], [2700, 1200], [3300, 1010]], 110, true)
@@ -28,8 +28,9 @@ const TW_CR = 85, TW_CS = 128, TW_CV = [
   [[3090, 1330], [2600, 1540], [2150, 2050], [1870, 2700], [2020, 3250], [2500, 3480], [3090, 3520]], // batı köyü
   [[2020, 3250], [1780, 3800], [1880, 4450], [2320, 4780], [3090, 4790]]
 ].map(C => twCurve(C, 40));
-/* eski kasabadan büyük şehre inen iki yol (03pg) */
-const CY_GT = [[[6700, 8930], [6620, 9700], [6180, 10250], [6000, 10800]], [[10100, 8420], [10380, 9200], [10220, 10100], [10000, 10800]]].map(C => twCurve(C, 40));
+/* eski kasabadan büyük dünyaya çıkan yollar (03pg): güneyde iki, batıda ve doğuda birer; sınır yalnızca burada açıktır (twGate) */
+const CY_GT = [[[6700, 8930], [6620, 9700], [6180, 10250], [6000, 10800]], [[10100, 8420], [10380, 9200], [10220, 10100], [10000, 10800]], [[1810, 3950], [900, 4150], [-700, 3750], [-2500, 4300]], [[11620, 3250], [12500, 3300], [13900, 3800]]].map(C => twCurve(C, 40));
+function twGate(x, y) { let m = 1e9; for (const P of CY_GT) for (let i = 1; i < P.length; i += 2) m = Math.min(m, Math.hypot(P[i][0] - x, P[i][1] - y)); return m; }
 const _tC = new Map(); function twCrvAdd(P, e) { for (let i = 1; i < P.length; i++) { const a = P[i - 1], b = P[i], s = [a[0], a[1], b[0], b[1]]; for (let y = Math.floor((Math.min(a[1], b[1]) - e) / 200); y <= Math.floor((Math.max(a[1], b[1]) + e) / 200); y++) for (let x = Math.floor((Math.min(a[0], b[0]) - e) / 200); x <= Math.floor((Math.max(a[0], b[0]) + e) / 200); x++) { const k = y * 4096 + x; let L = _tC.get(k); if (!L) _tC.set(k, L = []); L.push(s); } } }
 TW_CV.concat(CY_GT).forEach(P => twCrvAdd(P, 420));
 /* en yakın kıvrımlı yolun orta çizgisine uzaklık (420'den uzaksa 1e4) */

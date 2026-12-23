@@ -542,7 +542,8 @@ function drawC4(x, h, z, ang, pitch, s, mode, t, alpha) {
   P(5, 11.5, 4, 0.8, 7, 0.8, C4C.box, null, 'cyl');
   P(-5, 9.6, -4, 1.8, 1.8, 1.8, blink ? [1, 0.25, 0.25] : [0.35, 0.08, 0.08], { em: blink ? [1, 0.15, 0.15] : ZERO3 }, 'sphere');
 }
-function drawCharacter(p, rel, alpha, xray, t) {
+function drawCharacter(p, rel, alpha, xray, t) { wpA(p.x, p.y, p.spd > 20 ? p.ang : undefined); try { return drawCharacter1(p, rel, alpha, xray, t); } finally { wpA(); } }
+function drawCharacter1(p, rel, alpha, xray, t) {
   if (p.pill && npcKind(p.pill) && !xray) { // pill: oyuncu NPC resmi olarak görünür (07h)
     drawNpcSprite(p.pill, p.x, p.y, p.jz || 0, alpha);
     { const c = rel === 'ally' ? COL.ally : COL.enemy; Q('ring', p.x, 2, p.y, 0, 0, 44, 1, 44, [c[0], c[1], c[2], 0.8], { add: true, lit: 0 }); }

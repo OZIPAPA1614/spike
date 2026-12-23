@@ -24,7 +24,7 @@ const inHere = (x, y) => IN.on && Math.abs(x - IN.q.cx) < IN.q.w / 2 + 6 && Math
 /* kapısının önünde olduğum bina */
 function inDoor() {
   const me = RM.me; if (!TW.on || TWM.on || IN.on || TWD.c || rmZone(me.x, me.y) !== 30) return null; const ok = D => Math.hypot(D[0] + Math.cos(D[2]) * 26 - me.x, D[1] + Math.sin(D[2]) * 26 - me.y) < 78 && Math.abs(angDiff(LOOK.yaw, D[2] + Math.PI)) < 1.15;
-  if (cyOn(me.y) && twEdge(me.x, me.y) < 0) { const g = cyGrid(me.x, me.y), b = g && cyBlk(g.i, g.j); if (b) for (const q of b.B) if (!q.skel) { const n = inCity(b, q); if (ok(n.D)) return n; } return null; }
+  if (cyOn(me.x, me.y)) { const g = cyGrid(me.x, me.y), b = g && cyBlk(g.i, g.j); if (b) for (const q of b.B) if (!q.skel) { const n = inCity(b, q); if (ok(n.D)) return n; } return null; }
   for (const b of TW_B) if (b.k === 'apt' && Math.abs(me.x - b.x0) < 700 && Math.abs(me.y - b.y0) < 700) { const n = inTown(b); if (ok(n.D)) return n; } return null;
 }
 function inGo(q, f, at) { // kata geç; at: [x, y, bakış]
