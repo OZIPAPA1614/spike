@@ -26,7 +26,7 @@ const NEWS = [
   { id: 'n3', d: '2026-12-19', ic: '✨', t: 'ULTRA GRAFİK', s: 'Yeni dokular, suda ve zeminde yansımalar, hacimli bulutlar, gerçek gölgeler. AYARLAR → KALİTE → ULTRA.', go: 'set', b: 'AYARLARI AÇ' },
   { id: 'n2', d: '2026-12-18', ic: '🏟', t: 'YENİ HARİTA: STADYUM', s: 'Dolu bir futbol stadı. Hoparlör yok: şarkıyı tribünler söylüyor. SON DÜDÜK hikâyesini bitirince açılır.' },
   { id: 'n1', d: '2026-12-10', ic: '🎬', t: 'ALTI GİZLİ SON', s: 'Haritalara gizlenmiş hikâyeleri bul, altı sonu da gör. Hepsi arkadaşlarınla birlikte de oynanır.' }
-];
+].filter(n => !HM_OFF || !['n8', 'n9', 'n10', 'n11'].includes(n.id)); /* kapalı hikâye modunun haberleri gizli */
 const HUB = { deal: 0, t: 0, iv: 0, ov: '' };
 function newsSeen() { try { return localStorage.getItem('spk_news') === NEWS[0].id; } catch (e) { return true; } }
 /* menü müziği (02w 'menu' parçası) açık mı */

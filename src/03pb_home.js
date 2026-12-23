@@ -13,8 +13,10 @@ const HM_SAY = {
   posta: [['Kart: “Biz de eve döndük. 12 numaralı odadan sevgiler.”', 'A card: “We are home too. Love from room number 12.”'], ['Elektrik faturası. Uzayda bu yoktu.', 'An electricity bill. We did not have those in space.'], ['Bir çocuk resmi: ev, güneş ve kocaman bir kapsül.', 'A child’s drawing: a house, the sun and a huge capsule.']]
 };
 const hmBackT = () => endHas(1) ? L2('EVE DÖN', 'GO HOME') : L2('İSTASYONA DÖN', 'BACK TO THE STATION');
-function hmCan() { return endHas(1) || !!(!RM.sp && NET.lobby && NET.lobby.cfg.hm); }
-function hmStart() { if (RM.sp) return endHas(1); const L = NET.lobby; return !!L && (NET.mode === 'host' ? !!hmHostAt() : !!L.at); }
+/* HİKÂYE MODU (ev + kasaba + açık dünya) büyük güncellemeye kadar kapalı: herkes NOVA istasyonunda başlar. Kayıtlar durur. Denemeler: window.__hmOn = 1 */
+const HM_OFF = !window.__hmOn;
+function hmCan() { if (HM_OFF) return false; return endHas(1) || !!(!RM.sp && NET.lobby && NET.lobby.cfg.hm); }
+function hmStart() { if (HM_OFF) return false; if (RM.sp) return endHas(1); const L = NET.lobby; return !!L && (NET.mode === 'host' ? !!hmHostAt() : !!L.at); }
 /* oda kuran evde mi (lobi görünümüyle herkese gider: yeni gelen onun yanında başlar) */
 function hmHostAt() { const L = NET.lobby; if (!L || !endHas(1) || L.inGame) return 0; if (RM.on && !RM.sp && RM.me) return rmZone(RM.me.x, RM.me.y) > 29 ? 1 : 0; return L.pld ? 0 : 1; }
 function hmSpot(i) { const a = [[6446, 262], [6340, 236], [6510, 250], [6490, 340], [6560, 330], [6520, 110], [6300, 236], [6400, 340]]; return a[i % a.length]; }

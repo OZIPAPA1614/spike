@@ -12,7 +12,7 @@ const MB_S = [
   q => [-12500 + q * 900, 1100 + q * 250, 33500 - q * 900, 3200, 1100, 27500], // kırdan siluet
   q => [6000, 260 + q * 420, 19400 + q * 700, 3600, 1050, 28500], // büyük parktan yükseliş
 ];
-function mbPick() { const w = window.__mbg; MB.k = (w ? w === 'sto' : !IS_TOUCH && Math.random() < 0.5) ? /* telefonda menüde şehir kurulmaz: bellek */ 'sto' : 'fps'; MB.i = Math.floor(Math.random() * MB_S.length); MB.t = 0; MB.a = 0; MB.slow = 0; MB.u = [120, 260, 420, 752, 900][Math.floor(Math.random() * 5)]; }
+function mbPick() { const w = window.__mbg; MB.k = (w ? w === 'sto' : !HM_OFF && !IS_TOUCH && Math.random() < 0.5) ? /* telefonda menüde şehir kurulmaz: bellek */ 'sto' : 'fps'; MB.i = Math.floor(Math.random() * MB_S.length); MB.t = 0; MB.a = 0; MB.slow = 0; MB.u = [120, 260, 420, 752, 900][Math.floor(Math.random() * 5)]; }
 /* true: şehir çizildi (ya da hazırlanıyor), menü sahnesine gerek yok */
 function mbStory(dt) {
   if (!MB.k) mbPick(); if (MB.k !== 'sto' || !GLX.ok || RM.on) return false;

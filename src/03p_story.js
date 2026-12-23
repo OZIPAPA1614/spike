@@ -136,7 +136,7 @@ function stUse(u) {
   else if (u.k === 'kum') { const B = ST.bag; B.v += 3.4; B.n++; B.t = 2.5; B.d = Math.atan2(u.y - me.y, u.x - me.x); stSnd('bag'); }
 }
 /* yatak: uzan / kalk (kamera ranzada, 07s rmCamera) · koşu bandı: yerinde koşu */
-const ST_BED = [[534, -607, 0], [534, -517, 0], [826, -517, Math.PI], [826, -607, Math.PI], [-556, 416, Math.PI, 52, 0.12], [-464, 416, Math.PI, 56, 0.08], [-408, 1046, Math.PI / 2, 58, 0], [6384, 130, Math.PI, 46, 0.1], [6034, 80, 0, 44, 0.35]], ST_RUNX = [950, 1040];
+const ST_BED = [[534, -607, 0], [534, -517, 0], [826, -517, Math.PI], [826, -607, Math.PI], [-556, 416, Math.PI, 52, 0.12], [-464, 416, Math.PI, 56, 0.08], [-408, 1046, Math.PI / 2, 58, 0], [6384, 130, Math.PI, 46, 0.1], [6034, 104, 0, 44, 0.35]], ST_RUNX = [950, 1040];
 function stBed(i) { const me = RM.me; if (!me) return; if (i >= 0) { ST.bx = me.x; ST.by = me.y; ST.bed = i; ST.ld = 0; LOOK.yaw = ST_BED[i][2]; LOOK.pitch = ST_BED[i][4] === undefined ? 0.5 : ST_BED[i][4]; AU.play('rustle'); } else if (ST.bed >= 0) { ST.bed = -1; LOOK.pitch = 0; AU.play('rustle'); } }
 function stRun(i) { const me = RM.me; if (!me) return; if (i >= 0) { ST.bx = me.x; ST.by = me.y; ST.run = i; ST.ld = 0; ST.runD = 0; me.x = ST_RUNX[i]; me.y = -576; LOOK.yaw = -Math.PI / 2; AU.play('click'); } else if (ST.run >= 0) { ST.run = -1; me.x = ST.bx; me.y = ST.by; AU.play('click'); } }
 /* spor aletleri: [x, y, bakış, kamera (bench / şınav: birinci şahıs), bir tekrarın süresi] — KULLAN: tekrar, yürü / zıpla: bırak */

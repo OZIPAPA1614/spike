@@ -24271,7 +24271,7 @@ function stUse(u) {
   else if (u.k === 'kum') { const B = ST.bag; B.v += 3.4; B.n++; B.t = 2.5; B.d = Math.atan2(u.y - me.y, u.x - me.x); stSnd('bag'); }
 }
 /* yatak: uzan / kalk (kamera ranzada, 07s rmCamera) · koşu bandı: yerinde koşu */
-const ST_BED = [[534, -607, 0], [534, -517, 0], [826, -517, Math.PI], [826, -607, Math.PI], [-556, 416, Math.PI, 52, 0.12], [-464, 416, Math.PI, 56, 0.08], [-408, 1046, Math.PI / 2, 58, 0], [6384, 130, Math.PI, 46, 0.1], [6034, 80, 0, 44, 0.35]], ST_RUNX = [950, 1040];
+const ST_BED = [[534, -607, 0], [534, -517, 0], [826, -517, Math.PI], [826, -607, Math.PI], [-556, 416, Math.PI, 52, 0.12], [-464, 416, Math.PI, 56, 0.08], [-408, 1046, Math.PI / 2, 58, 0], [6384, 130, Math.PI, 46, 0.1], [6034, 104, 0, 44, 0.35]], ST_RUNX = [950, 1040];
 function stBed(i) { const me = RM.me; if (!me) return; if (i >= 0) { ST.bx = me.x; ST.by = me.y; ST.bed = i; ST.ld = 0; LOOK.yaw = ST_BED[i][2]; LOOK.pitch = ST_BED[i][4] === undefined ? 0.5 : ST_BED[i][4]; AU.play('rustle'); } else if (ST.bed >= 0) { ST.bed = -1; LOOK.pitch = 0; AU.play('rustle'); } }
 function stRun(i) { const me = RM.me; if (!me) return; if (i >= 0) { ST.bx = me.x; ST.by = me.y; ST.run = i; ST.ld = 0; ST.runD = 0; me.x = ST_RUNX[i]; me.y = -576; LOOK.yaw = -Math.PI / 2; AU.play('click'); } else if (ST.run >= 0) { ST.run = -1; me.x = ST.bx; me.y = ST.by; AU.play('click'); } }
 /* spor aletleri: [x, y, bakış, kamera (bench / şınav: birinci şahıs), bir tekrarın süresi] — KULLAN: tekrar, yürü / zıpla: bırak */
@@ -24622,8 +24622,10 @@ const HM_SAY = {
   posta: [['Kart: “Biz de eve döndük. 12 numaralı odadan sevgiler.”', 'A card: “We are home too. Love from room number 12.”'], ['Elektrik faturası. Uzayda bu yoktu.', 'An electricity bill. We did not have those in space.'], ['Bir çocuk resmi: ev, güneş ve kocaman bir kapsül.', 'A child’s drawing: a house, the sun and a huge capsule.']]
 };
 const hmBackT = () => endHas(1) ? L2('EVE DÖN', 'GO HOME') : L2('İSTASYONA DÖN', 'BACK TO THE STATION');
-function hmCan() { return endHas(1) || !!(!RM.sp && NET.lobby && NET.lobby.cfg.hm); }
-function hmStart() { if (RM.sp) return endHas(1); const L = NET.lobby; return !!L && (NET.mode === 'host' ? !!hmHostAt() : !!L.at); }
+/* HİKÂYE MODU (ev + kasaba + açık dünya) büyük güncellemeye kadar kapalı: herkes NOVA istasyonunda başlar. Kayıtlar durur. Denemeler: window.__hmOn = 1 */
+const HM_OFF = !window.__hmOn;
+function hmCan() { if (HM_OFF) return false; return endHas(1) || !!(!RM.sp && NET.lobby && NET.lobby.cfg.hm); }
+function hmStart() { if (HM_OFF) return false; if (RM.sp) return endHas(1); const L = NET.lobby; return !!L && (NET.mode === 'host' ? !!hmHostAt() : !!L.at); }
 /* oda kuran evde mi (lobi görünümüyle herkese gider: yeni gelen onun yanında başlar) */
 function hmHostAt() { const L = NET.lobby; if (!L || !endHas(1) || L.inGame) return 0; if (RM.on && !RM.sp && RM.me) return rmZone(RM.me.x, RM.me.y) > 29 ? 1 : 0; return L.pld ? 0 : 1; }
 function hmSpot(i) { const a = [[6446, 262], [6340, 236], [6510, 250], [6490, 340], [6560, 330], [6520, 110], [6300, 236], [6400, 340]]; return a[i % a.length]; }
@@ -26145,7 +26147,7 @@ Object.assign(TW_SAY, {
 /* evdeki yerleri: saat aralığı → üçünün yeri [x, y, bakış, ne yapar] */
 const FM_P = [
   [6, 9, [6560, 62, -Math.PI / 2, 'cook'], [6600, 238, -Math.PI / 2, 'stand'], [6548, 214, -0.4, 'stand']], [9, 13, [5960, 700, 2.6, 'water'], [6330, 850, 0, 'play'], [6480, 900, 0, 'play']], [13, 16, [6470, 230, 2.8, 'read'], [6100, 860, 0, 'play'], [6240, 880, 0, 'play']],
-  [16, 19, [6660, 880, 2.8, 'phone'], [6330, 850, 0, 'play'], [6420, 640, 0, 'play']], [19, 20.4, [6560, 62, -Math.PI / 2, 'cook'], [6600, 238, -Math.PI / 2, 'stand'], [6548, 214, -0.4, 'talk']], [20.4, 22, [6330, 226, -2.6, 'stand'], [6300, 200, -2.4, 'stand'], [6350, 262, -2.7, 'stand']], [22, 30, [6054, 60, Math.PI, 'lie'], [6120, 250, 0, 'yok'], [6120, 300, 0, 'yok']]
+  [16, 19, [6660, 880, 2.8, 'phone'], [6330, 850, 0, 'play'], [6420, 640, 0, 'play']], [19, 20.4, [6560, 62, -Math.PI / 2, 'cook'], [6600, 238, -Math.PI / 2, 'stand'], [6548, 214, -0.4, 'talk']], [20.4, 22, [6330, 226, -2.6, 'stand'], [6300, 200, -2.4, 'stand'], [6350, 262, -2.7, 'stand']], [22, 30, [6090, 56, 0, 'lie'], [6120, 250, 0, 'yok'], [6120, 300, 0, 'yok']]
 ];
 const fmHome = (i, h) => { const q = FM_P.find(p => h >= p[0] && h < p[1] || h + 24 >= p[0] && h + 24 < p[1]) || FM_P[1]; return q[2 + i]; };
 /* (x, y) → ev içi kapılardan geçen bir sonraki ara nokta */
@@ -38190,7 +38192,7 @@ function twBody(p) {
   const L = p.l, f = L.g === 'f', X = ' ' + (L.x || '') + ' ', has = s => X.includes(' ' + s + ' '), sk = TW_SK[L.sk], sh = TW_CL[L.sh], lg = TW_LG[L.lg], hc = TW_HR[Math.min(5, L.hr[1])], wh = [0.96, 0.96, 0.95], dk = [0.12, 0.11, 0.12]; let g = GB();
   const cx = 0.7, tp = f ? [[34, 9.2], [38, 8.8], [44, 7], [50, 8.4], [55, 9.2], [60, 8], [63, 3.6]] : [[34, 8.4], [40, 8.6], [48, 9.6], [56, 10.8], [60.5, 9.2], [63, 4]]; rwLathe(g, 0, 0, tp, 14, sh, 0, 0, TAU, cx, 1);
   if (twFit(L).w > 1.12) { const b = (L.w - 1.12) * 22; rwLathe(g, 1 + b * 0.22, 0, [[34.5, 7.6], [37, 8.7 + b * 0.16], [41, 9 + b * 0.34], [46, 8.9 + b * 0.3], [51, 8.6 + b * 0.1], [55, 8.2]], 14, sh, 0, 0, TAU, 0.86, 0.98); } /* göbek */ if (f) gAppend(g, 'sphere', 2.6, 53, 0, 0, 8.6, 9, 14, sh); gAppend(g, 'cylLo', 0, 64, 0, 0, 6, 6, 6, sk);
-  if (has('etek')) { const e = GB(); rwLathe(e, 0, 0, [[13, 13.5], [22, 11.6], [32, 9.6], [38, 8.4], [41, 7.6]], 16, lg, 0.05, 0, TAU, 0.84, 1); mkMesh('ts' + p.id, e); rwLathe(g, 0, 0, [[33, 8.4], [38, 8.8], [41, 7.8]], 14, lg, 0, 0, TAU, 0.8, 1); } else { rwLathe(g, 0, 0, [[30, 7.6], [34, 8.9], [38.5, 8.9]], 14, lg, 0, 0, TAU, cx, 1); gAppend(g, 'cylLo', 0, 38.4, 0, 0, 12.6, 1.8, 18.2, dk); }
+  if (has('etek')) { const e = GB(); rwLathe(e, 0, 0, [[13, 13.5], [22, 11.6], [32, 9.6], [38, 8.4], [41, 7.6]], 16, lg, 0.05, 0, TAU, 0.84, 1); mkMesh('ts' + p.id, e); rwLathe(g, 0, 0, [[33, 8.4], [38, 8.8], [41, 7.8]], 14, lg, 0, 0, TAU, 0.8, 1); } else { rwLathe(g, 0, 0, f ? [[30, 7.6], [33.8, 8.5], [38, 7.6]] : [[30, 7.6], [34, 8.9], [38.5, 8.9]], 14, lg, 0, 0, TAU, cx, 1); gAppend(g, 'cylLo', 0, 38.4, 0, 0, 12.6, 1.8, 18.2, dk); }
   if (has('ceket') || has('yelek')) { const c = has('yelek') ? [0.36, 0.3, 0.26] : _tm(lg, 0.95); rwLathe(g, 0, 0, tp.map(q => [q[0] - 1, q[1] + 0.8]), 14, c, 0, 0.42, TAU - 0.42, cx, 1); if (has('ceket') && !f) gAppend(g, 'box', 7.4, 52, 0, 0, 0.8, 15, 2.2, [0.75, 0.2, 0.22], 0.1); }
   if (has('doktor')) { rwLathe(g, 0, 0, [[20, 11.4], [34, 10], [44, 8.4], [55, 10], [60.6, 8.8]], 14, wh, 0, 0.36, TAU - 0.36, 0.78, 1); for (const s of [-1, 1]) gAppend(g, 'cylLo', 6.6, 54, s * 3, 0, 1, 11, 1, [0.2, 0.3, 0.4]); gAppend(g, 'cyl', 7.4, 47.4, 3, 0, 3.4, 1.2, 3.4, [0.7, 0.72, 0.75], Math.PI / 2); }
   if (has('onluk') || has('onlukk')) { const c = has('onluk') ? wh : [0.16, 0.18, 0.2]; gAppend(g, 'box', 7.6, 33, 0, 0, 0.9, 22, 14, c, -0.06); if (has('onluk')) gAppend(g, 'box', 7.4, 51, 0, 0, 0.9, 14, 10, c, 0.05); gAppend(g, 'cylLo', 0, 42.5, 0, 0, 13.4, 1.4, 19.2, c); }
@@ -38225,6 +38227,8 @@ function twMan1(p, t, ox, oz, al) {
   QR('tp' + id, x, bs, z, R, K * Wd, K, K * Wd, W1); if (X.includes(' etek ') && !seat) QR('ts' + id, x, bs, z, R, K * Wl, K, K * Wl, W1); { const o = pt(0.6, 63.4, 0); QR('tq' + id, o[0], o[1], o[2], rotMat(a + p.hy, pit * 0.6 + hp + (li ? li * 0.4 + 0.15 : 0), 0, new Array(9)), K * (0.72 + 0.28 * Wd), K, K * (0.6 + 0.4 * Wd), W1); if (tk) { const q = Math.abs(Math.sin(t * 13)) * 1.8 + 0.4, u = xf(rotMat(a + p.hy, hp, 0, _R), 6 * K, 4.7 * K, 0); QR('box', o[0] + u[0], o[1] + u[1], o[2] + u[2], rotMat(a + p.hy, hp, 0, new Array(9)), 1 * K, q * K, 2.8 * K, [0.35, 0.1, 0.1, 1]); } }
   let hand = null, hL = null; for (const i of [0, 1]) { const s = i ? 1 : -1, P = pt(0, 36, s * 4.4 * Wl), T = 17.5, S = 17; { const sk2 = seat && X.includes(' etek '); G('twLb', P, th[i], 0, (sk2 ? 11 : 7.4) * Wd, sk2 ? T + 2 : T, (sk2 ? 12 : 7.6) * Wd, X.includes('sort') || sk2 ? TW_LG[L.lg].concat(1) : leg); const o = xf(rotMat(a, th[i] + li, 0, _R), 0, -T * K, 0), N = [P[0] + o[0], P[1] + o[1], P[2] + o[2]]; G('twLb', N, sh[i], 0, 6 * Wl, S, 6.2 * Wl, leg); if (!far) { const o2 = xf(rotMat(a, sh[i] + li, 0, _R), 0, -S * K, 0); G('twSh', [N[0] + o2[0], N[1] + o2[1] + 1.6 * K, N[2] + o2[2]], walk ? Math.min(0.5, Math.max(-0.7, sh[i] * 0.6)) : 0, 0, 1, 1, 1, i0 % 3 ? [0.2, 0.17, 0.16, 1] : [0.85, 0.85, 0.86, 1]); } }
     const M = (L.g === 'f' ? 9 : 10.8) * (0.25 + 0.75 * Wd), Q0 = pt(0, 60, s * M), r = -s * ro[i]; G('twLb', Q0, ua[i], r, 5.6 * Wd, 13.5, 5.6 * Wd, slv); const RA = rotMat(a, ua[i] + li, r, new Array(9)), e = xf(RA, 0, -13 * K, 0), E = [Q0[0] + e[0], Q0[1] + e[1], Q0[2] + e[2]]; G('twLb', E, fa[i], r * 0.8, 4.6 * Wl, 12.5, 4.6 * Wl, X.includes('sort') || L.sh % 3 === 1 ? sk : slv); const RF = rotMat(a, fa[i] + li, r * 0.8, new Array(9)), q = xf(RF, 0, -13.6 * K, 0), Hn = [E[0] + q[0], E[1] + q[1], E[2] + q[2]]; if (!far) QR('sphLo', Hn[0], Hn[1], Hn[2], RF, 4.4 * K, 5.4 * K, 4 * K, sk); if (i) hand = Hn; else hL = Hn; }
+  if (li && !far) { const o = pt(0.6, 63.4, 0), M = rotMat(a + p.hy, pit * 0.6 + hp + li * 0.4 + 0.15, 0, new Array(9)); for (const s of [-1, 1]) { const u = xf(M, 5.5 * K, 9.9 * K, s * 2.55 * K); QR('sphLo', o[0] + u[0], o[1] + u[1], o[2] + u[2], M, 2.5 * K, 2.7 * K, 3.3 * K, sk); const v = xf(M, 6.75 * K, 9.3 * K, s * 2.55 * K); QR('box', o[0] + v[0], o[1] + v[1], o[2] + v[2], M, 0.4 * K, 0.4 * K, 2.4 * K, [0.16, 0.1, 0.08, 1]); }
+    if (p.fi === 0) { const M2 = rotMat(a, pit, 0, new Array(9)), br = Math.sin(t * 1.3) * 0.7, q = (u, l, r, w, c) => { const n = pt(0, u, 0); QR('sphere', n[0], 30, n[2], M2, r, l, w, c); }; q(26, 64, 27 + br, 46, [0.35, 0.5, 0.72, 1]); q(6, 30, 29, 34, [0.35, 0.5, 0.72, 1]); q(44, 28, 26 + br, 45, [0.35, 0.5, 0.72, 1]); q(52, 9, 24 + br, 42, [0.95, 0.95, 0.95, 1]); } }
   if (!far) twProp(p, A, a, hand, hL, t, x, z, walk, X, K); if (A !== 'lie') Q('disc', x, (h0 || 0) + 3.6, z, 0, 0, 30 * K * Wl, 1, 30 * K * Wl, [0, 0, 0, 0.28], { lit: 0 }); void al;
 }
 /* elindekiler */
@@ -46387,7 +46391,7 @@ const STG = { on: false, t0: 0, dur: 0, raf: 0, n: 0, fr: 0, st: null, tip: '' }
 const STG_STEP = [['İstasyona yaklaşılıyor', 'Approaching the station'], ['Kenetleniyor', 'Docking'], ['Hava kilidi basınçlanıyor', 'Pressurising the airlock'], ['Kapılar açılıyor', 'Opening the doors']];
 const STG_TIP = [['Kuralları duvardaki ekrandan ayarlar, oyunu oradan başlatırsın.', 'Set the rules at the wall screen and start the game there.'], ['Kuzeydeki kapı yaşam kanadına çıkar: kafeterya, yatakhane, spor salonu.', 'The north door leads to the living quarters: cafeteria, dormitory, gym.'], ['Arcade makinelerinde dört küçük oyun var. Rekorun saklanır.', 'The arcade machines have four small games. Your best score is kept.'], ['Koridorun sonundaki kapı planlarda yok.', 'The door at the end of the corridor is not on the plans.'], ['Kahve içersen bir süre daha hızlı yürürsün.', 'Drink a coffee and you walk faster for a while.']];
 function stGate() {
-  if (STG.on) return; if (!rmCan() || endHas(1)) { uiShow('scr-sp'); return; } // hikâye 1 bitti: evde başlanır (03pb)
+  if (STG.on) return; if (!rmCan() || endHas(1) && !HM_OFF) { uiShow('scr-sp'); return; } // hikâye 1 bitti: evde başlanır (03pb)
   const e = $('stIn'); STG.on = true; STG.t0 = performance.now(); STG.dur = STG.n++ ? 2200 : 3400; STG.fr = 0; STG.ent = 0; STG.st = STG.st || Array.from({ length: 170 }, (_, i) => [_rnd(i * 3.3) * 2 - 1, _rnd(i * 7.1 + 2) * 2 - 1, _rnd(i * 5.3 + 4)]);
   STG.tip = stL(STG_TIP[(STG.n - 1) % STG_TIP.length]); $('stInT').textContent = L2('NOVA İSTASYONU', 'NOVA STATION'); $('stInTip').textContent = STG.tip; e.classList.remove('hidden', 'out'); UI.stOpen = 'in'; stSnd('dock'); stGateFrame();
 }
@@ -47163,7 +47167,7 @@ const NEWS = [
   { id: 'n3', d: '2026-12-19', ic: '✨', t: 'ULTRA GRAFİK', s: 'Yeni dokular, suda ve zeminde yansımalar, hacimli bulutlar, gerçek gölgeler. AYARLAR → KALİTE → ULTRA.', go: 'set', b: 'AYARLARI AÇ' },
   { id: 'n2', d: '2026-12-18', ic: '🏟', t: 'YENİ HARİTA: STADYUM', s: 'Dolu bir futbol stadı. Hoparlör yok: şarkıyı tribünler söylüyor. SON DÜDÜK hikâyesini bitirince açılır.' },
   { id: 'n1', d: '2026-12-10', ic: '🎬', t: 'ALTI GİZLİ SON', s: 'Haritalara gizlenmiş hikâyeleri bul, altı sonu da gör. Hepsi arkadaşlarınla birlikte de oynanır.' }
-];
+].filter(n => !HM_OFF || !['n8', 'n9', 'n10', 'n11'].includes(n.id)); /* kapalı hikâye modunun haberleri gizli */
 const HUB = { deal: 0, t: 0, iv: 0, ov: '' };
 function newsSeen() { try { return localStorage.getItem('spk_news') === NEWS[0].id; } catch (e) { return true; } }
 /* menü müziği (02w 'menu' parçası) açık mı */
@@ -47274,7 +47278,7 @@ const MB_S = [
   q => [-12500 + q * 900, 1100 + q * 250, 33500 - q * 900, 3200, 1100, 27500], // kırdan siluet
   q => [6000, 260 + q * 420, 19400 + q * 700, 3600, 1050, 28500], // büyük parktan yükseliş
 ];
-function mbPick() { const w = window.__mbg; MB.k = (w ? w === 'sto' : !IS_TOUCH && Math.random() < 0.5) ? /* telefonda menüde şehir kurulmaz: bellek */ 'sto' : 'fps'; MB.i = Math.floor(Math.random() * MB_S.length); MB.t = 0; MB.a = 0; MB.slow = 0; MB.u = [120, 260, 420, 752, 900][Math.floor(Math.random() * 5)]; }
+function mbPick() { const w = window.__mbg; MB.k = (w ? w === 'sto' : !HM_OFF && !IS_TOUCH && Math.random() < 0.5) ? /* telefonda menüde şehir kurulmaz: bellek */ 'sto' : 'fps'; MB.i = Math.floor(Math.random() * MB_S.length); MB.t = 0; MB.a = 0; MB.slow = 0; MB.u = [120, 260, 420, 752, 900][Math.floor(Math.random() * 5)]; }
 /* true: şehir çizildi (ya da hazırlanıyor), menü sahnesine gerek yok */
 function mbStory(dt) {
   if (!MB.k) mbPick(); if (MB.k !== 'sto' || !GLX.ok || RM.on) return false;
@@ -47305,6 +47309,29 @@ function fmMenu(i) {
   const add = (k, t, c) => { const b = document.createElement('button'); b.textContent = stL(FM_T[t]); b.dataset.k = k; if (c) b.className = c; b.onclick = () => { fmMenu(-1); p.hold = 1; if (k !== 'x') fmDo(i, k); }; L.appendChild(b); }; add('kon', 'kon', 'primary'); add('sar', 'sar'); add('gez', p.go ? 'don' : 'gez'); if (!FM.L.every(q => q.go)) add('hep', 'hep'); add('yem', 'yem'); if (i === 0) add('cic', 'cic'); else add('oyu', 'oyu'); add('x', 'kap', 'ghost'); o.classList.remove('hidden');
 }
 function fmInit() { const st = document.createElement('style'); st.textContent = '#fmOv{z-index:24;background:rgba(0,0,0,.28)} .fmp{width:min(400px,92vw);max-height:88vh;overflow:auto;text-align:center} .fmp:before{background:#ff6f91!important} .fmp h2{letter-spacing:.5px} .fmp h2::first-letter{text-transform:uppercase} .fmb{height:9px;border-radius:6px;background:rgba(255,255,255,.14);overflow:hidden;margin:8px 0 12px} .fmb i{display:block;height:100%;background:linear-gradient(90deg,#ff6f91,#ffb35c)} #fmL{display:grid;grid-template-columns:1fr 1fr;gap:8px} #fmL button{margin:0;min-height:42px} #fmL button[data-k=x]{grid-column:1/3}'; document.head.appendChild(st); window.addEventListener('keydown', e => { if (UI.fmOpen && (e.code === 'Escape' || kbIs(e, 'use') && !e.repeat)) { e.preventDefault(); e.stopImmediatePropagation(); fmMenu(-1); } }, true); try { PAD_OV.splice(PAD_OV.indexOf('settings'), 0, 'fmOv'); PAD_FIRST.fmOv = ['#fmL button']; PAD_NEW.fmOv = 1; } catch (e) { } }
+
+/* =====================================================================
+   08zl · DUYURU: oyuna girince bir kez (her sayfa açılışında) "hikâye modu güncellemesi saat 00:00'da geliyor" penceresi + geri sayım.
+   Hikâye modu (ev + açık dünya, 03pb HM_OFF) yeni sürüme kadar kapalıyken görünür; yeni sürümde HM_OFF ile birlikte kalkar. Saat gelince yazı "hazırlanıyor" olur.
+   ===================================================================== */
+const DUY = { at: Date.parse('2026-12-24T00:00:00+03:00'), done: false, iv: 0 };
+function duyLeft() { const s = Math.max(0, Math.ceil((DUY.at - Date.now()) / 1000)), f = v => String(v).padStart(2, '0'); return f(Math.floor(s / 3600)) + ':' + f(Math.floor(s / 60) % 60) + ':' + f(s % 60); }
+function duyRender() { const l = DUY.at > Date.now(), t = $('duyT'); if (!t) return; t.textContent = duyLeft(); t.classList.toggle('hidden', !l); $('duyK').textContent = tl(l ? 'KALAN SÜRE' : 'SON HAZIRLIKLAR YAPILIYOR · ÇOK AZ KALDI'); }
+function duyClose() { $('duyOv').classList.add('hidden'); clearInterval(DUY.iv); DUY.iv = 0; }
+function duyTry() { // ana menüdeyken, başka pencere açık değilse
+  if (DUY.done || window.__NOSPLASH || !HM_OFF) return; if (UI.screen !== 'scr-menu' || G.running || document.hidden || $('splash') && $('splash').classList.contains('on')) return; for (const e of document.querySelectorAll('.overlay')) if (e.id !== 'duyOv' && !e.classList.contains('hidden')) return;
+  DUY.done = true; $('duyH').textContent = tl('HİKÂYE MODU GÜNCELLEMESİ GELİYOR'); $('duyW').textContent = tl('BU GECE 00:00 · TÜRKİYE SAATİ'); $('duyP').textContent = tl('Hikâye modu baştan elden geçiyor: 2 yeni dev şehir, çok daha akıcı oyun, geniş yollar, akıllı trafik, tam ekran harita ve bir sürü yeni yer. O zamana kadar hikâye modu kapalı; maçlar yine NOVA istasyonundan başlıyor.'); $('duyX').textContent = tl('ANLADIM');
+  duyRender(); $('duyOv').classList.remove('hidden'); DUY.iv = setInterval(duyRender, 1000);
+}
+{ const o = document.createElement('div'); o.id = 'duyOv'; o.className = 'overlay hidden'; o.style.zIndex = 60; /* bildirimlerin üstünde */ o.innerHTML = '<div class="panel" style="width:min(560px,92vw);padding-top:14px;padding-bottom:14px;max-height:92vh;overflow:auto;text-align:center"><div style="font-size:clamp(20px,6vh,40px);line-height:1.1">🌆</div><h2 id="duyH" style="margin:4px 0;font-size:clamp(17px,5.4vh,22px)"></h2><b id="duyW" style="color:var(--gold,#ffc857);letter-spacing:.06em"></b><p id="duyP" style="line-height:1.4;color:#d6d2ca;font-size:clamp(12.5px,3.5vh,14px);margin:6px 0"></p><small id="duyK" style="color:var(--dim);letter-spacing:.1em"></small><div id="duyT" data-noi18n style="font-size:clamp(24px,9vh,36px);font-weight:800;font-variant-numeric:tabular-nums;color:var(--teal)"></div><button id="duyX" class="primary" style="margin-top:6px"></button></div>';
+  document.body.appendChild(o); $('duyX').onclick = duyClose; const iv = setInterval(() => { duyTry(); if (DUY.done) clearInterval(iv); }, 600); try { PAD_OV.splice(PAD_OV.indexOf('settings'), 0, 'duyOv'); PAD_FIRST.duyOv = ['#duyX']; PAD_NEW.duyOv = 1; } catch (e) { } }
+_tw([
+  ['HİKÂYE MODU GÜNCELLEMESİ GELİYOR', 'STORY MODE UPDATE IS COMING', 'LA MISE À JOUR DU MODE HISTOIRE ARRIVE', 'LLEGA LA ACTUALIZACIÓN DEL MODO HISTORIA', 'СКОРО ОБНОВЛЕНИЕ РЕЖИМА ИСТОРИИ', '故事模式更新即将到来'],
+  ['BU GECE 00:00 · TÜRKİYE SAATİ', 'TONIGHT 00:00 · TÜRKİYE TIME (UTC+3)', 'CETTE NUIT 00:00 · HEURE DE TURQUIE (UTC+3)', 'ESTA NOCHE 00:00 · HORA DE TURQUÍA (UTC+3)', 'СЕГОДНЯ В 00:00 · ВРЕМЯ ТУРЦИИ (UTC+3)', '今晚 00:00 · 土耳其时间 (UTC+3)'],
+  ['Hikâye modu baştan elden geçiyor: 2 yeni dev şehir, çok daha akıcı oyun, geniş yollar, akıllı trafik, tam ekran harita ve bir sürü yeni yer. O zamana kadar hikâye modu kapalı; maçlar yine NOVA istasyonundan başlıyor.', 'Story mode is being rebuilt: 2 huge new cities, much smoother play, wide roads, smart traffic, a full-screen map and many new places. Until then story mode is closed; matches start from the NOVA station again.', 'Le mode histoire est entièrement refait : 2 nouvelles villes géantes, un jeu bien plus fluide, des routes larges, un trafic intelligent, une carte plein écran et plein de nouveaux lieux. D’ici là il est fermé ; les parties repartent de la station NOVA.', 'El modo historia se está rehaciendo: 2 ciudades enormes nuevas, juego mucho más fluido, carreteras anchas, tráfico inteligente, mapa a pantalla completa y muchos lugares nuevos. Hasta entonces está cerrado; las partidas vuelven a empezar en la estación NOVA.', 'Режим истории полностью переделывается: 2 новых огромных города, гораздо более плавная игра, широкие дороги, умный трафик, карта на весь экран и много новых мест. До тех пор он закрыт, а матчи снова начинаются со станции NOVA.', '故事模式正在全面翻新：两座全新的巨型城市、更流畅的体验、宽阔的道路、智能交通、全屏地图和许多新地点。在此之前故事模式关闭，比赛重新从 NOVA 空间站开始。'],
+  ['KALAN SÜRE', 'TIME LEFT', 'TEMPS RESTANT', 'TIEMPO RESTANTE', 'ОСТАЛОСЬ', '剩余时间'],
+  ['SON HAZIRLIKLAR YAPILIYOR · ÇOK AZ KALDI', 'FINAL PREPARATIONS · ALMOST THERE', 'DERNIERS PRÉPARATIFS · C’EST POUR BIENTÔT', 'ÚLTIMOS PREPARATIVOS · YA CASI', 'ПОСЛЕДНИЕ ПРИГОТОВЛЕНИЯ · УЖЕ СКОРО', '最后准备中 · 即将上线']
+]);
 
 </script>
 </body>
