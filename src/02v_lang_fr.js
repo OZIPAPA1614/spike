@@ -1620,6 +1620,8 @@ L10N.fr = {
 "DİL / LANGUAGE": "LANGUE / DİL",
 "KONTROLLER": "COMMANDES",
 "FARE HASSASİYETİ": "SENSIBILITÉ DE LA SOURIS",
+"ARAÇ DÖNÜŞ GÜCÜ": "BRAQUAGE DES VÉHICULES",
+"Araba ve jet ski sürerken direksiyonun ne kadar sert döndüğü. 100% = normal. Araba hızlıyken ya da çok yavaşken ağır dönüyorsa artır.": "À quel point les voitures et les jet-skis tournent quand tu conduis. 100% = normal. Augmente-le si la voiture tourne trop lentement à grande vitesse ou à faible allure.",
 "SES": "SON",
 "Konuşmak için BAS-KONUŞ tuşuna (V) basılı tut; kısa dokunursan mikrofon açık kalır, tekrar dokununca kapanır. Uzaklaştıkça sesin azalır ve belli bir mesafeden sonra duyulmaz. Doğuş alanındayken seni yalnızca takımın duyar. Sohbet için ENTER tuşu.": "Maintiens la touche PUSH-TO-TALK (V) pour parler ; un appui bref laisse le micro ouvert, rappuie pour le fermer. Ta voix s'atténue avec la distance et ne porte pas au-delà d'une certaine portée. Dans la zone d'apparition, seule ton équipe t'entend. Appuie sur ENTER pour écrire dans le chat.",
 "Düşük: daha akıcı (düşük çözünürlük, dekor yok) · Yüksek: en net görüntü": "Bas : plus fluide (résolution réduite, sans décors) · Élevé : image la plus nette",

@@ -61,7 +61,7 @@ const EN_FRAG = {
   'BOMBA BIRAK': 'DROP BOMB', 'BOMBA İSTE': 'REQUEST BOMB', '🎤 KONUŞ': '🎤 TALK', '💬 SOHBET': '💬 CHAT', '⛶ TAM EKRAN': '⛶ FULLSCREEN',
   // ayarlar
   'OYUN SESİ': 'GAME SOUND', 'KARAKTER SESLERİ': 'CHARACTER VOICES', 'SESLİ SOHBET': 'VOICE CHAT', 'DİĞER OYUNCULARI DUY': 'HEAR OTHER PLAYERS', 'SOHBET SESİ': 'VOICE CHAT VOLUME',
-  'GRAFİK': 'GRAPHICS', 'KALİTE': 'QUALITY', 'DİL / LANGUAGE': 'LANGUAGE / DİL', 'KONTROLLER': 'CONTROLS', 'FARE HASSASİYETİ': 'MOUSE SENSITIVITY', 'SES': 'SOUND',
+  'GRAFİK': 'GRAPHICS', 'KALİTE': 'QUALITY', 'DİL / LANGUAGE': 'LANGUAGE / DİL', 'KONTROLLER': 'CONTROLS', 'FARE HASSASİYETİ': 'MOUSE SENSITIVITY', 'ARAÇ DÖNÜŞ GÜCÜ': 'VEHICLE STEERING', 'Araba ve jet ski sürerken direksiyonun ne kadar sert döndüğü. 100% = normal. Araba hızlıyken ya da çok yavaşken ağır dönüyorsa artır.': 'How sharply cars and jet skis turn while you drive. 100% = normal. Raise it if the car turns too slowly at high speed or when moving slowly.', 'SES': 'SOUND',
   "Konuşmak için BAS-KONUŞ tuşuna (V) basılı tut; kısa dokunursan mikrofon açık kalır, tekrar dokununca kapanır. Uzaklaştıkça sesin azalır ve belli bir mesafeden sonra duyulmaz. Doğuş alanındayken seni yalnızca takımın duyar. Sohbet için ENTER tuşu.":
     'Hold the PUSH-TO-TALK key (V) to talk; a short tap keeps the mic open, tap again to close it. Your voice fades with distance and is cut off beyond a certain range. While in a spawn area only your team hears you. Press ENTER to chat.',
   'Düşük: daha akıcı (düşük çözünürlük, dekor yok) · Yüksek: en net görüntü': 'Low: smoother (lower resolution, no decorations) · High: sharpest picture',

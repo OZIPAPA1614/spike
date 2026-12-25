@@ -244,6 +244,7 @@ function uiInit() {
     tog('stVc', VC.hear); $('vcR').value = VC.vol; $('vcRV').textContent = pct(VC.vol);
     seg('stGfx', ultraPref() ? 'ultra' : SETTINGS.gfx); tog('stSun', sunPref()); tog('stTex', texPref()); langUi(); // güneş ışığı (07zt)
     $('sensR2').value = SETTINGS.sens; $('sensV2').textContent = SETTINGS.sens.toFixed(2);
+    $('steerR').value = TWD.sk; $('steerV').textContent = Math.round(TWD.sk * 100) + '%'; // araç dönüş gücü (03pe)
     $('btnMute').textContent = AU.enabled ? 'SESİ KAPAT' : 'SESİ AÇ';
     padUiRefresh(); // oyun kolu (08f)
     prefUiRefresh(); // nişangah, görüş açısı, HUD, renk körlüğü, ses düzeyleri (08g)
@@ -259,6 +260,7 @@ function uiInit() {
   $('stTex').onclick = () => { texSet(!texPref()); uiSettingsRefresh(); }; // yeni dokular (07zv)
   langInit(); // DİL düğmeleri: ayarlar, hesap ekranı, kayıt sonrası soru (08y)
   $('sensR2').oninput = () => { SETTINGS.sens = +$('sensR2').value; $('sensR').value = SETTINGS.sens; $('sensV').textContent = SETTINGS.sens.toFixed(2); LS('spk_sens', SETTINGS.sens); uiSettingsRefresh(); };
+  $('steerR').oninput = () => { TWD.sk = clamp(+$('steerR').value || 1, 0.5, 2.5); LS('spk_steer', TWD.sk); uiSettingsRefresh(); };
   $('btnSettings').onclick = () => openSettings();
   $('btnPauseSet').onclick = () => openSettings();
   $('btnSetBack').onclick = () => closeSettings();

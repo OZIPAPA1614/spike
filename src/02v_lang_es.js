@@ -1620,6 +1620,8 @@ L10N.es = {
 "DİL / LANGUAGE": "IDIOMA / DİL",
 "KONTROLLER": "CONTROLES",
 "FARE HASSASİYETİ": "SENSIBILIDAD DEL RATÓN",
+"ARAÇ DÖNÜŞ GÜCÜ": "GIRO DE VEHÍCULOS",
+"Araba ve jet ski sürerken direksiyonun ne kadar sert döndüğü. 100% = normal. Araba hızlıyken ya da çok yavaşken ağır dönüyorsa artır.": "Cuánto giran los coches y las motos de agua al conducir. 100% = normal. Súbelo si el coche gira demasiado despacio a alta velocidad o yendo muy lento.",
 "SES": "SONIDO",
 "Konuşmak için BAS-KONUŞ tuşuna (V) basılı tut; kısa dokunursan mikrofon açık kalır, tekrar dokununca kapanır. Uzaklaştıkça sesin azalır ve belli bir mesafeden sonra duyulmaz. Doğuş alanındayken seni yalnızca takımın duyar. Sohbet için ENTER tuşu.": "Mantén la tecla de PUSH-TO-TALK (V) para hablar; una pulsación corta deja el micrófono abierto y otra lo cierra. Tu voz se apaga con la distancia y se corta pasado cierto alcance. Mientras estés en la zona de aparición solo te oye tu equipo. Pulsa ENTER para chatear.",
 "Düşük: daha akıcı (düşük çözünürlük, dekor yok) · Yüksek: en net görüntü": "Baja: más fluido (menor resolución, sin decorado) · Alta: imagen más nítida",

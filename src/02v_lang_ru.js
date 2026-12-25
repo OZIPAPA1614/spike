@@ -1620,6 +1620,8 @@ L10N.ru = {
 "DİL / LANGUAGE": "LANGUAGE / ЯЗЫК",
 "KONTROLLER": "УПРАВЛЕНИЕ",
 "FARE HASSASİYETİ": "ЧУВСТВИТЕЛЬНОСТЬ МЫШИ",
+"ARAÇ DÖNÜŞ GÜCÜ": "ПОВОРОТ ТРАНСПОРТА",
+"Araba ve jet ski sürerken direksiyonun ne kadar sert döndüğü. 100% = normal. Araba hızlıyken ya da çok yavaşken ağır dönüyorsa artır.": "Насколько резко поворачивают машины и гидроциклы, когда ты за рулём. 100% = обычно. Увеличь, если машина слишком медленно поворачивает на большой скорости или при медленной езде.",
 "SES": "ЗВУК",
 "Konuşmak için BAS-KONUŞ tuşuna (V) basılı tut; kısa dokunursan mikrofon açık kalır, tekrar dokununca kapanır. Uzaklaştıkça sesin azalır ve belli bir mesafeden sonra duyulmaz. Doğuş alanındayken seni yalnızca takımın duyar. Sohbet için ENTER tuşu.": "Чтобы говорить, удерживай клавишу РАЦИИ (V); короткое нажатие оставляет микрофон включённым, повторное — выключает. С расстоянием голос затихает и с определённой дистанции пропадает. В зоне возрождения тебя слышит только твоя команда. Для текстового чата нажми ENTER.",
 "Düşük: daha akıcı (düşük çözünürlük, dekor yok) · Yüksek: en net görüntü": "Низкое: плавнее (меньше разрешение, без декора) · Высокое: самая чёткая картинка",

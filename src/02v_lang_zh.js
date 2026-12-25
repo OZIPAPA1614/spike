@@ -1620,6 +1620,8 @@ L10N.zh = {
 "DİL / LANGUAGE": "语言 / LANGUAGE",
 "KONTROLLER": "操作",
 "FARE HASSASİYETİ": "鼠标灵敏度",
+"ARAÇ DÖNÜŞ GÜCÜ": "载具转向力度",
+"Araba ve jet ski sürerken direksiyonun ne kadar sert döndüğü. 100% = normal. Araba hızlıyken ya da çok yavaşken ağır dönüyorsa artır.": "驾驶汽车和摩托艇时的转向灵敏程度。100% = 正常。如果车辆在高速或低速时转弯太慢，就调高它。",
 "SES": "声音",
 "Konuşmak için BAS-KONUŞ tuşuna (V) basılı tut; kısa dokunursan mikrofon açık kalır, tekrar dokununca kapanır. Uzaklaştıkça sesin azalır ve belli bir mesafeden sonra duyulmaz. Doğuş alanındayken seni yalnızca takımın duyar. Sohbet için ENTER tuşu.": "按住“按键说话”键（V）说话；轻点一下会保持麦克风开启，再点一下关闭。声音会随距离衰减，超过一定距离就听不到了。在出生区时只有你的队友能听到你。按 ENTER 键聊天。",
 "Düşük: daha akıcı (düşük çözünürlük, dekor yok) · Yüksek: en net görüntü": "低：更流畅（分辨率较低，无装饰） · 高：画面最清晰",
